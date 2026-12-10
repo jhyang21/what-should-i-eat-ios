@@ -14,12 +14,14 @@ struct Migration: Sendable {
 /// - snake_case names; timestamps are `REAL` seconds since 1970
 ///   (`Date.timeIntervalSince1970`), so ordering and range queries are
 ///   plain numbers.
-/// - Every row the user makes (`taste_event`, `saved_meal`,
-///   `meal_history`) has a `uid`: a UUID minted once and never changed. It
-///   is the public id and the key a later sync merges on. The integer `id`
-///   is local insertion order only and never leaves the module.
-/// - Rows that change carry `updated_at`, so a later sync can keep the
-///   newest edit.
+/// - Every user table has `uid TEXT NOT NULL UNIQUE`, a UUID minted once
+///   and never changed, and `updated_at`, the time of the last edit. The
+///   `uid` is the public id and the key a later sync merges on; the
+///   integer `id` is local insertion order only and never leaves the
+///   module. The exceptions, each with its reason, are listed in
+///   `StableValueTests.withoutUid` and `withoutUpdatedAt`: the restriction
+///   tables are sets replaced whole on each save, keyed by their value, and
+///   `taste_event` rows never change, so they have no `updated_at`.
 /// - `taste_event` is append-only: a trigger refuses updates. Rows leave
 ///   only by retention, "Forget this dish" or a reset.
 /// - Enumerations are `TEXT` with no list of allowed values. An older build
@@ -59,14 +61,17 @@ enum Schema {
     private static let v1: [String] = [
         // One row. `install_id` is minted on first read (and again after
         // "delete everything"). The telemetry switch defaults on; the
-        // settings screen turns it off.
+        // settings screen turns it off. `taste_reset_at` is the time of the
+        // last "Reset taste": a meal chosen before it logs no taste event
+        // when confirmed later.
         """
         CREATE TABLE settings (
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
           install_id TEXT,
           telemetry_enabled INTEGER NOT NULL DEFAULT 1 CHECK (telemetry_enabled IN (0, 1)),
           adaptable_opt_in INTEGER NOT NULL DEFAULT 0 CHECK (adaptable_opt_in IN (0, 1)),
-          previous_opener TEXT
+          previous_opener TEXT,
+          taste_reset_at REAL
         )
         """,
         "INSERT INTO settings (id) VALUES (1)",

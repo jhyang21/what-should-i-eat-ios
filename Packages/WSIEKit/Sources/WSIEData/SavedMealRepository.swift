@@ -1,31 +1,43 @@
+import DishEngine
 import Foundation
 import GRDB
 
 /// Saved meals: our dish id, an optional place reference and the user's own
 /// note. Yelp terms: nothing else from the provider is stored; the place's
 /// details are fetched again when the meal is shown online.
+///
+/// A meal's natural key is (dish, place): saving the same pair again
+/// returns the same meal. A later sync must merge on that key as well as
+/// on `uid` (see the decisions log in `docs/PROGRESS.md`).
 public struct SavedMealRepository: Sendable {
     let database: AppDatabase
     let clock: WallClock
+    /// A new save logs `saved`, in the same transaction.
+    let events: TasteEventRepository
 
-    public init(database: AppDatabase, clock: WallClock) {
+    init(database: AppDatabase, clock: WallClock, events: TasteEventRepository) {
         self.database = database
         self.clock = clock
+        self.events = events
     }
 
-    /// Saves a dish, at a place or not. Saving the same dish and place again
-    /// keeps its id, moves it to the top, and replaces the note only when a
-    /// new non-empty one is given. The caller logs the `saved` taste event.
+    /// Saves a dish, at a place or not, from the session it was shown in.
+    /// A new save also logs one `saved` taste event, in the same
+    /// transaction. Saving the same dish and place again logs nothing,
+    /// keeps the meal's id, moves it to the top, and replaces the note only
+    /// when a new non-empty one is given.
     @discardableResult
-    public func save(dishId: String, place: PlaceRef? = nil, note: String? = nil) throws -> SavedMeal {
+    public func save(dishId: String, place: PlaceRef? = nil, note: String? = nil, sessionId: String?,
+                     mode: SessionMode, slot: String? = nil) throws -> (meal: SavedMeal, isNew: Bool) {
         let note = Columns.text(note)
+        let now = clock.now()
+        let time = now.timeIntervalSince1970
         return try database.write { db in
-            let now = clock.now().timeIntervalSince1970
             if let uid = try Self.existingUid(db, dishId: dishId, place: place) {
                 try db.execute(
                     sql: "UPDATE saved_meal SET saved_at = ?, updated_at = ?, note = IFNULL(?, note) WHERE uid = ?",
-                    arguments: [now, now, note, uid])
-                return try Self.fetch(db, uid: uid)!
+                    arguments: [time, time, note, uid])
+                return (try Self.require(db, uid: uid), false)
             }
             let uid = Columns.newUid()
             try db.execute(
@@ -33,26 +45,43 @@ public struct SavedMealRepository: Sendable {
                     INSERT INTO saved_meal (uid, dish_id, place_provider, place_id, note, saved_at, updated_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
-                arguments: [uid, dishId, place?.source.rawValue, place?.id, note, now, now])
-            return try Self.fetch(db, uid: uid)!
+                arguments: [uid, dishId, place?.source.rawValue, place?.id, note, time, time])
+            try events.insert(db, kind: .saved, dishId: dishId, sessionId: sessionId, mode: mode, slot: slot,
+                              at: now)
+            return (try Self.require(db, uid: uid), true)
         }
     }
 
-    /// Replaces the note; nil or blank clears it. Returns false when no meal
-    /// has that id.
+    /// Replaces the note; nil or blank clears it. The old text is erased
+    /// from the files. Returns false when no meal has that id.
     @discardableResult
     public func setNote(_ note: String?, for id: SavedMeal.ID) throws -> Bool {
-        try database.write { db in
+        let time = clock.now().timeIntervalSince1970
+        return try database.erase { db in
             try db.execute(
                 sql: "UPDATE saved_meal SET note = ?, updated_at = ? WHERE uid = ?",
-                arguments: [Columns.text(note), clock.now().timeIntervalSince1970, id])
+                arguments: [Columns.text(note), time, id])
             return db.changesCount > 0
         }
     }
 
-    public func remove(_ id: SavedMeal.ID) throws {
-        try database.write { db in
+    /// Returns false when no meal has that id.
+    @discardableResult
+    public func remove(_ id: SavedMeal.ID) throws -> Bool {
+        try database.erase { db in
             try db.execute(sql: "DELETE FROM saved_meal WHERE uid = ?", arguments: [id])
+            return db.changesCount > 0
+        }
+    }
+
+    /// Removes the meal saved for this dish and place (nil place: the one
+    /// saved without a place). Returns false when there is none.
+    @discardableResult
+    public func remove(dishId: String, place: PlaceRef?) throws -> Bool {
+        try database.erase { db in
+            guard let uid = try Self.existingUid(db, dishId: dishId, place: place) else { return false }
+            try db.execute(sql: "DELETE FROM saved_meal WHERE uid = ?", arguments: [uid])
+            return true
         }
     }
 
@@ -60,11 +89,16 @@ public struct SavedMealRepository: Sendable {
         try database.read { db in try Self.fetch(db, uid: id) }
     }
 
-    public func isSaved(dishId: String, place: PlaceRef? = nil) throws -> Bool {
-        try database.read { db in try Self.existingUid(db, dishId: dishId, place: place) != nil }
+    /// The meal saved for this dish and place (nil place: the one saved
+    /// without a place), or nil.
+    public func meal(dishId: String, place: PlaceRef?) throws -> SavedMeal? {
+        try database.read { db in
+            try Self.existingUid(db, dishId: dishId, place: place).flatMap { try Self.fetch(db, uid: $0) }
+        }
     }
 
-    /// Newest first.
+    /// Newest first. Not capped: each row is a meal the user saved by hand.
+    /// Owner of paging, if a list that long ever appears: the meals feature.
     public func all() throws -> [SavedMeal] {
         try database.read { db in
             try Row.fetchAll(db, sql: "SELECT * FROM saved_meal ORDER BY saved_at DESC, id DESC").map(Self.mapRow)
@@ -82,6 +116,12 @@ public struct SavedMealRepository: Sendable {
 
     static func fetch(_ db: Database, uid: String) throws -> SavedMeal? {
         try Row.fetchOne(db, sql: "SELECT * FROM saved_meal WHERE uid = ?", arguments: [uid]).map(mapRow)
+    }
+
+    /// A row written earlier in the same transaction.
+    static func require(_ db: Database, uid: String) throws -> SavedMeal {
+        guard let meal = try fetch(db, uid: uid) else { throw MissingRow(table: "saved_meal", key: uid) }
+        return meal
     }
 
     static func mapRow(_ row: Row) -> SavedMeal {

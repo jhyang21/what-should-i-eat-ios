@@ -172,7 +172,12 @@ The reason cites the operator ("Lighter than the ramen").
 
 ## 6. Learning
 
-Stored by the app (the engine takes the log as input): append-only events `{dishId, type, timestamp, slot, mode}`, at most 1,000 or one year.
+Stored by the app (the engine takes the log as input): append-only events `{dishId, type, timestamp, slot, mode}`, at most `historyMax` (1,000) or `historyDays` (one year); the data layer takes both from `EngineConfig`.
+
+- **Count cap**, on every write: past `historyMax`, events whose signal is 0 (impressions) go first, then the oldest by recording order. So a heavy user's eaten and saved events outlive hundreds of sessions of impressions. Recording order, not the timestamp, so a clock set ahead cannot keep an event alive.
+- **Age window**, on read: the engine gets only events from the last `historyDays` and none stamped after now.
+- **Age prune**, once a launch, apart from writes: deletes events past the window, but does nothing when now is more than 7 days past the newest event (the clock is likely wrong). A wrong clock never costs the user the log.
+- `confirmedEaten` carries the time the meal was chosen, not the time of the answer. An answer for a meal chosen before the last Reset taste is kept as history but logs no event.
 
 Signals: confirmedEaten +1.0 · saved +0.8 · directions +0.7 · accepted +0.5 · rejected −0.6 · impression 0. Impressions count only after the dish is on screen; accepted = explicit tap.
 

@@ -1,5 +1,6 @@
 import DishEngine
 import Foundation
+import GRDB
 import Testing
 @testable import WSIEData
 
@@ -34,29 +35,123 @@ struct TasteEventRepositoryTests {
         #expect(try events.engineHistory().map(\.dishId) == ["a", "b", "c"])
     }
 
-    @Test("events older than the retention window are dropped on read and pruned on write")
-    func ageRetention() throws {
+    @Test("events past the retention window are hidden on read and kept by writes")
+    func ageWindowOnRead() throws {
         let clock = TestClock()
-        let events = try Fixture.store(clock: clock, retention: EventRetention(maxEvents: 1000, maxAgeDays: 10)).events
+        let events = try Fixture.store(clock: clock, config: Fixture.config(maxAgeDays: 10)).events
         try events.record(.accepted, dishId: "old", sessionId: nil, mode: .guided)
         clock.advance(days: 11)
         #expect(try events.engineHistory().isEmpty)
-        #expect(try events.count() == 1)
         try events.record(.accepted, dishId: "new", sessionId: nil, mode: .guided)
+        #expect(try events.count() == 2)
+        #expect(try events.engineHistory().map(\.dishId) == ["new"])
+    }
+
+    @Test("a clock that jumps a year ahead and back does not cost the history")
+    func clockJumpKeepsHistory() throws {
+        let clock = TestClock()
+        let events = try Fixture.store(clock: clock).events
+        try events.record(.confirmedEaten, dishId: "pho-bo", sessionId: nil, mode: .guided)
+        clock.advance(days: 400)
+        try events.record(.accepted, dishId: "ramen", sessionId: nil, mode: .guided)
+        clock.advance(days: -400, seconds: 60)
+        #expect(try events.engineHistory().map(\.dishId) == ["pho-bo"])
+        #expect(try events.count() == 2)
+    }
+
+    @Test("pruneExpired deletes events past the window")
+    func pruneExpired() throws {
+        let clock = TestClock()
+        let events = try Fixture.store(clock: clock, config: Fixture.config(maxAgeDays: 10)).events
+        #expect(try events.pruneExpired() == 0)
+        try events.record(.accepted, dishId: "old", sessionId: nil, mode: .guided)
+        clock.advance(days: 11)
+        try events.record(.accepted, dishId: "new", sessionId: nil, mode: .guided)
+        #expect(try events.pruneExpired() == 1)
         #expect(try events.count() == 1)
         #expect(try events.engineHistory().map(\.dishId) == ["new"])
     }
 
-    @Test("the log keeps at most maxEvents, newest first")
+    @Test("pruneExpired refuses when the clock reads far past the newest event")
+    func pruneExpiredRefusesOnSkew() throws {
+        let clock = TestClock()
+        let events = try Fixture.store(clock: clock).events
+        try events.record(.accepted, dishId: "pho-bo", sessionId: nil, mode: .guided)
+        clock.advance(days: 400)
+        #expect(try events.pruneExpired() == nil)
+        #expect(try events.count() == 1)
+        clock.advance(days: -400 + EventRetention.pruneClockToleranceDays)
+        #expect(try events.pruneExpired() == 0)
+    }
+
+    @Test("the log keeps at most maxEvents, most recently recorded first")
     func countRetention() throws {
         let clock = TestClock()
-        let events = try Fixture.store(clock: clock, retention: EventRetention(maxEvents: 3, maxAgeDays: 365)).events
+        let events = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 3)).events
         for dish in ["a", "b", "c", "d", "e"] {
-            try events.record(.impression, dishId: dish, sessionId: nil, mode: .guided)
+            try events.record(.accepted, dishId: dish, sessionId: nil, mode: .guided)
             clock.advance(seconds: 1)
         }
         #expect(try events.count() == 3)
         #expect(try events.engineHistory().map(\.dishId) == ["c", "d", "e"])
+    }
+
+    @Test("the count cap does not keep an event stamped ahead over ones recorded after it")
+    func countCapIgnoresFutureStamps() throws {
+        let clock = TestClock()
+        let events = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 3)).events
+        clock.advance(days: 400)
+        try events.record(.accepted, dishId: "ahead", sessionId: nil, mode: .guided)
+        clock.advance(days: -400)
+        for dish in ["a", "b", "c"] {
+            clock.advance(seconds: 1)
+            try events.record(.accepted, dishId: dish, sessionId: nil, mode: .guided)
+        }
+        #expect(try events.engineHistory().map(\.dishId) == ["a", "b", "c"])
+        #expect(try events.count() == 3)
+    }
+
+    @Test("the count cap drops impressions before any event that carries a signal")
+    func impressionsGoFirst() throws {
+        let clock = TestClock()
+        let events = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 4)).events
+        try events.record(.rejected, dishId: "oldest-signal", sessionId: nil, mode: .guided)
+        for dish in ["i1", "i2", "i3", "i4"] {
+            clock.advance(seconds: 1)
+            try events.record(.impression, dishId: dish, sessionId: nil, mode: .guided)
+        }
+        clock.advance(seconds: 1)
+        try events.record(.saved, dishId: "saved", sessionId: nil, mode: .guided)
+        #expect(try events.engineHistory().map(\.dishId) == ["oldest-signal", "i3", "i4", "saved"])
+    }
+
+    @Test("a heavy user's eaten and saved events survive hundreds of sessions")
+    func heavyUserKeepsSignals() throws {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock)
+        var eaten = 0
+        var saved = 0
+        for session in 0..<300 {
+            let sessionId = "s\(session)"
+            for shown in 0..<8 {
+                try store.events.record(.impression, dishId: "d\(shown)", sessionId: sessionId, mode: .guided)
+            }
+            let meal = try store.history.record(dishId: "d0", sessionId: sessionId, mode: .guided)
+            try store.history.confirm(meal.id, ate: true)
+            eaten += 1
+            if session.isMultiple(of: 10) {
+                try store.savedMeals.save(dishId: "d\(session)", sessionId: sessionId, mode: .guided)
+                saved += 1
+            }
+            clock.advance(hours: 20)
+        }
+        let history = try store.events.engineHistory()
+        #expect(try store.events.count() == EngineConfig.default.historyMax)
+        #expect(history.count(where: { $0.type == .confirmedEaten }) == eaten)
+        #expect(history.count(where: { $0.type == .saved }) == saved)
+        #expect(history.count(where: { $0.type == .accepted }) == eaten)
+        // The newest session's impressions are still there.
+        #expect(history.suffix(10).count(where: { $0.type == .impression }) == 8)
     }
 
     @Test("events stamped after the clock's time are not handed to the engine")
@@ -64,9 +159,29 @@ struct TasteEventRepositoryTests {
         let clock = TestClock()
         let store = try Fixture.store(clock: clock)
         try store.events.record(.accepted, dishId: "a", sessionId: nil, mode: .guided)
-        let earlier = TasteEventRepository(database: store.database, clock: .fixed(Fixture.start.addingTimeInterval(-60)))
+        let earlier = TasteEventRepository(
+            database: store.database, clock: .fixed(Fixture.start.addingTimeInterval(-60)),
+            retention: EventRetention(config: .default))
         #expect(try earlier.engineHistory().isEmpty)
         #expect(try store.events.engineHistory().count == 1)
+    }
+
+    @Test("kinds and modes this build does not know never crowd out known events")
+    func unknownValuesFilteredBeforeLimit() throws {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 2))
+        try store.events.record(.accepted, dishId: "known", sessionId: nil, mode: .guided)
+        let time = Fixture.start.timeIntervalSince1970 + 1
+        try store.database.write { db in
+            try db.execute(
+                sql: """
+                    INSERT INTO taste_event (uid, dish_id, kind, occurred_at, mode)
+                    VALUES ('new-1', 'x', 'liked', ?, 'guided'), ('new-2', 'x', 'accepted', ?, 'later')
+                    """,
+                arguments: [time, time])
+        }
+        clock.advance(seconds: 2)
+        #expect(try store.events.engineHistory().map(\.dishId) == ["known"])
     }
 
     @Test("forget dish deletes only that dish's events")
@@ -79,9 +194,14 @@ struct TasteEventRepositoryTests {
         #expect(try events.engineHistory().map(\.dishId) == ["b"])
     }
 
-    @Test("default retention matches the engine's config")
-    func defaultRetention() {
-        let config = EngineConfig.default
-        #expect(EventRetention() == EventRetention(maxEvents: config.historyMax, maxAgeDays: config.historyDays))
+    @Test("retention comes from the engine's config")
+    func retentionFromConfig() {
+        let retention = EventRetention(config: .default)
+        #expect(retention.maxEvents == EngineConfig.default.historyMax)
+        #expect(retention.maxAgeDays == EngineConfig.default.historyDays)
+        #expect(retention.zeroSignalKinds == ["impression"])
+        var config = EngineConfig.default
+        config.signals["directions"] = 0
+        #expect(EventRetention(config: config).zeroSignalKinds == ["directions", "impression"])
     }
 }

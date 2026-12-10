@@ -13,6 +13,9 @@ hash of it joined to the next word ("Foo Bar" -> "foobar"), is listed.
 
 To guard a new word, add its hash to BLOCKED_WORD_HASHES with a note on the
 kind of word it is (never the word itself).
+
+It also holds SOURCE_RULES: code patterns that may appear only in named
+files, such as reading the system clock outside the one clock type.
 """
 
 import hashlib
@@ -43,6 +46,23 @@ BLOCKED_PATTERNS = [
     (re.compile(r"--project-ref[= ]+[a-z0-9]{20}\b"), "Supabase project ref"),
 ]
 
+# Source rules: (folder, pattern, files allowed to match, message). Each
+# Swift file under the folder fails on a code line (not a comment) that
+# matches, unless it is allowed.
+SOURCE_RULES = [
+    (
+        # The store stamps every row with an injected WallClock, so tests
+        # and fixtures control time.
+        "Packages/WSIEKit/Sources/WSIEData/",
+        re.compile(
+            r"\bDate\(\)|\bDate\.now\b|timeIntervalSinceNow|CFAbsoluteTimeGetCurrent"
+            r"|\b(?:Continuous|Suspending)Clock\b|DispatchTime\.now|systemUptime"
+        ),
+        {"Packages/WSIEKit/Sources/WSIEData/WallClock.swift"},
+        "reads the system clock; take the time from the injected WallClock",
+    ),
+]
+
 WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+[a-z]*")
 
 
@@ -71,12 +91,24 @@ def check_line(line: str) -> list[str]:
     return found
 
 
+def check_source(path: str, text: str) -> list[tuple[int, str]]:
+    found = []
+    for folder, pattern, allowed, message in SOURCE_RULES:
+        if not path.startswith(folder) or not path.endswith(".swift") or path in allowed:
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            if not line.lstrip().startswith("//") and pattern.search(line):
+                found.append((n, message))
+    return found
+
+
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--hash":
         print(digest(sys.argv[2]))
         return 0
 
     problems = 0
+    source_problems = 0
     for path in tracked_files():
         if path == "scripts/ci/check-hygiene.py":
             continue
@@ -94,10 +126,16 @@ def main() -> int:
             for what in check_line(line):
                 print(f"::error file={path},line={n}::{what}")
                 problems += 1
+        for n, what in check_source(path, text):
+            print(f"::error file={path},line={n}::{what}")
+            source_problems += 1
 
     if problems:
         print(f"{problems} hygiene problem(s). This repo is public: use roles "
               "('the owner', 'other apps on the team') and relative paths.")
+    if source_problems:
+        print(f"{source_problems} source rule problem(s); see SOURCE_RULES.")
+    if problems or source_problems:
         return 1
     print("Hygiene check passed.")
     return 0

@@ -68,7 +68,9 @@ targets += [
         dependencies: ["DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign"],
         swiftSettings: mainActorByDefault
     ),
-    .testTarget(name: "WSIEDataTests", dependencies: ["WSIEData", "DishEngine", "DishCatalogue"]),
+    .testTarget(name: "WSIEDataTests", dependencies: [
+        "WSIEData", "DishEngine", "DishCatalogue", .product(name: "GRDB", package: "GRDB.swift"),
+    ]),
     .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices"]),
     .testTarget(name: "WSIEDesignTests", dependencies: ["WSIEDesign"]),
     .testTarget(name: "WSIEFeaturesTests", dependencies: ["WSIEFeatures"]),

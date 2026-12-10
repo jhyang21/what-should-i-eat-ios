@@ -14,15 +14,37 @@ struct MealHistoryRepositoryTests {
         #expect(entry.chosenAt == Fixture.start)
         #expect(entry.place == nil)
         #expect(try store.history.pending().map(\.id) == [entry.id])
-        // Recording a choice logs nothing by itself: the caller logs `accepted`.
-        #expect(try store.events.count() == 0)
+        #expect(try store.events.engineHistory() == [
+            HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: Fixture.start, slot: "lunch", mode: .guided),
+        ])
+    }
+
+    @Test("a choice and its accepted event are written together or not at all")
+    func recordIsAtomic() throws {
+        let store = try Fixture.store()
+        try store.database.refuseTasteEvents()
+        #expect(throws: (any Error).self) {
+            try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        }
+        #expect(try store.database.rowCount("meal_history") == 0)
+    }
+
+    @Test("pending is capped by its limit")
+    func pendingLimit() throws {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock)
+        let first = try store.history.record(dishId: "a", sessionId: nil, mode: .guided)
+        clock.advance(seconds: 1)
+        let second = try store.history.record(dishId: "b", sessionId: nil, mode: .guided)
+        #expect(try store.history.pending(limit: 1).map(\.id) == [second.id])
+        #expect(try store.history.pending().map(\.id) == [second.id, first.id])
     }
 
     @Test("attach place sets the reference")
     func attachPlace() throws {
         let store = try Fixture.store()
         let entry = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .instant)
-        let place = PlaceRef(source: .apple, id: "apple-place-1")
+        let place = Fixture.applePlace
         #expect(try store.history.attachPlace(place, to: entry.id))
         #expect(try store.history.entry(entry.id)?.place == place)
         #expect(try !store.history.attachPlace(place, to: "no-such-entry"))
@@ -36,7 +58,7 @@ struct MealHistoryRepositoryTests {
         let start = Fixture.start.timeIntervalSince1970
         #expect(try store.database.updatedAt("meal_history", uid: entry.id) == start)
         clock.advance(seconds: 10)
-        try store.history.attachPlace(PlaceRef(source: .yelp, id: "yelp-business-1"), to: entry.id)
+        try store.history.attachPlace(Fixture.yelpPlace, to: entry.id)
         #expect(try store.database.updatedAt("meal_history", uid: entry.id) == start + 10)
         clock.advance(seconds: 10)
         try store.history.confirm(entry.id, ate: false)
@@ -44,7 +66,7 @@ struct MealHistoryRepositoryTests {
         #expect(try store.history.entry(entry.id)?.chosenAt == Fixture.start)
     }
 
-    @Test("'Yes, I ate it' confirms once and logs confirmedEaten with the meal's session data")
+    @Test("'Yes, I ate it' confirms once and logs confirmedEaten at the time the meal was chosen")
     func confirmEaten() throws {
         let clock = TestClock()
         let store = try Fixture.store(clock: clock)
@@ -56,14 +78,15 @@ struct MealHistoryRepositoryTests {
         #expect(confirmed.confirmation == .eaten)
         #expect(confirmed.confirmedAt == Fixture.start.addingTimeInterval(3 * 3600))
         #expect(try store.events.engineHistory() == [
-            HistoryEvent(dishId: "pho-bo", type: .confirmedEaten, timestamp: Fixture.start.addingTimeInterval(3 * 3600),
-                         slot: "dinner", mode: .guided),
+            HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: Fixture.start, slot: "dinner", mode: .guided),
+            HistoryEvent(dishId: "pho-bo", type: .confirmedEaten, timestamp: Fixture.start, slot: "dinner",
+                         mode: .guided),
         ])
 
         // A second answer is refused and logs nothing more.
         #expect(try !store.history.confirm(entry.id, ate: true))
         #expect(try !store.history.confirm(entry.id, ate: false))
-        #expect(try store.events.count() == 1)
+        #expect(try store.events.count() == 2)
         #expect(try store.history.pending().isEmpty)
     }
 
@@ -73,8 +96,27 @@ struct MealHistoryRepositoryTests {
         let entry = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
         #expect(try store.history.confirm(entry.id, ate: false))
         #expect(try store.history.entry(entry.id)?.confirmation == .notEaten)
-        #expect(try store.events.count() == 0)
+        #expect(try store.events.engineHistory().map(\.type) == [.accepted])
         #expect(try !store.history.confirm("no-such-entry", ate: true))
+    }
+
+    @Test("a meal chosen before Reset taste and eaten after teaches nothing")
+    func resetTasteHoldsForPendingMeals() throws {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock)
+        let before = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        clock.advance(hours: 1)
+        try store.resetTaste()
+        clock.advance(hours: 1)
+        let after = try store.history.record(dishId: "ramen", sessionId: nil, mode: .guided)
+        clock.advance(hours: 1)
+
+        #expect(try store.history.confirm(before.id, ate: true))
+        #expect(try store.history.entry(before.id)?.confirmation == .eaten)
+        #expect(try store.events.engineHistory().map(\.dishId) == ["ramen"])
+
+        #expect(try store.history.confirm(after.id, ate: true))
+        #expect(try store.events.engineHistory().map(\.type) == [.accepted, .confirmedEaten])
     }
 
     @Test("all lists newest first; remove keeps the taste events")
@@ -88,8 +130,9 @@ struct MealHistoryRepositoryTests {
         #expect(try store.history.all(limit: 1).map(\.id) == [second.id])
 
         try store.history.confirm(first.id, ate: true)
-        try store.history.remove(first.id)
+        #expect(try store.history.remove(first.id))
+        #expect(try !store.history.remove(first.id))
         #expect(try store.history.all().map(\.id) == [second.id])
-        #expect(try store.events.count() == 1)
+        #expect(try store.events.count() == 3)
     }
 }

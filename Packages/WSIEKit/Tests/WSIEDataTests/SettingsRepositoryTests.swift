@@ -1,3 +1,4 @@
+import GRDB
 import Testing
 @testable import WSIEData
 
@@ -8,6 +9,20 @@ struct SettingsRepositoryTests {
         let settings = try Fixture.store().settings
         #expect(try settings.installId() == "install-1")
         #expect(try settings.installId() == "install-1")
+    }
+
+    @Test("a first read that loses a race returns the id already stored")
+    func installIdKeepsFirstWrite() throws {
+        let database = try AppDatabase.inMemory()
+        // Another reader stores its id between this read's miss and write.
+        let settings = SettingsRepository(database: database) {
+            try? database.write { db in
+                try db.execute(sql: "UPDATE settings SET install_id = 'first' WHERE id = 1")
+            }
+            return "second"
+        }
+        #expect(try settings.installId() == "first")
+        #expect(try settings.installId() == "first")
     }
 
     @Test("telemetry defaults on and the switch persists")

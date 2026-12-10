@@ -8,7 +8,7 @@ import GRDB
 public struct RestrictionRepository: Sendable {
     let database: AppDatabase
 
-    public init(database: AppDatabase) {
+    init(database: AppDatabase) {
         self.database = database
     }
 
@@ -19,7 +19,8 @@ public struct RestrictionRepository: Sendable {
     /// Replaces every restriction in one transaction. Order is kept; a
     /// repeated preset, or a custom entry repeated in any letter case, is
     /// kept once; blank custom entries are dropped. Custom entries are
-    /// trimmed but otherwise kept as typed.
+    /// trimmed but otherwise kept as typed. An entry the user removed is
+    /// erased from the files (`AppDatabase.erase`).
     public func save(_ settings: RestrictionSettings) throws {
         var presets: [String] = []
         for id in settings.presets where !id.isEmpty && !presets.contains(id) { presets.append(id) }
@@ -28,7 +29,7 @@ public struct RestrictionRepository: Sendable {
             guard let entry = Columns.text(typed) else { continue }
             if !custom.contains(where: { $0.caseInsensitiveCompare(entry) == .orderedSame }) { custom.append(entry) }
         }
-        try database.write { db in
+        try database.erase { db in
             try db.execute(sql: "DELETE FROM restriction_preset")
             try db.execute(sql: "DELETE FROM restriction_custom")
             for (position, id) in presets.enumerated() {

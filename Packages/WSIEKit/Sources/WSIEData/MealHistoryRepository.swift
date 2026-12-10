@@ -5,40 +5,45 @@ import GRDB
 /// Meals the user chose ("I'm having this"), and the answer to
 /// "Did you eat it?".
 public struct MealHistoryRepository: Sendable {
-    /// The longest list `all()` returns by default, so one read stays
-    /// bounded on the main actor; older entries stay stored. Owner: the
-    /// meals feature, which adds paging if a history this long appears.
+    /// The longest list `all()` and `pending()` return by default, so one
+    /// read stays bounded on the main actor; older entries stay stored.
+    /// Owner: the meals feature, which adds paging if a history this long
+    /// appears.
     public static let defaultLimit = 500
 
     let database: AppDatabase
     let clock: WallClock
-    /// "Yes, I ate it" also logs `confirmedEaten`, in the same transaction.
+    /// Choosing a meal logs `accepted`, and "Yes, I ate it" logs
+    /// `confirmedEaten`, each in the same transaction as the row.
     let events: TasteEventRepository
 
-    public init(database: AppDatabase, clock: WallClock, events: TasteEventRepository) {
+    init(database: AppDatabase, clock: WallClock, events: TasteEventRepository) {
         self.database = database
         self.clock = clock
         self.events = events
     }
 
-    /// Adds a pending entry stamped with the clock's time. The caller logs
-    /// the `accepted` event itself; this table is what the Meals screen
-    /// lists.
+    /// "I'm having this": adds a pending entry stamped with the clock's
+    /// time and logs one `accepted` taste event, in one transaction.
     @discardableResult
     public func record(dishId: String, sessionId: String?, mode: SessionMode, slot: String? = nil,
                        place: PlaceRef? = nil) throws -> MealHistoryEntry {
-        try database.write { db in
+        let now = clock.now()
+        let time = now.timeIntervalSince1970
+        return try database.write { db in
             let uid = Columns.newUid()
-            let now = clock.now().timeIntervalSince1970
             try db.execute(
                 sql: """
                     INSERT INTO meal_history
                       (uid, dish_id, chosen_at, session_id, mode, slot, place_provider, place_id, updated_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                arguments: [uid, dishId, now, sessionId, mode.rawValue, slot,
-                            place?.source.rawValue, place?.id, now])
-            return try Self.fetch(db, uid: uid)!
+                arguments: [uid, dishId, time, sessionId, mode.rawValue, slot,
+                            place?.source.rawValue, place?.id, time])
+            try events.insert(db, kind: .accepted, dishId: dishId, sessionId: sessionId, mode: mode, slot: slot,
+                              at: now)
+            guard let entry = try Self.fetch(db, uid: uid) else { throw MissingRow(table: "meal_history", key: uid) }
+            return entry
         }
     }
 
@@ -46,10 +51,11 @@ public struct MealHistoryRepository: Sendable {
     /// when no entry has that id.
     @discardableResult
     public func attachPlace(_ place: PlaceRef, to id: MealHistoryEntry.ID) throws -> Bool {
-        try database.write { db in
+        let time = clock.now().timeIntervalSince1970
+        return try database.write { db in
             try db.execute(
                 sql: "UPDATE meal_history SET place_provider = ?, place_id = ?, updated_at = ? WHERE uid = ?",
-                arguments: [place.source.rawValue, place.id, clock.now().timeIntervalSince1970, id])
+                arguments: [place.source.rawValue, place.id, time, id])
             return db.changesCount > 0
         }
     }
@@ -57,18 +63,24 @@ public struct MealHistoryRepository: Sendable {
     /// Records the answer to "Did you eat it?". Only a pending entry takes
     /// an answer, so `confirmedEaten` is logged at most once per meal.
     /// Returns false when the entry is missing or already answered.
+    ///
+    /// The event is stamped with the meal's `chosen_at` (when the user ate,
+    /// near enough), not with the answer time; `confirmed_at` keeps that.
+    /// A meal chosen before the last "Reset taste" logs no event, so a
+    /// reset holds; the entry is still marked eaten.
     @discardableResult
     public func confirm(_ id: MealHistoryEntry.ID, ate: Bool) throws -> Bool {
-        try database.write { db in
+        let time = clock.now().timeIntervalSince1970
+        return try database.write { db in
             guard let entry = try Self.fetch(db, uid: id), entry.confirmation == .pending else { return false }
             let answer: MealConfirmation = ate ? .eaten : .notEaten
-            let now = clock.now().timeIntervalSince1970
             try db.execute(
                 sql: "UPDATE meal_history SET confirmation = ?, confirmed_at = ?, updated_at = ? WHERE uid = ?",
-                arguments: [answer.rawValue, now, now, id])
-            if ate {
+                arguments: [answer.rawValue, time, time, id])
+            let resetAt = try SettingsRepository.tasteResetAt(db)
+            if ate, resetAt.map({ entry.chosenAt >= $0 }) ?? true {
                 try events.insert(db, kind: .confirmedEaten, dishId: entry.dishId, sessionId: entry.sessionId,
-                                  mode: entry.mode, slot: entry.slot)
+                                  mode: entry.mode, slot: entry.slot, at: entry.chosenAt)
             }
             return true
         }
@@ -88,21 +100,23 @@ public struct MealHistoryRepository: Sendable {
     }
 
     /// Entries still waiting for "Did you eat it?", newest first.
-    public func pending() throws -> [MealHistoryEntry] {
+    public func pending(limit: Int = defaultLimit) throws -> [MealHistoryEntry] {
         try database.read { db in
             try Row.fetchAll(
                 db,
-                sql: "SELECT * FROM meal_history WHERE confirmation = ? ORDER BY chosen_at DESC, id DESC",
-                arguments: [MealConfirmation.pending.rawValue]
+                sql: "SELECT * FROM meal_history WHERE confirmation = ? ORDER BY chosen_at DESC, id DESC LIMIT ?",
+                arguments: [MealConfirmation.pending.rawValue, limit]
             ).compactMap(Self.mapRow)
         }
     }
 
     /// Removes one entry. Its taste events stay; "Forget this dish" or
-    /// "Reset taste" clears those.
-    public func remove(_ id: MealHistoryEntry.ID) throws {
-        try database.write { db in
+    /// "Reset taste" clears those. Returns false when no entry has that id.
+    @discardableResult
+    public func remove(_ id: MealHistoryEntry.ID) throws -> Bool {
+        try database.erase { db in
             try db.execute(sql: "DELETE FROM meal_history WHERE uid = ?", arguments: [id])
+            return db.changesCount > 0
         }
     }
 

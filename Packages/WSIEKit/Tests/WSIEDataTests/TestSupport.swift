@@ -1,3 +1,4 @@
+import DishEngine
 import Foundation
 import GRDB
 @testable import WSIEData
@@ -37,9 +38,56 @@ enum Fixture {
     /// 2026-12-10 12:00:00 UTC.
     static let start = Date(timeIntervalSince1970: 1_796_904_000)
 
-    static func store(clock: TestClock = TestClock(), retention: EventRetention = .init(),
+    static func store(clock: TestClock = TestClock(), config: EngineConfig = .default,
                       ids: InstallIds = InstallIds()) throws -> DataStore {
-        try DataStore.inMemory(clock: clock.wall, retention: retention, makeInstallId: { ids.next() })
+        try DataStore.inMemory(clock: clock.wall, config: config, makeInstallId: { ids.next() })
+    }
+
+    /// The default engine config with a smaller event log.
+    static func config(maxEvents: Int = EngineConfig.default.historyMax,
+                       maxAgeDays: Double = EngineConfig.default.historyDays) -> EngineConfig {
+        var config = EngineConfig.default
+        config.historyMax = maxEvents
+        config.historyDays = maxAgeDays
+        return config
+    }
+
+    static let yelpPlace = place(.yelp, "yelp-business-1")
+    static let applePlace = place(.apple, "apple-place-1")
+
+    /// A place the test knows is valid.
+    static func place(_ source: PlaceSource, _ id: String) -> PlaceRef {
+        try! PlaceRef(source: source, id: id)
+    }
+}
+
+/// A database file in a fresh temporary folder, removed with its `-wal`
+/// and `-shm` when the test ends.
+final class TemporaryDatabaseFile {
+    let folder: URL
+    let url: URL
+
+    init() throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent("wsie-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        url = folder.appendingPathComponent("wsie.sqlite")
+    }
+
+    deinit {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    /// The database, its `-wal` and its `-shm`, as they are on disk now.
+    func files() -> [(name: String, bytes: Data)] {
+        ["", "-wal", "-shm"].map { suffix in
+            (url.lastPathComponent + suffix, FileManager.default.contents(atPath: url.path + suffix) ?? Data())
+        }
+    }
+
+    /// The files that contain `text` (UTF-8) anywhere in their bytes.
+    func filesContaining(_ text: String) -> [String] {
+        let needle = Data(text.utf8)
+        return files().filter { $0.bytes.range(of: needle) != nil }.map(\.name)
     }
 }
 
@@ -61,6 +109,21 @@ extension AppDatabase {
     func columnNames(_ table: String) throws -> [String] {
         try read { db in
             try Row.fetchAll(db, sql: "PRAGMA table_info(\(table))").map { row -> String in row["name"] }
+        }
+    }
+
+    /// The columns of each unique index or constraint on `table`.
+    func uniqueColumns(_ table: String) throws -> [[String]] {
+        try read { db in
+            try Row.fetchAll(db, sql: "PRAGMA index_list(\(table))")
+                .filter { row in (row["unique"] as Int) == 1 }
+                .map { row -> [String] in
+                    let index: String = row["name"]
+                    // An expression part has no column name.
+                    return try Row.fetchAll(db, sql: "PRAGMA index_info(\(index))").map { info in
+                        (info["name"] as String?) ?? "(expression)"
+                    }
+                }
         }
     }
 
@@ -94,6 +157,17 @@ extension AppDatabase {
     func updatedAt(_ table: String, uid: String) throws -> Double? {
         try read { db in
             try Double.fetchOne(db, sql: "SELECT updated_at FROM \(table) WHERE uid = ?", arguments: [uid])
+        }
+    }
+
+    /// Makes every insert into `taste_event` fail, so a test can show that
+    /// a write spanning two tables rolls back whole.
+    func refuseTasteEvents() throws {
+        try write { db in
+            try db.execute(sql: """
+                CREATE TRIGGER refuse_events BEFORE INSERT ON taste_event
+                BEGIN SELECT RAISE(ABORT, 'refused'); END
+                """)
         }
     }
 }

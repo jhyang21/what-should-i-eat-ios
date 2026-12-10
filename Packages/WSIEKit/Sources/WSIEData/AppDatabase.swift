@@ -42,8 +42,9 @@ public final class AppDatabase: Sendable {
     static func configuration() -> Configuration {
         var configuration = Configuration()
         configuration.foreignKeysEnabled = true
-        // Deleted rows are overwritten, so "Reset taste" and "Delete
-        // everything" do not leave the old content in free pages or the WAL.
+        // Deleted content is overwritten with zeros in the main file. This
+        // does not reach the WAL: old frames keep the old page images until
+        // a checkpoint truncates the log. `erase` does that.
         configuration.prepareDatabase { db in
             try db.execute(sql: "PRAGMA secure_delete = ON")
         }
@@ -58,6 +59,30 @@ public final class AppDatabase: Sendable {
     func write<T>(_ block: (Database) throws -> T) throws -> T {
         try writer.write(block)
     }
+
+    /// Every write that removes or replaces something the user asked to
+    /// remove goes through here: "Delete everything", "Reset taste",
+    /// "Forget this dish", removing a saved meal or a history entry, editing
+    /// a note, and saving restrictions. After the transaction commits, a
+    /// truncating checkpoint copies the zeroed pages into the main file and
+    /// empties the `-wal`, so the old text is in neither file.
+    /// `EraseTests` scans the files on disk for each path.
+    @discardableResult
+    func erase<T>(_ block: (Database) throws -> T) throws -> T {
+        let result = try writer.write(block)
+        // The barrier waits for open reads, which would otherwise keep the
+        // log from being truncated.
+        try writer.barrierWriteWithoutTransaction { db in
+            try db.checkpoint(.truncate)
+        }
+        return result
+    }
+}
+
+/// A row the same transaction just wrote could not be read back.
+struct MissingRow: Error, Hashable {
+    let table: String
+    let key: String
 }
 
 /// Row helpers shared by the repositories.
@@ -83,7 +108,9 @@ enum Columns {
         let source: String? = row["place_provider"]
         let id: String? = row["place_id"]
         guard let source, let id else { return nil }
-        return PlaceRef(source: PlaceSource(source), id: id)
+        // The schema refuses empty parts; a blank one (written by a sync)
+        // reads as no place rather than failing the whole row.
+        return try? PlaceRef(source: PlaceSource(source), id: id)
     }
 
     /// Trims a user's text; empty becomes nil.

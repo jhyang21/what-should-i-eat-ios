@@ -1,28 +1,30 @@
 import Foundation
 import GRDB
 
-/// The one settings row: install id, telemetry switch and the engine's
-/// pacing memory.
+/// The one settings row: install id, telemetry switch, the engine's pacing
+/// memory and the time of the last "Reset taste".
 public struct SettingsRepository: Sendable {
     let database: AppDatabase
     let makeInstallId: @Sendable () -> String
 
     /// `makeInstallId` is injected so UI fixtures get a stable id.
-    public init(database: AppDatabase,
-                makeInstallId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }) {
+    init(database: AppDatabase, makeInstallId: @escaping @Sendable () -> String) {
         self.database = database
         self.makeInstallId = makeInstallId
     }
 
     /// The anonymous install id telemetry sends. Minted on first read, and
-    /// again after "Delete everything".
+    /// again after "Delete everything". A plain read once minted; the write
+    /// sets the id only if it is still empty, so two first reads agree.
     public func installId() throws -> String {
-        try database.write { db in
-            if let id = try String.fetchOne(db, sql: "SELECT install_id FROM settings WHERE id = 1") {
-                return id
-            }
-            let id = makeInstallId()
-            try db.execute(sql: "UPDATE settings SET install_id = ? WHERE id = 1", arguments: [id])
+        if let id = try database.read({ db in try Self.installId(db) }) {
+            return id
+        }
+        let minted = makeInstallId()
+        return try database.write { db in
+            try db.execute(
+                sql: "UPDATE settings SET install_id = ? WHERE id = 1 AND install_id IS NULL", arguments: [minted])
+            guard let id = try Self.installId(db) else { throw MissingRow(table: "settings", key: "install_id") }
             return id
         }
     }
@@ -51,7 +53,17 @@ public struct SettingsRepository: Sendable {
         }
     }
 
+    static func installId(_ db: Database) throws -> String? {
+        try String.fetchOne(db, sql: "SELECT install_id FROM settings WHERE id = 1")
+    }
+
     static func previousOpener(_ db: Database) throws -> String? {
         try String.fetchOne(db, sql: "SELECT previous_opener FROM settings WHERE id = 1")
+    }
+
+    /// When the user last chose "Reset taste", or nil.
+    static func tasteResetAt(_ db: Database) throws -> Date? {
+        try Double.fetchOne(db, sql: "SELECT taste_reset_at FROM settings WHERE id = 1")
+            .map { Date(timeIntervalSince1970: $0) }
     }
 }

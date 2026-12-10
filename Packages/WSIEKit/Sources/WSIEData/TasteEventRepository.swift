@@ -6,13 +6,16 @@ import GRDB
 ///
 /// Callers record an `impression` only once the dish is on screen, and
 /// `accepted` only on an explicit tap. Every write trims the log to
-/// `retention`, so it never grows past what the engine reads.
+/// `EventRetention.maxEvents`, dropping zero-signal events (impressions)
+/// before any event that carries a signal. Nothing is deleted by age on a
+/// write: a clock that jumps ahead must not wipe the log. `pruneExpired`
+/// does the age trim, and refuses when the clock looks wrong.
 public struct TasteEventRepository: Sendable {
     let database: AppDatabase
     let clock: WallClock
     let retention: EventRetention
 
-    public init(database: AppDatabase, clock: WallClock, retention: EventRetention = .init()) {
+    init(database: AppDatabase, clock: WallClock, retention: EventRetention) {
         self.database = database
         self.clock = clock
         self.retention = retention
@@ -21,14 +24,15 @@ public struct TasteEventRepository: Sendable {
     /// Appends one event stamped with the clock's time.
     public func record(_ kind: HistoryEvent.Kind, dishId: String, sessionId: String?,
                        mode: SessionMode, slot: String? = nil) throws {
+        let now = clock.now()
         try database.write { db in
-            try insert(db, kind: kind, dishId: dishId, sessionId: sessionId, mode: mode, slot: slot)
+            try insert(db, kind: kind, dishId: dishId, sessionId: sessionId, mode: mode, slot: slot, at: now)
         }
     }
 
-    /// The log as the engine reads it: events inside the retention window
-    /// at the clock's time (none from the future), at most `maxEvents`,
-    /// oldest first.
+    /// The log as the engine reads it: known kinds and modes inside the
+    /// retention window at the clock's time (none from the future), at most
+    /// `maxEvents`, oldest first.
     public func engineHistory() throws -> [HistoryEvent] {
         let now = clock.now()
         return try database.read { db in try engineHistory(db, now: now) }
@@ -38,59 +42,90 @@ public struct TasteEventRepository: Sendable {
         try database.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM taste_event") ?? 0 }
     }
 
-    /// "Forget this dish": deletes every event for it.
-    public func forgetDish(_ dishId: String) throws {
-        try database.write { db in
-            try db.execute(sql: "DELETE FROM taste_event WHERE dish_id = ?", arguments: [dishId])
+    /// Deletes events older than the retention window. Returns how many
+    /// went, or nil without deleting when the clock reads more than
+    /// `EventRetention.pruneClockToleranceDays` past the newest event: the
+    /// clock may be wrong, and the read filter hides old events anyway.
+    /// The app calls this once a launch.
+    @discardableResult
+    public func pruneExpired() throws -> Int? {
+        let now = clock.now()
+        return try database.write { db in
+            guard let newest = try Double.fetchOne(db, sql: "SELECT MAX(occurred_at) FROM taste_event") else {
+                return 0
+            }
+            let tolerance = EventRetention.pruneClockToleranceDays * 86_400
+            guard now.timeIntervalSince1970 - newest <= tolerance else { return nil }
+            try db.execute(
+                sql: "DELETE FROM taste_event WHERE occurred_at < ?", arguments: [retention.cutoff(now)])
+            return db.changesCount
         }
     }
 
-    /// "Reset taste": clears the log and nothing else. Restrictions, saved
-    /// meals, history and settings stay.
-    public func removeAll() throws {
-        try database.write { db in
-            try db.execute(sql: "DELETE FROM taste_event")
+    /// "Forget this dish": deletes every event for it.
+    public func forgetDish(_ dishId: String) throws {
+        try database.erase { db in
+            try db.execute(sql: "DELETE FROM taste_event WHERE dish_id = ?", arguments: [dishId])
         }
     }
 
     // MARK: Inside a transaction
 
+    /// Appends one event stamped `at`, then applies the count cap.
     func insert(_ db: Database, kind: HistoryEvent.Kind, dishId: String, sessionId: String?,
-                mode: SessionMode, slot: String?) throws {
-        let now = clock.now()
+                mode: SessionMode, slot: String?, at time: Date) throws {
         try db.execute(
             sql: """
                 INSERT INTO taste_event (uid, dish_id, kind, occurred_at, session_id, mode, slot)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
-            arguments: [Columns.newUid(), dishId, kind.rawValue, now.timeIntervalSince1970, sessionId, mode.rawValue,
-                        slot])
-        try prune(db, now: now)
+            arguments: [Columns.newUid(), dishId, kind.rawValue, time.timeIntervalSince1970, sessionId,
+                        mode.rawValue, slot])
+        try capCount(db)
     }
 
-    func prune(_ db: Database, now: Date) throws {
-        try db.execute(sql: "DELETE FROM taste_event WHERE occurred_at < ?", arguments: [retention.cutoff(now)])
+    /// Keeps at most `maxEvents`: every signal-carrying event before any
+    /// zero-signal one, then the most recently recorded. The cap ranks by
+    /// recording order (`id`), not by timestamp, so an event stamped by a
+    /// clock set ahead does not outlive the events recorded after it.
+    /// Owner of a change: the sync phase, whose imported events get new ids
+    /// and will need ranking by time.
+    func capCount(_ db: Database) throws {
+        let count = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM taste_event") ?? 0
+        guard count > retention.maxEvents else { return }
+        let zero = retention.zeroSignalKinds
+        var arguments = StatementArguments(zero)
+        arguments += [retention.maxEvents]
         try db.execute(
             sql: """
                 DELETE FROM taste_event WHERE id NOT IN (
-                  SELECT id FROM taste_event ORDER BY occurred_at DESC, id DESC LIMIT ?
+                  SELECT id FROM taste_event
+                  ORDER BY kind NOT IN (\(Self.placeholders(zero.count))) DESC, id DESC
+                  LIMIT ?
                 )
                 """,
-            arguments: [retention.maxEvents])
+            arguments: arguments)
     }
 
     func engineHistory(_ db: Database, now: Date) throws -> [HistoryEvent] {
+        // Unknown kinds and modes (a newer build or a sync wrote them) are
+        // filtered here, before the limit, so they never crowd out events
+        // the engine can use. They stay stored.
+        var arguments: StatementArguments = [retention.cutoff(now), now.timeIntervalSince1970]
+        arguments += StatementArguments(Self.knownKinds)
+        arguments += StatementArguments(Self.knownModes)
+        arguments += [retention.maxEvents]
         let rows = try Row.fetchAll(
             db,
             sql: """
                 SELECT dish_id, kind, occurred_at, mode, slot FROM taste_event
                 WHERE occurred_at >= ? AND occurred_at <= ?
+                  AND kind IN (\(Self.placeholders(Self.knownKinds.count)))
+                  AND mode IN (\(Self.placeholders(Self.knownModes.count)))
                 ORDER BY occurred_at DESC, id DESC
                 LIMIT ?
                 """,
-            arguments: [retention.cutoff(now), now.timeIntervalSince1970, retention.maxEvents])
-        // A row whose kind or mode this build does not know (a newer build
-        // or a sync wrote it) is skipped, not guessed at, and kept.
+            arguments: arguments)
         return rows.reversed().compactMap { row -> HistoryEvent? in
             let kind: String = row["kind"]
             let mode: String = row["mode"]
@@ -101,5 +136,23 @@ public struct TasteEventRepository: Sendable {
                 dishId: row["dish_id"], type: type, timestamp: Columns.date(row, "occurred_at"),
                 slot: row["slot"], mode: sessionMode)
         }
+    }
+
+    // MARK: Known values
+
+    static let knownKinds = HistoryEvent.Kind.allCases.map(\.rawValue).sorted()
+
+    /// `SessionMode` is not `CaseIterable`. The exhaustive switch stops
+    /// compiling when the engine adds a mode, so this list cannot fall
+    /// behind.
+    static let knownModes = [SessionMode.guided, .instant].map { mode -> String in
+        switch mode {
+        case .guided, .instant: mode.rawValue
+        }
+    }
+
+    /// `?, ?, ?` for an `IN` list; `NULL` when empty, which matches nothing.
+    static func placeholders(_ count: Int) -> String {
+        count == 0 ? "NULL" : Array(repeating: "?", count: count).joined(separator: ", ")
     }
 }

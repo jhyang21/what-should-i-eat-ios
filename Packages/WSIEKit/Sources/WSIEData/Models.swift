@@ -42,9 +42,34 @@ public struct PlaceRef: Sendable, Hashable, Codable {
     public let source: PlaceSource
     public let id: String
 
-    public init(source: PlaceSource, id: String) {
+    /// A source or id that is empty or only spaces.
+    public struct Invalid: Error, Hashable {
+        public let source: String
+        public let id: String
+    }
+
+    /// Throws `Invalid` when either part is blank, so a half place never
+    /// reaches the store or a lookup. JSON decoding runs the same check.
+    public init(source: PlaceSource, id: String) throws {
+        guard !Self.isBlank(source.rawValue), !Self.isBlank(id) else {
+            throw Invalid(source: source.rawValue, id: id)
+        }
         self.source = source
         self.id = id
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case source, id
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(source: container.decode(PlaceSource.self, forKey: .source),
+                      id: container.decode(String.self, forKey: .id))
+    }
+
+    private static func isBlank(_ text: String) -> Bool {
+        text.allSatisfy(\.isWhitespace)
     }
 }
 
@@ -78,19 +103,33 @@ public struct MealHistoryEntry: Sendable, Hashable, Identifiable {
     public let confirmedAt: Date?
 }
 
-/// How much of the event log to keep. The defaults match what the engine
-/// reads (spec section 6: at most 1,000 events or one year).
-public struct EventRetention: Sendable, Hashable {
-    public var maxEvents: Int
-    public var maxAgeDays: Double
+/// How much of the event log to keep, taken from the `EngineConfig` the app
+/// gives the engine, so the store keeps exactly what the engine reads
+/// (spec section 6).
+struct EventRetention: Sendable, Hashable {
+    /// `EngineConfig.historyMax`: the most events stored and read.
+    let maxEvents: Int
+    /// `EngineConfig.historyDays`: older events are not read, and
+    /// `TasteEventRepository.pruneExpired` deletes them.
+    let maxAgeDays: Double
+    /// Raw values of the kinds whose `EngineConfig.signals` weight is zero
+    /// (today only `impression`). The count cap drops these first. A kind
+    /// this build does not know counts as a signal and is kept.
+    let zeroSignalKinds: [String]
 
-    public init(maxEvents: Int, maxAgeDays: Double) {
-        self.maxEvents = maxEvents
-        self.maxAgeDays = maxAgeDays
-    }
+    /// How far the clock may read past the newest stored event before
+    /// `pruneExpired` refuses to run. A clock set years ahead would
+    /// otherwise delete the whole log by age. Refusing costs nothing: the
+    /// read filter already hides old events and the count cap bounds the
+    /// size. Seven days covers a weekly user. Owner: data layer; revisit
+    /// if a sync brings a trusted server time.
+    static let pruneClockToleranceDays: Double = 7
 
-    public init(config: EngineConfig = .default) {
-        self.init(maxEvents: config.historyMax, maxAgeDays: config.historyDays)
+    init(config: EngineConfig) {
+        maxEvents = config.historyMax
+        maxAgeDays = config.historyDays
+        // Learning reads `signals[kind] ?? 0`, so a missing weight is zero.
+        zeroSignalKinds = TasteEventRepository.knownKinds.filter { (config.signals[$0] ?? 0) == 0 }
     }
 
     /// The oldest timestamp kept at `now`, in seconds since 1970.

@@ -3,7 +3,9 @@ import Foundation
 import GRDB
 
 /// Every repository over one database and one clock: what the composition
-/// root builds once and hands to services and features.
+/// root builds once and hands to services and features. This is the only
+/// way to get a repository, so they all share the clock and the retention
+/// the engine uses.
 public struct DataStore: Sendable {
     public let database: AppDatabase
     public let clock: WallClock
@@ -13,30 +15,33 @@ public struct DataStore: Sendable {
     public let history: MealHistoryRepository
     public let settings: SettingsRepository
 
-    public init(database: AppDatabase, clock: WallClock = .system, retention: EventRetention = .init(),
+    /// `config` must be the `EngineConfig` the app gives the engine: the
+    /// event log keeps what the engine reads (`historyMax`, `historyDays`)
+    /// and drops zero-signal kinds first (`signals`).
+    public init(database: AppDatabase, clock: WallClock = .system, config: EngineConfig = .default,
                 makeInstallId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }) {
         self.database = database
         self.clock = clock
-        let events = TasteEventRepository(database: database, clock: clock, retention: retention)
+        let events = TasteEventRepository(database: database, clock: clock, retention: EventRetention(config: config))
         self.events = events
         restrictions = RestrictionRepository(database: database)
-        savedMeals = SavedMealRepository(database: database, clock: clock)
+        savedMeals = SavedMealRepository(database: database, clock: clock, events: events)
         history = MealHistoryRepository(database: database, clock: clock, events: events)
         settings = SettingsRepository(database: database, makeInstallId: makeInstallId)
     }
 
     /// The store on disk at `url`, or at `DatabaseLocation.defaultURL()`.
-    public static func onDisk(url: URL? = nil, clock: WallClock = .system) throws -> DataStore {
-        try DataStore(database: AppDatabase.onDisk(url: url), clock: clock)
+    public static func onDisk(url: URL? = nil, clock: WallClock = .system,
+                              config: EngineConfig = .default) throws -> DataStore {
+        try DataStore(database: AppDatabase.onDisk(url: url), clock: clock, config: config)
     }
 
     /// An empty store in memory, for tests and UI fixtures.
     public static func inMemory(
-        clock: WallClock, retention: EventRetention = .init(),
+        clock: WallClock, config: EngineConfig = .default,
         makeInstallId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }
     ) throws -> DataStore {
-        try DataStore(database: AppDatabase.inMemory(), clock: clock, retention: retention,
-                  makeInstallId: makeInstallId)
+        try DataStore(database: AppDatabase.inMemory(), clock: clock, config: config, makeInstallId: makeInstallId)
     }
 
     // MARK: Engine inputs
@@ -61,9 +66,14 @@ public struct DataStore: Sendable {
     // MARK: Reset paths
 
     /// "Reset taste": clears the event log only (spec section 6: reset
-    /// equals cold start; restrictions stay).
+    /// equals cold start; restrictions stay). The reset time is kept, so a
+    /// meal chosen before it and confirmed after logs nothing.
     public func resetTaste() throws {
-        try events.removeAll()
+        let time = clock.now().timeIntervalSince1970
+        try database.erase { db in
+            try db.execute(sql: "DELETE FROM taste_event")
+            try db.execute(sql: "UPDATE settings SET taste_reset_at = ? WHERE id = 1", arguments: [time])
+        }
     }
 
     /// "Delete everything": clears every user table in one transaction and
@@ -71,12 +81,16 @@ public struct DataStore: Sendable {
     /// telemetry after the wipe cannot be linked to before. The telemetry
     /// switch keeps its value: a wipe never turns telemetry back on.
     public func deleteEverything() throws {
-        try database.write { db in
+        try database.erase { db in
             for table in Schema.userTables {
                 try db.execute(sql: "DELETE FROM \(table)")
             }
             try db.execute(
-                sql: "UPDATE settings SET install_id = NULL, adaptable_opt_in = 0, previous_opener = NULL WHERE id = 1")
+                sql: """
+                    UPDATE settings SET install_id = NULL, adaptable_opt_in = 0, previous_opener = NULL,
+                      taste_reset_at = NULL
+                    WHERE id = 1
+                    """)
         }
     }
 }

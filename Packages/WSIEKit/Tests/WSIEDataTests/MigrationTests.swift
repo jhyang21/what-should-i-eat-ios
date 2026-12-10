@@ -13,7 +13,8 @@ struct MigrationTests {
     /// that has shipped never changes: write a new one instead. When you add
     /// a migration, the failure message prints the value to add here.
     static let frozen: [String: UInt64] = [
-        "v1": 0x8342_9216_e772_05d5,
+        // Changed once before v1 shipped, to add settings.taste_reset_at.
+        "v1": 0x40ab_efe9_8a04_21f8,
     ]
 
     /// Rows written in each version's own shape, before the later
@@ -43,7 +44,12 @@ struct MigrationTests {
                     VALUES ('seed-v1-meal', 'seed-v1-dish', ?, 'seed-v1-session', 'instant', ?)
                     """,
                 arguments: [time, time])
-            try db.execute(sql: "UPDATE settings SET install_id = 'seed-v1-install', previous_opener = 'seed' WHERE id = 1")
+            try db.execute(
+                sql: """
+                    UPDATE settings SET install_id = 'seed-v1-install', previous_opener = 'seed', taste_reset_at = ?
+                    WHERE id = 1
+                    """,
+                arguments: [time - 60])
         },
     ]
 
@@ -145,12 +151,12 @@ struct MigrationTests {
             let first = try DataStore.onDisk(url: url, clock: clock.wall)
             try first.restrictions.save(RestrictionSettings(presets: ["vegan"]))
             try first.events.record(.accepted, dishId: "pho-bo", sessionId: "s1", mode: .guided)
-            mealId = try first.savedMeals.save(dishId: "pho-bo").id
+            mealId = try first.savedMeals.save(dishId: "pho-bo", sessionId: "s1", mode: .guided).meal.id
         }
         let second = try DataStore.onDisk(url: url, clock: clock.wall)
         #expect(try second.database.appliedMigrations() == Schema.migrations.map(\.id))
         #expect(try second.restrictions.load().presets == ["vegan"])
-        #expect(try second.events.count() == 1)
+        #expect(try second.events.count() == 2)
         #expect(try second.savedMeals.meal(mealId) != nil, "ids must survive a relaunch")
         #expect(try second.database.rowCount("settings") == 1)
     }
@@ -184,12 +190,14 @@ struct StableValueTests {
     @Test("a place source this build does not know survives save, load and JSON")
     func unknownPlaceSourceRoundTrips() throws {
         let store = try Fixture.store()
-        let place = PlaceRef(source: PlaceSource("newmaps"), id: "newmaps-place-1")
+        let place = try PlaceRef(source: PlaceSource("newmaps"), id: "newmaps-place-1")
 
-        let saved = try store.savedMeals.save(dishId: "pho-bo", place: place, note: "corner spot")
+        let saved = try store.savedMeals.save(dishId: "pho-bo", place: place, note: "corner spot", sessionId: nil,
+                                              mode: .guided).meal
         #expect(try store.savedMeals.meal(saved.id)?.place == place)
-        #expect(try store.savedMeals.isSaved(dishId: "pho-bo", place: place))
-        #expect(try store.savedMeals.save(dishId: "pho-bo", place: place).id == saved.id)
+        #expect(try store.savedMeals.meal(dishId: "pho-bo", place: place)?.id == saved.id)
+        #expect(try store.savedMeals.save(dishId: "pho-bo", place: place, sessionId: nil, mode: .guided).meal.id
+            == saved.id)
 
         let entry = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided, place: place)
         #expect(try store.history.entry(entry.id)?.place == place)
@@ -243,7 +251,7 @@ struct StableValueTests {
         #expect(try store.history.all().isEmpty)
         #expect(try store.database.rowCount("meal_history") == 1)
         let meal = try #require(try store.savedMeals.meal("future-4"))
-        #expect(meal.place == PlaceRef(source: PlaceSource("newmaps"), id: "p1"))
+        #expect(meal.place == Fixture.place(PlaceSource("newmaps"), "p1"))
     }
 
     @Test("the event log is append-only")
@@ -257,12 +265,72 @@ struct StableValueTests {
         #expect(try store.events.count() == 0)
     }
 
+    /// User tables without a `uid`, and why. Every other user table must
+    /// have `uid TEXT NOT NULL UNIQUE`.
+    static let withoutUid: [String: String] = [
+        // A set replaced whole on every save, so a row id would change each
+        // time. The preset id is the row's own key (UNIQUE); a sync merges
+        // on the value.
+        "restriction_preset": "keyed by preset_id",
+        // The same; the entry text is the key (UNIQUE in any letter case).
+        "restriction_custom": "keyed by entry",
+    ]
+
+    /// User tables without `updated_at`, and why. Every other user table
+    /// must have `updated_at REAL NOT NULL`.
+    static let withoutUpdatedAt: [String: String] = [
+        // Rows are never edited, only replaced.
+        "restriction_preset": "replaced, never edited",
+        "restriction_custom": "replaced, never edited",
+        // Append-only (a trigger refuses updates): occurred_at is its only
+        // time.
+        "taste_event": "append-only",
+    ]
+
+    @Test("every user table has a uid and updated_at, or a written reason not to")
+    func syncColumns() throws {
+        let database = try AppDatabase.inMemory()
+        let exempt = Set(Self.withoutUid.keys).union(Self.withoutUpdatedAt.keys)
+        #expect(exempt.isSubset(of: Schema.userTables), "an exception names a table that is not a user table")
+        for table in Schema.userTables {
+            let columns = try database.read { db in try Row.fetchAll(db, sql: "PRAGMA table_info(\(table))") }
+            func column(_ name: String) -> Row? {
+                columns.first { row in (row["name"] as String) == name }
+            }
+
+            if Self.withoutUid[table] == nil {
+                let uid = try #require(column("uid"), "\(table) has no uid")
+                #expect((uid["type"] as String) == "TEXT" && (uid["notnull"] as Int) == 1, "\(table).uid")
+                #expect(try database.uniqueColumns(table).contains(["uid"]), "\(table).uid is not UNIQUE")
+            } else {
+                #expect(column("uid") == nil, "\(table) has a uid now: drop it from withoutUid")
+            }
+            if Self.withoutUpdatedAt[table] == nil {
+                let updatedAt = try #require(column("updated_at"), "\(table) has no updated_at")
+                #expect((updatedAt["type"] as String) == "REAL" && (updatedAt["notnull"] as Int) == 1,
+                        "\(table).updated_at")
+            } else {
+                #expect(column("updated_at") == nil, "\(table) has updated_at now: drop it from withoutUpdatedAt")
+            }
+        }
+    }
+
+    @Test("a place needs a source and an id that are not blank, in code and in JSON")
+    func placeRefValidates() throws {
+        #expect(throws: PlaceRef.Invalid.self) { try PlaceRef(source: PlaceSource(""), id: "x") }
+        #expect(throws: PlaceRef.Invalid.self) { try PlaceRef(source: .yelp, id: "  ") }
+        #expect(throws: (any Error).self) {
+            try JSONDecoder().decode(PlaceRef.self, from: Data(#"{"source":"yelp","id":""}"#.utf8))
+        }
+        #expect(try PlaceRef(source: .yelp, id: "b1").id == "b1")
+    }
+
     @Test("every row the user makes gets its own uid")
     func uidsAreUnique() throws {
         let store = try Fixture.store()
         for dish in ["a", "b", "c"] {
             try store.events.record(.impression, dishId: dish, sessionId: nil, mode: .guided)
-            try store.savedMeals.save(dishId: dish)
+            try store.savedMeals.save(dishId: dish, sessionId: nil, mode: .guided)
             try store.history.record(dishId: dish, sessionId: nil, mode: .guided)
         }
         let uids = try store.database.read { db in
@@ -270,8 +338,10 @@ struct StableValueTests {
                 db,
                 sql: "SELECT uid FROM taste_event UNION ALL SELECT uid FROM saved_meal UNION ALL SELECT uid FROM meal_history")
         }
-        #expect(uids.count == 9)
-        #expect(Set(uids).count == 9)
+        // Per dish: an impression, a saved event, an accepted event, a saved
+        // meal and a history entry.
+        #expect(uids.count == 15)
+        #expect(Set(uids).count == 15)
         #expect(uids.allSatisfy { UUID(uuidString: $0) != nil })
     }
 }

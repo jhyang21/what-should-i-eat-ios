@@ -11,7 +11,8 @@ struct YelpColumnGuardTests {
     /// The whole schema, column by column. Updating this list is a review
     /// step: a new column must not hold provider content.
     static let expected: [String: [String]] = [
-        "settings": ["id", "install_id", "telemetry_enabled", "adaptable_opt_in", "previous_opener"],
+        "settings": ["id", "install_id", "telemetry_enabled", "adaptable_opt_in", "previous_opener",
+                     "taste_reset_at"],
         "restriction_preset": ["position", "preset_id"],
         "restriction_custom": ["position", "entry"],
         "taste_event": ["id", "uid", "dish_id", "kind", "occurred_at", "session_id", "mode", "slot"],

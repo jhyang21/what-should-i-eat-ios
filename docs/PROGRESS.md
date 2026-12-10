@@ -9,7 +9,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc, glyph spec in progress on `design-directions`. |
 | 3 | Engine + catalogue | In progress | Vocabulary files on `catalogue-foundations`; allergen audit running. Engine code starts after PR #1 merges. |
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
-| 5 | Data layer | In progress | `WSIEData` written on `data-layer`; 50 tests pass locally against a GRDB stand-in over SQLite. Builds in CI once `engine` is in its base. Open questions in the decisions log. |
+| 5 | Data layer | In progress | `WSIEData` written on `data-layer`; 69 tests pass locally against a GRDB stand-in over SQLite. Builds in CI once `engine` is in its base. Open questions in the decisions log. |
 | 6 | Design module + tour | Not started | Needs Checkpoint 1 |
 | 7 | Services | Not started | |
 | 8 | App shell | Not started | |
@@ -63,8 +63,10 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 - 2026-12-10: data layer schema rules (each held by a test in
   `WSIEDataTests`): migrations run forward only and never change once
   shipped (fingerprint test); every release adds a seed and the upgrade is
-  tested from every earlier version; user rows carry a `uid` (the public and
-  sync id) and changed rows an `updated_at`; `taste_event` is append-only
+  tested from every earlier version; every user table has
+  `uid TEXT NOT NULL UNIQUE` (the public and sync id) and `updated_at`,
+  except tables named with a reason in the test's exception lists
+  (`syncColumns`); `taste_event` is append-only
   (trigger); enum columns have no value lists, so older builds keep and skip
   values they do not know. Saved meals store dish id, place source + id
   and the user's note only.
@@ -75,9 +77,32 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 - 2026-12-10: telemetry defaults on (anonymous counts, no location, no
   free text, in-app off switch, as the plan says), and "Delete everything"
   keeps the telemetry choice. Owner to confirm at Checkpoint 2.
-- 2026-12-10: P2, owner "widgets phase": widgets need the database in an
-  app-group container (entitlement in `project.yml`). `DataStore.onDisk(url:)`
-  already takes the location; nothing else changes.
+- 2026-12-10: the database file stays in Application Support for v1.
+  Widgets (P2, owner "widgets phase") need it in an app-group container,
+  which takes more than a new path: an entitlement in `project.yml`; a
+  one-time move of the file with its `-wal` and `-shm` (or a checkpoint
+  first), done before any connection opens and safe to retry if the app
+  dies halfway; and handling suspension, since iOS kills an app that holds
+  a lock on a shared-container SQLite file while suspended. Tests that move
+  will need: the move from every earlier version's file, a move cut off
+  halfway and run again, data intact after the move, a second process
+  (the widget) reading while the app writes, and no open lock when the app
+  is suspended.
+- 2026-12-10: event log retention (engine-spec §6). The count cap drops
+  zero-signal events (impressions) first, then by recording order. The
+  age window applies on read; the age prune is a separate call
+  (`TasteEventRepository.pruneExpired`) that refuses when now is more than
+  7 days past the newest event. Owner of wiring it once a launch: the app
+  shell phase. Owner of the 7-day tolerance: the data layer; revisit if a
+  sync brings a trusted server time.
+- 2026-12-10: sync must merge `saved_meal` on its natural key (dish id +
+  place) as well as on `uid`: the same meal saved on two devices gets two
+  uids, and the table allows one row per dish and place. Owner: the sync
+  phase.
+- 2026-12-10: device backups (iCloud and computer) include this database.
+  It holds no provider content beyond place ids, which the Yelp terms
+  allow us to keep. The rule against caching other Yelp content belongs to
+  `WSIEServices` and is tested there, not here.
 - 2026-12-10: no sync tombstones in v1. Until a second replica exists, the
   first sync uploads current state, so deletes made before it lose nothing.
   Removal condition: add the tombstone table in the migration that
