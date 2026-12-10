@@ -12,7 +12,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from wsie_personal import catalogue
+from wsie_personal import catalogue, provenance
 from wsie_personal import events as ev
 from wsie_personal.baseline import BaselineEngine
 from wsie_personal.personal import PersonalEngine
@@ -48,7 +48,7 @@ def ms(fn, reps=5):
 def main():
     cat = catalogue.load()
     allowed = [True] * cat.n
-    lines = ["Python 3, best of 5, one process (ms)"]
+    lines = ["# bench_time  " + str(provenance.stamp()), "Python 3, best of 5, one process (ms)"]
     for n in (10, 100, 300):
         hist = long_log(cat, n)
         now = hist[-1].t + 1440

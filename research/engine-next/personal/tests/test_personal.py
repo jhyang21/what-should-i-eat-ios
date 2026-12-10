@@ -63,16 +63,17 @@ class PersonalTest(unittest.TestCase):
 
     def test_incremental_equals_rebuild(self):
         hist = life(CAT, "korean", 10)
-        e1 = PersonalEngine(CAT)
-        for k in range(1, 11):
-            part = [x for x in hist if x.session <= k]
-            e1.prior(part[-1].t + 600, part)
-        now = hist[-1].t + 600
-        e1.prior(now, hist)
-        e2 = PersonalEngine(CAT)
-        e2.prior(now, hist)
-        self.assertEqual(e1._state.mu, e2._state.mu)
-        self.assertEqual(e1._state.var, e2._state.var)
+        for mix in (False, True):
+            with self.subTest(mix=mix):
+                e1 = PersonalEngine(CAT).with_config(mix=mix)
+                for k in range(1, 11):
+                    part = [x for x in hist if x.session <= k]
+                    e1.prior(part[-1].t + 600, part)
+                e2 = PersonalEngine(CAT).with_config(mix=mix)
+                e2.prior(hist[-1].t + 600, hist)
+                self.assertEqual(e1._state.mu, e2._state.mu)
+                self.assertEqual(e1._state.var, e2._state.var)
+                self.assertEqual(e1._state.w_learned, e2._state.w_learned)
 
     def test_empty_log_is_cold_start(self):
         e = PersonalEngine(CAT)
@@ -131,6 +132,46 @@ class PersonalTest(unittest.TestCase):
         ms = (time.perf_counter() - t0) * 1000
         # Python is ~30-100x slower than Swift; 150 ms here is well under 5 ms there.
         self.assertLess(ms, 150)
+
+
+def noise_life(cat, sessions=40, start=2 * 1440 + 19 * 60):
+    """A log where the pick among four shown dishes follows no taste."""
+    rng = SplitMix64(11)
+    hist = []
+    for s in range(sessions):
+        t = start + s * 1440
+        shown = [rng.next_int(cat.n) for _ in range(4)]
+        d = shown[rng.next_int(4)]
+        for x in shown:
+            hist.append(ev.Event(x, ev.IMPRESSION, t, "dinner", "instant", s + 1))
+        hist.append(ev.Event(d, ev.ACCEPTED, t + 1, "dinner", "instant", s + 1))
+    return hist
+
+
+def mixed_engine():
+    return PersonalEngine(CAT).with_config(mix=True)
+
+
+class MixTest(unittest.TestCase):
+
+    def test_cold_mix_is_the_cold_prior(self):
+        now = 3 * 1440 + 12 * 60
+        a, _ = mixed_engine().prior(now, [])
+        b, _ = PersonalEngine(CAT).prior(now, [])
+        diffs = [x - y for x, y in zip(a, b)]
+        self.assertLess(max(diffs) - min(diffs), 1e-9)
+
+    def test_trusts_a_clear_taste(self):
+        hist = life(CAT, "thai", 30)
+        e = mixed_engine()
+        e.prior(hist[-1].t + 1440, hist)
+        self.assertGreater(e._state.w_learned, 0.9)
+
+    def test_distrusts_noise(self):
+        hist = noise_life(CAT)
+        e = mixed_engine()
+        e.prior(hist[-1].t + 1440, hist)
+        self.assertLess(e._state.w_learned, 0.5)
 
 
 class BaselineTest(unittest.TestCase):

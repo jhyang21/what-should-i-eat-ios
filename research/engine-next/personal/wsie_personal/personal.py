@@ -76,6 +76,12 @@ class PersonalConfig:
     wildcard_days: float = 30.0
     ucb_c: float = 1.0
     signal_types: tuple = ev.TYPES   # event types the model may read (ablation)
+    # Do no harm: mix the learned model with the unlearned one, weighted by
+    # how well each predicted this user's own past choices (Bayesian model
+    # averaging with a fixed share, Herbster & Warmuth 1998, so the weight
+    # can move back). mix_share is the share moved toward 1/2 per session.
+    mix: bool = False
+    mix_share: float = 0.02
 
 
 class Features:
@@ -163,6 +169,7 @@ class State:
         self.var = list(self.prior_var)
         self.t = None
         self.sessions = 0
+        self.w_learned = 0.5   # mixture weight of the learned model (cfg.mix)
 
     def age(self, now, cfg):
         """Random-walk drift: variance creeps back toward the prior."""
@@ -279,6 +286,9 @@ class PersonalEngine:
             if best is not None:
                 cs = cfg.choice_set_guided if mode == "guided" else cfg.choice_set_instant
                 support = list(range(cat.n)) if cs == "catalogue" or not shown else list(dict.fromkeys(shown + [best[0]]))
+                if cfg.mix:
+                    cold, _ = self._logits(t0, slot, st.prior_mu)
+                    self._mix_step(logits, cold, support, best[0])
                 self._choice_step(logits, rfx, support, best[0], best[1])
             if cfg.reject_mode != "state":
                 for d in rejected:
@@ -334,6 +344,34 @@ class PersonalEngine:
         for (k, x) in self._xfull(chosen, rfx):
             g[k] = g.get(k, 0.0) + x
         self._newton(g, {k: max(0.0, sq[k] - mean[k] ** 2) for k in mean}, w)
+
+    def _mix_step(self, learned, cold, support, chosen):
+        """Bayes update of the mixture weight from each model's predictive
+        probability of the choice (made before the choice teaches the
+        learned model), then a fixed share toward 1/2."""
+        st = self._state
+
+        def logp(lg):
+            mx = max(lg[i] for i in support)
+            return lg[chosen] - mx - math.log(sum(math.exp(lg[i] - mx) for i in support))
+
+        a = math.log(st.w_learned) + logp(learned)
+        b = math.log(1.0 - st.w_learned) + logp(cold)
+        m = max(a, b)
+        w = math.exp(a - m) / (math.exp(a - m) + math.exp(b - m))
+        st.w_learned = (1.0 - self.cfg.mix_share) * w + self.cfg.mix_share * 0.5
+
+    @staticmethod
+    def _mixed(learned, cold, w):
+        """log(w·softmax(learned) + (1 − w)·softmax(cold)) over the catalogue."""
+        ml, mc = max(learned), max(cold)
+        zl = sum(math.exp(x - ml) for x in learned)
+        zc = sum(math.exp(x - mc) for x in cold)
+        out = []
+        for x, y in zip(learned, cold):
+            p = w * math.exp(x - ml) / zl + (1.0 - w) * math.exp(y - mc) / zc
+            out.append(math.log(p) if p > 0 else -1e9)
+        return out
 
     def _reject_step(self, logits, rfx, d):
         """A rejection. trait: Laplace step on log(1 − p(d)) over the
@@ -396,7 +434,10 @@ class PersonalEngine:
         for k, name in enumerate(self.F.names):
             if st.mu[k] != st.prior_mu[k] or st.var[k] != st.prior_var[k]:
                 w[name] = [round(st.mu[k], 5), round(st.var[k], 5)]
-        return {"v": 1, "sessions": st.sessions, "t": st.t, "w": dict(sorted(w.items()))}
+        out = {"v": 1, "sessions": st.sessions, "t": st.t, "w": dict(sorted(w.items()))}
+        if self.cfg.mix:
+            out["w_learned"] = round(st.w_learned, 5)
+        return out
 
     # ---- prediction -----------------------------------------------------
 
@@ -410,6 +451,9 @@ class PersonalEngine:
         st = self._state
         st_mu = st.mu
         logits, _ = self._logits(now, slot, st_mu)
+        if self.cfg.mix:
+            cold, _ = self._logits(now, slot, st.prior_mu)
+            logits = self._mixed(logits, cold, st.w_learned)
         # Shown and passed over in the last 12 hours (short-term, not learned).
         acted = set()
         seen = {}
@@ -533,11 +577,13 @@ class PersonalEngine:
             terms.append((rfw[1] * r[1], "One of your usual %s picks" % slot))
         if r[0] > 0 and rfw[0] > 0 and r[2] < 0.2:
             terms.append((rfw[0] * r[0], "A favourite you haven't had in a few days"))
+        # With the mixture on, learned taste counts only as much as it is trusted.
+        trust = st.w_learned if self.cfg.mix else 1.0
         cu = sum(st.mu[F.index["cuisine:" + c]] for c in d["cuisines"]) / len(d["cuisines"])
         fam = st.mu[F.index["family:" + cat.families[d["cuisines"][0]]]]
-        if cu + fam > 0.3:
-            terms.append((cu + fam, "You've been going for %s" % cat.cuisine_label.get(d["cuisines"][0], "")))
-        b = st.mu[F.index["dish:" + d["id"]]]
+        if trust * (cu + fam) > 0.3:
+            terms.append((trust * (cu + fam), "You've been going for %s" % cat.cuisine_label.get(d["cuisines"][0], "")))
+        b = trust * st.mu[F.index["dish:" + d["id"]]]
         if b > 0.3:
             terms.append((b, "You liked this before"))
         fit = sum(w * d["slots"].get(s, 0.0) for s, w in sw)

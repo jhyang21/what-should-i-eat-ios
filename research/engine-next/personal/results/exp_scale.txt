@@ -1,0 +1,16 @@
+# exp_scale  {'command': 'python -I -B exp_scale.py', 'code': 'ddcdee2a4dc1', 'dirty': False, 'python': '3.14.0'}
+Scripted person: accepts the one Thai dish of four shown, every session.
+Thai mass = prior share on the 21 Thai dishes at the next lunch (cold share in the first row).
+gap = mean personal term on Thai dishes minus mean on the rest (nats).
+
+cold prior: Thai mass 6.4%
+sessions                                                      5                    10                    50
+shipped                                          4.8% gap +0.09        3.7% gap +0.15        4.7% gap +0.30
+no repeat penalty                                7.4% gap +0.09        7.8% gap +0.15        9.0% gap +0.30
+impressions out of the denominator               4.8% gap +0.11        3.9% gap +0.19        5.3% gap +0.40
+sum over features, not mean                      4.8% gap +0.12        3.4% gap +0.07        3.4% gap +0.02
+both, no repeat penalty                          6.8% gap +0.00        6.7% gap +0.00        6.7% gap +0.00
+personal engine                                 14.6% gap +0.84       27.6% gap +1.58       82.8% gap +4.24
+
+after 50 sessions, shipped, no repeat penalty: personal(d) min 0.08, median 0.12, max 0.61; 0% of dishes at the clip
+after 50 sessions, sum, no impressions, no repeat penalty: personal(d) min 1.20, median 1.20, max 1.20; 100% of dishes at the clip

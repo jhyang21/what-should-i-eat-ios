@@ -1,0 +1,163 @@
+# pop_probe  users 200, days 150, user family taste_sd=0.0,staples=[0,0],routine_slots={}, seed 20261210
+#   baseline: code ddcdee2a4dc1, python 3.14.0: python -I -B exp_life.py pop_probe 200 150 'taste_sd=0.0,staples=[0,0],routine_slots={}' baseline personal personal:use_rf=false 'personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]' personal:use_dish=false personal:use_taste=false 'personal:choice_set_guided="shown"' personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3
+#   personal: code ddcdee2a4dc1, python 3.14.0: python -I -B exp_life.py pop_probe 200 150 'taste_sd=0.0,staples=[0,0],routine_slots={}' baseline personal personal:use_rf=false 'personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]' personal:use_dish=false personal:use_taste=false 'personal:choice_set_guided="shown"' personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3
+#   personal:choice_set_guided="shown": code ddcdee2a4dc1, python 3.14.0: python -I -B exp_life.py pop_probe 200 150 'taste_sd=0.0,staples=[0,0],routine_slots={}' baseline personal personal:use_rf=false 'personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]' personal:use_dish=false personal:use_taste=false 'personal:choice_set_guided="shown"' personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3
+#   personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]: code ddcdee2a4dc1, python 3.14.0: python -I -B exp_life.py pop_probe 200 150 'taste_sd=0.0,staples=[0,0],routine_slots={}' baseline personal personal:use_rf=false 'personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]' personal:use_dish=false personal:use_taste=false 'personal:choice_set_guided="shown"' personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3
+#   personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3: code ddcdee2a4dc1, python 3.14.0: python -I -B exp_life.py pop_probe 200 150 'taste_sd=0.0,staples=[0,0],routine_slots={}' baseline personal personal:use_rf=false 'personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]' personal:use_dish=false personal:use_taste=false 'personal:choice_set_guided="shown"' personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3
+#   personal:use_dish=false: code ddcdee2a4dc1, python 3.14.0: python -I -B exp_life.py pop_probe 200 150 'taste_sd=0.0,staples=[0,0],routine_slots={}' baseline personal personal:use_rf=false 'personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]' personal:use_dish=false personal:use_taste=false 'personal:choice_set_guided="shown"' personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3
+#   personal:use_rf=false: code ddcdee2a4dc1, python 3.14.0: python -I -B exp_life.py pop_probe 200 150 'taste_sd=0.0,staples=[0,0],routine_slots={}' baseline personal personal:use_rf=false 'personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]' personal:use_dish=false personal:use_taste=false 'personal:choice_set_guided="shown"' personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3
+#   personal:use_taste=false: code ddcdee2a4dc1, python 3.14.0: python -I -B exp_life.py pop_probe 200 150 'taste_sd=0.0,staples=[0,0],routine_slots={}' baseline personal personal:use_rf=false 'personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]' personal:use_dish=false personal:use_taste=false 'personal:choice_set_guided="shown"' personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3
+# then: python -I -B analyse.py pop_probe baseline
+
+Slate hit, all sessions (%)
+slate                                           1-5             6-10            11-20            21-50           51-200
+baseline                                 28.4 ± 2.9       28.6 ± 3.0       30.6 ± 2.2       29.0 ± 1.3       28.0 ± 1.1
+personal                                 27.3 ± 2.8       27.1 ± 3.0       28.6 ± 2.2       26.5 ± 1.3       25.0 ± 1.1
+personal:use_rf=false                    27.3 ± 2.8       27.0 ± 3.1       28.6 ± 2.1       26.9 ± 1.2       25.8 ± 1.0
+personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]       27.6 ± 2.9       27.3 ± 3.1       29.4 ± 2.2       27.2 ± 1.4       25.7 ± 1.0
+personal:use_dish=false                  27.1 ± 2.7       27.1 ± 3.0       28.7 ± 2.2       26.4 ± 1.3       25.3 ± 1.0
+personal:use_taste=false                 29.1 ± 3.0       29.8 ± 3.2       30.3 ± 2.2       28.3 ± 1.4       27.7 ± 1.1
+personal:choice_set_guided="shown"       26.9 ± 2.8       28.8 ± 3.1       29.0 ± 2.2       26.5 ± 1.3       25.6 ± 1.1
+personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3       27.6 ± 2.8       28.8 ± 3.1       29.5 ± 2.2       27.4 ± 1.4       26.5 ± 1.1
+paired difference against baseline:
+  personal                               -1.1 ± 1.8       -1.5 ± 2.3       -2.0 ± 1.8       -2.5 ± 1.0       -3.1 ± 0.7
+  personal:use_rf=false                  -1.1 ± 1.8       -1.6 ± 2.3       -1.9 ± 1.8       -2.1 ± 1.0       -2.2 ± 0.6
+  personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]       -0.8 ± 1.8       -1.3 ± 2.3       -1.1 ± 1.7       -1.9 ± 1.1       -2.4 ± 0.6
+  personal:use_dish=false                -1.3 ± 1.6       -1.5 ± 2.2       -1.9 ± 1.8       -2.6 ± 1.1       -2.8 ± 0.6
+  personal:use_taste=false               +0.7 ± 1.0       +1.2 ± 1.8       -0.2 ± 1.3       -0.7 ± 0.8       -0.3 ± 0.5
+  personal:choice_set_guided="shown"       -1.5 ± 1.8       +0.2 ± 2.1       -1.6 ± 1.7       -2.5 ± 1.0       -2.5 ± 0.6
+  personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3       -0.8 ± 1.5       +0.2 ± 2.0       -1.0 ± 1.6       -1.7 ± 0.9       -1.5 ± 0.6
+
+Slate hit, instant sessions (%)
+slate                                           1-5             6-10            11-20            21-50           51-200
+baseline                                 12.3 ± 3.5       11.8 ± 3.5       11.6 ± 2.5       11.6 ± 1.3       10.6 ± 0.8
+personal                                 11.9 ± 3.4       12.1 ± 3.8        9.0 ± 2.3        9.8 ± 1.3        8.2 ± 0.6
+personal:use_rf=false                    11.6 ± 3.3       12.1 ± 3.7        9.6 ± 2.3        9.7 ± 1.1        9.2 ± 0.6
+personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]       12.1 ± 3.3       12.8 ± 3.7       11.2 ± 2.5        9.1 ± 1.1        8.9 ± 0.6
+personal:use_dish=false                  11.1 ± 3.1       11.3 ± 3.4        8.6 ± 1.9        8.9 ± 1.2        8.6 ± 0.7
+personal:use_taste=false                 13.8 ± 3.7       12.8 ± 3.5        9.7 ± 2.2       10.9 ± 1.3       10.1 ± 0.7
+personal:choice_set_guided="shown"       11.4 ± 3.3       13.3 ± 3.7        8.8 ± 2.0        8.5 ± 1.1        8.6 ± 0.7
+personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3       11.7 ± 3.4       12.2 ± 3.4        8.9 ± 1.9       10.1 ± 1.3        9.0 ± 0.7
+paired difference against baseline:
+  personal                               -0.4 ± 3.1       +0.3 ± 3.9       -2.6 ± 2.5       -1.8 ± 1.7       -2.4 ± 0.9
+  personal:use_rf=false                  -0.7 ± 3.3       +0.3 ± 3.8       -2.0 ± 2.4       -2.0 ± 1.5       -1.5 ± 0.9
+  personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]       -0.2 ± 3.4       +0.9 ± 3.8       -0.4 ± 2.4       -2.5 ± 1.6       -1.7 ± 0.9
+  personal:use_dish=false                -1.2 ± 2.6       -0.6 ± 3.7       -3.1 ± 2.8       -2.7 ± 1.7       -2.0 ± 0.9
+  personal:use_taste=false               +1.5 ± 1.7       +1.0 ± 3.1       -1.9 ± 2.5       -0.8 ± 1.4       -0.5 ± 0.8
+  personal:choice_set_guided="shown"       -0.9 ± 3.3       +1.5 ± 3.4       -2.9 ± 2.5       -3.1 ± 1.5       -2.1 ± 0.9
+  personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3       -0.6 ± 3.2       +0.4 ± 3.7       -2.7 ± 2.6       -1.5 ± 1.6       -1.6 ± 0.9
+
+Slate hit, guided sessions (%)
+slate                                           1-5             6-10            11-20            21-50           51-200
+baseline                                 42.7 ± 4.7       46.8 ± 5.1       48.7 ± 3.4       45.2 ± 1.8       44.7 ± 1.1
+personal                                 41.0 ± 4.6       44.2 ± 5.2       47.0 ± 3.3       42.5 ± 1.9       41.1 ± 1.2
+personal:use_rf=false                    41.0 ± 4.6       43.5 ± 5.2       46.4 ± 3.3       43.0 ± 1.9       41.9 ± 1.2
+personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]       41.0 ± 4.6       43.6 ± 5.3       47.2 ± 3.2       44.0 ± 1.9       41.9 ± 1.3
+personal:use_dish=false                  39.9 ± 4.6       45.5 ± 5.3       46.5 ± 3.4       42.5 ± 1.9       41.5 ± 1.2
+personal:use_taste=false                 42.6 ± 4.8       47.4 ± 5.2       49.4 ± 3.4       44.7 ± 2.1       44.4 ± 1.2
+personal:choice_set_guided="shown"       40.6 ± 4.6       46.0 ± 5.3       47.4 ± 3.4       43.3 ± 1.9       41.8 ± 1.2
+personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3       41.6 ± 4.6       46.5 ± 5.2       48.2 ± 3.5       44.0 ± 2.0       43.2 ± 1.2
+paired difference against baseline:
+  personal                               -1.7 ± 2.7       -2.6 ± 3.3       -1.7 ± 2.9       -2.6 ± 1.6       -3.7 ± 1.1
+  personal:use_rf=false                  -1.7 ± 2.8       -3.3 ± 3.3       -2.3 ± 2.9       -2.2 ± 1.6       -2.9 ± 1.1
+  personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]       -1.7 ± 2.7       -3.2 ± 3.3       -1.5 ± 2.7       -1.2 ± 1.6       -2.8 ± 1.0
+  personal:use_dish=false                -2.8 ± 2.6       -1.3 ± 3.3       -2.2 ± 2.5       -2.6 ± 1.6       -3.2 ± 1.1
+  personal:use_taste=false               -0.1 ± 1.2       +0.6 ± 2.3       +0.7 ± 2.0       -0.5 ± 1.1       -0.4 ± 0.8
+  personal:choice_set_guided="shown"       -2.1 ± 2.7       -0.8 ± 3.6       -1.2 ± 2.7       -1.9 ± 1.4       -3.0 ± 1.0
+  personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3       -1.1 ± 2.4       -0.3 ± 3.1       -0.4 ± 2.4       -1.2 ± 1.3       -1.6 ± 0.9
+
+Primary hit, instant sessions (%)
+primary                                         1-5             6-10            11-20            21-50           51-200
+baseline                                  1.9 ± 1.5        1.8 ± 1.4        3.2 ± 1.4        2.9 ± 0.6        2.6 ± 0.4
+personal                                  2.5 ± 1.6        2.5 ± 1.6        3.0 ± 1.5        3.0 ± 0.7        1.7 ± 0.3
+personal:use_rf=false                     2.1 ± 1.2        3.0 ± 1.9        2.2 ± 1.2        2.0 ± 0.5        2.2 ± 0.3
+personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]        2.8 ± 1.6        2.9 ± 1.7        3.5 ± 1.4        2.2 ± 0.6        2.4 ± 0.3
+personal:use_dish=false                   2.5 ± 1.6        3.5 ± 1.7        2.3 ± 1.1        2.1 ± 0.6        2.2 ± 0.3
+personal:use_taste=false                  1.5 ± 1.0        2.2 ± 1.5        2.1 ± 1.1        3.0 ± 0.6        2.4 ± 0.3
+personal:choice_set_guided="shown"        2.0 ± 1.2        2.8 ± 1.6        2.3 ± 1.0        2.0 ± 0.5        2.4 ± 0.4
+personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3        1.8 ± 1.1        2.5 ± 1.3        2.4 ± 1.0        2.4 ± 0.6        2.2 ± 0.3
+paired difference against baseline:
+  personal                               +0.6 ± 1.1       +0.7 ± 2.0       -0.2 ± 1.9       +0.2 ± 0.9       -0.9 ± 0.5
+  personal:use_rf=false                  +0.2 ± 1.6       +1.2 ± 2.4       -1.0 ± 1.5       -0.9 ± 0.7       -0.4 ± 0.6
+  personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]       +0.9 ± 1.2       +1.1 ± 2.0       +0.3 ± 1.6       -0.7 ± 0.8       -0.2 ± 0.5
+  personal:use_dish=false                +0.6 ± 1.0       +1.7 ± 2.2       -0.9 ± 1.7       -0.8 ± 0.8       -0.4 ± 0.5
+  personal:use_taste=false               -0.4 ± 1.4       +0.4 ± 2.1       -1.1 ± 1.7       +0.1 ± 0.8       -0.2 ± 0.5
+  personal:choice_set_guided="shown"       +0.1 ± 1.5       +1.0 ± 2.0       -0.9 ± 1.7       -0.9 ± 0.8       -0.1 ± 0.6
+  personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3       -0.1 ± 1.5       +0.7 ± 1.7       -0.8 ± 1.5       -0.4 ± 0.8       -0.4 ± 0.5
+
+Prior mass on the acceptable set (%)
+mass                                            1-5             6-10            11-20            21-50           51-200
+baseline                                  1.6 ± 0.1        1.6 ± 0.1        1.5 ± 0.1        1.6 ± 0.0        1.5 ± 0.0
+personal                                  1.6 ± 0.1        1.6 ± 0.1        1.5 ± 0.1        1.6 ± 0.0        1.5 ± 0.0
+personal:use_rf=false                     1.6 ± 0.1        1.6 ± 0.1        1.5 ± 0.1        1.6 ± 0.0        1.5 ± 0.0
+personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]        1.6 ± 0.1        1.6 ± 0.1        1.5 ± 0.1        1.6 ± 0.0        1.5 ± 0.0
+personal:use_dish=false                   1.6 ± 0.1        1.6 ± 0.1        1.5 ± 0.1        1.6 ± 0.0        1.5 ± 0.0
+personal:use_taste=false                  1.6 ± 0.1        1.6 ± 0.1        1.5 ± 0.1        1.6 ± 0.0        1.5 ± 0.0
+personal:choice_set_guided="shown"        1.6 ± 0.1        1.6 ± 0.1        1.5 ± 0.1        1.6 ± 0.0        1.5 ± 0.0
+personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3        1.6 ± 0.1        1.6 ± 0.1        1.5 ± 0.1        1.6 ± 0.0        1.5 ± 0.0
+paired difference against baseline:
+  personal                               -0.0 ± 0.0       -0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0
+  personal:use_rf=false                  -0.0 ± 0.0       -0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0
+  personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]       -0.0 ± 0.0       -0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0
+  personal:use_dish=false                -0.0 ± 0.0       -0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0
+  personal:use_taste=false               -0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0
+  personal:choice_set_guided="shown"       -0.0 ± 0.0       -0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0
+  personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3       -0.0 ± 0.0       -0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0       +0.0 ± 0.0
+
+Seconds of questions, guided sessions
+seconds                                         1-5             6-10            11-20            21-50           51-200
+baseline                                 14.8 ± 0.1       14.7 ± 0.1       14.8 ± 0.1       14.8 ± 0.1       14.7 ± 0.0
+personal                                 14.8 ± 0.1       14.6 ± 0.1       14.8 ± 0.1       14.8 ± 0.1       14.6 ± 0.0
+personal:use_rf=false                    14.8 ± 0.1       14.7 ± 0.1       14.8 ± 0.1       14.7 ± 0.1       14.7 ± 0.0
+personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]       14.8 ± 0.1       14.7 ± 0.1       14.8 ± 0.1       14.8 ± 0.1       14.7 ± 0.0
+personal:use_dish=false                  14.8 ± 0.1       14.7 ± 0.1       14.8 ± 0.1       14.7 ± 0.1       14.7 ± 0.0
+personal:use_taste=false                 14.8 ± 0.1       14.7 ± 0.1       14.8 ± 0.1       14.7 ± 0.1       14.7 ± 0.0
+personal:choice_set_guided="shown"       14.8 ± 0.1       14.6 ± 0.1       14.8 ± 0.1       14.7 ± 0.1       14.7 ± 0.0
+personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3       14.8 ± 0.1       14.7 ± 0.1       14.8 ± 0.1       14.7 ± 0.1       14.7 ± 0.0
+paired difference against baseline:
+  personal                               +0.0 ± 0.0       -0.0 ± 0.1       -0.0 ± 0.1       -0.0 ± 0.0       -0.1 ± 0.0
+  personal:use_rf=false                  +0.0 ± 0.0       -0.0 ± 0.1       -0.0 ± 0.1       -0.0 ± 0.0       -0.0 ± 0.0
+  personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]]       +0.0 ± 0.0       -0.0 ± 0.1       +0.0 ± 0.0       -0.0 ± 0.0       -0.0 ± 0.0
+  personal:use_dish=false                +0.0 ± 0.0       -0.0 ± 0.1       -0.0 ± 0.1       -0.0 ± 0.0       -0.0 ± 0.0
+  personal:use_taste=false               +0.0 ± 0.0       -0.0 ± 0.1       -0.0 ± 0.0       -0.0 ± 0.0       -0.0 ± 0.0
+  personal:choice_set_guided="shown"       +0.0 ± 0.0       -0.1 ± 0.1       -0.0 ± 0.1       -0.0 ± 0.0       -0.0 ± 0.0
+  personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3       +0.0 ± 0.0       -0.0 ± 0.1       +0.0 ± 0.0       -0.0 ± 0.0       -0.0 ± 0.0
+
+Wildcard hit when shown (%)
+  baseline                         4.1% of 23161
+  personal                         3.5% of 23547
+  personal:use_rf=false            3.7% of 23515
+  personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]] 3.5% of 23455
+  personal:use_dish=false          3.7% of 23573
+  personal:use_taste=false         4.2% of 23249
+  personal:choice_set_guided="shown" 3.6% of 23515
+  personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3 3.7% of 23365
+
+do-no-harm, slate, sessions 21-200 (share of people worse than baseline; 10th percentile difference):
+  personal                         worse   74%  better   21%  p10 -8.2  p50 -2.5
+  personal:use_rf=false            worse   65%  better   28%  p10 -7.3  p50 -2.0
+  personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]] worse   66%  better   28%  p10 -7.1  p50 -1.9
+  personal:use_dish=false          worse   70%  better   26%  p10 -8.0  p50 -2.7
+  personal:use_taste=false         worse   54%  better   38%  p10 -4.4  p50 -0.9
+  personal:choice_set_guided="shown" worse   70%  better   21%  p10 -7.0  p50 -2.5
+  personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3 worse   64%  better   29%  p10 -6.5  p50 -1.7
+
+do-no-harm, slate, sessions 1-10 (share of people worse than baseline; 10th percentile difference):
+  personal                         worse   29%  better   18%  p10 -10.0  p50 +0.0
+  personal:use_rf=false            worse   30%  better   19%  p10 -10.0  p50 +0.0
+  personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]] worse   28%  better   20%  p10 -10.0  p50 +0.0
+  personal:use_dish=false          worse   32%  better   22%  p10 -10.0  p50 +0.0
+  personal:use_taste=false         worse   16%  better   24%  p10 -10.0  p50 +0.0
+  personal:choice_set_guided="shown" worse   28%  better   20%  p10 -10.0  p50 +0.0
+  personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3 worse   27%  better   24%  p10 -10.0  p50 +0.0
+
+Step time (ms, Python; median of per-person medians / worst):
+  baseline                         24.5 / 121.5
+  personal                         25.0 / 117.5
+  personal:use_rf=false            25.4 / 84.1
+  personal:rf_prior=[["rf_freq",0.0,0.5],["rf_slot",0.0,0.6],["rf_recent",-1.0,0.6],["rf_cuisine",-0.3,0.4]] 25.4 / 112.5
+  personal:use_dish=false          23.7 / 109.6
+  personal:use_taste=false         24.8 / 132.5
+  personal:choice_set_guided="shown" 21.8 / 91.8
+  personal:sd_cuisine=0.3,sd_family=0.25,sd_format=0.2,sd_protein=0.2,sd_attr=0.1,sd_dish=0.3 24.0 / 66.4
+Sessions per person: median 132, min 111, max 158
