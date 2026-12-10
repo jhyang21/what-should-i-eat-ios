@@ -19,6 +19,7 @@ final class CatalogueIndex: Sendable {
     let cuisineFamily: [String: String]
     let cuisineLabel: [String: String]
     let attributes: [AttributeInfo]
+    let featureKeys: [[String]]
     let questions: [CompiledQuestion]
     let questionById: [String: Int]
     /// Hash of the catalogue bytes, so a saved session can tell whether the
@@ -39,6 +40,7 @@ final class CatalogueIndex: Sendable {
         profiles = ds.map { diet.profile(of: $0) }
         attributes = v.attributes
         features = ds.map { SimilarityFeatures($0, attributes: v.attributes) }
+        featureKeys = ds.map { CatalogueIndex.featureKeys($0, attributes: v.attributes) }
         var ingName: [String: String] = [:]
         for ing in v.ingredients { ingName[ing.id] = ing.name }
         searchText = ds.map { d in

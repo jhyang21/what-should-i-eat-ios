@@ -23,6 +23,8 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public var lambdaShown: Double = 0.5
     public var slotFloor: Double = 0.05
     public var slotBlendMinutes: Int = 45
+    public var slots: [SlotWindow] = EngineConfig.defaultSlots
+    public var seasonMonths: [String: [Int]] = EngineConfig.defaultSeasonMonths
 
     // Questions.
     public var secondsPair: Double = 2.0
@@ -68,7 +70,11 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public var instantFamilyHours: Double = 24
 
     // Learning (spec section 6).
-    public var halfLifeDays: Double = 90
+    /// Time constant of e^(−age/90 days).
+    public var decayDays: Double = 90
+    public var signals: [String: Double] = [
+        "confirmedEaten": 1.0, "saved": 0.8, "directions": 0.7, "accepted": 0.5, "rejected": -0.6, "impression": 0,
+    ]
     public var n0: Double = 3
     public var wPersonalFeatures: Double = 1.0
     public var wPersonalDish: Double = 1.2
