@@ -8,7 +8,7 @@ enums.json and ingredients.json. The script checks shape and vocabulary only;
 recompute_diet_truth_table.py checks the expected results.
 
 Rows tagged needsField depend on vocabulary fields the catalogue owner adds
-(allergenClasses[].sentenceLabel, allergenClasses[].parents, top-level
+(allergenClasses[].sentenceLabel, top-level classImplies, top-level
 customDisclosure). A missing field is an error; --allow-missing-fields turns it
 into a warning. The flag belongs to the catalogue merge: the PR that lands
 these fields removes the flag and its use in CI.
@@ -30,7 +30,7 @@ LINT_CODES = {"unknown-ingredient", "claims", "may-and-cross", "field-repeats-de
               "remove-not-listed", "remove-base", "adaptable-pointless"}
 SENTENCE_LABEL = "allergenClasses[].sentenceLabel"
 CUSTOM_DISCLOSURE = "customDisclosure"
-PARENTS = "allergenClasses[].parents"
+PARENTS = "classImplies"
 FIELDS = {SENTENCE_LABEL, PARENTS, CUSTOM_DISCLOSURE}
 DISCLOSURE_ORDER = ["disclosure.typical", "disclosure.soy_free", "disclosure.halal",
                     "disclosure.kosher", CUSTOM_DISCLOSURE]
@@ -214,9 +214,10 @@ def main(argv):
     present = {
         SENTENCE_LABEL: all(isinstance(c.get("sentenceLabel"), str) and c["sentenceLabel"]
                             for c in enums["allergenClasses"]),
-        PARENTS: all(isinstance(c.get("parents"), list)
-                     and all(p in vocab["classes"] and p != c["id"] for p in c["parents"])
-                     for c in enums["allergenClasses"]),
+        PARENTS: isinstance(enums.get("classImplies"), dict)
+        and all(child in vocab["classes"] and isinstance(parents, list)
+                and all(p in vocab["classes"] and p != child for p in parents)
+                for child, parents in enums["classImplies"].items()),
         CUSTOM_DISCLOSURE: isinstance(enums.get("customDisclosure"), str)
         and bool(enums["customDisclosure"]),
     }

@@ -61,7 +61,7 @@ Authors never set diet flags. Each vocabulary ingredient carries classes, e.g. `
 
 Classes (18, from `enums.json`): `gluten, dairy, egg, peanut, tree_nut, soy, fish, shellfish, sesame, meat, poultry, pork, beef, alcohol, animal_product, blood, nonkosher_fish, animal_rennet`. `meat` = flesh of any land animal other than poultry, including reptiles, amphibians and insects. Alcohol from natural fermentation (soy sauce, miso, vinegar) is not counted.
 
-A class implies its parents, taken from the vocabulary's parent relation (`enums.json`, `allergenClasses[].parents`), and their parents in turn. Wherever a dish fact names a class (an ingredient's classes or `mayContain`, a dish's `mayContain` or `crossContact`, a cuisine default), it names the parents there too, with the same source, so they get the same status unless an earlier status applies. The relation runs one way: it widens what a dish is known to hold, never what a restriction or custom entry excludes.
+A class implies its parents, taken from the vocabulary's parent relation (`enums.json` `classImplies`, which lists direct edges), and their parents in turn. Wherever a dish fact names a class (an ingredient's classes or `mayContain`, a dish's `mayContain` or `crossContact`, a cuisine default), it names the parents there too, with the same source, so they get the same status unless an earlier status applies. The relation runs one way: it widens what a dish is known to hold, never what a restriction or custom entry excludes.
 
 An ingredient named in a dish's `adaptable[].remove` is **removable**; every other listed ingredient is **kept**. Per dish and class the status is the first that applies:
 

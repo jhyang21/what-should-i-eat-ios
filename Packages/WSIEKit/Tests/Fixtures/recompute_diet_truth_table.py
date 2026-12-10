@@ -13,10 +13,10 @@ Lint rules it can compute: unknown ingredient ids, claims (only when the dish
 carries a claims key) and item 11. Other lint items (sentinels, hidden
 ingredients, search terms) need files the table does not use.
 
-Class parents come from enums.json allergenClasses[].parents. While that
-field is absent, rows tagged needsField allergenClasses[].parents are skipped
-with a printed count, and every other row is computed without parents (those
-rows must not depend on the relation). The catalogue merge that lands the
+Class parents come from enums.json classImplies (direct edges; this script
+takes the closure). While that field is absent, rows tagged needsField
+classImplies are skipped with a printed count, and every other row is
+computed without parents (those rows must not depend on the relation). The catalogue merge that lands the
 field removes this skip, together with the validator's --allow-missing-fields
 flag.
 
@@ -27,7 +27,8 @@ import json
 import sys
 import unicodedata
 
-PARENTS = "allergenClasses[].parents"
+PARENTS = "classImplies"
+
 
 def load(path):
     with open(path, encoding="utf-8") as f:
@@ -59,8 +60,8 @@ class Vocab:
         self.cuisine_may = enums["cuisineMayContain"]
         self.ing = {i["id"]: i for i in ingredients["ingredients"]}
         self.adapt_presets = [r for r in enums["restrictions"] if r.get("adaptableAllowed")]
-        self.has_parents = any("parents" in c for c in enums["allergenClasses"])
-        self.parents = {c["id"]: c.get("parents", []) for c in enums["allergenClasses"]}
+        self.has_parents = PARENTS in enums
+        self.parents = enums.get(PARENTS, {})
 
     def close(self, classes):
         """The classes plus their parents, transitively."""

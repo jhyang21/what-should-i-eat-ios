@@ -61,17 +61,18 @@ python -I -B recompute_diet_truth_table.py diet-truth-table.json enums.json ingr
 
 The validator checks shape, id order, that every ingredient, class, preset
 and cuisine exists, that texts match `enums.json`, notice order, and that the
-vocabulary has every field a `needsField` names. Until the catalogue owner
-adds `allergenClasses[].sentenceLabel`, `allergenClasses[].parents` and
-`customDisclosure`, pass `--allow-missing-fields` to turn those errors into
-warnings. The flag belongs to the catalogue merge: the PR that lands the
-fields deletes the flag, here and in CI.
+vocabulary has every field a `needsField` names:
+`allergenClasses[].sentenceLabel`, top-level `classImplies` and top-level
+`customDisclosure`. `catalogue-foundations` has all three since 0cfcf67.
+Against an older vocabulary, `--allow-missing-fields` turns the missing-field
+errors into warnings. The flag belongs to the catalogue merge: the PR that
+brings the vocabulary to `main` deletes the flag, here and in CI.
 
 The recompute script is a second derivation: it applies the spec rules to
 each row's dish and session and compares every expected value. It reads only
-the vocabulary and the table's inputs. While `enums.json` has no `parents`,
-it skips the rows tagged with that field and prints how many; the same
-catalogue merge removes that skip.
+the vocabulary and the table's inputs. While `enums.json` has no
+`classImplies`, it skips the rows tagged with that field and prints how many;
+the same catalogue merge removes that skip.
 
 CI runs both scripts in the `linux` job against the vocabulary checked out
 with the branch, and prints a note and skips while that vocabulary is not on

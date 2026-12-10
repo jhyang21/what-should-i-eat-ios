@@ -34,7 +34,7 @@ jobs:
       # against the catalogue vocabulary checked out with this commit.
       # Owner of the skip and of --allow-missing-fields: the catalogue merge.
       # The skip goes when Catalogue/enums.json and ingredients.json reach
-      # main; the flag goes in the PR that adds sentenceLabel, parents and
+      # main; the flag goes in the PR that adds sentenceLabel, classImplies and
       # customDisclosure to enums.json.
       - name: Diet truth table
         run: |
