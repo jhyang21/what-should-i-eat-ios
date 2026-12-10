@@ -22,6 +22,10 @@ in the app for C.
 
 ## Photos (direction C only)
 
+The photo files were removed from the repo after direction A was picked.
+They still appear in `out/c-board.png` and `out/compare.png`, so the
+credits below stay.
+
 Six photos from Wikimedia Commons, all released under CC0 1.0 (public domain
 dedication). Resized to 960 px wide; no other edits in the files. The grade
 seen in the mockups is a CSS filter. Machine-readable copy:

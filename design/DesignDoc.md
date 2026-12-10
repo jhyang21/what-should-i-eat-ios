@@ -1,0 +1,400 @@
+# Plateful: design rules
+
+Direction A, "Plateful", picked by Andrew on 2026-12-10. This file holds the
+rules an engineer needs to build any screen without asking. The mockup it
+came from is `design/directions/a/` (open `design/directions/index.html`);
+where the two disagree, this file wins.
+
+Source of truth: `design/tokens.json`. Generated Swift:
+`Packages/WSIEKit/Sources/WSIEDesign/Tokens.generated.swift`.
+
+```
+python scripts/gen_tokens.py           # regenerate Swift + design/contrast.md
+python scripts/gen_tokens.py --check   # CI: fail if either is stale or a pair fails contrast
+node design/glyphs/build.mjs [--check] # glyph SVGs, glyphs.json, map.schema.json
+```
+
+## 1. Tokens
+
+Views use tokens only. No literal colors, sizes, durations or font names.
+
+| Swift | What |
+|---|---|
+| `WSIEColor.*` | 21 color roles; each has a light and a dark value. |
+| `WSIEPlacemat.color(forCuisine:)` | 24 cuisine colors plus `neutral` (fallback for unknown IDs). |
+| `WSIEType.*` | 8 text styles (below). |
+| `WSIESpace.*` | s1 4, s2 8, s3 12, s4 16, s5 20, s6 24, s8 32, s10 40, s12 48. `s6` is the screen margin. |
+| `WSIERadius.*` | chip 22, button 22, card 26, tile 20, sheet 32. Use `.continuous` corners. |
+| `WSIESize.*` | tap target, button and chip heights, edge widths, glyph sizes. |
+| `WSIEShadow.*` | card, pressed, float, button. |
+| `WSIEDuration.*`, `WSIESpring.*` | Motion (section 4). |
+| `WSIEHapticEvent` | Haptics (section 5). |
+
+The 24 placemat colors are new: the mockup tuned 8 by hand. All 24 come
+from one OKLCH rule (hue 2 + 15k degrees for catalogue slot k, chroma 0.11,
+lightness alternating between two steps so neighbours differ), so no
+cuisine looks louder than another. The rule is in `tokens.json`. `gen_tokens.py`
+fails if the placemat list and the catalogue's `cuisines` ever differ.
+
+### Type
+
+| Style | Face | Size / line | Anchored to | Use |
+|---|---|---|---|---|
+| `display` | Display Bold | 40 / 42 | largeTitle | Dish name on the reveal, "Hungry?" |
+| `title` | Display Bold | 30 / 34 | title | Question text, screen titles |
+| `headline` | Bold | 20 / 26 | title3 | Answer card labels, place names |
+| `body` | Regular | 17 / 24 | body | The reason line, any reading text |
+| `callout` | Medium | 15 / 20 | callout | Card subtext, chip labels, diet note |
+| `footnote` | Medium | 13 / 18 | footnote | Distances, review counts, captions |
+| `button` | Bold | 18 / 22 | headline | Primary and secondary buttons |
+| `eyebrow` | Bold, caps | 13 / 16 | footnote | "THAI · RICE PLATE", "OR MAYBE" |
+
+Each `WSIETextStyle` carries `font`, `tracking`, `lineSpacing` and
+`isUppercase`. Apply all four; WSIEDesign should offer one modifier
+(`.wsieText(_:)`) that does it so views never set them one by one.
+`font` is built with `Font.custom(_:size:relativeTo:)`, so every style
+scales with Dynamic Type.
+
+**Font.** Bricolage Grotesque, SIL Open Font License 1.1, no Reserved Font
+Name. Files and licence are in `design/fonts/`. Four static faces are used:
+
+| Face | PostScript name | Weight | Optical size |
+|---|---|---|---|
+| Regular | `BricolageGrotesque-Regular` | 400 | 14 |
+| Medium | `BricolageGrotesque-Medium` | 500 | 14 |
+| Bold | `BricolageGrotesque-Bold` | 700 | 14 |
+| Display Bold | `BricolageGrotesqueDisplay-Bold` | 750 | 36 |
+
+`design/fonts/make_static.py` cuts them from the Google Fonts variable file.
+The app copies the four `.ttf` files into its bundle and lists them under
+`UIAppFonts`. Ship `OFL.txt` with them and name the font on the
+acknowledgements screen. A missing face falls back to the system font
+without any error; see `design/compile-risk-notes.md`, item 8.
+
+## 2. Components
+
+Every component lives in WSIEDesign and appears in the component gallery
+tour with each state below, in light and dark, at default size and AX3.
+Every tappable thing is at least `WSIESize.minTapTarget` (44 pt) in both
+directions; grow the hit area with `.contentShape` when the drawing is
+smaller.
+
+**Press feedback (shared).** On touch down a card or button sinks
+`WSIESpring.pressDepth` (2 pt) on the `press` spring and its shadow goes
+from its resting style to `WSIEShadow.pressed`. On release it springs back.
+Use one `ButtonStyle` for this; never animate press by hand in a feature.
+
+### Primary button
+
+The one "go" on a screen: "Just tell me" (the plate, below), "I'm having
+this", "Directions" on the nearest place. Never two on one screen.
+
+| State | Look |
+|---|---|
+| Rest | `accentFill`, `onAccent` label in `button` style, height `buttonHeight` (minimum, grows with text), radius `button`, `WSIEShadow.button`. Light mode adds a 2 pt `accentEdge` stroke inside the edge. |
+| Pressed | `accentFillPressed`, sinks 2 pt, `pressed` shadow. |
+| Disabled | Not used. If an action cannot run, hide it or say why in text. |
+| Loading | Label stays; a small `ProgressView` tinted `onAccent` replaces the trailing icon. The button stays tappable only if a second tap is safe. |
+
+**Secondary button.** `surface` fill, 1.5 pt `control` outline,
+`textPrimary` label. Same sizes and press feedback. Quiet actions:
+"Directions" on the 2nd and 3rd place, "Try again", "Type a place".
+
+**Text button.** `accentText` label, no fill. "Undo", "Not now".
+
+### Chip
+
+Refine choices ("Not this", "Lighter", "Cheaper", "Less spicy", "More like
+this"; "Closer", "Cheaper", "Open now", "Another place").
+
+| State | Look |
+|---|---|
+| Rest | `surface` fill, 1.5 pt `control` outline, `callout` label in `textPrimary`, height `chipHeight`, radius `chip`. |
+| Pressed | Sinks 2 pt. |
+| Selected (toggle chips like "Open now") | `selected` fill, `onSelected` label, a leading checkmark. Never color alone. |
+| Working | After a one-shot chip is tapped, its label stays and the result area shows the change; the chip does not spin. |
+
+Chips sit in one horizontal scrolling row with `screenMargin` insets. At
+accessibility sizes they wrap instead (section 6). VoiceOver: each chip is
+a button; toggle chips add the `.isSelected` trait.
+
+### Answer card (question screen)
+
+The either/or pair, e.g. "Noodles / Slurp and twirl" vs "Rice / Soaks up
+the sauce". Two cards side by side, each with a glyph at `glyphTile`, a
+`headline` label and a `callout` subline in `textSecondary`. Below them:
+"Either's fine" and "Not sure" as secondary buttons.
+
+| State | Look |
+|---|---|
+| Rest | `surface`, radius `card`, `WSIEShadow.card`. |
+| Pressed | Sinks 2 pt. |
+| Picked | Lifts and leaves on the `choice` spring; the other card fades over `fade`. The answer flies into the "So far" row as a sticker on the `drop` spring. Haptic `answerPicked`. |
+| Yes / no / not sure question | Same card shape, three full-width cards stacked. |
+| Multi-choice question | Up to 6 cards in a 2-column grid; tapping toggles `selected` outline (2 pt `selected` stroke and a checkmark); a primary "Done" appears once one is chosen. |
+
+**So far row.** The answers given, as small stickers (glyph at
+`glyphInline` + label), not a bar or score. "Undo" (text button) takes the
+last one back: the sticker drops out and the previous question returns.
+Haptic `undo`.
+
+### Dish plate (decide screen and reveal)
+
+The empty plate on the decide screen is the "Just tell me" button: a
+`neutral` placemat at `glyphHero` with an empty plate and the label "Just
+tell me / One tap, one dish" under it. It uses primary-button semantics
+(VoiceOver: button, "Just tell me. One tap, one dish."). "Help me choose"
+sits under it as a secondary button.
+
+On the reveal the same spot shows the dish glyph at `glyphHero` (section
+4). Glyph rules live in `design/glyphs/README.md`. The glyph is decorative
+(`accessibilityHidden`); the dish name is the label.
+
+### Answer card (reveal screen)
+
+Top to bottom: glyph, eyebrow (`CUISINE · FORMAT`), dish name (`display`),
+the native name if any (`callout`, `textSecondary`), the reason line
+(`body`), the diet note, the refine chips, "Or maybe" alternatives, then
+"I'm having this". On small phones the content scrolls; the primary button
+stays pinned to the bottom safe area on a `background` bar with a hairline
+above it.
+
+| State | Look |
+|---|---|
+| Revealed | As above. |
+| Refining | After a dish chip, the new dish replays a short reveal (layers only, no placemat grow); the old dish fades. "Undo" appears in the So far row. |
+| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer or a restriction. |
+
+### Alternative tile
+
+Three tiles under "Or maybe": glyph at `glyphTile`, dish name (`callout`,
+`textPrimary`), cuisine (`footnote`, `textSecondary`). The third is the
+wildcard and says "Wildcard" in its eyebrow instead of the cuisine. `surface`,
+radius `tile`, card shadow. Tap swaps it with the main dish (replays the
+reveal, haptic `dishRevealed`). VoiceOver: "Beef pho, Vietnamese. Swap."
+
+### Place row (nearby sheet)
+
+Map on top, places in a sheet below; up to 3 rows, numbered to match their
+map pins. Each row: number badge, place name (`headline`), one meta line
+(`footnote`: distance · walk or drive time · price), the rating line, and a
+Directions button. The nearest row's Directions is primary; others are
+secondary.
+
+| State | Look |
+|---|---|
+| Rest | As above. |
+| Open now / closed | "Closed now" in `caution` text with an icon, never red alone. |
+| Loading | Three skeleton rows in `surfaceSunken`, no shimmer (static). |
+| Saved | Save toggles a bookmark icon; haptic `save`. |
+
+**Rating line, Yelp source** (Yelp display rules):
+
+- Yelp star image for the rating (Yelp's own artwork, from the asset
+  catalog, chosen by the rating in half steps). Never draw our own stars.
+- Review count as text: "128 reviews".
+- The Yelp logo (Yelp's artwork) beside them.
+- The row or a "View on Yelp" link opens the business's Yelp URL.
+- Show no other rating anywhere near it, and never sort or rank by a blend
+  of Yelp and anything else.
+
+**Rating line, Apple source**: no stars, no count. The sheet header says
+"From Apple Maps". Apple and Yelp places never share one list.
+
+Map pins: `mapPin` fill with the number in `onMapPin`, a 2 pt `surface`
+ring.
+
+### Diet note
+
+Shown on every reveal where the user has restrictions, and on the dish
+detail. A rounded `positiveFill` box with a check icon and `positive` text,
+or `cautionFill` with an alert icon and `caution` text when a restriction
+could not be ruled out. Words, never color alone:
+
+- Pass: "**No peanuts** in the typical recipe; confirm with the restaurant."
+- Unknown: "**May contain shellfish** in the typical recipe; confirm with the
+  restaurant."
+
+The phrase "typical recipe; confirm with the restaurant" appears in every
+diet note, every time. Never write "safe", "free from" or "allergy-friendly".
+
+### Sheet
+
+Places, settings pickers and "Type a place". Radius `sheet` on the top
+corners, `surface` fill, `float` shadow, `scrim` behind it. Presents on the
+`sheet` spring. Use system sheets (`.presentationDetents`) and set their
+background and corner radius from tokens; do not build a custom sheet.
+
+### Empty and error states
+
+One layout for all: a glyph (empty plate on a `neutral` placemat at
+`glyphAnswer`), a `title` line, one `body` line, one primary action, and at
+most one secondary. Never a dead end; every state has a way forward.
+
+| State | Title | Body | Actions |
+|---|---|---|---|
+| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over" |
+| Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" |
+| Offline (nearby) | You're offline. | Your dish is ready. I'll find places when you're back online. | "Try again" |
+| No places found | No Thai basil chicken nearby. | Try somewhere close by that does Thai. | "Show Thai places"; "Another dish" |
+| Places service down | Can't reach the places service. | Here's what Apple Maps has. | (Shows Apple results under a "From Apple Maps" header) |
+| No saved meals | Nothing saved yet. | Tap the bookmark on any dish to keep it here. | none |
+
+Haptic `errorShown` on location denied, offline and service down; not on
+empty states.
+
+## 3. Screens (P0 flow)
+
+1. **Decide.** "Hungry? Let's settle it." Plate button (Just tell me), Help
+   me choose. Meals and Settings sit in the top corners.
+2. **Question.** One question at a time, answer cards, So far row, Undo,
+   "I stop asking as soon as I know." under the first question only.
+3. **Reveal.** Answer card (section 2).
+4. **Nearby.** Map with up to 3 pins; sheet with place rows and place chips.
+5. **Meals.** Saved and History in one screen with a segmented control.
+   History rows ask "Did you eat it?" with Yes / No text buttons.
+6. **Settings.** Restrictions, Reset taste, data switch, acknowledgements.
+
+## 4. Motion
+
+All motion goes through WSIEDesign. Only WSIEDesign reads
+`accessibilityReduceMotion`; features ask for a named motion
+(`.wsieReveal`, `.wsiePress`...) and get the right one.
+
+| Token | Value | Use |
+|---|---|---|
+| `press` spring | 0.25 s, bounce 0.15 | Press sink and release |
+| `choice` spring | 0.35 s, bounce 0.1 | Picked answer leaves, next pair arrives |
+| `plate` spring | 0.55 s, bounce 0.38 | Placemat grows in |
+| `drop` spring | 0.42 s, bounce 0.32 | Food layers, So far stickers |
+| `sheet` spring | 0.5 s, bounce 0.08 | Sheets |
+| `tap` | 0.1 s | Color change on touch |
+| `fade` | 0.2 s | Text and secondary content |
+| `stagger` | 0.07 s | Gap between layer drops |
+| `reducedFade` | 0.18 s | The only motion under Reduce Motion |
+
+### The reveal
+
+Starts when the dish is chosen (plate tap, last answer, or a swap). Times
+from the tap:
+
+| Time | What | Haptic |
+|---|---|---|
+| 0 ms | Plate button sinks (`press`). | `justTellMe` |
+| 100 ms | Placemat grows from 60% to 100% (`plate`), vessel back with it. | `plateLanded` as it lands |
+| 200 ms | Topping 0 drops from 24 pt above its slot, scale 0.9 to 1, opacity 0 to 1 (`drop`). | `foodLayer` |
+| 270 ms | Topping 1, same. | `foodLayer` |
+| 340 ms | Topping 2, same; then the vessel front fades in. | `foodLayer` |
+| 420 ms | Eyebrow, dish name, reason and diet note fade up 10 pt over `fade`, 60 ms apart. | `dishRevealed` when the name lands |
+| 680 ms | Chips, alternatives and the button fade in over `fade`. | none |
+| ~800 ms | Done. | |
+
+Rules: under 0.9 s end to end; nothing loops or moves once text is on
+screen; at most three `foodLayer` ticks. A dish with fewer toppings ends
+sooner. The VoiceOver focus moves to the dish name when it lands, and the
+app posts one announcement: "Thai basil chicken. Warm and spicy, and quick
+enough for a Tuesday lunch."
+
+**Reduce Motion.** The dish is drawn complete; the whole answer card
+crossfades in over `reducedFade` (0.18 s). No scale, no drop, no slide,
+anywhere in the app: every spring above becomes the same crossfade, and
+the press sink becomes a `tap`-length darken. Haptics stay, but only
+`dishRevealed` plays on the reveal.
+
+## 5. Haptics
+
+One player in WSIEDesign maps `WSIEHapticEvent` to UIKit feedback
+generators and prepares them ahead. (It cannot live in WSIEServices,
+because Services cannot import Design.) Features call
+`haptics.play(.answerPicked)`; they never make a generator.
+
+| Event | When | Feedback |
+|---|---|---|
+| `justTellMe` | Plate button tapped | impact medium |
+| `answerPicked` | Answer card picked | selection |
+| `eitherOrNotSure` | "Either's fine" / "Not sure" | selection |
+| `undo` | Undo | impact rigid, 0.4 |
+| `plateLanded` | Placemat lands on the reveal | impact soft |
+| `foodLayer` | Each topping lands (max 3) | selection |
+| `dishRevealed` | Dish name lands; swap | notification success |
+| `refineChip` | Any refine chip | selection |
+| `imHavingThis` | "I'm having this" | notification success |
+| `save` | Save / unsave | impact light |
+| `directions` | Directions tapped | impact light |
+| `errorShown` | Location denied, offline, service down | notification warning |
+
+No haptic for scrolling, sheet presentation or navigation. The system
+Haptics setting turns them all off; there is no in-app switch.
+
+## 6. Size, tap targets and Dynamic Type
+
+- Every tap target is at least 44 x 44 pt. Chips are 44 pt tall; spacing
+  between targets is at least `s2` (8 pt).
+- All text uses `WSIEType`, so it scales with Dynamic Type. Never set a fixed
+  frame height on anything with text; use `minHeight`.
+- Never truncate a dish name, place name or diet note. Let them wrap.
+  Truncate only the meta line of a place row, with the full text in the
+  accessibility label.
+- Support every size through AX3 with a real layout, not just bigger text.
+  When `dynamicTypeSize.isAccessibilitySize` is true:
+  - Answer card pairs stack vertically; their glyphs drop to `glyphInline`.
+  - Refine chips wrap into rows instead of scrolling.
+  - The reveal glyph drops from `glyphHero` to `glyphTile`, so the name
+    and reason come first.
+  - Alternative tiles become a vertical list of rows.
+  - Place rows put the Directions button on its own line under the text.
+  - The pinned primary button scrolls with the content instead of pinning.
+  Put this switch in WSIEDesign (one `AnyLayout` helper) so each screen does
+  not invent its own.
+- Above AX3 (AX4, AX5): the same layouts; content scrolls. Check, but the
+  tour matrix covers default and AX3.
+
+## 7. Dark mode
+
+- Every color role and placemat has a dark value; `Color` tokens switch on
+  their own. Glyph inks do not change.
+- Shadows use near-black at higher opacity in dark mode; they read as
+  depth, not glow.
+- In dark mode saffron is 9.9:1 on the page, so the primary button needs no
+  edge (`accentEdge` equals the fill).
+- `accentText` (links, Undo) changes from deep amber to pale gold in dark.
+- Test every state in both modes; the tour runs both on the large phone.
+
+## 8. Voice
+
+The app talks as "I": a friend who is good at picking, short and warm,
+never cute. Plain words. Sentence case everywhere except eyebrows. No
+exclamation marks. Numbers as digits.
+
+| Do | Don't |
+|---|---|
+| Hungry? Let's settle it. | Welcome to What Should I Eat! Let's get started on your food journey. |
+| Noodles or rice? | Which carbohydrate base do you prefer today? |
+| I stop asking as soon as I know. | Our AI-powered algorithm adapts to you. |
+| Warm and spicy, and quick enough for a Tuesday lunch. | A perfect match based on your preferences! |
+| No peanuts in the typical recipe; confirm with the restaurant. | Peanut-free and safe for you. |
+| Nothing fits all of that. Drop one answer and I'll look again. | Error: no results found. |
+| You're offline. Your dish is ready. | Network error (-1009). |
+| I'm having this | Confirm selection |
+| Three spots close by | Restaurants Near You (3 results) |
+| Not this | Reject recommendation |
+
+Never call the picker "AI". Never promise a place has the dish; say what it
+serves ("does Thai"). Diet lines follow section 2, Diet note.
+
+## 9. Accessibility checklist per state
+
+- Passes `performAccessibilityAudit()` in the tour with no waivers.
+- Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
+  checked pair, and `gen_tokens.py --check` fails if one drops below.
+  Placemats are decorative (1.7-3.2:1 against the page); never put text on
+  a placemat.
+- Glyphs are hidden from VoiceOver; the dish or cuisine name is always
+  printed beside them.
+- State is never shown by color alone: selected chips get a checkmark,
+  closed places say "Closed now", diet notes have an icon and words.
+- Reduce Motion, Reduce Transparency (use opaque `surface` for the bottom
+  bar) and Bold Text are checked on the reveal. I believe `Font.custom`
+  does not follow Bold Text on its own; if so, WSIEDesign should map each
+  face one step heavier when `legibilityWeight == .bold` (Regular to
+  Medium, Medium to Bold).
