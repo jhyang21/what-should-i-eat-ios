@@ -87,8 +87,10 @@
    "blurb": "Rice noodles and beef in spiced broth with fresh herbs and sprouts",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -174,8 +176,10 @@
    "blurb": "Rice noodles and sliced chicken in a clear spiced chicken broth",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -272,8 +276,10 @@
    "blurb": "Rice noodles, tofu and vegetables in spiced vegetable broth",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -358,8 +364,10 @@
    "blurb": "Thick noodles, beef and pork in a spicy lemongrass shrimp-paste broth",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -441,8 +449,10 @@
    "blurb": "Vermicelli in a tomato crab broth with crab-egg patties and fried tofu",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -524,8 +534,10 @@
    "blurb": "Grilled pork, pate and pickles in a crisp baguette with herbs and chili",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -611,8 +623,10 @@
    "blurb": "Lemongrass tofu, mayo and pickles in a crisp baguette",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -703,8 +717,10 @@
    "blurb": "Cold vermicelli with grilled lemongrass pork, herbs, peanuts and nuoc cham",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -784,8 +800,10 @@
    "blurb": "Broken rice with a grilled lemongrass pork chop, fried egg and pickles",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -866,8 +884,10 @@
    "blurb": "Sauteed lemongrass chicken with onion and chili on steamed rice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -946,8 +966,10 @@
    "blurb": "Fried tofu stir-fried with lemongrass, chili and onion",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1023,8 +1045,10 @@
    "blurb": "Seared cubes of beef in garlic butter sauce on lettuce with lime-pepper dip",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1102,8 +1126,10 @@
    "blurb": "Catfish braised in a dark caramel fish sauce with pepper and chili",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1189,8 +1215,10 @@
    "blurb": "Crisp turmeric rice crepe with shrimp, pork and sprouts, wrapped in lettuce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1268,8 +1296,10 @@
    "blurb": "Rice paper rolls of shrimp, pork, vermicelli and herbs with peanut sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1351,8 +1381,10 @@
    "blurb": "Crisp rolls of pork, shrimp and glass noodles with lettuce, mint and nuoc cham",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1432,8 +1464,10 @@
    "blurb": "Fried wings glazed in sweet garlic fish sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1509,8 +1543,10 @@
    "blurb": "Strong drip coffee sweetened with condensed milk over ice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1596,8 +1632,10 @@
    "blurb": "Sweet red beans, mung bean and pandan jelly in coconut milk over shaved ice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1671,8 +1709,10 @@
    "blurb": "Silky egg and milk custard under a layer of dark caramel",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

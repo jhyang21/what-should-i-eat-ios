@@ -84,8 +84,10 @@
    "blurb": "Braised beef shank and chewy noodles in a spiced beef broth with pickled greens",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -166,8 +168,10 @@
    "blurb": "Soy-braised pork belly on rice with a braised egg and pickles",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -243,8 +247,10 @@
    "blurb": "Bone-in chicken braised in sesame oil, soy and rice wine with a lot of basil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -322,8 +328,10 @@
    "blurb": "Steamed bun of braised pork belly, pickled greens and ground peanut",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -404,8 +412,10 @@
    "blurb": "Bite-size fried chicken with five spice, white pepper and crisp fried basil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -486,8 +496,10 @@
    "blurb": "Thin wheat crepe cooked with egg and scallion, rolled with soy glaze",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -566,8 +578,10 @@
    "blurb": "Warm sweet soy milk with a long crisp fried dough stick for dipping",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -646,8 +660,10 @@
    "blurb": "Iced black tea with milk and chewy tapioca pearls in brown sugar syrup",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -736,8 +752,10 @@
    "blurb": "Iced green tea with passion fruit, citrus and chewy tapioca pearls",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -815,8 +833,10 @@
    "blurb": "Milky shaved snow piled with fresh mango and a condensed milk drizzle",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

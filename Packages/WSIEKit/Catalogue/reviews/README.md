@@ -1,0 +1,120 @@
+# Reviews
+
+Approval is a recorded state that a check can test. It is never a bulk flip. The app ships only approved dishes, and
+only an approved dish may show a class as absent.
+
+## Files
+
+- `findings.json`: the review ledger. `reviews` lists each review round: `{id, kind, date, by, dishes, note}`, where
+  `kind` is `allergen` (a full allergen review of the listed dishes) or `editor` (a narrower editor's audit) and `by`
+  names a role, never a person. `findings` lists what the rounds and the panel found:
+  `{id, dish, class, source, status, note, resolution, commit}` plus `holds` for a held finding.
+  - `source` names a review round or a panel run.
+  - `status` is `open` (blocks approval), `held` or `closed`.
+  - A closed finding records its `resolution` and the `commit` that made it. Only a closed finding has them.
+  - A held finding is an open question that does not block approval. It lists in `holds` the presets the dish must
+    keep failing until the question is settled. The checker fails (`review-held`) if the dish passes any of them: an
+    open question never loosens a verdict.
+- `panel.json`: `runs` lists each panel run `{id, date, judges: [{model, vendor}], prompt, scorer, note}`, with the
+  sha256 of the rendered judge prompt and of the scoring code. `results` holds one record per dish and run:
+  `{dish, run, input, fingerprint, result}`, where `result` is `pass` or `findings`.
+- `judge-prompt.md`: the fixed judge prompt. `{classes}` is filled from `enums.json`. A changed prompt starts a new
+  run.
+- `panel/<run>/`: the rendered prompt, the batches, each judge's answers and `score.json`.
+- `samples/`: the human sample sheets.
+
+The checker reads both ledger files on every run and checks their shape and their links (`review-ledger`): known
+dishes, classes, presets, sources and runs; two judges or more per run; sha256 values where they belong.
+
+## Approval
+
+A dish's `review` is `{status, commit, fingerprint, allergenReview, panel}`. A dish is approved when:
+
+1. the checker passes the whole catalogue at the commit that holds the dish's facts and the vocabulary;
+2. an `allergen` review round lists it and none of its findings is open;
+3. a panel run passed it at its current facts.
+
+`python -I tools/dish_check.py --approve <id>` refuses unless all three hold and every vocabulary file and the dish's
+record (its review aside) equal `HEAD`. It then writes `approved`, the `HEAD` commit, the fingerprint and the round
+and run it rests on. It approves one dish per call; there is no bulk approval.
+
+The fingerprint is a sha256 over the dish without its review, every ingredient record it names (`ingredients`,
+`sometimes`, `absentChecked`), the hidden and equipment rules it matches, its cuisines' `cuisineMayContain` and
+`CHECKER_SCHEMA`. Synonyms and `classImplies` are left out: neither feeds a dish's statuses. `classImplies` is a
+check that runs on every dish, so an edit to it that a dish no longer meets fails the checker instead. Raise `CHECKER_SCHEMA` in
+`tools/dish_check.py` when `statuses()`, `passes()` or `fingerprint()` change what they read; every approval then
+goes stale on purpose.
+
+On every run, an approved dish must still meet all three conditions:
+
+| Rule | Fails when |
+|---|---|
+| `review` | the record has the wrong keys or value shapes, or an approved dish has no commit or fingerprint |
+| `review-stale` | the fingerprint no longer matches: the dish, an ingredient it names, a rule it matches or a cuisine default changed |
+| `review-findings` | the dish has an open finding, or `allergenReview` is not an allergen round that lists it |
+| `review-panel` | the `panel` run has no pass for the dish at its current fingerprint |
+| `review-held` | a dish passes a preset that one of its held findings holds back |
+| `review-approved` | `--ship` only: a dish is not approved |
+
+`python -I tools/dish_check.py --demote-stale` sets every approved dish whose fingerprint changed back to draft and
+keeps the other review fields as the record of the last approval. It only lowers status.
+
+`python -I tools/dish_check.py --gate dishes` prints the ship-gate counts: the coverage tests over approved dishes
+only. It fails when no dish is approved, since the shipped bundle would be empty, and when any slot misses a coverage
+minimum.
+
+## The data panel
+
+Two judge models answer, for every dish and class, whether a typical US restaurant version `contains` it, whether
+`some_kitchens` add it, whether it meets it through `shared_equipment`, or whether it is `absent`. Judges see only
+the dish's name, other names, cuisines and blurb, never its ingredients or statuses. So the stored answers stay valid
+after a fix to the dish's facts, and `score` can run again after each fix. A change to what judges see sends the dish
+back to the judges.
+
+1. `python -B tools/panel.py batches --run <id> --judges opus:anthropic,sonnet:anthropic` writes the batches and the
+   rendered prompt and adds the run to `panel.json` with the prompt and scorer hashes. The scorer is fixed before any
+   answer exists.
+2. The lead runs each judge as its own subagent with the rendered prompt and one batch at a time. Judges never share
+   the editor's context, and the editor does not read their answers before scoring.
+3. `python -B tools/panel.py validate --run <id>` checks every answer file: shape, every class answered, one-line
+   recipe and reasons, and the wording checks. It prints counts only, never the text of an answer.
+4. `python -B tools/panel.py score --run <id>` refuses if the scoring code changed since step 1 or if validation
+   fails. It scores only cells where the catalogue would let some preset through (`absent`, or `crossContact` against
+   a judge's `contains` or `some_kitchens`):
+   - tier 1: every judge says `contains` or `some_kitchens`;
+   - tier 2: one judge says `contains`;
+   - tier 3: a judge says `shared_equipment` on an allergy class the catalogue calls absent;
+   - tier 4: any other judge claim; listed in `score.json`, no finding.
+
+   Tiers 1 to 3 open a finding (source = the run). A dish passes the run when each of its tier 1 to 3 cells is fixed
+   (no longer scored) or its finding is closed or held. Over-block notes list cells where the catalogue says
+   `contains` and every judge says `absent`; the editor reads them, and they never open a finding.
+
+To overrule a judge, close the finding with the reason and the commit that recorded it; a closed finding needs both.
+
+**Wording checks.** A judge that runs a script or fills in one sentence pattern gives answers that look complete and
+say nothing. The validator rejects a judge's run when one wording pattern (the line with the dish's own words and the
+class words blanked) covers more than `TEMPLATE_SHARE` of its recipe lines or of its reasons, or when more than that
+share of recipe lines add no word to what the judge was shown. `TEMPLATE_SHARE` is 0.2. Owner: the catalogue editor.
+Revisit after the first full panel run, from the shares real judges produce.
+
+**One vendor.** Both judges today come from one vendor, so their errors may be shared. A judge from a second vendor
+is an owner decision, raised at the TestFlight checkpoint.
+
+## The human sample
+
+`python -B tools/panel.py sheet --seed <n>` draws 300 cells at random (the seed makes the draw repeatable) from the
+absent cells of approved dishes and of dishes with a panel pass at their current facts. `--drafts` draws from every
+dish without an open finding, for a trial sheet. It writes `samples/sample-s<seed>-n300.xlsx`, with a verdict
+drop-down and a "how to fill in" sheet, and a CSV twin. The sheet shows what the judges see and the class's
+description; it never shows our ingredients. `python -B tools/panel.py sheet-check <file>` passes only when every row
+is checked and says `absent`; each other row needs a finding.
+
+Zero errors in 300 random cells bounds the error rate at about 1% with 95% confidence (the rule of three: 3/300). It
+says nothing about cells outside the drawn population. Whether to run the sample, and who checks it, is an owner
+decision, raised at the TestFlight checkpoint.
+
+## Not recorded
+
+The five allergen reviews in `dishes.README.md` ("Review log") came before this ledger and are not recorded as
+allergen rounds. Whether any of them counts is the lead's decision.

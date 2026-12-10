@@ -73,8 +73,10 @@
    "blurb": "Thin crust with tomato sauce, melted mozzarella and fresh basil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -147,8 +149,10 @@
    "blurb": "Pizza with tomato sauce, mozzarella and spicy cured pepperoni slices",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -220,8 +224,10 @@
    "blurb": "Spaghetti and beef-and-pork meatballs in tomato sauce with grated cheese",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -293,8 +299,10 @@
    "blurb": "Fettuccine in a rich butter, cream and parmesan sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -371,8 +379,10 @@
    "blurb": "Breaded chicken cutlet baked with marinara and cheese, served over spaghetti",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -449,8 +459,10 @@
    "blurb": "Breaded eggplant layered with marinara and melted cheese, served over spaghetti",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -529,8 +541,10 @@
    "blurb": "Layers of pasta, meat sauce, ricotta and melted mozzarella",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -603,8 +617,10 @@
    "blurb": "Spaghetti with crisp pancetta, egg, cheese and black pepper",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -677,8 +693,10 @@
    "blurb": "Spaghetti tossed in sharp pecorino and cracked black pepper",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -751,8 +769,10 @@
    "blurb": "Penne in a creamy pink tomato and vodka sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -831,8 +851,10 @@
    "blurb": "Spaghetti tossed in garlic, olive oil, chili flakes and parsley",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -907,8 +929,10 @@
    "blurb": "Linguine with clams in a garlic, white wine and parsley broth",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -980,8 +1004,10 @@
    "blurb": "Creamy arborio rice with sauteed mushrooms, wine, butter and parmesan",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1064,8 +1090,10 @@
    "blurb": "Veal shank braised in wine and tomato, with saffron risotto and gremolata",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1138,8 +1166,10 @@
    "blurb": "Pan-fried chicken cutlets in a lemon, butter and caper sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1218,8 +1248,10 @@
    "blurb": "Sliced tomato and fresh mozzarella with basil, olive oil and balsamic",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1298,8 +1330,10 @@
    "blurb": "Grilled bread topped with chopped tomato, garlic, basil and olive oil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1381,8 +1415,10 @@
    "blurb": "Tomato broth with beans, vegetables and small pasta, topped with parmesan",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1458,8 +1494,10 @@
    "blurb": "Knotted pizza dough baked with garlic butter, served with marinara",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1538,8 +1576,10 @@
    "blurb": "Fried risotto balls with a melted mozzarella center, served with marinara",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1615,8 +1655,10 @@
    "blurb": "Espresso-soaked ladyfingers layered with mascarpone cream and cocoa",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1686,8 +1728,10 @@
    "blurb": "Crisp fried pastry tube filled with sweet ricotta cream and chocolate chips",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1762,8 +1806,10 @@
    "blurb": "Dense, smooth Italian frozen custard scooped in a cup or cone",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1834,8 +1880,10 @@
    "blurb": "Chilled, wobbly vanilla cream set with gelatin, topped with berry sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1906,8 +1954,10 @@
    "blurb": "Espresso topped with steamed milk and a thick layer of foam",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1983,8 +2033,10 @@
    "blurb": "Bittersweet orange aperitif with prosecco and soda over ice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

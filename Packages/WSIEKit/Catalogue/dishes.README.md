@@ -16,7 +16,7 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
    {"cuisine": "thai", "dishes": [ {...}, {...} ]}
    ```
 
-   The file name and `"cuisine"` are the cuisine id from `enums.json`. Every dish has `"review": {"status": "draft", "allergenReviewer": null, "date": "<today, YYYY-MM-DD>"}`. Only the allergen reviewer sets `approved`.
+   The file name and `"cuisine"` are the cuisine id from `enums.json`. Every dish has `"review": {"status": "draft", "commit": null, "fingerprint": null, "allergenReview": null, "panel": null}`. Never edit it by hand: `--approve <id>` writes an approval once every condition in `reviews/README.md` holds, and `--demote-stale` sets a dish whose facts changed back to draft.
 3. Run the checker until it prints `0 errors` (replace `thai` with your cuisine id):
 
    ```
@@ -274,7 +274,7 @@ The checker validates this file too: the id must be new and snake_case, the clas
  "search": {"term": "breakfast burrito", "alt": ["breakfast burritos"], "fallback": "breakfast"},
  "imageKey": "dish/breakfast-burrito",
  "blurb": "Eggs, bacon, potato and cheese rolled in a flour tortilla",
- "review": {"status": "draft", "allergenReviewer": null, "date": "2026-12-10"}}
+ "review": {"status": "draft", "commit": null, "fingerprint": null, "allergenReview": null, "panel": null}}
 ```
 
 ## Before you hand in
