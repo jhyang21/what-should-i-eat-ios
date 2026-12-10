@@ -1,0 +1,9 @@
+{
+  "note": "Control personas with obvious answers. Every judge rates these in its first run; a judge that misses them is not trusted on the rest. `expect` names the check (truth/tools/judge_runs.py `CONTROL_CHECKS`). Written by the harness owner from the dish-name view, not from attribute values.",
+  "personas": [
+    {"id": "c01", "story": "A strict vegan for ten years. Eats no meat, fish, eggs, dairy or honey, and is happy with any dish that has none of them.", "local_time": "19:00", "weekday": "Thu", "month": 10, "diet": ["vegan"], "expect": "vegan"},
+    {"id": "c02", "story": "Sunday morning. Only wants breakfast food right now: eggs, pancakes, pastries, a breakfast plate. Nothing that reads as lunch or dinner.", "local_time": "08:30", "weekday": "Sun", "month": 4, "diet": [], "expect": "breakfast"},
+    {"id": "c03", "story": "Cold, rainy evening and a sore throat. Wants a bowl of soup and nothing else.", "local_time": "18:30", "weekday": "Tue", "month": 1, "diet": [], "expect": "soup"},
+    {"id": "c04", "story": "Already had dinner. Wants only something sweet for dessert.", "local_time": "21:00", "weekday": "Sat", "month": 7, "diet": [], "expect": "dessert"}
+  ]
+}
