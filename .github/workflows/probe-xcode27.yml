@@ -4,6 +4,11 @@ name: Probe xcode-27 runner
 #   gh workflow run probe-xcode27.yml -R jhyang21/what-should-i-eat-ios
 on:
   workflow_dispatch:
+  # TEMPORARY: dispatch needs the file on main, so this one push runs the
+  # probe from the scaffold branch. Removed before merge.
+  push:
+    branches: [scaffold]
+    paths: [.github/workflows/probe-xcode27.yml]
 
 permissions:
   contents: read
