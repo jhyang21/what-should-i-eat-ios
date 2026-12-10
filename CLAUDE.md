@@ -53,9 +53,23 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 - Build number = `github.run_number`. Bump `MARKETING_VERSION` in
   `project.yml` before a TestFlight run that ships new work.
 - match does not create App IDs. Never `match nuke`; the certificates repo
-  is shared with Relora and TidyNote.
+  is shared with other apps on the team.
 - `docs/compile-risk.md`: add an entry (file:line) for every SDK call
   written from memory; delete it once it compiles in CI.
+
+## Build for the long term
+
+- Fix the cause that let a bug exist, not the one case that showed it. When a
+  review finds a wrong record, ask which rule or check should have caught it
+  and add that rule.
+- Rules live in data and checks (vocabulary files, lint, tests, CI), not in
+  one-off edits or in someone's memory. A fix without a check that would fail
+  if it came back is not done.
+- No temporary fallbacks, positional references, magic numbers or provisional
+  thresholds without a written owner and the condition that removes them.
+- Change the spec or guide in the same commit as the behavior.
+- Prefer the design that the next 400 dishes, the next screen and the next
+  provider fit into without edits elsewhere.
 
 ## Definition of done for a PR
 
