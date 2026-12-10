@@ -1,11 +1,15 @@
 """Check the shape of diet-truth-table.json and that every id it uses exists.
 
 Usage:
-    python -I -B validate_diet_truth_table.py TABLE ENUMS INGREDIENTS
+    python -I -B validate_diet_truth_table.py TABLE ENUMS INGREDIENTS [--allow-missing-fields]
 
 TABLE is diet-truth-table.json. ENUMS and INGREDIENTS are the catalogue's
-enums.json and ingredients.json. The script checks shape and vocabulary only.
-It does not compute any expected result.
+enums.json and ingredients.json. The script checks shape and vocabulary only;
+recompute_diet_truth_table.py checks the expected results.
+
+Rows tagged needsField depend on vocabulary fields the catalogue owner adds
+(allergenClasses[].sentenceLabel, top-level customDisclosure). A missing field
+is an error; --allow-missing-fields turns it into a warning until they land.
 """
 
 import json
@@ -14,15 +18,28 @@ import sys
 
 STATUSES = {"contains", "mayContain", "adaptable", "crossContact", "absent", "unknown"}
 ROW_KEYS = {"id", "area", "spec", "about", "dish", "session", "expect", "assumes",
-            "lintMayReject", "disclosuresAmbiguous", "unknownIdOnPurpose"}
+            "lintInvalid", "openQuestion", "needsField", "unknownIdOnPurpose"}
 DISH_KEYS = {"name", "aliases", "cuisines", "ingredients", "mayContain", "crossContact",
              "adaptable", "review", "claims"}
 SESSION_KEYS = {"presets", "custom", "adaptableOptIn"}
 FILTER_EXPECT_KEYS = {"passes", "failedBy", "statuses", "otherClasses", "notices",
-                      "noticesOrdered", "disclosures"}
+                      "disclosures", "customRejected"}
+LINT_CODES = {"unknown-ingredient", "claims", "may-and-cross", "field-repeats-derived",
+              "remove-not-listed", "remove-base", "adaptable-pointless"}
+SENTENCE_LABEL = "allergenClasses[].sentenceLabel"
+CUSTOM_DISCLOSURE = "customDisclosure"
+FIELDS = {SENTENCE_LABEL, CUSTOM_DISCLOSURE}
+DISCLOSURE_ORDER = ["disclosure.typical", "disclosure.soy_free", "disclosure.halal",
+                    "disclosure.kosher", CUSTOM_DISCLOSURE]
+NOTICE_GROUP = {"notice.animal_rennet": 0, "notice.kosher_alcohol": 0, "crossContact": 1,
+                "adaptableNote": 2, "customMiss": 3}
+TOP_KEYS = ("version", "derivedFrom", "statusValues", "dishDefaults", "sessionDefaults",
+            "texts", "textsFromVocabulary", "specSections", "readings", "synonymsFixture",
+            "rows", "decisions", "openQuestions")
 ID_RE = re.compile(r"^[A-Z]{2}[0-9]{2}$")
 
 errors = []
+warnings = []
 
 
 def err(where, msg):
@@ -79,31 +96,141 @@ def check_session(where, session, vocab):
         err(where, "adaptableOptIn must be a boolean")
 
 
+def check_notices(where, row, expect, session, vocab, texts, synonyms):
+    if not expect["passes"]:
+        err(where, "a failing row asserts no notices (use null)")
+    dish = row["dish"]
+    notes = {a["remove"]: a["note"] for a in dish.get("adaptable", [])}
+    reachable = set(session.get("presets", []))
+    for typed in session.get("custom", []):
+        hit = synonyms.get(" ".join(typed.lower().split()))
+        if hit and "preset" in hit:
+            reachable.add(hit["preset"])
+    order_keys = []
+    for n in expect["notices"]:
+        key = n.get("key")
+        if key not in NOTICE_GROUP:
+            err(where, f"unknown notice key {key!r}")
+            continue
+        if key == "crossContact":
+            if set(n) != {"key", "class"}:
+                err(where, "crossContact notice keys must be key and class")
+            if expect["statuses"].get(n.get("class")) != "crossContact":
+                err(where, f"crossContact notice for {n.get('class')!r} without that status")
+            if SENTENCE_LABEL not in row.get("needsField", []):
+                err(where, f"crossContact notice needs needsField {SENTENCE_LABEL}")
+            order_keys.append((1, vocab["class_order"].index(n["class"])))
+        elif key == "adaptableNote":
+            if notes.get(n.get("remove")) != n.get("text"):
+                err(where, "adaptableNote does not match a dish adaptable entry")
+            order_keys.append((2, 0))
+        elif key == "customMiss":
+            if n.get("entry") not in [c.strip() for c in session.get("custom", [])]:
+                err(where, "customMiss entry is not a trimmed session entry")
+            elif n.get("text") != texts["customMiss"].replace("{entry}", n["entry"]):
+                err(where, "customMiss text is wrong")
+            order_keys.append((3, 0))
+        else:
+            if n.get("from") not in reachable:
+                err(where, f"notice {key} from an inactive preset")
+            if expect["statuses"].get(n.get("class")) is None:
+                err(where, f"notice {key} for a class the row leaves absent")
+            order_keys.append((0, vocab["presets"].index(n["from"])
+                               if n.get("from") in vocab["presets"] else 0))
+    if order_keys != sorted(order_keys):
+        err(where, "notices out of order (restriction, cross-contact, adaptable, miss)")
+
+
+def check_filter_row(where, row, vocab, texts, synonyms):
+    expect = row["expect"]
+    check_session(where, row.get("session", {}), vocab)
+    if set(expect) - FILTER_EXPECT_KEYS or not (FILTER_EXPECT_KEYS - {"customRejected"}) <= set(expect):
+        err(where, f"expect keys {sorted(expect)}")
+        return
+    session = row.get("session", {})
+    if not isinstance(expect["passes"], bool):
+        err(where, "passes must be a boolean")
+    if expect["passes"] != (expect["failedBy"] == []):
+        err(where, "passes and failedBy disagree")
+    active = set(session.get("presets", [])) | {f"custom:{c}" for c in session.get("custom", [])}
+    for f in expect["failedBy"]:
+        if f not in active:
+            err(where, f"failedBy {f!r} is not an active restriction or entry")
+    fb_presets = [f for f in expect["failedBy"] if not f.startswith("custom:")]
+    if fb_presets != [p for p in vocab["presets"] if p in fb_presets]:
+        err(where, "failedBy presets not in preset order")
+    if expect["failedBy"] != fb_presets + [f for f in expect["failedBy"] if f.startswith("custom:")]:
+        err(where, "failedBy: presets first, then custom entries")
+    for c, s in expect["statuses"].items():
+        if c not in vocab["classes"]:
+            err(where, f"status class {c!r} not in vocabulary")
+        if s not in STATUSES - {"absent", "unknown"}:
+            err(where, f"status {s!r} must be a non-default status")
+    if expect["otherClasses"] not in {"absent", "unknown"}:
+        err(where, "otherClasses must be absent or unknown")
+    review = row["dish"].get("review", "approved")
+    if (expect["otherClasses"] == "unknown") != (review == "draft"):
+        err(where, "otherClasses must be unknown exactly for draft dishes")
+    for c in expect.get("customRejected", []):
+        if c not in session.get("custom", []):
+            err(where, f"customRejected {c!r} is not a session entry")
+    if expect["notices"] is not None:
+        check_notices(where, row, expect, session, vocab, texts, synonyms)
+    elif expect["passes"]:
+        err(where, "a passing row must state its notices")
+    for d in expect["disclosures"]:
+        if d not in DISCLOSURE_ORDER:
+            err(where, f"disclosure {d!r} unknown")
+    if expect["disclosures"] != [k for k in DISCLOSURE_ORDER if k in expect["disclosures"]]:
+        err(where, "disclosures out of order")
+    if (CUSTOM_DISCLOSURE in expect["disclosures"]) != (CUSTOM_DISCLOSURE in row.get("needsField", [])):
+        err(where, f"needsField {CUSTOM_DISCLOSURE} must match its use in disclosures")
+
+
 def main(argv):
-    if len(argv) != 4:
+    allow_missing = "--allow-missing-fields" in argv
+    args = [a for a in argv if a != "--allow-missing-fields"]
+    if len(args) != 4:
         print(__doc__)
         return 2
-    table = load(argv[1])
-    enums = load(argv[2])
-    ingredients = load(argv[3])
+    table = load(args[1])
+    enums = load(args[2])
+    ingredients = load(args[3])
 
     vocab = {
         "classes": {c["id"] for c in enums["allergenClasses"]},
+        "class_order": [c["id"] for c in enums["allergenClasses"]],
         "presets": [r["id"] for r in enums["restrictions"]],
         "cuisines": {c["id"] for c in enums["cuisines"]},
         "ingredients": {i["id"] for i in ingredients["ingredients"]},
     }
-    labels = {c["id"]: c["label"] for c in enums["allergenClasses"]}
     texts = table["texts"]
+    synonyms = table["synonymsFixture"]
 
-    for key in ("version", "derivedFrom", "statusValues", "dishDefaults", "sessionDefaults",
-                "texts", "specSections", "readings", "synonymsFixture", "rows", "ambiguous"):
+    # Vocabulary fields the rows depend on.
+    present = {
+        SENTENCE_LABEL: all(isinstance(c.get("sentenceLabel"), str) and c["sentenceLabel"]
+                            for c in enums["allergenClasses"]),
+        CUSTOM_DISCLOSURE: isinstance(enums.get("customDisclosure"), str)
+        and bool(enums["customDisclosure"]),
+    }
+    for field, ok in present.items():
+        if not ok:
+            msg = f"enums.json lacks {field}"
+            if allow_missing:
+                warnings.append(msg)
+            else:
+                err("vocabulary", msg)
+
+    for key in TOP_KEYS:
         if key not in table:
             err("table", f"missing top-level key {key!r}")
+    for key in table:
+        if key not in TOP_KEYS:
+            err("table", f"unknown top-level key {key!r}")
     if set(table["statusValues"]) != STATUSES:
         err("table", "statusValues differ from the six statuses")
 
-    # Disclosure and notice texts must equal the vocabulary's texts.
     by_id = {r["id"]: r for r in enums["restrictions"]}
     for pid, key in (("vegetarian", "disclosure.typical"), ("soy_free", "disclosure.soy_free"),
                      ("halal", "disclosure.halal"), ("kosher", "disclosure.kosher")):
@@ -113,27 +240,30 @@ def main(argv):
     for key in ("notice.animal_rennet", "notice.kosher_alcohol"):
         if texts[key] not in notice_texts:
             err("texts", f"{key} not found among enums.json notices")
+    if texts["crossContact"] != enums.get("crossContactNotice"):
+        err("texts", "crossContact differs from enums.json crossContactNotice")
 
-    readings = {r["id"] for r in table["readings"]}
-    ambiguous_ids = [a["id"] for a in table["ambiguous"]]
-    if ambiguous_ids != sorted(ambiguous_ids) or len(set(ambiguous_ids)) != len(ambiguous_ids):
-        err("ambiguous", "ids not unique and in order")
-    ambiguous = set(ambiguous_ids)
-
-    for word, entry in table["synonymsFixture"].items():
+    for word, entry in synonyms.items():
         where = f"synonymsFixture[{word}]"
-        if word != word.lower().strip():
+        if word != " ".join(word.lower().split()):
             err(where, "key is not normalized")
         for ing in entry.get("ingredients", []):
             if ing not in vocab["ingredients"]:
                 err(where, f"ingredient {ing!r} not in vocabulary")
-        for c in entry.get("classes", []):
+        classes = entry.get("classes", [])
+        for c in classes:
             if c not in vocab["classes"]:
                 err(where, f"class {c!r} not in vocabulary")
+        if classes != [c for c in vocab["class_order"] if c in classes]:
+            err(where, "classes not in class order")
         if "preset" in entry and entry["preset"] not in vocab["presets"]:
             err(where, f"preset {entry['preset']!r} not in vocabulary")
-    if list(table["synonymsFixture"]) != sorted(table["synonymsFixture"]):
+    if list(synonyms) != sorted(synonyms):
         err("synonymsFixture", "keys not sorted")
+
+    readings = {r["id"] for r in table["readings"]}
+    open_ids = [q["id"] for q in table["openQuestions"]]
+    decision_ids = [d["id"] for d in table["decisions"]]
 
     seen = set()
     order = []
@@ -158,98 +288,54 @@ def main(argv):
         for r in row.get("assumes", []):
             if r not in readings:
                 err(where, f"reading {r!r} not defined")
-        for k in ("lintMayReject", "disclosuresAmbiguous"):
-            if k in row and row[k] not in ambiguous:
-                err(where, f"{k} {row[k]!r} not in ambiguous list")
+        for code in row.get("lintInvalid", []):
+            if code not in LINT_CODES:
+                err(where, f"lint code {code!r} unknown")
+        if "openQuestion" in row and row["openQuestion"] not in open_ids:
+            err(where, f"openQuestion {row['openQuestion']!r} not listed")
+        needs = row.get("needsField", [])
+        if needs != sorted(set(needs)) or not set(needs) <= FIELDS:
+            err(where, f"needsField {needs}")
         check_dish(where, row.get("dish"), vocab, row.get("unknownIdOnPurpose", ()))
         expect = row.get("expect", {})
-
-        if "lint" in expect:
-            if expect["lint"] not in {"error", "clean"}:
-                err(where, "lint must be error or clean")
+        if "lint" in expect or "load" in expect:
             if "session" in row:
-                err(where, "lint rows take no session")
+                err(where, "lint and load rows take no session")
+            if "lint" in expect:
+                if expect["lint"] not in {"error", "clean"} or set(expect) - {"lint", "rules"}:
+                    err(where, "lint expect is {lint: error|clean, rules}")
+                rules = expect.get("rules", [])
+                if (expect["lint"] == "error") != bool(rules) or not set(rules) <= LINT_CODES:
+                    err(where, "an error row lists its rules; a clean row lists none")
+            elif expect != {"load": "error"}:
+                err(where, "load expect is {load: error}")
             continue
+        check_filter_row(where, row, vocab, texts, synonyms)
 
-        check_session(where, row.get("session", {}), vocab)
-        if set(expect) - FILTER_EXPECT_KEYS or not {"passes", "failedBy", "statuses",
-                                                     "otherClasses", "notices",
-                                                     "disclosures"} <= set(expect):
-            err(where, f"expect keys {sorted(expect)}")
-            continue
-        if not isinstance(expect["passes"], bool):
-            err(where, "passes must be a boolean")
-        if expect["passes"] != (expect["failedBy"] == []):
-            err(where, "passes and failedBy disagree")
-        session = row.get("session", {})
-        active = set(session.get("presets", [])) | {f"custom:{c}" for c in session.get("custom", [])}
-        for f in expect["failedBy"]:
-            if f not in active:
-                err(where, f"failedBy {f!r} is not an active restriction or entry")
-        fb_presets = [f for f in expect["failedBy"] if not f.startswith("custom:")]
-        if fb_presets != [p for p in vocab["presets"] if p in fb_presets]:
-            err(where, "failedBy presets not in preset order")
-        for c, s in expect["statuses"].items():
-            if c not in vocab["classes"]:
-                err(where, f"status class {c!r} not in vocabulary")
-            if s not in STATUSES - {"absent", "unknown"}:
-                err(where, f"status {s!r} must be a non-default status")
-        if expect["otherClasses"] not in {"absent", "unknown"}:
-            err(where, "otherClasses must be absent or unknown")
-        review = row["dish"].get("review", "approved")
-        if (expect["otherClasses"] == "unknown") != (review == "draft"):
-            err(where, "otherClasses must be unknown exactly for draft dishes")
-        if expect["notices"] is not None:
-            if not expect["passes"]:
-                err(where, "a failing row asserts no notices (use null)")
-            for n in expect["notices"]:
-                key = n.get("key")
-                if key == "crossContact":
-                    want = texts["crossContact"].replace("{class}", labels[n["class"]])
-                    if n.get("text") != want:
-                        err(where, f"crossContact text for {n['class']!r} is wrong")
-                    if expect["statuses"].get(n["class"]) != "crossContact":
-                        err(where, f"crossContact notice for {n['class']!r} without that status")
-                elif key == "customMiss":
-                    want = texts["customMiss"].replace("{entry}", n["entry"])
-                    if n.get("text") != want or n["entry"] not in session.get("custom", []):
-                        err(where, "customMiss notice text or entry is wrong")
-                elif key in ("notice.animal_rennet", "notice.kosher_alcohol"):
-                    if n.get("from") not in session.get("presets", []):
-                        err(where, f"notice {key} from an inactive preset")
-                    if expect["statuses"].get(n.get("class")) != "contains":
-                        err(where, f"notice {key} without its class at contains")
-                else:
-                    err(where, f"unknown notice key {key!r}")
-        if expect["disclosures"] is None:
-            if "disclosuresAmbiguous" not in row:
-                err(where, "null disclosures need disclosuresAmbiguous")
-        else:
-            order_keys = ["disclosure.typical", "disclosure.soy_free", "disclosure.halal",
-                          "disclosure.kosher"]
-            for d in expect["disclosures"]:
-                if d not in order_keys:
-                    err(where, f"disclosure {d!r} unknown")
-            if expect["disclosures"] != [k for k in order_keys if k in expect["disclosures"]]:
-                err(where, "disclosures out of preset order")
-
-    # Rows must stay grouped by area prefix and numbered in order.
     for prev, cur in zip(order, order[1:]):
         if prev[:2] == cur[:2] and int(cur[2:]) != int(prev[2:]) + 1:
             err(f"row {cur}", f"not numbered after {prev}")
     prefixes = [rid[:2] for rid in order]
-    if len({p for p in prefixes}) != len([p for i, p in enumerate(prefixes)
-                                          if i == 0 or prefixes[i - 1] != p]):
+    blocks = [p for i, p in enumerate(prefixes) if i == 0 or prefixes[i - 1] != p]
+    if len(set(blocks)) != len(blocks):
         err("rows", "an area prefix appears in two separate blocks")
 
-    for amb in table["ambiguous"]:
-        case = amb.get("case", {})
+    for name, ids in (("decisions", decision_ids), ("openQuestions", open_ids)):
+        if len(set(ids)) != len(ids):
+            err(name, "duplicate ids")
+    for entry in table["decisions"] + table["openQuestions"]:
+        where = f"{entry['id']}"
+        for rid in entry.get("rows", []):
+            if rid not in seen:
+                err(where, f"row {rid!r} does not exist")
+        case = entry.get("case", {})
         if "dish" in case:
-            check_dish(f"ambiguous {amb['id']}", case["dish"], vocab,
-                       case.get("unknownIdOnPurpose", ()))
+            check_dish(where, case["dish"], vocab, case.get("unknownIdOnPurpose", ()))
         if "session" in case:
-            check_session(f"ambiguous {amb['id']}", case["session"], vocab)
+            check_session(where, case["session"], vocab)
 
+    for w in warnings:
+        print("WARNING", w)
     if errors:
         for e in errors:
             print("ERROR", e)
@@ -258,8 +344,10 @@ def main(argv):
     counts = {}
     for rid in order:
         counts[rid[:2]] = counts.get(rid[:2], 0) + 1
-    print(f"OK: {len(order)} rows, {len(table['ambiguous'])} ambiguous cases")
+    needing = {f: sum(f in r.get("needsField", []) for r in table["rows"]) for f in sorted(FIELDS)}
+    print(f"OK: {len(order)} rows, {len(decision_ids)} decisions, {len(open_ids)} open questions")
     print(" ".join(f"{k}={v}" for k, v in counts.items()))
+    print("rows waiting on a field: " + ", ".join(f"{k} {v}" for k, v in needing.items()))
     return 0
 
 

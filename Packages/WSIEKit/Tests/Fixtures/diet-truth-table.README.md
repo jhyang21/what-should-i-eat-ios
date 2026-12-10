@@ -1,12 +1,12 @@
 # Diet and allergen truth table
 
 `diet-truth-table.json` lists expected results for the diet and allergen
-hard filter. The rows were written by hand from `docs/engine-spec.md` and
-`docs/PLAN.md` (origin/main 10c1eca) and from the catalogue vocabulary
-(`enums.json`, `ingredients.json` at catalogue-foundations 73adff6). The
-author read no implementation, oracle or unit test. A filter, its oracle and
-its tests can share one misreading of the spec; this table is meant to catch
-that.
+hard filter and the diet rules of catalogue-lint. The rows were written by
+hand from `docs/engine-spec.md` ("Diet and allergen model" and
+"catalogue-lint") and from the catalogue vocabulary (`enums.json`,
+`ingredients.json`). The author read no implementation, oracle or unit test.
+A filter, its oracle and its tests can share one misreading of the spec; this
+table is meant to catch that.
 
 ## Using it
 
@@ -14,43 +14,40 @@ A test loads each row, fills missing dish fields from `dishDefaults` and
 missing session fields from `sessionDefaults`, builds the dish and session,
 runs the filter, and compares:
 
-- `passes` and `failedBy`: the active presets (`preset id`) or custom entries
-  (`custom:<text as typed>`) that reject the dish.
+- `passes` and `failedBy`: the active presets (`preset id`, in preset order)
+  and then the custom entries (`custom:<text as typed>`, in entry order) that
+  reject the dish.
 - `statuses`: every class not listed has the status in `otherClasses`
   (`absent`, or `unknown` for draft dishes).
-- `notices`: `null` means not checked (always `null` when the dish fails).
-  Otherwise the full list. Compare as a set unless `noticesOrdered` is true.
-- `disclosures`: keys into `texts`, in the order shown. `null` means not
-  checked (see `disclosuresAmbiguous`).
+- `notices`: `null` when the dish fails; otherwise the full list, in order.
+  A `crossContact` item gives the class; its text is `crossContactNotice`
+  with `{class}` filled by that class's `sentenceLabel`. An `adaptableNote`
+  item gives the removed ingredient and its note.
+- `disclosures`: keys into `texts`, plus `customDisclosure` (from
+  `enums.json`), in the order shown.
+- `customRejected` (when present): entries rejected at input. They are not
+  active.
 
 Rows with `expect.lint` are catalogue-lint cases: the dish gives only diet
 fields, and the harness fills the other required schema fields with valid
-values. `unknownIdOnPurpose` names an id that is meant to fail lint.
+values. `rules` names the broken rules. Filter rows on a dish that lint
+rejects carry `lintInvalid` and still state the filter result. The row with
+`expect.load` must fail to load. `unknownIdOnPurpose` names an id that is
+meant to be missing.
+
+`needsField` names a vocabulary field the row depends on that the catalogue
+does not have yet. `openQuestion` points at an entry in `openQuestions`.
 
 Custom-entry rows use `synonymsFixture` as the synonyms table (reading R4).
 
-## Readings
+## Decisions and open questions
 
-The spec leaves some points open. Rows that depend on a choice name it in
-`assumes`; `readings` explains each one. R1 matters most: the status order
-as written makes `adaptable` unreachable, so the table reads `contains` as
-coming only from ingredients that are not in `adaptable[].remove`.
-
-The `ambiguous` list holds cases the spec does not decide, each with the
-readings in play. No row asserts an answer to them. They need a spec
-decision; then they can become rows.
-
-## Spec points that conflict
-
-- Status order: `contains` comes from ingredients and comes first, yet a
-  removable ingredient is still an ingredient. Taken word for word,
-  `adaptable` can never apply (R1).
-- `crossContactNotice` puts the class label mid-sentence; labels start with
-  a capital ("…equipment with Fish."). See A22.
-- Results the spec gives word for word that may surprise a reader: halal
-  passes chicken that shares a grill with pork (SX14), kosher passes salmon
-  that shares equipment with shellfish (SX15), halal passes frog legs
-  (BD04), and the typed entry "nuts" misses a peanut dish (CU42).
+`decisions` lists each point the first version found open (A01 to A22), the
+decision now in the spec, and the rows that test it. Entries C1 to C3 are
+choices made where the decisions were silent; each says what the other
+reading would change. `openQuestions` lists what is still open, with no row
+asserting an answer (A18, A23, A24), or with a row that asserts the literal
+reading while the question is raised (A26, BD04).
 
 ## Checking the file
 
@@ -58,9 +55,15 @@ decision; then they can become rows.
 git show origin/catalogue-foundations:Packages/WSIEKit/Catalogue/enums.json > enums.json
 git show origin/catalogue-foundations:Packages/WSIEKit/Catalogue/ingredients.json > ingredients.json
 python -I -B validate_diet_truth_table.py diet-truth-table.json enums.json ingredients.json
+python -I -B recompute_diet_truth_table.py diet-truth-table.json enums.json ingredients.json
 ```
 
 The validator checks shape, id order, that every ingredient, class, preset
-and cuisine exists, that texts match `enums.json`, and some internal
-agreement (for example `passes` against `failedBy`). It computes no expected
-result.
+and cuisine exists, that texts match `enums.json`, notice order, and that the
+vocabulary has every field a `needsField` names. Until the catalogue owner
+adds `allergenClasses[].sentenceLabel` and `customDisclosure`, pass
+`--allow-missing-fields` to turn those errors into warnings.
+
+The recompute script is a second derivation: it applies the spec rules to
+each row's dish and session and compares every expected value. It reads only
+the vocabulary and the table's inputs.
