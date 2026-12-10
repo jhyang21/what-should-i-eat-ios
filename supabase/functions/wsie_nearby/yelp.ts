@@ -39,8 +39,10 @@ export interface Place {
 export function searchUrl(term: string, filters: SearchFilters): string {
   const params = new URLSearchParams();
   params.set('term', term);
-  params.set('latitude', String(filters.lat));
-  params.set('longitude', String(filters.lng));
+  // Fixed notation: String(5e-7) is "5e-7", which Yelp may refuse. Six
+  // places is about 11 cm.
+  params.set('latitude', filters.lat.toFixed(6));
+  params.set('longitude', filters.lng.toFixed(6));
   params.set('categories', 'restaurants,food');
   params.set('limit', String(filters.limit));
   if (filters.radiusM !== undefined) params.set('radius', String(Math.round(filters.radiusM)));

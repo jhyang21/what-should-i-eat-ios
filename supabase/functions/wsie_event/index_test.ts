@@ -3,42 +3,72 @@
 //
 // Run: deno test --allow-net --allow-env supabase/functions/
 
-import { assert, assertEquals, assertFalse } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { assert, assertEquals, assertFalse, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
+  CATALOGUE_DISH_IDS,
   type Deps,
   EVENT_TYPES,
   type EventRow,
   handleRequest,
+  INSTALL_EVENTS_PER_DAY,
   INSTALL_PER_MINUTE,
+  IP_EVENTS_PER_DAY,
   IP_PER_MINUTE,
   MAX_EVENTS,
+  normalizeTs,
 } from './index.ts';
-import { _resetIpHashKeyWarning } from '../_shared_wsie/guard.ts';
+import { hmacHex } from '../_shared_wsie/http.ts';
 
-const INSTALL = 'wsie:11111111-2222-3333-4444-555555555555';
+const INSTALL = 'abcdef12-3456-4789-8abc-def012345678';
+const IP_HASH_KEY = 'test-ip-hash-secret';
+const CLIENT_IP = '203.0.113.7';
 const FIXED_NOW = new Date('2026-12-10T14:03:22.000Z');
 const TS = '2026-12-10T14:01:00Z';
+const TS_STORED = '2026-12-10T14:01:00.000Z';
+const BATCH_ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+
+const INSTALL_HASH = await hmacHex(IP_HASH_KEY, `install:${INSTALL}`);
+const IP_HASH = await hmacHex(IP_HASH_KEY, `ip:${CLIENT_IP}`);
+
+type RateCall = { key: string; window: string; limit: number; cost: number };
 
 interface StubOptions {
   env?: Record<string, string | undefined>;
-  rate?: (key: string, window: string, limit: number) => Promise<boolean>;
-  insert?: (rows: EventRow[]) => Promise<void>;
+  rate?: (call: RateCall) => Promise<boolean>;
+  insertEvents?: Deps['insertEvents'];
+  dishIds?: ReadonlySet<string>;
 }
 
 function makeDeps(options: StubOptions = {}) {
-  const calls = { rate: [] as { key: string; window: string; limit: number }[], inserted: [] as EventRow[][] };
-  const env = options.env ?? { WSIE_IP_HASH_KEY: 'test-ip-hash-secret' };
+  const calls = { rate: [] as RateCall[], inserted: [] as EventRow[][] };
+  // Stores rows the way the unique (batch_id, seq) index does: a row whose
+  // pair is already stored is skipped; a null batch_id never conflicts.
+  const stored = new Set<string>();
+  const env = options.env ?? { WSIE_IP_HASH_KEY: IP_HASH_KEY };
   const deps: Deps = {
     env: (key) => env[key],
     now: () => FIXED_NOW,
-    consumeRate: (key, window, limit) => {
-      calls.rate.push({ key, window, limit });
-      return options.rate ? options.rate(key, window, limit) : Promise.resolve(true);
+    consumeRate: (key, window, limit, cost) => {
+      const call = { key, window, limit, cost };
+      calls.rate.push(call);
+      return options.rate ? options.rate(call) : Promise.resolve(true);
     },
-    insertEvents: (rows) => {
+    insertEvents: options.insertEvents ?? ((rows) => {
       calls.inserted.push(rows);
-      return options.insert ? options.insert(rows) : Promise.resolve();
-    },
+      let added = 0;
+      for (const row of rows) {
+        if (row.batch_id === null) {
+          added++;
+          continue;
+        }
+        const key = `${row.batch_id}/${row.seq}`;
+        if (stored.has(key)) continue;
+        stored.add(key);
+        added++;
+      }
+      return Promise.resolve(added);
+    }),
+    dishIds: options.dishIds,
   };
   return { deps, calls };
 }
@@ -47,27 +77,57 @@ function batch(events: unknown[], overrides: Record<string, unknown> = {}) {
   return { installId: INSTALL, appVersion: '1.0.0 (12)', events, ...overrides };
 }
 
-async function call(body: unknown, options: StubOptions = {}) {
-  _resetIpHashKeyWarning();
-  const harness = makeDeps(options);
-  const request = new Request('http://localhost/wsie_event', {
+function post(body: unknown, headers: Record<string, string> = {}): Request {
+  return new Request('http://localhost/wsie_event', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.7' },
+    headers: { 'Content-Type': 'application/json', 'x-forwarded-for': CLIENT_IP, ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
-  const response = await handleRequest(request, harness.deps);
-  return { ...harness, response, json: await response.json() };
+}
+
+async function call(body: unknown, options: StubOptions = {}) {
+  const harness = makeDeps(options);
+  const response = await handleRequest(post(body), harness.deps);
+  const text = await response.text();
+  return { ...harness, response, json: text ? JSON.parse(text) : null };
+}
+
+async function captureLogs<T>(body: () => Promise<T>): Promise<{ result: T; logs: string }> {
+  const lines: string[] = [];
+  const { log, error } = console;
+  console.log = (...args: unknown[]) => lines.push(args.map(String).join(' '));
+  console.error = (...args: unknown[]) => lines.push(args.map(String).join(' '));
+  try {
+    const result = await body();
+    return { result, logs: lines.join('\n') };
+  } finally {
+    console.log = log;
+    console.error = error;
+  }
+}
+
+/** The smallest valid event of each type. */
+function minimal(type: string): Record<string, unknown> {
+  return type === 'dish_shown' || type === 'dish_accepted' ? { type, ts: TS, mode: 'instant' } : { type, ts: TS };
 }
 
 // ---------------------------------------------------------------------------
 // Accepting events
 // ---------------------------------------------------------------------------
 
-Deno.test('a valid batch is stored row for row and acknowledged', async () => {
+Deno.test('a valid batch is stored row for row, under the hashed install, and acknowledged', async () => {
   const { response, json, calls } = await call(
     batch([
       { type: 'session_started', ts: TS, mode: 'guided' },
-      { type: 'dish_shown', ts: '2026-12-10T14:01:05.250Z', dishId: 'pho-bo', mode: 'guided', ms: 5250, questions: 4 },
+      {
+        type: 'dish_shown',
+        ts: '2026-12-10T14:01:05.25Z',
+        dishId: 'pho-bo',
+        mode: 'guided',
+        ms: 5250,
+        questions: 4,
+        first: true,
+      },
       { type: 'places_shown', ts: TS, dishId: 'pho-bo', rung: 1, source: 'yelp' },
     ]),
   );
@@ -76,26 +136,44 @@ Deno.test('a valid batch is stored row for row and acknowledged', async () => {
   assertEquals(response.headers.get('cache-control'), 'no-store');
   assertEquals(calls.inserted.length, 1);
   assertEquals(calls.inserted[0][0], {
-    install_id: INSTALL,
+    install_id: INSTALL_HASH,
     app_version: '1.0.0 (12)',
+    batch_id: null,
+    seq: 0,
     type: 'session_started',
-    ts: TS,
+    ts: TS_STORED,
     dish_id: null,
     mode: 'guided',
     ms: null,
     questions: null,
     rung: null,
     source: null,
+    is_first: null,
   });
-  assertEquals(calls.inserted[0][1].ms, 5250);
-  assertEquals(calls.inserted[0][1].questions, 4);
-  assertEquals(calls.inserted[0][2].rung, 1);
-  assertEquals(calls.inserted[0][2].source, 'yelp');
+  const shown = calls.inserted[0][1];
+  assertEquals(shown.seq, 1);
+  assertEquals(shown.ts, '2026-12-10T14:01:05.250Z');
+  assertEquals([shown.ms, shown.questions, shown.is_first], [5250, 4, true]);
+  assertEquals([calls.inserted[0][2].rung, calls.inserted[0][2].source], [1, 'yelp']);
+});
+
+Deno.test('no stored row or rate key holds the raw install ID or IP', async () => {
+  const { calls } = await call(batch(EVENT_TYPES.map(minimal), { batchId: BATCH_ID }));
+  for (const row of calls.inserted[0]) {
+    assertEquals(row.install_id, INSTALL_HASH);
+    assert(/^[0-9a-f]{64}$/.test(row.install_id));
+    assertFalse(JSON.stringify(row).includes(INSTALL));
+  }
+  assertEquals(calls.rate.length, 4);
+  for (const { key } of calls.rate) {
+    assert(/^e:(ip|ipd|i|id):[0-9a-f]{64}$/.test(key), key);
+    assertFalse(key.includes(INSTALL) || key.includes(CLIENT_IP), key);
+  }
 });
 
 Deno.test('every one of the thirteen event types is accepted', async () => {
   assertEquals(EVENT_TYPES.length, 13);
-  const { response, json } = await call(batch(EVENT_TYPES.map((type) => ({ type, ts: TS }))));
+  const { response, json } = await call(batch(EVENT_TYPES.map(minimal)));
   assertEquals(response.status, 200);
   assertEquals(json.accepted, 13);
 });
@@ -107,6 +185,28 @@ Deno.test('exactly fifty events is accepted; fifty-one and none are not', async 
     const { response, calls } = await call(batch(events));
     assertEquals(response.status, 400);
     assertEquals(calls.inserted.length, 0);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Idempotency
+// ---------------------------------------------------------------------------
+
+Deno.test('a batch sent again with the same batchId stores nothing twice and accepts 0', async () => {
+  const { deps, calls } = makeDeps();
+  const body = batch([{ type: 'session_started', ts: TS }, minimal('dish_shown')], { batchId: BATCH_ID });
+  const first = await handleRequest(post(body), deps);
+  assertEquals(await first.json(), { ok: true, accepted: 2 });
+  const again = await handleRequest(post(body), deps);
+  assertEquals(again.status, 200);
+  assertEquals(await again.json(), { ok: true, accepted: 0 });
+  assertEquals(calls.inserted[0].map((r) => [r.batch_id, r.seq]), [[BATCH_ID, 0], [BATCH_ID, 1]]);
+});
+
+Deno.test('batchId must be a lowercase UUID', async () => {
+  for (const batchId of ['x', BATCH_ID.toUpperCase(), 7, null, '']) {
+    const { response } = await call(batch([{ type: 'session_started', ts: TS }], { batchId }));
+    assertEquals(response.status, 400, String(batchId));
   }
 });
 
@@ -134,12 +234,12 @@ Deno.test('there is no field that can carry a location or free text', async () =
     { extra: null },
   ];
   for (const extra of smuggled) {
-    const { response, calls } = await call(batch([{ type: 'dish_shown', ts: TS, ...extra }]));
+    const { response, calls } = await call(batch([{ ...minimal('dish_shown'), ...extra }]));
     assertEquals(response.status, 400, JSON.stringify(extra));
     assertEquals(calls.inserted.length, 0);
   }
   for (const extra of [{ location: 'x' }, { lat: 1 }, { deviceModel: 'iPhone' }]) {
-    const { response } = await call(batch([{ type: 'dish_shown', ts: TS }], extra));
+    const { response } = await call(batch([minimal('dish_shown')], extra));
     assertEquals(response.status, 400, JSON.stringify(extra));
   }
 });
@@ -153,7 +253,7 @@ Deno.test('every event field is checked for type and range', async () => {
     { ts: '2026-12-10T14:09:00Z' }, // over five minutes ahead
     { dishId: 'Pho Bo' },
     { dishId: 'pho bo with extra words' },
-    { dishId: 'x'.repeat(65) },
+    { dishId: 'x'.repeat(49) },
     { dishId: 42 },
     { mode: 'quick' },
     { ms: -1 },
@@ -164,29 +264,97 @@ Deno.test('every event field is checked for type and range', async () => {
     { rung: 4 },
     { rung: -1 },
     { source: 'google' },
+    { first: 'true' },
+    { first: 1 },
   ];
   for (const fields of bad) {
-    const { response, calls } = await call(batch([{ type: 'dish_shown', ts: TS, ...fields }]));
+    const { response, calls } = await call(batch([{ ...minimal('dish_shown'), ...fields }]));
     assertEquals(response.status, 400, JSON.stringify(fields));
     assertEquals(calls.inserted.length, 0);
   }
+  const longest = await call(batch([{ ...minimal('dish_shown'), dishId: 'x'.repeat(48) }]));
+  assertEquals(longest.response.status, 200);
+});
+
+Deno.test('impossible calendar dates and times are refused, not rolled over', async () => {
+  for (
+    const ts of [
+      '2026-11-31T12:00:00Z',
+      '2026-02-29T12:00:00Z',
+      '2026-12-10T24:00:00Z',
+      '2026-12-10T13:60:00Z',
+      '2026-12-10T13:59:60Z',
+      '2026-13-01T00:00:00Z',
+      '2026-12-00T00:00:00Z',
+    ]
+  ) {
+    assertEquals(normalizeTs(ts), null, ts);
+    const { response, calls } = await call(batch([{ type: 'session_started', ts }]));
+    assertEquals(response.status, 400, ts);
+    assertEquals(calls.inserted.length, 0);
+  }
+  assertEquals(normalizeTs('2026-12-10T14:01:00.5Z'), '2026-12-10T14:01:00.500Z');
+});
+
+Deno.test('a number that parses to Infinity is refused', async () => {
+  const body = JSON.stringify(batch([{ type: 'session_started', ts: TS, ms: 1 }])).replace('"ms":1', '"ms":1e999');
+  assertStringIncludes(body, '1e999');
+  const { response, calls } = await call(body);
+  assertEquals(response.status, 400);
+  assertEquals(calls.inserted.length, 0);
+});
+
+Deno.test('dish_shown and dish_accepted must say which mode they came from', async () => {
+  for (const type of ['dish_shown', 'dish_accepted']) {
+    const { response } = await call(batch([{ type, ts: TS }]));
+    assertEquals(response.status, 400, type);
+  }
+  const { response } = await call(batch([{ type: 'dish_rejected', ts: TS }]));
+  assertEquals(response.status, 200);
+});
+
+Deno.test('first is allowed on dish_shown only', async () => {
+  for (const type of ['dish_accepted', 'session_started', 'places_shown']) {
+    const { response } = await call(batch([{ ...minimal(type), first: true }]));
+    assertEquals(response.status, 400, type);
+  }
+  const { response, calls } = await call(batch([{ ...minimal('dish_shown'), first: false }]));
+  assertEquals(response.status, 200);
+  assertEquals(calls.inserted[0][0].is_first, false);
+});
+
+Deno.test('the shipped dish list is empty, so any ID of the right shape passes', () => {
+  assertEquals(CATALOGUE_DISH_IDS.size, 0);
+});
+
+Deno.test('once the dish list has entries, an ID outside it is refused', async () => {
+  const dishIds = new Set(['pho-bo', 'banh-mi']);
+  const known = await call(batch([{ ...minimal('dish_shown'), dishId: 'pho-bo' }]), { dishIds });
+  assertEquals(known.response.status, 200);
+  const unknown = await call(batch([{ ...minimal('dish_shown'), dishId: 'secret-message' }]), { dishIds });
+  assertEquals(unknown.response.status, 400);
+  assertEquals(unknown.calls.inserted.length, 0);
 });
 
 Deno.test('the batch envelope is checked too', async () => {
+  const event = { type: 'session_started', ts: TS };
   const bad: unknown[] = [
-    batch([{ type: 'dish_shown', ts: TS }], { installId: 'x' }),
-    batch([{ type: 'dish_shown', ts: TS }], { appVersion: 'v1' }),
-    batch([{ type: 'dish_shown', ts: TS }], { appVersion: '1.0.0 beta' }),
-    { installId: INSTALL, events: [{ type: 'dish_shown', ts: TS }] },
-    { installId: INSTALL, appVersion: '1.0', events: 'dish_shown' },
-    batch(['dish_shown']),
+    batch([event], { installId: 'x' }),
+    batch([event], { installId: INSTALL.toUpperCase() }),
+    batch([event], { installId: `wsie:${INSTALL}` }),
+    batch([event], { appVersion: 'v1' }),
+    batch([event], { appVersion: '1.0.0 beta' }),
+    { installId: INSTALL, events: [event] },
+    { installId: INSTALL, appVersion: '1.0', events: 'session_started' },
+    batch(['session_started']),
     batch([null]),
     'not json',
     [],
   ];
   for (const body of bad) {
-    const { response } = await call(body);
+    const { response, calls } = await call(body);
     assertEquals(response.status, 400, JSON.stringify(body));
+    assertEquals(calls.rate.length, 0);
   }
 });
 
@@ -198,31 +366,44 @@ Deno.test('GET is a bad request', async () => {
 
 Deno.test('a body that declares more than 64 KB is refused before it is read', async () => {
   const { deps, calls } = makeDeps();
+  let pulls = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulls++;
+      controller.enqueue(new Uint8Array(16 * 1024).fill(0x20));
+    },
+  });
   const request = new Request('http://localhost/', {
     method: 'POST',
-    headers: { 'Content-Length': String(65 * 1024) },
-    body: JSON.stringify(batch([{ type: 'dish_shown', ts: TS }])),
+    headers: { 'Content-Length': String(65 * 1024), 'x-forwarded-for': CLIENT_IP },
+    body: stream,
   });
-  assertEquals((await handleRequest(request, deps)).status, 400);
+  const response = await handleRequest(request, deps);
+  assertEquals(response.status, 400);
+  assert(pulls <= 1, `pulled ${pulls} chunks`);
   assertEquals(calls.inserted.length, 0);
 });
 
 // ---------------------------------------------------------------------------
-// Rate limits and failures
+// Rate limits
 // ---------------------------------------------------------------------------
 
-Deno.test('per-install and per-IP limits use the right keys, windows and ceilings', async () => {
-  const { calls } = await call(batch([{ type: 'dish_shown', ts: TS }]));
-  assertEquals(calls.rate[0], { key: `e:i:${INSTALL}`, window: '2026-12-10T14:03', limit: INSTALL_PER_MINUTE });
-  assertEquals(calls.rate[1].limit, IP_PER_MINUTE);
-  assert(/^e:ip:[0-9a-f]{64}$/.test(calls.rate[1].key));
-  assertFalse(calls.rate[1].key.includes('203.0.113.7'));
+Deno.test('IP limits run before install limits; day caps count events, not requests', async () => {
+  const events = Array(7).fill({ type: 'question_answered', ts: TS });
+  const { calls } = await call(batch(events));
+  assertEquals(calls.rate, [
+    { key: `e:ip:${IP_HASH}`, window: '2026-12-10T14:03', limit: IP_PER_MINUTE, cost: 1 },
+    { key: `e:ipd:${IP_HASH}`, window: '2026-12-10', limit: IP_EVENTS_PER_DAY, cost: 7 },
+    { key: `e:i:${INSTALL_HASH}`, window: '2026-12-10T14:03', limit: INSTALL_PER_MINUTE, cost: 1 },
+    { key: `e:id:${INSTALL_HASH}`, window: '2026-12-10', limit: INSTALL_EVENTS_PER_DAY, cost: 7 },
+  ]);
+  assertEquals([INSTALL_EVENTS_PER_DAY, IP_EVENTS_PER_DAY], [2_000, 20_000]);
 });
 
-for (const prefix of ['e:i:', 'e:ip:']) {
+for (const prefix of ['e:ip:', 'e:ipd:', 'e:i:', 'e:id:']) {
   Deno.test(`a full ${prefix} window is 429 and stores nothing`, async () => {
-    const { response, json, calls } = await call(batch([{ type: 'dish_shown', ts: TS }]), {
-      rate: (key) => Promise.resolve(!key.startsWith(prefix)),
+    const { response, json, calls } = await call(batch([{ type: 'session_started', ts: TS }]), {
+      rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
     });
     assertEquals(response.status, 429);
     assertEquals(json, { error: 'rate_limited' });
@@ -230,15 +411,75 @@ for (const prefix of ['e:i:', 'e:ip:']) {
   });
 }
 
+Deno.test('a refused IP spends no install budget', async () => {
+  const { calls } = await call(batch([{ type: 'session_started', ts: TS }]), {
+    rate: (c) => Promise.resolve(!c.key.startsWith('e:ip:')),
+  });
+  assertEquals(calls.rate.length, 1);
+});
+
 Deno.test('a bad batch spends no rate window', async () => {
   const { calls } = await call(batch([{ type: 'nope', ts: TS }]));
   assertEquals(calls.rate.length, 0);
 });
 
-Deno.test('a failed insert is 502 upstream', async () => {
-  const { response, json } = await call(batch([{ type: 'dish_shown', ts: TS }]), {
-    insert: () => Promise.reject(new Error('db down')),
+Deno.test('a broken rate limiter fails closed with upstream and stores nothing', async () => {
+  const { response, json, calls } = await call(batch([{ type: 'session_started', ts: TS }]), {
+    rate: () => Promise.reject(new Error('db down')),
   });
   assertEquals(response.status, 502);
   assertEquals(json, { error: 'upstream' });
+  assertEquals(calls.inserted.length, 0);
+});
+
+Deno.test('without the hash secret the function is not_configured and stores nothing', async () => {
+  const { response, json, calls } = await call(batch([{ type: 'session_started', ts: TS }]), { env: {} });
+  assertEquals(response.status, 503);
+  assertEquals(json, { error: 'not_configured' });
+  assertEquals(calls.rate.length, 0);
+  assertEquals(calls.inserted.length, 0);
+});
+
+Deno.test('a request with no client IP is a bad request', async () => {
+  const { deps, calls } = makeDeps();
+  const request = new Request('http://localhost/', {
+    method: 'POST',
+    body: JSON.stringify(batch([{ type: 'session_started', ts: TS }])),
+  });
+  const response = await handleRequest(request, deps);
+  assertEquals(response.status, 400);
+  assertEquals(calls.rate.length, 0);
+  assertEquals(calls.inserted.length, 0);
+});
+
+Deno.test('a failed insert is 502 upstream', async () => {
+  const { response, json } = await call(batch([{ type: 'session_started', ts: TS }]), {
+    insertEvents: () => Promise.reject(new Error('insert failed')),
+  });
+  assertEquals(response.status, 502);
+  assertEquals(json, { error: 'upstream' });
+});
+
+// ---------------------------------------------------------------------------
+// Logs
+// ---------------------------------------------------------------------------
+
+Deno.test('log lines carry no raw install ID, IP, dish ID or database message', async () => {
+  const body = batch([{ ...minimal('dish_shown'), dishId: 'pho-bo' }]);
+  const scenarios: StubOptions[] = [
+    {},
+    { rate: () => Promise.reject(new Error(`db down for ${INSTALL} at ${CLIENT_IP}`)) },
+    { rate: () => Promise.resolve(false) },
+    { insertEvents: () => Promise.reject(new Error(`duplicate key for ${INSTALL} pho-bo`)) },
+  ];
+  for (const options of scenarios) {
+    const { logs } = await captureLogs(() => call(body, options));
+    assert(logs.length > 0);
+    for (const secret of [INSTALL, CLIENT_IP, 'pho-bo', 'db down', 'duplicate key']) {
+      assertFalse(logs.includes(secret), `log leaked ${secret}: ${logs}`);
+    }
+  }
+  const { logs } = await captureLogs(() => call(body));
+  assertStringIncludes(logs, `"user":"${INSTALL_HASH.slice(0, 12)}"`);
+  assertStringIncludes(logs, '"accepted":1');
 });

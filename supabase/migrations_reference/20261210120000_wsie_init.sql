@@ -1,19 +1,24 @@
 -- What Should I Eat? (WSIE) shares the relora-prod Supabase project with
--- Relora and TidyNote. Isolation is by naming: everything here carries a
+-- Relora and TidyNote. Isolation is by naming: every object here carries a
 -- `wsie_` prefix and lives in `public`, the same choice TidyNote made (a
 -- separate schema would need a project-wide PostgREST change). Nothing in this
--- file reads, writes or references any Relora or TidyNote object.
+-- file reads, writes or references any Relora or TidyNote object. The one
+-- exception to the prefix is the pg_cron job at the end: the extension and its
+-- `cron.job` table belong to the project, and the job is named
+-- `wsie-prune-rate`.
 --
 -- Every table is written only by the wsie_nearby and wsie_event edge functions
 -- through the service role. RLS is enabled with no policies, which denies
--- anon and authenticated outright; privileges are revoked from both as well,
--- and EXECUTE on every function is revoked from PUBLIC. The views run with the
--- caller's rights (security_invoker) and are revoked from anon and
--- authenticated, so the publishable key that ships in the app reads nothing.
+-- anon and authenticated outright; table privileges are revoked from both as
+-- well. EXECUTE on every function is revoked from PUBLIC and from anon and
+-- authenticated by name, because Supabase's default privileges grant it to
+-- those roles directly. The views run with the caller's rights
+-- (security_invoker) and are revoked from anon and authenticated, so the
+-- publishable key that ships in the app reads nothing.
 --
 -- Privacy: no table holds a coordinate, a search term, free text, an IP
--- address or anything from Yelp. Rate counters are keyed by install ID or by
--- an HMAC of the IP (keyed with the WSIE_IP_HASH_KEY function secret).
+-- address, a raw install ID or anything from Yelp. Install IDs and IPs appear
+-- only as HMAC-SHA256 hex, keyed with the WSIE_IP_HASH_KEY function secret.
 --
 -- This is a reference copy. Apply it once by hand in the SQL editor; Relora's
 -- repository owns the project's real migration history.
@@ -32,15 +37,17 @@ create table if not exists public.wsie_rate (
 alter table public.wsie_rate enable row level security;
 
 comment on table public.wsie_rate is
-  'WSIE rate-limit counters. key is "<prefix>:<installId>" or "<prefix>:<hmac-sha256 of IP>"; window_start is a UTC minute, hour or day stamp. Disposable; pruned after two days. Service-role only.';
+  'WSIE rate-limit counters. key is "<prefix>:<hmac of install ID or IP>", or "n:g" for the global daily Yelp-call budget; window_start is a UTC minute, hour or day stamp. Disposable; pruned after two days. Service-role only.';
 
--- One unit against a window, atomically. The ceiling sits in the
--- ON CONFLICT ... WHERE clause, so the check and the increment are one
--- statement and one row lock (copied from tidynote_consume_rate).
+-- Adds p_cost units to a window unless that would pass p_limit, atomically.
+-- The ceiling sits in the ON CONFLICT ... WHERE clause, so the check and the
+-- increment are one statement and one row lock (after tidynote_consume_rate,
+-- with a cost so one call can count a batch of events).
 create or replace function public.wsie_consume_rate(
   p_key text,
   p_window text,
-  p_limit int
+  p_limit int,
+  p_cost int default 1
 )
 returns boolean
 language sql
@@ -48,27 +55,27 @@ set search_path = ''
 as $$
   with consumed as (
     insert into public.wsie_rate as r (key, window_start, count)
-    select p_key, p_window, 1
-    where p_limit > 0
+    select p_key, p_window, p_cost
+    where p_cost > 0 and p_cost <= p_limit
     on conflict (key, window_start) do update
-      set count = r.count + 1
-      where r.count < p_limit
+      set count = r.count + excluded.count
+      where r.count + excluded.count <= p_limit
     returning 1
   )
   select exists (select 1 from consumed);
 $$;
 
-comment on function public.wsie_consume_rate(text, text, int) is
-  'Atomically consumes one request against a WSIE rate-limit window. Returns false once the window is full.';
+comment on function public.wsie_consume_rate(text, text, int, int) is
+  'Atomically adds p_cost units to a WSIE rate-limit window. Returns false, and adds nothing, when that would pass p_limit.';
 
 -- Window stamps are `YYYY-MM-DD`, `YYYY-MM-DDTHH` or `YYYY-MM-DDTHH:MI`, all
 -- UTC. They sort in time order as text, and a shorter stamp sorts before any
 -- longer one with the same prefix, so one cutoff two days back clears minute,
--- hour and day windows alike.
+-- hour and day windows alike. Runs with the caller's rights: cron runs it as
+-- the job owner.
 create or replace function public.wsie_prune_rate()
 returns void
 language sql
-security definer
 set search_path = ''
 as $$
   delete from public.wsie_rate
@@ -84,7 +91,7 @@ comment on function public.wsie_prune_rate() is
 
 create table if not exists public.wsie_attest_keys (
   key_id text primary key,
-  install_id text not null,
+  install_id text not null check (install_id ~ '^[0-9a-f]{64}$'),
   rp_id text not null,
   public_key text not null,
   counter bigint not null default 0,
@@ -98,7 +105,7 @@ create index if not exists wsie_attest_keys_install_id_idx
   on public.wsie_attest_keys (install_id);
 
 comment on table public.wsie_attest_keys is
-  'WSIE App Attest keys, one row per attested device key. key_id is the base64 SHA-256 of the public key as Apple defines it, public_key the leaf key as a JWK, rp_id the App ID, counter the last assertion counter seen. Service-role only.';
+  'WSIE App Attest keys, one row per attested device key, inserted once and never overwritten. key_id is the base64 SHA-256 of the public key as Apple defines it, install_id the HMAC of the install ID, public_key the leaf key as a JWK, rp_id the App ID, counter the last assertion counter seen (only ever raised). Service-role only.';
 
 -- ---------------------------------------------------------------------------
 -- Product events
@@ -106,8 +113,10 @@ comment on table public.wsie_attest_keys is
 
 create table if not exists public.wsie_events (
   id bigint generated always as identity primary key,
-  install_id text not null check (install_id ~ '^[A-Za-z0-9:_.-]{8,80}$'),
+  install_id text not null check (install_id ~ '^[0-9a-f]{64}$'),
   app_version text not null check (char_length(app_version) <= 32),
+  batch_id uuid,
+  seq smallint not null check (seq between 0 and 49),
   type text not null check (type in (
     'session_started', 'question_answered', 'dish_shown', 'dish_accepted',
     'dish_rejected', 'dish_refined', 'guided_completed', 'guided_abandoned',
@@ -116,24 +125,32 @@ create table if not exists public.wsie_events (
   )),
   ts timestamptz not null,
   received_at timestamptz not null default now(),
-  dish_id text check (dish_id ~ '^[a-z0-9-]{1,64}$'),
+  dish_id text check (dish_id ~ '^[a-z0-9-]{1,48}$'),
   mode text check (mode in ('guided', 'instant')),
   ms int check (ms between 0 and 86400000),
   questions smallint check (questions between 0 and 50),
   rung smallint check (rung between 0 and 3),
-  source text check (source in ('yelp', 'apple'))
+  source text check (source in ('yelp', 'apple')),
+  is_first boolean,
+  check (mode is not null or type not in ('dish_shown', 'dish_accepted')),
+  check (is_first is null or type = 'dish_shown')
 );
 
 alter table public.wsie_events enable row level security;
 
 create index if not exists wsie_events_ts_idx on public.wsie_events (ts);
 create index if not exists wsie_events_install_ts_idx on public.wsie_events (install_id, ts);
+-- Idempotency: a retried batch carries the same batch_id, so its rows
+-- conflict here and are skipped. Rows without a batch_id never conflict
+-- (nulls are distinct).
+create unique index if not exists wsie_events_batch_seq_idx on public.wsie_events (batch_id, seq);
 
 comment on table public.wsie_events is
-  'WSIE anonymous product events from the wsie_event edge function. No location, no free text: every column is an enum, a bounded number, a timestamp or a catalogue dish slug. ts is device time; received_at is server time. Service-role only.';
+  'WSIE anonymous product events from the wsie_event edge function. No location, no free text: every column is an enum, a bounded number, a timestamp, a UUID, a catalogue dish slug or the HMAC of the install ID. ts is device time; received_at is server time. Service-role only.';
 
 -- ---------------------------------------------------------------------------
--- PRD metric views, one row per ISO week (Monday, UTC) of device time.
+-- PRD metric views, one row per ISO week (Monday 00:00 UTC) of device time.
+-- `ts at time zone 'utc'` pins the week to UTC whatever the session zone.
 -- ---------------------------------------------------------------------------
 
 -- North Star: successful decisions per active install. A decision is an
@@ -145,7 +162,7 @@ create or replace view public.wsie_metric_weekly_decisions
 with (security_invoker = true) as
 with weekly as (
   select
-    date_trunc('week', e.ts) as week,
+    date_trunc('week', e.ts at time zone 'utc') as week,
     count(distinct e.install_id) as active_installs,
     count(*) filter (where e.type = 'dish_accepted') as accepted,
     count(*) filter (
@@ -171,24 +188,25 @@ select
   round((accepted + confirmed_without_accept)::numeric / nullif(active_installs, 0), 3) as decisions_per_active_install
 from weekly;
 
--- Time to a dish: the app sets `ms` on dish_shown to the milliseconds since
--- that session's session_started.
+-- Time to the first dish of a session. The app sets `ms` on dish_shown to
+-- the milliseconds since that session's session_started, and `first` on the
+-- session's first dish_shown only, so rerolls do not count.
 create or replace view public.wsie_metric_time_to_dish
 with (security_invoker = true) as
 select
-  date_trunc('week', ts) as week,
+  date_trunc('week', ts at time zone 'utc') as week,
   mode,
   count(*) as samples,
   percentile_cont(0.5) within group (order by ms) as median_ms
 from public.wsie_events
-where type = 'dish_shown' and ms is not null
+where type = 'dish_shown' and is_first and ms is not null
 group by 1, 2;
 
 -- Guided completion: completed over completed plus abandoned.
 create or replace view public.wsie_metric_guided_completion
 with (security_invoker = true) as
 select
-  date_trunc('week', ts) as week,
+  date_trunc('week', ts at time zone 'utc') as week,
   count(*) filter (where type = 'guided_completed') as completed,
   count(*) filter (where type = 'guided_abandoned') as abandoned,
   round(
@@ -200,11 +218,12 @@ from public.wsie_events
 where type in ('guided_completed', 'guided_abandoned')
 group by 1;
 
--- Dish acceptance: dish_accepted over dish_shown, by mode.
+-- Dish acceptance: dish_accepted over dish_shown, by mode. Both event types
+-- must carry a mode (enforced by the function and the table check).
 create or replace view public.wsie_metric_dish_acceptance
 with (security_invoker = true) as
 select
-  date_trunc('week', ts) as week,
+  date_trunc('week', ts at time zone 'utc') as week,
   mode,
   count(*) filter (where type = 'dish_shown') as shown,
   count(*) filter (where type = 'dish_accepted') as accepted,
@@ -217,37 +236,37 @@ from public.wsie_events
 where type in ('dish_shown', 'dish_accepted')
 group by 1, 2;
 
--- Place engagement: the share of places_shown events followed, from the same
--- install within 30 minutes, by a place_opened or directions_opened. Split by
--- the source of the list (yelp or apple).
+-- Place engagement: the share of places_shown events that led, from the same
+-- install within 30 minutes, to a place_opened or directions_opened. Each
+-- open counts only for the latest places_shown before it (ties broken by
+-- id), so one open never credits several lists. Split by the list's source.
 create or replace view public.wsie_metric_place_engagement
 with (security_invoker = true) as
 select
-  date_trunc('week', s.ts) as week,
+  date_trunc('week', s.ts at time zone 'utc') as week,
   s.source,
   count(*) as places_shown,
-  count(*) filter (
-    where exists (
-      select 1
-      from public.wsie_events o
-      where o.install_id = s.install_id
-        and o.type in ('place_opened', 'directions_opened')
-        and o.ts between s.ts and s.ts + interval '30 minutes'
-    )
-  ) as engaged,
-  round(
-    (count(*) filter (
-      where exists (
-        select 1
-        from public.wsie_events o
-        where o.install_id = s.install_id
-          and o.type in ('place_opened', 'directions_opened')
-          and o.ts between s.ts and s.ts + interval '30 minutes'
-      )
-    ))::numeric / nullif(count(*), 0),
-    3
-  ) as engagement_rate
+  count(*) filter (where engaged.yes) as engaged,
+  round((count(*) filter (where engaged.yes))::numeric / nullif(count(*), 0), 3) as engagement_rate
 from public.wsie_events s
+cross join lateral (
+  select exists (
+    select 1
+    from public.wsie_events o
+    where o.install_id = s.install_id
+      and o.type in ('place_opened', 'directions_opened')
+      and o.ts >= s.ts
+      and o.ts <= s.ts + interval '30 minutes'
+      and not exists (
+        select 1
+        from public.wsie_events later
+        where later.install_id = s.install_id
+          and later.type = 'places_shown'
+          and later.ts <= o.ts
+          and (later.ts > s.ts or (later.ts = s.ts and later.id > s.id))
+      )
+  ) as yes
+) engaged
 where s.type = 'places_shown'
 group by 1, 2;
 
@@ -265,24 +284,23 @@ revoke all on public.wsie_metric_guided_completion from anon, authenticated;
 revoke all on public.wsie_metric_dish_acceptance from anon, authenticated;
 revoke all on public.wsie_metric_place_engagement from anon, authenticated;
 
-revoke all on function public.wsie_consume_rate(text, text, int) from public;
-revoke all on function public.wsie_prune_rate() from public;
-grant execute on function public.wsie_consume_rate(text, text, int) to service_role;
+revoke all on function public.wsie_consume_rate(text, text, int, int) from public, anon, authenticated;
+revoke all on function public.wsie_prune_rate() from public, anon, authenticated;
+grant execute on function public.wsie_consume_rate(text, text, int, int) to service_role;
+
+-- Check after applying; anon and authenticated must not appear in any ACL:
+--   select proname, proacl from pg_proc where proname like 'wsie_%';
 
 -- ---------------------------------------------------------------------------
--- Prune job. pg_cron is already enabled for TidyNote's prune job; the
--- statement is a no-op then. Re-scheduling under this name is idempotent.
+-- Prune job: the one object outside the wsie_ prefix (see the top). pg_cron
+-- is already enabled for TidyNote's prune job, so the extension statement is
+-- a no-op there. Unscheduling by a lookup in cron.job keeps a re-run
+-- idempotent without hiding real errors.
 -- ---------------------------------------------------------------------------
 
 create extension if not exists pg_cron;
 
-do $$
-begin
-  perform cron.unschedule('wsie-prune-rate');
-exception
-  when others then null; -- job did not exist yet
-end;
-$$;
+select cron.unschedule(jobid) from cron.job where jobname = 'wsie-prune-rate';
 
 select cron.schedule(
   'wsie-prune-rate',

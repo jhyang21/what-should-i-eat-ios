@@ -8,10 +8,12 @@ addresses or ratings.
 
 ## Before you run it
 
-- The function is deployed and `YELP_API_KEY` is set.
+- The function is deployed and `YELP_API_KEY` and `WSIE_IP_HASH_KEY` are set.
 - `WSIE_ATTEST_MODE` is `grace` or `off`. The script sends no App Attest assertion, so `enforce` refuses every call with
   `attest_failed`.
-- Each dish costs up to four Yelp calls, so a full run costs at most about 130. Use `--id` to run a few.
+- Each dish costs up to four Yelp calls, so a full run costs at most about 130. That is most of the default global
+  budget of 150 Yelp calls a UTC day (`WSIE_YELP_DAILY_CAP`), which real users share. Use `--id` to run a few, or run
+  the full set on a day with no users. Once the budget is spent, every call answers `upstream`.
 
 ## Run
 
@@ -25,8 +27,8 @@ deno run --allow-net --allow-env supabase/functions/wsie_nearby/smoke/smoke.ts
 Options: `--lat <n> --lng <n>` (default: Union Square, San Francisco, a public landmark; do not use your own position),
 `--id <dish>` (repeatable).
 
-The calls are 2.1 s apart to stay under the per-IP limit of 30 a minute, and each uses a fresh install ID. The script
-exits 1 if any call fails.
+The calls are 2.1 s apart to stay under the per-IP limit of 30 a minute (the day limit is 300), and each uses a fresh
+install ID. The script exits 1 if any call fails.
 
 ## Reading the result
 

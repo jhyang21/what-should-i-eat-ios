@@ -4,18 +4,34 @@
 // Run: deno test --allow-net --allow-env supabase/functions/
 
 import { assert, assertEquals, assertFalse, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { ATTRIBUTION, type Deps, handleRequest, INSTALL_PER_DAY, INSTALL_PER_MINUTE, IP_PER_MINUTE } from './index.ts';
-import { _resetIpHashKeyWarning, type AttestKeyRow } from '../_shared_wsie/guard.ts';
+import {
+  ATTRIBUTION,
+  type Deps,
+  handleRequest,
+  INSTALL_PER_DAY,
+  INSTALL_PER_MINUTE,
+  IP_PER_DAY,
+  IP_PER_MINUTE,
+  YELP_BUDGET_KEY,
+  YELP_DAILY_CAP_DEFAULT,
+} from './index.ts';
+import { type AttestKeyRow, ATTESTS_PER_HOUR } from '../_shared_wsie/guard.ts';
 import { APP_IDS, sha256 } from '../_shared_wsie/attest.ts';
+import { hmacHex } from '../_shared_wsie/http.ts';
 import yelpFixture from './fixtures/yelp_search_pho.json' with { type: 'json' };
 
-const INSTALL = 'wsie:11111111-2222-3333-4444-555555555555';
-const OTHER_INSTALL = 'wsie:99999999-8888-7777-6666-555555555555';
+const INSTALL = 'abcdef12-3456-4789-8abc-def012345678';
+const OTHER_INSTALL = 'fedcba98-7654-4321-8fed-cba987654321';
 const YELP_KEY = 'yelp-SECRET-key-do-not-leak-0123456789';
 const IP_HASH_KEY = 'test-ip-hash-secret';
+const CLIENT_IP = '203.0.113.7';
 const FIXED_NOW = new Date('2026-12-10T14:03:22.000Z');
 const LAT = 37.78373;
 const LNG = -122.41721;
+
+const INSTALL_HASH = await hmacHex(IP_HASH_KEY, `install:${INSTALL}`);
+const OTHER_INSTALL_HASH = await hmacHex(IP_HASH_KEY, `install:${OTHER_INSTALL}`);
+const IP_HASH = await hmacHex(IP_HASH_KEY, `ip:${CLIENT_IP}`);
 
 const STUB_JWK: JsonWebKey = { kty: 'EC', crv: 'P-256', x: 'stub-x', y: 'stub-y' };
 const VALID_KEY_ID = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
@@ -48,6 +64,8 @@ function yelpOk(count: number, prefix = 'b'): Response {
   });
 }
 
+type RateCall = { key: string; window: string; limit: number; cost: number };
+
 interface StubOptions {
   env?: Record<string, string | undefined>;
   /** WSIE_ATTEST_MODE. Defaults to `off` so tests not about attestation need
@@ -55,27 +73,30 @@ interface StubOptions {
   attestMode?: string | null;
   /** Answers each Yelp call in order; the last one repeats. */
   yelp?: Array<(url: URL, init?: RequestInit) => Promise<Response>>;
-  rate?: (key: string, window: string, limit: number) => Promise<boolean>;
+  rate?: (call: RateCall) => Promise<boolean>;
   attestKeys?: AttestKeyRow[];
   verifyAttestation?: Deps['verifyAttestation'];
   verifyAssertion?: Deps['verifyAssertion'];
   getAttestKey?: Deps['getAttestKey'];
-  putAttestKey?: Deps['putAttestKey'];
-  touchAttestKey?: Deps['touchAttestKey'];
+  insertAttestKey?: Deps['insertAttestKey'];
+  advanceAttestCounter?: Deps['advanceAttestCounter'];
   yelpTimeoutMs?: number;
 }
+
+const DEFAULT_ENV = { YELP_API_KEY: YELP_KEY, WSIE_IP_HASH_KEY: IP_HASH_KEY };
 
 function makeDeps(options: StubOptions = {}) {
   const calls = {
     yelp: [] as { url: URL; init?: RequestInit }[],
-    rate: [] as { key: string; window: string; limit: number }[],
+    rate: [] as RateCall[],
     assertion: [] as Parameters<Deps['verifyAssertion']>[0][],
-    touched: [] as { keyId: string; counter: number }[],
+    inserted: [] as AttestKeyRow[],
   };
+  // An in-memory key store with the same semantics as the database: insert
+  // only, and a compare-and-set counter.
   const keys = new Map<string, AttestKeyRow>();
   for (const row of options.attestKeys ?? []) keys.set(row.key_id, { ...row });
-  const env: Record<string, string | undefined> = options.env ??
-    { YELP_API_KEY: YELP_KEY, WSIE_IP_HASH_KEY: IP_HASH_KEY };
+  const env: Record<string, string | undefined> = options.env ?? DEFAULT_ENV;
 
   const deps: Deps = {
     fetch: ((input: string | URL | Request, init?: RequestInit) => {
@@ -90,9 +111,10 @@ function makeDeps(options: StubOptions = {}) {
       return env[key];
     },
     now: () => FIXED_NOW,
-    consumeRate: (key, window, limit) => {
-      calls.rate.push({ key, window, limit });
-      return options.rate ? options.rate(key, window, limit) : Promise.resolve(true);
+    consumeRate: (key, window, limit, cost) => {
+      const call = { key, window, limit, cost };
+      calls.rate.push(call);
+      return options.rate ? options.rate(call) : Promise.resolve(true);
     },
     verifyAttestation: options.verifyAttestation ??
       (() => Promise.resolve({ publicKeyJwk: STUB_JWK, rpId: APP_IDS[0] })),
@@ -100,14 +122,19 @@ function makeDeps(options: StubOptions = {}) {
       calls.assertion.push(input);
       return options.verifyAssertion ? options.verifyAssertion(input) : Promise.resolve({ counter: 9 });
     },
-    getAttestKey: options.getAttestKey ?? ((keyId) => Promise.resolve(keys.get(keyId) ?? null)),
-    putAttestKey: options.putAttestKey ?? ((row) => {
+    getAttestKey: options.getAttestKey ??
+      ((keyId) => Promise.resolve(keys.has(keyId) ? { ...keys.get(keyId)! } : null)),
+    insertAttestKey: options.insertAttestKey ?? ((row) => {
+      calls.inserted.push(row);
+      if (keys.has(row.key_id)) return Promise.resolve(false);
       keys.set(row.key_id, { ...row });
-      return Promise.resolve();
+      return Promise.resolve(true);
     }),
-    touchAttestKey: options.touchAttestKey ?? ((keyId, counter) => {
-      calls.touched.push({ keyId, counter });
-      return Promise.resolve();
+    advanceAttestCounter: options.advanceAttestCounter ?? ((keyId, counter) => {
+      const row = keys.get(keyId);
+      if (!row || row.counter >= counter) return Promise.resolve(false);
+      row.counter = counter;
+      return Promise.resolve(true);
     }),
     yelpTimeoutMs: options.yelpTimeoutMs,
   };
@@ -127,13 +154,12 @@ function searchBody(overrides: Record<string, unknown> = {}): Record<string, unk
 function post(body: unknown, headers: Record<string, string> = {}): Request {
   return new Request('http://localhost/wsie_nearby', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.7, 10.0.0.1', ...headers },
+    headers: { 'Content-Type': 'application/json', 'x-forwarded-for': `${CLIENT_IP}, 10.0.0.1`, ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 }
 
 async function call(body: unknown, options: StubOptions = {}, headers: Record<string, string> = {}) {
-  _resetIpHashKeyWarning();
   const harness = makeDeps(options);
   const response = await handleRequest(post(body, headers), harness.deps);
   const text = await response.text();
@@ -158,12 +184,28 @@ async function captureLogs<T>(body: () => Promise<T>): Promise<{ result: T; logs
 function storedKey(overrides: Partial<AttestKeyRow> = {}): AttestKeyRow {
   return {
     key_id: VALID_KEY_ID,
-    install_id: INSTALL,
+    install_id: INSTALL_HASH,
     rp_id: APP_IDS[0],
     public_key: JSON.stringify(STUB_JWK),
     counter: 3,
     ...overrides,
   };
+}
+
+/** A body that streams `chunk`-sized pieces of JSON-ish bytes for ever and
+ * counts how many the reader pulled. */
+function endlessBody(chunk = 8 * 1024) {
+  const counter = { pulls: 0, cancelled: false };
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      counter.pulls++;
+      controller.enqueue(new Uint8Array(chunk).fill(0x20));
+    },
+    cancel() {
+      counter.cancelled = true;
+    },
+  });
+  return { stream, counter };
 }
 
 // ---------------------------------------------------------------------------
@@ -193,16 +235,36 @@ Deno.test('a body that is not a JSON object is a bad request', async () => {
   }
 });
 
-Deno.test('a body that declares more than 24 KB is refused before it is read', async () => {
+Deno.test('a declared length over 24 KB is refused without reading a byte', async () => {
   const { deps, calls } = makeDeps();
+  const { stream, counter } = endlessBody();
   const request = new Request('http://localhost/', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Content-Length': String(25 * 1024) },
-    body: JSON.stringify(searchBody()),
+    headers: { 'Content-Length': String(25 * 1024), 'x-forwarded-for': CLIENT_IP },
+    body: stream,
   });
   const response = await handleRequest(request, deps);
   assertEquals(response.status, 400);
+  assertEquals(counter.pulls <= 1, true, `pulled ${counter.pulls} chunks`); // a stream may pre-pull one
   assertEquals(calls.yelp.length, 0);
+});
+
+Deno.test('a chunked body with no length is cut off once it passes 24 KB', async () => {
+  const { deps, calls } = makeDeps();
+  const { stream, counter } = endlessBody();
+  const request = new Request('http://localhost/', {
+    method: 'POST',
+    headers: { 'x-forwarded-for': CLIENT_IP },
+    body: stream,
+  });
+  assertEquals(request.headers.get('content-length'), null);
+  const response = await handleRequest(request, deps);
+  assertEquals(response.status, 400);
+  // 24 KB in 8 KB chunks: the fourth chunk passes the ceiling. Allow a
+  // little read-ahead, but nowhere near "read it all".
+  assert(counter.pulls <= 6, `pulled ${counter.pulls} chunks`);
+  assert(counter.cancelled, 'the stream was not cancelled');
+  assertEquals(calls.rate.length, 0);
 });
 
 // ---------------------------------------------------------------------------
@@ -221,12 +283,14 @@ Deno.test('an unknown field is refused, whatever it is', async () => {
 Deno.test('every field is checked for type and range', async () => {
   const bad: Record<string, unknown>[] = [
     { installId: 'short' },
-    { installId: 'has spaces in it ok?' },
+    { installId: INSTALL.toUpperCase() },
+    { installId: `wsie:${INSTALL}` },
+    { installId: 'lat-37788-lng-122407-aaaaaaaaaaaaaaaa' },
     { installId: 42 },
     { lat: 90.5 },
     { lat: '37.7' },
     { lng: -181 },
-    { lng: Number.NaN },
+    { lng: null },
     { terms: [] },
     { terms: 'pho' },
     { terms: ['a', 'b', 'c', 'd', 'e'] },
@@ -253,6 +317,17 @@ Deno.test('every field is checked for type and range', async () => {
     const { response, json, calls } = await call(searchBody(overrides));
     assertEquals(response.status, 400, JSON.stringify(overrides));
     assertEquals(json, { error: 'bad_request' });
+    assertEquals(calls.yelp.length, 0);
+  }
+});
+
+Deno.test('a number that parses to Infinity is refused', async () => {
+  // JSON.stringify cannot write Infinity, so the body is written by hand.
+  for (const field of ['lat', 'lng', 'radiusM']) {
+    const body = JSON.stringify(searchBody({ [field]: 1 })).replace(`"${field}":1`, `"${field}":1e999`);
+    assertStringIncludes(body, '1e999');
+    const { response, calls } = await call(body);
+    assertEquals(response.status, 400, field);
     assertEquals(calls.yelp.length, 0);
   }
 });
@@ -293,8 +368,8 @@ Deno.test('the Yelp request carries the term, the location, the categories and e
   const { url, init } = calls.yelp[0];
   assertEquals(url.origin + url.pathname, 'https://api.yelp.com/v3/businesses/search');
   assertEquals(url.searchParams.get('term'), 'halal beef pho');
-  assertEquals(url.searchParams.get('latitude'), String(LAT));
-  assertEquals(url.searchParams.get('longitude'), String(LNG));
+  assertEquals(url.searchParams.get('latitude'), '37.783730');
+  assertEquals(url.searchParams.get('longitude'), '-122.417210');
   assertEquals(url.searchParams.get('categories'), 'restaurants,food');
   assertEquals(url.searchParams.get('radius'), '1609');
   assertEquals(url.searchParams.get('price'), '1,2');
@@ -302,7 +377,15 @@ Deno.test('the Yelp request carries the term, the location, the categories and e
   assertEquals(url.searchParams.get('sort_by'), 'rating');
   assertEquals(url.searchParams.get('limit'), '7');
   assertEquals(new Headers(init?.headers).get('authorization'), `Bearer ${YELP_KEY}`);
+  assertEquals(init?.redirect, 'error');
   assert(init?.signal instanceof AbortSignal);
+});
+
+Deno.test('coordinates near zero are sent in fixed notation, never as an exponent', async () => {
+  // String(3e-7) is "3e-7"; Yelp wants a plain decimal.
+  const { calls } = await call(searchBody({ lat: 3e-7, lng: -0.0000042 }));
+  assertEquals(calls.yelp[0].url.searchParams.get('latitude'), '0.000000');
+  assertEquals(calls.yelp[0].url.searchParams.get('longitude'), '-0.000004');
 });
 
 Deno.test('optional filters are left off when the app does not send them', async () => {
@@ -378,6 +461,61 @@ Deno.test('the qualifier goes on every rung but not into matchedTerm', async () 
   });
   assertEquals(calls.yelp.map((c) => c.url.searchParams.get('term')), ['kosher pho', 'kosher vietnamese noodle soup']);
   assertEquals(json.matchedTerm, 'vietnamese noodle soup');
+});
+
+// ---------------------------------------------------------------------------
+// The global Yelp budget
+// ---------------------------------------------------------------------------
+
+const budgetCalls = (calls: RateCall[]) => calls.filter((c) => c.key === YELP_BUDGET_KEY);
+
+Deno.test('every Yelp call, not every request, spends one unit of the global day budget', async () => {
+  const { calls } = await call(searchBody(), { yelp: [() => Promise.resolve(yelpOk(0))] });
+  assertEquals(calls.yelp.length, 3);
+  assertEquals(budgetCalls(calls.rate), [
+    { key: 'n:g', window: '2026-12-10', limit: YELP_DAILY_CAP_DEFAULT, cost: 1 },
+    { key: 'n:g', window: '2026-12-10', limit: YELP_DAILY_CAP_DEFAULT, cost: 1 },
+    { key: 'n:g', window: '2026-12-10', limit: YELP_DAILY_CAP_DEFAULT, cost: 1 },
+  ]);
+});
+
+Deno.test('the budget comes from WSIE_YELP_DAILY_CAP, and a value that is not a whole number means 150', async () => {
+  for (const [raw, expected] of [['40', 40], ['0', 0], ['1,000', 150], ['-5', 150], ['', 150]] as const) {
+    const { calls } = await call(searchBody(), { env: { ...DEFAULT_ENV, WSIE_YELP_DAILY_CAP: raw } });
+    assertEquals(budgetCalls(calls.rate)[0].limit, expected, raw);
+  }
+});
+
+Deno.test('a spent budget is upstream before any Yelp call, so the app falls back to Apple', async () => {
+  const { logs, result } = await captureLogs(() =>
+    call(searchBody(), { rate: (c) => Promise.resolve(c.key !== YELP_BUDGET_KEY) })
+  );
+  assertEquals(result.response.status, 502);
+  assertEquals(result.json, { error: 'upstream' });
+  assertEquals(result.calls.yelp.length, 0);
+  assertStringIncludes(logs, '"upstream":"yelp_budget"');
+});
+
+Deno.test('a budget that runs out mid-ladder stops the walk and keeps what it found', async () => {
+  let spent = 0;
+  const { response, json, calls } = await call(searchBody(), {
+    rate: (c) => Promise.resolve(c.key !== YELP_BUDGET_KEY || ++spent <= 1),
+    yelp: [() => Promise.resolve(yelpOk(2, 'thin'))],
+  });
+  assertEquals(response.status, 200);
+  assertEquals(calls.yelp.length, 1);
+  assertEquals(json.rung, 0);
+  assertEquals(json.places.length, 2);
+});
+
+Deno.test('a budget that runs out mid-ladder with nothing found is upstream, not an empty list', async () => {
+  let spent = 0;
+  const { response, calls } = await call(searchBody(), {
+    rate: (c) => Promise.resolve(c.key !== YELP_BUDGET_KEY || ++spent <= 1),
+    yelp: [() => Promise.resolve(yelpOk(0))],
+  });
+  assertEquals(response.status, 502);
+  assertEquals(calls.yelp.length, 1);
 });
 
 // ---------------------------------------------------------------------------
@@ -468,7 +606,7 @@ Deno.test('a business URL that is not an https Yelp page becomes null', async ()
 });
 
 Deno.test('a business with no id or no name is skipped, not passed through', async () => {
-  const businesses = [{ name: 'No id' }, { id: 'noname' }, 'junk', null, business('ok')];
+  const businesses = [{ name: 'No id' }, { id: 'noname' }, { id: 'blank', name: '' }, 'junk', null, business('ok')];
   const { json } = await call(searchBody({ terms: ['pho'] }), {
     yelp: [() => Promise.resolve(new Response(JSON.stringify({ businesses }), { status: 200 }))],
   });
@@ -515,9 +653,10 @@ const UPSTREAM_CASES: Record<string, StubOptions> = {
 
 for (const [name, options] of Object.entries(UPSTREAM_CASES)) {
   Deno.test(`${name} becomes 502 upstream`, async () => {
-    const { response, json } = await call(searchBody(), options);
+    const { response, json, calls } = await call(searchBody(), options);
     assertEquals(response.status, 502);
     assertEquals(json, { error: 'upstream' });
+    assert(calls.yelp.length >= 1, 'Yelp was never called');
   });
 }
 
@@ -558,37 +697,34 @@ Deno.test('a missing Yelp key is 503 not_configured, and spends neither Yelp nor
 // Secrets and privacy
 // ---------------------------------------------------------------------------
 
-Deno.test('the Yelp key appears in no response body and no log line, on any path', async () => {
-  const scenarios: Array<[string, unknown, StubOptions, Record<string, string>?]> = [
-    ['success', searchBody(), {}],
-    ['empty', searchBody(), { yelp: [() => Promise.resolve(yelpOk(0))] }],
-    ['bad request', searchBody({ lat: 200 }), {}],
-    ['rate limited', searchBody(), { rate: () => Promise.resolve(false) }],
-    ['attest failed', searchBody(), { attestMode: 'enforce' }],
-    ['not configured', searchBody(), { env: {} }],
-    [
-      'register',
-      { op: 'attest', installId: INSTALL, keyId: VALID_KEY_ID, attestation: 'x', timestamp: 1_765_375_402 },
-      {},
-    ],
-    ...Object.entries(UPSTREAM_CASES).map((
-      [name, options],
-    ): [string, unknown, StubOptions] => [name, searchBody(), options]),
-    [
-      'Yelp echoes the key',
-      searchBody(),
-      { yelp: [() => Promise.resolve(new Response(`{"error":"${YELP_KEY}"}`, { status: 400 }))] },
-    ],
+Deno.test('the Yelp key appears in no response body, header or log line on any path that reads it', async () => {
+  // Every scenario here reaches the Yelp call, so the key is in hand.
+  const scenarios: Array<[string, StubOptions]> = [
+    ['success', {}],
+    ['empty', { yelp: [() => Promise.resolve(yelpOk(0))] }],
+    ['budget spent mid-ladder', {
+      rate: (c) => Promise.resolve(c.key !== YELP_BUDGET_KEY || c.limit < 0),
+    }],
+    ...Object.entries(UPSTREAM_CASES),
+    ['Yelp echoes the key', {
+      yelp: [() => Promise.resolve(new Response(`{"error":"${YELP_KEY}"}`, { status: 400 }))],
+    }],
+    ['Yelp echoes the key in a header', {
+      yelp: [() => Promise.resolve(new Response('', { status: 500, headers: { 'x-echo': YELP_KEY } }))],
+    }],
   ];
-  for (const [name, body, options, headers] of scenarios) {
-    const { result, logs } = await captureLogs(() => call(body, options, headers));
+  for (const [name, options] of scenarios) {
+    const { result, logs } = await captureLogs(() => call(searchBody(), options));
+    const headers = [...result.response.headers.entries()].map(([k, v]) => `${k}: ${v}`).join('\n');
     assertFalse(result.text.includes(YELP_KEY), `${name}: key in body`);
     assertFalse(result.text.includes('Bearer'), `${name}: auth header in body`);
+    assertFalse(headers.includes(YELP_KEY), `${name}: key in a response header`);
+    assertFalse(headers.toLowerCase().includes('bearer'), `${name}: auth in a response header`);
     assertFalse(logs.includes(YELP_KEY), `${name}: key in logs`);
   }
 });
 
-Deno.test('log lines carry no coordinates, no search terms and no raw install ID', async () => {
+Deno.test('log lines carry no coordinates, no search terms, no raw install ID and no IP', async () => {
   const scenarios: StubOptions[] = [
     {},
     {
@@ -601,11 +737,12 @@ Deno.test('log lines carry no coordinates, no search terms and no raw install ID
     },
     { yelp: [() => Promise.resolve(new Response('', { status: 500 }))] },
     { attestMode: null },
+    { rate: () => Promise.reject(new Error(`db down for n:i:${INSTALL}`)) },
   ];
   for (const options of scenarios) {
     const { logs } = await captureLogs(() => call(searchBody({ terms: ['pho', 'vietnamese'] }), options));
     assert(logs.length > 0);
-    for (const secret of [String(LAT), String(LNG), '37.78', 'pho', 'vietnamese', INSTALL, '203.0.113.7']) {
+    for (const secret of [String(LAT), String(LNG), '37.78', 'pho', 'vietnamese', INSTALL, CLIENT_IP]) {
       assertFalse(logs.includes(secret), `log leaked ${secret}: ${logs}`);
     }
   }
@@ -619,33 +756,43 @@ Deno.test('the log line names the upstream failure without its message', async (
   assertStringIncludes(logs, '"yelp_status":429');
 });
 
+Deno.test('every stored rate key holds hashes, never the raw install ID or IP', async () => {
+  const { calls } = await call(searchBody());
+  assert(calls.rate.length >= 5);
+  for (const { key } of calls.rate) {
+    assertFalse(key.includes(INSTALL), key);
+    assertFalse(key.includes(CLIENT_IP), key);
+    assert(key === YELP_BUDGET_KEY || /^n:(i|id|ip|ipd):[0-9a-f]{64}$/.test(key), key);
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Rate limits
 // ---------------------------------------------------------------------------
 
-Deno.test('per-install and per-IP limits use the right keys, windows and ceilings', async () => {
+Deno.test('the IP limits run before the install limits, with the right keys, windows and ceilings', async () => {
   const { calls } = await call(searchBody());
-  assertEquals(calls.rate.length, 3);
-  assertEquals(calls.rate[0], { key: `n:i:${INSTALL}`, window: '2026-12-10T14:03', limit: INSTALL_PER_MINUTE });
-  assertEquals(calls.rate[1], { key: `n:id:${INSTALL}`, window: '2026-12-10', limit: INSTALL_PER_DAY });
-  assertEquals(calls.rate[2].window, '2026-12-10T14:03');
-  assertEquals(calls.rate[2].limit, IP_PER_MINUTE);
-  assert(/^n:ip:[0-9a-f]{64}$/.test(calls.rate[2].key), 'the IP bucket is an HMAC, not the address');
-  assertFalse(calls.rate[2].key.includes('203.0.113.7'));
+  assertEquals(calls.rate.slice(0, 4), [
+    { key: `n:ip:${IP_HASH}`, window: '2026-12-10T14:03', limit: IP_PER_MINUTE, cost: 1 },
+    { key: `n:ipd:${IP_HASH}`, window: '2026-12-10', limit: IP_PER_DAY, cost: 1 },
+    { key: `n:i:${INSTALL_HASH}`, window: '2026-12-10T14:03', limit: INSTALL_PER_MINUTE, cost: 1 },
+    { key: `n:id:${INSTALL_HASH}`, window: '2026-12-10', limit: INSTALL_PER_DAY, cost: 1 },
+  ]);
+  assertEquals(IP_PER_DAY, 300);
 });
 
 Deno.test('the IP bucket is the first forwarded hop, stable for one address and different for another', async () => {
   const a = await call(searchBody(), {}, { 'x-forwarded-for': '198.51.100.1' });
   const b = await call(searchBody(), {}, { 'x-forwarded-for': '198.51.100.1, 10.0.0.9' });
   const c = await call(searchBody(), {}, { 'x-forwarded-for': '198.51.100.2' });
-  assertEquals(a.calls.rate[2].key, b.calls.rate[2].key);
-  assert(a.calls.rate[2].key !== c.calls.rate[2].key);
+  assertEquals(a.calls.rate[0].key, b.calls.rate[0].key);
+  assert(a.calls.rate[0].key !== c.calls.rate[0].key);
 });
 
-for (const [name, prefix] of [['install minute', 'n:i:'], ['install day', 'n:id:'], ['IP minute', 'n:ip:']]) {
-  Deno.test(`a full ${name} window is 429 rate_limited and never reaches Yelp`, async () => {
+for (const prefix of ['n:ip:', 'n:ipd:', 'n:i:', 'n:id:']) {
+  Deno.test(`a full ${prefix} window is 429 rate_limited and never reaches Yelp`, async () => {
     const { response, json, calls } = await call(searchBody(), {
-      rate: (key) => Promise.resolve(!key.startsWith(prefix)),
+      rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
     });
     assertEquals(response.status, 429);
     assertEquals(json, { error: 'rate_limited' });
@@ -654,15 +801,41 @@ for (const [name, prefix] of [['install minute', 'n:i:'], ['install day', 'n:id:
   });
 }
 
-Deno.test('without the IP hash secret the IP limit is skipped, not collapsed into one bucket', async () => {
-  const { response, calls } = await call(searchBody(), { env: { YELP_API_KEY: YELP_KEY } });
-  assertEquals(response.status, 200);
-  assertEquals(calls.rate.map((r) => r.key.split(':').slice(0, 2).join(':')), ['n:i', 'n:id']);
+Deno.test('a refused IP spends no install budget', async () => {
+  const { calls } = await call(searchBody(), { rate: (c) => Promise.resolve(!c.key.startsWith('n:ip:')) });
+  assertEquals(calls.rate.map((c) => c.key.split(':')[1]), ['ip']);
 });
 
-Deno.test('a broken rate limiter does not block the request', async () => {
-  const { response } = await call(searchBody(), { rate: () => Promise.reject(new Error('db down')) });
-  assertEquals(response.status, 200);
+Deno.test('without the hash secret the function is not_configured, not unlimited', async () => {
+  const { response, json, calls } = await call(searchBody(), { env: { YELP_API_KEY: YELP_KEY } });
+  assertEquals(response.status, 503);
+  assertEquals(json, { error: 'not_configured' });
+  assertEquals(calls.rate.length, 0);
+  assertEquals(calls.yelp.length, 0);
+});
+
+Deno.test('a request with no client IP is a bad request, not unlimited', async () => {
+  const { deps, calls } = makeDeps();
+  const request = new Request('http://localhost/', { method: 'POST', body: JSON.stringify(searchBody()) });
+  const response = await handleRequest(request, deps);
+  assertEquals(response.status, 400);
+  assertEquals(calls.rate.length, 0);
+  assertEquals(calls.yelp.length, 0);
+});
+
+Deno.test('a broken rate limiter fails closed with upstream', async () => {
+  const { response, json, calls } = await call(searchBody(), { rate: () => Promise.reject(new Error('db down')) });
+  assertEquals(response.status, 502);
+  assertEquals(json, { error: 'upstream' });
+  assertEquals(calls.yelp.length, 0);
+});
+
+Deno.test('a limiter that breaks on the budget check fails closed too', async () => {
+  const { response, calls } = await call(searchBody(), {
+    rate: (c) => c.key === YELP_BUDGET_KEY ? Promise.reject(new Error('db down')) : Promise.resolve(true),
+  });
+  assertEquals(response.status, 502);
+  assertEquals(calls.yelp.length, 0);
 });
 
 // ---------------------------------------------------------------------------
@@ -677,12 +850,26 @@ Deno.test('an unset mode is grace: an unattested search is served and logged', a
   assertStringIncludes(logs, '"event":"unattested"');
 });
 
-Deno.test('enforce refuses an unattested search before any rate window or Yelp call', async () => {
+Deno.test('enforce refuses an unattested search before Yelp, after the rate limits', async () => {
   const { response, json, calls } = await call(searchBody(), { attestMode: 'enforce' });
   assertEquals(response.status, 401);
   assertEquals(json, { error: 'attest_failed' });
-  assertEquals(calls.rate.length, 0);
   assertEquals(calls.yelp.length, 0);
+  assertEquals(calls.rate.length, 4);
+});
+
+Deno.test('a full rate window stops a key lookup: made-up key IDs cannot buy free database reads', async () => {
+  let lookups = 0;
+  const { response } = await call(searchBody(), {
+    attestMode: 'enforce',
+    rate: () => Promise.resolve(false),
+    getAttestKey: () => {
+      lookups++;
+      return Promise.resolve(null);
+    },
+  }, { ...ASSERTION_HEADERS, 'x-wsie-key-id': OTHER_KEY_ID });
+  assertEquals(response.status, 429);
+  assertEquals(lookups, 0);
 });
 
 Deno.test('a mode that is set but unrecognized enforces', async () => {
@@ -698,13 +885,41 @@ Deno.test('off checks nothing, even when headers are sent', async () => {
 
 Deno.test('an attested search is served, the assertion signs the exact body, and the counter moves', async () => {
   const body = JSON.stringify(searchBody());
-  const { response, calls } = await call(body, { attestMode: 'enforce', attestKeys: [storedKey()] }, ASSERTION_HEADERS);
+  const { response, calls, keys } = await call(
+    body,
+    { attestMode: 'enforce', attestKeys: [storedKey()] },
+    ASSERTION_HEADERS,
+  );
   assertEquals(response.status, 200);
   assertEquals(calls.assertion.length, 1);
   assertEquals(calls.assertion[0].clientDataHash, await sha256(new TextEncoder().encode(body)));
   assertEquals(calls.assertion[0].previousCounter, 3);
   assertEquals(calls.assertion[0].rpId, APP_IDS[0]);
-  assertEquals(calls.touched, [{ keyId: VALID_KEY_ID, counter: 9 }]);
+  assertEquals(keys.get(VALID_KEY_ID)!.counter, 9);
+});
+
+Deno.test('the same assertion sent twice at once is served once; the copy is a replay', async () => {
+  // Both requests read counter 3 before either writes, as two isolates
+  // racing on the database would. Only one can move it to 9.
+  const harness = makeDeps({ attestMode: 'enforce', attestKeys: [storedKey()] });
+  let readers = 0;
+  let release!: () => void;
+  const bothRead = new Promise<void>((resolve) => (release = resolve));
+  const getAttestKey = harness.deps.getAttestKey;
+  harness.deps.getAttestKey = async (keyId) => {
+    const row = await getAttestKey(keyId);
+    if (++readers === 2) release();
+    await bothRead;
+    return row;
+  };
+  const body = JSON.stringify(searchBody());
+  const [a, b] = await Promise.all([
+    handleRequest(post(body, ASSERTION_HEADERS), harness.deps),
+    handleRequest(post(body, ASSERTION_HEADERS), harness.deps),
+  ]);
+  assertEquals([a.status, b.status].sort(), [200, 401]);
+  assertEquals(harness.calls.assertion.length, 2);
+  assertEquals(harness.calls.yelp.length, 1);
 });
 
 Deno.test('half a header pair is refused, even in grace', async () => {
@@ -718,7 +933,7 @@ Deno.test('half a header pair is refused, even in grace', async () => {
 Deno.test('a key bound to another install cannot be used for this one', async () => {
   const { response, calls } = await call(
     searchBody(),
-    { attestMode: 'enforce', attestKeys: [storedKey({ install_id: OTHER_INSTALL })] },
+    { attestMode: 'enforce', attestKeys: [storedKey({ install_id: OTHER_INSTALL_HASH })] },
     ASSERTION_HEADERS,
   );
   assertEquals(response.status, 401);
@@ -736,8 +951,8 @@ Deno.test('a key id nobody registered, or one of the wrong shape, is refused', a
   }
 });
 
-Deno.test('an assertion the verifier rejects spends nothing', async () => {
-  const { response, calls } = await call(
+Deno.test('an assertion the verifier rejects moves no counter and reaches no Yelp', async () => {
+  const { response, calls, keys } = await call(
     searchBody(),
     {
       attestMode: 'enforce',
@@ -747,8 +962,8 @@ Deno.test('an assertion the verifier rejects spends nothing', async () => {
     ASSERTION_HEADERS,
   );
   assertEquals(response.status, 401);
-  assertEquals(calls.rate.length, 0);
-  assertEquals(calls.touched.length, 0);
+  assertEquals(keys.get(VALID_KEY_ID)!.counter, 3);
+  assertEquals(calls.yelp.length, 0);
 });
 
 Deno.test('a key store that will not answer is an outage, not a forgery', async () => {
@@ -761,13 +976,28 @@ Deno.test('a key store that will not answer is an outage, not a forgery', async 
   assertEquals(json, { error: 'upstream' });
 });
 
-Deno.test('a lost counter write does not refuse a request that proved itself', async () => {
-  const { response } = await call(
+Deno.test('a counter write that fails is upstream: replay protection is never skipped', async () => {
+  const { response, calls } = await call(
     searchBody(),
-    { attestMode: 'enforce', attestKeys: [storedKey()], touchAttestKey: () => Promise.reject(new Error('db down')) },
+    {
+      attestMode: 'enforce',
+      attestKeys: [storedKey()],
+      advanceAttestCounter: () => Promise.reject(new Error('db down')),
+    },
     ASSERTION_HEADERS,
   );
-  assertEquals(response.status, 200);
+  assertEquals(response.status, 502);
+  assertEquals(calls.yelp.length, 0);
+});
+
+Deno.test('a counter write that changes no row is a replay', async () => {
+  const { response, calls } = await call(
+    searchBody(),
+    { attestMode: 'enforce', attestKeys: [storedKey()], advanceAttestCounter: () => Promise.resolve(false) },
+    ASSERTION_HEADERS,
+  );
+  assertEquals(response.status, 401);
+  assertEquals(calls.yelp.length, 0);
 });
 
 // ---------------------------------------------------------------------------
@@ -787,7 +1017,7 @@ function registration(overrides: Record<string, unknown> = {}) {
   };
 }
 
-Deno.test('a valid registration stores the key against the install and answers 204', async () => {
+Deno.test('a valid registration stores the key against the hashed install and answers 204', async () => {
   let seenHash: Uint8Array | undefined;
   const { response, text, keys, calls } = await call(registration(), {
     attestMode: 'enforce',
@@ -800,14 +1030,32 @@ Deno.test('a valid registration stores the key against the install and answers 2
   assertEquals(text, '');
   assertEquals(seenHash, await sha256(new TextEncoder().encode(`${INSTALL}|${NOW_SECONDS}`)));
   const row = keys.get(VALID_KEY_ID)!;
-  assertEquals(row.install_id, INSTALL);
+  assertEquals(row.install_id, INSTALL_HASH);
+  assertFalse(JSON.stringify(row).includes(INSTALL));
   assertEquals(row.counter, 0);
+  assertEquals(row.last_seen_at, FIXED_NOW.toISOString());
   assertEquals(JSON.parse(row.public_key), STUB_JWK);
   assertEquals(calls.yelp.length, 0);
-  assertEquals(calls.rate.map((r) => [r.key.split(':').slice(0, 2).join(':'), r.window, r.limit]), [
-    ['attest:i', '2026-12-10T14', 5],
-    ['attest:ip', '2026-12-10T14', 5],
+  assertEquals(calls.rate, [
+    { key: `attest:ip:${IP_HASH}`, window: '2026-12-10T14', limit: ATTESTS_PER_HOUR, cost: 1 },
+    { key: `attest:i:${INSTALL_HASH}`, window: '2026-12-10T14', limit: ATTESTS_PER_HOUR, cost: 1 },
   ]);
+});
+
+Deno.test('registering a stored key again for the same install succeeds and leaves its counter alone', async () => {
+  const { response, keys, calls } = await call(registration(), { attestKeys: [storedKey({ counter: 41 })] });
+  assertEquals(response.status, 204);
+  assertEquals(calls.inserted.length, 1);
+  assertEquals(keys.get(VALID_KEY_ID)!.counter, 41);
+});
+
+Deno.test('a key already stored for another install cannot be registered to this one', async () => {
+  const { response, keys } = await call(registration(), {
+    attestKeys: [storedKey({ install_id: OTHER_INSTALL_HASH, counter: 41 })],
+  });
+  assertEquals(response.status, 401);
+  assertEquals(keys.get(VALID_KEY_ID)!.install_id, OTHER_INSTALL_HASH);
+  assertEquals(keys.get(VALID_KEY_ID)!.counter, 41);
 });
 
 Deno.test('a registration with any unknown or malformed field is a bad request', async () => {
@@ -816,6 +1064,7 @@ Deno.test('a registration with any unknown or malformed field is a bad request',
       { extra: 1 },
       { op: 'search' },
       { installId: 'x' },
+      { installId: `wsie:${INSTALL}` },
       { keyId: 'short' },
       { attestation: '' },
       { attestation: 'a'.repeat(16_001) },
@@ -823,9 +1072,22 @@ Deno.test('a registration with any unknown or malformed field is a bad request',
       { timestamp: 1.5 },
     ]
   ) {
-    const { response } = await call(registration(overrides));
+    const { response, calls } = await call(registration(overrides));
     assertEquals(response.status, 400, JSON.stringify(overrides));
+    assertEquals(calls.inserted.length, 0);
   }
+});
+
+Deno.test('registration needs the hash secret and a client IP like everything else', async () => {
+  const missingSecret = await call(registration(), { env: {} });
+  assertEquals(missingSecret.response.status, 503);
+  const { deps, keys } = makeDeps();
+  const noIp = await handleRequest(
+    new Request('http://localhost/', { method: 'POST', body: JSON.stringify(registration()) }),
+    deps,
+  );
+  assertEquals(noIp.status, 400);
+  assertEquals(keys.size, 0);
 });
 
 Deno.test('a stale timestamp is refused without reaching the verifier', async () => {
@@ -849,13 +1111,15 @@ Deno.test('an attestation the verifier rejects stores nothing', async () => {
 });
 
 Deno.test('a key store that will not write is an outage, not a bad key', async () => {
-  const { response } = await call(registration(), { putAttestKey: () => Promise.reject(new Error('db down')) });
+  const { response } = await call(registration(), { insertAttestKey: () => Promise.reject(new Error('db down')) });
   assertEquals(response.status, 502);
 });
 
-Deno.test('registration is limited per install and per IP', async () => {
-  for (const prefix of ['attest:i:', 'attest:ip:']) {
-    const { response, keys } = await call(registration(), { rate: (key) => Promise.resolve(!key.startsWith(prefix)) });
+Deno.test('registration is limited per IP and per install', async () => {
+  for (const prefix of ['attest:ip:', 'attest:i:']) {
+    const { response, keys } = await call(registration(), {
+      rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
+    });
     assertEquals(response.status, 429, prefix);
     assertEquals(keys.size, 0);
   }

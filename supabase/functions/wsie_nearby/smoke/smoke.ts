@@ -108,7 +108,7 @@ if (import.meta.main) {
     if (index > 0) await new Promise((resolve) => setTimeout(resolve, GAP_MS));
     // A fresh install ID per call keeps every call in its own install window.
     const body = {
-      installId: `wsie:smoke-${crypto.randomUUID()}`,
+      installId: crypto.randomUUID(),
       lat: args.lat,
       lng: args.lng,
       terms: ladder.terms,

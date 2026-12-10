@@ -9,7 +9,8 @@
  * - `bad_request`    the request is malformed or names a field we do not take.
  * - `rate_limited`   a per-install or per-IP window is full. Retry later.
  * - `attest_failed`  App Attest refused the request or the key registration.
- * - `upstream`       Yelp, or our own database, failed or timed out.
+ * - `upstream`       Yelp, our own database or the rate limiter failed or
+ *                    timed out, or the day's Yelp budget is spent.
  * - `not_configured` a required server secret is missing.
  *
  * The app treats `upstream` and `not_configured` from `wsie_nearby` the same
@@ -72,19 +73,26 @@ export function dayKey(now: Date): string {
 // Request helpers
 // ---------------------------------------------------------------------------
 
-export const INSTALL_ID_PATTERN = /^[A-Za-z0-9:_\-.]{8,80}$/;
+/** The install ID is a lowercase UUID and nothing else, so it cannot carry
+ * text. The app lowercases `UUID().uuidString`. */
+export const INSTALL_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-export async function sha256Hex(input: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
-  return Array.from(new Uint8Array(digest))
+/** Same shape, for other UUID fields. */
+export const UUID_PATTERN = INSTALL_ID_PATTERN;
+
+function hex(bytes: ArrayBuffer): string {
+  return Array.from(new Uint8Array(bytes))
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
 }
 
-/** A short hash of the install ID for log lines: enough to correlate a
- * complaint, not enough to rebuild the ID. */
-export async function installTag(installId: string): Promise<string> {
-  return (await sha256Hex(installId)).slice(0, 12);
+/** HMAC-SHA256 of `message` under `secret`, as 64 hex characters. */
+export async function hmacHex(secret: string, message: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
+    'sign',
+  ]);
+  return hex(await crypto.subtle.sign('HMAC', key, encoder.encode(message)));
 }
 
 /** First hop of X-Forwarded-For. The platform replaces whatever the caller
@@ -104,16 +112,38 @@ export function isPlainObject(value: unknown): value is JsonObject {
 }
 
 /**
- * Reads the body once, as bytes, with a size ceiling checked both on the
- * declared length (before reading) and on what actually arrived. The bytes are
- * kept because an App Attest assertion signs exactly them.
+ * Reads the body once, as bytes, with a size ceiling. A declared
+ * Content-Length over the ceiling is refused before anything is read; a body
+ * that declares nothing (chunked) is read through a byte counter and the
+ * stream is cancelled the moment it passes the ceiling, so memory stays
+ * bounded either way. The bytes are kept because an App Attest assertion
+ * signs exactly them.
  */
 export async function readBody(req: Request, maxBytes: number): Promise<{ bytes: Uint8Array; json: JsonObject }> {
   const declared = Number(req.headers.get('content-length') ?? Number.NaN);
   if (Number.isFinite(declared) && declared > maxBytes) throw new WsieError('bad_request', 'body too large');
 
-  const bytes = new Uint8Array(await req.arrayBuffer());
-  if (bytes.length > maxBytes) throw new WsieError('bad_request', 'body too large');
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  const reader = req.body?.getReader();
+  if (reader) {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new WsieError('bad_request', 'body too large');
+      }
+      chunks.push(value);
+    }
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
 
   let json: unknown;
   try {

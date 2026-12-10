@@ -25,11 +25,12 @@ export function productionGuardDeps(): GuardDeps {
   return {
     env: (key) => Deno.env.get(key),
     now: () => new Date(),
-    async consumeRate(key, window, limit) {
+    async consumeRate(key, window, limit, cost) {
       const { data, error } = await serviceClient().rpc('wsie_consume_rate', {
         p_key: key,
         p_window: window,
         p_limit: limit,
+        p_cost: cost,
       });
       if (error) throw new Error(error.message);
       return data === true;
@@ -57,19 +58,27 @@ export function productionAttestDeps(): AttestDeps {
         counter: Number(data.counter ?? 0),
       };
     },
-    async putAttestKey(row) {
-      const { error } = await serviceClient().from('wsie_attest_keys').upsert(row, { onConflict: 'key_id' });
-      if (error) throw new Error(error.message);
-    },
-    async touchAttestKey(keyId, counter) {
-      // Only ever moves the counter forward, so two requests that land out of
-      // order cannot wind it back.
-      const { error } = await serviceClient()
+    async insertAttestKey(row) {
+      // ON CONFLICT DO NOTHING: an existing key is never overwritten, so its
+      // counter cannot be reset. Only an inserted row comes back.
+      const { data, error } = await serviceClient()
         .from('wsie_attest_keys')
-        .update({ counter, last_seen_at: new Date().toISOString() })
-        .eq('key_id', keyId)
-        .lt('counter', counter);
+        .upsert(row, { onConflict: 'key_id', ignoreDuplicates: true })
+        .select('key_id');
       if (error) throw new Error(error.message);
+      return Array.isArray(data) && data.length === 1;
+    },
+    async advanceAttestCounter(keyId, counter, at) {
+      // One UPDATE ... WHERE counter < $counter RETURNING key_id. Of two
+      // requests carrying the same counter, only the first changes a row.
+      const { data, error } = await serviceClient()
+        .from('wsie_attest_keys')
+        .update({ counter, last_seen_at: at.toISOString() })
+        .eq('key_id', keyId)
+        .lt('counter', counter)
+        .select('key_id');
+      if (error) throw new Error(error.message);
+      return Array.isArray(data) && data.length === 1;
     },
   };
 }

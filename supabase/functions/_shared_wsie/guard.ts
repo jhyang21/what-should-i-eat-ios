@@ -1,21 +1,23 @@
-// Rate limits and App Attest, shared by the wsie_ functions.
+// Caller identity, rate limits and App Attest, shared by the wsie_ functions.
 //
 // The patterns are TidyNote's (`tidynote_organize/index.ts`), renamed to the
-// wsie_ objects. Import-safe: every secret is read through `deps.env` inside
-// a call, never at import time.
+// wsie_ objects and made to fail closed. Import-safe: every secret is read
+// through `deps.env` inside a call, never at import time.
 
 import { sha256 as sha256Bytes, type verifyAssertion, type verifyAttestation } from './attest.ts';
-import { clientIp, hourKey, INSTALL_ID_PATTERN, type JsonObject, onlyKeys, WsieError } from './http.ts';
+import { clientIp, hmacHex, hourKey, INSTALL_ID_PATTERN, type JsonObject, onlyKeys, WsieError } from './http.ts';
 
 /** What every wsie_ handler needs. Injected so tests never open a socket. */
 export interface GuardDeps {
   env(key: string): string | undefined;
   now(): Date;
-  /** One unit against `key` in `window`; false once the window holds `limit`. */
-  consumeRate(key: string, window: string, limit: number): Promise<boolean>;
+  /** Adds `cost` units to `key` in `window`, atomically, unless that would
+   * pass `limit`; false when it would. */
+  consumeRate(key: string, window: string, limit: number, cost: number): Promise<boolean>;
 }
 
-/** One stored App Attest key. `public_key` is a JWK as JSON. */
+/** One stored App Attest key. `install_id` is the install's HMAC (see
+ * `identify`), `public_key` a JWK as JSON. */
 export interface AttestKeyRow {
   key_id: string;
   install_id: string;
@@ -31,8 +33,13 @@ export interface AttestDeps {
   verifyAttestation: typeof verifyAttestation;
   verifyAssertion: typeof verifyAssertion;
   getAttestKey(keyId: string): Promise<AttestKeyRow | null>;
-  putAttestKey(row: AttestKeyRow): Promise<void>;
-  touchAttestKey(keyId: string, counter: number): Promise<void>;
+  /** Insert only. False when the key ID is already stored; the stored row is
+   * left as it was. */
+  insertAttestKey(row: AttestKeyRow): Promise<boolean>;
+  /** Sets the counter to `counter` only where the stored one is lower, in one
+   * statement. False when no row changed: another request already used this
+   * counter value, so this one is a replay. */
+  advanceAttestCounter(keyId: string, counter: number, at: Date): Promise<boolean>;
 }
 
 export function log(tag: string, fields: Record<string, unknown>): void {
@@ -44,88 +51,82 @@ export function logError(tag: string, fields: Record<string, unknown>): void {
 }
 
 // ---------------------------------------------------------------------------
+// Caller identity
+// ---------------------------------------------------------------------------
+
+/**
+ * Who is calling, in the only forms that reach the database or the logs.
+ * Both hashes are HMACs keyed with WSIE_IP_HASH_KEY: a bare SHA-256 of an
+ * IPv4 address anonymizes nothing (a laptop enumerates 2^32), and the raw
+ * install ID is never stored either.
+ */
+export interface Caller {
+  /** HMAC of the install ID, 64 hex characters. Stored in rate keys, event
+   * rows and attest keys. */
+  install: string;
+  /** HMAC of the client IP, 64 hex characters. Stored in rate keys only. */
+  ip: string;
+  /** First 12 characters of `install`, for log lines. */
+  tag: string;
+}
+
+/**
+ * Hashes the caller. Without WSIE_IP_HASH_KEY there is nothing safe to key
+ * the hashes with, so the request is `not_configured`; without a client IP
+ * there is no per-IP limit to apply, so it is a `bad_request`. Both fail
+ * closed: an unlimited caller is the failure this guards against.
+ */
+export async function identify(req: Request, deps: GuardDeps, installId: string): Promise<Caller> {
+  const secret = deps.env('WSIE_IP_HASH_KEY');
+  if (!secret) throw new WsieError('not_configured', 'WSIE_IP_HASH_KEY');
+  const ip = clientIp(req);
+  if (!ip) throw new WsieError('bad_request', 'no client ip');
+  const install = await hmacHex(secret, `install:${installId}`);
+  return { install, ip: await hmacHex(secret, `ip:${ip}`), tag: install.slice(0, 12) };
+}
+
+// ---------------------------------------------------------------------------
 // Rate limits
 // ---------------------------------------------------------------------------
 
-/** Rate limiting is advisory: if the counter itself is broken, serving the
- * request beats a hard outage. */
+/**
+ * One unit (or `cost` units) against a window. Fails closed: if the counter
+ * itself is broken, the request is `upstream`, never served unlimited. A
+ * flood that slows the database must not switch the limits off.
+ */
 export async function withinRate(
   deps: GuardDeps,
   tag: string,
   key: string,
   window: string,
   limit: number,
+  cost = 1,
 ): Promise<boolean> {
   try {
-    return await deps.consumeRate(key, window, limit);
+    return await deps.consumeRate(key, window, limit, cost);
   } catch (error) {
-    logError(tag, { event: 'rate_limit_unavailable', message: String(error) });
-    return true;
+    logError(tag, { event: 'rate_limit_unavailable', message: error instanceof Error ? error.name : 'unknown' });
+    throw new WsieError('upstream', 'rate limiter unavailable');
   }
-}
-
-let ipHashKeyWarned = false;
-
-/** Exposed so tests start from a clean flag. */
-export function _resetIpHashKeyWarning(): void {
-  ipHashKeyWarned = false;
-}
-
-/**
- * The rate-limit bucket for a caller's IP: an HMAC keyed with
- * WSIE_IP_HASH_KEY. A bare SHA-256 of an IPv4 address anonymizes nothing (a
- * laptop enumerates 2^32), so the raw address never reaches the database.
- *
- * Null when the secret is missing: one fixed key would drop every caller in
- * the world into one bucket, so the IP limit is skipped instead, and that is
- * logged once per isolate.
- */
-export async function ipRateKey(deps: GuardDeps, tag: string, ip: string, prefix: string): Promise<string | null> {
-  const secret = deps.env('WSIE_IP_HASH_KEY');
-  if (!secret) {
-    if (!ipHashKeyWarned) {
-      ipHashKeyWarned = true;
-      logError(tag, { event: 'ip_limit_unconfigured' });
-    }
-    return null;
-  }
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
-    'sign',
-  ]);
-  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(ip));
-  const hex = Array.from(new Uint8Array(signature))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
-  return `${prefix}:${hex}`;
 }
 
 export interface RateRule {
-  /** Bucket prefix; the install ID or the IP HMAC follows it. */
+  /** Bucket prefix; the install or IP hash follows it. */
   prefix: string;
   by: 'install' | 'ip';
   window: string;
   limit: number;
+  /** Units this request spends. Defaults to 1. */
+  cost?: number;
 }
 
 /** Consumes each rule in order and throws `rate_limited` at the first full
- * one. */
-export async function enforceRates(
-  req: Request,
-  deps: GuardDeps,
-  tag: string,
-  installId: string,
-  rules: RateRule[],
-): Promise<void> {
-  const ip = clientIp(req);
+ * one. Callers list IP rules first, so a refused IP spends no install
+ * budget. */
+export async function enforceRates(deps: GuardDeps, tag: string, caller: Caller, rules: RateRule[]): Promise<void> {
   for (const rule of rules) {
-    let key: string | null;
-    if (rule.by === 'install') {
-      key = `${rule.prefix}:${installId}`;
-    } else {
-      key = ip ? await ipRateKey(deps, tag, ip, rule.prefix) : null;
-    }
-    if (key && !(await withinRate(deps, tag, key, rule.window, rule.limit))) {
+    const key = `${rule.prefix}:${rule.by === 'install' ? caller.install : caller.ip}`;
+    if (!(await withinRate(deps, tag, key, rule.window, rule.limit, rule.cost ?? 1))) {
       throw new WsieError('rate_limited');
     }
   }
@@ -154,7 +155,7 @@ export function attestMode(raw: string | undefined): AttestMode {
 export const KEY_ID_PATTERN = /^[A-Za-z0-9+/\-_]{43}=$/;
 const MAX_ATTESTATION_CHARS = 16_000;
 const MAX_ASSERTION_CHARS = 4_000;
-const ATTESTS_PER_HOUR = 5;
+export const ATTESTS_PER_HOUR = 5;
 const MAX_ATTESTATION_SKEW_SECONDS = 300;
 
 export const KEY_ID_HEADER = 'x-wsie-key-id';
@@ -163,18 +164,17 @@ export const ASSERTION_HEADER = 'x-wsie-assertion';
 /**
  * Checks the assertion headers on a request, per the attest mode.
  *
- * Runs ahead of the rate limits on purpose: a caller who cannot prove it is
- * the app must not spend any install's budget. Throws `attest_failed` on a bad
- * or missing assertion (missing only under `enforce`) and `upstream` when the
- * key store is down -- an outage is not a forgery, and a 401 would tell a
+ * The caller runs this after the rate limits, so a flood of made-up key IDs
+ * cannot buy unlimited key lookups. Throws `attest_failed` on a bad, replayed
+ * or missing assertion (missing only under `enforce`), and `upstream` when the
+ * key store is down: an outage is not a forgery, and a 401 would tell a
  * genuine install to throw its key away.
  */
 export async function checkAssertion(
   req: Request,
   deps: GuardDeps & AttestDeps,
   tag: string,
-  installId: string,
-  userTag: string,
+  caller: Caller,
   bodyBytes: Uint8Array,
 ): Promise<void> {
   const mode = attestMode(deps.env('WSIE_ATTEST_MODE'));
@@ -186,19 +186,22 @@ export async function checkAssertion(
   if (keyIdHeader === null && assertionHeader === null) {
     if (mode === 'enforce') throw new WsieError('attest_failed', 'unattested');
     // Grace: one line per unattested request, to watch old builds drain.
-    log(tag, { event: 'unattested', user: userTag });
+    log(tag, { event: 'unattested', user: caller.tag });
     return;
   }
 
   // Half a pair proves nothing, and reading it as "absent" would let a caller
   // opt out of enforcement by sending one header.
   if (keyIdHeader === null || assertionHeader === null) throw new WsieError('attest_failed', 'half a header pair');
+  if (!KEY_ID_PATTERN.test(keyIdHeader) || assertionHeader.length > MAX_ASSERTION_CHARS) {
+    throw new WsieError('attest_failed', 'malformed header');
+  }
 
   let row: AttestKeyRow | null;
   try {
-    row = KEY_ID_PATTERN.test(keyIdHeader) ? await deps.getAttestKey(keyIdHeader) : null;
+    row = await deps.getAttestKey(keyIdHeader);
   } catch (error) {
-    logError(tag, { event: 'attest_lookup_failed', user: userTag, message: String(error) });
+    logError(tag, { event: 'attest_lookup_failed', user: caller.tag, message: String(error) });
     throw new WsieError('upstream', 'attest store unavailable');
   }
 
@@ -206,8 +209,7 @@ export async function checkAssertion(
   try {
     if (!row) throw new Error('unknown key id');
     // The key is bound to the install it attested under.
-    if (row.install_id !== installId) throw new Error('key belongs to another install');
-    if (assertionHeader.length > MAX_ASSERTION_CHARS) throw new Error('assertion too long');
+    if (row.install_id !== caller.install) throw new Error('key belongs to another install');
     ({ counter } = await deps.verifyAssertion({
       assertion: assertionHeader,
       clientDataHash: await sha256Bytes(bodyBytes),
@@ -216,54 +218,72 @@ export async function checkAssertion(
       previousCounter: Number(row.counter ?? 0),
     }));
   } catch (error) {
-    logError(tag, { event: 'assertion_rejected', user: userTag, message: String(error) });
+    logError(tag, { event: 'assertion_rejected', user: caller.tag, message: String(error) });
     throw new WsieError('attest_failed', 'assertion rejected');
   }
 
+  // The read above and this write are separate steps, so two copies of one
+  // assertion sent at once can both verify. Only one of them can move the
+  // counter; the other is the replay.
+  let advanced: boolean;
   try {
-    await deps.touchAttestKey(keyIdHeader, counter);
+    advanced = await deps.advanceAttestCounter(keyIdHeader, counter, deps.now());
   } catch (error) {
-    // The signature was good. A lost counter write costs replay protection
-    // for this key until the next write lands, a smaller harm than refusing a
-    // request that proved who sent it.
-    logError(tag, { event: 'attest_touch_failed', user: userTag, message: String(error) });
+    logError(tag, { event: 'attest_counter_failed', user: caller.tag, message: String(error) });
+    throw new WsieError('upstream', 'attest store unavailable');
+  }
+  if (!advanced) {
+    logError(tag, { event: 'assertion_replayed', user: caller.tag });
+    throw new WsieError('attest_failed', 'counter already used');
   }
 }
 
 const ATTEST_FIELDS = ['op', 'installId', 'keyId', 'attestation', 'timestamp'] as const;
 
-/**
- * Registers one App Attest key against one install ID:
- * `{ op: "attest", installId, keyId, attestation, timestamp }`, where the
- * attestation's clientDataHash is SHA-256 of `"<installId>|<timestamp>"` and
- * `timestamp` is Unix seconds within five minutes of server time.
- *
- * Works in every attest mode, so keys can be registered before enforcement is
- * switched on. Returns nothing on success; the caller answers 204. `userTag`
- * is the caller's hash of the install ID, for log lines.
- */
-export async function registerKey(
-  req: Request,
-  deps: GuardDeps & AttestDeps,
-  tag: string,
-  payload: JsonObject,
-  userTag: string,
-): Promise<void> {
+export interface Registration {
+  installId: string;
+  keyId: string;
+  attestation: string;
+  timestamp: number;
+}
+
+/** Validates `{ op: "attest", installId, keyId, attestation, timestamp }`. */
+export function parseRegistration(payload: JsonObject): Registration {
   onlyKeys(payload, ATTEST_FIELDS, 'attest');
   const { installId, keyId, attestation, timestamp } = payload;
-
   if (typeof installId !== 'string' || !INSTALL_ID_PATTERN.test(installId)) throw new WsieError('bad_request');
   if (typeof keyId !== 'string' || !KEY_ID_PATTERN.test(keyId)) throw new WsieError('bad_request');
   if (typeof attestation !== 'string' || attestation.length === 0 || attestation.length > MAX_ATTESTATION_CHARS) {
     throw new WsieError('bad_request');
   }
   if (typeof timestamp !== 'number' || !Number.isInteger(timestamp)) throw new WsieError('bad_request');
+  return { installId, keyId, attestation, timestamp };
+}
 
+/**
+ * Registers one App Attest key against one install. The attestation's
+ * clientDataHash is SHA-256 of `"<installId>|<timestamp>"`, and `timestamp` is
+ * Unix seconds within five minutes of server time.
+ *
+ * Insert only. A key already stored for this install is left as it is and
+ * the call still succeeds, so a replayed attestation cannot reset the counter
+ * and revive old assertions; a key stored for another install is refused.
+ *
+ * Works in every attest mode, so keys can be registered before enforcement is
+ * switched on. Returns nothing on success; the caller answers 204.
+ */
+export async function registerKey(
+  deps: GuardDeps & AttestDeps,
+  tag: string,
+  caller: Caller,
+  registration: Registration,
+): Promise<void> {
+  const { installId, keyId, attestation, timestamp } = registration;
   const now = deps.now();
 
-  await enforceRates(req, deps, tag, installId, [
-    { prefix: 'attest:i', by: 'install', window: hourKey(now), limit: ATTESTS_PER_HOUR },
+  await enforceRates(deps, tag, caller, [
     { prefix: 'attest:ip', by: 'ip', window: hourKey(now), limit: ATTESTS_PER_HOUR },
+    { prefix: 'attest:i', by: 'install', window: hourKey(now), limit: ATTESTS_PER_HOUR },
   ]);
 
   if (Math.abs(Math.floor(now.getTime() / 1000) - timestamp) > MAX_ATTESTATION_SKEW_SECONDS) {
@@ -276,21 +296,27 @@ export async function registerKey(
     verified = await deps.verifyAttestation({ keyId, attestation, clientDataHash, now });
   } catch (error) {
     // The failed step never goes back to the caller: naming it helps a forger.
-    logError(tag, { event: 'attestation_rejected', user: userTag, message: String(error) });
+    logError(tag, { event: 'attestation_rejected', user: caller.tag, message: String(error) });
     throw new WsieError('attest_failed', 'attestation rejected');
   }
 
+  let existing: AttestKeyRow | null = null;
   try {
-    await deps.putAttestKey({
+    const inserted = await deps.insertAttestKey({
       key_id: keyId,
-      install_id: installId,
+      install_id: caller.install,
       rp_id: verified.rpId,
       public_key: JSON.stringify(verified.publicKeyJwk),
       counter: 0,
       last_seen_at: now.toISOString(),
     });
+    if (inserted) return;
+    existing = await deps.getAttestKey(keyId);
   } catch (error) {
-    logError(tag, { event: 'attest_store_failed', user: userTag, message: String(error) });
+    logError(tag, { event: 'attest_store_failed', user: caller.tag, message: String(error) });
     throw new WsieError('upstream', 'attest store unavailable');
   }
+  if (existing && existing.install_id === caller.install) return;
+  logError(tag, { event: 'attest_key_taken', user: caller.tag });
+  throw new WsieError('attest_failed', 'key bound to another install');
 }
