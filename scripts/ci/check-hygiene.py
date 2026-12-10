@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Fail if a tracked file names a sibling product, a person or a local path.
+
+This repo is public. The words it must never carry are stored as SHA-256
+hashes of their lowercase form, so this file does not spell them out.
+
+Each file is split into words (camelCase, snake_case and kebab-case are
+split too, so "FooKit" yields "foo"). A word matches when its hash, or the
+hash of it joined to the next word ("Foo Bar" -> "foobar"), is listed.
+
+  python3 scripts/ci/check-hygiene.py              check every tracked file
+  python3 scripts/ci/check-hygiene.py --hash WORD  print the hash to add
+
+To guard a new word, add its hash to BLOCKED_WORD_HASHES with a note on the
+kind of word it is (never the word itself).
+"""
+
+import hashlib
+import re
+import subprocess
+import sys
+
+BLOCKED_WORD_HASHES = {
+    # Sibling products.
+    "f24cd4eb1e23e04d9edc413c6720678fe2eb2995b33c69f07e9ab552a2570f48",
+    "4a32af8684563f6385709790f1877d6cd1f053c18e946dc723a9f7d97131d16e",
+    "6fbb6f51310636a4dd3805121d5a983bb920414d37fa1846fffa94cd72877a8b",
+    # People.
+    "d979885447a413abb6d606a5d0f45c3b7809e6fde2c83f0df3426f1fc9bfed97",
+    # Local user names.
+    "fc21dc780e2159f189e88072f99270c5e647ed389b2dd751401d6d5825461d1d",
+}
+
+# Local paths. Repo paths are always relative.
+BLOCKED_PATTERNS = [
+    (re.compile(r"[A-Za-z]:[\\/]+Users[\\/]", re.I), "Windows user path"),
+    (re.compile(r"(?<![\w.])/Users/[^/\s]+/"), "macOS user path"),
+    (re.compile(r"(?<![\w.])/home/[^/\s]+/"), "Linux home path"),
+    (re.compile(r"~[\\/](Documents|Desktop|Downloads|projects)\b", re.I), "home-relative path"),
+    # A real Supabase project ref. Read the URL and ref from an env var or a
+    # secret, never a literal.
+    (re.compile(r"\b[a-z0-9]{20}\.supabase\.(co|com|in)\b"), "Supabase project URL"),
+    (re.compile(r"--project-ref[= ]+[a-z0-9]{20}\b"), "Supabase project ref"),
+]
+
+WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+[a-z]*")
+
+
+def digest(word: str) -> str:
+    return hashlib.sha256(word.lower().encode()).hexdigest()
+
+
+def tracked_files() -> list[str]:
+    out = subprocess.run(
+        ["git", "ls-files", "-z"], check=True, capture_output=True
+    ).stdout
+    return [p for p in out.decode().split("\0") if p]
+
+
+def check_line(line: str) -> list[str]:
+    found = []
+    words = WORD.findall(line)
+    for i, w in enumerate(words):
+        if digest(w) in BLOCKED_WORD_HASHES:
+            found.append(f"blocked word '{w}'")
+        if i + 1 < len(words) and digest(w + words[i + 1]) in BLOCKED_WORD_HASHES:
+            found.append(f"blocked word '{w}{words[i + 1]}'")
+    for pattern, label in BLOCKED_PATTERNS:
+        if pattern.search(line):
+            found.append(label)
+    return found
+
+
+def main() -> int:
+    if len(sys.argv) == 3 and sys.argv[1] == "--hash":
+        print(digest(sys.argv[2]))
+        return 0
+
+    problems = 0
+    for path in tracked_files():
+        if path == "scripts/ci/check-hygiene.py":
+            continue
+        try:
+            data = open(path, "rb").read()
+        except (FileNotFoundError, IsADirectoryError):
+            continue
+        if b"\0" in data:
+            continue  # binary
+        for what in check_line(path):
+            print(f"::error file={path}::{what} in the file path")
+            problems += 1
+        text = data.decode("utf-8", errors="replace")
+        for n, line in enumerate(text.splitlines(), 1):
+            for what in check_line(line):
+                print(f"::error file={path},line={n}::{what}")
+                problems += 1
+
+    if problems:
+        print(f"{problems} hygiene problem(s). This repo is public: use roles "
+              "('the owner', 'other apps on the team') and relative paths.")
+        return 1
+    print("Hygiene check passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
