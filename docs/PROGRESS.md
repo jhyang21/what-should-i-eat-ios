@@ -9,7 +9,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc, glyph spec in progress on `design-directions`. |
 | 3 | Engine + catalogue | In progress | Vocabulary files on `catalogue-foundations`; allergen audit running. Engine code starts after PR #1 merges. |
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
-| 5 | Data layer | Not started | |
+| 5 | Data layer | In progress | `WSIEData` written on `data-layer`; 49 tests pass locally against a GRDB stand-in over SQLite. Builds in CI once `engine` is in its base. Open questions in the decisions log. |
 | 6 | Design module + tour | Not started | Needs Checkpoint 1 |
 | 7 | Services | Not started | |
 | 8 | App shell | Not started | |
@@ -60,3 +60,14 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   lives in `WSIEDesign`. Swift not compiled yet.
 - 2026-12-10: edge functions at b01581b, 122 tests pass; PR waits on the
   scaffold merge (CI job goes into `ci.yml`).
+- 2026-12-10: data layer schema rules (each held by a test in
+  `WSIEDataTests`): migrations run forward only and never change once
+  shipped (fingerprint test); every release adds a seed and the upgrade is
+  tested from every earlier version; user rows carry a `uid` (the public and
+  sync id) and changed rows an `updated_at`; `taste_event` is append-only
+  (trigger); enum columns have no value lists, so older builds keep and skip
+  values they do not know. Saved meals store dish id, place provider + id
+  and the user's note only. Open for the owner: telemetry defaults on and
+  "Delete everything" keeps the telemetry choice; widgets need the database
+  in an app-group container (entitlement in `project.yml`); sync deletes
+  will need a tombstone table (a new migration, no rewrite).
