@@ -734,7 +734,7 @@
       "id": "ice_cream_egg",
       "why": "Ice cream and gelato bases often contain egg yolk.",
       "match": {"nameKeywords": ["ice cream", "gelato", "frozen custard", "sundae", "milkshake", "shake", "affogato"]},
-      "require": [["egg", "ice_cream"]]
+      "require": [["egg", "ice_cream", "gelato"]]
     },
     {
       "id": "dessert_vanilla",

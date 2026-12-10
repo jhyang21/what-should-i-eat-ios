@@ -127,7 +127,7 @@ def eligible(d, preset_id, opt_in=False):
 
 FROZEN_WORDS = ["ice cream", "gelato", "sorbet", "sherbet", "shave ice", "shaved ice", "halo halo", "bingsu", "kakigori",
                 "paleta", "popsicle", "granita", "frozen", "affogato", "mochi ice cream", "raspado", "slushie", "frappe"]
-FROZEN_INGS = {"ice_cream", "sorbet"}
+FROZEN_INGS = {"ice_cream", "sorbet", "gelato", "fruit_ice", "shaved_ice", "shaved_snow"}
 COLD_WORDS = ["cold", "chilled", "iced", "gazpacho", "naengmyeon", "salmorejo", "vichyssoise"]
 COPY_BANNED = ["safe", "certified", "free of", "halal", "kosher"]
 DIET_WORDS = [("vegan", "vegan"), ("plant based", "vegan"), ("vegetarian", "vegetarian"), ("veggie", "vegetarian"),
@@ -303,8 +303,8 @@ def check_dish(d, cuisine, ship, err):
             err("claims", f"claims {c} but the dish has {', '.join(bad)} ({', '.join(st_full[k] for k in bad if k in st_full)})")
     unclaimed = [p for p in PRESETS if p not in cl and passes(PRESETS[p], st_full)]
     if unclaimed and all(c in PRESETS for c in cl):
-        err("claims-unclaimed", "ingredients pass " + ", ".join(unclaimed) + " but claims omit them; list what the "
-            "typical recipe has, or add the claim", True)
+        err("claims-unclaimed", "ingredients pass " + ", ".join(unclaimed) + " but claims omit them; claims must "
+            "list every preset the ingredients pass (if the typical recipe has more, list it)")
 
     # text
     aliases = d.get("aliases", []) if isinstance(d.get("aliases", []), list) else []
@@ -414,8 +414,10 @@ def dish_files(paths):
     return out
 
 
-def allocation_for(path):
-    a = os.path.join(os.path.dirname(os.path.abspath(path)), "_allocation.json")
+ALLOCATION = os.path.join(CAT, "dishes", "_allocation.json")
+
+
+def load_allocation(a):
     """The allocation if it reads and has the right shape; check_allocation reports it otherwise."""
     try:
         with open(a, encoding="utf-8") as f:
@@ -479,8 +481,9 @@ def check_missing_file(path, alloc, emit):
                 err("missing", f"neededBy {did!r} is not in _allocation.json for {cuisine}")
 
 
-def run(paths, ship=False, emit=print):
-    """Returns (error count, dishes by file)."""
+def run(paths, ship=False, emit=print, allocation=ALLOCATION):
+    """Returns (error count, dishes by file). The allocation is the one beside the vocabulary, wherever the dish
+    files are; None skips allocation checks (self-test only)."""
     n = [0]
     seen = {}
     loaded = []
@@ -488,12 +491,13 @@ def run(paths, ship=False, emit=print):
     def out(line):
         n[0] += 1
         emit(line)
-    for p in paths:
-        if os.path.isdir(p) and os.path.exists(os.path.join(p, "_allocation.json")):
-            check_allocation(os.path.join(p, "_allocation.json"), out)
+    alloc = None
+    if allocation is not None:
+        check_allocation(allocation, out)
+        alloc = load_allocation(allocation)
     for path in dish_files(paths):
         if path.endswith(".missing.json"):
-            check_missing_file(path, allocation_for(path), out)
+            check_missing_file(path, alloc, out)
             continue
         try:
             with open(path, encoding="utf-8") as f:
@@ -508,17 +512,13 @@ def run(paths, ship=False, emit=print):
         if doc["cuisine"] != cuisine or cuisine not in CUISINES:
             out(f"{path}: -: file: file name and \"cuisine\" must both be the cuisine id")
             continue
-        alloc = allocation_for(path)
         planned = {x.get("id") for x in alloc["cuisines"].get(cuisine, [])} if alloc else None
         for d in doc["dishes"]:
             did = d.get("id", "?") if isinstance(d, dict) else "?"
             did = did if isinstance(did, str) else repr(did)
 
-            def err(rule, msg, warn=False, did=did, path=path):
-                if warn:
-                    emit(f"warning: {path}: {did}: {rule}: {msg}")
-                else:
-                    out(f"{path}: {did}: {rule}: {msg}")
+            def err(rule, msg, did=did, path=path):
+                out(f"{path}: {did}: {rule}: {msg}")
             check_dish(d, cuisine, ship, err)
             if did in seen:
                 err("id-unique", f"id also used in {seen[did]}")
@@ -645,7 +645,9 @@ GOOD = {
     "textures": ["tender"], "proteins": ["legumes"], "seasons": {"winter": 1.2},
     "popularity": 0.5, "availability": 3,
     "ingredients": ["brown_rice", "black_bean", "avocado", "olive_oil", "lime", "cheddar"],
-    "mayContain": [], "adaptable": [], "absentChecked": [], "claims": ["vegetarian", "gluten_free"],
+    "mayContain": [], "adaptable": [], "absentChecked": [],
+    "claims": ["vegetarian", "gluten_free", "egg_free", "soy_free", "fish_free", "shellfish_free", "sesame_free", "nut_free",
+               "halal", "kosher"],
     "search": {"term": "grain bowl", "alt": ["rice bowl"], "fallback": "american"},
     "imageKey": "dish/veggie-test-bowl", "blurb": "Rice, black beans and avocado with lime",
     "review": {"status": "draft", "allergenReviewer": None, "date": "2026-12-10"},
@@ -692,6 +694,7 @@ BAD = [
     ("absent-checked", _set(["absentChecked"], ["cheddar"])),
     ("may-contain", _many(_set(["cuisines"], ["american", "thai"]), _set(["mayContain"], ["peanut"]))),
     ("claims", _set(["claims"], ["vegan"])),
+    ("claims-unclaimed", lambda d: d["claims"].remove("kosher")),
     ("claims", _set(["claims"], ["dairy_free"])),
     ("claims", _many(_set(["claims"], ["gluten_free"]), _set(["mayContain"], ["gluten"]))),
     ("claims", _many(_set(["ingredients"], ["brown_rice", "beef", "cheddar"]), _set(["proteins"], ["beef"]),
@@ -733,7 +736,7 @@ BAD = [
 GOOD_EXTRA = [
     # passes: adaptable bacon makes it vegetarian with opt-in
     _many(_set(["name"], "Bean test bowl"), _set(["ingredients"], ["brown_rice", "black_bean", "bacon", "cheddar"]),
-          _set(["claims"], ["gluten_free"]), _set(["adaptable"], [{"remove": "bacon", "note": "hold the bacon"}])),
+          _set(["adaptable"], [{"remove": "bacon", "note": "hold the bacon"}])),
     # sentinel exception: "cauliflower wings" needs no poultry (the wings sauce rule still applies)
     _many(_set(["aliases"], ["cauliflower wings bowl"]),
           _set(["absentChecked"], ["buffalo_sauce", "butter", "ranch_dressing", "blue_cheese_dressing"])),
@@ -753,14 +756,15 @@ def self_test():
             with open(p, "w", encoding="utf-8") as f:
                 json.dump({"cuisine": "american", "dishes": [d]}, f)
             lines = []
-            run([p], ship=False, emit=lines.append)
-            return [ln.split(": ")[2] for ln in lines if not ln.startswith("warning")]
+            run([p], ship=False, emit=lines.append, allocation=None)
+            return [ln.split(": ")[2] for ln in lines]
     rules = run_one(copy.deepcopy(GOOD))
     if rules:
         failures.append(f"GOOD fails: {rules}")
     for i, f in enumerate(GOOD_EXTRA):
         d = copy.deepcopy(GOOD)
         f(d)
+        d["claims"] = [p for p in PRESETS if eligible(d, p)]  # claims must list exactly the presets the dish passes
         r = run_one(d)
         if r:
             failures.append(f"GOOD_EXTRA[{i}] fails: {r}")
@@ -794,15 +798,18 @@ def self_test():
             with open(os.path.join(tmp, c + ".json"), "w", encoding="utf-8") as f:
                 json.dump({"cuisine": c, "dishes": [d]}, f)
         lines = []
-        run([tmp], ship=True, emit=lines.append)
-        got = [ln.split(": ")[2] for ln in lines if not ln.startswith("warning")]
+        run([tmp], ship=True, emit=lines.append, allocation=None)
+        got = [ln.split(": ")[2] for ln in lines]
         for want in ("id-unique", "review-approved"):
             if want not in got:
                 failures.append(f"{want}: got {got}")
-        with open(os.path.join(tmp, "_allocation.json"), "w", encoding="utf-8") as f:
+        # the allocation comes from beside the vocabulary, not from the dish folder
+        alloc = os.path.join(tmp, "alloc", "_allocation.json")
+        os.mkdir(os.path.dirname(alloc))
+        with open(alloc, "w", encoding="utf-8") as f:
             json.dump({"cuisines": {"american": [{"id": "x-1", "name": "X"}], "southern": [{"id": "x-1", "name": "X"}]}}, f)
         lines = []
-        run([tmp], emit=lines.append)
+        run([tmp], emit=lines.append, allocation=alloc)
         if not any(": allocation: listed under" in ln for ln in lines):
             failures.append("allocation duplicate not caught")
         if not any(": allocation: 'veggie-test-bowl' is not in" in ln for ln in lines):
@@ -812,17 +819,15 @@ def self_test():
                 {"id": "cheddar", "name": "Cheddar", "classes": ["dairy"], "note": "x", "neededBy": ["veggie-test-bowl"]},
                 {"id": "BadId", "name": "x", "classes": ["dairy"], "note": "x", "neededBy": []}]}, f)
         lines = []
-        run([tmp], emit=lines.append)
+        run([tmp], emit=lines.append, allocation=alloc)
         got = [ln for ln in lines if ": missing: " in ln]
         if len(got) != 3:  # exists, not snake_case, neededBy not in allocation
             failures.append(f"missing-ingredient file: got {got}")
-        if not any("claims-unclaimed" in ln and ln.startswith("warning") for ln in lines):
-            failures.append("claims-unclaimed warning not emitted")
         with open(os.path.join(tmp, "american.json"), "w", encoding="utf-8") as f:
             f.write('{"dishes": []}')
         lines = []
-        run([os.path.join(tmp, "american.json")], emit=lines.append)
-        if "file" not in [ln.split(": ")[2] for ln in lines if not ln.startswith("warning")]:
+        run([os.path.join(tmp, "american.json")], emit=lines.append, allocation=None)
+        if "file" not in [ln.split(": ")[2] for ln in lines]:
             failures.append("file shape not enforced")
     # coverage runs on a tiny set and reports failures
     lines = []

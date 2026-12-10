@@ -4,22 +4,27 @@ This guide is for the person or agent who drafts one cuisine file. Read it all o
 
 ## Your job
 
-1. Open `dishes/_allocation.json`. Your cuisine's list gives the id and name of every dish you draft. Draft those and no others. To add, drop or move a dish, ask; do not edit the allocation yourself.
-2. Write `dishes/<cuisine>.json`:
+Drafters do not write in the repo. Two folders matter (the commands below are for Git Bash, which expands `$USERPROFILE` and `$LOCALAPPDATA`):
+
+- the vocabulary and checker: `$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue` (read only for you);
+- your drafts folder: `$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts`.
+
+1. Open `dishes/_allocation.json` in the vocabulary folder. Your cuisine's list gives the id and name of every dish you draft. Draft those and no others. To add, drop or move a dish, ask; do not edit the allocation yourself.
+2. Write `<cuisine>.json` in your drafts folder:
 
    ```json
    {"cuisine": "thai", "dishes": [ {...}, {...} ]}
    ```
 
    The file name and `"cuisine"` are the cuisine id from `enums.json`. Every dish has `"review": {"status": "draft", "allergenReviewer": null, "date": "<today, YYYY-MM-DD>"}`. Only the allergen reviewer sets `approved`.
-3. Run the checker until it prints no errors:
+3. Run the checker until it prints `0 errors` (replace `thai` with your cuisine id):
 
    ```
-   python -I Packages/WSIEKit/Catalogue/tools/dish_check.py Packages/WSIEKit/Catalogue/dishes/<cuisine>.json
+   python -I "$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue/tools/dish_check.py" "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts/thai.json"
    ```
 
-   Each error is one line: file, dish id, rule id, message. Fix the dish, not the rule. Lines that start with `warning` do not fail the run, but read each one (see "claims" below).
-4. If a dish needs an ingredient that `ingredients.json` lacks, leave that dish out and report it (see "Missing ingredients").
+   The checker reads the vocabulary and `_allocation.json` from the folder above its own file, so it works on files anywhere. Each error is one line: file, dish id, rule id, message. Fix the dish, not the rule.
+4. If a dish needs an ingredient that `ingredients.json` lacks, leave that dish out and report it in `<cuisine>.missing.json` in your drafts folder (see "Missing ingredients").
 
 ## The one rule above the rest
 
@@ -61,7 +66,9 @@ Whole numbers. Score the typical restaurant plate against these anchors, then co
 | 3 | cheeseburger, pad thai, chicken tikka masala |
 | 4 | pho, French onion soup, sizzling fajitas |
 
-Soups need 3 or more unless the name says cold or chilled (gazpacho, naengmyeon). Frozen desserts and drinks are 0.
+Soups need 3 or more unless the name or an alias says cold, chilled or iced, or names a cold soup (gazpacho, naengmyeon, salmorejo, vichyssoise).
+
+A dessert or drink is frozen, and needs temp 0, when it lists `ice_cream`, `sorbet`, `gelato`, `fruit_ice`, `shaved_ice` or `shaved_snow`, or its name or an alias contains one of: ice cream, gelato, sorbet, sherbet, shave ice, shaved ice, halo halo, bingsu, kakigori, paleta, popsicle, granita, frozen, affogato, mochi ice cream, raspado, slushie, frappe. Mains and sides are never judged frozen.
 
 **spice** (0 no heat, 4 very hot), at the heat the kitchen serves by default
 
@@ -185,10 +192,10 @@ For vegetarian and vegan only. Use it when a typical restaurant will leave an it
 
 ### `claims`
 
-Double entry. Write the preset ids from `enums.json` → `restrictions` that you believe the typical recipe meets, from your own knowledge of the dish, then let the checker compare:
+Double entry. Write the preset ids from `enums.json` → `restrictions` that you believe the typical recipe meets, from your own knowledge of the dish, then let the checker compare. Claims must equal exactly the presets the ingredients pass, no more and no fewer:
 
-- A claim the ingredients do not support is an **error** (`claims`): "vegan" with `fish_sauce` listed. Either the claim or the ingredient list is wrong; find out which.
-- A preset the ingredients pass that you did not claim is a **warning** (`claims-unclaimed`). Read it as a question: "the ingredients say this dish has no egg; is that true?" If the typical recipe has egg, you forgot to list it: add it. If it truly has none, add the claim.
+- A claim the ingredients do not support is an error (`claims`): "vegan" with `fish_sauce` listed. Either the claim or the ingredient list is wrong; find out which.
+- A preset the ingredients pass that you did not claim is an error (`claims-unclaimed`). Read it as a question: "the ingredients say this dish has no egg; is that true?" If the typical recipe has egg, you forgot to list it: add it. If it truly has none, add the claim. Never drop an ingredient to make a claim pass, and never leave a claim out to stay careful: the list of ingredients is what keeps people safe, and claims check it.
 
 The twelve presets: `vegetarian`, `vegan`, `gluten_free`, `dairy_free`, `egg_free`, `soy_free`, `fish_free`, `shellfish_free`, `sesame_free`, `nut_free`, `halal`, `kosher`. The checker judges claims as if the dish were approved and counts `adaptable` items as present (a burrito with removable bacon does not claim vegetarian). Claims are data only; never write a diet word in `name`, `aliases` or `blurb` unless the dish claims it.
 
@@ -198,13 +205,13 @@ If the typical recipe needs an ingredient that `ingredients.json` lacks:
 
 1. Do not invent an id, and do not pick a near match.
 2. Leave the dish out of your cuisine file.
-3. Add it to `dishes/<cuisine>.missing.json`:
+3. Add it to `<cuisine>.missing.json` in your drafts folder:
 
    ```json
    {"cuisine": "indian", "missing": [
-     {"id": "idli_batter", "name": "Idli batter", "classes": [],
-      "note": "Fermented rice and urad dal; a batter, so base. Some places add semolina (gluten).",
-      "neededBy": ["idli-sambar"]}
+     {"id": "khoya", "name": "Khoya", "classes": ["dairy", "animal_product"],
+      "note": "Milk cooked down to solids; the base of many gulab jamun recipes.",
+      "neededBy": ["gulab-jamun"]}
    ]}
    ```
 
@@ -234,6 +241,17 @@ The checker validates this file too: the id must be new and snake_case, the clas
 
 ## Before you hand in
 
-- The checker prints `0 errors` for your file, and you have read every warning.
-- Every dish in your allocation is either in your file or named in `neededBy` in your missing file.
-- Run `--coverage` over the whole `dishes/` folder and note any failing line that your cuisine could help with; do not add dishes to fix it, report it.
+Your drafts folder holds `<cuisine>.json` and, if needed, `<cuisine>.missing.json`. Nothing else of yours goes anywhere; the vocabulary owner copies the files into `dishes/` and adds the missing ingredients.
+
+1. Check both files together; it must print `0 errors` (replace `thai`; leave out the second path if you have no missing file):
+
+   ```
+   python -I "$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue/tools/dish_check.py" "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts/thai.json" "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts/thai.missing.json"
+   ```
+
+2. Every dish in your allocation is either in your file or named in `neededBy` in your missing file.
+3. Run coverage over the whole drafts folder and note any failing line your cuisine could help with. Most lines fail until every cuisine is in; do not add dishes to fix them, report them. Lines that start with `warning` are for the vocabulary owner and do not fail the run.
+
+   ```
+   python -I "$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue/tools/dish_check.py" --coverage "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts"
+   ```

@@ -2,12 +2,15 @@
   "version": 1,
   "ingredients": [
     {"id": "acai", "name": "Açaí", "classes": []},
+    {"id": "achiote_paste", "name": "Achiote paste", "classes": [], "notes": "Recado rojo: annatto, spices, vinegar and garlic."},
     {"id": "ackee", "name": "Ackee", "classes": []},
     {"id": "adobo_seasoning", "name": "Adobo seasoning", "classes": []},
+    {"id": "adzuki_bean", "name": "Adzuki bean", "classes": [], "notes": "Whole sweetened red beans; the paste is red_bean_paste."},
     {"id": "agar", "name": "Agar", "classes": [], "notes": "Seaweed gelling agent; plant-based."},
     {"id": "agave", "name": "Agave", "classes": []},
     {"id": "aioli", "name": "Aioli", "classes": ["egg", "animal_product"], "notes": "US restaurant aioli is garlic mayonnaise (egg)."},
     {"id": "aji_amarillo_paste", "name": "Ají amarillo paste", "classes": [], "base": true},
+    {"id": "aji_panca_paste", "name": "Aji panca paste", "classes": []},
     {
       "id": "aji_verde",
       "name": "Ají verde",
@@ -54,6 +57,12 @@
       "notes": "Korean myeolchi broth; base of many Korean soups and stews."
     },
     {"id": "andouille", "name": "Andouille", "classes": ["meat", "pork", "animal_product"]},
+    {
+      "id": "aperitivo_bitter",
+      "name": "Aperitivo bitter (Aperol)",
+      "classes": ["alcohol"],
+      "notes": "Bitter orange aperitif such as Aperol or Campari."
+    },
     {"id": "apple", "name": "Apple", "classes": []},
     {"id": "apple_cider_vinegar", "name": "Apple cider vinegar", "classes": []},
     {"id": "arborio_rice", "name": "Arborio rice", "classes": []},
@@ -100,6 +109,7 @@
       "classes": ["gluten", "dairy", "animal_product"],
       "notes": "Steamed buns; many doughs contain milk."
     },
+    {"id": "bara", "name": "Bara", "classes": ["gluten"], "notes": "Turmeric yeast flatbread, fried; the bread in doubles."},
     {"id": "barley", "name": "Barley", "classes": ["gluten"]},
     {"id": "basil", "name": "Basil", "classes": []},
     {"id": "basmati_rice", "name": "Basmati rice", "classes": []},
@@ -174,6 +184,12 @@
     },
     {"id": "bell_pepper", "name": "Bell pepper", "classes": []},
     {"id": "berbere", "name": "Berbere", "classes": []},
+    {
+      "id": "bhatura",
+      "name": "Bhatura",
+      "classes": ["gluten", "dairy", "animal_product"],
+      "notes": "Fried bread from a leavened maida dough made with yogurt."
+    },
     {"id": "biscotti", "name": "Biscotti", "classes": ["gluten", "egg", "tree_nut", "animal_product"]},
     {"id": "biscuit", "name": "Biscuit", "classes": ["gluten", "dairy", "animal_product"], "notes": "Butter and buttermilk; some use lard."},
     {"id": "bison", "name": "Bison", "classes": ["meat", "animal_product"]},
@@ -266,6 +282,7 @@
     {"id": "buttermilk", "name": "Buttermilk", "classes": ["dairy", "animal_product"]},
     {"id": "butternut_squash", "name": "Butternut squash", "classes": []},
     {"id": "cabbage", "name": "Cabbage", "classes": []},
+    {"id": "cachaca", "name": "Cachaca", "classes": ["alcohol"]},
     {
       "id": "caesar_dressing",
       "name": "Caesar dressing",
@@ -304,6 +321,7 @@
       "notes": "Sturgeon roe. Salmon roe and tobiko are fish_roe."
     },
     {"id": "celery", "name": "Celery", "classes": []},
+    {"id": "century_egg", "name": "Century egg", "classes": ["egg", "animal_product"]},
     {
       "id": "cha_lua",
       "name": "Cha lua (Vietnamese pork roll)",
@@ -360,6 +378,7 @@
     },
     {"id": "chickpea", "name": "Chickpea", "classes": []},
     {"id": "chickpea_flour", "name": "Chickpea flour", "classes": [], "notes": "Besan."},
+    {"id": "chile_lime_salt", "name": "Chile-lime salt", "classes": [], "notes": "Chile-lime salt such as Tajin."},
     {
       "id": "chili_crisp",
       "name": "Chili crisp",
@@ -374,6 +393,12 @@
       "notes": "Chili oils and crisps often contain soybeans, peanuts or sesame."
     },
     {"id": "chili_pepper", "name": "Chili pepper", "classes": []},
+    {
+      "id": "chili_powder",
+      "name": "Chili powder",
+      "classes": [],
+      "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
     {"id": "chimichurri", "name": "Chimichurri", "classes": []},
     {"id": "chinese_broccoli", "name": "Chinese broccoli", "classes": []},
     {
@@ -391,6 +416,18 @@
       "notes": "Some brands thicken the adobo sauce with wheat flour."
     },
     {"id": "chive", "name": "Chive", "classes": []},
+    {
+      "id": "chocolate_sprinkles",
+      "name": "Chocolate sprinkles",
+      "classes": ["dairy", "animal_product"],
+      "notes": "Brazilian granulado and many chocolate sprinkles contain milk solids."
+    },
+    {
+      "id": "chocolate_syrup",
+      "name": "Chocolate syrup",
+      "classes": [],
+      "notes": "Chocolate syrup as used for shakes: sugar, cocoa and water; no milk."
+    },
     {
       "id": "chorizo",
       "name": "Chorizo",
@@ -418,6 +455,7 @@
     {"id": "cinnamon", "name": "Cinnamon", "classes": []},
     {"id": "clam", "name": "Clam", "classes": ["shellfish", "animal_product"]},
     {"id": "clam_juice", "name": "Clam juice", "classes": ["shellfish", "animal_product"], "base": true},
+    {"id": "clove", "name": "Clove", "classes": []},
     {"id": "coco_bread", "name": "Coco bread", "classes": ["gluten", "dairy", "animal_product"]},
     {"id": "cocoa_powder", "name": "Cocoa powder", "classes": []},
     {"id": "coconut", "name": "Coconut", "classes": [], "notes": "FDA dropped coconut from its tree-nut list in 2025; not marked tree_nut."},
@@ -439,6 +477,7 @@
     {"id": "cooking_wine", "name": "Cooking wine", "classes": ["alcohol"]},
     {"id": "coriander_seed", "name": "Coriander seed", "classes": []},
     {"id": "corn", "name": "Corn", "classes": []},
+    {"id": "corn_syrup", "name": "Corn syrup", "classes": []},
     {"id": "corn_tortilla", "name": "Corn tortilla", "classes": []},
     {
       "id": "cornbread",
@@ -506,6 +545,13 @@
     {"id": "dill", "name": "Dill", "classes": []},
     {"id": "doenjang", "name": "Doenjang", "classes": ["gluten", "soy"], "base": true, "notes": "Some brands contain wheat."},
     {
+      "id": "dosa_batter",
+      "name": "Dosa batter",
+      "classes": [],
+      "base": true,
+      "notes": "Fermented rice and urad dal batter. List the pan fat (ghee or oil) on its own."
+    },
+    {
       "id": "doubanjiang",
       "name": "Doubanjiang",
       "classes": ["gluten", "soy"],
@@ -513,6 +559,7 @@
       "notes": "Fermented broad bean chili paste; most contain wheat flour, some soybean."
     },
     {"id": "dried_anchovy", "name": "Dried anchovy", "classes": ["fish", "animal_product"]},
+    {"id": "dried_chile", "name": "Dried chile", "classes": [], "notes": "Dried guajillo, ancho, arbol and similar chiles."},
     {"id": "dried_scallop", "name": "Dried scallop", "classes": ["shellfish", "animal_product"]},
     {"id": "dried_shrimp", "name": "Dried shrimp", "classes": ["shellfish", "animal_product"]},
     {"id": "duck", "name": "Duck", "classes": ["poultry", "animal_product"]},
@@ -616,6 +663,12 @@
     {"id": "fried_tofu", "name": "Fried tofu", "classes": ["soy"]},
     {"id": "frog_legs", "name": "Frog legs", "classes": ["meat", "animal_product"], "notes": "Meat covers amphibians."},
     {
+      "id": "fruit_ice",
+      "name": "Fruit ice",
+      "classes": [],
+      "notes": "Italian ice or water ice: fruit, sugar and water. Scooped sorbet is the sorbet ingredient."
+    },
+    {
       "id": "furikake",
       "name": "Furikake",
       "classes": ["gluten", "soy", "fish", "sesame", "animal_product"],
@@ -630,6 +683,12 @@
       "classes": ["meat", "pork", "beef", "animal_product"],
       "base": true,
       "notes": "Usually pork skin or beef hide and bones; both marked. Fish gelatin is rare in restaurants."
+    },
+    {
+      "id": "gelato",
+      "name": "Gelato",
+      "classes": ["dairy", "egg", "animal_product"],
+      "notes": "Many gelato bases use egg yolk; marked egg to be safe."
     },
     {"id": "ghee", "name": "Ghee", "classes": ["dairy", "animal_product"], "base": true, "notes": "Clarified butter; still dairy."},
     {"id": "ginger", "name": "Ginger", "classes": []},
@@ -670,6 +729,7 @@
       "classes": ["gluten", "dairy", "peanut", "tree_nut", "animal_product"],
       "notes": "Honey, oats and nuts; many restaurant granolas contain peanuts or butter."
     },
+    {"id": "grape_leaves", "name": "Grape leaves", "classes": []},
     {"id": "green_bean", "name": "Green bean", "classes": []},
     {
       "id": "green_curry_paste",
@@ -685,6 +745,7 @@
       "notes": "Classic recipe has anchovy."
     },
     {"id": "green_papaya", "name": "Green papaya", "classes": []},
+    {"id": "green_tea", "name": "Green tea", "classes": []},
     {"id": "grits", "name": "Grits", "classes": []},
     {"id": "ground_beef", "name": "Ground beef", "classes": ["meat", "beef", "animal_product"]},
     {"id": "ground_lamb", "name": "Ground lamb", "classes": ["meat", "animal_product"]},
@@ -697,6 +758,7 @@
     },
     {"id": "guacamole", "name": "Guacamole", "classes": []},
     {"id": "guanciale", "name": "Guanciale", "classes": ["meat", "pork", "animal_product"]},
+    {"id": "guava_paste", "name": "Guava paste", "classes": []},
     {
       "id": "gyro_meat",
       "name": "Gyro meat",
@@ -718,6 +780,7 @@
       "classes": ["dairy", "tree_nut", "soy", "animal_product"],
       "notes": "Nutella-style spread: hazelnuts, milk, soy lecithin."
     },
+    {"id": "hibiscus", "name": "Hibiscus", "classes": [], "notes": "Dried hibiscus flowers (flor de jamaica)."},
     {
       "id": "hoagie_roll",
       "name": "Hoagie roll",
@@ -739,6 +802,7 @@
       "notes": "Vietnamese dipping sauce for summer rolls."
     },
     {"id": "hollandaise", "name": "Hollandaise", "classes": ["dairy", "egg", "animal_product"]},
+    {"id": "hominy", "name": "Hominy", "classes": []},
     {"id": "honey", "name": "Honey", "classes": ["animal_product"]},
     {
       "id": "honey_mustard",
@@ -774,12 +838,14 @@
       "classes": ["dairy", "egg", "animal_product"],
       "notes": "Custard-style bases contain egg; many brands do."
     },
+    {"id": "idli_batter", "name": "Idli batter", "classes": [], "base": true, "notes": "Fermented rice and urad dal batter."},
     {
       "id": "imitation_crab",
       "name": "Imitation crab",
       "classes": ["gluten", "egg", "soy", "fish", "shellfish", "animal_product"],
       "notes": "Surimi (kanikama): fish with wheat starch, egg white, often crab extract and soy."
     },
+    {"id": "inamona", "name": "Inamona (kukui nut)", "classes": ["tree_nut"], "notes": "Roasted kukui nut relish used in Hawaiian poke."},
     {
       "id": "inari",
       "name": "Inari (fried tofu pouch)",
@@ -824,8 +890,16 @@
       "base": true,
       "notes": "Many Jamaican jerk marinades include soy sauce."
     },
+    {"id": "jicama", "name": "Jicama", "classes": []},
     {"id": "kale", "name": "Kale", "classes": []},
+    {"id": "kaong", "name": "Kaong (sugar palm fruit)", "classes": [], "notes": "Sugar palm fruit in syrup."},
     {"id": "kataifi", "name": "Kataifi", "classes": ["gluten"], "base": true, "notes": "Shredded phyllo used for knafeh."},
+    {
+      "id": "kefalograviera",
+      "name": "Kefalograviera",
+      "classes": ["dairy", "animal_product", "animal_rennet"],
+      "notes": "Greek hard cheese used for saganaki; made with animal rennet."
+    },
     {"id": "ketchup", "name": "Ketchup", "classes": []},
     {"id": "kewpie_mayo", "name": "Kewpie mayo", "classes": ["egg", "animal_product"], "notes": "Japanese egg-yolk mayonnaise."},
     {"id": "kidney_bean", "name": "Kidney bean", "classes": []},
@@ -1023,6 +1097,7 @@
       "notes": "Thai chili jam with dried shrimp and fish sauce."
     },
     {"id": "napa_cabbage", "name": "Napa cabbage", "classes": []},
+    {"id": "nata_de_coco", "name": "Nata de coco", "classes": []},
     {"id": "natto", "name": "Natto", "classes": ["soy"]},
     {"id": "nduja", "name": "'Nduja", "classes": ["meat", "pork", "animal_product"]},
     {
@@ -1076,6 +1151,7 @@
     {"id": "onion", "name": "Onion", "classes": []},
     {"id": "orange", "name": "Orange", "classes": []},
     {"id": "orange_blossom_water", "name": "Orange blossom water", "classes": []},
+    {"id": "orange_juice", "name": "Orange juice", "classes": []},
     {"id": "oregano", "name": "Oregano", "classes": []},
     {"id": "orzo", "name": "Orzo", "classes": ["gluten"]},
     {"id": "oxtail", "name": "Oxtail", "classes": ["meat", "beef", "animal_product"]},
@@ -1087,6 +1163,7 @@
       "base": true,
       "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
     },
+    {"id": "padron_pepper", "name": "Padron pepper", "classes": []},
     {"id": "palm_sugar", "name": "Palm sugar", "classes": []},
     {
       "id": "panang_curry_paste",
@@ -1111,11 +1188,19 @@
       "notes": "Parmigiano Reggiano is made with calf rennet (animal_rennet). Not marked as meat."
     },
     {"id": "parsley", "name": "Parsley", "classes": []},
+    {"id": "passion_fruit", "name": "Passion fruit", "classes": []},
     {
       "id": "pasta",
       "name": "Pasta",
       "classes": ["gluten"],
       "notes": "Dried durum pasta. Use fresh_pasta when the dish is usually made with fresh egg pasta."
+    },
+    {
+      "id": "pastel_dough",
+      "name": "Pastel dough",
+      "classes": ["gluten", "alcohol"],
+      "base": true,
+      "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell."
     },
     {"id": "pastrami", "name": "Pastrami", "classes": ["meat", "beef", "animal_product"]},
     {
@@ -1170,6 +1255,7 @@
       "notes": "Dough itself; the layers are usually brushed with butter, listed separately."
     },
     {"id": "pickle", "name": "Pickle", "classes": []},
+    {"id": "pickled_mustard_greens", "name": "Pickled mustard greens (suan cai)", "classes": []},
     {"id": "pickled_radish", "name": "Pickled radish", "classes": []},
     {"id": "pico_de_gallo", "name": "Pico de gallo", "classes": []},
     {
@@ -1239,6 +1325,7 @@
     {"id": "pumpkin", "name": "Pumpkin", "classes": []},
     {"id": "pumpkin_seed", "name": "Pumpkin seed", "classes": []},
     {"id": "puri", "name": "Puri", "classes": ["gluten"]},
+    {"id": "purple_corn", "name": "Purple corn", "classes": [], "notes": "Dried purple corn, boiled for chicha morada."},
     {"id": "quail", "name": "Quail", "classes": ["poultry", "animal_product"]},
     {"id": "queso_fresco", "name": "Queso fresco", "classes": ["dairy", "animal_product"]},
     {"id": "quinoa", "name": "Quinoa", "classes": []},
@@ -1388,6 +1475,7 @@
     },
     {"id": "seitan", "name": "Seitan", "classes": ["gluten"]},
     {"id": "semolina", "name": "Semolina", "classes": ["gluten"]},
+    {"id": "serrano_ham", "name": "Serrano ham (jamon)", "classes": ["meat", "pork", "animal_product"]},
     {"id": "sesame_oil", "name": "Sesame oil", "classes": ["sesame"], "base": true},
     {"id": "sesame_paste", "name": "Sesame paste", "classes": ["sesame"], "base": true, "notes": "Chinese toasted sesame paste."},
     {"id": "sesame_seed", "name": "Sesame seed", "classes": ["sesame"]},
@@ -1401,6 +1489,19 @@
     {"id": "shallot", "name": "Shallot", "classes": []},
     {"id": "shaoxing_wine", "name": "Shaoxing wine", "classes": ["gluten", "alcohol"], "notes": "Chinese rice wine brewed with wheat."},
     {"id": "shark", "name": "Shark", "classes": ["fish", "animal_product", "nonkosher_fish"]},
+    {
+      "id": "shave_ice_syrup",
+      "name": "Shave ice syrup",
+      "classes": [],
+      "notes": "Flavored sugar syrup for shave ice and raspados: sugar, water, flavor and color."
+    },
+    {"id": "shaved_ice", "name": "Shaved ice", "classes": [], "notes": "Plain shaved or crushed ice."},
+    {
+      "id": "shaved_snow",
+      "name": "Shaved snow (milk ice)",
+      "classes": ["dairy", "animal_product"],
+      "notes": "Taiwanese snow ice: sweetened milk frozen and shaved into ribbons."
+    },
     {"id": "sherry", "name": "Sherry", "classes": ["alcohol"]},
     {"id": "shichimi_togarashi", "name": "Shichimi togarashi", "classes": ["sesame"]},
     {"id": "shiitake", "name": "Shiitake", "classes": []},
@@ -1421,6 +1522,7 @@
     {"id": "smoked_turkey", "name": "Smoked turkey", "classes": ["poultry", "animal_product"]},
     {"id": "snapper", "name": "Snapper", "classes": ["fish", "animal_product"]},
     {"id": "soba", "name": "Soba", "classes": ["gluten"], "notes": "Most soba is part wheat; 100% buckwheat soba is uncommon."},
+    {"id": "soda_water", "name": "Soda water", "classes": []},
     {"id": "sofrito", "name": "Sofrito", "classes": [], "base": true},
     {"id": "soju", "name": "Soju", "classes": ["alcohol"]},
     {"id": "somen", "name": "Somen", "classes": ["gluten"]},
@@ -1567,6 +1669,7 @@
     {"id": "thousand_island", "name": "Thousand island", "classes": ["egg", "animal_product"]},
     {"id": "thyme", "name": "Thyme", "classes": []},
     {"id": "tilapia", "name": "Tilapia", "classes": ["fish", "animal_product"]},
+    {"id": "toasted_rice_powder", "name": "Toasted rice powder (khao khua)", "classes": []},
     {"id": "tocino", "name": "Tocino", "classes": ["meat", "pork", "animal_product"], "notes": "Filipino sweet cured pork."},
     {"id": "tofu", "name": "Tofu", "classes": ["soy"]},
     {"id": "tomatillo", "name": "Tomatillo", "classes": []},
@@ -1585,6 +1688,7 @@
       "base": true,
       "notes": "Fruit-and-vegetable sauce with soy; brands vary and some include fish or anchovy."
     },
+    {"id": "toor_dal", "name": "Toor dal", "classes": [], "notes": "Split pigeon peas, the usual sambar dal."},
     {"id": "tortilla_chips", "name": "Tortilla chips", "classes": [], "notes": "Often fried in shared oil; see README fryer rule."},
     {"id": "tostada_shell", "name": "Tostada shell", "classes": []},
     {
@@ -1593,6 +1697,7 @@
       "classes": ["egg", "animal_product"],
       "notes": "Garlic sauce; most is garlic, oil and lemon, but many US shops add egg white or mayonnaise."
     },
+    {"id": "triple_sec", "name": "Triple sec", "classes": ["alcohol"], "notes": "Orange liqueur."},
     {
       "id": "tteok",
       "name": "Tteok (rice cakes)",
@@ -1619,11 +1724,18 @@
       "classes": ["shellfish", "animal_product"],
       "notes": "Sea urchin roe. Not a crustacean or mollusc; marked shellfish to be safe."
     },
+    {"id": "urad_dal", "name": "Urad dal", "classes": [], "notes": "Black gram. Split for idli, dosa and medu vada; whole in dal makhani."},
     {
       "id": "vanilla_extract",
       "name": "Vanilla extract",
       "classes": ["alcohol"],
       "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    {
+      "id": "vanilla_wafer",
+      "name": "Vanilla wafer",
+      "classes": ["gluten", "dairy", "egg", "animal_product"],
+      "notes": "Vanilla wafer cookies: wheat flour, whey and egg."
     },
     {"id": "veal", "name": "Veal", "classes": ["meat", "beef", "animal_product"], "notes": "Veal is young beef; treated as beef."},
     {"id": "vegan_cheese", "name": "Vegan cheese", "classes": ["tree_nut", "soy"], "notes": "Cashew or soy based in most restaurant use."},
@@ -1663,6 +1775,7 @@
     {"id": "walnut", "name": "Walnut", "classes": ["tree_nut"]},
     {"id": "wasabi", "name": "Wasabi", "classes": []},
     {"id": "water_chestnut", "name": "Water chestnut", "classes": []},
+    {"id": "watermelon", "name": "Watermelon", "classes": []},
     {"id": "wheat_flour", "name": "Wheat flour", "classes": ["gluten"]},
     {"id": "wheat_noodle", "name": "Wheat noodle", "classes": ["gluten"], "notes": "Hand-pulled, knife-cut and biang biang noodles."},
     {"id": "wheat_starch", "name": "Wheat starch", "classes": ["gluten"], "notes": "Used in har gow and crystal dumpling wrappers."},
@@ -1718,6 +1831,12 @@
     {"id": "yellow_mustard", "name": "Yellow mustard", "classes": []},
     {"id": "yellowtail", "name": "Yellowtail (hamachi)", "classes": ["fish", "animal_product"]},
     {"id": "yogurt", "name": "Yogurt", "classes": ["dairy", "animal_product"]},
+    {
+      "id": "youtiao",
+      "name": "Youtiao (fried cruller)",
+      "classes": ["gluten", "egg", "animal_product"],
+      "notes": "Fried cruller: wheat dough fried in oil. Many frozen and shop versions add egg."
+    },
     {"id": "yuba", "name": "Yuba", "classes": ["soy"], "notes": "Tofu skin."},
     {"id": "yuca", "name": "Yuca", "classes": [], "notes": "Cassava."},
     {
