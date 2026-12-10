@@ -25,9 +25,12 @@ struct Migration: Sendable {
 /// - Enumerations are `TEXT` with no list of allowed values. An older build
 ///   must keep a row that a newer build or a sync wrote; its readers skip a
 ///   value they do not know. The Swift enums gate what this build writes.
-///   A value list here would need a table rebuild for every new case.
+///   A value list here would need a table rebuild for every new case. The
+///   place source is open in Swift too (`PlaceSource`): an unknown one is
+///   read back unchanged instead of skipped.
 ///
 /// Yelp terms: a place is `place_provider` + `place_id` and nothing else.
+/// The column keeps its v1 name; Swift calls it `PlaceRef.source`.
 /// `YelpColumnGuardTests` holds the exact column list of every table.
 enum Schema {
     static let migrations: [Migration] = [

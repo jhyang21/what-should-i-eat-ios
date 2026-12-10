@@ -33,7 +33,7 @@ public struct SavedMealRepository: Sendable {
                     INSERT INTO saved_meal (uid, dish_id, place_provider, place_id, note, saved_at, updated_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
-                arguments: [uid, dishId, place?.provider.rawValue, place?.id, note, now, now])
+                arguments: [uid, dishId, place?.source.rawValue, place?.id, note, now, now])
             return try Self.fetch(db, uid: uid)!
         }
     }
@@ -77,15 +77,13 @@ public struct SavedMealRepository: Sendable {
         try String.fetchOne(
             db,
             sql: "SELECT uid FROM saved_meal WHERE dish_id = ? AND place_provider IS ? AND place_id IS ?",
-            arguments: [dishId, place?.provider.rawValue, place?.id])
+            arguments: [dishId, place?.source.rawValue, place?.id])
     }
 
     static func fetch(_ db: Database, uid: String) throws -> SavedMeal? {
         try Row.fetchOne(db, sql: "SELECT * FROM saved_meal WHERE uid = ?", arguments: [uid]).map(mapRow)
     }
 
-    /// A place whose provider this build does not know reads as no place;
-    /// the meal itself still shows.
     static func mapRow(_ row: Row) -> SavedMeal {
         SavedMeal(
             id: row["uid"], dishId: row["dish_id"], place: Columns.place(row), note: row["note"],

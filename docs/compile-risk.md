@@ -62,7 +62,7 @@ on iOS 27.2, no Swift warnings). No open entries there.
 
 GRDB does not build on Windows. Every GRDB signature below was checked
 against the GRDB v7.11.1 source, and the target plus its tests type-checked
-and passed (49 tests) on the Windows toolchain against a stand-in module with
+and passed (50 tests) on the Windows toolchain against a stand-in module with
 the same signatures over real SQLite 3.50.4. The stand-in is not GRDB, so
 each call still needs one CI run. Paths are under
 `Packages/WSIEKit/Sources/WSIEData/` unless they start with `Tests/`.
@@ -79,7 +79,7 @@ each call still needs one CI run. Paths are under
 2. `AppDatabase.swift:43-48` — `Configuration()`, `foreignKeysEnabled`, and
    `prepareDatabase { db in try db.execute(sql: "PRAGMA secure_delete = ON") }`
    (`@Sendable` closure, runs on every connection).
-3. `Schema.swift:41` — `registerMigration(_:migrate:)` with a `@Sendable`
+3. `Schema.swift:44` — `registerMigration(_:migrate:)` with a `@Sendable`
    closure; `AppDatabase.swift:27` — `migrate(_:)`;
    `Tests/WSIEDataTests/MigrationTests.swift:84` — `migrate(_:upTo:)`;
    `Tests/WSIEDataTests/TestSupport.swift:72` — `appliedMigrations(_:)`;
@@ -94,9 +94,9 @@ each call still needs one CI run. Paths are under
    `SavedMealRepository.swift:70-84`, `MealHistoryRepository.swift:84-112`,
    `TasteEventRepository.swift:38-102`).
 6. Row subscripts typed by annotation (`let s: String = row["kind"]`,
-   `let d: Double? = row[column]`): `AppDatabase.swift:71-83`,
+   `let d: Double? = row[column]`): `AppDatabase.swift:71-84`,
    `TasteEventRepository.swift:95-102`, `MealHistoryRepository.swift:118-124`,
-   `SavedMealRepository.swift:91`. A non-optional read of a NULL traps; the
+   `SavedMealRepository.swift:89`. A non-optional read of a NULL traps; the
    schema makes those columns `NOT NULL`.
 7. `db.changesCount` — `SavedMealRepository.swift:49`,
    `MealHistoryRepository.swift:53`.
@@ -105,8 +105,8 @@ each call still needs one CI run. Paths are under
    `Tests/WSIEDataTests/TestSupport.swift:63`.
 10. SQL GRDB passes through untouched; checked on SQLite 3.50.4 (iOS 26
     ships a newer 3.x): the expression unique index
-    `IFNULL(place_provider, '')` (`Schema.swift:125`), the
-    `RAISE(ABORT, ...)` trigger (`Schema.swift:106`) and `IS ?` with a NULL
+    `IFNULL(place_provider, '')` (`Schema.swift:128`), the
+    `RAISE(ABORT, ...)` trigger (`Schema.swift:109`) and `IS ?` with a NULL
     argument (`SavedMealRepository.swift:79`).
 11. Foundation: `FileManager.url(for:in:appropriateFor:create:)` and
     `createDirectory(at:withIntermediateDirectories:)` (`AppDatabase.swift:9-13`);

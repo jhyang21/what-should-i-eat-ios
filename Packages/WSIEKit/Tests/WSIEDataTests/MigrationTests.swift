@@ -177,7 +177,26 @@ struct StableValueTests {
         #expect(SessionMode(rawValue: "guided") == .guided)
         #expect(SessionMode(rawValue: "instant") == .instant)
         #expect(Set(MealConfirmation.allCases.map(\.rawValue)) == ["pending", "eaten", "notEaten"])
-        #expect(Set(PlaceRef.Provider.allCases.map(\.rawValue)) == ["yelp", "apple"])
+        #expect(PlaceSource.yelp.rawValue == "yelp")
+        #expect(PlaceSource.apple.rawValue == "apple")
+    }
+
+    @Test("a place source this build does not know survives save, load and JSON")
+    func unknownPlaceSourceRoundTrips() throws {
+        let store = try Fixture.store()
+        let place = PlaceRef(source: PlaceSource("newmaps"), id: "newmaps-place-1")
+
+        let saved = try store.savedMeals.save(dishId: "pho-bo", place: place, note: "corner spot")
+        #expect(try store.savedMeals.meal(saved.id)?.place == place)
+        #expect(try store.savedMeals.isSaved(dishId: "pho-bo", place: place))
+        #expect(try store.savedMeals.save(dishId: "pho-bo", place: place).id == saved.id)
+
+        let entry = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided, place: place)
+        #expect(try store.history.entry(entry.id)?.place == place)
+
+        let json = try JSONEncoder().encode(place)
+        #expect(String(decoding: json, as: UTF8.self).contains(#""source":"newmaps""#))
+        #expect(try JSONDecoder().decode(PlaceRef.self, from: json) == place)
     }
 
     @Test("every event kind and mode this build writes reads back")
@@ -224,7 +243,7 @@ struct StableValueTests {
         #expect(try store.history.all().isEmpty)
         #expect(try store.database.rowCount("meal_history") == 1)
         let meal = try #require(try store.savedMeals.meal("future-4"))
-        #expect(meal.place == nil)
+        #expect(meal.place == PlaceRef(source: PlaceSource("newmaps"), id: "p1"))
     }
 
     @Test("the event log is append-only")

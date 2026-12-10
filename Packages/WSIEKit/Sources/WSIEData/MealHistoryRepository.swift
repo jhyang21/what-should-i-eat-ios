@@ -37,7 +37,7 @@ public struct MealHistoryRepository: Sendable {
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                 arguments: [uid, dishId, now, sessionId, mode.rawValue, slot,
-                            place?.provider.rawValue, place?.id, now])
+                            place?.source.rawValue, place?.id, now])
             return try Self.fetch(db, uid: uid)!
         }
     }
@@ -49,7 +49,7 @@ public struct MealHistoryRepository: Sendable {
         try database.write { db in
             try db.execute(
                 sql: "UPDATE meal_history SET place_provider = ?, place_id = ?, updated_at = ? WHERE uid = ?",
-                arguments: [place.provider.rawValue, place.id, clock.now().timeIntervalSince1970, id])
+                arguments: [place.source.rawValue, place.id, clock.now().timeIntervalSince1970, id])
             return db.changesCount > 0
         }
     }
@@ -113,7 +113,7 @@ public struct MealHistoryRepository: Sendable {
     }
 
     /// An entry whose mode or answer this build does not know is skipped,
-    /// not guessed at. A place with an unknown provider reads as no place.
+    /// not guessed at.
     static func mapRow(_ row: Row) -> MealHistoryEntry? {
         let mode: String = row["mode"]
         let confirmation: String = row["confirmation"]

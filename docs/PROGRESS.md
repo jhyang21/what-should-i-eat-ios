@@ -9,7 +9,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc, glyph spec in progress on `design-directions`. |
 | 3 | Engine + catalogue | In progress | Vocabulary files on `catalogue-foundations`; allergen audit running. Engine code starts after PR #1 merges. |
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
-| 5 | Data layer | In progress | `WSIEData` written on `data-layer`; 49 tests pass locally against a GRDB stand-in over SQLite. Builds in CI once `engine` is in its base. Open questions in the decisions log. |
+| 5 | Data layer | In progress | `WSIEData` written on `data-layer`; 50 tests pass locally against a GRDB stand-in over SQLite. Builds in CI once `engine` is in its base. Open questions in the decisions log. |
 | 6 | Design module + tour | Not started | Needs Checkpoint 1 |
 | 7 | Services | Not started | |
 | 8 | App shell | Not started | |
@@ -66,8 +66,19 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   tested from every earlier version; user rows carry a `uid` (the public and
   sync id) and changed rows an `updated_at`; `taste_event` is append-only
   (trigger); enum columns have no value lists, so older builds keep and skip
-  values they do not know. Saved meals store dish id, place provider + id
-  and the user's note only. Open for the owner: telemetry defaults on and
-  "Delete everything" keeps the telemetry choice; widgets need the database
-  in an app-group container (entitlement in `project.yml`); sync deletes
-  will need a tombstone table (a new migration, no rewrite).
+  values they do not know. Saved meals store dish id, place source + id
+  and the user's note only.
+- 2026-12-10: `PlaceRef {source: PlaceSource, id}` is defined once, in
+  `WSIEData`; services and features import it. `PlaceSource` is open (a
+  raw string with `yelp` and `apple` as static members), so an unknown
+  source is kept and round-trips (test `unknownPlaceSourceRoundTrips`).
+- 2026-12-10: telemetry defaults on (anonymous counts, no location, no
+  free text, in-app off switch, as the plan says), and "Delete everything"
+  keeps the telemetry choice. Owner to confirm at Checkpoint 2.
+- 2026-12-10: P2, owner "widgets phase": widgets need the database in an
+  app-group container (entitlement in `project.yml`). `DataStore.onDisk(url:)`
+  already takes the location; nothing else changes.
+- 2026-12-10: no sync tombstones in v1. Until a second replica exists, the
+  first sync uploads current state, so deletes made before it lose nothing.
+  Removal condition: add the tombstone table in the migration that
+  introduces sync.

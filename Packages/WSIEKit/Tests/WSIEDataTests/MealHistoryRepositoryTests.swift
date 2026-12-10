@@ -22,7 +22,7 @@ struct MealHistoryRepositoryTests {
     func attachPlace() throws {
         let store = try Fixture.store()
         let entry = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .instant)
-        let place = PlaceRef(provider: .apple, id: "apple-place-1")
+        let place = PlaceRef(source: .apple, id: "apple-place-1")
         #expect(try store.history.attachPlace(place, to: entry.id))
         #expect(try store.history.entry(entry.id)?.place == place)
         #expect(try !store.history.attachPlace(place, to: "no-such-entry"))
@@ -36,7 +36,7 @@ struct MealHistoryRepositoryTests {
         let start = Fixture.start.timeIntervalSince1970
         #expect(try store.database.updatedAt("meal_history", uid: entry.id) == start)
         clock.advance(seconds: 10)
-        try store.history.attachPlace(PlaceRef(provider: .yelp, id: "yelp-business-1"), to: entry.id)
+        try store.history.attachPlace(PlaceRef(source: .yelp, id: "yelp-business-1"), to: entry.id)
         #expect(try store.database.updatedAt("meal_history", uid: entry.id) == start + 10)
         clock.advance(seconds: 10)
         try store.history.confirm(entry.id, ate: false)

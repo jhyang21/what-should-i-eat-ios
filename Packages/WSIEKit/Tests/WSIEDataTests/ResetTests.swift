@@ -10,7 +10,7 @@ struct ResetTests {
         try store.restrictions.save(RestrictionSettings(presets: ["vegan"], custom: ["kiwi"], adaptableOptIn: true))
         try store.events.record(.accepted, dishId: "pho-bo", sessionId: "s1", mode: .guided)
         try store.events.record(.rejected, dishId: "ramen", sessionId: "s1", mode: .guided)
-        try store.savedMeals.save(dishId: "pho-bo", place: PlaceRef(provider: .yelp, id: "yelp-business-1"), note: "good")
+        try store.savedMeals.save(dishId: "pho-bo", place: PlaceRef(source: .yelp, id: "yelp-business-1"), note: "good")
         let meal = try store.history.record(dishId: "pho-bo", sessionId: "s1", mode: .guided)
         try store.history.confirm(meal.id, ate: true)
         try store.settings.setPreviousOpener("light-hearty")

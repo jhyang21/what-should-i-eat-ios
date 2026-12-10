@@ -4,8 +4,8 @@ import Testing
 
 @Suite("SavedMealRepository")
 struct SavedMealRepositoryTests {
-    let yelpPlace = PlaceRef(provider: .yelp, id: "yelp-business-1")
-    let applePlace = PlaceRef(provider: .apple, id: "apple-place-1")
+    let yelpPlace = PlaceRef(source: .yelp, id: "yelp-business-1")
+    let applePlace = PlaceRef(source: .apple, id: "apple-place-1")
 
     @Test("saves a dish with or without a place, newest first")
     func saveAndList() throws {
@@ -52,7 +52,7 @@ struct SavedMealRepositoryTests {
         #expect(try meals.all().count == 3)
         #expect(try meals.isSaved(dishId: "pho-bo"))
         #expect(try meals.isSaved(dishId: "pho-bo", place: applePlace))
-        #expect(try !meals.isSaved(dishId: "pho-bo", place: PlaceRef(provider: .apple, id: "other")))
+        #expect(try !meals.isSaved(dishId: "pho-bo", place: PlaceRef(source: .apple, id: "other")))
         #expect(try !meals.isSaved(dishId: "ramen"))
     }
 

@@ -33,10 +33,10 @@ import DishEngine
 ///
 /// ## Yelp terms
 ///
-/// No provider content is stored. A place is a `PlaceRef`: the provider
-/// (`yelp` or `apple`) and its id. Names, ratings, addresses and photos are
-/// fetched again when shown. `YelpColumnGuardTests` fails if a column for
-/// any of them appears.
+/// No provider content is stored. A place is a `PlaceRef`: its source
+/// (`PlaceSource`, open: `yelp`, `apple` or one added later) and its id.
+/// Names, ratings, addresses and photos are fetched again when shown.
+/// `YelpColumnGuardTests` fails if a column for any of them appears.
 public enum WSIEDataModule {
     public static let name = "WSIEData"
     public static let dependsOn = [DishCatalogueModule.name, DishEngineModule.name]

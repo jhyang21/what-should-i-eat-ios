@@ -10,7 +10,7 @@ import GRDB
 public struct TasteEventRepository: Sendable {
     let database: AppDatabase
     let clock: WallClock
-    public let retention: EventRetention
+    let retention: EventRetention
 
     public init(database: AppDatabase, clock: WallClock, retention: EventRetention = .init()) {
         self.database = database

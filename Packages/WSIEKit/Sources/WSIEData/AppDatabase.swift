@@ -77,12 +77,13 @@ enum Columns {
         return seconds.map { Date(timeIntervalSince1970: $0) }
     }
 
-    /// `place_provider` + `place_id`, or nil when the row has no place.
+    /// `place_provider` + `place_id`, or nil when the row has no place. An
+    /// unknown source is kept as is.
     static func place(_ row: Row) -> PlaceRef? {
-        let provider: String? = row["place_provider"]
+        let source: String? = row["place_provider"]
         let id: String? = row["place_id"]
-        guard let provider, let id, let kind = PlaceRef.Provider(rawValue: provider) else { return nil }
-        return PlaceRef(provider: kind, id: id)
+        guard let source, let id else { return nil }
+        return PlaceRef(source: PlaceSource(source), id: id)
     }
 
     /// Trims a user's text; empty becomes nil.

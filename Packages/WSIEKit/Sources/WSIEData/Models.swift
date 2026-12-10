@@ -1,19 +1,49 @@
 import DishEngine
 import Foundation
 
-/// A place, by reference only. Yelp terms allow keeping the business id;
-/// everything shown about the place is fetched again when online.
-public struct PlaceRef: Sendable, Hashable, Codable {
-    public enum Provider: String, Sendable, Hashable, Codable, CaseIterable {
-        case yelp, apple
+/// Who a place came from. Open, like the database's enum columns: a source
+/// this build does not know (written by a newer build, or a provider added
+/// later) is kept and round-trips unchanged. The raw value is stored in
+/// `place_provider` and must never change for a shipped source.
+public struct PlaceSource: RawRepresentable, Sendable, Hashable, Codable, CustomStringConvertible {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
     }
 
-    public var provider: Provider
-    /// The Yelp business id, or the Apple Maps place id.
-    public var id: String
+    public init(_ rawValue: String) {
+        self.rawValue = rawValue
+    }
 
-    public init(provider: Provider, id: String) {
-        self.provider = provider
+    /// Encodes as the bare string, so JSON reads `"yelp"`, not an object.
+    public init(from decoder: any Decoder) throws {
+        rawValue = try decoder.singleValueContainer().decode(String.self)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    public var description: String { rawValue }
+
+    /// Yelp, through the `wsie_nearby` edge function.
+    public static let yelp = PlaceSource("yelp")
+    /// Apple Maps, through MapKit.
+    public static let apple = PlaceSource("apple")
+}
+
+/// The only part of a place the app may keep: who it came from and their id
+/// for it (a Yelp business id or an Apple Maps place id). Yelp terms allow
+/// storing business ids; everything shown about the place is fetched again.
+/// The one definition for every layer; services and features import it.
+public struct PlaceRef: Sendable, Hashable, Codable {
+    public let source: PlaceSource
+    public let id: String
+
+    public init(source: PlaceSource, id: String) {
+        self.source = source
         self.id = id
     }
 }
