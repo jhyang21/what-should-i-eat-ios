@@ -10,16 +10,21 @@ Fails (exit 1) when a view file:
     WSIESpace, WSIERadius, WSIEShadow, WSIEMove, WSIEDuration...),
   - builds an animation curve or calls withAnimation outside Motion.swift
     (use WSIEMotion with wsieAnimation or withWSIEAnimation),
-  - sets a system font or a custom font outside Typography.swift and the
-    generated tokens (use .wsieText),
-  - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design).
+  - sets or builds a font outside Typography.swift and the generated tokens
+    (use .wsieText, or .wsieStressed for a bold run inside a line),
+  - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
+  - has copy (a string literal) that makes a diet claim: "safe", "free
+    from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety),
+  - is a gallery file with code outside `#if DEBUG` (wrap it whole), or
+    names a gallery symbol outside a `#if DEBUG` block, so no gallery code
+    reaches Release,
 
 and when the screenshot tour misses a gallery page, or its copied
 identifiers drift from the app's.
 
 Scanned: Swift files in WSIEDesign (not *.generated.swift), WSIEFeatures and
-App/. String literals and comments are blanked first, so copy and doc
-comments may hold numbers.
+App/. String literals and comments are blanked for the code rules, so copy
+and doc comments may hold numbers; the diet rule reads string literals only.
 
 To allow one line, end it with `// design-lint: allow <reason>`. The reason
 is required and shows in review.
@@ -36,7 +41,8 @@ SOURCES = ROOT / "Packages" / "WSIEKit" / "Sources"
 SCAN_DIRS = [SOURCES / "WSIEDesign", SOURCES / "WSIEFeatures", ROOT / "App"]
 MOTION_FILE = SOURCES / "WSIEDesign" / "Motion.swift"
 TYPOGRAPHY_FILE = SOURCES / "WSIEDesign" / "Typography.swift"
-GALLERY_ROUTE = SOURCES / "WSIEDesign" / "Gallery" / "GalleryRoute.swift"
+GALLERY_DIR = SOURCES / "WSIEDesign" / "Gallery"
+GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 
 ALLOW = re.compile(r"//\s*design-lint:\s*allow\b(.*)$")
@@ -46,6 +52,9 @@ SYSTEM_COLORS = (
     "white|gray|black|primary|secondary|accentColor"
 )
 # Color.clear is allowed: it is the absence of a fill, not a color choice.
+
+# Only Typography.swift may do this (the generated tokens are not scanned).
+FONT_OUTSIDE_TYPOGRAPHY = "font set outside Typography.swift; use .wsieText or .wsieStressed"
 
 # (pattern, message). Run on text with strings and comments blanked.
 FORBIDDEN = [
@@ -57,12 +66,21 @@ FORBIDDEN = [
      "system color; use a WSIEColor role"),
     (re.compile(rf"\.(?:foregroundStyle|foregroundColor|background|fill|stroke|strokeBorder|tint|overlay|shadow)\s*\(\s*\.(?:{SYSTEM_COLORS})\b"),
      "system color; use a WSIEColor role"),
-    (re.compile(r"\.font\s*\(\s*\.(?:system|largeTitle|title|title2|title3|headline|subheadline|body|callout|footnote|caption|caption2)\b"),
-     "system font; use .wsieText"),
-    (re.compile(r"\bFont\s*\.\s*(?:system|custom)\s*\("), "font built in a view; use .wsieText"),
-    (re.compile(r"\.font\s*\(\s*\.custom\b"), "font built in a view; use .wsieText"),
+    # Any `.font(...)` modifier or `.font` property: type is set only by
+    # .wsieText / .wsieStressed, so Bold Text and tracking cannot be skipped.
+    (re.compile(r"(?<!\w)\.font\b"), FONT_OUTSIDE_TYPOGRAPHY),
+    (re.compile(r"\bFont\s*\.\s*(?:system|custom)\s*\("), FONT_OUTSIDE_TYPOGRAPHY),
+    # Weight, design and width changes skip the Bold Text face swap too.
+    (re.compile(r"\.(?:fontWeight|fontDesign|fontWidth|bold|italic)\s*\("), FONT_OUTSIDE_TYPOGRAPHY),
     (re.compile(r"\bUIFont\s*\.\s*(?:systemFont|boldSystemFont)\b"), "system font; use .wsieText"),
 ]
+
+# Run on string literal contents only. Diet lines come from catalogue data
+# and always say "typical recipe; confirm with the restaurant".
+DIET_CLAIM = re.compile(r"\bsafe\b|\bfree\s+from\b|\ballergy[-\s]friendly\b|\b\w+-free\b", re.I)
+
+# The same names the ci.yml step "Release build has no gallery" searches for.
+GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*")
 
 # Only Motion.swift may do these.
 MOTION_ONLY = [
@@ -72,9 +90,6 @@ MOTION_ONLY = [
     (re.compile(r"\baccessibilityReduceMotion\b|\bisReduceMotionEnabled\b"),
      "Reduce Motion read outside Motion.swift; use @WSIEReduceMotion or a WSIEMotion"),
 ]
-
-# Fonts may be built only in Typography.swift (the generated tokens are not scanned).
-TYPOGRAPHY_ONLY = {"font built in a view; use .wsieText"}
 
 # A label or call whose argument must not be a bare number other than 0 or 1.
 MEASURE_KEYS = (
@@ -92,15 +107,18 @@ NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])")
 ALLOWED_NUMBERS = {"0", "1", "0.0", "1.0"}
 
 
-def blank_strings_and_comments(text):
+def blank_strings_and_comments(text, strings=None):
     """Replace string contents and comments with spaces, keeping line breaks
-    and columns, so positions still map to the source."""
+    and columns, so positions still map to the source. When `strings` is a
+    list, append (index of the contents, contents) for each string literal."""
     out = []
     i, n = 0, len(text)
     while i < n:
         if text.startswith('"""', i):
             end = text.find('"""', i + 3)
             end = n if end < 0 else end + 3
+            if strings is not None:
+                strings.append((i + 3, text[i + 3:end - 3]))
             out.append(re.sub(r"[^\n]", " ", text[i:end]))
             i = end
         elif text[i] == '"':
@@ -108,6 +126,8 @@ def blank_strings_and_comments(text):
             while j < n and text[j] != '"' and text[j] != "\n":
                 j += 2 if text[j] == "\\" else 1
             j = min(j + 1, n)
+            if strings is not None:
+                strings.append((i + 1, text[i + 1:j - 1]))
             out.append('"' + " " * (j - i - 2) + '"' if j - i >= 2 else text[i:j])
             i = j
         elif text.startswith("//", i):
@@ -150,10 +170,38 @@ def line_of(code, index):
     return code.count("\n", 0, index) + 1
 
 
+IF_DEBUG = re.compile(r"#if\s+DEBUG")
+
+
+def debug_flags(code):
+    """For each line, whether it sits in the true branch of a `#if DEBUG`."""
+    flags, stack = [], []
+    for line in code.split("\n"):
+        directive = line.strip()
+        if directive.startswith("#if"):
+            stack.append(bool(IF_DEBUG.fullmatch(directive)))
+        elif directive.startswith("#else") and stack:  # and #elseif
+            stack[-1] = False
+        flags.append(any(stack))
+        if directive.startswith("#endif") and stack:
+            stack.pop()
+    return flags
+
+
+def check_debug_wrap(code):
+    """Every line of a gallery file holding code sits in the true branch of
+    a `#if DEBUG`. Reports the first line that does not."""
+    for line_no, (line, in_debug) in enumerate(zip(code.split("\n"), debug_flags(code)), start=1):
+        if line.strip() and not in_debug:
+            return [(line_no, "gallery code outside #if DEBUG; wrap the whole file in #if DEBUG ... #endif")]
+    return []
+
+
 def lint_file(path):
     raw = path.read_text(encoding="utf-8")
     raw_lines = raw.splitlines()
-    code = blank_strings_and_comments(raw)
+    strings = []
+    code = blank_strings_and_comments(raw, strings)
     problems = []
 
     def allowed(line_no):
@@ -171,7 +219,7 @@ def lint_file(path):
             problems.append((line_no, message))
 
     for pattern, message in FORBIDDEN:
-        if message in TYPOGRAPHY_ONLY and path == TYPOGRAPHY_FILE:
+        if message == FONT_OUTSIDE_TYPOGRAPHY and path == TYPOGRAPHY_FILE:
             continue
         for match in pattern.finditer(code):
             report(match.start(), message)
@@ -186,6 +234,19 @@ def lint_file(path):
         for number in NUMBER.finditer(argument):
             if number.group(1) not in ALLOWED_NUMBERS:
                 report(match.end() + number.start(), f"literal {number.group(1)} in {match.group(0).strip(' :(')}; use a token")
+
+    for start, text in strings:
+        for claim in DIET_CLAIM.finditer(text):
+            report(start + claim.start(), f"diet claim \"{claim.group(0)}\" in copy; diet lines come from the catalogue "
+                          "and say \"typical recipe; confirm with the restaurant\"")
+
+    if GALLERY_DIR in path.parents:
+        problems.extend(check_debug_wrap(code))
+    else:
+        in_debug = debug_flags(code)
+        for match in GALLERY_SYMBOL.finditer(code):
+            if not in_debug[line_of(code, match.start()) - 1]:
+                report(match.start(), f"{match.group(0)} outside #if DEBUG; the gallery must not reach Release")
     return sorted(set(problems))
 
 

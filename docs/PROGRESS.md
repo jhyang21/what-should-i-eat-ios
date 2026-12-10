@@ -10,7 +10,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 3 | Engine + catalogue | In progress | Catalogue: 419 draft dishes on `catalogue-foundations`, allergen review done, checker follow-up (equipment rules, name lints) in progress; no dish is approved yet. Engine: stages 0–9 on `engine`; its simulator and gates are under a senior eval review before the PR. A research track for the next engine runs under `research/engine-next/` on `engine-next-*` branches and ships nothing in this version. |
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
 | 5 | Data layer | Not started | |
-| 6 | Design module + tour | Not started | Needs Checkpoint 1 |
+| 6 | Design module + tour | In review | Branch `design-module`, draft PR: WSIEDesign components, Debug-only component gallery, screenshot tour + `screenshots.yml`, design lint in `ci.yml`. CI runs are the first compile. |
 | 7 | Services | Not started | |
 | 8 | App shell | Not started | |
 | 9 | Features | Not started | |
@@ -60,3 +60,8 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   lives in `WSIEDesign`. Swift not compiled yet.
 - 2026-12-10: edge functions at b01581b, 122 tests pass; PR waits on the
   scaffold merge (CI job goes into `ci.yml`).
+- 2026-12-10: design module rules. Type is set only with `.wsieText` /
+  `.wsieStressed`. Diet notices arrive as finished strings from catalogue
+  data; `WSIEDietCopy` holds only the fixed framing. The gallery is
+  Debug-only. The design lint runs on every PR in `ci.yml`; the screenshot
+  tour runs on PRs that touch UI paths.

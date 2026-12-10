@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 
 /// One page of the component gallery. Each case needs a line in
@@ -81,3 +82,5 @@ public nonisolated struct WSIEGalleryRoute: Sendable, Hashable {
         return arguments[index + 1]
     }
 }
+
+#endif

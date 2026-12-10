@@ -130,12 +130,12 @@ import Testing
 }
 
 @Suite struct DietCopyTests {
-    @Test func noticeCarriesThePhrase() {
-        #expect(WSIEDietCopy.notice(lead: "Checked for shellfish").contains(WSIEDietCopy.phrase))
+    @Test func noticeKeepsItsTextAndAddsTheFraming() {
+        #expect(WSIEDietCopy.framed(notice: "Notice.") == "Notice. Typical recipe; confirm with the restaurant.")
     }
 
     @Test func sentenceReadsWhole() {
-        #expect(WSIEDietCopy.sentence(subject: "No peanuts") == "No peanuts in the typical recipe; confirm with the restaurant.")
+        #expect(WSIEDietCopy.sentence(subject: "Subject") == "Subject in the typical recipe; confirm with the restaurant.")
     }
 
     @Test func phraseMatchesTheRule() {

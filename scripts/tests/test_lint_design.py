@@ -47,6 +47,16 @@ class Flags(unittest.TestCase):
         "try await Task.sleep(for: .seconds(0.3))",
         "@Environment(\\.accessibilityReduceMotion) var reduceMotion",
         "x.rotationEffect(.degrees(4))",
+        "Text(x).font(style.font)",
+        "Text(x).font(font)",
+        "Text(x).fontWeight(.bold)",
+        "Text(x).bold()",
+        'Text("Safe for you")',
+        'Text("Free from nuts")',
+        'Text("Peanut-free")',
+        'Text("Allergy friendly")',
+        "let v = WSIEComponentGallery(route: r)",
+        "#if DEBUG\n#else\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
     ]
 
     def test_each_case_is_flagged(self):
@@ -74,6 +84,11 @@ class Passes(unittest.TestCase):
         "ForEach(1...3) { n in WSIEMapPin(number: n) }",
         "x.lineLimit(2)",
         "x.padding(13) // design-lint: allow matches the system list inset",
+        "Text(x).wsieStressed(WSIEType.footnote)",
+        "x.safeAreaInset(edge: .bottom) { }",
+        'Text("Typical recipe; confirm with the restaurant.")',
+        "// safe in a comment is not copy",
+        "#if DEBUG\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
     ]
 
     def test_each_case_passes(self):
@@ -92,6 +107,10 @@ class Passes(unittest.TestCase):
     def test_multiline_string_is_ignored(self):
         self.assertEqual(lint('let s = """\n.padding(16) Color.red\n"""\n'), [])
 
+    def test_diet_claim_line_is_the_claim_line(self):
+        problems = lint('let s = """\nTypical recipe.\nNut-free.\n"""\n')
+        self.assertEqual([line for line, _ in problems], [3])
+
 
 class Exemptions(unittest.TestCase):
     def test_motion_file_may_build_curves(self):
@@ -99,10 +118,50 @@ class Exemptions(unittest.TestCase):
         self.assertIn("accessibilityReduceMotion", source)
         self.assertEqual(lint_design.lint_file(lint_design.MOTION_FILE), [])
 
+    def test_typography_file_may_set_fonts(self):
+        self.assertIn(".font(", lint_design.TYPOGRAPHY_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(lint_design.lint_file(lint_design.TYPOGRAPHY_FILE), [])
+
     def test_generated_files_are_skipped(self):
         names = [p.name for p in lint_design.swift_files()]
         self.assertFalse(any(n.endswith(".generated.swift") for n in names))
         self.assertIn("Motion.swift", names)
+
+
+class GalleryWrap(unittest.TestCase):
+    """Gallery files must be wrapped whole in #if DEBUG."""
+
+    def lint_gallery(self, source):
+        with tempfile.TemporaryDirectory() as tmp:
+            gallery = Path(tmp) / "Gallery"
+            gallery.mkdir()
+            path = gallery / "Page.swift"
+            path.write_text(source, encoding="utf-8")
+            with mock.patch.object(lint_design, "GALLERY_DIR", gallery):
+                return lint_design.lint_file(path)
+
+    def test_wrapped_file_passes(self):
+        source = "#if DEBUG\nimport SwiftUI\n#if os(iOS)\nlet a = 0\n#endif\nstruct WSIEGalleryX {}\n#endif\n"
+        self.assertEqual(self.lint_gallery(source), [])
+
+    def test_unwrapped_file_is_flagged(self):
+        self.assertNotEqual(self.lint_gallery("import SwiftUI\nstruct WSIEGalleryX {}\n"), [])
+
+    def test_block_closed_early_is_flagged(self):
+        source = "#if DEBUG\nimport SwiftUI\n#endif\nstruct WSIEGalleryX {}\n#if DEBUG\n#endif\n"
+        self.assertEqual(self.lint_gallery(source), [(4, mock.ANY)])
+
+    def test_else_branch_is_flagged(self):
+        source = "#if DEBUG\nimport SwiftUI\n#else\nstruct WSIEGalleryX {}\n#endif\n"
+        self.assertEqual(self.lint_gallery(source), [(3, mock.ANY)])
+
+    def test_repository_gallery_is_wrapped(self):
+        files = sorted(lint_design.GALLERY_DIR.glob("*.swift"))
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(path=path.name):
+                self.assertEqual(lint_design.check_debug_wrap(lint_design.blank_strings_and_comments(
+                    path.read_text(encoding="utf-8"))), [])
 
 
 class Repository(unittest.TestCase):

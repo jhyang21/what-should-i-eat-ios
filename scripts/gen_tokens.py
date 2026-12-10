@@ -273,11 +273,6 @@ def gen_type(tokens):
             "    enum Anchor: Sendable, Hashable {",
             "        case " + ", ".join(TEXT_STYLES),
             "    }",
-            "",
-            "    /// The font, scaling with Dynamic Type from its anchor text style.",
-            "    public var font: Font {",
-            "        Font.custom(face, size: size, relativeTo: anchor.textStyle)",
-            "    }",
             "}",
             "",
             "nonisolated extension WSIETextStyle.Anchor {",
@@ -285,7 +280,8 @@ def gen_type(tokens):
             "        switch self {"]
     out += [f"        case .{s}: return .{s}" for s in TEXT_STYLES]
     out += ["        }", "    }", "}", "",
-            "/// The type scale. Apply font, tracking, lineSpacing and textCase together (design/DesignDoc.md, Type).",
+            "/// The type scale. Set type only with `.wsieText(_:)` (Typography.swift), which applies",
+            "/// font, Bold Text, tracking, lineSpacing and textCase together (design/DesignDoc.md, Type).",
             "public nonisolated enum WSIEType {"]
     for name, st in entries(tokens["type"]):
         face = faces.get(st["face"])

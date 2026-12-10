@@ -237,11 +237,6 @@ public nonisolated struct WSIETextStyle: Sendable, Hashable {
     enum Anchor: Sendable, Hashable {
         case largeTitle, title, title2, title3, headline, subheadline, body, callout, footnote, caption, caption2
     }
-
-    /// The font, scaling with Dynamic Type from its anchor text style.
-    public var font: Font {
-        Font.custom(face, size: size, relativeTo: anchor.textStyle)
-    }
 }
 
 nonisolated extension WSIETextStyle.Anchor {
@@ -262,7 +257,8 @@ nonisolated extension WSIETextStyle.Anchor {
     }
 }
 
-/// The type scale. Apply font, tracking, lineSpacing and textCase together (design/DesignDoc.md, Type).
+/// The type scale. Set type only with `.wsieText(_:)` (Typography.swift), which applies
+/// font, Bold Text, tracking, lineSpacing and textCase together (design/DesignDoc.md, Type).
 public nonisolated enum WSIEType {
     /// 40/42 BricolageGrotesqueDisplay-Bold, relative to .largeTitle. One per screen: Decide headline, the dish name on Reveal.
     public static let display = WSIETextStyle(face: "BricolageGrotesqueDisplay-Bold", size: 40, lineHeight: 42, lineSpacing: 0, tracking: -1, isUppercase: false, anchor: .largeTitle)

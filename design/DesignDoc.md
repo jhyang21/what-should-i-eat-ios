@@ -49,10 +49,11 @@ fails if the placemat list and the catalogue's `cuisines` ever differ.
 | `button` | Bold | 18 / 22 | headline | Primary and secondary buttons |
 | `eyebrow` | Bold, caps | 13 / 16 | footnote | "THAI · RICE PLATE", "OR MAYBE" |
 
-Each `WSIETextStyle` carries `font`, `tracking`, `lineSpacing` and
-`isUppercase`. Apply all four; WSIEDesign should offer one modifier
-(`.wsieText(_:)`) that does it so views never set them one by one.
-`font` is built with `Font.custom(_:size:relativeTo:)`, so every style
+Each `WSIETextStyle` carries its face, size, `tracking`, `lineSpacing` and
+`isUppercase`. Set type only with `.wsieText(_:)`, which applies all of
+them plus Bold Text; a bold run inside a line uses `.wsieStressed(_:)`.
+The design lint fails on any other `.font` outside `Typography.swift`.
+Fonts are built with `Font.custom(_:size:relativeTo:)`, so every style
 scales with Dynamic Type.
 
 **Font.** Bricolage Grotesque, SIL Open Font License 1.1, no Reserved Font
@@ -218,6 +219,17 @@ could not be ruled out. Words, never color alone:
 
 The phrase "typical recipe; confirm with the restaurant" appears in every
 diet note, every time. Never write "safe", "free from" or "allergy-friendly".
+
+Who writes what: the subject ("No peanuts") and every class-specific
+notice (for example the catalogue's `crossContactNotice`, "May share a
+fryer, grill or other equipment with {class}.") come from catalogue data
+through the engine as finished strings. WSIEDesign adds only the framing
+(`WSIEDietCopy`): `WSIEDietNote(status, subject:)` ends the sentence with
+"in the typical recipe; confirm with the restaurant.", and
+`WSIEDietNoticeRow(notice:)` follows the notice with "Typical recipe;
+confirm with the restaurant." The design lint fails on "safe", "free from",
+"allergy-friendly" or "<x>-free" in any string literal in WSIEDesign,
+WSIEFeatures or the app.
 
 ### Sheet
 
@@ -421,22 +433,28 @@ These rules are enforced by checks, not by review.
 - **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
   generated files), WSIEFeatures and `App/`. It fails on:
   - colors built from numbers, color literals, asset or system colors;
-  - system fonts, and `Font.custom` outside `Typography.swift`;
+  - any `.font` or built font outside `Typography.swift`;
   - numbers other than 0 and 1 in size, spacing, radius, offset, opacity,
     duration and similar arguments;
   - `withAnimation`, named animation curves and any Reduce Motion read
-    outside `Motion.swift`.
+    outside `Motion.swift`;
+  - diet claim words in copy (section 2, Diet note);
+  - gallery code outside `#if DEBUG` (each gallery file is wrapped whole),
+    or a gallery name outside a `#if DEBUG` block.
 
   A real exception takes `// design-lint: allow <reason>` on its line; a
-  missing reason fails.
+  missing reason fails. The generator checks, the lint and the script tests
+  run in `ci.yml` (`design` job) on every pull request.
 - **Gallery.** `ComponentGallery` shows every component in every state
   above. Debug builds open it with the launch arguments
   `-uitest-fixture gallery` (and `-uitest-gallery-page <id>` for one page).
+  It never ships: besides the lint, CI's macOS job builds Release and fails
+  if a gallery name is in the app.
 - **Tour.** `UITests/TourRegistry.swift` lists one line per state. The tour
   launches each state, saves a PNG and the accessibility tree, and runs
   `performAccessibilityAudit()` with no waivers. The lint fails if a
   gallery page has no tour line. New screen states add one line there.
-- **Workflow.** `.github/workflows/screenshots.yml` runs the checks, then
-  the tour on the largest iPhone (light, dark) and the smallest (default,
-  AX3), and uploads the PNGs and one contact sheet per state. It runs on
-  every pull request that touches UI paths, and by hand.
+- **Workflow.** `.github/workflows/screenshots.yml` runs the tour on the
+  largest iPhone (light, dark) and the smallest (default, AX3), and uploads
+  the PNGs and one contact sheet per state. It runs on every pull request
+  that touches UI paths, and by hand.

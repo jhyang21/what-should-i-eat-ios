@@ -10,9 +10,8 @@ name: Screenshots
 # done): a label can be forgotten, a path filter cannot. Pull requests that
 # change only the engine, data, services, edge functions or docs skip it.
 #
-# The `check` job runs the design lint and the generator checks here too, so
-# a design change cannot reach the simulators with stale tokens or literal
-# values.
+# The design lint and the generator checks run in ci.yml (`design` job) on
+# every pull request; this workflow only tours.
 on:
   pull_request:
     paths:
@@ -25,9 +24,7 @@ on:
       - "design/fonts/**"
       - "design/glyphs/**"
       - "project.yml"
-      - "scripts/*.py"
       - "scripts/screenshots/**"
-      - "scripts/tests/**"
       - ".github/workflows/screenshots.yml"
       - ".github/macos.env"
   workflow_dispatch:
@@ -45,32 +42,13 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Tokens and contrast are current
-        run: python3 scripts/gen_tokens.py --check
-
-      - name: Glyph catalog is current
-        run: python3 scripts/gen_glyph_assets.py --check
-
-      - name: Design lint (tokens only in views; every gallery page on the tour)
-        run: python3 scripts/lint_design.py
-
-      - name: Script tests
-        run: python3 -m unittest discover -s scripts/tests -v
-
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode.
   target:
     uses: ./.github/workflows/macos-target.yml
 
   tour:
-    needs: [check, target]
+    needs: target
     runs-on: ${{ needs.target.outputs.runner }}
     timeout-minutes: 60
     strategy:

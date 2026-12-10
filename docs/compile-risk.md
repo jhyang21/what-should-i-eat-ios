@@ -71,18 +71,18 @@ can use them. For generated files, fix `scripts/gen_tokens.py` or
 1. `:16` and every token type — `public nonisolated enum` / `struct`
    (SE-0449, Swift 6.1). If rejected, drop `nonisolated` from the types and
    keep it on the free functions.
-2. `:478` — `Color(uiColor: UIColor { traits in ... })`, the trailing-closure
+2. `:474` — `Color(uiColor: UIColor { traits in ... })`, the trailing-closure
    form of `UIColor(dynamicProvider:)`, inside a `nonisolated` helper so the
    closure is not inferred MainActor (UIKit may call it off the main
    thread). If the compiler wants `@Sendable in`, add it; it captures two
    `UInt32`s.
-3. `:243` and `Typography.swift:37` — `Font.custom(_:size:relativeTo:)` with
+3. `Typography.swift:36` — `Font.custom(_:size:relativeTo:)` with
    a `Font.TextStyle`, the call that makes the bundled faces scale with
    Dynamic Type.
-4. `:250-260` — the `Font.TextStyle` case list (`largeTitle` … `caption2`).
-5. `:364` — `Animation.spring(duration:bounce:)` (iOS 17).
-6. `:328` — `WSIEShadowStyle: Sendable, Hashable` holding a `Color`.
-7. `:442` — `WSIEHapticEvent: CaseIterable` on a `nonisolated` enum, so the
+4. `:243-256` — the `Font.TextStyle` case list (`largeTitle` … `caption2`).
+5. `:360` — `Animation.spring(duration:bounce:)` (iOS 17).
+6. `:324` — `WSIEShadowStyle: Sendable, Hashable` holding a `Color`.
+7. `:438` — `WSIEHapticEvent: CaseIterable` on a `nonisolated` enum, so the
    conformance is not main-actor-isolated.
 
 ### Views and modifiers
@@ -117,9 +117,11 @@ can use them. For generated files, fix `scripts/gen_tokens.py` or
     a `background(_:in:)` shape; `:129-130` — `.presentationCornerRadius`
     and `.presentationBackground` (iOS 16.4); `:164` —
     `.safeAreaInset(edge: .bottom, spacing: 0)`.
-14. `Components/Diet.swift:45` — `Text` interpolation of a styled `Text`
-    (`Text("\(Text(subject).font(...)) \(tail)")`). If the
+14. `Components/Diet.swift:49` — `Text` interpolation of a styled `Text`
+    (`Text("\(Text(subject).wsieStressed(...)) \(tail)")`). If the
     `LocalizedStringKey` interpolation rejects it, concatenate with `+`.
+    `Typography.swift:44` — `wsieStressed` returns `Text`, so it relies on
+    `Text.font(_:)` returning `Text`, not `some View`.
 15. `Components/PressStyle.swift:8-46` — `ButtonStyle.makeBody` passing
     `configuration.label` into another view; `:105` — a `private
     nonisolated struct ... : EnvironmentKey` with a `static let
@@ -131,18 +133,25 @@ can use them. For generated files, fix `scripts/gen_tokens.py` or
     images in a package. `Package.swift:64` — `.process("Resources")` must
     compile `Glyphs.xcassets` into the package bundle. If the images are
     blank, check that the bundle has `Assets.car`.
-18. `Gallery/ComponentGallery.swift:80, :119, :134` — `@ViewBuilder let
+18. `Gallery/ComponentGallery.swift:81, :120, :135` — `@ViewBuilder let
     content: Content` stored properties, with the memberwise init taking a
     trailing closure.
-19. `Gallery/ComponentGallery.swift:23, :37, :49` —
+19. `Gallery/ComponentGallery.swift:24, :38, :50` —
     `.toolbar(.hidden, for: .navigationBar)`, `NavigationLink(value:)` and
     `.navigationDestination(for:)`.
-20. `Gallery/GalleryPages.swift:23` — `UIFont(name:size:)` for the font
-    check; `:309` and `RevealTimeline.swift:177-182` — `.task(id:)` with
+20. `Gallery/GalleryPages.swift:24` — `UIFont(name:size:)` for the font
+    check; `:310` and `RevealTimeline.swift:177-182` — `.task(id:)` with
     `Task.sleep(for: .seconds(...))`.
-21. `App/RootView.swift:10-13` — the gallery route sits under `#if DEBUG`.
-    `build-for-testing` builds Debug by default, so the gallery is
-    reachable in the screenshot workflow and absent from Release.
+21. `App/RootView.swift:10-20` and every `Gallery/*.swift` file — the
+    gallery sits under `#if DEBUG`. This needs Xcode to define `DEBUG` for
+    the WSIEKit package targets in the Debug configuration (SwiftPM does
+    for `swift build -c debug`; Xcode should pass the same for local
+    packages). If it does not, the gallery is missing from Debug and the
+    tour fails at once. `build-for-testing` builds Debug by default. The
+    `ci.yml` step "Release build has no gallery" proves the Release side:
+    it builds Release and searches the app for gallery type names, which
+    Swift keeps in the binary as type metadata; it first checks the Debug
+    app does contain them, so the search cannot pass by never matching.
 
 ### Screenshot tour
 
@@ -193,7 +202,7 @@ can use them. For generated files, fix `scripts/gen_tokens.py` or
 32. **Glyph SVGs.** Asset-catalog SVG import with "Preserve Vector Data"
     may not support group `opacity`. If a glyph renders wrong on the
     gallery glyph page, bake opacity into fills in `design/glyphs/`.
-33. **Bold Text.** `WSIEBoldText` (`Typography.swift:43`) swaps each face
+33. **Bold Text.** `WSIEBoldText` (`Typography.swift:51`) swaps each face
     one step heavier when `legibilityWeight == .bold`, on the belief that
     `Font.custom` does not follow Bold Text by itself. Check one tour run
     with Bold Text on; if the text doubles in weight, remove the swap.

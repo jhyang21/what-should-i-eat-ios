@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 /// Every WSIEDesign component in every state, one page per
@@ -141,3 +142,5 @@ struct WSIEGalleryPageFrame<Content: View>: View {
         }
     }
 }
+
+#endif

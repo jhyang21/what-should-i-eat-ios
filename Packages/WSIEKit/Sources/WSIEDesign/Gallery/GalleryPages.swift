@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 import UIKit
 
@@ -269,7 +270,7 @@ struct WSIEGalleryDishCard: View {
             name: "Thai basil chicken",
             nativeName: hero.dish,
             reason: WSIEGallerySample.reason,
-            diet: WSIEDietNote(.pass, subject: "No peanuts"),
+            diet: WSIEDietNote(.pass, subject: WSIEGallerySample.dietPassSubject),
             timeline: timeline,
             isRevealed: isRevealed
         )
@@ -332,13 +333,13 @@ struct WSIEGalleryDietPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .diet) {
             WSIEGallerySection(title: "Pass") {
-                WSIEDietNote(.pass, subject: "No peanuts")
+                WSIEDietNote(.pass, subject: WSIEGallerySample.dietPassSubject)
             }
             WSIEGallerySection(title: "Could not rule out") {
-                WSIEDietNote(.caution, subject: "May contain shellfish")
+                WSIEDietNote(.caution, subject: WSIEGallerySample.dietCautionSubject)
             }
             WSIEGallerySection(title: "Notice row") {
-                WSIEDietNoticeRow(lead: "Checked for peanuts and shellfish")
+                WSIEDietNoticeRow(notice: WSIEGallerySample.dietNotice)
             }
         }
     }
@@ -506,3 +507,5 @@ struct WSIEGalleryMapPage: View {
         }
     }
 }
+
+#endif

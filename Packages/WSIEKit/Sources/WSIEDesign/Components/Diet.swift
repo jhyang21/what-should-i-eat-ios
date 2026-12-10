@@ -1,24 +1,28 @@
 import SwiftUI
 
-/// The fixed words of every diet line (DesignDoc.md, Diet note; CLAUDE.md,
-/// Diet safety). Components add them; features pass only the subject
-/// ("No peanuts", "May contain shellfish"), so no diet line can ship
-/// without "typical recipe; confirm with the restaurant".
+/// The fixed framing of every diet line (DesignDoc.md, Diet note; CLAUDE.md,
+/// Diet safety), and nothing else. Diet facts and class-specific notices
+/// come from catalogue data through the engine as finished strings; this
+/// type never states one. Components add the framing, so no diet line can
+/// ship without "typical recipe; confirm with the restaurant".
 public nonisolated enum WSIEDietCopy {
     /// The phrase every diet line carries.
     public static let phrase = "typical recipe; confirm with the restaurant"
 
-    /// "No peanuts in the typical recipe; confirm with the restaurant."
+    /// What follows the stressed subject in a diet note.
+    public static let sentenceTail = "in the \(phrase)."
+
+    /// The phrase as its own sentence, after a finished notice.
+    public static let standalone = String(phrase.prefix(1)).uppercased() + String(phrase.dropFirst()) + "."
+
+    /// A diet note's subject and the framing as one sentence.
     public static func sentence(subject: String) -> String {
         "\(subject) \(sentenceTail)"
     }
 
-    /// What follows the stressed subject in a diet note.
-    public static let sentenceTail = "in the \(phrase)."
-
-    /// "Checked for peanuts and shellfish: typical recipe; confirm with the restaurant."
-    public static func notice(lead: String) -> String {
-        "\(lead): \(phrase)."
+    /// A finished notice from the catalogue, then the framing.
+    public static func framed(notice: String) -> String {
+        "\(notice) \(standalone)"
     }
 }
 
@@ -31,8 +35,8 @@ public struct WSIEDietNote: View {
     private let status: Status
     private let subject: String
 
-    /// - Parameter subject: the stressed start, "No peanuts" or "May contain
-    ///   shellfish". The component adds the rest of the sentence.
+    /// - Parameter subject: the stressed start, a finished string from the
+    ///   engine. The component adds the framing.
     public init(_ status: Status, subject: String) {
         self.status = status
         self.subject = subject
@@ -42,7 +46,7 @@ public struct WSIEDietNote: View {
         let color = status == .pass ? WSIEColor.positive : WSIEColor.caution
         HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s2) {
             WSIESymbol(status == .pass ? WSIEIcon.pass : WSIEIcon.caution, style: WSIEType.footnote, color: color)
-            Text("\(Text(subject).font(WSIEType.footnote.font(face: WSIEFontFace.bold))) \(WSIEDietCopy.sentenceTail)")
+            Text("\(Text(subject).wsieStressed(WSIEType.footnote)) \(WSIEDietCopy.sentenceTail)")
                 .wsieText(WSIEType.footnote, color: color)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -58,21 +62,23 @@ public struct WSIEDietNote: View {
     }
 }
 
-/// A one-line diet notice under a list or in settings: info icon and
-/// `footnote` words that end with the fixed phrase.
+/// A diet notice row (a cross-contact notice, for one): info icon and
+/// `footnote` words, ending with the framing.
 public struct WSIEDietNoticeRow: View {
-    private let lead: String
+    private let notice: String
 
-    /// - Parameter lead: "Checked for peanuts and shellfish". The component
-    ///   adds ": typical recipe; confirm with the restaurant."
-    public init(lead: String) {
-        self.lead = lead
+    /// - Parameter notice: a finished sentence from the engine, built from
+    ///   catalogue data (e.g. `crossContactNotice` with its `{class}` slot
+    ///   filled). The component adds "Typical recipe; confirm with the
+    ///   restaurant."
+    public init(notice: String) {
+        self.notice = notice
     }
 
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s2) {
             WSIESymbol(WSIEIcon.info, style: WSIEType.footnote, color: WSIEColor.textSecondary)
-            Text(WSIEDietCopy.notice(lead: lead))
+            Text(WSIEDietCopy.framed(notice: notice))
                 .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

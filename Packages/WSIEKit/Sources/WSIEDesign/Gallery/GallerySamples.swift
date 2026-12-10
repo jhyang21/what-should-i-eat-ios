@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 
 /// Sample words and dishes for the gallery. Copy follows DesignDoc.md,
@@ -34,6 +35,13 @@ nonisolated enum WSIEGallerySample {
     }
 
     static let reason = "Warm and spicy, and quick enough for a Tuesday lunch."
+
+    // Diet strings stand in for engine output built from catalogue data;
+    // WSIEDesign states no diet fact of its own.
+    static let dietPassSubject = "Sample pass subject"
+    static let dietCautionSubject = "Sample caution subject"
+    static let dietNotice = "Sample notice from the catalogue, with its class filled in by the engine."
+
     static let pangram = "Hungry? Let's settle it."
 
     static let questionOptions = [
@@ -67,3 +75,5 @@ nonisolated enum WSIEGallerySample {
         WSIEChipItem(id: "cheaper", title: "Cheaper", isSelected: false),
     ]
 }
+
+#endif
