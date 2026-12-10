@@ -1,0 +1,81 @@
+# fam_hidden_all  users 200, days 150, user family visible_share=0.0, seed 20261210
+#   baseline: code ea25d10, python 3.14.0: python -I -B exp_life.py fam_hidden_all 200 150 visible_share=0.0 baseline personal oracle
+#     batch run_all.sh ran at bc46d73 with a working tree whose engine behaviour equals ea25d10; users 0-19 of fam_default (5 engines) and fam_population (2 engines) reproduced byte-identical at ea25d10
+#   oracle: code ea25d10, python 3.14.0: python -I -B exp_life.py fam_hidden_all 200 150 visible_share=0.0 baseline personal oracle
+#     batch run_all.sh ran at bc46d73 with a working tree whose engine behaviour equals ea25d10; users 0-19 of fam_default (5 engines) and fam_population (2 engines) reproduced byte-identical at ea25d10
+#   personal: code ea25d10, python 3.14.0: python -I -B exp_life.py fam_hidden_all 200 150 visible_share=0.0 baseline personal oracle
+#     batch run_all.sh ran at bc46d73 with a working tree whose engine behaviour equals ea25d10; users 0-19 of fam_default (5 engines) and fam_population (2 engines) reproduced byte-identical at ea25d10
+# then: python -I -B analyse.py fam_hidden_all baseline
+
+Slate hit, all sessions (%)
+slate                                           1-5             6-10            11-20            21-50           51-200
+baseline                                 28.2 ± 2.7       27.8 ± 3.1       28.1 ± 2.3       27.9 ± 1.5       29.2 ± 1.3
+personal                                 27.0 ± 2.7       30.9 ± 3.1       30.6 ± 2.4       34.4 ± 1.7       36.7 ± 1.4
+oracle                                   59.8 ± 3.3       59.2 ± 2.9       57.6 ± 2.3       58.8 ± 1.6       58.1 ± 1.4
+paired difference against baseline:
+  personal                               -1.2 ± 1.6       +3.1 ± 2.4       +2.6 ± 1.8       +6.5 ± 1.3       +7.5 ± 1.1
+  oracle                                +31.6 ± 3.5      +31.4 ± 3.5      +29.5 ± 2.6      +30.9 ± 1.8      +28.9 ± 1.2
+
+Slate hit, instant sessions (%)
+slate                                           1-5             6-10            11-20            21-50           51-200
+baseline                                 10.7 ± 3.1       10.3 ± 3.1        7.8 ± 2.1       10.1 ± 1.3       12.1 ± 1.1
+personal                                 11.1 ± 3.2       14.7 ± 3.6       14.6 ± 3.1       20.8 ± 2.0       25.8 ± 1.6
+oracle                                   54.3 ± 5.1       51.1 ± 4.8       44.6 ± 3.7       48.5 ± 2.1       48.1 ± 1.6
+paired difference against baseline:
+  personal                               +0.4 ± 3.0       +4.3 ± 4.1       +6.9 ± 3.4      +10.7 ± 2.0      +13.7 ± 1.5
+  oracle                                +43.5 ± 5.7      +40.7 ± 5.8      +36.8 ± 3.7      +38.4 ± 2.3      +36.0 ± 1.7
+
+Slate hit, guided sessions (%)
+slate                                           1-5             6-10            11-20            21-50           51-200
+baseline                                 43.8 ± 4.6       45.6 ± 5.4       46.7 ± 3.4       45.4 ± 2.1       45.7 ± 1.3
+personal                                 40.2 ± 4.5       48.1 ± 5.4       46.2 ± 3.6       48.6 ± 2.1       48.4 ± 1.4
+oracle                                   65.5 ± 4.4       67.5 ± 4.8       68.9 ± 3.1       69.2 ± 2.0       68.3 ± 1.3
+paired difference against baseline:
+  personal                               -3.5 ± 2.6       +2.5 ± 3.7       -0.5 ± 3.0       +3.2 ± 1.8       +2.7 ± 1.3
+  oracle                                +21.7 ± 5.7      +21.9 ± 6.2      +22.2 ± 4.5      +23.8 ± 2.6      +22.6 ± 1.6
+
+Primary hit, instant sessions (%)
+primary                                         1-5             6-10            11-20            21-50           51-200
+baseline                                  2.1 ± 1.3        1.4 ± 1.0        1.2 ± 0.7        2.4 ± 0.6        2.5 ± 0.4
+personal                                  2.2 ± 1.5        3.3 ± 1.7        3.2 ± 1.1        9.2 ± 1.5       15.4 ± 1.6
+oracle                                   27.3 ± 4.7       26.0 ± 4.7       20.1 ± 3.1       23.1 ± 2.1       23.8 ± 1.7
+paired difference against baseline:
+  personal                               +0.2 ± 1.5       +1.9 ± 1.8       +2.1 ± 1.3       +6.8 ± 1.5      +12.9 ± 1.6
+  oracle                                +25.2 ± 5.0      +24.6 ± 4.9      +18.9 ± 3.2      +20.7 ± 2.2      +21.3 ± 1.7
+
+Prior mass on the acceptable set (%)
+mass                                            1-5             6-10            11-20            21-50           51-200
+baseline                                  1.4 ± 0.1        1.4 ± 0.1        1.3 ± 0.1        1.4 ± 0.0        1.4 ± 0.0
+personal                                  1.5 ± 0.1        1.6 ± 0.1        1.9 ± 0.3        5.1 ± 0.9       12.0 ± 1.5
+oracle                                   16.5 ± 1.6       15.8 ± 1.6       14.1 ± 1.3       15.4 ± 1.2       15.1 ± 1.1
+paired difference against baseline:
+  personal                               +0.0 ± 0.0       +0.1 ± 0.1       +0.6 ± 0.3       +3.7 ± 0.9      +10.6 ± 1.5
+  oracle                                +15.0 ± 1.6      +14.4 ± 1.6      +12.8 ± 1.3      +14.0 ± 1.2      +13.7 ± 1.1
+
+Seconds of questions, guided sessions
+seconds                                         1-5             6-10            11-20            21-50           51-200
+baseline                                 14.6 ± 0.1       14.7 ± 0.1       14.7 ± 0.1       14.7 ± 0.1       14.7 ± 0.0
+personal                                 14.6 ± 0.1       14.7 ± 0.1       14.5 ± 0.1       13.8 ± 0.2       12.3 ± 0.3
+oracle                                   11.2 ± 0.5       11.5 ± 0.5       11.6 ± 0.3       11.5 ± 0.3       11.6 ± 0.2
+paired difference against baseline:
+  personal                               +0.0 ± 0.0       +0.0 ± 0.1       -0.2 ± 0.1       -1.0 ± 0.2       -2.3 ± 0.3
+  oracle                                 -3.4 ± 0.4       -3.2 ± 0.5       -3.1 ± 0.3       -3.2 ± 0.3       -3.1 ± 0.2
+
+Wildcard hit when shown (%)
+  baseline                         3.1% of 23134
+  personal                         3.1% of 24351
+  oracle                           7.0% of 24733
+
+do-no-harm, slate, sessions 21-200 (share of people worse than baseline; 10th percentile difference):
+  personal                         worse   12%  better   86%  p10 -1.7  p50 +6.6
+  oracle                           worse    0%  better  100%  p10 +18.4  p50 +29.1
+
+do-no-harm, slate, sessions 1-10 (share of people worse than baseline; 10th percentile difference):
+  personal                         worse   22%  better   30%  p10 -10.0  p50 +0.0
+  oracle                           worse    2%  better   93%  p10 +10.0  p50 +30.0
+
+Step time (ms, Python; median of per-person medians / worst):
+  baseline                         24.9 / 593.5
+  personal                         18.6 / 602.0
+  oracle                           11.7 / 498.9
+Sessions per person: median 132, min 111, max 158

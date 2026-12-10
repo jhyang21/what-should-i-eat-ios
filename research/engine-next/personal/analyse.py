@@ -124,6 +124,8 @@ def provenance_lines(name, meta):
         out.append("#   %s: code %s%s, python %s: %s" % (
             spec, st.get("code"), " (uncommitted changes)" if st.get("dirty") else "",
             st.get("python"), st.get("command")))
+        if st.get("note"):
+            out.append("#     " + st["note"])
     out.append("# then: python -I -B analyse.py %s baseline" % name)
     return out
 
