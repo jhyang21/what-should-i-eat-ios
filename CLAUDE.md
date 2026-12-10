@@ -21,7 +21,7 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   `DishCatalogue`, `DishEngine` (Foundation only; also build on Linux) ←
   `WSIEData` (GRDB) ← `WSIEServices` ← `WSIEDesign` ← `WSIEFeatures`.
 - `UITests/` — the screenshot tour.
-- `supabase/functions/wsie_*` — edge functions on the shared `relora-prod`
+- `supabase/functions/wsie_*` — edge functions on the team's shared Supabase
   project. Every object carries the `wsie_` prefix.
 - `design/` — tokens and mockups. `scripts/` — generators and checks.
 
@@ -53,9 +53,31 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 - Build number = `github.run_number`. Bump `MARKETING_VERSION` in
   `project.yml` before a TestFlight run that ships new work.
 - match does not create App IDs. Never `match nuke`; the certificates repo
-  is shared with Relora and TidyNote.
+  is shared with other apps on the team. match runs read-only; only a
+  TestFlight run with `create_profile=true` may write to it.
+- The macOS runner and Xcode are set once, in `.github/macos.env` (the
+  fallback is written there). Never put a macOS runner label or Xcode version
+  in a workflow.
+- **Public-repo hygiene.** No sibling product names, personal names, local
+  user paths or Supabase project refs in tracked files; CI's `hygiene` job
+  (`scripts/ci/check-hygiene.py`) fails on them. Pointers to the owner's
+  other repos go in the gitignored `docs/local-references.md`.
 - `docs/compile-risk.md`: add an entry (file:line) for every SDK call
   written from memory; delete it once it compiles in CI.
+
+## Build for the long term
+
+- Fix the cause that let a bug exist, not the one case that showed it. When a
+  review finds a wrong record, ask which rule or check should have caught it
+  and add that rule.
+- Rules live in data and checks (vocabulary files, lint, tests, CI), not in
+  one-off edits or in someone's memory. A fix without a check that would fail
+  if it came back is not done.
+- No temporary fallbacks, positional references, magic numbers or provisional
+  thresholds without a written owner and the condition that removes them.
+- Change the spec or guide in the same commit as the behavior.
+- Prefer the design that the next 400 dishes, the next screen and the next
+  provider fit into without edits elsewhere.
 
 ## Definition of done for a PR
 

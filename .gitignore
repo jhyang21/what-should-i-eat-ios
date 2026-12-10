@@ -9,3 +9,7 @@ supabase/.temp/
 .claude/worktrees/
 .env
 *.p8
+
+# Pointers to the owner's other repos; this repo is public.
+docs/local-references.md
+__pycache__/

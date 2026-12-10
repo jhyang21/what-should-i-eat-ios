@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Selects the Xcode that ci.yml and testflight.yml build with, so both use
-# the same toolchain. Two modes:
+# Selects the Xcode that ci.yml and testflight.yml build with, from the
+# values in .github/macos.env (the one place that picks the runner and
+# Xcode). Two modes:
 #
 #   XCODE_VERSION=27.2   Select /Applications/Xcode_27.2.app exactly; fail
 #                        if it is missing or reports an older version.
-#                        (Current: runs-on xcode-27.)
 #   XCODE_SERIES=26      Select the newest release Xcode_26.x.app; fail if
 #   MIN_XCODE=26.4       it is older than MIN_XCODE.
-#                        (Fallback: runs-on macos-26.)
 set -euo pipefail
+
+set -a
+# shellcheck source=/dev/null
+. "$(dirname "$0")/../../.github/macos.env"
+set +a
 
 # True when $1 >= $2, comparing up to three numeric fields.
 version_at_least() {

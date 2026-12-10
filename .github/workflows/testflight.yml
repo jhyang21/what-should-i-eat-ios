@@ -21,19 +21,20 @@ permissions:
   contents: read
 
 jobs:
+  # The runner label comes from .github/macos.env, shared with ci.yml.
+  target:
+    uses: ./.github/workflows/macos-target.yml
+
   beta:
-    # Same runner and Xcode as ci.yml; see its macos job for the macos-26
-    # fallback.
-    runs-on: xcode-27
+    needs: target
+    runs-on: ${{ needs.target.outputs.runner }}
     timeout-minutes: 90
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Select Xcode 27.2
-        env:
-          XCODE_VERSION: "27.2"
+      - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh
 
       - name: Install XcodeGen
