@@ -48,8 +48,8 @@ enum LintWords {
     ]
     static let keys: Set<String> = ["id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures",
                                     "proteins", "seasons", "popularity", "availability", "ingredients", "mayContain",
-                                    "adaptable", "absentChecked", "claims", "search", "imageKey", "blurb", "review"]
-    static let optional: Set<String> = ["seasons"]
+                                    "crossContact", "adaptable", "absentChecked", "claims", "search", "imageKey", "blurb", "review"]
+    static let optional: Set<String> = ["seasons", "crossContact"]
     static let slotMin = 0.5
 }
 
@@ -468,6 +468,24 @@ public struct CatalogueLinter: Sendable {
                 err("may-contain", "\(Self.q(c)) is a cuisine default; the engine adds it")
             }
         }
+        var cc: [String]
+        if let xs = (d["crossContact"] ?? .array([])).stringList, Set(xs).count == xs.count {
+            cc = xs
+        } else {
+            err("cross-contact", "crossContact must be a list of classes without repeats")
+            cc = []
+        }
+        let recipeClasses = classesOf(ings)
+        for c in cc {
+            if !classSet.contains(c) {
+                err("enum", "unknown class \(Self.q(c)) in crossContact")
+            } else if mc.contains(c) {
+                err("cross-contact", "\(Self.q(c)) is in both mayContain and crossContact")
+            } else if recipeClasses.contains(c) {
+                err("cross-contact", "\(Self.q(c)) comes from the ingredients; crossContact is for classes the recipe does not hold")
+            }
+        }
+        let validCross = cc.filter(classSet.contains)
         var removed: [String] = []
         if let ad = (d["adaptable"] ?? .array([])).array {
             for a in ad {
@@ -493,7 +511,8 @@ public struct CatalogueLinter: Sendable {
         let validMay = mc.filter(classSet.contains)
         if !removed.isEmpty && removed.allSatisfy(ings.contains) {
             let rest = ings.filter { !removed.contains($0) }
-            let st = diet.profile(ingredients: rest, mayContain: validMay, cuisines: cuList, removable: [], approved: true, strict: false)
+            let st = diet.profile(ingredients: rest, mayContain: validMay, crossContact: validCross, cuisines: cuList,
+                                  removable: [], approved: true, strict: false)
             let vegExcludes = Set(diet.presetById["vegetarian"]?.excludes ?? [])
             let vegOnly = removed.contains { classesOf([$0]).isDisjoint(with: vegExcludes) }
             let target = vegOnly ? "vegan" : "vegetarian"
@@ -508,7 +527,7 @@ public struct CatalogueLinter: Sendable {
             err("claims", "claims must be a list of preset ids without repeats")
             cl = []
         }
-        let full = diet.profile(ingredients: ings, mayContain: validMay, cuisines: cuList,
+        let full = diet.profile(ingredients: ings, mayContain: validMay, crossContact: validCross, cuisines: cuList,
                                 removable: Set(removed), approved: true, strict: false)
         for c in cl {
             guard let preset = diet.presetById[c] else {

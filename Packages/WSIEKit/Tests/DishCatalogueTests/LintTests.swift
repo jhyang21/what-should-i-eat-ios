@@ -123,6 +123,24 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(try rules(bad).contains("adaptable-base"))
     }
 
+    @Test func crossContactChecks() throws {
+        let d = try fixtureDish("middle_eastern", "falafel-wrap")
+        #expect(try rules(d, cuisine: "middle_eastern") == [])
+        // Claims follow crossContact: fish_free is out while fish shares the fryer.
+        let claims = try #require(d["claims"]?.stringList)
+        #expect(!claims.contains("fish_free") && claims.contains("halal"))
+        func with(_ cross: [String], may: [String] = []) throws -> [String] {
+            try rules(d.setting("crossContact", .strings(cross)).setting("mayContain", .strings(may)), cuisine: "middle_eastern")
+        }
+        #expect(try with(["fish", "shellfish"], may: ["fish"]).contains("cross-contact"))
+        #expect(try with(["fish", "shellfish", "unicorn"]).contains("enum"))
+        #expect(try with(["fish", "fish", "shellfish"]).contains("cross-contact"))
+        // Wheat flour brings gluten: crossContact may not name it.
+        #expect(try with(["fish", "shellfish", "gluten"]).contains("cross-contact"))
+        // Dropping crossContact makes fish_free a missing claim.
+        #expect(try rules(d.setting("crossContact", .strings([])), cuisine: "middle_eastern").contains("claims-unclaimed"))
+    }
+
     @Test func shipModeNeedsApproval() throws {
         let d = try fixtureDish("american", "oatmeal")
             .setting("review", .object([("status", .string("draft")), ("allergenReviewer", .null), ("date", .string("2026-12-10"))]))

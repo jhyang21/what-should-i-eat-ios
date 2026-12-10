@@ -75,8 +75,11 @@ public struct Ingredient: Codable, Sendable, Hashable {
     public let classes: [String]
     public let base: Bool
     public let notes: String?
+    /// Classes the ingredient sometimes carries; folded into the dish's
+    /// `mayContain`.
+    public let mayContain: [String]
 
-    enum CodingKeys: String, CodingKey { case id, name, classes, base, notes }
+    enum CodingKeys: String, CodingKey { case id, name, classes, base, notes, mayContain }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -85,6 +88,7 @@ public struct Ingredient: Codable, Sendable, Hashable {
         classes = try c.decode([String].self, forKey: .classes)
         base = try c.decodeIfPresent(Bool.self, forKey: .base) ?? false
         notes = try c.decodeIfPresent(String.self, forKey: .notes)
+        mayContain = try c.decodeIfPresent([String].self, forKey: .mayContain) ?? []
     }
 }
 
@@ -197,6 +201,10 @@ public struct Vocabulary: Codable, Sendable, Hashable {
     public var ingredients: [Ingredient]
     public var synonyms: [Synonym]
     public var questions: [Question]
+    /// Shown when a dish passes a restriction despite `crossContact`;
+    /// `{class}` stands for the class. Without it, crossContact fails every
+    /// restriction that excludes the class.
+    public var crossContactNotice: String?
 }
 
 /// Lint-only vocabulary: the engine never reads these two files.
@@ -220,6 +228,7 @@ extension Vocabulary {
         let attributes: [AttributeInfo]
         let allergenClasses: [AllergenClassInfo]
         let restrictions: [Restriction]
+        let crossContactNotice: String?
     }
 
     fileprivate struct IngredientsFile: Decodable { let ingredients: [Ingredient] }
@@ -247,7 +256,8 @@ extension Vocabulary {
             restrictions: e.restrictions,
             ingredients: try read(IngredientsFile.self, dir, "ingredients.json").ingredients,
             synonyms: try read(SynonymsFile.self, dir, "synonyms.json").synonyms,
-            questions: try read(QuestionsFile.self, dir, "questions.json").questions
+            questions: try read(QuestionsFile.self, dir, "questions.json").questions,
+            crossContactNotice: e.crossContactNotice
         )
     }
 }

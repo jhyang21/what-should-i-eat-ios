@@ -3,7 +3,7 @@ import Foundation
 /// The status of one allergen class for one dish (spec section 1, "Diet and
 /// allergen model"). The first that applies wins.
 public enum ClassStatus: String, Sendable, Hashable, Codable {
-    case contains, mayContain, adaptable, absent, unknown
+    case contains, mayContain, crossContact, adaptable, absent, unknown
 }
 
 /// Per-dish class facts as bit masks, one bit per class in `enums.json`
@@ -11,10 +11,14 @@ public enum ClassStatus: String, Sendable, Hashable, Codable {
 public struct DietProfile: Sendable, Hashable, Codable {
     /// Classes of ingredients the kitchen cannot hold.
     public let contains: UInt32
-    /// Authored `mayContain` plus the cuisine defaults.
+    /// Authored `mayContain`, the cuisine defaults and the ingredients' own.
     public let may: UInt32
     /// Classes that only removable (`adaptable`) ingredients bring.
     public let adapt: UInt32
+    /// Authored `crossContact`, less any class the recipe itself brings. A
+    /// class an adaptable ingredient brings stays adaptable, so the user
+    /// still has to ask for it to be left out.
+    public let cross: UInt32
     /// Absent is only trusted when an allergen reviewer approved the dish.
     public let approved: Bool
 
@@ -22,15 +26,18 @@ public struct DietProfile: Sendable, Hashable, Codable {
         let m: UInt32 = 1 << UInt32(bit)
         if contains & m != 0 { return .contains }
         if may & m != 0 { return .mayContain }
+        if cross & m != 0 { return .crossContact }
         if adapt & m != 0 { return .adaptable }
         return approved ? .absent : .unknown
     }
 
-    /// Bits whose status passes: absent, plus adaptable when allowed.
-    func okMask(adaptableOK: Bool) -> UInt32 {
-        let present = contains | may | adapt
+    /// Bits whose status passes: absent, plus adaptable and crossContact
+    /// when allowed.
+    func okMask(adaptableOK: Bool, crossOK: Bool) -> UInt32 {
+        let present = contains | may | adapt | cross
         var ok: UInt32 = approved ? ~present : 0
         if adaptableOK { ok |= adapt & ~contains & ~may }
+        if crossOK { ok |= cross }
         return ok
     }
 }
@@ -44,10 +51,15 @@ public struct CompiledRule: Sendable, Hashable {
     public let togetherB: [UInt32]
     /// `adaptableAllowed && !allergy`.
     public let adaptablePasses: Bool
+    /// `!allergy`, and the vocabulary has a notice to show for it. Lets
+    /// `crossContact` pass `excludes` only: a pair fails when both classes
+    /// are anything but absent.
+    public let crossPasses: Bool
 
     public func passes(_ p: DietProfile, optIn: Bool) -> Bool {
-        let ok = p.okMask(adaptableOK: optIn && adaptablePasses)
-        if excludes & ~ok != 0 { return false }
+        let adaptOK = optIn && adaptablePasses
+        if excludes & ~p.okMask(adaptableOK: adaptOK, crossOK: crossPasses) != 0 { return false }
+        let ok = p.okMask(adaptableOK: adaptOK, crossOK: false)
         for i in togetherA.indices where togetherA[i] & ok == 0 && togetherB[i] & ok == 0 {
             return false
         }
@@ -61,6 +73,8 @@ public struct DietModel: Sendable {
     public let classIds: [String]
     public let classBit: [String: Int]
     public let ingredientMask: [String: UInt32]
+    /// Each ingredient's own `mayContain`.
+    public let ingredientMay: [String: UInt32]
     public let baseIngredients: Set<String>
     public let cuisineMay: [String: UInt32]
     /// Presets in `enums.json` order.
@@ -77,12 +91,15 @@ public struct DietModel: Sendable {
             xs.reduce(UInt32(0)) { m, c in bit[c].map { m | (1 << UInt32($0)) } ?? m }
         }
         var im: [String: UInt32] = [:]
+        var imay: [String: UInt32] = [:]
         var base: Set<String> = []
         for ing in v.ingredients {
             im[ing.id] = mask(ing.classes)
+            if !ing.mayContain.isEmpty { imay[ing.id] = mask(ing.mayContain) }
             if ing.base { base.insert(ing.id) }
         }
         ingredientMask = im
+        ingredientMay = imay
         baseIngredients = base
         var cm: [String: UInt32] = [:]
         for (c, xs) in v.cuisineMayContain { cm[c] = mask(xs) }
@@ -92,7 +109,8 @@ public struct DietModel: Sendable {
                 id: r.id, excludes: mask(r.excludes),
                 togetherA: r.excludesTogether.map { mask(Array($0.prefix(1))) },
                 togetherB: r.excludesTogether.map { mask(Array($0.dropFirst().prefix(1))) },
-                adaptablePasses: r.adaptableAllowed && !r.allergy)
+                adaptablePasses: r.adaptableAllowed && !r.allergy,
+                crossPasses: !r.allergy && v.crossContactNotice != nil)
         }
         var byId: [String: Restriction] = [:]
         for r in v.restrictions { byId[r.id] = r }
@@ -109,7 +127,7 @@ public struct DietModel: Sendable {
 
     /// A rule that excludes classes with allergy rules (custom entries).
     public func allergyRule(id: String, classes: [String]) -> CompiledRule {
-        CompiledRule(id: id, excludes: mask(classes), togetherA: [], togetherB: [], adaptablePasses: false)
+        CompiledRule(id: id, excludes: mask(classes), togetherA: [], togetherB: [], adaptablePasses: false, crossPasses: false)
     }
 
     public func preset(_ id: String) -> CompiledRule? {
@@ -120,22 +138,24 @@ public struct DietModel: Sendable {
     /// vocabulary makes every class unknown, so the dish fails every
     /// restriction. The lint passes `strict: false` to match the oracle,
     /// which reports the unknown id instead.
-    public func profile(ingredients: [String], mayContain: [String], cuisines: [String],
+    public func profile(ingredients: [String], mayContain: [String], crossContact: [String] = [], cuisines: [String],
                         removable: Set<String>, approved: Bool, strict: Bool = true) -> DietProfile {
         var contains: UInt32 = 0
         var adapt: UInt32 = 0
+        var may = mask(mayContain)
         var known = true
         for i in ingredients {
             guard let m = ingredientMask[i] else { known = false; continue }
             if removable.contains(i) { adapt |= m } else { contains |= m }
+            may |= ingredientMay[i] ?? 0
         }
-        var may = mask(mayContain)
         for c in cuisines { may |= cuisineMay[c] ?? 0 }
-        return DietProfile(contains: contains, may: may, adapt: adapt, approved: approved && (known || !strict))
+        let cross = mask(crossContact) & ~(contains | may | adapt)
+        return DietProfile(contains: contains, may: may, adapt: adapt, cross: cross, approved: approved && (known || !strict))
     }
 
     public func profile(of d: Dish, asApproved: Bool? = nil) -> DietProfile {
-        profile(ingredients: d.ingredients, mayContain: d.mayContain, cuisines: d.cuisines,
-                removable: Set(d.adaptable.map(\.remove)), approved: asApproved ?? d.isApproved)
+        profile(ingredients: d.ingredients, mayContain: d.mayContain, crossContact: d.crossContact ?? [],
+                cuisines: d.cuisines, removable: Set(d.adaptable.map(\.remove)), approved: asApproved ?? d.isApproved)
     }
 }

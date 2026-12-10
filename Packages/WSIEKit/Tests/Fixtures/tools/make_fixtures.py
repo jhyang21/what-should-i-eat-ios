@@ -2,6 +2,10 @@
 
 Usage: python -I make_fixtures.py <dir holding dish_check.py> <output dir>
 The oracle is Catalogue/tools/dish_check.py on the catalogue branch.
+
+The oracle does not read crossContact yet. Until enums.json has a
+crossContactNotice, a crossContact class fails like mayContain, so claims
+are derived with the crossContact classes counted as mayContain.
 """
 import json, os, sys
 sys.path.insert(0, os.path.abspath(sys.argv[1]))
@@ -11,7 +15,7 @@ OUT = sys.argv[2]
 A = ["temp", "spice", "rich", "fresh", "familiar", "speed", "comfort", "price"]
 
 def dish(cuisine, id, name, course, fmt, slots, attr, textures, proteins, ings, pop, avail,
-         aliases=(), may=(), adapt=(), absent=(), seasons=None, term=None, alt=(), blurb="", cuisines=None):
+         aliases=(), may=(), cross=(), adapt=(), absent=(), seasons=None, term=None, alt=(), blurb="", cuisines=None):
     d = {"id": id, "name": name, "aliases": list(aliases), "cuisines": cuisines or [cuisine], "course": course,
          "format": fmt, "slots": slots, "attr": dict(zip(A, attr)), "textures": textures, "proteins": proteins,
          "popularity": pop, "availability": avail, "ingredients": ings, "mayContain": list(may),
@@ -21,7 +25,9 @@ def dish(cuisine, id, name, course, fmt, slots, attr, textures, proteins, ings, 
          "review": {"status": "approved", "allergenReviewer": "test-fixture", "date": "2026-12-10"}}
     if seasons:
         d["seasons"] = seasons
-    st = dc.statuses(d, True)
+    st = dc.statuses(dict(d, mayContain=list(may) + list(cross)), True)
+    if cross:
+        d["crossContact"] = list(cross)
     d["claims"] = [p for p in dc.PRESETS if dc.passes(dc.PRESETS[p], st)]
     return cuisine, d
 
@@ -70,7 +76,7 @@ D = [
       blurb="Flaky biscuits smothered in peppery sausage gravy"),
  dish("southern", "southern-fried-chicken", "Southern fried chicken", "main", "plate", {L: 0.8, DN: 1, LT: 0.4},
       [4, 1, 4, 0, 4, 2, 4, 2], ["crispy", "juicy"], ["chicken"],
-      ["chicken", "wheat_flour", "buttermilk", "vegetable_oil", "hot_sauce"], 0.8, 5, term="fried chicken",
+      ["chicken", "wheat_flour", "buttermilk", "vegetable_oil", "hot_sauce"], 0.8, 5, cross=["fish", "shellfish"], term="fried chicken",
       alt=["chicken shack"], blurb="Buttermilk-brined chicken fried crisp"),
  dish("mexican", "chilaquiles", "Chilaquiles", "main", "plate", {B: 1, BR: 1, L: 0.5},
       [3, 2, 3, 2, 2, 2, 3, 2], ["crunchy", "saucy"], ["egg", "cheese"],
@@ -176,7 +182,7 @@ D = [
       term="souvlaki", alt=["greek grill"], blurb="Grilled chicken skewers in pita with garlic yogurt"),
  dish("middle_eastern", "falafel-wrap", "Falafel wrap", "main", "handheld", {L: 1, DN: 0.6, LT: 0.6},
       [3, 1, 2, 3, 3, 4, 3, 1], ["crispy", "creamy"], ["legumes"],
-      ["chickpea", "wheat_flour", "pita", "tahini_sauce", "tomato", "cucumber", "parsley"], 0.6, 4,
+      ["chickpea", "wheat_flour", "pita", "tahini_sauce", "tomato", "cucumber", "parsley"], 0.6, 4, cross=["fish", "shellfish"],
       term="falafel", alt=["falafel sandwich"], blurb="Crisp chickpea fritters in pita with sesame sauce"),
  dish("middle_eastern", "shakshuka", "Shakshuka", "main", "plate", {B: 1, BR: 1, L: 0.5},
       [4, 2, 2, 3, 2, 2, 3, 2], ["saucy", "soft"], ["egg"],

@@ -12,6 +12,9 @@ struct Oracle {
     let cuisineMay: [String: [String]]
     let presets: [String: Restriction]
     let synonyms: [String: Synonym]
+    /// The vocabulary has a cross-contact notice, so non-allergy presets
+    /// may pass a crossContact class.
+    let crossNoticeExists: Bool
     let statuses: [String: [String: String]]
     let dishes: [String: Dish]
 
@@ -19,10 +22,13 @@ struct Oracle {
         classes = v.allergenClasses.map(\.id)
         var ic: [String: [String]] = [:]
         var names: [String: String] = [:]
+        var ingMay: [String: [String]] = [:]
         for i in v.ingredients {
             ic[i.id] = i.classes
             names[i.id] = i.name
+            ingMay[i.id] = i.mayContain
         }
+        crossNoticeExists = v.crossContactNotice != nil
         ingredientClasses = ic
         ingredientNames = names
         cuisineMay = v.cuisineMayContain
@@ -49,10 +55,15 @@ struct Oracle {
             }
             var may = Set(d.mayContain)
             for c in d.cuisines { may.formUnion(v.cuisineMayContain[c] ?? []) }
+            for i in d.ingredients { may.formUnion(ingMay[i] ?? []) }
+            let cross = Set(d.crossContact ?? [])
             var s: [String: String] = [:]
             for c in classes {
                 if contains.contains(c) { s[c] = "contains" }
                 else if may.contains(c) { s[c] = "mayContain" }
+                // A class an ingredient brings keeps its own status: the spec order
+                // would let crossContact hide a removable ingredient.
+                else if cross.contains(c) && !adapt.contains(c) { s[c] = "crossContact" }
                 else if adapt.contains(c) { s[c] = "adaptable" }
                 else if d.review.status == "approved" && !unknown { s[c] = "absent" }
                 else { s[c] = "unknown" }
@@ -77,7 +88,8 @@ struct Oracle {
         func ok(_ c: String) -> Bool {
             st[c] == "absent" || (st[c] == "adaptable" && optIn && p.adaptableAllowed && !p.allergy)
         }
-        for c in p.excludes where !ok(c) { return false }
+        // crossContact passes a lone exclusion for non-allergy rules, never a pair.
+        for c in p.excludes where !ok(c) && !(st[c] == "crossContact" && !p.allergy && crossNoticeExists) { return false }
         for pair in p.excludesTogether where pair.count == 2 && !ok(pair[0]) && !ok(pair[1]) { return false }
         return true
     }

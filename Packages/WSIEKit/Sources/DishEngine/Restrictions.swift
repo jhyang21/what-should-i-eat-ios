@@ -44,6 +44,9 @@ public struct HardFilter: Sendable {
     public let disclosures: [String]
     public let qualifiers: [String]
     let noticeRules: [(mask: UInt32, text: String)]
+    /// Classes an active rule lets through on `crossContact`, each with its
+    /// filled-in notice, in `allergenClasses` order.
+    let crossNotices: [(bit: UInt32, text: String)]
     public let unmappedNotices: [String]
     public let resolutions: [CustomResolution]
 
@@ -118,6 +121,15 @@ public struct HardFilter: Sendable {
             for n in info.notices { notices.append((diet.mask([n.className]), n.text)) }
             if r.adaptablePasses && settings.adaptableOptIn { adaptMask |= r.excludes }
         }
+        var crossMask: UInt32 = 0
+        for r in rules where r.crossPasses { crossMask |= r.excludes }
+        var cross: [(UInt32, String)] = []
+        if let template = core.vocabulary.crossContactNotice {
+            for c in core.vocabulary.allergenClasses {
+                let bit = diet.mask([c.id])
+                if bit & crossMask != 0 { cross.append((bit, template.replacingOccurrences(of: "{class}", with: c.label))) }
+            }
+        }
         rules += customRules
         if customActive && !disclosures.contains(customDisclosure) { disclosures.append(customDisclosure) }
         self.rules = rules
@@ -129,6 +141,7 @@ public struct HardFilter: Sendable {
         self.disclosures = disclosures
         self.qualifiers = qualifiers
         noticeRules = notices
+        crossNotices = cross
         unmappedNotices = unmapped
         self.resolutions = resolutions
     }
@@ -164,12 +177,16 @@ public struct HardFilter: Sendable {
         return out
     }
 
-    /// Preset notices for dish `i` ("Often made with animal rennet.").
+    /// Preset notices for dish `i` ("Often made with animal rennet."), then
+    /// one notice per class the dish passes on `crossContact`.
     func notices(_ i: Int, _ core: CatalogueIndex) -> [String] {
         let p = core.profiles[i]
         let present = p.contains | p.may | p.adapt
         var out: [String] = []
         for (mask, text) in noticeRules where mask & present != 0 && !out.contains(text) {
+            out.append(text)
+        }
+        for (bit, text) in crossNotices where bit & p.cross != 0 && !out.contains(text) {
             out.append(text)
         }
         return out

@@ -35,6 +35,8 @@ public struct Dish: Codable, Sendable, Hashable, Identifiable {
     public let availability: Int
     public let ingredients: [String]
     public let mayContain: [String]
+    /// Classes reached through shared equipment. Optional in the files.
+    public let crossContact: [String]?
     public let adaptable: [Adaptation]
     public let absentChecked: [String]
     public let claims: [String]
