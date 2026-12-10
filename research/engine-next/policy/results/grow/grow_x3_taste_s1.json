@@ -1,0 +1,100 @@
+{
+ "k": 3,
+ "dishes": 1257,
+ "family": "taste",
+ "users": 200,
+ "engines": {
+  "baseline": {
+   "n": 200,
+   "top": 0.385,
+   "any": 0.74,
+   "q_mean": 6.0,
+   "q_median": 6,
+   "q_p90": 6,
+   "sec_mean": 14.0075,
+   "any2": 0.905,
+   "sec_bench": 14.0075,
+   "hit12_bench": 0.0,
+   "sec_flat": 15.0,
+   "hit12_flat": 0.0,
+   "sec_hick": 16.938000000000002,
+   "hit12_hick": 0.0,
+   "ms_step_median": 61.38508571478139,
+   "ms_step_p95": 537.9436714262868,
+   "d_any": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "baseline-b5": {
+   "n": 200,
+   "top": 0.34,
+   "any": 0.69,
+   "q_mean": 5.0,
+   "q_median": 5,
+   "q_p90": 5,
+   "sec_mean": 11.22,
+   "any2": 0.865,
+   "sec_bench": 11.22,
+   "hit12_bench": 0.61,
+   "sec_flat": 12.5,
+   "hit12_flat": 0.69,
+   "sec_hick": 13.959000000000001,
+   "hit12_hick": 0.0,
+   "ms_step_median": 56.16555000354614,
+   "ms_step_p95": 494.50520000391407,
+   "d_any": [
+    -0.05,
+    -0.11,
+    0.0
+   ]
+  },
+  "voi+mmr-b5": {
+   "n": 200,
+   "top": 0.395,
+   "any": 0.75,
+   "q_mean": 5.0,
+   "q_median": 5,
+   "q_p90": 5,
+   "sec_mean": 12.32,
+   "any2": 0.86,
+   "sec_bench": 12.32,
+   "hit12_bench": 0.55,
+   "sec_flat": 12.5,
+   "hit12_flat": 0.75,
+   "sec_hick": 14.571000000000002,
+   "hit12_hick": 0.0,
+   "ms_step_median": 128.12986666540382,
+   "ms_step_p95": 1162.0537833368871,
+   "d_any": [
+    0.01,
+    -0.065,
+    0.085
+   ]
+  },
+  "voi+cov-b5": {
+   "n": 200,
+   "top": 0.34,
+   "any": 0.64,
+   "q_mean": 5.0,
+   "q_median": 5,
+   "q_p90": 5,
+   "sec_mean": 12.32,
+   "any2": 0.77,
+   "sec_bench": 12.32,
+   "hit12_bench": 0.45,
+   "sec_flat": 12.5,
+   "hit12_flat": 0.64,
+   "sec_hick": 14.571000000000002,
+   "hit12_hick": 0.0,
+   "ms_step_median": 130.6094166696615,
+   "ms_step_p95": 1068.4947500000515,
+   "d_any": [
+    -0.1,
+    -0.175,
+    -0.02
+   ]
+  }
+ }
+}

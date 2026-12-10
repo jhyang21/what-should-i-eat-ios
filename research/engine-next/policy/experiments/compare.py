@@ -11,7 +11,7 @@ Engines (all start from the same prior and the same diet filter):
 Every engine also gets one "none of these" round after a miss (any2).
 
 Usage: compare.py FAMILY [PRESET|-] [USERS] [SEED] [OUT_PREFIX] [SET]
-SET "slate" runs `slate_ablation` instead.
+SET: main (default), slate (`slate_ablation`) or refine (`refine_trade`).
 FAMILY: spec-e15 spec-e05 spec-e25 noisy strict-accept loose-accept taste taste-noisy taste-picky
 """
 import json
@@ -45,6 +45,21 @@ def slate_ablation(cat):
     ]
 
 
+def refine_trade(cat):
+    """Questions versus a "none of these" round: is a 4th or 5th question
+    worth more than a second slate after a rejection? Read `any` at budget k
+    against `any2` at budget k - 1."""
+    b = dict(stop="budget", min_questions=0)
+    out = [EngineConfig(name="baseline"), EngineConfig(name="baseline-b5", budget=5, **b)]
+    for n in (3, 4, 5):
+        out.append(EngineConfig(name=f"eig+mmr-b{n}", budget=n, **b))
+        out.append(EngineConfig(name=f"voi+mmr-b{n}", selector="voi", budget=n, **b))
+    return out
+
+
+SETS = {"main": None, "slate": slate_ablation, "refine": refine_trade}
+
+
 def configs(cat):
     gen = cat.questions + G.candidates(cat)
     voi = dict(selector="voi", slate="coverage", stop="budget")
@@ -65,7 +80,8 @@ def main():
     users = int(sys.argv[3]) if len(sys.argv) > 3 else 400
     seed = int(sys.argv[4]) if len(sys.argv) > 4 else 1
     cat = Catalogue(DEFAULT_ROOT)
-    cfgs = (slate_ablation if len(sys.argv) > 6 and sys.argv[6] == "slate" else configs)(cat)
+    build = SETS.get(sys.argv[6]) if len(sys.argv) > 6 else None
+    cfgs = (build or configs)(cat)   # every set keeps baseline, baseline-b5 first
     t0 = time.time()
     res = Q.run(DEFAULT_ROOT, cfgs, users=users, seed=seed, params=fam, presets=presets, second_slate=True)
     print(f"PROVISIONAL quick sim | family {fam.name} | presets {presets or 'none'} | users {users} | "

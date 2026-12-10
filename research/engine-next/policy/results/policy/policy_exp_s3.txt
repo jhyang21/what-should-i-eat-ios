@@ -1,0 +1,82 @@
+built lunch/none: {'bytes': 23212, 'nodes': 184, 'build_s': 6.3}
+built lunch/vegan: {'bytes': 16036, 'nodes': 131, 'build_s': 12.2}
+built dinner/none: {'bytes': 20413, 'nodes': 170, 'build_s': 14.4}
+built dinner/vegan: {'bytes': 18853, 'nodes': 153, 'build_s': 18.3}
+
+PROVISIONAL | slot lunch | family spec-e15 | case none | users 400 | 55s
+  baseline               any 0.312 top 0.152 q 6.00 served - ms/step   21.99  d_any vs online -0.040 [-0.092,+0.018]
+  online voi+mmr         any 0.352 top 0.152 q 5.00 served - ms/step   33.04  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.323 top 0.130 q 5.00 served 1.00 ms/step    0.53  d_any vs online -0.030 [-0.075,+0.018]
+  table, eig fallback    any 0.323 top 0.133 q 5.00 served 1.00 ms/step    0.51  d_any vs online -0.030 [-0.075,+0.018]
+
+PROVISIONAL | slot lunch | family spec-e15 | case vegan | users 400 | 47s
+  baseline               any 0.700 top 0.430 q 5.07 served - ms/step   13.02  d_any vs online +0.020 [-0.033,+0.075]
+  online voi+mmr         any 0.680 top 0.343 q 5.00 served - ms/step   16.46  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.662 top 0.372 q 5.00 served 0.99 ms/step    0.29  d_any vs online -0.018 [-0.070,+0.035]
+  table, eig fallback    any 0.665 top 0.378 q 5.00 served 0.99 ms/step    0.29  d_any vs online -0.015 [-0.068,+0.037]
+  vegan table, voi fb    any 0.672 top 0.323 q 5.00 served 0.99 ms/step    0.26  d_any vs online -0.007 [-0.048,+0.033]
+
+PROVISIONAL | slot lunch | family spec-e15 | case shift | users 400 | 76s
+  baseline               any 0.328 top 0.163 q 6.00 served - ms/step   22.36  d_any vs online +0.000 [-0.052,+0.052]
+  online voi+mmr         any 0.328 top 0.147 q 5.00 served - ms/step   34.79  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.338 top 0.142 q 5.00 served 1.00 ms/step    0.53  d_any vs online +0.010 [-0.037,+0.052]
+  table, eig fallback    any 0.338 top 0.145 q 5.00 served 1.00 ms/step    0.51  d_any vs online +0.010 [-0.037,+0.052]
+
+PROVISIONAL | slot lunch | family taste | case none | users 400 | 36s
+  baseline               any 0.685 top 0.335 q 6.00 served - ms/step   20.06  d_any vs online -0.040 [-0.090,+0.010]
+  online voi+mmr         any 0.725 top 0.340 q 5.00 served - ms/step   33.75  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.740 top 0.367 q 5.00 served 1.00 ms/step    0.59  d_any vs online +0.015 [-0.030,+0.060]
+  table, eig fallback    any 0.740 top 0.367 q 5.00 served 1.00 ms/step    0.58  d_any vs online +0.015 [-0.030,+0.060]
+
+PROVISIONAL | slot lunch | family taste | case vegan | users 400 | 45s
+  baseline               any 0.792 top 0.477 q 4.67 served - ms/step   12.70  d_any vs online +0.028 [-0.020,+0.072]
+  online voi+mmr         any 0.765 top 0.395 q 5.00 served - ms/step   15.91  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.730 top 0.390 q 5.00 served 0.99 ms/step    0.30  d_any vs online -0.035 [-0.087,+0.015]
+  table, eig fallback    any 0.730 top 0.388 q 5.00 served 0.99 ms/step    0.29  d_any vs online -0.035 [-0.087,+0.015]
+  vegan table, voi fb    any 0.752 top 0.375 q 5.00 served 1.00 ms/step    0.05  d_any vs online -0.013 [-0.052,+0.025]
+
+PROVISIONAL | slot lunch | family taste | case shift | users 400 | 49s
+  baseline               any 0.698 top 0.310 q 6.00 served - ms/step   19.94  d_any vs online +0.018 [-0.040,+0.077]
+  online voi+mmr         any 0.680 top 0.338 q 5.00 served - ms/step   33.16  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.728 top 0.352 q 5.00 served 1.00 ms/step    0.59  d_any vs online +0.048 [-0.003,+0.098]
+  table, eig fallback    any 0.730 top 0.355 q 5.00 served 1.00 ms/step    0.57  d_any vs online +0.050 [+0.000,+0.100]
+
+PROVISIONAL | slot dinner | family spec-e15 | case none | users 400 | 40s
+  baseline               any 0.305 top 0.147 q 6.00 served - ms/step   20.90  d_any vs online +0.000 [-0.050,+0.052]
+  online voi+mmr         any 0.305 top 0.150 q 5.00 served - ms/step   30.92  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.297 top 0.145 q 5.00 served 0.99 ms/step    0.52  d_any vs online -0.007 [-0.043,+0.030]
+  table, eig fallback    any 0.300 top 0.147 q 5.00 served 0.99 ms/step    0.49  d_any vs online -0.005 [-0.040,+0.033]
+
+PROVISIONAL | slot dinner | family spec-e15 | case vegan | users 400 | 34s
+  baseline               any 0.735 top 0.400 q 5.12 served - ms/step   13.92  d_any vs online +0.033 [-0.013,+0.072]
+  online voi+mmr         any 0.703 top 0.403 q 5.00 served - ms/step   17.34  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.578 top 0.273 q 5.00 served 0.99 ms/step    0.29  d_any vs online -0.125 [-0.177,-0.072]
+  table, eig fallback    any 0.578 top 0.273 q 5.00 served 0.99 ms/step    0.29  d_any vs online -0.125 [-0.177,-0.072]
+  vegan table, voi fb    any 0.718 top 0.393 q 5.00 served 0.99 ms/step    0.28  d_any vs online +0.015 [-0.020,+0.050]
+
+PROVISIONAL | slot dinner | family spec-e15 | case shift | users 400 | 54s
+  baseline               any 0.315 top 0.135 q 6.00 served - ms/step   21.96  d_any vs online -0.018 [-0.072,+0.040]
+  online voi+mmr         any 0.333 top 0.155 q 5.00 served - ms/step   33.43  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.343 top 0.147 q 5.00 served 0.99 ms/step    0.52  d_any vs online +0.010 [-0.033,+0.052]
+  table, eig fallback    any 0.343 top 0.150 q 5.00 served 0.99 ms/step    0.50  d_any vs online +0.010 [-0.033,+0.052]
+
+PROVISIONAL | slot dinner | family taste | case none | users 400 | 55s
+  baseline               any 0.685 top 0.302 q 6.00 served - ms/step   21.03  d_any vs online +0.037 [-0.018,+0.092]
+  online voi+mmr         any 0.647 top 0.307 q 5.00 served - ms/step   32.26  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.642 top 0.300 q 5.00 served 0.99 ms/step    0.58  d_any vs online -0.005 [-0.045,+0.035]
+  table, eig fallback    any 0.635 top 0.297 q 5.00 served 0.99 ms/step    0.57  d_any vs online -0.013 [-0.052,+0.030]
+
+PROVISIONAL | slot dinner | family taste | case vegan | users 400 | 28s
+  baseline               any 0.805 top 0.475 q 4.93 served - ms/step   11.39  d_any vs online +0.037 [-0.010,+0.085]
+  online voi+mmr         any 0.767 top 0.420 q 5.00 served - ms/step   16.26  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.757 top 0.360 q 5.00 served 1.00 ms/step    0.30  d_any vs online -0.010 [-0.060,+0.043]
+  table, eig fallback    any 0.755 top 0.360 q 5.00 served 1.00 ms/step    0.29  d_any vs online -0.013 [-0.062,+0.037]
+  vegan table, voi fb    any 0.765 top 0.407 q 5.00 served 1.00 ms/step    0.29  d_any vs online -0.003 [-0.035,+0.030]
+
+PROVISIONAL | slot dinner | family taste | case shift | users 400 | 37s
+  baseline               any 0.618 top 0.268 q 5.99 served - ms/step   20.65  d_any vs online +0.015 [-0.043,+0.075]
+  online voi+mmr         any 0.603 top 0.245 q 5.00 served - ms/step   32.21  d_any vs online +0.000 [+0.000,+0.000]
+  table, voi fallback    any 0.620 top 0.300 q 5.00 served 0.99 ms/step    0.59  d_any vs online +0.018 [-0.033,+0.070]
+  table, eig fallback    any 0.623 top 0.297 q 5.00 served 0.99 ms/step    0.57  d_any vs online +0.020 [-0.030,+0.072]
+
+[exited with code 0]
