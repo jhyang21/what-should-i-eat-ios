@@ -53,7 +53,7 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 - Build number = `github.run_number`. Bump `MARKETING_VERSION` in
   `project.yml` before a TestFlight run that ships new work.
 - match does not create App IDs. Never `match nuke`; the certificates repo
-  is shared with Relora and TidyNote.
+  is shared with other apps on the team.
 - `docs/compile-risk.md`: add an entry (file:line) for every SDK call
   written from memory; delete it once it compiles in CI.
 
