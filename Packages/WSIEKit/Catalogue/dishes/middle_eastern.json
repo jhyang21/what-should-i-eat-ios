@@ -1,0 +1,1779 @@
+{
+ "cuisine": "middle_eastern",
+ "dishes": [
+  {
+   "id": "chicken-shawarma-wrap",
+   "name": "Chicken shawarma wrap",
+   "aliases": [
+    "chicken shawarma sandwich",
+    "shawarma wrap"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "late": 0.7,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "soft"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.85,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "yogurt",
+    "garlic",
+    "lemon",
+    "vegetable_oil",
+    "cumin",
+    "paprika",
+    "turmeric",
+    "pita",
+    "toum",
+    "tahini_sauce",
+    "pickle",
+    "tomato",
+    "onion"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal"
+   ],
+   "search": {
+    "term": "chicken shawarma",
+    "alt": [
+     "shawarma wrap",
+     "chicken shawarma sandwich"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/chicken-shawarma-wrap",
+   "blurb": "Spiced shaved chicken, garlic sauce and pickles rolled in warm pita",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "beef-shawarma-plate",
+   "name": "Beef shawarma plate",
+   "aliases": [
+    "beef shawarma platter",
+    "shawarma plate"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "beef",
+    "vegetable_oil",
+    "white_vinegar",
+    "garlic",
+    "cumin",
+    "paprika",
+    "cinnamon",
+    "clove",
+    "basmati_rice",
+    "vermicelli",
+    "butter",
+    "chicken_bouillon",
+    "hummus",
+    "tahini_sauce",
+    "pita",
+    "tomato",
+    "cucumber",
+    "onion",
+    "parsley",
+    "pickle"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "halal"
+   ],
+   "search": {
+    "term": "beef shawarma",
+    "alt": [
+     "shawarma plate",
+     "shawarma platter"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/beef-shawarma-plate",
+   "blurb": "Spiced shaved beef over rice with hummus, salad, pickles and pita",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chicken-and-rice-platter",
+   "name": "Chicken and rice platter",
+   "aliases": [
+    "chicken over rice",
+    "chicken platter"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "fluffy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "yogurt",
+    "garlic",
+    "lemon",
+    "vegetable_oil",
+    "cumin",
+    "paprika",
+    "turmeric",
+    "basmati_rice",
+    "vermicelli",
+    "butter",
+    "chicken_bouillon",
+    "toum",
+    "tahini_sauce",
+    "pita",
+    "lettuce",
+    "tomato",
+    "cucumber",
+    "onion"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "halal"
+   ],
+   "search": {
+    "term": "chicken over rice",
+    "alt": [
+     "chicken platter",
+     "middle eastern chicken"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/chicken-and-rice-platter",
+   "blurb": "Spiced chicken over buttery vermicelli rice with salad, garlic sauce and pita",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "falafel-wrap",
+   "name": "Falafel wrap",
+   "aliases": [
+    "falafel sandwich",
+    "falafel pita"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7,
+    "late": 0.5,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "chickpea",
+    "wheat_flour",
+    "onion",
+    "garlic",
+    "parsley",
+    "cilantro",
+    "cumin",
+    "coriander_seed",
+    "vegetable_oil",
+    "pita",
+    "tahini_sauce",
+    "tomato",
+    "cucumber",
+    "lettuce",
+    "pickle"
+   ],
+   "sometimes": [
+    "tzatziki"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "meat"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "falafel wrap",
+    "alt": [
+     "falafel sandwich",
+     "falafel"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/falafel-wrap",
+   "blurb": "Fried chickpea fritters, tahini, salad and pickles in warm pita",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "shish-tawook",
+   "name": "Shish tawook (chicken kebab)",
+   "aliases": [
+    "chicken tawook",
+    "chicken kebab",
+    "shish taouk"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 2,
+    "price": 3
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.65,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "yogurt",
+    "lemon",
+    "garlic",
+    "olive_oil",
+    "paprika",
+    "black_pepper",
+    "toum",
+    "pita",
+    "tomato",
+    "onion",
+    "pickle"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "halal"
+   ],
+   "search": {
+    "term": "shish tawook",
+    "alt": [
+     "chicken kebab",
+     "shish taouk",
+     "chicken skewers"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/shish-tawook",
+   "blurb": "Yogurt-marinated chicken skewers with garlic sauce, grilled tomato and pita",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "lamb-kofta",
+   "name": "Lamb kofta kebab",
+   "aliases": [
+    "kafta",
+    "lamb kafta",
+    "kofta kebab"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 2,
+    "price": 3
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "lamb"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "ground_lamb",
+    "onion",
+    "parsley",
+    "cumin",
+    "coriander_seed",
+    "cinnamon",
+    "black_pepper",
+    "paprika",
+    "pita",
+    "tahini_sauce",
+    "tomato",
+    "sumac",
+    "basmati_rice",
+    "vermicelli",
+    "butter",
+    "chicken_bouillon"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "halal"
+   ],
+   "search": {
+    "term": "lamb kofta",
+    "alt": [
+     "kafta",
+     "kofta kebab",
+     "lamb kebab"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/lamb-kofta",
+   "blurb": "Grilled spiced ground lamb skewers with pita, tahini, tomato and sumac onions",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mixed-grill",
+   "name": "Mixed grill platter",
+   "aliases": [
+    "mixed grill",
+    "meat combo platter",
+    "kebab combo"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.6,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 0,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken",
+    "lamb"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "lamb",
+    "ground_lamb",
+    "yogurt",
+    "lemon",
+    "garlic",
+    "olive_oil",
+    "paprika",
+    "cumin",
+    "parsley",
+    "onion",
+    "basmati_rice",
+    "vermicelli",
+    "butter",
+    "chicken_bouillon",
+    "hummus",
+    "toum",
+    "pita",
+    "tomato"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "halal"
+   ],
+   "search": {
+    "term": "mixed grill",
+    "alt": [
+     "kebab platter",
+     "mixed kebab platter",
+     "meat combo"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/mixed-grill",
+   "blurb": "Chicken, lamb and kofta skewers with rice, hummus, grilled tomato and pita",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mujaddara",
+   "name": "Mujaddara",
+   "aliases": [
+    "mujadara",
+    "mudardara",
+    "lentils and rice"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.8,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "lentil",
+    "white_rice",
+    "onion",
+    "wheat_flour",
+    "vegetable_oil",
+    "olive_oil",
+    "cumin",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "mujaddara",
+    "alt": [
+     "mujadara",
+     "lentils and rice"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/mujaddara",
+   "blurb": "Brown lentils and rice topped with deeply fried onions",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "ful-medames",
+   "name": "Ful medames",
+   "aliases": [
+    "foul",
+    "ful",
+    "fava beans",
+    "fava bean stew"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.8,
+    "lunch": 0.4,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "fava_bean",
+    "olive_oil",
+    "lemon",
+    "garlic",
+    "cumin",
+    "parsley",
+    "tomato",
+    "onion",
+    "chili_pepper",
+    "pita"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "ful medames",
+    "alt": [
+     "foul",
+     "fava beans"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/ful-medames",
+   "blurb": "Mashed fava beans with olive oil, lemon, garlic and cumin, with pita",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "shakshuka",
+   "name": "Shakshuka",
+   "aliases": [
+    "shakshouka",
+    "eggs in tomato sauce"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 1,
+    "lunch": 0.5,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "soft"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "egg",
+    "tomato",
+    "onion",
+    "bell_pepper",
+    "garlic",
+    "olive_oil",
+    "cumin",
+    "paprika",
+    "chili_pepper",
+    "feta",
+    "parsley",
+    "pita"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "shakshuka",
+    "alt": [
+     "shakshouka",
+     "poached eggs tomato"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/shakshuka",
+   "blurb": "Eggs poached in spiced tomato and pepper sauce with feta and pita",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "manakish-zaatar",
+   "name": "Za'atar manakish",
+   "aliases": [
+    "manakeesh",
+    "manoushe",
+    "zaatar flatbread"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "bread",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.6,
+    "lunch": 0.6,
+    "afternoon": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "wheat_flour",
+    "olive_oil",
+    "zaatar",
+    "sesame_seed",
+    "sumac",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "dairy",
+    "animal_product"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "manakish",
+    "alt": [
+     "manakeesh",
+     "zaatar bread",
+     "lebanese bakery"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/manakish-zaatar",
+   "blurb": "Soft flatbread baked with olive oil and za'atar",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "lahmajoun",
+   "name": "Lahmajoun",
+   "aliases": [
+    "lahmacun",
+    "armenian pizza",
+    "turkish pizza"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "bread",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.7,
+    "afternoon": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "lamb",
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "wheat_flour",
+    "ground_lamb",
+    "ground_beef",
+    "onion",
+    "tomato",
+    "bell_pepper",
+    "garlic",
+    "parsley",
+    "paprika",
+    "pomegranate_molasses",
+    "olive_oil",
+    "lemon"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "lahmajoun",
+    "alt": [
+     "lahmacun",
+     "armenian pizza"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/lahmajoun",
+   "blurb": "Thin flatbread topped with spiced minced lamb and beef, tomato and herbs",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "lentil-soup",
+   "name": "Lebanese lentil soup",
+   "aliases": [
+    "shorbet adas",
+    "red lentil soup"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7,
+    "afternoon": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soupy",
+    "soft"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "lentil",
+    "onion",
+    "carrot",
+    "celery",
+    "potato",
+    "garlic",
+    "cumin",
+    "olive_oil",
+    "lemon",
+    "vegetable_stock",
+    "salt"
+   ],
+   "sometimes": [
+    "chicken_stock"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "halal"
+   ],
+   "search": {
+    "term": "lentil soup",
+    "alt": [
+     "lebanese lentil soup",
+     "red lentil soup"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/lentil-soup",
+   "blurb": "Smooth red lentil soup with cumin and lemon",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "hummus",
+   "name": "Hummus with pita",
+   "aliases": [
+    "hummus plate",
+    "hummus and pita"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.8,
+    "afternoon": 0.6,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.85,
+   "availability": 5,
+   "ingredients": [
+    "chickpea",
+    "tahini",
+    "lemon",
+    "garlic",
+    "olive_oil",
+    "cumin",
+    "paprika",
+    "salt",
+    "pita"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "hummus",
+    "alt": [
+     "hummus and pita",
+     "hummus plate"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/hummus",
+   "blurb": "Creamy chickpea and tahini dip with olive oil and warm pita",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "baba-ghanoush",
+   "name": "Baba ghanoush",
+   "aliases": [
+    "baba ganoush",
+    "smoky eggplant dip"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.8,
+    "afternoon": 0.4
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "baba_ghanoush",
+    "olive_oil",
+    "parsley",
+    "pita"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "baba ghanoush",
+    "alt": [
+     "baba ganoush",
+     "eggplant dip"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/baba-ghanoush",
+   "blurb": "Smoky mashed eggplant with tahini and lemon, served with pita",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "kibbeh",
+   "name": "Fried kibbeh",
+   "aliases": [
+    "kibbe",
+    "kubba",
+    "kibbeh balls"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "dinner": 0.9,
+    "lunch": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "beef",
+    "lamb"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "bulgur",
+    "ground_beef",
+    "ground_lamb",
+    "onion",
+    "pine_nut",
+    "cinnamon",
+    "black_pepper",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "kibbeh",
+    "alt": [
+     "kibbe",
+     "fried kibbeh",
+     "kubba"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/kibbeh",
+   "blurb": "Crisp bulgur shells filled with spiced minced meat, onion and pine nuts",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "grilled-halloumi",
+   "name": "Grilled halloumi",
+   "aliases": [
+    "halloumi",
+    "halloumi cheese"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.7,
+    "brunch": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "creamy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "halloumi",
+    "olive_oil",
+    "lemon",
+    "tomato",
+    "mint",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grilled halloumi",
+    "alt": [
+     "halloumi",
+     "halloumi cheese"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/grilled-halloumi",
+   "blurb": "Seared salty halloumi with lemon, olive oil, tomato and mint",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "tabbouleh",
+   "name": "Tabbouleh",
+   "aliases": [
+    "tabouli",
+    "tabouleh"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "salad",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.55,
+   "availability": 4,
+   "ingredients": [
+    "parsley",
+    "bulgur",
+    "tomato",
+    "mint",
+    "scallion",
+    "lemon",
+    "olive_oil",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "tabbouleh",
+    "alt": [
+     "tabouli",
+     "tabouleh salad"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/tabbouleh",
+   "blurb": "Chopped parsley salad with bulgur, tomato, mint, lemon and olive oil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "fattoush",
+   "name": "Fattoush",
+   "aliases": [
+    "fattoush salad",
+    "lebanese bread salad"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "salad",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.7,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.45,
+   "availability": 4,
+   "ingredients": [
+    "romaine",
+    "tomato",
+    "cucumber",
+    "radish",
+    "scallion",
+    "mint",
+    "parsley",
+    "pita",
+    "vegetable_oil",
+    "sumac",
+    "pomegranate_molasses",
+    "olive_oil",
+    "lemon"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fattoush",
+    "alt": [
+     "fattoush salad",
+     "lebanese salad"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/fattoush",
+   "blurb": "Crisp salad with fried pita pieces, sumac and pomegranate-lemon dressing",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "kunafa",
+   "name": "Kunafa",
+   "aliases": [
+    "knafeh",
+    "kanafeh",
+    "kunafah"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.7,
+    "dinner": 0.6,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "creamy",
+    "sticky"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 2,
+   "ingredients": [
+    "kataifi",
+    "butter",
+    "mozzarella",
+    "cream",
+    "simple_syrup",
+    "orange_blossom_water",
+    "rose_water",
+    "pistachio"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "honey",
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "kunafa",
+    "alt": [
+     "knafeh",
+     "kanafeh",
+     "middle eastern dessert"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/kunafa",
+   "blurb": "Crisp shredded pastry over warm sweet cheese, soaked in fragrant syrup",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "turkish-coffee",
+   "name": "Turkish coffee",
+   "aliases": [
+    "arabic coffee",
+    "middle eastern coffee"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 0.4,
+    "afternoon": 0.8,
+    "dinner": 0.4,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "soupy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "coffee",
+    "sugar",
+    "cardamom"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "turkish coffee",
+    "alt": [
+     "arabic coffee"
+    ],
+    "fallback": "cafe"
+   },
+   "imageKey": "dish/turkish-coffee",
+   "blurb": "Strong, finely ground coffee simmered with sugar and served unfiltered",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mint-tea",
+   "name": "Mint tea",
+   "aliases": [
+    "moroccan mint tea",
+    "nana tea"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.5,
+    "breakfast": 0.3,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soupy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "green_tea",
+    "mint",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "mint tea",
+    "alt": [
+     "moroccan mint tea"
+    ],
+    "fallback": "cafe"
+   },
+   "imageKey": "dish/mint-tea",
+   "blurb": "Hot green tea steeped with fresh mint and sugar",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

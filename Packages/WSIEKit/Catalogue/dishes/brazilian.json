@@ -1,0 +1,696 @@
+{
+ "cuisine": "brazilian",
+ "dishes": [
+  {
+   "id": "picanha",
+   "name": "Picanha",
+   "aliases": [
+    "Brazilian steak"
+   ],
+   "cuisines": [
+    "brazilian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "beef",
+    "garlic",
+    "butter",
+    "white_rice",
+    "vinaigrette",
+    "cassava_flour",
+    "bacon",
+    "egg",
+    "onion"
+   ],
+   "sometimes": [
+    "chicken_bouillon"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "picanha",
+    "alt": [
+     "brazilian steakhouse",
+     "brazilian steak"
+    ],
+    "fallback": "brazilian"
+   },
+   "imageKey": "dish/picanha",
+   "blurb": "Grilled sirloin cap with rice, farofa and tomato vinaigrette",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "feijoada",
+   "name": "Feijoada",
+   "aliases": [
+    "feijoada completa",
+    "brazilian black bean stew"
+   ],
+   "cuisines": [
+    "brazilian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 1,
+    "comfort": 4,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "pork",
+    "beef",
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.45,
+   "availability": 2,
+   "ingredients": [
+    "black_bean",
+    "carne_seca",
+    "linguica",
+    "bacon",
+    "pork_ribs",
+    "onion",
+    "garlic",
+    "bay_leaf",
+    "vegetable_oil",
+    "white_rice",
+    "collard_greens",
+    "cassava_flour",
+    "butter",
+    "orange",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "feijoada",
+    "alt": [
+     "feijoada completa",
+     "brazilian black bean stew"
+    ],
+    "fallback": "brazilian"
+   },
+   "imageKey": "dish/feijoada",
+   "blurb": "Black beans stewed with pork, sausage and dried beef; rice, greens, farofa",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "moqueca",
+   "name": "Moqueca",
+   "aliases": [
+    "Brazilian fish stew"
+   ],
+   "cuisines": [
+    "brazilian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 1,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "saucy",
+    "tender"
+   ],
+   "proteins": [
+    "fish",
+    "shellfish"
+   ],
+   "seasons": {
+    "winter": 1.1
+   },
+   "popularity": 0.4,
+   "availability": 2,
+   "ingredients": [
+    "fish",
+    "shrimp",
+    "coconut_milk",
+    "dende_oil",
+    "onion",
+    "bell_pepper",
+    "tomato",
+    "cilantro",
+    "lime",
+    "garlic",
+    "white_rice",
+    "chili_pepper"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "moqueca",
+    "alt": [
+     "brazilian fish stew",
+     "moqueca baiana"
+    ],
+    "fallback": "brazilian"
+   },
+   "imageKey": "dish/moqueca",
+   "blurb": "Fish and shrimp stewed in coconut milk and palm oil, with rice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pao-de-queijo",
+   "name": "Pão de queijo",
+   "aliases": [
+    "Brazilian cheese bread"
+   ],
+   "cuisines": [
+    "brazilian"
+   ],
+   "course": "snack",
+   "format": "bread",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.6,
+    "afternoon": 0.8,
+    "lunch": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soft"
+   ],
+   "proteins": [
+    "cheese",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "tapioca",
+    "egg",
+    "milk",
+    "parmesan",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "gluten_free",
+    "halal",
+    "kosher",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free",
+    "vegetarian"
+   ],
+   "search": {
+    "term": "pao de queijo",
+    "alt": [
+     "brazilian cheese bread"
+    ],
+    "fallback": "brazilian"
+   },
+   "imageKey": "dish/pao-de-queijo",
+   "blurb": "Warm, chewy cheese rolls made with tapioca starch",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "coxinha",
+   "name": "Coxinha",
+   "aliases": [],
+   "cuisines": [
+    "brazilian"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.7,
+    "afternoon": 0.8,
+    "late": 0.4,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 3,
+   "ingredients": [
+    "wheat_flour",
+    "chicken_bouillon",
+    "chicken",
+    "cream_cheese",
+    "butter",
+    "onion",
+    "breadcrumbs",
+    "egg",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "coxinha",
+    "alt": [
+     "brazilian chicken croquette"
+    ],
+    "fallback": "brazilian"
+   },
+   "imageKey": "dish/coxinha",
+   "blurb": "Teardrop fritter of shredded chicken and cream cheese in a crisp crust",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pastel",
+   "name": "Pastel (fried pastry)",
+   "aliases": [
+    "Pastel de carne"
+   ],
+   "cuisines": [
+    "brazilian"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.7,
+    "afternoon": 0.8,
+    "late": 0.4,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "flaky"
+   ],
+   "proteins": [
+    "beef",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "pastel_dough",
+    "ground_beef",
+    "onion",
+    "olive",
+    "egg",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "dairy",
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "pastel",
+    "alt": [
+     "brazilian pastel",
+     "pasteis"
+    ],
+    "fallback": "brazilian"
+   },
+   "imageKey": "dish/pastel",
+   "blurb": "Crisp fried pastry filled with seasoned ground beef, olive and egg",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "brigadeiros",
+   "name": "Brigadeiros",
+   "aliases": [
+    "Brigadeiro"
+   ],
+   "cuisines": [
+    "brazilian"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.3,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 2,
+   "ingredients": [
+    "condensed_milk",
+    "cocoa_powder",
+    "butter",
+    "chocolate_sprinkles",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "brigadeiros",
+    "alt": [
+     "brigadeiro",
+     "brazilian chocolate truffles"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/brigadeiros",
+   "blurb": "Fudgy chocolate truffles of condensed milk, rolled in sprinkles",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "brazilian-lemonade",
+   "name": "Brazilian lemonade",
+   "aliases": [
+    "Limonada suíça"
+   ],
+   "cuisines": [
+    "brazilian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.9,
+    "dinner": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "lime",
+    "condensed_milk",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "gluten_free",
+    "halal",
+    "kosher",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free",
+    "vegetarian"
+   ],
+   "search": {
+    "term": "brazilian lemonade",
+    "alt": [
+     "limonada suica"
+    ],
+    "fallback": "brazilian"
+   },
+   "imageKey": "dish/brazilian-lemonade",
+   "blurb": "Limes blended with sugar and sweetened condensed milk, served iced",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "caipirinha",
+   "name": "Caipirinha",
+   "aliases": [],
+   "cuisines": [
+    "brazilian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "dinner": 0.8,
+    "late": 0.7,
+    "afternoon": 0.4
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.7
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "cachaca",
+    "lime",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "gluten_free",
+    "kosher",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free",
+    "vegan",
+    "vegetarian"
+   ],
+   "search": {
+    "term": "caipirinha",
+    "alt": [
+     "brazilian cocktail"
+    ],
+    "fallback": "cocktail bars"
+   },
+   "imageKey": "dish/caipirinha",
+   "blurb": "Cachaça muddled with lime and sugar over ice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1382 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "light_or_hearty",
+      "kind": "pair",
+      "axis": "rich",
+      "stage": "broad",
+      "prompt": "Light bite or something hearty?",
+      "imageKey": "question/light_or_hearty",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Light",
+          "match": {"attr": "rich", "table": [1, 0.9, 0.5, 0.1, 0]},
+          "reasonPhrase": "light",
+          "imageKey": "question/light_or_hearty/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Hearty",
+          "match": {"attr": "rich", "table": [0, 0.1, 0.5, 0.9, 1]},
+          "reasonPhrase": "hearty",
+          "imageKey": "question/light_or_hearty/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "warm_or_cold",
+      "kind": "pair",
+      "axis": "temp",
+      "stage": "broad",
+      "prompt": "Warm and cozy, or cool and fresh?",
+      "imageKey": "question/warm_or_cold",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Warm",
+          "match": {"attr": "temp", "table": [0, 0.1, 0.5, 0.9, 1]},
+          "reasonPhrase": "warm",
+          "imageKey": "question/warm_or_cold/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Cool",
+          "match": {"attr": "temp", "table": [1, 0.9, 0.5, 0.1, 0]},
+          "reasonPhrase": "cool",
+          "imageKey": "question/warm_or_cold/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "mild_or_spicy",
+      "kind": "pair",
+      "axis": "spice",
+      "stage": "broad",
+      "prompt": "How about heat?",
+      "imageKey": "question/mild_or_spicy",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Mild",
+          "match": {"attr": "spice", "table": [1, 0.9, 0.5, 0.1, 0]},
+          "reasonPhrase": "mild",
+          "imageKey": "question/mild_or_spicy/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Spicy",
+          "match": {"attr": "spice", "table": [0, 0.1, 0.5, 0.9, 1]},
+          "reasonPhrase": "spicy",
+          "imageKey": "question/mild_or_spicy/b"
+        },
+        {"id": "either", "role": "either", "label": "Don't mind", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "soft_or_crunchy",
+      "kind": "pair",
+      "axis": "texture",
+      "stage": "broad",
+      "prompt": "Soft or crunchy?",
+      "imageKey": "question/soft_or_crunchy",
+      "reliability": 0.18,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Soft",
+          "match": {"in": "textures", "values": ["soft", "creamy", "soupy", "tender", "fluffy", "saucy"], "hit": 0.9, "miss": 0.15},
+          "reasonPhrase": "soft",
+          "imageKey": "question/soft_or_crunchy/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Crunchy",
+          "match": {"in": "textures", "values": ["crispy", "crunchy", "flaky"], "hit": 0.9, "miss": 0.15},
+          "reasonPhrase": "crunchy",
+          "imageKey": "question/soft_or_crunchy/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "affordable_or_treat",
+      "kind": "pair",
+      "axis": "price",
+      "stage": "broad",
+      "prompt": "Keeping it easy on the wallet, or treating yourself?",
+      "imageKey": "question/affordable_or_treat",
+      "reliability": 0.18,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Affordable",
+          "match": {"attr": "price", "table": [1, 1, 0.6, 0.15, 0]},
+          "reasonPhrase": "easy on the wallet",
+          "imageKey": "question/affordable_or_treat/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Treat",
+          "match": {"attr": "price", "table": [0, 0, 0.3, 0.8, 1]},
+          "reasonPhrase": "a proper treat",
+          "imageKey": "question/affordable_or_treat/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "healthy_or_comfort",
+      "kind": "pair",
+      "axis": "wholesome",
+      "stage": "broad",
+      "prompt": "Something wholesome, or pure comfort?",
+      "imageKey": "question/healthy_or_comfort",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Wholesome",
+          "match": {"mean": [{"attr": "fresh", "table": [0, 0.1, 0.5, 0.9, 1]}, {"attr": "rich", "table": [1, 0.9, 0.5, 0.1, 0]}]},
+          "reasonPhrase": "fresh and wholesome",
+          "imageKey": "question/healthy_or_comfort/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Comfort",
+          "match": {"attr": "comfort", "table": [0, 0.1, 0.5, 0.9, 1]},
+          "reasonPhrase": "pure comfort",
+          "imageKey": "question/healthy_or_comfort/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "classic_or_adventurous",
+      "kind": "pair",
+      "axis": "familiar",
+      "stage": "broad",
+      "prompt": "A sure thing, or something new?",
+      "imageKey": "question/classic_or_adventurous",
+      "reliability": 0.18,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Classic",
+          "match": {"attr": "familiar", "table": [0, 0.1, 0.5, 0.9, 1]},
+          "reasonPhrase": "a classic",
+          "imageKey": "question/classic_or_adventurous/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Adventurous",
+          "match": {"attr": "familiar", "table": [1, 0.9, 0.5, 0.1, 0]},
+          "reasonPhrase": "a little adventurous",
+          "imageKey": "question/classic_or_adventurous/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "fast_or_wait",
+      "kind": "pair",
+      "axis": "speed",
+      "stage": "broad",
+      "prompt": "In a hurry?",
+      "imageKey": "question/fast_or_wait",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Fast",
+          "match": {"attr": "speed", "table": [0, 0.1, 0.5, 0.9, 1]},
+          "reasonPhrase": "quick",
+          "imageKey": "question/fast_or_wait/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Happy to wait",
+          "match": {"attr": "speed", "table": [1, 0.9, 0.7, 0.5, 0.4]},
+          "reasonPhrase": "worth the wait",
+          "imageKey": "question/fast_or_wait/b"
+        },
+        {"id": "either", "role": "either", "label": "Either way", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "noodles_or_rice",
+      "kind": "pair",
+      "axis": "starch",
+      "stage": "mid",
+      "prompt": "Noodles or rice?",
+      "imageKey": "question/noodles_or_rice",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Noodles",
+          "match": {"in": "format", "values": ["noodles", "noodle_soup"], "hit": 1, "miss": 0},
+          "reasonPhrase": "noodles",
+          "imageKey": "question/noodles_or_rice/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Rice",
+          "match": {
+            "min": [
+              {"in": "format", "values": ["drink"], "hit": 0, "miss": 1},
+              {
+                "max": [
+                  {"in": "format", "values": ["rice"], "hit": 1, "miss": 0},
+                  {
+                    "in": "ingredients",
+                    "values": ["white_rice", "jasmine_rice", "basmati_rice", "brown_rice", "sticky_rice", "sushi_rice", "arborio_rice"],
+                    "hit": 0.8,
+                    "miss": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "reasonPhrase": "rice",
+          "imageKey": "question/noodles_or_rice/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "sweet_or_savory",
+      "kind": "pair",
+      "axis": "sweet",
+      "stage": "broad",
+      "prompt": "Sweet or savory?",
+      "imageKey": "question/sweet_or_savory",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Savory",
+          "match": {
+            "not": {
+              "max": [
+                {"in": "course", "values": ["dessert"], "hit": 1, "miss": 0},
+                {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0},
+                {"in": "format", "values": ["drink"], "hit": 0.5, "miss": 0}
+              ]
+            }
+          },
+          "reasonPhrase": "savory",
+          "imageKey": "question/sweet_or_savory/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Sweet",
+          "match": {
+            "max": [
+              {"in": "course", "values": ["dessert"], "hit": 1, "miss": 0},
+              {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0},
+              {"in": "format", "values": ["drink"], "hit": 0.5, "miss": 0}
+            ]
+          },
+          "reasonPhrase": "sweet",
+          "imageKey": "question/sweet_or_savory/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "meal_or_bite",
+      "kind": "pair",
+      "axis": "size",
+      "stage": "mid",
+      "prompt": "A full meal or just a bite?",
+      "imageKey": "question/meal_or_bite",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Full meal",
+          "match": {"in": "course", "values": ["main"], "hit": 1, "miss": 0.1},
+          "reasonPhrase": "a proper meal",
+          "imageKey": "question/meal_or_bite/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Just a bite",
+          "match": {"in": "course", "values": ["snack", "side", "dessert", "drink"], "hit": 1, "miss": 0.1},
+          "reasonPhrase": "a light bite",
+          "imageKey": "question/meal_or_bite/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "hands_or_fork",
+      "kind": "pair",
+      "axis": "handheld",
+      "stage": "mid",
+      "prompt": "Eat it with your hands, or sit down with a fork?",
+      "imageKey": "question/hands_or_fork",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Hands",
+          "match": {"in": "format", "values": ["handheld", "bread", "pastry"], "hit": 1, "miss": 0.05},
+          "reasonPhrase": "easy to eat with your hands",
+          "imageKey": "question/hands_or_fork/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Fork",
+          "match": {"in": "format", "values": ["plate", "bowl", "rice", "noodles", "salad", "noodle_soup", "soup"], "hit": 1, "miss": 0.05},
+          "reasonPhrase": "a sit-down plate",
+          "imageKey": "question/hands_or_fork/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "meat_or_veggie",
+      "kind": "pair",
+      "axis": "protein_kind",
+      "stage": "mid",
+      "prompt": "Meat or veggie?",
+      "imageKey": "question/meat_or_veggie",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Meat",
+          "match": {
+            "in": "proteins",
+            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish"],
+            "hit": 1,
+            "miss": 0.05
+          },
+          "reasonPhrase": "meaty",
+          "imageKey": "question/meat_or_veggie/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Veggie",
+          "match": {
+            "in": "proteins",
+            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish"],
+            "hit": 0.05,
+            "miss": 1
+          },
+          "reasonPhrase": "veggie-forward",
+          "imageKey": "question/meat_or_veggie/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "land_or_sea",
+      "kind": "pair",
+      "axis": "protein_source",
+      "stage": "mid",
+      "prompt": "From the land or the sea?",
+      "imageKey": "question/land_or_sea",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Land",
+          "match": {"in": "proteins", "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat"], "hit": 1, "miss": 0.1},
+          "reasonPhrase": "meaty",
+          "imageKey": "question/land_or_sea/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Sea",
+          "match": {"in": "proteins", "values": ["fish", "shellfish"], "hit": 1, "miss": 0.05},
+          "reasonPhrase": "from the sea",
+          "imageKey": "question/land_or_sea/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "saucy_or_dry",
+      "kind": "pair",
+      "axis": "sauce",
+      "stage": "mid",
+      "prompt": "Saucy or dry and crisp?",
+      "imageKey": "question/saucy_or_dry",
+      "reliability": 0.18,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Saucy",
+          "match": {"in": "textures", "values": ["saucy", "soupy", "creamy"], "hit": 0.9, "miss": 0.15},
+          "reasonPhrase": "saucy",
+          "imageKey": "question/saucy_or_dry/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Crisp",
+          "match": {"in": "textures", "values": ["crispy", "crunchy", "chewy"], "hit": 0.9, "miss": 0.15},
+          "reasonPhrase": "crisp",
+          "imageKey": "question/saucy_or_dry/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "solo_or_share",
+      "kind": "pair",
+      "axis": "share",
+      "stage": "specific",
+      "prompt": "Just for you, or sharing with the table?",
+      "imageKey": "question/solo_or_share",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "a",
+          "role": "a",
+          "label": "Just me",
+          "match": {"in": "format", "values": ["shareable"], "hit": 0.2, "miss": 1},
+          "reasonPhrase": "just right for one",
+          "imageKey": "question/solo_or_share/a"
+        },
+        {
+          "id": "b",
+          "role": "b",
+          "label": "Sharing",
+          "match": {"in": "format", "values": ["shareable"], "hit": 1, "miss": 0.3},
+          "reasonPhrase": "good for sharing",
+          "imageKey": "question/solo_or_share/b"
+        },
+        {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_spicy",
+      "kind": "ternary",
+      "axis": "spice",
+      "stage": "mid",
+      "prompt": "Feeling like some heat?",
+      "imageKey": "question/want_spicy",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Bring it",
+          "match": {"attr": "spice", "table": [0, 0.1, 0.5, 0.9, 1]},
+          "reasonPhrase": "spicy"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Keep it mild",
+          "match": {"not": {"attr": "spice", "table": [0, 0.1, 0.5, 0.9, 1]}},
+          "reasonPhrase": "not too spicy"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_hot",
+      "kind": "ternary",
+      "axis": "temp",
+      "stage": "mid",
+      "prompt": "Want something hot?",
+      "imageKey": "question/want_hot",
+      "reliability": 0.12,
+      "options": [
+        {"id": "yes", "role": "yes", "label": "Yes", "match": {"attr": "temp", "table": [0, 0.1, 0.5, 0.9, 1]}, "reasonPhrase": "warm"},
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"attr": "temp", "table": [0, 0.1, 0.5, 0.9, 1]}},
+          "reasonPhrase": "cool"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_light",
+      "kind": "ternary",
+      "axis": "rich",
+      "stage": "mid",
+      "prompt": "Keeping it light today?",
+      "imageKey": "question/want_light",
+      "reliability": 0.12,
+      "options": [
+        {"id": "yes", "role": "yes", "label": "Yes", "match": {"attr": "rich", "table": [1, 0.9, 0.5, 0.1, 0]}, "reasonPhrase": "light"},
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"attr": "rich", "table": [1, 0.9, 0.5, 0.1, 0]}},
+          "reasonPhrase": "hearty"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_comfort",
+      "kind": "ternary",
+      "axis": "wholesome",
+      "stage": "mid",
+      "prompt": "Need some comfort food?",
+      "imageKey": "question/want_comfort",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"attr": "comfort", "table": [0, 0.1, 0.5, 0.9, 1]},
+          "reasonPhrase": "pure comfort"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"attr": "comfort", "table": [0, 0.1, 0.5, 0.9, 1]}},
+          "reasonPhrase": "on the fresher side"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_fresh",
+      "kind": "ternary",
+      "axis": "fresh",
+      "stage": "mid",
+      "prompt": "Craving something fresh and crisp?",
+      "imageKey": "question/want_fresh",
+      "reliability": 0.12,
+      "options": [
+        {"id": "yes", "role": "yes", "label": "Yes", "match": {"attr": "fresh", "table": [0, 0.1, 0.5, 0.9, 1]}, "reasonPhrase": "fresh"},
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"attr": "fresh", "table": [0, 0.1, 0.5, 0.9, 1]}},
+          "reasonPhrase": "rich and cooked-down"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_new",
+      "kind": "ternary",
+      "axis": "familiar",
+      "stage": "specific",
+      "prompt": "Up for something new?",
+      "imageKey": "question/want_new",
+      "reliability": 0.18,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"attr": "familiar", "table": [1, 0.9, 0.5, 0.1, 0]},
+          "reasonPhrase": "a little adventurous"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"attr": "familiar", "table": [1, 0.9, 0.5, 0.1, 0]}},
+          "reasonPhrase": "a familiar favorite"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_fast",
+      "kind": "ternary",
+      "axis": "speed",
+      "stage": "mid",
+      "prompt": "Need it fast?",
+      "imageKey": "question/want_fast",
+      "reliability": 0.12,
+      "options": [
+        {"id": "yes", "role": "yes", "label": "Yes", "match": {"attr": "speed", "table": [0, 0.1, 0.5, 0.9, 1]}, "reasonPhrase": "quick"},
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"attr": "speed", "table": [0, 0.1, 0.5, 0.9, 1]}},
+          "reasonPhrase": "worth the wait"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_treat",
+      "kind": "ternary",
+      "axis": "price",
+      "stage": "specific",
+      "prompt": "Splurging a little?",
+      "imageKey": "question/want_treat",
+      "reliability": 0.18,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"attr": "price", "table": [0, 0, 0.3, 0.8, 1]},
+          "reasonPhrase": "a proper treat"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"attr": "price", "table": [0, 0, 0.3, 0.8, 1]}},
+          "reasonPhrase": "easy on the wallet"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_soup",
+      "kind": "ternary",
+      "axis": "soup",
+      "stage": "mid",
+      "prompt": "Soup kind of day?",
+      "imageKey": "question/want_soup",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"in": "format", "values": ["soup", "noodle_soup"], "hit": 1, "miss": 0},
+          "reasonPhrase": "soupy and warming"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"in": "format", "values": ["soup", "noodle_soup"], "hit": 1, "miss": 0}},
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_noodles",
+      "kind": "ternary",
+      "axis": "starch",
+      "stage": "mid",
+      "prompt": "In the mood for noodles?",
+      "imageKey": "question/want_noodles",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"in": "format", "values": ["noodles", "noodle_soup"], "hit": 1, "miss": 0},
+          "reasonPhrase": "noodles"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"in": "format", "values": ["noodles", "noodle_soup"], "hit": 1, "miss": 0}},
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_rice",
+      "kind": "ternary",
+      "axis": "starch",
+      "stage": "mid",
+      "prompt": "Does rice sound good?",
+      "imageKey": "question/want_rice",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {
+            "min": [
+              {"in": "format", "values": ["drink"], "hit": 0, "miss": 1},
+              {
+                "max": [
+                  {"in": "format", "values": ["rice"], "hit": 1, "miss": 0},
+                  {
+                    "in": "ingredients",
+                    "values": ["white_rice", "jasmine_rice", "basmati_rice", "brown_rice", "sticky_rice", "sushi_rice", "arborio_rice"],
+                    "hit": 0.8,
+                    "miss": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "reasonPhrase": "rice"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {
+            "not": {
+              "min": [
+                {"in": "format", "values": ["drink"], "hit": 0, "miss": 1},
+                {
+                  "max": [
+                    {"in": "format", "values": ["rice"], "hit": 1, "miss": 0},
+                    {
+                      "in": "ingredients",
+                      "values": ["white_rice", "jasmine_rice", "basmati_rice", "brown_rice", "sticky_rice", "sushi_rice", "arborio_rice"],
+                      "hit": 0.8,
+                      "miss": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_bread",
+      "kind": "ternary",
+      "axis": "starch",
+      "stage": "specific",
+      "prompt": "Something with bread?",
+      "imageKey": "question/want_bread",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {
+            "max": [
+              {"in": "format", "values": ["bread", "handheld"], "hit": 0.9, "miss": 0},
+              {
+                "in": "ingredients",
+                "values": ["white_bread", "whole_wheat_bread", "sourdough", "baguette", "ciabatta", "focaccia", "rye_bread", "brioche", "burger_bun", "hot_dog_bun", "hoagie_roll", "bolillo", "cuban_bread", "pita", "naan", "roti", "paratha", "injera", "lavash", "flour_tortilla", "corn_tortilla", "bao_bun", "pizza_dough", "croissant", "biscuit"],
+                "hit": 0.8,
+                "miss": 0
+              }
+            ]
+          },
+          "reasonPhrase": "bready"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {
+            "not": {
+              "max": [
+                {"in": "format", "values": ["bread", "handheld"], "hit": 0.9, "miss": 0},
+                {
+                  "in": "ingredients",
+                  "values": ["white_bread", "whole_wheat_bread", "sourdough", "baguette", "ciabatta", "focaccia", "rye_bread", "brioche", "burger_bun", "hot_dog_bun", "hoagie_roll", "bolillo", "cuban_bread", "pita", "naan", "roti", "paratha", "injera", "lavash", "flour_tortilla", "corn_tortilla", "bao_bun", "pizza_dough", "croissant", "biscuit"],
+                  "hit": 0.8,
+                  "miss": 0
+                }
+              ]
+            }
+          },
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_sweet",
+      "kind": "ternary",
+      "axis": "sweet",
+      "stage": "mid",
+      "prompt": "Got a sweet tooth?",
+      "imageKey": "question/want_sweet",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {
+            "max": [
+              {"in": "course", "values": ["dessert"], "hit": 1, "miss": 0},
+              {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0},
+              {"in": "format", "values": ["drink"], "hit": 0.5, "miss": 0}
+            ]
+          },
+          "reasonPhrase": "sweet"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {
+            "not": {
+              "max": [
+                {"in": "course", "values": ["dessert"], "hit": 1, "miss": 0},
+                {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0},
+                {"in": "format", "values": ["drink"], "hit": 0.5, "miss": 0}
+              ]
+            }
+          },
+          "reasonPhrase": "savory"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_cheese",
+      "kind": "ternary",
+      "axis": "cheese",
+      "stage": "specific",
+      "prompt": "Cheesy?",
+      "imageKey": "question/want_cheese",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Extra cheesy",
+          "match": {
+            "min": [
+              {"in": "format", "values": ["drink"], "hit": 0, "miss": 1},
+              {
+                "max": [
+                  {"in": "proteins", "values": ["cheese"], "hit": 1, "miss": 0},
+                  {
+                    "in": "ingredients",
+                    "values": ["cheddar", "mozzarella", "parmesan", "pecorino", "ricotta", "feta", "goat_cheese", "blue_cheese", "swiss_cheese", "gruyere", "provolone", "american_cheese", "monterey_jack", "mascarpone", "halloumi", "paneer", "queso_fresco", "cotija", "oaxaca_cheese", "cheese_sauce", "cream_cheese"],
+                    "hit": 0.8,
+                    "miss": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "reasonPhrase": "cheesy"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Skip the cheese",
+          "match": {
+            "not": {
+              "min": [
+                {"in": "format", "values": ["drink"], "hit": 0, "miss": 1},
+                {
+                  "max": [
+                    {"in": "proteins", "values": ["cheese"], "hit": 1, "miss": 0},
+                    {
+                      "in": "ingredients",
+                      "values": ["cheddar", "mozzarella", "parmesan", "pecorino", "ricotta", "feta", "goat_cheese", "blue_cheese", "swiss_cheese", "gruyere", "provolone", "american_cheese", "monterey_jack", "mascarpone", "halloumi", "paneer", "queso_fresco", "cotija", "oaxaca_cheese", "cheese_sauce", "cream_cheese"],
+                      "hit": 0.8,
+                      "miss": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_crispy",
+      "kind": "ternary",
+      "axis": "texture",
+      "stage": "mid",
+      "prompt": "Something crispy or fried?",
+      "imageKey": "question/want_crispy",
+      "reliability": 0.15,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"in": "textures", "values": ["crispy", "crunchy"], "hit": 0.95, "miss": 0.05},
+          "reasonPhrase": "crispy"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"in": "textures", "values": ["crispy", "crunchy"], "hit": 0.95, "miss": 0.05}},
+          "reasonPhrase": "soft"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_creamy",
+      "kind": "ternary",
+      "axis": "creamy",
+      "stage": "specific",
+      "prompt": "Something creamy?",
+      "imageKey": "question/want_creamy",
+      "reliability": 0.15,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"in": "textures", "values": ["creamy"], "hit": 0.95, "miss": 0.1},
+          "reasonPhrase": "creamy"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"in": "textures", "values": ["creamy"], "hit": 0.95, "miss": 0.1}},
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_seafood",
+      "kind": "ternary",
+      "axis": "protein_source",
+      "stage": "mid",
+      "prompt": "Up for seafood?",
+      "imageKey": "question/want_seafood",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"in": "proteins", "values": ["fish", "shellfish"], "hit": 1, "miss": 0.05},
+          "reasonPhrase": "from the sea"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"in": "proteins", "values": ["fish", "shellfish"], "hit": 1, "miss": 0.05}},
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_meat",
+      "kind": "ternary",
+      "axis": "protein_kind",
+      "stage": "mid",
+      "prompt": "Want meat in it?",
+      "imageKey": "question/want_meat",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {
+            "in": "proteins",
+            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish"],
+            "hit": 1,
+            "miss": 0.05
+          },
+          "reasonPhrase": "meaty"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {
+            "not": {
+              "in": "proteins",
+              "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish"],
+              "hit": 1,
+              "miss": 0.05
+            }
+          },
+          "reasonPhrase": "veggie-forward"
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_eggs",
+      "kind": "ternary",
+      "axis": "egg",
+      "stage": "specific",
+      "prompt": "Eggs?",
+      "imageKey": "question/want_eggs",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"in": "proteins", "values": ["egg"], "hit": 1, "miss": 0.1},
+          "reasonPhrase": "eggy"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"in": "proteins", "values": ["egg"], "hit": 1, "miss": 0.1}},
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_salad",
+      "kind": "ternary",
+      "axis": "greens",
+      "stage": "specific",
+      "prompt": "A salad?",
+      "imageKey": "question/want_salad",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"in": "format", "values": ["salad"], "hit": 1, "miss": 0.05},
+          "reasonPhrase": "fresh and green"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"in": "format", "values": ["salad"], "hit": 1, "miss": 0.05}},
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_share",
+      "kind": "ternary",
+      "axis": "share",
+      "stage": "specific",
+      "prompt": "Sharing with others?",
+      "imageKey": "question/want_share",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"in": "format", "values": ["shareable"], "hit": 1, "miss": 0.3},
+          "reasonPhrase": "good for sharing"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"in": "format", "values": ["shareable"], "hit": 1, "miss": 0.3}},
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "want_handheld",
+      "kind": "ternary",
+      "axis": "handheld",
+      "stage": "mid",
+      "prompt": "Something you can eat with your hands?",
+      "imageKey": "question/want_handheld",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "yes",
+          "role": "yes",
+          "label": "Yes",
+          "match": {"in": "format", "values": ["handheld", "bread", "pastry"], "hit": 1, "miss": 0.05},
+          "reasonPhrase": "easy to eat with your hands"
+        },
+        {
+          "id": "no",
+          "role": "no",
+          "label": "Not really",
+          "match": {"not": {"in": "format", "values": ["handheld", "bread", "pastry"], "hit": 1, "miss": 0.05}},
+          "reasonPhrase": null
+        },
+        {"id": "not_sure", "role": "not_sure", "label": "Not sure", "match": null, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "pick_cuisine",
+      "kind": "multi",
+      "axis": "cuisine",
+      "stage": "specific",
+      "prompt": "Any of these calling to you?",
+      "imageKey": "question/pick_cuisine",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "american",
+          "role": "choice",
+          "label": "American & Southern",
+          "match": {"in": "cuisineFamily", "values": ["american"], "hit": 1, "miss": 0},
+          "reasonPhrase": "American comfort",
+          "imageKey": "question/pick_cuisine/american"
+        },
+        {
+          "id": "latin_caribbean",
+          "role": "choice",
+          "label": "Latin American & Caribbean",
+          "match": {"in": "cuisineFamily", "values": ["latin_caribbean"], "hit": 1, "miss": 0},
+          "reasonPhrase": "Latin flavors",
+          "imageKey": "question/pick_cuisine/latin_caribbean"
+        },
+        {
+          "id": "european",
+          "role": "choice",
+          "label": "Italian & European",
+          "match": {"in": "cuisineFamily", "values": ["european"], "hit": 1, "miss": 0},
+          "reasonPhrase": "European",
+          "imageKey": "question/pick_cuisine/european"
+        },
+        {
+          "id": "east_asian",
+          "role": "choice",
+          "label": "Chinese, Japanese & Korean",
+          "match": {"in": "cuisineFamily", "values": ["east_asian"], "hit": 1, "miss": 0},
+          "reasonPhrase": "East Asian",
+          "imageKey": "question/pick_cuisine/east_asian"
+        },
+        {
+          "id": "southeast_asian",
+          "role": "choice",
+          "label": "Thai, Vietnamese & Filipino",
+          "match": {"in": "cuisineFamily", "values": ["southeast_asian"], "hit": 1, "miss": 0},
+          "reasonPhrase": "Southeast Asian",
+          "imageKey": "question/pick_cuisine/southeast_asian"
+        },
+        {
+          "id": "south_asian",
+          "role": "choice",
+          "label": "Indian",
+          "match": {"in": "cuisineFamily", "values": ["south_asian"], "hit": 1, "miss": 0},
+          "reasonPhrase": "Indian",
+          "imageKey": "question/pick_cuisine/south_asian"
+        },
+        {
+          "id": "mediterranean",
+          "role": "choice",
+          "label": "Greek & Middle Eastern",
+          "match": {"in": "cuisineFamily", "values": ["mediterranean"], "hit": 1, "miss": 0},
+          "reasonPhrase": "Mediterranean",
+          "imageKey": "question/pick_cuisine/mediterranean"
+        },
+        {
+          "id": "african",
+          "role": "choice",
+          "label": "Ethiopian",
+          "match": {"in": "cuisineFamily", "values": ["african"], "hit": 1, "miss": 0},
+          "reasonPhrase": "Ethiopian",
+          "imageKey": "question/pick_cuisine/african"
+        },
+        {"id": "surprise", "role": "surprise", "label": "Surprise me", "match": {"const": 1}, "reasonPhrase": null}
+      ],
+      "dynamicOptions": true
+    },
+    {
+      "id": "pick_protein",
+      "kind": "multi",
+      "axis": "protein",
+      "stage": "specific",
+      "prompt": "What sounds best?",
+      "imageKey": "question/pick_protein",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "chicken",
+          "role": "choice",
+          "label": "Chicken",
+          "match": {"in": "proteins", "values": ["chicken", "duck", "turkey"], "hit": 1, "miss": 0},
+          "reasonPhrase": "chicken",
+          "imageKey": "question/pick_protein/chicken"
+        },
+        {
+          "id": "beef",
+          "role": "choice",
+          "label": "Beef or lamb",
+          "match": {"in": "proteins", "values": ["beef", "lamb", "goat"], "hit": 1, "miss": 0},
+          "reasonPhrase": "beefy",
+          "imageKey": "question/pick_protein/beef"
+        },
+        {
+          "id": "pork",
+          "role": "choice",
+          "label": "Pork",
+          "match": {"in": "proteins", "values": ["pork"], "hit": 1, "miss": 0},
+          "reasonPhrase": "porky",
+          "imageKey": "question/pick_protein/pork"
+        },
+        {
+          "id": "seafood",
+          "role": "choice",
+          "label": "Seafood",
+          "match": {"in": "proteins", "values": ["fish", "shellfish"], "hit": 1, "miss": 0},
+          "reasonPhrase": "from the sea",
+          "imageKey": "question/pick_protein/seafood"
+        },
+        {
+          "id": "veggie",
+          "role": "choice",
+          "label": "Veggie",
+          "match": {
+            "in": "proteins",
+            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish"],
+            "hit": 0,
+            "miss": 1
+          },
+          "reasonPhrase": "veggie-forward",
+          "imageKey": "question/pick_protein/veggie"
+        },
+        {"id": "surprise", "role": "surprise", "label": "Surprise me", "match": {"const": 1}, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "pick_format",
+      "kind": "multi",
+      "axis": "format",
+      "stage": "specific",
+      "prompt": "What shape is dinner taking?",
+      "imageKey": "question/pick_format",
+      "reliability": 0.12,
+      "options": [
+        {
+          "id": "noodles",
+          "role": "choice",
+          "label": "Noodles",
+          "match": {"in": "format", "values": ["noodles", "noodle_soup"], "hit": 1, "miss": 0},
+          "reasonPhrase": "noodles",
+          "imageKey": "question/pick_format/noodles"
+        },
+        {
+          "id": "bowl",
+          "role": "choice",
+          "label": "A bowl",
+          "match": {"in": "format", "values": ["bowl", "rice"], "hit": 1, "miss": 0},
+          "reasonPhrase": "a hearty bowl",
+          "imageKey": "question/pick_format/bowl"
+        },
+        {
+          "id": "handheld",
+          "role": "choice",
+          "label": "Sandwich, taco or wrap",
+          "match": {"in": "format", "values": ["handheld"], "hit": 1, "miss": 0},
+          "reasonPhrase": "easy to eat with your hands",
+          "imageKey": "question/pick_format/handheld"
+        },
+        {
+          "id": "soup",
+          "role": "choice",
+          "label": "Soup",
+          "match": {"in": "format", "values": ["soup", "noodle_soup"], "hit": 1, "miss": 0},
+          "reasonPhrase": "soupy and warming",
+          "imageKey": "question/pick_format/soup"
+        },
+        {
+          "id": "plate",
+          "role": "choice",
+          "label": "A proper plate",
+          "match": {"in": "format", "values": ["plate"], "hit": 1, "miss": 0},
+          "reasonPhrase": "a sit-down plate",
+          "imageKey": "question/pick_format/plate"
+        },
+        {"id": "surprise", "role": "surprise", "label": "Surprise me", "match": {"const": 1}, "reasonPhrase": null}
+      ]
+    },
+    {
+      "id": "pick_texture",
+      "kind": "multi",
+      "axis": "texture",
+      "stage": "specific",
+      "prompt": "Which texture wins right now?",
+      "imageKey": "question/pick_texture",
+      "reliability": 0.18,
+      "options": [
+        {
+          "id": "crispy",
+          "role": "choice",
+          "label": "Crispy",
+          "match": {"in": "textures", "values": ["crispy", "crunchy"], "hit": 1, "miss": 0},
+          "reasonPhrase": "crispy",
+          "imageKey": "question/pick_texture/crispy"
+        },
+        {
+          "id": "creamy",
+          "role": "choice",
+          "label": "Creamy",
+          "match": {"in": "textures", "values": ["creamy"], "hit": 1, "miss": 0},
+          "reasonPhrase": "creamy",
+          "imageKey": "question/pick_texture/creamy"
+        },
+        {
+          "id": "saucy",
+          "role": "choice",
+          "label": "Saucy",
+          "match": {"in": "textures", "values": ["saucy", "soupy"], "hit": 1, "miss": 0},
+          "reasonPhrase": "saucy",
+          "imageKey": "question/pick_texture/saucy"
+        },
+        {
+          "id": "chewy",
+          "role": "choice",
+          "label": "Chewy",
+          "match": {"in": "textures", "values": ["chewy", "sticky"], "hit": 1, "miss": 0},
+          "reasonPhrase": "chewy",
+          "imageKey": "question/pick_texture/chewy"
+        },
+        {"id": "surprise", "role": "surprise", "label": "Surprise me", "match": {"const": 1}, "reasonPhrase": null}
+      ]
+    }
+  ]
+}

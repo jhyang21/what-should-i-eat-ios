@@ -1,0 +1,1729 @@
+{
+ "note": "Planned dishes per cuisine file (id and name). Each id belongs to exactly one file. Drafters write only the dishes listed for their cuisine; see dishes.README.md. Drinks take course drink and format drink.",
+ "cuisines": {
+  "american": [
+   {
+    "id": "avocado-toast",
+    "name": "Avocado toast"
+   },
+   {
+    "id": "tofu-scramble",
+    "name": "Tofu scramble"
+   },
+   {
+    "id": "buttermilk-pancakes",
+    "name": "Buttermilk pancakes"
+   },
+   {
+    "id": "french-toast",
+    "name": "French toast"
+   },
+   {
+    "id": "eggs-benedict",
+    "name": "Eggs Benedict"
+   },
+   {
+    "id": "breakfast-burrito",
+    "name": "Breakfast burrito"
+   },
+   {
+    "id": "bacon-egg-and-cheese",
+    "name": "Bacon, egg and cheese sandwich"
+   },
+   {
+    "id": "spinach-cheese-omelette",
+    "name": "Spinach and cheese omelette"
+   },
+   {
+    "id": "home-fries",
+    "name": "Home fries"
+   },
+   {
+    "id": "hash-browns",
+    "name": "Hash browns"
+   },
+   {
+    "id": "bagel-cream-cheese",
+    "name": "Bagel with cream cheese"
+   },
+   {
+    "id": "acai-bowl",
+    "name": "Açaí bowl"
+   },
+   {
+    "id": "oatmeal",
+    "name": "Oatmeal with fruit"
+   },
+   {
+    "id": "quinoa-grain-bowl",
+    "name": "Quinoa grain bowl"
+   },
+   {
+    "id": "cheeseburger",
+    "name": "Cheeseburger"
+   },
+   {
+    "id": "veggie-burger",
+    "name": "Veggie burger"
+   },
+   {
+    "id": "buffalo-wings",
+    "name": "Buffalo wings"
+   },
+   {
+    "id": "grilled-cheese-tomato-soup",
+    "name": "Grilled cheese and tomato soup"
+   },
+   {
+    "id": "chicken-caesar-salad",
+    "name": "Chicken Caesar salad"
+   },
+   {
+    "id": "clam-chowder",
+    "name": "New England clam chowder"
+   },
+   {
+    "id": "lobster-roll",
+    "name": "Lobster roll"
+   },
+   {
+    "id": "ribeye-steak",
+    "name": "Ribeye steak"
+   },
+   {
+    "id": "philly-cheesesteak",
+    "name": "Philly cheesesteak"
+   },
+   {
+    "id": "french-fries",
+    "name": "French fries"
+   },
+   {
+    "id": "chocolate-milkshake",
+    "name": "Chocolate milkshake"
+   },
+   {
+    "id": "lemonade",
+    "name": "Fresh lemonade"
+   },
+   {
+    "id": "cold-brew",
+    "name": "Cold brew coffee"
+   },
+   {
+    "id": "mimosa",
+    "name": "Mimosa"
+   },
+   {
+    "id": "apple-pie",
+    "name": "Apple pie"
+   },
+   {
+    "id": "new-york-cheesecake",
+    "name": "New York cheesecake"
+   },
+   {
+    "id": "tater-tots",
+    "name": "Tater tots"
+   },
+   {
+    "id": "curly-fries",
+    "name": "Curly fries"
+   },
+   {
+    "id": "chia-pudding",
+    "name": "Chia pudding"
+   },
+   {
+    "id": "green-smoothie",
+    "name": "Green smoothie"
+   }
+  ],
+  "southern": [
+   {
+    "id": "southern-fried-chicken",
+    "name": "Southern fried chicken"
+   },
+   {
+    "id": "biscuits-and-gravy",
+    "name": "Biscuits and gravy"
+   },
+   {
+    "id": "chicken-and-waffles",
+    "name": "Chicken and waffles"
+   },
+   {
+    "id": "shrimp-and-grits",
+    "name": "Shrimp and grits"
+   },
+   {
+    "id": "cheese-grits",
+    "name": "Cheese grits"
+   },
+   {
+    "id": "mac-and-cheese",
+    "name": "Mac and cheese"
+   },
+   {
+    "id": "collard-greens",
+    "name": "Collard greens"
+   },
+   {
+    "id": "cornbread",
+    "name": "Cornbread"
+   },
+   {
+    "id": "pulled-pork-sandwich",
+    "name": "Pulled pork sandwich"
+   },
+   {
+    "id": "smoked-brisket",
+    "name": "Smoked brisket"
+   },
+   {
+    "id": "bbq-ribs",
+    "name": "BBQ pork ribs"
+   },
+   {
+    "id": "fried-catfish",
+    "name": "Fried catfish"
+   },
+   {
+    "id": "hush-puppies",
+    "name": "Hush puppies"
+   },
+   {
+    "id": "fried-green-tomatoes",
+    "name": "Fried green tomatoes"
+   },
+   {
+    "id": "fried-okra",
+    "name": "Fried okra"
+   },
+   {
+    "id": "nashville-hot-chicken",
+    "name": "Nashville hot chicken"
+   },
+   {
+    "id": "chicken-fried-steak",
+    "name": "Chicken fried steak"
+   },
+   {
+    "id": "deviled-eggs",
+    "name": "Deviled eggs"
+   },
+   {
+    "id": "coleslaw",
+    "name": "Coleslaw"
+   },
+   {
+    "id": "boiled-peanuts",
+    "name": "Boiled peanuts"
+   },
+   {
+    "id": "sweet-tea",
+    "name": "Sweet tea"
+   },
+   {
+    "id": "banana-pudding",
+    "name": "Banana pudding"
+   },
+   {
+    "id": "peach-cobbler",
+    "name": "Peach cobbler"
+   },
+   {
+    "id": "pecan-pie",
+    "name": "Pecan pie"
+   }
+  ],
+  "mexican": [
+   {
+    "id": "tacos-al-pastor",
+    "name": "Tacos al pastor"
+   },
+   {
+    "id": "carne-asada-tacos",
+    "name": "Carne asada tacos"
+   },
+   {
+    "id": "fish-tacos",
+    "name": "Baja fish tacos"
+   },
+   {
+    "id": "birria-tacos",
+    "name": "Birria tacos"
+   },
+   {
+    "id": "potato-egg-breakfast-taco",
+    "name": "Potato and egg breakfast taco"
+   },
+   {
+    "id": "carne-asada-burrito",
+    "name": "Carne asada burrito"
+   },
+   {
+    "id": "bean-and-cheese-burrito",
+    "name": "Bean and cheese burrito"
+   },
+   {
+    "id": "cheese-quesadilla",
+    "name": "Cheese quesadilla"
+   },
+   {
+    "id": "chicken-enchiladas",
+    "name": "Chicken enchiladas"
+   },
+   {
+    "id": "cheese-enchiladas",
+    "name": "Cheese enchiladas"
+   },
+   {
+    "id": "chilaquiles",
+    "name": "Chilaquiles"
+   },
+   {
+    "id": "huevos-rancheros",
+    "name": "Huevos rancheros"
+   },
+   {
+    "id": "chiles-rellenos",
+    "name": "Chiles rellenos"
+   },
+   {
+    "id": "vegetable-fajitas",
+    "name": "Vegetable fajitas"
+   },
+   {
+    "id": "pork-tamales",
+    "name": "Pork tamales"
+   },
+   {
+    "id": "pozole-rojo",
+    "name": "Pozole rojo"
+   },
+   {
+    "id": "menudo",
+    "name": "Menudo"
+   },
+   {
+    "id": "mole-poblano",
+    "name": "Chicken mole poblano"
+   },
+   {
+    "id": "loaded-nachos",
+    "name": "Loaded nachos"
+   },
+   {
+    "id": "guacamole-and-chips",
+    "name": "Guacamole and chips"
+   },
+   {
+    "id": "elote",
+    "name": "Elote (Mexican street corn)"
+   },
+   {
+    "id": "fruit-cup-chile-lime",
+    "name": "Fruit cup with chile and lime"
+   },
+   {
+    "id": "churros",
+    "name": "Churros"
+   },
+   {
+    "id": "tres-leches-cake",
+    "name": "Tres leches cake"
+   },
+   {
+    "id": "flan",
+    "name": "Flan"
+   },
+   {
+    "id": "horchata",
+    "name": "Horchata"
+   },
+   {
+    "id": "agua-fresca",
+    "name": "Agua fresca"
+   },
+   {
+    "id": "margarita",
+    "name": "Margarita"
+   },
+   {
+    "id": "mexican-rice",
+    "name": "Mexican rice"
+   },
+   {
+    "id": "refried-beans",
+    "name": "Refried beans"
+   },
+   {
+    "id": "chips-and-salsa",
+    "name": "Chips and salsa"
+   },
+   {
+    "id": "carnitas-tacos",
+    "name": "Carnitas tacos"
+   },
+   {
+    "id": "tacos-de-lengua",
+    "name": "Tacos de lengua"
+   },
+   {
+    "id": "tacos-de-tripas",
+    "name": "Tacos de tripas"
+   },
+   {
+    "id": "paloma",
+    "name": "Paloma"
+   }
+  ],
+  "italian": [
+   {
+    "id": "margherita-pizza",
+    "name": "Margherita pizza"
+   },
+   {
+    "id": "pepperoni-pizza",
+    "name": "Pepperoni pizza"
+   },
+   {
+    "id": "spaghetti-and-meatballs",
+    "name": "Spaghetti and meatballs"
+   },
+   {
+    "id": "fettuccine-alfredo",
+    "name": "Fettuccine Alfredo"
+   },
+   {
+    "id": "chicken-parmesan",
+    "name": "Chicken parmesan"
+   },
+   {
+    "id": "eggplant-parmesan",
+    "name": "Eggplant parmesan"
+   },
+   {
+    "id": "lasagna",
+    "name": "Lasagna"
+   },
+   {
+    "id": "spaghetti-carbonara",
+    "name": "Spaghetti carbonara"
+   },
+   {
+    "id": "cacio-e-pepe",
+    "name": "Cacio e pepe"
+   },
+   {
+    "id": "penne-alla-vodka",
+    "name": "Penne alla vodka"
+   },
+   {
+    "id": "spaghetti-aglio-e-olio",
+    "name": "Spaghetti aglio e olio"
+   },
+   {
+    "id": "linguine-alle-vongole",
+    "name": "Linguine with clams"
+   },
+   {
+    "id": "mushroom-risotto",
+    "name": "Mushroom risotto"
+   },
+   {
+    "id": "osso-buco",
+    "name": "Osso buco"
+   },
+   {
+    "id": "chicken-piccata",
+    "name": "Chicken piccata"
+   },
+   {
+    "id": "caprese-salad",
+    "name": "Caprese salad"
+   },
+   {
+    "id": "bruschetta",
+    "name": "Bruschetta"
+   },
+   {
+    "id": "minestrone",
+    "name": "Minestrone"
+   },
+   {
+    "id": "garlic-knots",
+    "name": "Garlic knots"
+   },
+   {
+    "id": "arancini",
+    "name": "Arancini"
+   },
+   {
+    "id": "tiramisu",
+    "name": "Tiramisu"
+   },
+   {
+    "id": "cannoli",
+    "name": "Cannoli"
+   },
+   {
+    "id": "gelato",
+    "name": "Gelato"
+   },
+   {
+    "id": "panna-cotta",
+    "name": "Panna cotta"
+   },
+   {
+    "id": "cappuccino",
+    "name": "Cappuccino"
+   },
+   {
+    "id": "aperol-spritz",
+    "name": "Aperol spritz"
+   }
+  ],
+  "chinese": [
+   {
+    "id": "orange-chicken",
+    "name": "Orange chicken"
+   },
+   {
+    "id": "general-tsos-chicken",
+    "name": "General Tso's chicken"
+   },
+   {
+    "id": "kung-pao-chicken",
+    "name": "Kung pao chicken"
+   },
+   {
+    "id": "beef-and-broccoli",
+    "name": "Beef and broccoli"
+   },
+   {
+    "id": "mapo-tofu",
+    "name": "Mapo tofu"
+   },
+   {
+    "id": "chicken-lo-mein",
+    "name": "Chicken lo mein"
+   },
+   {
+    "id": "vegetable-lo-mein",
+    "name": "Vegetable lo mein"
+   },
+   {
+    "id": "shrimp-fried-rice",
+    "name": "Shrimp fried rice"
+   },
+   {
+    "id": "vegetable-fried-rice",
+    "name": "Vegetable fried rice"
+   },
+   {
+    "id": "dan-dan-noodles",
+    "name": "Dan dan noodles"
+   },
+   {
+    "id": "hot-and-sour-soup",
+    "name": "Hot and sour soup"
+   },
+   {
+    "id": "wonton-soup",
+    "name": "Wonton soup"
+   },
+   {
+    "id": "egg-rolls",
+    "name": "Egg rolls"
+   },
+   {
+    "id": "vegetable-spring-rolls",
+    "name": "Vegetable spring rolls"
+   },
+   {
+    "id": "crab-rangoon",
+    "name": "Crab rangoon"
+   },
+   {
+    "id": "pork-potstickers",
+    "name": "Pork potstickers"
+   },
+   {
+    "id": "vegetable-dumplings",
+    "name": "Vegetable dumplings"
+   },
+   {
+    "id": "xiao-long-bao",
+    "name": "Soup dumplings (xiao long bao)"
+   },
+   {
+    "id": "har-gow",
+    "name": "Har gow (shrimp dumplings)"
+   },
+   {
+    "id": "char-siu-bao",
+    "name": "Char siu bao"
+   },
+   {
+    "id": "peking-duck",
+    "name": "Peking duck"
+   },
+   {
+    "id": "sichuan-hot-pot",
+    "name": "Sichuan hot pot"
+   },
+   {
+    "id": "pork-century-egg-congee",
+    "name": "Pork and century egg congee"
+   },
+   {
+    "id": "scallion-pancake",
+    "name": "Scallion pancake"
+   },
+   {
+    "id": "buddhas-delight",
+    "name": "Buddha's delight"
+   },
+   {
+    "id": "smashed-cucumber-salad",
+    "name": "Smashed cucumber salad"
+   },
+   {
+    "id": "sesame-balls",
+    "name": "Sesame balls"
+   },
+   {
+    "id": "egg-tarts",
+    "name": "Egg tarts"
+   }
+  ],
+  "japanese": [
+   {
+    "id": "california-roll",
+    "name": "California roll"
+   },
+   {
+    "id": "spicy-tuna-roll",
+    "name": "Spicy tuna roll"
+   },
+   {
+    "id": "salmon-nigiri",
+    "name": "Salmon nigiri"
+   },
+   {
+    "id": "sashimi-platter",
+    "name": "Sashimi platter"
+   },
+   {
+    "id": "avocado-roll",
+    "name": "Avocado roll"
+   },
+   {
+    "id": "chirashi-bowl",
+    "name": "Chirashi bowl"
+   },
+   {
+    "id": "tonkotsu-ramen",
+    "name": "Tonkotsu ramen"
+   },
+   {
+    "id": "spicy-miso-ramen",
+    "name": "Spicy miso ramen"
+   },
+   {
+    "id": "tempura-udon",
+    "name": "Tempura udon"
+   },
+   {
+    "id": "chicken-katsu",
+    "name": "Chicken katsu"
+   },
+   {
+    "id": "katsu-curry",
+    "name": "Katsu curry"
+   },
+   {
+    "id": "chicken-teriyaki",
+    "name": "Chicken teriyaki"
+   },
+   {
+    "id": "gyudon",
+    "name": "Gyudon (beef bowl)"
+   },
+   {
+    "id": "shrimp-tempura",
+    "name": "Shrimp tempura"
+   },
+   {
+    "id": "vegetable-tempura",
+    "name": "Vegetable tempura"
+   },
+   {
+    "id": "gyoza",
+    "name": "Gyoza"
+   },
+   {
+    "id": "karaage",
+    "name": "Karaage (Japanese fried chicken)"
+   },
+   {
+    "id": "yakitori",
+    "name": "Yakitori"
+   },
+   {
+    "id": "takoyaki",
+    "name": "Takoyaki"
+   },
+   {
+    "id": "agedashi-tofu",
+    "name": "Agedashi tofu"
+   },
+   {
+    "id": "edamame",
+    "name": "Edamame"
+   },
+   {
+    "id": "seaweed-salad",
+    "name": "Seaweed salad"
+   },
+   {
+    "id": "miso-soup",
+    "name": "Miso soup"
+   },
+   {
+    "id": "salmon-onigiri",
+    "name": "Salmon onigiri"
+   },
+   {
+    "id": "matcha-latte",
+    "name": "Matcha latte"
+   },
+   {
+    "id": "mochi-ice-cream",
+    "name": "Mochi ice cream"
+   },
+   {
+    "id": "spicy-garlic-edamame",
+    "name": "Spicy garlic edamame"
+   },
+   {
+    "id": "hot-sake",
+    "name": "Hot sake"
+   }
+  ],
+  "korean": [
+   {
+    "id": "galbi",
+    "name": "Galbi (Korean BBQ short ribs)"
+   },
+   {
+    "id": "samgyeopsal",
+    "name": "Samgyeopsal (grilled pork belly)"
+   },
+   {
+    "id": "bulgogi",
+    "name": "Bulgogi"
+   },
+   {
+    "id": "bibimbap",
+    "name": "Bibimbap"
+   },
+   {
+    "id": "korean-fried-chicken",
+    "name": "Korean fried chicken"
+   },
+   {
+    "id": "kimchi-jjigae",
+    "name": "Kimchi jjigae"
+   },
+   {
+    "id": "sundubu-jjigae",
+    "name": "Sundubu jjigae (soft tofu stew)"
+   },
+   {
+    "id": "budae-jjigae",
+    "name": "Budae jjigae (army stew)"
+   },
+   {
+    "id": "japchae",
+    "name": "Japchae"
+   },
+   {
+    "id": "kimchi-fried-rice",
+    "name": "Kimchi fried rice"
+   },
+   {
+    "id": "naengmyeon",
+    "name": "Naengmyeon (cold noodles)"
+   },
+   {
+    "id": "ramyeon",
+    "name": "Ramyeon"
+   },
+   {
+    "id": "tteokbokki",
+    "name": "Tteokbokki"
+   },
+   {
+    "id": "kimbap",
+    "name": "Kimbap"
+   },
+   {
+    "id": "haemul-pajeon",
+    "name": "Seafood scallion pancake (haemul pajeon)"
+   },
+   {
+    "id": "yachaejeon",
+    "name": "Vegetable pancake (yachaejeon)"
+   },
+   {
+    "id": "mandu",
+    "name": "Mandu (Korean dumplings)"
+   },
+   {
+    "id": "korean-corn-dog",
+    "name": "Korean corn dog"
+   },
+   {
+    "id": "hotteok",
+    "name": "Hotteok (sweet pancake)"
+   },
+   {
+    "id": "patbingsu",
+    "name": "Bingsu (shaved milk ice)"
+   }
+  ],
+  "thai": [
+   {
+    "id": "pad-thai",
+    "name": "Pad thai"
+   },
+   {
+    "id": "pad-see-ew",
+    "name": "Pad see ew"
+   },
+   {
+    "id": "drunken-noodles",
+    "name": "Drunken noodles (pad kee mao)"
+   },
+   {
+    "id": "green-curry",
+    "name": "Green curry"
+   },
+   {
+    "id": "red-curry",
+    "name": "Red curry"
+   },
+   {
+    "id": "massaman-curry",
+    "name": "Massaman curry"
+   },
+   {
+    "id": "panang-curry",
+    "name": "Panang curry"
+   },
+   {
+    "id": "khao-soi",
+    "name": "Khao soi"
+   },
+   {
+    "id": "tom-yum-soup",
+    "name": "Tom yum soup"
+   },
+   {
+    "id": "tom-kha-gai",
+    "name": "Tom kha gai"
+   },
+   {
+    "id": "thai-fried-rice",
+    "name": "Thai fried rice"
+   },
+   {
+    "id": "pineapple-fried-rice",
+    "name": "Pineapple fried rice"
+   },
+   {
+    "id": "pad-krapow",
+    "name": "Basil chicken (pad krapow)"
+   },
+   {
+    "id": "larb",
+    "name": "Larb"
+   },
+   {
+    "id": "papaya-salad",
+    "name": "Green papaya salad (som tam)"
+   },
+   {
+    "id": "chicken-satay",
+    "name": "Chicken satay"
+   },
+   {
+    "id": "fried-tofu-sweet-chili",
+    "name": "Fried tofu with sweet chili sauce"
+   },
+   {
+    "id": "crying-tiger",
+    "name": "Crying tiger steak"
+   },
+   {
+    "id": "crispy-whole-fish",
+    "name": "Crispy whole fish with chili sauce"
+   },
+   {
+    "id": "mango-sticky-rice",
+    "name": "Mango sticky rice"
+   },
+   {
+    "id": "thai-iced-tea",
+    "name": "Thai iced tea"
+   }
+  ],
+  "vietnamese": [
+   {
+    "id": "pho-bo",
+    "name": "Pho bo"
+   },
+   {
+    "id": "pho-ga",
+    "name": "Pho ga (chicken pho)"
+   },
+   {
+    "id": "vegetable-pho",
+    "name": "Vegetable pho"
+   },
+   {
+    "id": "bun-bo-hue",
+    "name": "Bun bo Hue"
+   },
+   {
+    "id": "bun-rieu",
+    "name": "Bun rieu (crab noodle soup)"
+   },
+   {
+    "id": "banh-mi-thit",
+    "name": "Banh mi thit (pork banh mi)"
+   },
+   {
+    "id": "tofu-banh-mi",
+    "name": "Lemongrass tofu banh mi"
+   },
+   {
+    "id": "bun-thit-nuong",
+    "name": "Grilled pork vermicelli bowl (bun thit nuong)"
+   },
+   {
+    "id": "com-tam",
+    "name": "Broken rice with grilled pork chop (com tam)"
+   },
+   {
+    "id": "lemongrass-chicken",
+    "name": "Lemongrass chicken over rice"
+   },
+   {
+    "id": "lemongrass-tofu",
+    "name": "Spicy lemongrass tofu"
+   },
+   {
+    "id": "shaking-beef",
+    "name": "Shaking beef (bo luc lac)"
+   },
+   {
+    "id": "ca-kho-to",
+    "name": "Caramelized catfish in clay pot (ca kho to)"
+   },
+   {
+    "id": "banh-xeo",
+    "name": "Banh xeo (sizzling crepe)"
+   },
+   {
+    "id": "goi-cuon",
+    "name": "Fresh spring rolls (goi cuon)"
+   },
+   {
+    "id": "cha-gio",
+    "name": "Fried egg rolls (cha gio)"
+   },
+   {
+    "id": "fish-sauce-wings",
+    "name": "Fish sauce chicken wings"
+   },
+   {
+    "id": "vietnamese-iced-coffee",
+    "name": "Vietnamese iced coffee"
+   },
+   {
+    "id": "che-ba-mau",
+    "name": "Three-color dessert (che ba mau)"
+   },
+   {
+    "id": "banh-flan",
+    "name": "Banh flan (caramel custard)"
+   }
+  ],
+  "indian": [
+   {
+    "id": "chicken-tikka-masala",
+    "name": "Chicken tikka masala"
+   },
+   {
+    "id": "butter-chicken",
+    "name": "Butter chicken"
+   },
+   {
+    "id": "chicken-biryani",
+    "name": "Chicken biryani"
+   },
+   {
+    "id": "lamb-rogan-josh",
+    "name": "Lamb rogan josh"
+   },
+   {
+    "id": "tandoori-chicken",
+    "name": "Tandoori chicken"
+   },
+   {
+    "id": "palak-paneer",
+    "name": "Palak paneer"
+   },
+   {
+    "id": "chana-masala",
+    "name": "Chana masala"
+   },
+   {
+    "id": "dal-makhani",
+    "name": "Dal makhani"
+   },
+   {
+    "id": "aloo-gobi",
+    "name": "Aloo gobi"
+   },
+   {
+    "id": "baingan-bharta",
+    "name": "Baingan bharta"
+   },
+   {
+    "id": "vegetable-korma",
+    "name": "Vegetable korma"
+   },
+   {
+    "id": "malai-kofta",
+    "name": "Malai kofta"
+   },
+   {
+    "id": "masala-dosa",
+    "name": "Masala dosa"
+   },
+   {
+    "id": "idli-sambar",
+    "name": "Idli sambar"
+   },
+   {
+    "id": "medu-vada",
+    "name": "Medu vada"
+   },
+   {
+    "id": "chole-bhature",
+    "name": "Chole bhature"
+   },
+   {
+    "id": "aloo-paratha",
+    "name": "Aloo paratha"
+   },
+   {
+    "id": "vegetable-samosa",
+    "name": "Vegetable samosa"
+   },
+   {
+    "id": "vegetable-pakora",
+    "name": "Vegetable pakora"
+   },
+   {
+    "id": "pani-puri",
+    "name": "Pani puri"
+   },
+   {
+    "id": "garlic-naan",
+    "name": "Garlic naan"
+   },
+   {
+    "id": "jeera-rice",
+    "name": "Jeera rice"
+   },
+   {
+    "id": "gulab-jamun",
+    "name": "Gulab jamun"
+   },
+   {
+    "id": "mango-lassi",
+    "name": "Mango lassi"
+   },
+   {
+    "id": "masala-chai",
+    "name": "Masala chai"
+   }
+  ],
+  "greek": [
+   {
+    "id": "gyro",
+    "name": "Gyro"
+   },
+   {
+    "id": "chicken-souvlaki-plate",
+    "name": "Chicken souvlaki plate"
+   },
+   {
+    "id": "greek-salad",
+    "name": "Greek salad"
+   },
+   {
+    "id": "moussaka",
+    "name": "Moussaka"
+   },
+   {
+    "id": "pastitsio",
+    "name": "Pastitsio"
+   },
+   {
+    "id": "lamb-chops",
+    "name": "Grilled lamb chops (paidakia)"
+   },
+   {
+    "id": "grilled-branzino",
+    "name": "Grilled whole branzino"
+   },
+   {
+    "id": "grilled-octopus",
+    "name": "Grilled octopus"
+   },
+   {
+    "id": "avgolemono-soup",
+    "name": "Avgolemono soup"
+   },
+   {
+    "id": "gigantes",
+    "name": "Gigantes (baked giant beans)"
+   },
+   {
+    "id": "spanakopita",
+    "name": "Spanakopita"
+   },
+   {
+    "id": "dolmades",
+    "name": "Dolmades (stuffed grape leaves)"
+   },
+   {
+    "id": "tzatziki-and-pita",
+    "name": "Tzatziki and pita"
+   },
+   {
+    "id": "saganaki",
+    "name": "Saganaki (flaming cheese)"
+   },
+   {
+    "id": "keftedes",
+    "name": "Keftedes (Greek meatballs)"
+   },
+   {
+    "id": "lemon-potatoes",
+    "name": "Greek lemon potatoes"
+   },
+   {
+    "id": "greek-yogurt-honey",
+    "name": "Greek yogurt with honey and walnuts"
+   },
+   {
+    "id": "baklava",
+    "name": "Baklava"
+   },
+   {
+    "id": "loukoumades",
+    "name": "Loukoumades (honey puffs)"
+   },
+   {
+    "id": "greek-frappe",
+    "name": "Greek frappé"
+   }
+  ],
+  "middle_eastern": [
+   {
+    "id": "chicken-shawarma-wrap",
+    "name": "Chicken shawarma wrap"
+   },
+   {
+    "id": "beef-shawarma-plate",
+    "name": "Beef shawarma plate"
+   },
+   {
+    "id": "chicken-and-rice-platter",
+    "name": "Chicken and rice platter"
+   },
+   {
+    "id": "falafel-wrap",
+    "name": "Falafel wrap"
+   },
+   {
+    "id": "shish-tawook",
+    "name": "Shish tawook (chicken kebab)"
+   },
+   {
+    "id": "lamb-kofta",
+    "name": "Lamb kofta kebab"
+   },
+   {
+    "id": "mixed-grill",
+    "name": "Mixed grill platter"
+   },
+   {
+    "id": "mujaddara",
+    "name": "Mujaddara"
+   },
+   {
+    "id": "ful-medames",
+    "name": "Ful medames"
+   },
+   {
+    "id": "shakshuka",
+    "name": "Shakshuka"
+   },
+   {
+    "id": "manakish-zaatar",
+    "name": "Za'atar manakish"
+   },
+   {
+    "id": "lahmajoun",
+    "name": "Lahmajoun"
+   },
+   {
+    "id": "lentil-soup",
+    "name": "Lebanese lentil soup"
+   },
+   {
+    "id": "hummus",
+    "name": "Hummus with pita"
+   },
+   {
+    "id": "baba-ghanoush",
+    "name": "Baba ghanoush"
+   },
+   {
+    "id": "kibbeh",
+    "name": "Fried kibbeh"
+   },
+   {
+    "id": "grilled-halloumi",
+    "name": "Grilled halloumi"
+   },
+   {
+    "id": "tabbouleh",
+    "name": "Tabbouleh"
+   },
+   {
+    "id": "fattoush",
+    "name": "Fattoush"
+   },
+   {
+    "id": "kunafa",
+    "name": "Kunafa"
+   },
+   {
+    "id": "turkish-coffee",
+    "name": "Turkish coffee"
+   },
+   {
+    "id": "mint-tea",
+    "name": "Mint tea"
+   }
+  ],
+  "french": [
+   {
+    "id": "croissant",
+    "name": "Butter croissant"
+   },
+   {
+    "id": "pain-au-chocolat",
+    "name": "Pain au chocolat"
+   },
+   {
+    "id": "nutella-banana-crepe",
+    "name": "Nutella banana crepe"
+   },
+   {
+    "id": "croque-madame",
+    "name": "Croque madame"
+   },
+   {
+    "id": "quiche-lorraine",
+    "name": "Quiche Lorraine"
+   },
+   {
+    "id": "french-onion-soup",
+    "name": "French onion soup"
+   },
+   {
+    "id": "steak-frites",
+    "name": "Steak frites"
+   },
+   {
+    "id": "moules-frites",
+    "name": "Moules frites"
+   },
+   {
+    "id": "ratatouille",
+    "name": "Ratatouille"
+   },
+   {
+    "id": "creme-brulee",
+    "name": "Crème brûlée"
+   },
+   {
+    "id": "macarons",
+    "name": "Macarons"
+   }
+  ],
+  "spanish": [
+   {
+    "id": "paella",
+    "name": "Paella"
+   },
+   {
+    "id": "tortilla-espanola",
+    "name": "Tortilla española"
+   },
+   {
+    "id": "patatas-bravas",
+    "name": "Patatas bravas"
+   },
+   {
+    "id": "pan-con-tomate",
+    "name": "Pan con tomate"
+   },
+   {
+    "id": "gambas-al-ajillo",
+    "name": "Gambas al ajillo"
+   },
+   {
+    "id": "croquetas",
+    "name": "Croquetas de jamón"
+   },
+   {
+    "id": "pimientos-de-padron",
+    "name": "Pimientos de padrón"
+   },
+   {
+    "id": "gazpacho",
+    "name": "Gazpacho"
+   },
+   {
+    "id": "churros-con-chocolate",
+    "name": "Churros con chocolate"
+   },
+   {
+    "id": "sangria",
+    "name": "Sangria"
+   }
+  ],
+  "cajun_creole": [
+   {
+    "id": "gumbo",
+    "name": "Seafood gumbo"
+   },
+   {
+    "id": "jambalaya",
+    "name": "Jambalaya"
+   },
+   {
+    "id": "crawfish-etouffee",
+    "name": "Crawfish étouffée"
+   },
+   {
+    "id": "red-beans-and-rice",
+    "name": "Red beans and rice"
+   },
+   {
+    "id": "shrimp-po-boy",
+    "name": "Shrimp po' boy"
+   },
+   {
+    "id": "blackened-catfish",
+    "name": "Blackened catfish"
+   },
+   {
+    "id": "crawfish-boil",
+    "name": "Crawfish boil"
+   },
+   {
+    "id": "boudin",
+    "name": "Boudin"
+   },
+   {
+    "id": "beignets",
+    "name": "Beignets"
+   },
+   {
+    "id": "bananas-foster",
+    "name": "Bananas Foster"
+   }
+  ],
+  "hawaiian": [
+   {
+    "id": "poke-bowl",
+    "name": "Ahi poke bowl"
+   },
+   {
+    "id": "loco-moco",
+    "name": "Loco moco"
+   },
+   {
+    "id": "spam-musubi",
+    "name": "Spam musubi"
+   },
+   {
+    "id": "kalua-pork-plate",
+    "name": "Kalua pork plate lunch"
+   },
+   {
+    "id": "huli-huli-chicken",
+    "name": "Huli huli chicken"
+   },
+   {
+    "id": "garlic-shrimp",
+    "name": "Garlic butter shrimp plate"
+   },
+   {
+    "id": "hawaiian-mac-salad",
+    "name": "Hawaiian macaroni salad"
+   },
+   {
+    "id": "malasadas",
+    "name": "Malasadas"
+   },
+   {
+    "id": "shave-ice",
+    "name": "Shave ice"
+   }
+  ],
+  "taiwanese": [
+   {
+    "id": "beef-noodle-soup",
+    "name": "Taiwanese beef noodle soup"
+   },
+   {
+    "id": "lu-rou-fan",
+    "name": "Braised pork rice (lu rou fan)"
+   },
+   {
+    "id": "three-cup-chicken",
+    "name": "Three cup chicken"
+   },
+   {
+    "id": "gua-bao",
+    "name": "Gua bao (pork belly bun)"
+   },
+   {
+    "id": "popcorn-chicken",
+    "name": "Taiwanese popcorn chicken"
+   },
+   {
+    "id": "dan-bing",
+    "name": "Dan bing (egg crepe)"
+   },
+   {
+    "id": "soy-milk-and-youtiao",
+    "name": "Soy milk and fried cruller"
+   },
+   {
+    "id": "boba-milk-tea",
+    "name": "Boba milk tea"
+   },
+   {
+    "id": "fruit-tea-boba",
+    "name": "Fruit tea with boba"
+   },
+   {
+    "id": "mango-shaved-snow",
+    "name": "Mango shaved snow"
+   }
+  ],
+  "filipino": [
+   {
+    "id": "chicken-adobo",
+    "name": "Chicken adobo"
+   },
+   {
+    "id": "pancit-bihon",
+    "name": "Pancit bihon"
+   },
+   {
+    "id": "lechon-kawali",
+    "name": "Lechon kawali"
+   },
+   {
+    "id": "sisig",
+    "name": "Pork sisig"
+   },
+   {
+    "id": "kare-kare",
+    "name": "Kare-kare"
+   },
+   {
+    "id": "sinigang",
+    "name": "Pork sinigang"
+   },
+   {
+    "id": "tapsilog",
+    "name": "Tapsilog"
+   },
+   {
+    "id": "lumpia-shanghai",
+    "name": "Lumpia shanghai"
+   },
+   {
+    "id": "turon",
+    "name": "Turon (banana lumpia)"
+   },
+   {
+    "id": "halo-halo",
+    "name": "Halo-halo"
+   }
+  ],
+  "caribbean": [
+   {
+    "id": "jerk-chicken",
+    "name": "Jerk chicken"
+   },
+   {
+    "id": "oxtail-stew",
+    "name": "Oxtail stew"
+   },
+   {
+    "id": "curry-goat",
+    "name": "Curry goat"
+   },
+   {
+    "id": "escovitch-fish",
+    "name": "Escovitch fish"
+   },
+   {
+    "id": "ackee-and-saltfish",
+    "name": "Ackee and saltfish"
+   },
+   {
+    "id": "jamaican-beef-patty",
+    "name": "Jamaican beef patty"
+   },
+   {
+    "id": "doubles",
+    "name": "Doubles"
+   },
+   {
+    "id": "rice-and-peas",
+    "name": "Rice and peas"
+   },
+   {
+    "id": "festival",
+    "name": "Festival (sweet fried dumpling)"
+   },
+   {
+    "id": "steamed-callaloo",
+    "name": "Steamed callaloo"
+   }
+  ],
+  "cuban": [
+   {
+    "id": "cuban-sandwich",
+    "name": "Cuban sandwich"
+   },
+   {
+    "id": "ropa-vieja",
+    "name": "Ropa vieja"
+   },
+   {
+    "id": "lechon-asado",
+    "name": "Lechón asado"
+   },
+   {
+    "id": "picadillo",
+    "name": "Picadillo"
+   },
+   {
+    "id": "maduros",
+    "name": "Maduros (sweet plantains)"
+   },
+   {
+    "id": "tostones",
+    "name": "Tostones"
+   },
+   {
+    "id": "yuca-con-mojo",
+    "name": "Yuca con mojo"
+   },
+   {
+    "id": "pastelitos-de-guayaba",
+    "name": "Pastelitos de guayaba"
+   },
+   {
+    "id": "cafecito",
+    "name": "Cafecito"
+   },
+   {
+    "id": "mojito",
+    "name": "Mojito"
+   }
+  ],
+  "salvadoran": [
+   {
+    "id": "pupusa-revuelta",
+    "name": "Pupusa revuelta"
+   },
+   {
+    "id": "pupusa-frijol-queso",
+    "name": "Bean and cheese pupusa"
+   },
+   {
+    "id": "pan-con-pollo",
+    "name": "Panes con pollo"
+   },
+   {
+    "id": "yuca-frita",
+    "name": "Yuca frita con chicharrón"
+   },
+   {
+    "id": "platanos-fritos",
+    "name": "Plátanos fritos with beans and crema"
+   },
+   {
+    "id": "casamiento",
+    "name": "Casamiento"
+   },
+   {
+    "id": "curtido",
+    "name": "Curtido"
+   },
+   {
+    "id": "tamales-de-elote",
+    "name": "Tamales de elote"
+   },
+   {
+    "id": "quesadilla-salvadorena",
+    "name": "Quesadilla salvadoreña (sweet cheese cake)"
+   }
+  ],
+  "peruvian": [
+   {
+    "id": "lomo-saltado",
+    "name": "Lomo saltado"
+   },
+   {
+    "id": "pollo-a-la-brasa",
+    "name": "Pollo a la brasa"
+   },
+   {
+    "id": "ceviche",
+    "name": "Ceviche"
+   },
+   {
+    "id": "aji-de-gallina",
+    "name": "Ají de gallina"
+   },
+   {
+    "id": "anticuchos",
+    "name": "Anticuchos"
+   },
+   {
+    "id": "papa-a-la-huancaina",
+    "name": "Papa a la huancaína"
+   },
+   {
+    "id": "picarones",
+    "name": "Picarones"
+   },
+   {
+    "id": "alfajores",
+    "name": "Alfajores"
+   },
+   {
+    "id": "chicha-morada",
+    "name": "Chicha morada"
+   },
+   {
+    "id": "pisco-sour",
+    "name": "Pisco sour"
+   }
+  ],
+  "brazilian": [
+   {
+    "id": "picanha",
+    "name": "Picanha"
+   },
+   {
+    "id": "feijoada",
+    "name": "Feijoada"
+   },
+   {
+    "id": "moqueca",
+    "name": "Moqueca"
+   },
+   {
+    "id": "pao-de-queijo",
+    "name": "Pão de queijo"
+   },
+   {
+    "id": "coxinha",
+    "name": "Coxinha"
+   },
+   {
+    "id": "pastel",
+    "name": "Pastel (fried pastry)"
+   },
+   {
+    "id": "brigadeiros",
+    "name": "Brigadeiros"
+   },
+   {
+    "id": "brazilian-lemonade",
+    "name": "Brazilian lemonade"
+   },
+   {
+    "id": "caipirinha",
+    "name": "Caipirinha"
+   }
+  ],
+  "ethiopian": [
+   {
+    "id": "doro-wat",
+    "name": "Doro wat"
+   },
+   {
+    "id": "misir-wat",
+    "name": "Misir wat (red lentil stew)"
+   },
+   {
+    "id": "shiro",
+    "name": "Shiro"
+   },
+   {
+    "id": "vegetable-combination",
+    "name": "Vegetable combination platter"
+   },
+   {
+    "id": "beef-tibs",
+    "name": "Beef tibs"
+   },
+   {
+    "id": "kitfo",
+    "name": "Kitfo"
+   },
+   {
+    "id": "gomen",
+    "name": "Gomen (collard greens)"
+   },
+   {
+    "id": "ethiopian-coffee",
+    "name": "Ethiopian coffee (buna)"
+   }
+  ]
+ }
+}

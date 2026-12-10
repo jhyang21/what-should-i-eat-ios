@@ -1,0 +1,828 @@
+{
+ "cuisine": "spanish",
+ "dishes": [
+  {
+   "id": "paella",
+   "name": "Paella",
+   "aliases": [
+    "paella mixta",
+    "seafood paella",
+    "paella valenciana"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "sticky",
+    "saucy"
+   ],
+   "proteins": [
+    "shellfish",
+    "chicken",
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "arborio_rice",
+    "shrimp",
+    "mussel",
+    "chicken",
+    "chorizo",
+    "sofrito",
+    "saffron",
+    "chicken_stock",
+    "seafood_stock",
+    "white_wine",
+    "bell_pepper",
+    "pea",
+    "olive_oil",
+    "paprika",
+    "lemon"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "paella",
+    "alt": [
+     "paella mixta",
+     "seafood paella"
+    ],
+    "fallback": "spanish"
+   },
+   "imageKey": "dish/paella",
+   "blurb": "Saffron rice with shrimp, mussels, chicken and chorizo",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "tortilla-espanola",
+   "name": "Tortilla española",
+   "aliases": [
+    "Spanish omelet",
+    "tortilla de patatas",
+    "potato omelet"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.4,
+    "brunch": 0.6,
+    "lunch": 0.6,
+    "afternoon": 0.5,
+    "dinner": 0.7,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "egg",
+    "potato",
+    "onion",
+    "olive_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "butter",
+    "milk",
+    "cream",
+    "pancake_batter"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "dairy_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "tortilla espanola",
+    "alt": [
+     "spanish omelette",
+     "tortilla de patatas"
+    ],
+    "fallback": "spanish"
+   },
+   "imageKey": "dish/tortilla-espanola",
+   "blurb": "Thick egg and potato omelet cooked in olive oil, served in wedges",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "patatas-bravas",
+   "name": "Patatas bravas",
+   "aliases": [
+    "bravas",
+    "spicy potatoes"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 0.5,
+    "dinner": 0.9,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 4,
+   "ingredients": [
+    "potato",
+    "vegetable_oil",
+    "tomato",
+    "smoked_paprika",
+    "paprika",
+    "onion",
+    "garlic",
+    "chili_pepper",
+    "white_vinegar",
+    "olive_oil",
+    "aioli"
+   ],
+   "sometimes": [
+    "chicken_stock"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "patatas bravas",
+    "alt": [
+     "bravas",
+     "spanish potatoes"
+    ],
+    "fallback": "tapas"
+   },
+   "imageKey": "dish/patatas-bravas",
+   "blurb": "Fried potato cubes with spicy tomato sauce and garlic aioli",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pan-con-tomate",
+   "name": "Pan con tomate",
+   "aliases": [
+    "pa amb tomaquet",
+    "tomato bread"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "snack",
+   "format": "bread",
+   "slots": {
+    "breakfast": 0.5,
+    "brunch": 0.6,
+    "lunch": 0.5,
+    "afternoon": 0.5,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "baguette",
+    "tomato",
+    "olive_oil",
+    "garlic"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "pan con tomate",
+    "alt": [
+     "tomato bread",
+     "pa amb tomaquet"
+    ],
+    "fallback": "tapas"
+   },
+   "imageKey": "dish/pan-con-tomate",
+   "blurb": "Toasted bread rubbed with garlic and ripe tomato, drizzled with olive oil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "gambas-al-ajillo",
+   "name": "Gambas al ajillo",
+   "aliases": [
+    "shrimp in garlic oil",
+    "spanish garlic prawns"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "main",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.3,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "saucy"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "shrimp",
+    "olive_oil",
+    "garlic",
+    "chili_pepper",
+    "sherry",
+    "parsley",
+    "lemon",
+    "baguette"
+   ],
+   "sometimes": [
+    "butter"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "gambas al ajillo",
+    "alt": [
+     "spanish garlic shrimp",
+     "garlic prawns"
+    ],
+    "fallback": "tapas"
+   },
+   "imageKey": "dish/gambas-al-ajillo",
+   "blurb": "Shrimp sizzling in olive oil with garlic, chili and sherry",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "croquetas",
+   "name": "Croquetas de jamón",
+   "aliases": [
+    "ham croquettes",
+    "croquetas de jamon",
+    "jamon croquettes"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.4,
+    "dinner": 1,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "creamy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 3,
+   "ingredients": [
+    "serrano_ham",
+    "bechamel",
+    "butter",
+    "wheat_flour",
+    "egg",
+    "breadcrumbs",
+    "vegetable_oil",
+    "onion"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "croquetas",
+    "alt": [
+     "ham croquettes",
+     "jamon croquetas"
+    ],
+    "fallback": "tapas"
+   },
+   "imageKey": "dish/croquetas",
+   "blurb": "Crisp fried bites with creamy bechamel and serrano ham inside",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pimientos-de-padron",
+   "name": "Pimientos de padrón",
+   "aliases": [
+    "padron peppers",
+    "blistered peppers"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.5,
+    "dinner": 1,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "padron_pepper",
+    "olive_oil",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "pimientos de padron",
+    "alt": [
+     "padron peppers",
+     "shishito peppers"
+    ],
+    "fallback": "tapas"
+   },
+   "imageKey": "dish/pimientos-de-padron",
+   "blurb": "Small green peppers blistered in olive oil and sprinkled with sea salt",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "gazpacho",
+   "name": "Gazpacho",
+   "aliases": [
+    "cold tomato soup",
+    "andalusian gazpacho"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 1,
+    "afternoon": 0.4,
+    "dinner": 0.6
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "soupy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "tomato",
+    "cucumber",
+    "bell_pepper",
+    "onion",
+    "garlic",
+    "olive_oil",
+    "red_wine_vinegar"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock",
+    "chicken_bouillon",
+    "beef_stock",
+    "beef_bone_broth",
+    "pork_bone_broth",
+    "fish_stock",
+    "seafood_stock",
+    "anchovy_broth",
+    "dashi",
+    "vegetable_stock",
+    "vegetable_bouillon",
+    "beef_bouillon",
+    "tomato_bouillon",
+    "dashi_scratch",
+    "clam_juice",
+    "white_bread"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "gazpacho",
+    "alt": [
+     "cold soup",
+     "spanish gazpacho"
+    ],
+    "fallback": "spanish"
+   },
+   "imageKey": "dish/gazpacho",
+   "blurb": "Chilled blended tomato, cucumber and pepper soup with olive oil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "churros-con-chocolate",
+   "name": "Churros con chocolate",
+   "aliases": [
+    "chocolate churros",
+    "churros and chocolate"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "breakfast": 0.3,
+    "brunch": 0.4,
+    "afternoon": 0.8,
+    "dinner": 0.4,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 4,
+   "ingredients": [
+    "churro_dough",
+    "vegetable_oil",
+    "sugar",
+    "cinnamon",
+    "milk",
+    "dark_chocolate",
+    "cornstarch",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "churros con chocolate",
+    "alt": [
+     "churros and chocolate",
+     "spanish churros"
+    ],
+    "fallback": "churros"
+   },
+   "imageKey": "dish/churros-con-chocolate",
+   "blurb": "Fried dough sticks rolled in cinnamon sugar with thick chocolate to dip",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "sangria",
+   "name": "Sangria",
+   "aliases": [
+    "red sangria",
+    "sangria pitcher"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.7,
+    "late": 0.6,
+    "brunch": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.7
+   },
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "red_wine",
+    "brandy",
+    "orange",
+    "lemon",
+    "orange_juice",
+    "sugar",
+    "apple",
+    "soda_water"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "sangria",
+    "alt": [
+     "red sangria",
+     "sangria pitcher"
+    ],
+    "fallback": "spanish"
+   },
+   "imageKey": "dish/sangria",
+   "blurb": "Red wine punch with brandy, orange, apple and lemon over ice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

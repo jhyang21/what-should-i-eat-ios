@@ -1,0 +1,777 @@
+{
+ "cuisine": "peruvian",
+ "dishes": [
+  {
+   "id": "lomo-saltado",
+   "name": "Lomo saltado",
+   "aliases": [],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 3,
+   "ingredients": [
+    "steak",
+    "onion",
+    "tomato",
+    "aji_amarillo_paste",
+    "soy_sauce",
+    "red_wine_vinegar",
+    "french_fries",
+    "white_rice",
+    "vegetable_oil",
+    "garlic",
+    "cilantro"
+   ],
+   "sometimes": [
+    "oyster_sauce",
+    "pisco"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "lomo saltado",
+    "alt": [
+     "peruvian beef stir fry"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/lomo-saltado",
+   "blurb": "Stir-fried beef, onion and tomato in soy sauce, with fries and rice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pollo-a-la-brasa",
+   "name": "Pollo a la brasa",
+   "aliases": [
+    "Peruvian rotisserie chicken"
+   ],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "crispy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 3,
+   "ingredients": [
+    "chicken",
+    "soy_sauce",
+    "aji_panca_paste",
+    "garlic",
+    "cumin",
+    "beer",
+    "white_vinegar",
+    "vegetable_oil",
+    "black_pepper",
+    "french_fries",
+    "lettuce",
+    "tomato",
+    "aji_verde"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "peruvian chicken",
+    "alt": [
+     "pollo a la brasa",
+     "rotisserie chicken"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/pollo-a-la-brasa",
+   "blurb": "Charcoal-roasted marinated chicken with fries, salad and green aji sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "ceviche",
+   "name": "Ceviche",
+   "aliases": [
+    "Ceviche clásico"
+   ],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 2,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 0,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.9,
+   "availability": 3,
+   "ingredients": [
+    "fish",
+    "leche_de_tigre",
+    "lime",
+    "onion",
+    "cilantro",
+    "aji_amarillo_paste",
+    "sweet_potato",
+    "corn",
+    "chili_pepper"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "gluten_free",
+    "halal",
+    "nut_free",
+    "sesame_free",
+    "soy_free"
+   ],
+   "search": {
+    "term": "ceviche",
+    "alt": [
+     "peruvian ceviche",
+     "ceviche clasico"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/ceviche",
+   "blurb": "Raw fish cured in lime and chili juice with red onion, sweet potato and corn",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "aji-de-gallina",
+   "name": "Ají de gallina",
+   "aliases": [
+    "Aji de gallina"
+   ],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken",
+    "egg"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.9
+   },
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "chicken",
+    "aji_amarillo_paste",
+    "white_bread",
+    "evaporated_milk",
+    "parmesan",
+    "walnut",
+    "onion",
+    "garlic",
+    "chicken_stock",
+    "vegetable_oil",
+    "potato",
+    "white_rice",
+    "egg",
+    "olive"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "aji de gallina",
+    "alt": [
+     "peruvian creamy chicken"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/aji-de-gallina",
+   "blurb": "Shredded chicken in a creamy yellow chili and walnut sauce, with rice and potato",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "anticuchos",
+   "name": "Anticuchos",
+   "aliases": [
+    "Anticuchos de corazón"
+   ],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "main",
+   "format": "shareable",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.4,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 2,
+   "ingredients": [
+    "beef_heart",
+    "aji_panca_paste",
+    "red_wine_vinegar",
+    "garlic",
+    "cumin",
+    "vegetable_oil",
+    "potato",
+    "corn",
+    "aji_amarillo_paste"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy",
+    "egg",
+    "soy",
+    "alcohol"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "anticuchos",
+    "alt": [
+     "peruvian beef heart skewers"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/anticuchos",
+   "blurb": "Grilled beef heart skewers in a chili-vinegar marinade, with potato and corn",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "papa-a-la-huancaina",
+   "name": "Papa a la huancaína",
+   "aliases": [
+    "Papa a la huancaina"
+   ],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "potato",
+    "huancaina_sauce",
+    "egg",
+    "olive",
+    "lettuce"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "halal",
+    "kosher",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free",
+    "vegetarian"
+   ],
+   "search": {
+    "term": "papa a la huancaina",
+    "alt": [
+     "huancaina",
+     "peruvian potatoes"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/papa-a-la-huancaina",
+   "blurb": "Boiled potatoes under a cool, creamy cheese and yellow chili sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "picarones",
+   "name": "Picarones",
+   "aliases": [
+    "Peruvian donuts"
+   ],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.5,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "chewy",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 1,
+   "ingredients": [
+    "wheat_flour",
+    "sweet_potato",
+    "pumpkin",
+    "vegetable_oil",
+    "brown_sugar",
+    "cinnamon",
+    "clove",
+    "orange"
+   ],
+   "mayContain": [
+    "egg",
+    "animal_product"
+   ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "dairy_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "picarones",
+    "alt": [
+     "peruvian donuts"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/picarones",
+   "blurb": "Fried sweet potato and squash rings with spiced cane syrup",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "alfajores",
+   "name": "Alfajores",
+   "aliases": [],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "breakfast": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "flaky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "wheat_flour",
+    "cornstarch",
+    "butter",
+    "egg",
+    "sugar",
+    "dulce_de_leche",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "tree_nut"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "alfajores",
+    "alt": [
+     "alfajor cookies",
+     "dulce de leche cookies"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/alfajores",
+   "blurb": "Two soft shortbread cookies filled with dulce de leche",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chicha-morada",
+   "name": "Chicha morada",
+   "aliases": [],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.6,
+    "dinner": 0.6
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.4,
+   "availability": 2,
+   "ingredients": [
+    "purple_corn",
+    "pineapple",
+    "apple",
+    "cinnamon",
+    "clove",
+    "sugar",
+    "lime"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "gluten_free",
+    "halal",
+    "kosher",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free",
+    "vegan",
+    "vegetarian"
+   ],
+   "search": {
+    "term": "chicha morada",
+    "alt": [
+     "peruvian purple corn drink"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/chicha-morada",
+   "blurb": "Chilled purple corn drink spiced with cinnamon, clove and fruit",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pisco-sour",
+   "name": "Pisco sour",
+   "aliases": [
+    "peruvian pisco sour"
+   ],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "afternoon": 0.3,
+    "dinner": 0.8,
+    "late": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 3
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "pisco",
+    "lime",
+    "simple_syrup",
+    "egg",
+    "angostura_bitters"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "dairy_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "pisco sour",
+    "alt": [
+     "pisco",
+     "peruvian cocktail"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/pisco-sour",
+   "blurb": "Pisco shaken with lime, syrup and egg white, topped with bitters",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

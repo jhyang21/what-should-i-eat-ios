@@ -1,0 +1,640 @@
+{
+ "cuisine": "ethiopian",
+ "dishes": [
+  {
+   "id": "doro-wat",
+   "name": "Doro wat",
+   "aliases": [
+    "Doro wot",
+    "Doro wet"
+   ],
+   "cuisines": [
+    "ethiopian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 1,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken",
+    "egg"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.9
+   },
+   "popularity": 0.8,
+   "availability": 2,
+   "ingredients": [
+    "chicken",
+    "egg",
+    "berbere",
+    "onion",
+    "niter_kibbeh",
+    "garlic",
+    "ginger",
+    "injera",
+    "black_pepper"
+   ],
+   "mayContain": [
+    "alcohol"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free"
+   ],
+   "search": {
+    "term": "doro wat",
+    "alt": [
+     "ethiopian chicken stew",
+     "doro wot"
+    ],
+    "fallback": "ethiopian"
+   },
+   "imageKey": "dish/doro-wat",
+   "blurb": "Chicken and boiled egg in a spicy berbere stew, served on injera",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "misir-wat",
+   "name": "Misir wat (red lentil stew)",
+   "aliases": [
+    "Misir wot",
+    "Ethiopian red lentils"
+   ],
+   "cuisines": [
+    "ethiopian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "soft"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.9
+   },
+   "popularity": 0.6,
+   "availability": 2,
+   "ingredients": [
+    "lentil",
+    "berbere",
+    "onion",
+    "garlic",
+    "ginger",
+    "tomato",
+    "vegetable_oil",
+    "injera"
+   ],
+   "sometimes": [
+    "niter_kibbeh"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "misir wat",
+    "alt": [
+     "ethiopian lentils",
+     "red lentil stew"
+    ],
+    "fallback": "ethiopian"
+   },
+   "imageKey": "dish/misir-wat",
+   "blurb": "Red lentils simmered in berbere and onion, served on injera",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "shiro",
+   "name": "Shiro",
+   "aliases": [
+    "Shiro wat",
+    "Shiro wot"
+   ],
+   "cuisines": [
+    "ethiopian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "saucy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.9
+   },
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "chickpea_flour",
+    "berbere",
+    "onion",
+    "garlic",
+    "ginger",
+    "tomato",
+    "vegetable_oil",
+    "injera"
+   ],
+   "sometimes": [
+    "niter_kibbeh"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "halal",
+    "kosher",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free",
+    "vegetarian"
+   ],
+   "search": {
+    "term": "shiro",
+    "alt": [
+     "shiro wat",
+     "ethiopian chickpea stew"
+    ],
+    "fallback": "ethiopian"
+   },
+   "imageKey": "dish/shiro",
+   "blurb": "Smooth chickpea-flour stew with berbere and garlic, served on injera",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "vegetable-combination",
+   "name": "Vegetable combination platter",
+   "aliases": [
+    "Beyaynetu",
+    "Yetsom beyaynetu"
+   ],
+   "cuisines": [
+    "ethiopian"
+   ],
+   "course": "main",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 1,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "saucy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 2,
+   "ingredients": [
+    "lentil",
+    "pea",
+    "chickpea_flour",
+    "collard_greens",
+    "cabbage",
+    "carrot",
+    "potato",
+    "onion",
+    "tomato",
+    "garlic",
+    "ginger",
+    "berbere",
+    "turmeric",
+    "vegetable_oil",
+    "injera"
+   ],
+   "sometimes": [
+    "niter_kibbeh"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "halal",
+    "kosher",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free",
+    "vegetarian"
+   ],
+   "search": {
+    "term": "ethiopian vegetarian combo",
+    "alt": [
+     "ethiopian vegetable platter",
+     "beyaynetu"
+    ],
+    "fallback": "ethiopian"
+   },
+   "imageKey": "dish/vegetable-combination",
+   "blurb": "Lentils, split peas, greens and cabbage stews on a shared injera",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "beef-tibs",
+   "name": "Beef tibs",
+   "aliases": [
+    "Tibs",
+    "Siga tibs"
+   ],
+   "cuisines": [
+    "ethiopian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 2,
+   "ingredients": [
+    "beef",
+    "onion",
+    "jalapeno",
+    "tomato",
+    "niter_kibbeh",
+    "rosemary",
+    "garlic",
+    "black_pepper",
+    "injera"
+   ],
+   "mayContain": [
+    "alcohol"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "beef tibs",
+    "alt": [
+     "ethiopian tibs",
+     "tibs"
+    ],
+    "fallback": "ethiopian"
+   },
+   "imageKey": "dish/beef-tibs",
+   "blurb": "Sauteed beef cubes with onion, jalapeno and rosemary in spiced butter, on injera",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "kitfo",
+   "name": "Kitfo",
+   "aliases": [
+    "Ethiopian beef tartare"
+   ],
+   "cuisines": [
+    "ethiopian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 0,
+    "speed": 2,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "soft"
+   ],
+   "proteins": [
+    "beef",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 1,
+   "ingredients": [
+    "ground_beef",
+    "niter_kibbeh",
+    "mitmita",
+    "ayib",
+    "collard_greens",
+    "injera",
+    "cardamom"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "halal",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free"
+   ],
+   "search": {
+    "term": "kitfo",
+    "alt": [
+     "ethiopian steak tartare"
+    ],
+    "fallback": "ethiopian"
+   },
+   "imageKey": "dish/kitfo",
+   "blurb": "Minced beef in spiced butter and chili, with fresh cheese and greens",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "gomen",
+   "name": "Gomen (collard greens)",
+   "aliases": [
+    "Ethiopian collard greens"
+   ],
+   "cuisines": [
+    "ethiopian"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 2,
+   "ingredients": [
+    "collard_greens",
+    "onion",
+    "garlic",
+    "ginger",
+    "vegetable_oil",
+    "jalapeno",
+    "injera"
+   ],
+   "sometimes": [
+    "niter_kibbeh"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "halal",
+    "kosher",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free",
+    "vegetarian"
+   ],
+   "search": {
+    "term": "gomen",
+    "alt": [
+     "ethiopian collard greens",
+     "ethiopian greens"
+    ],
+    "fallback": "ethiopian"
+   },
+   "imageKey": "dish/gomen",
+   "blurb": "Collard greens stewed with garlic, ginger and onion, served with injera",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "ethiopian-coffee",
+   "name": "Ethiopian coffee (buna)",
+   "aliases": [
+    "Buna"
+   ],
+   "cuisines": [
+    "ethiopian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 0.6,
+    "afternoon": 0.9,
+    "dinner": 0.5,
+    "brunch": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 1,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 1,
+   "ingredients": [
+    "coffee",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "gluten_free",
+    "halal",
+    "kosher",
+    "nut_free",
+    "sesame_free",
+    "shellfish_free",
+    "soy_free",
+    "vegan",
+    "vegetarian"
+   ],
+   "search": {
+    "term": "ethiopian coffee",
+    "alt": [
+     "buna",
+     "coffee ceremony"
+    ],
+    "fallback": "ethiopian"
+   },
+   "imageKey": "dish/ethiopian-coffee",
+   "blurb": "Dark roasted coffee, brewed in a clay pot and served in small cups",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

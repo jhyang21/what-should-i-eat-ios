@@ -1,0 +1,1695 @@
+{
+ "cuisine": "thai",
+ "dishes": [
+  {
+   "id": "pad-thai",
+   "name": "Pad thai",
+   "aliases": [
+    "phad thai",
+    "chicken pad thai"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "saucy"
+   ],
+   "proteins": [
+    "chicken",
+    "egg",
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.92,
+   "availability": 5,
+   "ingredients": [
+    "rice_noodle",
+    "chicken",
+    "egg",
+    "tofu",
+    "bean_sprout",
+    "scallion",
+    "peanut",
+    "dried_shrimp",
+    "fish_sauce",
+    "tamarind",
+    "palm_sugar",
+    "soy_sauce",
+    "garlic",
+    "shallot",
+    "pickled_radish",
+    "vegetable_oil",
+    "lime"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "pad thai",
+    "alt": [
+     "phad thai",
+     "pad thai noodles"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/pad-thai",
+   "blurb": "Stir-fried rice noodles with egg, tofu, bean sprouts and crushed peanuts",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pad-see-ew",
+   "name": "Pad see ew",
+   "aliases": [
+    "pad siew",
+    "pad see eiw",
+    "chicken pad see ew"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "saucy"
+   ],
+   "proteins": [
+    "chicken",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "rice_noodle",
+    "chicken",
+    "egg",
+    "chinese_broccoli",
+    "soy_sauce",
+    "dark_soy_sauce",
+    "oyster_sauce",
+    "fish_sauce",
+    "sugar",
+    "garlic",
+    "black_pepper",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "pad see ew",
+    "alt": [
+     "pad see eiw",
+     "pad siew"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/pad-see-ew",
+   "blurb": "Wide rice noodles wok-fried with egg, Chinese broccoli and sweet dark soy",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "drunken-noodles",
+   "name": "Drunken noodles (pad kee mao)",
+   "aliases": [
+    "pad kee mao",
+    "pad kii mao",
+    "spicy basil noodles"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 3,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "saucy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.55,
+   "availability": 4,
+   "ingredients": [
+    "rice_noodle",
+    "chicken",
+    "thai_basil",
+    "bell_pepper",
+    "onion",
+    "chili_pepper",
+    "garlic",
+    "green_bean",
+    "soy_sauce",
+    "dark_soy_sauce",
+    "oyster_sauce",
+    "fish_sauce",
+    "sugar",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "drunken noodles",
+    "alt": [
+     "pad kee mao",
+     "spicy basil noodles"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/drunken-noodles",
+   "blurb": "Wide rice noodles tossed with chicken, holy basil, peppers and fresh chili",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "green-curry",
+   "name": "Green curry",
+   "aliases": [
+    "gaeng keow wan",
+    "thai green curry",
+    "chicken green curry"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "creamy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {
+    "winter": 1.1,
+    "summer": 0.9
+   },
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "green_curry_paste",
+    "coconut_milk",
+    "chicken",
+    "eggplant",
+    "bamboo_shoot",
+    "bell_pepper",
+    "thai_basil",
+    "makrut_lime_leaf",
+    "fish_sauce",
+    "palm_sugar",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "green curry",
+    "alt": [
+     "thai green curry",
+     "gaeng keow wan"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/green-curry",
+   "blurb": "Chicken, eggplant and bamboo in a spicy green coconut curry with basil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "red-curry",
+   "name": "Red curry",
+   "aliases": [
+    "gaeng phet",
+    "thai red curry",
+    "chicken red curry"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "creamy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {
+    "winter": 1.1,
+    "summer": 0.9
+   },
+   "popularity": 0.75,
+   "availability": 5,
+   "ingredients": [
+    "red_curry_paste",
+    "coconut_milk",
+    "chicken",
+    "bamboo_shoot",
+    "bell_pepper",
+    "thai_basil",
+    "makrut_lime_leaf",
+    "fish_sauce",
+    "palm_sugar",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "red curry",
+    "alt": [
+     "thai red curry",
+     "gaeng phet"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/red-curry",
+   "blurb": "Chicken and bamboo in a red chili coconut curry with basil and lime leaf",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "massaman-curry",
+   "name": "Massaman curry",
+   "aliases": [
+    "massaman beef",
+    "gaeng massaman"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy",
+    "creamy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.65,
+   "availability": 4,
+   "ingredients": [
+    "massaman_curry_paste",
+    "coconut_milk",
+    "beef",
+    "potato",
+    "onion",
+    "peanut",
+    "tamarind",
+    "fish_sauce",
+    "palm_sugar",
+    "cinnamon",
+    "cardamom",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "massaman curry",
+    "alt": [
+     "massaman beef",
+     "gaeng massaman"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/massaman-curry",
+   "blurb": "Slow-cooked beef and potato in a mild, sweet peanut coconut curry",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "panang-curry",
+   "name": "Panang curry",
+   "aliases": [
+    "penang curry",
+    "panang gai"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "creamy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.65,
+   "availability": 5,
+   "ingredients": [
+    "panang_curry_paste",
+    "coconut_milk",
+    "chicken",
+    "bell_pepper",
+    "makrut_lime_leaf",
+    "thai_basil",
+    "fish_sauce",
+    "palm_sugar",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "panang curry",
+    "alt": [
+     "penang curry",
+     "thai panang"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/panang-curry",
+   "blurb": "Thick, rich and lightly sweet red curry with chicken, peppers and lime leaf",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "khao-soi",
+   "name": "Khao soi",
+   "aliases": [
+    "khao soy",
+    "northern thai curry noodles",
+    "chicken khao soi"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "noodle_soup",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "chewy",
+    "crispy"
+   ],
+   "proteins": [
+    "chicken",
+    "egg"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "egg_noodle",
+    "chicken",
+    "coconut_milk",
+    "asian_chicken_stock",
+    "red_curry_paste",
+    "curry_powder",
+    "turmeric",
+    "pickled_mustard_greens",
+    "shallot",
+    "lime",
+    "fish_sauce",
+    "palm_sugar",
+    "cilantro",
+    "chili_oil",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "halal"
+   ],
+   "search": {
+    "term": "khao soi",
+    "alt": [
+     "khao soy",
+     "thai curry noodle soup"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/khao-soi",
+   "blurb": "Curry noodle soup with chicken, coconut broth and crisp fried noodles on top",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "tom-yum-soup",
+   "name": "Tom yum soup",
+   "aliases": [
+    "tom yum goong",
+    "tom yam",
+    "shrimp tom yum"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.9
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soupy"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "asian_chicken_stock",
+    "shrimp",
+    "mushroom",
+    "lemongrass",
+    "galangal",
+    "makrut_lime_leaf",
+    "chili_pepper",
+    "tomato",
+    "onion",
+    "lime",
+    "fish_sauce",
+    "nam_prik_pao",
+    "cilantro"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "tom yum soup",
+    "alt": [
+     "tom yum",
+     "tom yum goong"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/tom-yum-soup",
+   "blurb": "Hot and sour lemongrass broth with shrimp, mushrooms and lime",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "tom-kha-gai",
+   "name": "Tom kha gai",
+   "aliases": [
+    "tom kha",
+    "coconut chicken soup",
+    "tom ka gai"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.9
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "creamy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "asian_chicken_stock",
+    "coconut_milk",
+    "chicken",
+    "mushroom",
+    "galangal",
+    "lemongrass",
+    "makrut_lime_leaf",
+    "chili_pepper",
+    "lime",
+    "fish_sauce",
+    "nam_prik_pao",
+    "palm_sugar",
+    "cilantro"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "tom kha gai",
+    "alt": [
+     "tom kha soup",
+     "coconut chicken soup"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/tom-kha-gai",
+   "blurb": "Creamy coconut soup with chicken, galangal, mushrooms and lime",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "thai-fried-rice",
+   "name": "Thai fried rice",
+   "aliases": [
+    "khao pad",
+    "khao pad gai"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "fluffy"
+   ],
+   "proteins": [
+    "chicken",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "jasmine_rice",
+    "egg",
+    "chicken",
+    "onion",
+    "tomato",
+    "scallion",
+    "garlic",
+    "soy_sauce",
+    "oyster_sauce",
+    "fish_sauce",
+    "sugar",
+    "vegetable_oil",
+    "cucumber",
+    "lime"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "thai fried rice",
+    "alt": [
+     "khao pad",
+     "thai basil fried rice"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/thai-fried-rice",
+   "blurb": "Wok-fried jasmine rice with egg, chicken and tomato, with cucumber",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pineapple-fried-rice",
+   "name": "Pineapple fried rice",
+   "aliases": [
+    "khao pad sapparot",
+    "thai pineapple fried rice"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "fluffy",
+    "juicy"
+   ],
+   "proteins": [
+    "shellfish",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "jasmine_rice",
+    "pineapple",
+    "shrimp",
+    "egg",
+    "cashew",
+    "raisin",
+    "onion",
+    "scallion",
+    "curry_powder",
+    "soy_sauce",
+    "oyster_sauce",
+    "fish_sauce",
+    "sugar",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "pineapple fried rice",
+    "alt": [
+     "thai pineapple fried rice"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/pineapple-fried-rice",
+   "blurb": "Fried rice with pineapple, shrimp, egg, cashews and raisins, lightly curried",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pad-krapow",
+   "name": "Basil chicken (pad krapow)",
+   "aliases": [
+    "pad kra pao",
+    "pad gra prow",
+    "thai basil chicken",
+    "spicy basil chicken"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 3,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "juicy"
+   ],
+   "proteins": [
+    "chicken",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "thai_basil",
+    "chili_pepper",
+    "garlic",
+    "green_bean",
+    "bell_pepper",
+    "onion",
+    "soy_sauce",
+    "dark_soy_sauce",
+    "oyster_sauce",
+    "fish_sauce",
+    "sugar",
+    "egg",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "basil chicken",
+    "alt": [
+     "pad kra pao",
+     "thai basil chicken"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/pad-krapow",
+   "blurb": "Minced chicken stir-fried with holy basil and chili, topped with egg",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "larb",
+   "name": "Larb",
+   "aliases": [
+    "laab",
+    "larb gai",
+    "laap"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "salad",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.9
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 3,
+    "rich": 1,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "crunchy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "toasted_rice_powder",
+    "lime",
+    "fish_sauce",
+    "shallot",
+    "mint",
+    "cilantro",
+    "scallion",
+    "chili_pepper",
+    "sugar",
+    "lettuce"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "larb",
+    "alt": [
+     "laab",
+     "larb gai"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/larb",
+   "blurb": "Minced chicken tossed with lime, fish sauce, mint and toasted rice, in lettuce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "papaya-salad",
+   "name": "Green papaya salad (som tam)",
+   "aliases": [
+    "som tam",
+    "som tum",
+    "papaya salad"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "side",
+   "format": "salad",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 3,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.55,
+   "availability": 4,
+   "ingredients": [
+    "green_papaya",
+    "tomato",
+    "green_bean",
+    "peanut",
+    "dried_shrimp",
+    "fish_sauce",
+    "lime",
+    "palm_sugar",
+    "garlic",
+    "chili_pepper"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "papaya salad",
+    "alt": [
+     "som tam",
+     "green papaya salad"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/papaya-salad",
+   "blurb": "Shredded green papaya pounded with lime, chili, tomato, beans and peanuts",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chicken-satay",
+   "name": "Chicken satay",
+   "aliases": [
+    "satay chicken",
+    "chicken sate",
+    "thai satay"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.9,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "coconut_milk",
+    "turmeric",
+    "curry_powder",
+    "coriander_seed",
+    "garlic",
+    "soy_sauce",
+    "sugar",
+    "fish_sauce",
+    "vegetable_oil",
+    "peanut_sauce",
+    "cucumber",
+    "white_vinegar",
+    "shallot",
+    "chili_pepper",
+    "red_curry_paste"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "chicken satay",
+    "alt": [
+     "satay",
+     "thai satay"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/chicken-satay",
+   "blurb": "Grilled turmeric chicken skewers with peanut sauce and cucumber relish",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "fried-tofu-sweet-chili",
+   "name": "Fried tofu with sweet chili sauce",
+   "aliases": [
+    "tofu tod",
+    "crispy tofu",
+    "thai fried tofu"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 0.8,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "tofu",
+    "wheat_flour",
+    "cornstarch",
+    "vegetable_oil",
+    "sweet_chili_sauce",
+    "peanut",
+    "cucumber",
+    "cilantro"
+   ],
+   "mayContain": [
+    "egg",
+    "animal_product"
+   ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "fish_sauce",
+    "oyster_sauce",
+    "shrimp_paste",
+    "nam_prik_pao"
+   ],
+   "claims": [
+    "vegetarian",
+    "dairy_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fried tofu",
+    "alt": [
+     "tofu tod",
+     "crispy tofu"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/fried-tofu-sweet-chili",
+   "blurb": "Crisp fried tofu cubes with sweet chili dip, crushed peanuts and cucumber",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "crying-tiger",
+   "name": "Crying tiger steak",
+   "aliases": [
+    "suea rong hai",
+    "thai grilled steak",
+    "tiger cry beef"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 3,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 1,
+    "comfort": 2,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "steak",
+    "soy_sauce",
+    "oyster_sauce",
+    "garlic",
+    "vegetable_oil",
+    "fish_sauce",
+    "lime",
+    "chili_pepper",
+    "toasted_rice_powder",
+    "shallot",
+    "cilantro",
+    "mint",
+    "sugar",
+    "lettuce",
+    "cucumber",
+    "tomato"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "crying tiger",
+    "alt": [
+     "suea rong hai",
+     "thai steak"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/crying-tiger",
+   "blurb": "Grilled sliced steak with a hot lime, fish sauce and toasted rice dipping sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "crispy-whole-fish",
+   "name": "Crispy whole fish with chili sauce",
+   "aliases": [
+    "pla tod",
+    "thai fried whole fish",
+    "pla rad prik",
+    "fried red snapper"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 0,
+    "comfort": 2,
+    "price": 3
+   },
+   "textures": [
+    "crispy",
+    "tender"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "snapper",
+    "wheat_flour",
+    "cornstarch",
+    "vegetable_oil",
+    "garlic",
+    "chili_pepper",
+    "bell_pepper",
+    "onion",
+    "tamarind",
+    "fish_sauce",
+    "palm_sugar",
+    "soy_sauce",
+    "thai_basil"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "whole fried fish",
+    "alt": [
+     "crispy whole fish",
+     "pla rad prik",
+     "fried red snapper"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/crispy-whole-fish",
+   "blurb": "Whole fried fish with crisp skin under a sweet, sour and spicy chili sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mango-sticky-rice",
+   "name": "Mango sticky rice",
+   "aliases": [
+    "khao niao mamuang",
+    "sweet sticky rice with mango"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "dessert",
+   "format": "plate",
+   "slots": {
+    "afternoon": 0.7,
+    "dinner": 0.7,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "sticky",
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "sticky_rice",
+    "mango",
+    "coconut_milk",
+    "sugar",
+    "salt",
+    "mung_bean",
+    "sesame_seed"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "mango sticky rice",
+    "alt": [
+     "sticky rice with mango",
+     "khao niao mamuang"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/mango-sticky-rice",
+   "blurb": "Sweet coconut sticky rice with fresh mango and crisp mung beans",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "thai-iced-tea",
+   "name": "Thai iced tea",
+   "aliases": [
+    "cha yen",
+    "thai tea",
+    "thai milk tea"
+   ],
+   "cuisines": [
+    "thai"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.7
+   },
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "thai_tea_mix",
+    "sugar",
+    "condensed_milk",
+    "evaporated_milk"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "thai iced tea",
+    "alt": [
+     "thai tea",
+     "cha yen"
+    ],
+    "fallback": "thai"
+   },
+   "imageKey": "dish/thai-iced-tea",
+   "blurb": "Strong spiced black tea over ice, sweetened and topped with milk",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}
