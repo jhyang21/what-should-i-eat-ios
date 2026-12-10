@@ -1,0 +1,11 @@
+{
+  "what": "Snapshot of Packages/WSIEKit/Catalogue for the engine-next research bench",
+  "repo": "jhyang21/what-should-i-eat-ios",
+  "branch": "catalogue-foundations",
+  "commit": "73adff60cb33d12fc40709d8f323c6fecc0859aa",
+  "taken": "2026-12-10",
+  "dishes": 419,
+  "cuisines": 24,
+  "engine_branch_commit_for_baseline": "2ca6dd7f89c5bb8912389053f9467d50e617c1b7",
+  "refresh": "Copy the folder again from the branch tip and update this file; the loader keeps unknown fields."
+}
