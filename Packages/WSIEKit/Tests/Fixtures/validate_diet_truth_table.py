@@ -1,11 +1,17 @@
 """Check the shape of diet-truth-table.json and that every id it uses exists.
 
 Usage:
-    python -I -B validate_diet_truth_table.py TABLE ENUMS INGREDIENTS [--allow-missing-fields]
+    python -I -B validate_diet_truth_table.py TABLE ENUMS [INGREDIENTS] [--allow-missing-fields]
 
-TABLE is diet-truth-table.json. ENUMS and INGREDIENTS are the catalogue's
-enums.json and ingredients.json. The script checks shape and vocabulary only;
-recompute_diet_truth_table.py checks the expected results.
+TABLE is diet-truth-table.json and ENUMS the catalogue's enums.json. The
+script checks shape and vocabulary only; recompute_diet_truth_table.py checks
+the expected results.
+
+Ingredient ids and data come from the table's ingredientsFixture. INGREDIENTS,
+the shipped ingredients.json, is optional: when given, each fixture record is
+compared with the shipped one, and every difference is printed as a drift
+warning, never an error. The spec owner refreshes the fixture when a spec
+example changes (see diet-truth-table.README.md).
 
 Rows tagged needsField depend on vocabulary fields the catalogue owner adds
 (allergenClasses[].sentenceLabel, top-level classImplies, top-level
@@ -15,6 +21,7 @@ these fields removes the flag and its use in CI.
 """
 
 import json
+import os
 import re
 import sys
 
@@ -38,7 +45,8 @@ NOTICE_GROUP = {"notice.animal_rennet": 0, "notice.kosher_alcohol": 0, "crossCon
                 "adaptableNote": 2, "customMiss": 3}
 TOP_KEYS = ("version", "derivedFrom", "statusValues", "dishDefaults", "sessionDefaults",
             "texts", "textsFromVocabulary", "specSections", "readings", "synonymsFixture",
-            "rows", "decisions", "openQuestions")
+            "ingredientsFixture", "rows", "decisions", "openQuestions")
+INGREDIENT_FIELDS = ("name", "classes", "mayContain", "base")
 ID_RE = re.compile(r"^[A-Z]{2}[0-9]{2}$")
 
 errors = []
@@ -52,6 +60,51 @@ def err(where, msg):
 def load(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def check_ingredients_fixture(table, vocab):
+    fixture = table["ingredientsFixture"]
+    if list(fixture) != sorted(fixture):
+        err("ingredientsFixture", "ids not sorted")
+    for iid, rec in fixture.items():
+        where = f"ingredientsFixture[{iid}]"
+        if set(rec) - set(INGREDIENT_FIELDS) or not {"name", "classes"} <= set(rec):
+            err(where, f"keys {sorted(rec)}; name and classes required, mayContain and base optional")
+            continue
+        if not isinstance(rec["name"], str) or not rec["name"]:
+            err(where, "name must be a non-empty string")
+        for field in ("classes", "mayContain"):
+            for c in rec.get(field, []):
+                if c not in vocab["classes"]:
+                    err(where, f"{field} class {c!r} not in vocabulary")
+        if "base" in rec and rec["base"] is not True:
+            err(where, "base is true or absent")
+    used, on_purpose = set(), set()
+    for item in table["rows"] + table["decisions"] + table["openQuestions"]:
+        holder = item if "dish" in item else item.get("case", {})
+        used |= set(holder.get("dish", {}).get("ingredients", []))
+        on_purpose |= set(holder.get("unknownIdOnPurpose", []))
+    for entry in table["synonymsFixture"].values():
+        used |= set(entry.get("ingredients", []))
+    for iid in sorted(set(fixture) - used):
+        err(f"ingredientsFixture[{iid}]", "no row, case or synonym uses it")
+    for iid in sorted(set(fixture) & on_purpose):
+        err(f"ingredientsFixture[{iid}]", "listed as unknownIdOnPurpose, so it must stay out")
+
+
+def ingredient_drift(fixture, shipped_path):
+    """Differences between the fixture and the shipped records. Warnings only."""
+    shipped = {i["id"]: i for i in load(shipped_path)["ingredients"]}
+    drift = []
+    for iid, rec in fixture.items():
+        if iid not in shipped:
+            drift.append(f"{iid}: not in the shipped ingredients.json")
+            continue
+        for field in INGREDIENT_FIELDS:
+            mine, theirs = rec.get(field), shipped[iid].get(field)
+            if mine != theirs:
+                drift.append(f"{iid}.{field}: fixture {json.dumps(mine)}, shipped {json.dumps(theirs)}")
+    return drift
 
 
 def check_dish(where, dish, vocab, allowed_unknown=()):
@@ -193,20 +246,20 @@ def check_filter_row(where, row, vocab, texts, synonyms):
 def main(argv):
     allow_missing = "--allow-missing-fields" in argv
     args = [a for a in argv if a != "--allow-missing-fields"]
-    if len(args) != 4:
+    if len(args) not in (3, 4):
         print(__doc__)
         return 2
     table = load(args[1])
     enums = load(args[2])
-    ingredients = load(args[3])
 
     vocab = {
         "classes": {c["id"] for c in enums["allergenClasses"]},
         "class_order": [c["id"] for c in enums["allergenClasses"]],
         "presets": [r["id"] for r in enums["restrictions"]],
         "cuisines": {c["id"] for c in enums["cuisines"]},
-        "ingredients": {i["id"] for i in ingredients["ingredients"]},
+        "ingredients": set(table.get("ingredientsFixture", {})),
     }
+    drift = ingredient_drift(table["ingredientsFixture"], args[3]) if len(args) == 4 else []
     texts = table["texts"]
     synonyms = table["synonymsFixture"]
 
@@ -237,6 +290,7 @@ def main(argv):
             err("table", f"unknown top-level key {key!r}")
     if set(table["statusValues"]) != STATUSES:
         err("table", "statusValues differ from the six statuses")
+    check_ingredients_fixture(table, vocab)
 
     by_id = {r["id"]: r for r in enums["restrictions"]}
     for pid, key in (("vegetarian", "disclosure.typical"), ("soy_free", "disclosure.soy_free"),
@@ -345,6 +399,15 @@ def main(argv):
 
     for w in warnings:
         print("WARNING", w)
+    # Drift never fails the run: the rows test rules against the fixture.
+    # On GitHub Actions each line becomes a warning annotation.
+    prefix = ("::warning title=Diet truth table ingredient drift::"
+              if os.environ.get("GITHUB_ACTIONS") == "true" else "DRIFT ")
+    for d in drift:
+        print(prefix + d)
+    if drift:
+        print(f"{len(drift)} difference(s) between ingredientsFixture and the shipped "
+              "ingredients.json; the spec owner decides whether a spec example changes")
     if errors:
         for e in errors:
             print("ERROR", e)

@@ -1,13 +1,16 @@
 """Recompute every expected result in diet-truth-table.json from the spec rules.
 
 Usage:
-    python -I -B recompute_diet_truth_table.py TABLE ENUMS INGREDIENTS
+    python -I -B recompute_diet_truth_table.py TABLE ENUMS
 
 A second derivation of the table. It applies the rules in docs/engine-spec.md
 ("Diet and allergen model" and catalogue-lint item 11, claims item 3) to each
-row's dish and session, using only the vocabulary files and the table's own
-inputs (dishDefaults, sessionDefaults, synonymsFixture, texts). It never reads
-a row's expect block until the comparison, and it reads no engine code.
+row's dish and session, using only enums.json and the table's own inputs
+(dishDefaults, sessionDefaults, synonymsFixture, ingredientsFixture, texts).
+Ingredient data comes from ingredientsFixture, never from the shipped
+ingredients.json, so rows do not move when ingredient data moves; the
+validator reports that drift. It never reads a row's expect block until the
+comparison, and it reads no engine code.
 
 Lint rules it can compute: unknown ingredient ids, claims (only when the dish
 carries a claims key) and item 11. Other lint items (sentinels, hidden
@@ -16,9 +19,9 @@ ingredients, search terms) need files the table does not use.
 Class parents come from enums.json classImplies (direct edges; this script
 takes the closure). While that field is absent, rows tagged needsField
 classImplies are skipped with a printed count, and every other row is
-computed without parents (those rows must not depend on the relation). The catalogue merge that lands the
-field removes this skip, together with the validator's --allow-missing-fields
-flag.
+computed without parents (those rows must not depend on the relation). The
+catalogue merge that lands the field removes this skip, together with the
+validator's --allow-missing-fields flag.
 
 Exit status 0 when every row agrees, 1 otherwise.
 """
@@ -58,7 +61,7 @@ class Vocab:
         self.presets = {r["id"]: r for r in enums["restrictions"]}
         self.preset_order = [r["id"] for r in enums["restrictions"]]
         self.cuisine_may = enums["cuisineMayContain"]
-        self.ing = {i["id"]: i for i in ingredients["ingredients"]}
+        self.ing = ingredients
         self.adapt_presets = [r for r in enums["restrictions"] if r.get("adaptableAllowed")]
         self.has_parents = PARENTS in enums
         self.parents = enums.get(PARENTS, {})
@@ -326,11 +329,11 @@ def strip_texts(notices):
 
 
 def main(argv):
-    if len(argv) != 4:
+    if len(argv) != 3:
         print(__doc__)
         return 2
-    table, enums, ingredients = load(argv[1]), load(argv[2]), load(argv[3])
-    v = Vocab(enums, ingredients)
+    table, enums = load(argv[1]), load(argv[2])
+    v = Vocab(enums, table["ingredientsFixture"])
     problems = []
     checked = 0
     skipped = 0

@@ -46,7 +46,7 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
  "attr":{"temp":4,"spice":1,"rich":2,"price":2,"fresh":3,"familiar":3,"speed":3,"comfort":4},
  "textures":["soupy"],"proteins":["beef"],
  "ingredients":["rice_noodle","beef","beef_bone_broth","fish_sauce","thai_basil","lime","bean_sprout"],
- "mayContain":["gluten","soy"],"adaptable":[],"absentChecked":[],"claims":["dairy_free","egg_free","shellfish_free","sesame_free","halal"],
+ "mayContain":[],"adaptable":[],"absentChecked":[],"claims":["egg_free","shellfish_free","sesame_free","halal"],
  "seasons":{"winter":1.3,"summer":0.8},"popularity":0.8,"availability":4,
  "search":{"term":"pho","alt":["vietnamese noodle soup"],"fallback":"vietnamese"},
  "imageKey":"dish/pho-bo","blurb":"Fragrant beef broth over rice noodles",

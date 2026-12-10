@@ -3,8 +3,8 @@
 `diet-truth-table.json` lists expected results for the diet and allergen
 hard filter and the diet rules of catalogue-lint. The rows were written by
 hand from `docs/engine-spec.md` ("Diet and allergen model" and
-"catalogue-lint") and from the catalogue vocabulary (`enums.json`,
-`ingredients.json`). The author read no implementation, oracle or unit test.
+"catalogue-lint") and from the catalogue vocabulary (`enums.json`, and
+`ingredients.json` through a frozen copy; see "Ingredient fixture"). The author read no implementation, oracle or unit test.
 A filter, its oracle and its tests can share one misreading of the spec; this
 table is meant to catch that.
 
@@ -42,6 +42,22 @@ does not have yet. `openQuestion` points at an entry in `openQuestions`.
 
 Custom-entry rows use `synonymsFixture` as the synonyms table (reading R4).
 
+## Ingredient fixture
+
+Every row reads ingredient data (`name`, `classes`, `mayContain`, `base`)
+from `ingredientsFixture`, not from the shipped `ingredients.json` (reading
+R5). The rows test rules, so they must not move when ingredient data moves.
+A test feeds the filter these records. The fixture holds exactly the
+ingredients that rows, decision cases and `synonymsFixture` use, copied from
+`ingredients.json` at the commit named in `derivedFrom.ingredientsFixture`.
+
+When the shipped records differ from the fixture, the validator prints one
+drift warning per difference and still passes. The spec owner reads them and
+refreshes the fixture when a spec example changes, or when a row needs a new
+ingredient: copy the records again from the shipped file, update the commit in
+`derivedFrom.ingredientsFixture`, rerun both scripts, and fix the spec example
+and its rows in the same commit. Drift alone does not call for a refresh.
+
 ## Decisions and open questions
 
 `decisions` lists each point the first version found open (A01 to A24), the
@@ -56,21 +72,23 @@ reading while the question is raised.
 git show origin/catalogue-foundations:Packages/WSIEKit/Catalogue/enums.json > enums.json
 git show origin/catalogue-foundations:Packages/WSIEKit/Catalogue/ingredients.json > ingredients.json
 python -I -B validate_diet_truth_table.py diet-truth-table.json enums.json ingredients.json
-python -I -B recompute_diet_truth_table.py diet-truth-table.json enums.json ingredients.json
+python -I -B recompute_diet_truth_table.py diet-truth-table.json enums.json
 ```
 
-The validator checks shape, id order, that every ingredient, class, preset
-and cuisine exists, that texts match `enums.json`, notice order, and that the
+The validator checks shape, id order, that every ingredient is in the
+fixture and every fixture record is used, that every class, preset and
+cuisine exists, that texts match `enums.json`, notice order, and that the
 vocabulary has every field a `needsField` names:
 `allergenClasses[].sentenceLabel`, top-level `classImplies` and top-level
 `customDisclosure`. `catalogue-foundations` has all three since 0cfcf67.
 Against an older vocabulary, `--allow-missing-fields` turns the missing-field
 errors into warnings. The flag belongs to the catalogue merge: the PR that
-brings the vocabulary to `main` deletes the flag, here and in CI.
+brings the vocabulary to `main` deletes the flag, here and in CI. The
+`ingredients.json` argument is optional and feeds only the drift warnings.
 
 The recompute script is a second derivation: it applies the spec rules to
 each row's dish and session and compares every expected value. It reads only
-the vocabulary and the table's inputs. While `enums.json` has no
+`enums.json` and the table's inputs, the ingredient fixture included. While `enums.json` has no
 `classImplies`, it skips the rows tagged with that field and prints how many;
 the same catalogue merge removes that skip.
 
