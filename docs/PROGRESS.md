@@ -5,9 +5,9 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | # | Phase | State | Notes |
 |---|---|---|---|
 | 0 | Repo + the owner's batch | In progress | Repo created 2026-12-10. the owner's batch not done (see below). |
-| 1 | Scaffold | In progress | PR #1 open; CI on `xcode-27` + Xcode 27.2. Engine spec written. Blank TestFlight upload waits on the owner's batch. |
+| 1 | Scaffold | Merged, upload pending | PR #1 merged 2026-12-10 (CI green: linux, hygiene, macos). Runner and Xcode are set in `.github/macos.env`. Blank TestFlight upload waits on the owner's batch; the first run needs `create_profile=true` once. |
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc, glyph spec in progress on `design-directions`. |
-| 3 | Engine + catalogue | In progress | Vocabulary files on `catalogue-foundations`; allergen audit running. Engine code starts after PR #1 merges. |
+| 3 | Engine + catalogue | In progress | Catalogue: 419 draft dishes on `catalogue-foundations`, allergen review done, checker follow-up (equipment rules, name lints) in progress; no dish is approved yet. Engine: stages 0–9 on `engine`; its simulator and gates are under a senior eval review before the PR. A research track for the next engine runs under `research/engine-next/` on `engine-next-*` branches and ships nothing in this version. |
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
 | 5 | Data layer | Not started | |
 | 6 | Design module + tour | Not started | Needs Checkpoint 1 |
