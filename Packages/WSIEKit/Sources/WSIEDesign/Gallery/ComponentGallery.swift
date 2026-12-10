@@ -76,7 +76,8 @@ struct WSIEGalleryPageView: View {
 
 // MARK: - Page frame
 
-/// A scrolling gallery page on `background` with screen margins.
+/// A scrolling gallery page on `background` with screen margins. Ends with
+/// the `tour.end` line, so every scrolling page (the index too) has one.
 struct WSIEGalleryScroll<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -84,6 +85,7 @@ struct WSIEGalleryScroll<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
                 content
+                WSIEGalleryEnd()
             }
             .padding(.horizontal, WSIESize.screenMargin)
             .padding(.vertical, WSIESpace.s4)
@@ -105,7 +107,8 @@ struct WSIEGalleryHeading: View {
     }
 }
 
-/// The last line of every page. The tour scrolls until it is on screen.
+/// The last line of every page. The tour scrolls to the bottom and then
+/// checks that this line is on screen.
 struct WSIEGalleryEnd: View {
     var body: some View {
         Text("End of page")
@@ -138,7 +141,6 @@ struct WSIEGalleryPageFrame<Content: View>: View {
         WSIEGalleryScroll {
             WSIEGalleryHeading(page: page)
             content
-            WSIEGalleryEnd()
         }
     }
 }

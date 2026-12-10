@@ -1,8 +1,9 @@
 import XCTest
 
 /// Visits every `TourRegistry` state. For each it saves a PNG per screen
-/// (scrolling until `tour.end` is on screen), the accessibility tree, and
-/// the result of `performAccessibilityAudit()` with no waivers.
+/// (scrolling until a drag moves nothing, then checking that `tour.end` is
+/// on screen), the accessibility tree, and the result of
+/// `performAccessibilityAudit()` with no waivers.
 ///
 /// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
 /// `TEST_RUNNER_WSIE_TOUR_OUT` through), so the plain CI test run skips it.
@@ -15,8 +16,14 @@ import XCTest
 ///
 /// Appearance is set on the simulator before the run (`simctl ui appearance`).
 final class ScreenshotTour: XCTestCase {
-    /// Stops a page that never shows `tour.end` from looping.
-    private static let maxScreensPerState = 12
+    /// Stops a page that never reaches its bottom from looping. A guard,
+    /// not a budget: the longest page at AX3 is well under it.
+    private static let maxScreensPerState = 40
+    /// XCTest's code for "Audit failed to complete in time". On the 3-core
+    /// CI simulator two of 36 audits hit XCTest's own time limit (screenshots
+    /// run 48669187392); the tour runs such an audit once more.
+    private static let auditErrorDomain = "com.apple.xcode.xctest.accessibilityAudit"
+    private static let auditTimedOutCode = -56
     /// How long a state may take to appear after launch.
     private static let readyTimeout: TimeInterval = 20
     /// One scroll step: drag from this share of the screen height to the next.
@@ -71,16 +78,15 @@ final class ScreenshotTour: XCTestCase {
         }
         state.check?(app)
 
-        let end = app.descendants(matching: .any)[TourID.end]
         var auditLog: [String] = []
         var previous: Data?
+        var reachedBottom = false
         for screen in 1...Self.maxScreensPerState {
             let shot = XCUIScreen.main.screenshot()
             let png = shot.pngRepresentation
             if let previous, previous == png {
-                // The drag moved nothing, yet tour.end is not on screen:
-                // it is hidden or covered.
-                XCTFail("\(state.name): scrolling stopped before \(TourID.end) was hittable")
+                // The drag moved nothing: this is the bottom of the page.
+                reachedBottom = true
                 break
             }
             previous = png
@@ -93,14 +99,21 @@ final class ScreenshotTour: XCTestCase {
 
             auditLog += audit(app, screen: stem)
 
-            if end.exists && end.isHittable { break }
-            if screen == Self.maxScreensPerState {
-                XCTFail("\(state.name): \(TourID.end) not reached after \(screen) screens")
-                break
-            }
             let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
             let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
             start.press(forDuration: Self.dragPress, thenDragTo: stop, withVelocity: .slow, thenHoldForDuration: Self.dragHold)
+        }
+
+        if reachedBottom {
+            // Frame, not isHittable: SwiftUI static text on screen can read
+            // as not hittable (screenshots run 48669187392, gallery-glyphs).
+            let end = app.descendants(matching: .any)[TourID.end]
+            let window = app.windows.firstMatch
+            if !(end.exists && window.frame.contains(end.frame)) {
+                XCTFail("\(state.name): at the bottom of the page, but \(TourID.end) is not on screen")
+            }
+        } else {
+            XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")
         }
 
         save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
@@ -111,15 +124,19 @@ final class ScreenshotTour: XCTestCase {
     /// Runs the full audit on what is on screen. Every issue fails the test;
     /// there are no waivers. Returns the issues for the audit log.
     @MainActor
-    private func audit(_ app: XCUIApplication, screen: String) -> [String] {
+    private func audit(_ app: XCUIApplication, screen: String, isRetry: Bool = false) -> [String] {
         var found: [String] = []
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
-                let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier)" } ?? "no element"
+                let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier) frame=\($0.frame)" } ?? "no element"
                 found.append("\(screen): \(issue.compactDescription) | \(element) | \(issue.detailedDescription)")
                 return false
             }
         } catch {
+            let nsError = error as NSError
+            if !isRetry, nsError.domain == Self.auditErrorDomain, nsError.code == Self.auditTimedOutCode {
+                return audit(app, screen: screen, isRetry: true)
+            }
             found.append("\(screen): audit did not run: \(error)")
             XCTFail("\(screen): audit did not run: \(error)")
         }

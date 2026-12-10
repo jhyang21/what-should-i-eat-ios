@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the screenshot tour once, for one configuration, on a booted
-# simulator. Called by .github/workflows/screenshots.yml after
+# Runs the screenshot tour once, for one configuration, on a freshly
+# rebooted simulator. Called by .github/workflows/screenshots.yml after
 # build-for-testing.
 #
 #   UDID        simulator to run on
@@ -17,6 +17,18 @@ set -euo pipefail
 
 : "${UDID:?}" "${CONFIG:?}" "${APPEARANCE:?}" "${TOUR_OUT:?}" "${DERIVED_DATA:?}"
 
+# Each configuration starts on a freshly booted simulator. After one full
+# tour, the next test runner on the same boot failed to start ("Timed out
+# waiting for AX loaded notification", screenshots run 48669187392,
+# small-ax3).
+xcrun simctl shutdown "$UDID" 2>/dev/null || true
+xcrun simctl bootstatus "$UDID" -b
+# A fixed status bar keeps screens comparable run to run, and lets the tour
+# tell "the drag moved nothing" from a clock tick. It does not survive a
+# reboot, so it is set here.
+xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi \
+  --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 \
+  --batteryState charged --batteryLevel 100
 xcrun simctl ui "$UDID" appearance "$APPEARANCE"
 mkdir -p "$TOUR_OUT" build/logs build/results
 

@@ -69,23 +69,20 @@ Debug-only gallery: the Debug app holds gallery type names and the Release
 app holds none. Run 48665437270 proved the simulator pick (screen size
 from the device-type plists), `simctl bootstatus`, `status_bar` and
 `ui appearance`, and that `TEST_RUNNER_WSIE_TOUR_*` variables reach the
-tour. The entries left are behavior the compiler cannot check; the tour
+tour. Run 48669187392 proved the audit handler (issues reach the log and
+fail the state), the slow drag (screens overlap) and PNG writes to a host
+path. The entries left are behavior the compiler cannot check; the tour
 proves or disproves each one.
 
 ### Screenshot tour
 
-1. `UITests/ScreenshotTour.swift:118` — `performAccessibilityAudit(for:
-   .all)` with a handler returning `false`, so every issue fails the state.
-2. `UITests/ScreenshotTour.swift:104` —
-   `press(forDuration:thenDragTo:withVelocity:thenHoldForDuration:)` with
-   `.slow`: screens should overlap, not skip content.
-3. `UITests/ScreenshotTour.swift:136` — the test runner writes PNGs to a
-   host path. If the runner blocks it, read the result bundle's
-   `keepAlways` attachments in `contact_sheet.py` instead and remove the
-   host-path route.
-4. `UITests/ScreenshotTour.swift:43` — `-UIPreferredContentSizeCategoryName
+1. `UITests/ScreenshotTour.swift:50` — `-UIPreferredContentSizeCategoryName
    UICTContentSizeCategoryAccessibilityXL` as a launch argument sets AX3
    for the app under test.
+2. `UITests/ScreenshotTour.swift:112` — `window.frame.contains(end.frame)`
+   is true when `tour.end` is on screen at the bottom of a page.
+3. `scripts/screenshots/run_tour.sh:24` — a `simctl shutdown` and `boot`
+   per configuration lets the second test runner start.
 
 ### Views
 

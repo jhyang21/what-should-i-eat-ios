@@ -95,12 +95,9 @@ jobs:
         run: |
           set -euo pipefail
           UDID="${{ steps.sim.outputs.udid }}"
+          # Booted for the build; run_tour.sh reboots it for each
+          # configuration and sets the status bar there.
           xcrun simctl bootstatus "$UDID" -b
-          # A fixed status bar keeps screens comparable run to run, and lets
-          # the tour tell "the drag moved nothing" from a clock tick.
-          xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi \
-            --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 \
-            --batteryState charged --batteryLevel 100
           echo "Tour on ${{ steps.sim.outputs.name }}, ${{ steps.sim.outputs.runtime }}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build app and UI tests (unsigned)

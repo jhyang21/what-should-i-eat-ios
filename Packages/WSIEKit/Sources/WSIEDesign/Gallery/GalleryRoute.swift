@@ -47,7 +47,7 @@ public nonisolated enum WSIEGalleryID {
     public static func page(_ page: WSIEGalleryPage) -> String { "gallery.\(page.rawValue)" }
     /// The gallery index.
     public static let index = "gallery.index"
-    /// The last element of every page; the tour scrolls until it is on screen.
+    /// The last element of every page; at the bottom, the tour checks it is on screen.
     public static let end = "tour.end"
     /// The font check on the type page.
     public static let fonts = "gallery.fonts"
