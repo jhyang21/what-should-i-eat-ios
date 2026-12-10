@@ -31,7 +31,7 @@ Failure modes: **location denied** → type a place (city, ZIP, address); never 
 
 ## Architecture
 
-- **Repo:** `jhyang21/what-should-i-eat-ios`, **public** (free macOS CI minutes, as with `relora-ios` and `notes-organizer`), local at `~/Documents/projects/what-should-i-eat-ios/`. Bundle ID `com.immform.whatshouldieat`, team `SUFCW5V2QV`.
+- **Repo:** `jhyang21/what-should-i-eat-ios`, **public** (free macOS CI minutes, as with the owner's other iOS apps). Bundle ID `com.immform.whatshouldieat`, team `SUFCW5V2QV`.
 - **Toolchain:** Swift 6, SwiftUI, Observation MVVM, Swift Testing, XcodeGen, minimum iOS 26.0. CI tries the `xcode-27` runner with Xcode 27.2; if that label is not free for public repos, use `macos-26` + Xcode 26.6. No iOS 27-only API without `#available`.
 - **One local package `Packages/WSIEKit`**, layered targets, thin app target as composition root (`AppEnvironment.swift`):
 
@@ -45,18 +45,13 @@ Failure modes: **location denied** → type a place (city, ZIP, address); never 
 
 - **Dish engine** (full spec goes to `docs/engine-spec.md` in Phase 1): log-space posterior over dishes that pass the hard filter; next question = most expected information per second; stop at confidence, or at 6 questions. Catalogue ≈ 400 dishes / 24 cuisines as JSON per cuisine, US launch market. Each dish carries ingredients, attributes (temp, spice, richness, price, …), meal-slot weights, and `search {term, alt[], fallback}`.
 - **Restaurant layer:** search ladder `term` → `alt` → `fallback` cuisine. Yelp is reached only through Supabase edge function `wsie_nearby` (key server-side, field allow-list, per-install and per-IP limits, App Attest in `grace` mode). Yelp results show Yelp logo, Yelp stars, review count and a link; saved meals keep only the Yelp business ID (or Apple place ID) plus our own dish data, and refetch details when online.
-- **Supabase:** reuse `relora-prod` with a `wsie_` prefix, as TidyNote does. Also `wsie_event`: anonymous counts for the PRD metrics (install ID, event type, dish ID, timings; **no location, no free text**), with an in-app off switch.
+- **Supabase:** reuse the team's shared Supabase project with a `wsie_` prefix, as another app on the team does. Also `wsie_event`: anonymous counts for the PRD metrics (install ID, event type, dish ID, timings; **no location, no free text**), with an in-app off switch.
 - **Not used:** Yelp AI API, any LLM in the P0 app, accounts. P1 hook only: a plain `CravingIntent` struct in the engine that a Foundation Models adapter can fill later.
 
 ## Patterns to copy (do not reinvent)
 
-- `relora-ios\.github\workflows\ci.yml` (simulator discovery, privacy-manifest check, cancel-in-progress) and `testflight.yml` (dispatch-only, xcconfig `://` escape)
-- `relora-ios\fastlane\Fastfile`, `Matchfile`, `Gemfile` (no lockfile); signing block in `relora-ios\project.yml`
-- `notes-organizer\project.yml` (app-hosted tests with `TEST_HOST`); its `ci.yml` (SHA-pinned actions, deno job)
-- `relora-ios\ReloraKit\Sources\ReloraDesign\` (token module layout, `Motion.swift`, `DesignDoc.md`); `ReloraData\SchemaSQL.swift`
-- `notes-organizer\supabase\functions\tidynote_organize\` (`index.ts` limits, `attest.ts`, injected-deps tests, `smoke\`); `NotesOrganizerKit` `Transport` injection and `DeviceAttestor.swift`
-- `relora-ios\docs\macos-build-checklist.md` → seeds `docs/compile-risk.md`
-- `notes-organizer\scripts\screenshots\render.mjs` and `check.py` (mockup boards, contact sheets)
+Reference patterns from the owner's other app repos live in the gitignored
+`docs/local-references.md` on the owner's machine.
 
 ## Feedback loop
 
@@ -98,7 +93,7 @@ Phases 2, 3 and 4 start together right after Phase 1; nothing in 3–5 waits on 
 
 ## Actions this plan authorizes
 
-Create the public GitHub repo · install Swift in WSL · push branches, open and merge PRs in the new repo · deploy only the `wsie_*` edge functions · dispatch TestFlight uploads to the internal group. Nothing touches Relora or TidyNote objects, `match nuke`, or the certificates repo's contents beyond adding the new profile.
+Create the public GitHub repo · install Swift in WSL · push branches, open and merge PRs in the new repo · deploy only the `wsie_*` edge functions · dispatch TestFlight uploads to the internal group. Nothing touches other apps' objects, `match nuke`, or the certificates repo's contents beyond adding the new profile.
 
 ## Verification (end to end)
 

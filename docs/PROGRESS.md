@@ -35,8 +35,17 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   saffron button, Bricolage Grotesque).
 - 2026-12-10: local engine tests run on the native Windows Swift 6.2.4
   toolchain (`scripts/swiftw.cmd`); WSL has no outbound network.
-- 2026-12-10: CI uses the `xcode-27` runner (free for this public repo);
-  fallback is `macos-26` + newest Xcode 26.x.
+- 2026-12-10: CI uses the `xcode-27` runner (free for this public repo)
+  with Xcode 27.2; `macos-26` failed to get a runner on 4 of 5 tries that
+  day. Fallback if `xcode-27` stops being free or loses capacity:
+  `macos-26` + newest Xcode 26.x (at least 26.4). The runner and Xcode are
+  set once in `.github/macos.env`, which also holds the fallback, its owner
+  and when to switch.
+- 2026-12-10: match runs read-only. The first TestFlight run needs
+  `create_profile=true` to mint this app's profile.
+- 2026-12-10: CI's `hygiene` job fails on sibling product names, personal
+  names and local user paths (`scripts/ci/check-hygiene.py`; words stored
+  as hashes).
 - 2026-12-10: edge functions cap Yelp at 150 calls a day by default
   (`WSIE_YELP_DAILY_CAP`), fail closed, and store install IDs only as a
   keyed hash.

@@ -21,7 +21,7 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   `DishCatalogue`, `DishEngine` (Foundation only; also build on Linux) ←
   `WSIEData` (GRDB) ← `WSIEServices` ← `WSIEDesign` ← `WSIEFeatures`.
 - `UITests/` — the screenshot tour.
-- `supabase/functions/wsie_*` — edge functions on the shared `relora-prod`
+- `supabase/functions/wsie_*` — edge functions on the team's shared Supabase
   project. Every object carries the `wsie_` prefix.
 - `design/` — tokens and mockups. `scripts/` — generators and checks.
 
@@ -53,7 +53,15 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 - Build number = `github.run_number`. Bump `MARKETING_VERSION` in
   `project.yml` before a TestFlight run that ships new work.
 - match does not create App IDs. Never `match nuke`; the certificates repo
-  is shared with other apps on the team.
+  is shared with other apps on the team. match runs read-only; only a
+  TestFlight run with `create_profile=true` may write to it.
+- The macOS runner and Xcode are set once, in `.github/macos.env` (the
+  fallback is written there). Never put a macOS runner label or Xcode version
+  in a workflow.
+- **Public-repo hygiene.** No sibling product names, personal names, local
+  user paths or Supabase project refs in tracked files; CI's `hygiene` job
+  (`scripts/ci/check-hygiene.py`) fails on them. Pointers to the owner's
+  other repos go in the gitignored `docs/local-references.md`.
 - `docs/compile-risk.md`: add an entry (file:line) for every SDK call
   written from memory; delete it once it compiles in CI.
 
