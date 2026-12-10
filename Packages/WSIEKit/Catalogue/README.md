@@ -8,9 +8,9 @@ These files are the shared vocabulary for every dish file. `docs/engine-spec.md`
 
 Each preset lists the classes it `excludes`, whether `adaptable` may pass it, whether it is an `allergy`, its search qualifier, and a `disclosure`: the line the app shows with every result for that preset. Some presets add fields:
 
-- `note` explains a limit of the preset to authors and reviewers.
+- `note` is settings-screen text on what the preset does not count.
 - `notices` is a list of `{class, text}`. When a dish contains that class, the app shows the text next to the dish. It never filters on a notice. Vegetarian uses it for `animal_rennet`: "Often made with animal rennet."
-- `excludesTogether` (kosher only) lists class pairs that may not meet in one dish: meat with dairy, poultry with dairy, and meat with fish.
+- `excludesTogether` (kosher only) lists class pairs. A dish fails when both classes of a pair have any status other than absent: meat with dairy, poultry with dairy, and meat with fish.
 
 Halal and kosher never claim certification; their disclosures say so.
 
@@ -29,11 +29,17 @@ Some things are deliberately not counted:
 - Highly refined soybean oil is not `soy`.
 - Bone-char sugar and wine or beer fining agents (gelatin, isinglass, egg white, casein) are out of scope for vegan and vegetarian.
 
-**`synonyms.json`** maps words a user types in the custom-restriction box to ingredient ids and classes. Each entry is one lower-case `term` with accents folded; plurals and common misspellings are separate entries. An entry may name ingredients, classes, or both. Before lookup the engine normalizes the typed text: lower-case it, fold accents (é → e), and collapse spaces. It looks the result up as is. If that fails, it strips a leading "no " and a trailing " allergy", " intolerance", "-free" or " free", then looks up again. A term that still maps to nothing produces the "we could not match this" notice.
+**`synonyms.json`** maps words a user types in the custom-restriction box. Each entry is one lower-case `term` with accents folded; plurals and common misspellings are separate entries. An entry names `ingredients` (the engine excludes dishes that list them), `classes` (excluded like a preset, with allergy rules: mayContain and unknown fail), or both. A diet name instead carries `preset` with a restriction id and empty lists, and the engine applies that preset whole, so "kosher" gets `excludesTogether` and "vegan" keeps its `adaptableAllowed` setting. "vegetarian", "veggie", "veg", "meatless", "vegan", "plant based", "halal" and "kosher" (with their hyphen variants) use `preset`; "pescatarian" keeps classes because no preset matches it.
+
+The engine looks up a typed entry this way (`docs/engine-spec.md`, "Diet and allergen model"):
+
+1. Normalize: lower-case, fold accents (é → e), collapse spaces.
+2. Look up the result as typed. On a miss, strip a leading "no " and a trailing " allergy", " intolerance", "-free" or " free", then look up again.
+3. A term that still matches nothing becomes a case-insensitive substring exclusion on dish names, aliases and ingredient names, with the standing notice "We can't check 'X'. Confirm with the restaurant."
 
 **`hidden-ingredients.json`** holds lint rules for ingredients that a dish name hides (Thai curry has fish sauce; refried beans have lard). A rule's `match` uses the fields `cuisines`, `formats`, `courses`, `nameKeywords` and `ingredientsAny`; fields combine with AND, values inside a field with OR. `nameKeywords` use the name matcher below against the dish name and aliases. `require` is a list of groups. A group passes when the dish lists any id in the group as an ingredient, or when every id in the group is in `absentChecked`. Every group must pass, or the dish fails lint.
 
-**`sentinels.json`** holds words that, when found in a dish name or alias, demand a class. `require` is a list of class groups; each group passes when the dish contains (derives from its ingredients) any class in it. A hit that lies inside one of the `exceptions` phrases is skipped ("cauliflower wings", "wine vinegar"). A sentinel failure means the ingredient list is wrong, not that the sentinel is.
+**`sentinels.json`** holds words that, when found in a dish name, alias or blurb, demand a class. `require` is a list of class groups; each group passes when the dish contains (derives from its ingredients) any class in it. A hit that lies inside one of the `exceptions` phrases is skipped ("cauliflower wings", "wine vinegar"). A sentinel failure means the ingredient list is wrong, not that the sentinel is.
 
 **The name matcher** (sentinels, their exceptions, and `nameKeywords`):
 

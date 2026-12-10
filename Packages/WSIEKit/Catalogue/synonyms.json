@@ -255,7 +255,7 @@
     {"term": "groundnuts", "ingredients": [], "classes": ["peanut"]},
     {"term": "guac", "ingredients": ["avocado", "guacamole"], "classes": []},
     {"term": "guacamole", "ingredients": ["avocado", "guacamole"], "classes": []},
-    {"term": "halal", "ingredients": [], "classes": ["pork", "alcohol", "blood"]},
+    {"term": "halal", "ingredients": [], "classes": [], "preset": "halal"},
     {"term": "ham", "ingredients": ["ham", "ham_hock", "prosciutto"], "classes": []},
     {
       "term": "hard liquor",
@@ -297,7 +297,9 @@
     {"term": "katsuobushi", "ingredients": ["bonito_flakes", "dashi", "dashi_scratch"], "classes": []},
     {"term": "kimchi", "ingredients": ["kimchi"], "classes": []},
     {"term": "knorr", "ingredients": ["beef_bouillon", "chicken_bouillon", "tomato_bouillon", "vegetable_bouillon"], "classes": []},
-    {"term": "kosher", "ingredients": [], "classes": ["shellfish", "pork", "blood", "nonkosher_fish"]},
+    {"term": "kosher", "ingredients": [], "classes": [], "preset": "kosher"},
+    {"term": "kosher style", "ingredients": [], "classes": [], "preset": "kosher"},
+    {"term": "kosher-style", "ingredients": [], "classes": [], "preset": "kosher"},
     {"term": "krab", "ingredients": ["imitation_crab"], "classes": []},
     {"term": "lactose", "ingredients": [], "classes": ["dairy"]},
     {"term": "lactose intolerant", "ingredients": [], "classes": ["dairy"]},
@@ -359,6 +361,7 @@
       "classes": []
     },
     {"term": "meat", "ingredients": [], "classes": ["meat", "poultry"]},
+    {"term": "meatless", "ingredients": [], "classes": [], "preset": "vegetarian"},
     {"term": "meats", "ingredients": [], "classes": ["meat", "poultry"]},
     {"term": "mentaiko", "ingredients": ["mentaiko"], "classes": []},
     {"term": "milk", "ingredients": [], "classes": ["dairy"]},
@@ -449,11 +452,8 @@
     {"term": "pine nuts", "ingredients": ["pesto", "pine_nut"], "classes": []},
     {"term": "pistachio", "ingredients": ["halva", "mortadella", "pistachio"], "classes": []},
     {"term": "pistachios", "ingredients": ["halva", "mortadella", "pistachio"], "classes": []},
-    {
-      "term": "plant based",
-      "ingredients": [],
-      "classes": ["dairy", "egg", "fish", "shellfish", "meat", "poultry", "pork", "beef", "animal_product", "blood"]
-    },
+    {"term": "plant based", "ingredients": [], "classes": [], "preset": "vegan"},
+    {"term": "plant-based", "ingredients": [], "classes": [], "preset": "vegan"},
     {"term": "pollock roe", "ingredients": ["mentaiko"], "classes": []},
     {"term": "pork", "ingredients": [], "classes": ["pork"]},
     {"term": "pork products", "ingredients": [], "classes": ["pork"]},
@@ -630,13 +630,10 @@
     {"term": "uni", "ingredients": ["uni"], "classes": []},
     {"term": "vanilla", "ingredients": ["vanilla_extract"], "classes": []},
     {"term": "veal", "ingredients": ["veal"], "classes": []},
-    {
-      "term": "vegan",
-      "ingredients": [],
-      "classes": ["dairy", "egg", "fish", "shellfish", "meat", "poultry", "pork", "beef", "animal_product", "blood"]
-    },
-    {"term": "vegetarian", "ingredients": [], "classes": ["fish", "shellfish", "meat", "poultry", "pork", "beef", "blood"]},
-    {"term": "veggie", "ingredients": [], "classes": ["fish", "shellfish", "meat", "poultry", "pork", "beef", "blood"]},
+    {"term": "veg", "ingredients": [], "classes": [], "preset": "vegetarian"},
+    {"term": "vegan", "ingredients": [], "classes": [], "preset": "vegan"},
+    {"term": "vegetarian", "ingredients": [], "classes": [], "preset": "vegetarian"},
+    {"term": "veggie", "ingredients": [], "classes": [], "preset": "vegetarian"},
     {"term": "venison", "ingredients": ["venison"], "classes": []},
     {
       "term": "vinegar",
