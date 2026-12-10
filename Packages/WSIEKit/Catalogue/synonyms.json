@@ -197,6 +197,7 @@
     {"term": "cucumber", "ingredients": ["cucumber"], "classes": []},
     {"term": "cucumbers", "ingredients": ["cucumber"], "classes": []},
     {"term": "dairy", "ingredients": [], "classes": ["dairy"]},
+    {"term": "dairy products", "ingredients": [], "classes": ["dairy"]},
     {"term": "dal", "ingredients": ["lentil"], "classes": []},
     {"term": "dashi", "ingredients": ["dashi", "dashi_scratch"], "classes": []},
     {"term": "dashi powder", "ingredients": ["dashi"], "classes": []},

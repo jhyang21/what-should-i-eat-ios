@@ -1137,7 +1137,7 @@
       "name": "Mojo",
       "classes": [],
       "base": true,
-      "mayContain": ["meat", "pork"],
+      "mayContain": ["meat", "pork", "animal_product"],
       "notes": "Cuban sour-orange and garlic sauce. Most restaurants make it with olive oil; some cooks use lard, so pork is a may-contain."
     },
     {"id": "molasses", "name": "Molasses", "classes": []},
@@ -1172,7 +1172,7 @@
       "id": "naengmyeon_broth",
       "name": "Packaged naengmyeon broth",
       "classes": [],
-      "mayContain": ["gluten", "dairy", "soy", "shellfish", "meat", "beef"],
+      "mayContain": ["gluten", "dairy", "soy", "shellfish", "meat", "beef", "animal_product"],
       "notes": "Packaged cold-noodle broth (naengmyeon yuksu), which many US restaurants use. Labels vary: Nongshim's lists beef, milk, wheat and soy; a DaeRim broth lists squid, oyster and shrimp extracts. All are may-contains. Neither label lists fish or alcohol."
     },
     {
@@ -1899,7 +1899,7 @@
       "name": "Vegetable stock",
       "classes": [],
       "base": true,
-      "mayContain": ["gluten", "dairy", "soy"],
+      "mayContain": ["gluten", "dairy", "soy", "animal_product"],
       "notes": "Scratch stock is plant-only. Some kitchens use chicken stock instead; dish authors decide. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
     },
     {"id": "venison", "name": "Venison", "classes": ["meat", "animal_product"]},

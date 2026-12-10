@@ -1594,7 +1594,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "animal_product"
    ],
    "adaptable": [],
    "absentChecked": [

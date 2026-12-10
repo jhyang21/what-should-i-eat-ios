@@ -49,7 +49,8 @@
    ],
    "mayContain": [
     "dairy",
-    "sesame"
+    "sesame",
+    "animal_product"
    ],
    "crossContact": [],
    "adaptable": [],
@@ -1054,7 +1055,8 @@
    "mayContain": [
     "dairy",
     "tree_nut",
-    "sesame"
+    "sesame",
+    "animal_product"
    ],
    "crossContact": [],
    "adaptable": [],
@@ -2375,7 +2377,8 @@
    "crossContact": [
     "gluten",
     "fish",
-    "shellfish"
+    "shellfish",
+    "animal_product"
    ],
    "adaptable": [],
    "absentChecked": [],

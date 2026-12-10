@@ -222,11 +222,13 @@ For vegetarian and vegan only. Use it when a typical restaurant will leave an it
 - `remove` must be listed in `ingredients`; a `sometimes` id cannot be removed.
 - It cannot be a `base` ingredient (stocks, broths, sauces, pastes, fats, doughs, batters): those are cooked in and cannot be held.
 - Removing it must matter to vegetarian or vegan. It never helps an allergy: "hold the peanuts" is not adaptable, because the kitchen still handles peanuts.
+- Removing it must change a status a vegetarian or vegan filter reads (`adaptable-no-effect`). Holding the cheese changes nothing when the butter keeps the dairy.
+- A class only the removable item brings is `adaptable`, never `contains`. Do not also put it in `crossContact` (`cross-contact-removable`).
 - After every removal, the rest of the dish must pass vegetarian (or vegan, when what you remove is egg, dairy or honey).
 
 ### `claims`
 
-Double entry. Write the preset ids from `enums.json` → `restrictions` that you believe the typical recipe meets, from your own knowledge of the dish, then let the checker compare. Claims must equal exactly the presets the ingredients pass, no more and no fewer:
+Double entry. Claims list only the presets the dish passes without the user's opt-in to `adaptable`. Write the preset ids from `enums.json` → `restrictions` that you believe the typical recipe meets, from your own knowledge of the dish, then let the checker compare. Claims must equal exactly the presets the ingredients pass, no more and no fewer:
 
 - A claim the ingredients do not support is an error (`claims`): "vegan" with `fish_sauce` listed. Either the claim or the ingredient list is wrong; find out which.
 - A preset the ingredients pass that you did not claim is an error (`claims-unclaimed`). Read it as a question: "the ingredients say this dish has no egg; is that true?" If the typical recipe has egg, you forgot to list it: add it. If it truly has none, add the claim. Never drop an ingredient to make a claim pass, and never leave a claim out to stay careful: the list of ingredients is what keeps people safe, and claims check it.

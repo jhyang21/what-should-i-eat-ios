@@ -1270,7 +1270,8 @@
     "salt"
    ],
    "mayContain": [
-    "dairy"
+    "dairy",
+    "animal_product"
    ],
    "crossContact": [],
    "adaptable": [],

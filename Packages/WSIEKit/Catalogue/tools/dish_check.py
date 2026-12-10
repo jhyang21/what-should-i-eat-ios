@@ -39,6 +39,7 @@ EQUIPMENT = HIDDEN["equipmentRules"]
 EQUIPMENT_IDS = {q["id"] for q in EQUIPMENT}
 BASE_IDS = sorted(i for i, x in INGS.items() if x.get("base"))
 SENTINELS = load("sentinels.json")["sentinels"]
+SYNONYMS = load("synonyms.json")["synonyms"]
 QUESTIONS = load("questions.json")["questions"]
 
 CLASSES = [c["id"] for c in E["allergenClasses"]]
@@ -58,7 +59,23 @@ NAMED_ONLY = {"meat", "poultry", "pork", "beef", "fish", "shellfish"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SLOT_MIN = 0.5  # a dish counts for a slot at this weight or more
-IMPLIES = {"pork": "meat", "beef": "meat", "nonkosher_fish": "fish", "animal_rennet": "dairy"}  # as in ingredients.json
+
+
+def implied_closure(edges):
+    """class -> every class it implies, directly or through others (enums.json classImplies holds direct edges)."""
+    out = {}
+    for c in edges:
+        seen, todo = set(), list(edges[c])
+        while todo:
+            x = todo.pop()
+            if x not in seen:
+                seen.add(x)
+                todo += edges.get(x, [])
+        out[c] = seen
+    return out
+
+
+IMPLIES = implied_closure(E["classImplies"])
 RANK = {"contains": 4, "mayContain": 3, "adaptable": 2, "crossContact": 1, "absent": 0, "unknown": 0}
 
 # ---------------------------------------------------------------- name matcher (README "The name matcher")
@@ -375,9 +392,26 @@ def check_dish(d, cuisine, ship, err):
              "adaptable": [{"remove": r} for r in removed]}
     st_full = statuses(clean, True)
     for c in CLASSES:
-        need = IMPLIES.get(c)
-        if need and RANK[st_full[need]] < RANK[st_full[c]]:
-            err("implied-class", f"{c!r} is {st_full[c]} but {need!r} is {st_full[need]}; every {c} is also {need}")
+        for need in sorted(IMPLIES.get(c, ())):
+            if RANK[st_full[need]] < RANK[st_full[c]]:
+                err("implied-class", f"{c!r} is {st_full[c]} but {need!r} is {st_full[need]}; every {c} is also {need} "
+                    "(enums.json classImplies)")
+    # adaptable: each removal must change a status some opt-in preset reads; crossContact may not name a class only a
+    # removable ingredient brings (holding the ingredient would leave a shared-equipment class the dish never had)
+    opt_presets = [p for p in PRESETS.values() if p["adaptableAllowed"]]
+    read = {c for p in opt_presets for c in p["excludes"]} | {c for p in opt_presets
+                                                             for pair in p.get("excludesTogether", []) for c in pair}
+    for r in removed:
+        if r in ings:
+            without = statuses(dict(clean, adaptable=[{"remove": x} for x in removed if x != r]), True)
+            if all(without[c] == st_full[c] for c in read):
+                err("adaptable-no-effect", f"removing {r!r} changes no status that " + ", ".join(
+                    p["id"] for p in opt_presets) + " read; another ingredient keeps its classes")
+    held = [i for i in ings if i in removed]
+    held_classes = classes_of(held) | may_of(held)
+    for c in cc:
+        if c in held_classes:
+            err("cross-contact-removable", f"{c!r} comes from a removable ingredient; drop it from crossContact")
     if removed and all(r in ings for r in removed):
         rest = dict(clean, ingredients=fixed, adaptable=[])
         st = statuses(rest, True)
@@ -847,6 +881,8 @@ BAD = [
     ("implied-class", _set(["mayContain"], ["pork"])),
     ("implied-class", _many(_set(["mayContain"], ["beef"]), _set(["crossContact"], ["meat"]))),
     ("implied-class", _set(["crossContact"], ["nonkosher_fish"])),
+    ("implied-class", _many(_set(["ingredients"], ["brown_rice", "black_bean"]),  # egg implies animal_product
+                            _set(["mayContain"], ["egg"]))),
     # meat and seafood may-contains name the ingredient in sometimes
     ("may-contain-named", _set(["mayContain"], ["meat"])),
     ("sometimes", _set(["sometimes"], ["unicorn_meat"])),
@@ -886,6 +922,12 @@ BAD = [
                              _set(["claims"], []), _set(["proteins"], ["pork"]),
                              _set(["adaptable"], [{"remove": "bacon", "note": "hold the bacon"}]))),
     ("adaptable", _set(["adaptable"], [{"remove": "cheddar"}])),
+    # butter keeps the dairy, so holding the cheddar changes nothing an opt-in preset reads
+    ("adaptable-no-effect", _many(_set(["ingredients"], ["brown_rice", "black_bean", "cheddar", "butter"]),
+                                  _set(["adaptable"], [{"remove": "cheddar", "note": "no cheese"}]))),
+    ("cross-contact-removable", _many(_set(["ingredients"], ["brown_rice", "black_bean", "bacon"]), _set(["claims"], []),
+                                      _set(["adaptable"], [{"remove": "bacon", "note": "hold the bacon"}]),
+                                      _set(["crossContact"], ["pork"]))),
     ("search", _set(["search", "term"], "big bowl of rice and beans")),
     ("search", _set(["search", "term"], "american")),
     ("search", _set(["search", "fallback"], "")),
@@ -1003,11 +1045,17 @@ TWINS = [("chicken_stock", "asian_chicken_stock"), ("dashi", "dashi_scratch")]
 def vocab_errors(ings, rules, equipment):
     out = []
     for i in ings.values():
-        m = i.get("mayContain", [])
-        if set(m) - set(CLASSES) or set(m) & set(i["classes"]):
+        m, k = i.get("mayContain", []), set(i["classes"])
+        if set(m) - set(CLASSES) or set(m) & k:
             out.append(f"ingredient {i['id']}: mayContain must be new classes")
+        lack = {p for c in k for p in IMPLIES.get(c, ())} - k
+        if lack:
+            out.append(f"ingredient {i['id']}: classes imply {', '.join(sorted(lack))} (enums.json classImplies)")
+        lack = {p for c in m for p in IMPLIES.get(c, ())} - k - set(m)
+        if lack:
+            out.append(f"ingredient {i['id']}: mayContain implies {', '.join(sorted(lack))} (enums.json classImplies)")
         for pat, need, why in NAME_CLASSES:
-            lack = need - set(i["classes"]) - set(m)
+            lack = need - k - set(m)
             if re.search(pat, i["id"]) and lack:
                 out.append(f"ingredient {i['id']}: needs {', '.join(sorted(lack))} in classes or mayContain ({why})")
     for r in rules:
@@ -1022,7 +1070,54 @@ def vocab_errors(ings, rules, equipment):
     return out
 
 
+# Generic words a user types: each must map to at least these classes, so no later edit can narrow one.
+GENERIC_TERMS = {
+    **dict.fromkeys(["nut", "nuts", "all nuts", "nut allergy", "nuts allergy"], {"peanut", "tree_nut"}),
+    **dict.fromkeys(["seafood", "sea food"], {"fish", "shellfish"}),
+    **dict.fromkeys(["meat", "meats"], {"meat", "poultry"}),
+    "red meat": {"meat"},
+    **dict.fromkeys(["legumes", "pulses"], {"peanut", "soy"}),
+    **dict.fromkeys(["pescatarian", "pescetarian"], {"meat", "poultry", "pork", "beef", "blood"}),
+    **dict.fromkeys(["animal product", "animal products"], {"animal_product"}),
+    **dict.fromkeys(["shellfish", "shell fish", "crustacean", "crustaceans", "mollusc", "molluscs", "mollusk",
+                     "mollusks"], {"shellfish"}),
+    **dict.fromkeys(["dairy", "dairy products", "milk", "milk products", "lactose"], {"dairy"}),
+    **dict.fromkeys(["gluten", "wheat", "celiac", "coeliac"], {"gluten"}),
+    **dict.fromkeys(["fowl", "poultry"], {"poultry"}),
+    **dict.fromkeys(["alcohol", "booze"], {"alcohol"}),
+}
+TYPICAL = ("typical recipe", "confirm with the restaurant")
+
+
+def enum_errors(e, synonyms):
+    out = []
+    ids = {c["id"] for c in e["allergenClasses"]}
+    for c in e["allergenClasses"]:
+        lab = c.get("sentenceLabel")
+        if not isinstance(lab, str) or not lab.strip() or lab != lab.lower():
+            out.append(f"class {c['id']}: sentenceLabel must be a lower-case phrase")
+    d = e.get("customDisclosure")
+    if not isinstance(d, str) or not all(t in d.lower() for t in TYPICAL):
+        out.append("customDisclosure must say 'typical recipe' and 'confirm with the restaurant'")
+    imp = e["classImplies"]
+    closure = implied_closure(imp)
+    for c, ps in imp.items():
+        if c not in ids or not set(ps) <= ids:
+            out.append(f"classImplies {c}: unknown class")
+        elif c in closure[c]:
+            out.append(f"classImplies {c}: implies itself")
+    syn = {s["term"]: set(s["classes"]) for s in synonyms}
+    for t, need in GENERIC_TERMS.items():
+        lack = need - syn.get(t, set())
+        if lack:
+            out.append(f"synonym {t!r}: must map to {', '.join(sorted(lack))}")
+    return out
+
+
 VOCAB_BAD = [
+    ({"bacon_bits": {"id": "bacon_bits", "classes": ["pork"]}}, [], [], "ingredient bacon_bits: classes imply animal_product, meat"),
+    ({"veg_base": {"id": "veg_base", "classes": [], "mayContain": ["dairy"]}}, [], [],
+     "ingredient veg_base: mayContain implies animal_product"),
     ({"pork_bouillon": {"id": "pork_bouillon", "classes": ["pork"], "mayContain": ["gluten"]}}, [], [],
      "ingredient pork_bouillon: needs soy"),
     ({"pretzel_bun": {"id": "pretzel_bun", "classes": ["gluten"]}}, [], [], "ingredient pretzel_bun: needs soy"),
@@ -1070,6 +1165,21 @@ def self_test():
     if "{class}" not in E.get("crossContactNotice", ""):
         failures.append("enums.json crossContactNotice must hold {class}")
     failures += vocab_errors(INGS, RULES, EQUIPMENT)
+    failures += enum_errors(E, SYNONYMS)
+
+    def enum_case(want, fe=lambda e: None, fs=lambda s: None):
+        e, syn = copy.deepcopy(E), copy.deepcopy(SYNONYMS)
+        fe(e)
+        fs(syn)
+        got = enum_errors(e, syn)
+        if not any(want in g for g in got):
+            failures.append(f"enum fixture {want!r}: got {got}")
+    enum_case("class fish: sentenceLabel", lambda e: e["allergenClasses"][CLASSES.index("fish")].pop("sentenceLabel"))
+    enum_case("class fish: sentenceLabel", lambda e: e["allergenClasses"][CLASSES.index("fish")].update(sentenceLabel="Fish"))
+    enum_case("customDisclosure", lambda e: e.update(customDisclosure="Custom items are matched by name."))
+    enum_case("classImplies meat: implies itself", lambda e: e["classImplies"].update(animal_product=["meat"]))
+    enum_case("synonym 'nuts': must map to tree_nut",
+              fs=lambda syn: [s.update(classes=["peanut"]) for s in syn if s["term"] == "nuts"])
     for ings, rules, equipment, want in VOCAB_BAD:
         got = vocab_errors(ings, rules, equipment)
         if not any(want in g for g in got):

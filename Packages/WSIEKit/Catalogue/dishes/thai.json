@@ -1328,7 +1328,8 @@
     "cilantro"
    ],
    "mayContain": [
-    "egg"
+    "egg",
+    "animal_product"
    ],
    "crossContact": [
     "fish",

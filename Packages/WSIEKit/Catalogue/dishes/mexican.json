@@ -1567,7 +1567,8 @@
    "crossContact": [
     "gluten",
     "fish",
-    "shellfish"
+    "shellfish",
+    "animal_product"
    ],
    "adaptable": [],
    "absentChecked": [],

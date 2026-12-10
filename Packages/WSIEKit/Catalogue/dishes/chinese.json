@@ -1043,7 +1043,8 @@
     "vegetable_oil"
    ],
    "mayContain": [
-    "egg"
+    "egg",
+    "animal_product"
    ],
    "crossContact": [
     "fish",

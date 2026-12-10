@@ -880,7 +880,8 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy"
+    "dairy",
+    "animal_product"
    ],
    "adaptable": [],
    "absentChecked": [],
