@@ -83,10 +83,10 @@ Custom free-text entries (`synonyms.json`):
 
 1. Normalize: lower-case, fold accents, collapse spaces.
 2. Look up as typed. On a miss, strip a leading "no " and a trailing " allergy", " intolerance", "-free" or " free", then look up again.
-3. A hit yields any of: ingredient `ids` (exclude dishes that list them), `classes` (exclude like a preset, with allergy rules: mayContain and unknown fail), `preset` (apply that preset whole, so "kosher" gets `excludesTogether`).
+3. A hit yields any of: `ingredients` (ids; exclude dishes that list them), `classes` (exclude like a preset, with allergy rules: mayContain and unknown fail), `preset` (apply that preset whole, so "kosher" gets `excludesTogether`).
 4. A miss becomes a case-insensitive substring exclusion on name, aliases and ingredient names, and returns a standing notice: "We can't check 'X'. Confirm with the restaurant."
 
-Name matching for sentinels and hidden-ingredient `nameKeywords` (lint): fold accents; whole words; plurals `s`, `es`, `y → ies`; `-ed` forms; exception phrases win.
+Name matching for sentinels and hidden-ingredient `nameKeywords` (lint): fold accents; whole words; plurals `s`, `es`, `y → ies`; past forms `ed`, `d`, `y → ied`; exception phrases win.
 
 When any restriction is active the result carries each active restriction's `disclosure` once. No API has a boolean "safe".
 
@@ -95,7 +95,7 @@ When any restriction is active the result carries each active restriction's `dis
 1. Schema, enums, ranges, unique ids.
 2. Every ingredient id exists.
 3. Every `claims` entry matches the derived status ("vegan" + `fish_sauce` is an error).
-4. Sentinel words: if name, aliases or blurb contains shrimp, prawn, bacon, anchovy, paneer, butter, cheese, satay, katsuobushi, lard, ghee (table in code), the matching class must be present.
+4. Sentinel words: if name, aliases or blurb contains shrimp, prawn, bacon, anchovy, paneer, butter, cheese, satay, katsuobushi, lard, ghee and the other words in `sentinels.json`, the matching class must be present.
 5. Hidden-ingredient table (`hidden-ingredients.json`): Thai curry → fish sauce or shrimp paste; Japanese broth → dashi; kimchi → fish; Caesar → anchovy; refried beans → lard; etc. The dish must list the ingredient or name it in `absentChecked`.
 6. Shipped dishes have `review.status == approved`.
 7. Search term rules.
