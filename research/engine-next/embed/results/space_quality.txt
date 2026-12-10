@@ -1,0 +1,169 @@
+spec (current engine similarity)   cross 0.643 [0.563, 0.730]   within 0.950
+hand (all blocks, default weights) cross 0.905 [0.849, 0.952]   within 1.000
+structured only (no ingr, no text) cross 0.897 [0.841, 0.944]   within 1.000
+structured + ingredients           cross 0.889 [0.833, 0.937]   within 1.000
+structured + text                  cross 0.905 [0.849, 0.952]   within 1.000
+ingredients only                   cross 0.909 [0.857, 0.952]   within 1.000
+text only                          cross 0.873 [0.813, 0.925]   within 1.000
+-- drop one block from hand --
+hand minus cuisine                 cross 0.992 [0.976, 1.000]   within 1.000
+hand minus family                  cross 0.944 [0.905, 0.984]   within 1.000
+hand minus format                  cross 0.841 [0.778, 0.905]   within 1.000
+hand minus course                  cross 0.833 [0.770, 0.897]   within 1.000
+hand minus protein                 cross 0.865 [0.802, 0.921]   within 1.000
+hand minus texture                 cross 0.881 [0.817, 0.937]   within 1.000
+hand minus attr                    cross 0.873 [0.810, 0.929]   within 1.000
+hand minus slot                    cross 0.905 [0.849, 0.952]   within 1.000
+hand minus season                  cross 0.905 [0.849, 0.952]   within 1.000
+hand minus ingredient              cross 0.905 [0.849, 0.952]   within 1.000
+hand minus text                    cross 0.889 [0.833, 0.937]   within 1.000
+-- factor models --
+hand, ingredients via PPMI-SVD 24  cross 0.921 [0.873, 0.968]   within 1.000
+hand, PPMI-SVD ingr, no text       cross 0.905 [0.849, 0.952]   within 1.000
+kernel PCA of hand, k=8 (var 0.33) cross 0.937 [0.889, 0.976]   within 1.000
+kernel PCA of hand, k=16 (var 0.49) cross 0.921 [0.865, 0.968]   within 1.000
+kernel PCA of hand, k=32 (var 0.65) cross 0.897 [0.841, 0.952]   within 1.000
+kernel PCA of structured, k=16 (0.63) cross 0.929 [0.881, 0.968]   within 1.000
+-- learned block weights (5-fold CV on cross triplets) --
+held-out cross accuracy 0.992; weights fit on all: attr=1.2, course=0.8, cuisine=0.0, family=0.4, format=1.0, ingredient=1.0, protein=0.8, season=0.1, slot=0.3, text=0.8, texture=0.5
+
+== failures, hand ==
+  ('margherita-pizza', 'lahmajoun', 'tiramisu', -0.029)
+  ('ceviche', 'poke-bowl', 'lomo-saltado', -0.023)
+  ('japchae', 'pancit-bihon', 'galbi', -0.06)
+  ('chana-masala', 'ful-medames', 'gulab-jamun', -0.008)
+  ('french-toast', 'nutella-banana-crepe', 'buffalo-wings', -0.072)
+  ('avocado-toast', 'pan-con-tomate', 'buffalo-wings', -0.083)
+  ('scallion-pancake', 'haemul-pajeon', 'egg-tarts', -0.017)
+  ('mac-and-cheese', 'fettuccine-alfredo', 'collard-greens', -0.274)
+  ('red-beans-and-rice', 'casamiento', 'beignets', -0.035)
+  ('guacamole-and-chips', 'hummus', 'tres-leches-cake', -0.106)
+  ('coleslaw', 'curtido', 'pecan-pie', -0.008)
+  ('creme-brulee', 'flan', 'steak-frites', -0.055)
+== failures, kernel PCA 16 ==
+  ('margherita-pizza', 'lahmajoun', 'tiramisu', -0.29)
+  ('gyoza', 'pork-potstickers', 'miso-soup', -0.042)
+  ('vegetable-tempura', 'vegetable-pakora', 'matcha-latte', -0.009)
+  ('japchae', 'pancit-bihon', 'galbi', -0.076)
+  ('shakshuka', 'huevos-rancheros', 'kunafa', -0.096)
+  ('french-toast', 'nutella-banana-crepe', 'buffalo-wings', -0.166)
+  ('avocado-toast', 'pan-con-tomate', 'buffalo-wings', -0.192)
+  ('mac-and-cheese', 'fettuccine-alfredo', 'collard-greens', -0.558)
+  ('fettuccine-alfredo', 'mac-and-cheese', 'caprese-salad', -0.208)
+  ('guacamole-and-chips', 'hummus', 'tres-leches-cake', -0.147)
+
+== nearest neighbours: spec ==
+  pho-bo: pho-ga 0.84, vegetable-pho 0.83, bun-bo-hue 0.82, bun-rieu 0.77, shaking-beef 0.72
+  tonkotsu-ramen: spicy-miso-ramen 0.97, tempura-udon 0.82, katsu-curry 0.69, gyoza 0.68, chicken-katsu 0.68
+  margherita-pizza: eggplant-parmesan 0.97, chicken-parmesan 0.91, pepperoni-pizza 0.87, lasagna 0.86, chicken-piccata 0.83
+  cheeseburger: philly-cheesesteak 0.99, veggie-burger 0.83, bacon-egg-and-cheese 0.83, lobster-roll 0.75, carne-asada-burrito 0.73
+  chicken-tikka-masala: butter-chicken 1.00, tandoori-chicken 0.93, palak-paneer 0.85, vegetable-korma 0.84, dal-makhani 0.82
+  pad-thai: pad-see-ew 0.89, drunken-noodles 0.80, thai-fried-rice 0.71, chicken-satay 0.66, fried-tofu-sweet-chili 0.64
+  carne-asada-tacos: tacos-de-lengua 0.94, tacos-de-tripas 0.90, carne-asada-burrito 0.88, tacos-al-pastor 0.85, carnitas-tacos 0.83
+  hummus: baba-ghanoush 0.84, falafel-wrap 0.75, lentil-soup 0.73, edamame 0.71, kibbeh 0.70
+  chicken-caesar-salad: acai-bowl 0.64, quinoa-grain-bowl 0.63, avocado-toast 0.62, larb 0.61, greek-salad 0.59
+  poke-bowl: shave-ice 0.80, chirashi-bowl 0.63, acai-bowl 0.59, quinoa-grain-bowl 0.58, bun-thit-nuong 0.58
+  churros: tres-leches-cake 0.97, flan 0.82, mexican-rice 0.77, beignets 0.75, churros-con-chocolate 0.75
+  mango-lassi: masala-chai 0.86, vegetable-pakora 0.72, matcha-latte 0.72, vietnamese-iced-coffee 0.72, fruit-tea-boba 0.72
+  bibimbap: yachaejeon 0.67, ramyeon 0.66, tteokbokki 0.65, bulgogi 0.65, japchae 0.64
+  shakshuka: ful-medames 0.82, bibimbap 0.64, chicken-and-rice-platter 0.61, beef-shawarma-plate 0.60, mujaddara 0.60
+  french-fries: tater-tots 1.00, curly-fries 1.00, hash-browns 0.99, home-fries 0.99, buttermilk-pancakes 0.98
+  buffalo-wings: home-fries 0.81, curly-fries 0.80, grilled-cheese-tomato-soup 0.79, hash-browns 0.78, french-fries 0.78
+  gyoza: karaage 0.83, takoyaki 0.83, yakitori 0.82, shrimp-tempura 0.82, vegetable-tempura 0.82
+  paella: jambalaya 0.71, gambas-al-ajillo 0.67, croquetas 0.65, chicken-biryani 0.61, thai-fried-rice 0.60
+  flan: tres-leches-cake 0.83, churros 0.82, egg-tarts 0.72, macarons 0.71, potato-egg-breakfast-taco 0.67
+  avocado-toast: buttermilk-pancakes 0.91, french-fries 0.90, tater-tots 0.90, hash-browns 0.89, curly-fries 0.89
+  cold-brew: lemonade 0.98, mimosa 0.98, green-smoothie 0.97, chocolate-milkshake 0.91, chia-pudding 0.75
+  kitfo: beef-tibs 0.82, doro-wat 0.76, misir-wat 0.74, shiro 0.71, gomen 0.70
+  boiled-peanuts: collard-greens 0.81, cheese-grits 0.81, mac-and-cheese 0.80, banana-pudding 0.77, shrimp-and-grits 0.72
+  halo-halo: gelato 0.73, mango-shaved-snow 0.73, patbingsu 0.73, banana-pudding 0.71, turon 0.70
+== nearest neighbours: hand ==
+  pho-bo: pho-ga 0.84, vegetable-pho 0.75, bun-bo-hue 0.72, bun-rieu 0.62, shaking-beef 0.57
+  tonkotsu-ramen: spicy-miso-ramen 0.83, tempura-udon 0.63, ramyeon 0.61, katsu-curry 0.51, chicken-katsu 0.50
+  margherita-pizza: pepperoni-pizza 0.83, eggplant-parmesan 0.75, chicken-parmesan 0.73, lasagna 0.66, chicken-piccata 0.58
+  cheeseburger: philly-cheesesteak 0.80, veggie-burger 0.75, bacon-egg-and-cheese 0.65, grilled-cheese-tomato-soup 0.58, carne-asada-burrito 0.55
+  chicken-tikka-masala: butter-chicken 0.89, tandoori-chicken 0.79, vegetable-korma 0.72, palak-paneer 0.72, malai-kofta 0.71
+  pad-thai: pad-see-ew 0.76, drunken-noodles 0.71, thai-fried-rice 0.61, pad-krapow 0.55, chicken-lo-mein 0.55
+  carne-asada-tacos: tacos-de-lengua 0.81, carne-asada-burrito 0.76, tacos-al-pastor 0.76, tacos-de-tripas 0.72, carnitas-tacos 0.72
+  hummus: baba-ghanoush 0.70, falafel-wrap 0.54, edamame 0.53, spicy-garlic-edamame 0.52, kibbeh 0.49
+  chicken-caesar-salad: quinoa-grain-bowl 0.50, avocado-toast 0.47, greek-salad 0.47, acai-bowl 0.47, larb 0.45
+  poke-bowl: chirashi-bowl 0.56, quinoa-grain-bowl 0.51, spicy-tuna-roll 0.49, shave-ice 0.49, salmon-nigiri 0.46
+  churros: churros-con-chocolate 0.80, tres-leches-cake 0.73, flan 0.62, cannoli 0.60, brigadeiros 0.59
+  mango-lassi: masala-chai 0.68, horchata 0.61, greek-frappe 0.59, thai-iced-tea 0.58, vietnamese-iced-coffee 0.57
+  bibimbap: bulgogi 0.57, tteokbokki 0.56, kimchi-fried-rice 0.54, gyudon 0.54, ramyeon 0.54
+  shakshuka: ful-medames 0.68, bibimbap 0.48, mujaddara 0.47, chicken-and-rice-platter 0.47, beef-shawarma-plate 0.46
+  french-fries: curly-fries 0.81, hash-browns 0.78, tater-tots 0.75, home-fries 0.73, tostones 0.59
+  buffalo-wings: southern-fried-chicken 0.49, korean-fried-chicken 0.49, curly-fries 0.48, french-fries 0.47, tater-tots 0.47
+  gyoza: mandu 0.69, karaage 0.66, pork-potstickers 0.66, spicy-garlic-edamame 0.63, agedashi-tofu 0.63
+  paella: gambas-al-ajillo 0.55, jambalaya 0.54, mushroom-risotto 0.51, chicken-biryani 0.46, shrimp-fried-rice 0.45
+  flan: tres-leches-cake 0.73, churros 0.62, banh-flan 0.60, egg-tarts 0.59, quesadilla-salvadorena 0.52
+  avocado-toast: buttermilk-pancakes 0.63, acai-bowl 0.60, spinach-cheese-omelette 0.58, french-toast 0.56, eggs-benedict 0.56
+  cold-brew: lemonade 0.69, mimosa 0.68, green-smoothie 0.67, chocolate-milkshake 0.63, greek-frappe 0.63
+  kitfo: beef-tibs 0.68, doro-wat 0.61, misir-wat 0.58, gomen 0.52, shiro 0.52
+  boiled-peanuts: banana-pudding 0.48, collard-greens 0.47, mac-and-cheese 0.47, cheese-grits 0.47, deviled-eggs 0.46
+  halo-halo: patbingsu 0.62, mango-shaved-snow 0.59, gelato 0.58, shave-ice 0.58, che-ba-mau 0.56
+== nearest neighbours: pca16 ==
+  pho-bo: vegetable-pho 0.89, sinigang 0.89, bun-bo-hue 0.89, bun-rieu 0.86, pho-ga 0.86
+  tonkotsu-ramen: spicy-miso-ramen 0.96, kimchi-fried-rice 0.92, ramyeon 0.91, tempura-udon 0.91, lu-rou-fan 0.83
+  margherita-pizza: eggplant-parmesan 0.95, pepperoni-pizza 0.93, chicken-parmesan 0.91, lasagna 0.90, chicken-piccata 0.80
+  cheeseburger: philly-cheesesteak 0.99, veggie-burger 0.92, bacon-egg-and-cheese 0.90, lobster-roll 0.82, shrimp-po-boy 0.82
+  chicken-tikka-masala: butter-chicken 1.00, tandoori-chicken 0.94, lamb-rogan-josh 0.85, palak-paneer 0.84, chana-masala 0.84
+  pad-thai: drunken-noodles 0.93, pad-see-ew 0.92, pineapple-fried-rice 0.90, thai-fried-rice 0.90, lemongrass-chicken 0.83
+  carne-asada-tacos: tacos-al-pastor 0.97, tacos-de-lengua 0.95, fish-tacos 0.94, carnitas-tacos 0.92, carne-asada-burrito 0.90
+  hummus: baba-ghanoush 0.91, gigantes 0.72, edamame 0.71, kibbeh 0.70, tzatziki-and-pita 0.69
+  chicken-caesar-salad: avocado-toast 0.68, quinoa-grain-bowl 0.67, greek-salad 0.67, acai-bowl 0.67, lobster-roll 0.65
+  poke-bowl: quinoa-grain-bowl 0.89, chirashi-bowl 0.82, acai-bowl 0.79, chia-pudding 0.74, bun-thit-nuong 0.72
+  churros: tres-leches-cake 0.97, alfajores 0.89, brigadeiros 0.87, picarones 0.86, churros-con-chocolate 0.84
+  mango-lassi: masala-chai 0.87, boba-milk-tea 0.85, thai-iced-tea 0.84, greek-frappe 0.84, sangria 0.84
+  bibimbap: sundubu-jjigae 0.78, gyudon 0.77, kimchi-jjigae 0.75, tempura-udon 0.74, spicy-miso-ramen 0.72
+  shakshuka: ful-medames 0.93, lentil-soup 0.85, mujaddara 0.84, avgolemono-soup 0.80, lahmajoun 0.64
+  french-fries: curly-fries 1.00, hash-browns 0.99, tater-tots 0.99, home-fries 0.98, fried-green-tomatoes 0.86
+  buffalo-wings: chicken-and-waffles 0.76, southern-fried-chicken 0.74, huli-huli-chicken 0.60, fried-catfish 0.58, pollo-a-la-brasa 0.54
+  gyoza: agedashi-tofu 0.91, yachaejeon 0.88, mandu 0.87, vegetable-tempura 0.86, karaage 0.86
+  paella: linguine-alle-vongole 0.81, spaghetti-and-meatballs 0.79, jambalaya 0.74, gambas-al-ajillo 0.70, spaghetti-carbonara 0.68
+  flan: pastelitos-de-guayaba 0.91, quesadilla-salvadorena 0.90, tres-leches-cake 0.89, churros 0.83, alfajores 0.79
+  avocado-toast: buttermilk-pancakes 0.82, acai-bowl 0.76, tofu-scramble 0.75, chia-pudding 0.71, spinach-cheese-omelette 0.71
+  cold-brew: green-smoothie 0.98, mimosa 0.95, lemonade 0.94, chocolate-milkshake 0.90, sweet-tea 0.85
+  kitfo: ackee-and-saltfish 0.91, escovitch-fish 0.88, moqueca 0.88, kare-kare 0.85, ca-kho-to 0.85
+  boiled-peanuts: deviled-eggs 0.70, collard-greens 0.65, cheese-grits 0.63, boudin 0.62, banana-pudding 0.62
+  halo-halo: mango-shaved-snow 0.92, shave-ice 0.90, patbingsu 0.89, gelato 0.88, che-ba-mau 0.86
+
+== clusters, kernel PCA 16, k-medoids k=24 ==
+purity cuisine 0.41 family 0.60 format 0.69 course 0.93
+  [agedashi-tofu] n=22: agedashi-tofu, edamame, fried-tofu-sweet-chili, gyoza, haemul-pajeon, hot-and-sour-soup, japchae, karaage, mandu, miso-soup, patatas-bravas, scallion-pancake, shrimp-tempura, soy-milk-and-youtiao ...
+  [banh-xeo] n=13: banh-xeo, bun-bo-hue, bun-rieu, bun-thit-nuong, ca-kho-to, com-tam, grilled-octopus, lechon-kawali, lemongrass-tofu, pho-bo, shaking-beef, sisig, vegetable-pho
+  [beef-tibs] n=47: ackee-and-saltfish, aji-de-gallina, anticuchos, beef-shawarma-plate, beef-tibs, blackened-catfish, bulgogi, chicken-adobo, chicken-fried-steak, crispy-whole-fish, crying-tiger, curry-goat, doro-wat, escovitch-fish ...
+  [chana-masala] n=16: aloo-gobi, baingan-bharta, butter-chicken, chana-masala, chicken-biryani, chicken-tikka-masala, chole-bhature, dal-makhani, idli-sambar, lamb-rogan-josh, malai-kofta, masala-dosa, palak-paneer, platanos-fritos ...
+  [chicken-enchiladas] n=12: carne-asada-burrito, cheese-enchiladas, cheese-quesadilla, chicken-enchiladas, chilaquiles, chiles-rellenos, huevos-rancheros, jerk-chicken, loaded-nachos, mole-poblano, pollo-a-la-brasa, vegetable-fajitas
+  [chirashi-bowl] n=13: avocado-roll, bibimbap, california-roll, ceviche, chirashi-bowl, gyudon, naengmyeon, poke-bowl, quinoa-grain-bowl, salmon-nigiri, sashimi-platter, spicy-tuna-roll, tempura-udon
+  [churros-con-chocolate] n=33: alfajores, apple-pie, baklava, bananas-foster, beignets, brigadeiros, cannoli, churros, churros-con-chocolate, creme-brulee, croissant, egg-tarts, flan, garlic-knots ...
+  [dan-bing] n=15: breakfast-burrito, dan-bing, gua-bao, kimbap, kimchi-fried-rice, lu-rou-fan, pork-century-egg-congee, potato-egg-breakfast-taco, pupusa-frijol-queso, pupusa-revuelta, ramyeon, salmon-onigiri, spicy-miso-ramen, tofu-banh-mi ...
+  [drunken-noodles] n=17: chicken-satay, drunken-noodles, green-curry, khao-soi, larb, lemongrass-chicken, pad-krapow, pad-see-ew, pad-thai, panang-curry, pancit-bihon, pho-ga, pineapple-fried-rice, red-curry ...
+  [fried-green-tomatoes] n=21: aloo-paratha, coleslaw, collard-greens, cornbread, curly-fries, festival, french-fries, fried-green-tomatoes, fried-okra, garlic-naan, gomen, hash-browns, hawaiian-mac-salad, home-fries ...
+  [grilled-halloumi] n=6: baba-ghanoush, grilled-halloumi, hummus, kibbeh, lemon-potatoes, papa-a-la-huancaina
+  [gyro] n=13: carne-asada-tacos, cheeseburger, chicken-shawarma-wrap, falafel-wrap, fish-tacos, greek-salad, gyro, lobster-roll, pan-con-pollo, philly-cheesesteak, tacos-al-pastor, tacos-de-lengua, veggie-burger
+  [halo-halo] n=15: acai-bowl, banana-pudding, banh-flan, che-ba-mau, chia-pudding, gelato, greek-yogurt-honey, halo-halo, mango-shaved-snow, mango-sticky-rice, mochi-ice-cream, panna-cotta, patbingsu, ratatouille ...
+  [jambalaya] n=15: bbq-ribs, chicken-and-waffles, clam-chowder, crawfish-boil, crawfish-etouffee, gumbo, jambalaya, massaman-curry, nashville-hot-chicken, paella, pulled-pork-sandwich, red-beans-and-rice, shrimp-and-grits, shrimp-po-boy ...
+  [lumpia-shanghai] n=15: cha-gio, crab-rangoon, croquetas, deviled-eggs, fish-sauce-wings, goi-cuon, har-gow, jamaican-beef-patty, keftedes, lumpia-shanghai, pani-puri, popcorn-chicken, pork-potstickers, saganaki ...
+  [mujaddara] n=9: avgolemono-soup, ful-medames, gigantes, lahmajoun, lentil-soup, manakish-zaatar, mujaddara, shakshuka, vegetable-combination
+  [orange-chicken] n=19: beef-and-broccoli, buddhas-delight, buffalo-wings, chicken-and-rice-platter, chicken-katsu, chicken-lo-mein, chicken-souvlaki-plate, chicken-teriyaki, general-tsos-chicken, katsu-curry, korean-fried-chicken, kung-pao-chicken, mapo-tofu, orange-chicken ...
+  [pan-con-tomate] n=18: bruschetta, caprese-salad, chips-and-salsa, curtido, dolmades, fattoush, fruit-cup-chile-lime, gazpacho, guacamole-and-chips, pan-con-tomate, papaya-salad, pimientos-de-padron, seaweed-salad, smashed-cucumber-salad ...
+  [penne-alla-vodka] n=19: arancini, cacio-e-pepe, chicken-parmesan, chicken-piccata, croque-madame, eggplant-parmesan, fettuccine-alfredo, french-onion-soup, gambas-al-ajillo, lasagna, linguine-alle-vongole, margherita-pizza, minestrone, mushroom-risotto ...
+  [pisco-sour] n=31: agua-fresca, aperol-spritz, boba-milk-tea, brazilian-lemonade, cafecito, caipirinha, cappuccino, chicha-morada, chocolate-milkshake, cold-brew, ethiopian-coffee, fruit-tea-boba, greek-frappe, green-smoothie ...
+  [pozole-rojo] n=13: beef-noodle-soup, birria-tacos, budae-jjigae, carnitas-tacos, dan-dan-noodles, kimchi-jjigae, menudo, pork-tamales, pozole-rojo, sichuan-hot-pot, sinigang, sundubu-jjigae, tacos-de-tripas
+  [refried-beans] n=8: bean-and-cheese-burrito, casamiento, cheese-grits, elote, mac-and-cheese, mexican-rice, refried-beans, rice-and-peas
+  [spam-musubi] n=15: banh-mi-thit, boiled-peanuts, boudin, char-siu-bao, coxinha, cuban-sandwich, doubles, egg-rolls, korean-corn-dog, medu-vada, pao-de-queijo, pastel, spam-musubi, tamales-de-elote ...
+  [spinach-cheese-omelette] n=14: avocado-toast, bacon-egg-and-cheese, bagel-cream-cheese, biscuits-and-gravy, buttermilk-pancakes, chicken-caesar-salad, eggs-benedict, french-toast, grilled-cheese-tomato-soup, oatmeal, quiche-lorraine, spinach-cheese-omelette, tofu-scramble, tortilla-espanola
+spec space k-medoids 24 purity: cuisine 0.53 family 0.59 format 0.69 course 0.71
+
+== analogies a - b + c, kernel PCA 16 ==
+  pho-bo - beef-noodle-soup + lu-rou-fan -> com-tam, bun-rieu, vegetable-pho
+  pho-ga - pho-bo + carne-asada-tacos -> fish-tacos, tacos-al-pastor, carnitas-tacos
+  vegetable-lo-mein - chicken-lo-mein + shrimp-fried-rice -> wonton-soup, pork-century-egg-congee, vegetable-fried-rice  MISS (wanted vegetable-fried-rice)
+  pho-ga - pho-bo + bulgogi -> korean-fried-chicken, three-cup-chicken, katsu-curry
+  vegetable-pho - pho-bo + banh-mi-thit -> tofu-banh-mi, bun-thit-nuong, kimbap  OK
+  vegetable-fried-rice - shrimp-fried-rice + chicken-lo-mein -> pad-thai, vegetable-lo-mein, general-tsos-chicken  MISS (wanted vegetable-lo-mein)
+  tofu-banh-mi - banh-mi-thit + cheeseburger -> veggie-burger, philly-cheesesteak, bacon-egg-and-cheese  OK
+  cheese-enchiladas - chicken-enchiladas + carne-asada-burrito -> cheese-quesadilla, bean-and-cheese-burrito, potato-egg-breakfast-taco  MISS (wanted bean-and-cheese-burrito)
+  spicy-miso-ramen - tonkotsu-ramen + pho-bo -> bun-bo-hue, sinigang, vegetable-pho  OK
+  tonkotsu-ramen - japanese + korean -> kimchi-fried-rice, spicy-miso-ramen, budae-jjigae  MISS (wanted ramyeon)
