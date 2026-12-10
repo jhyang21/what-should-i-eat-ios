@@ -247,13 +247,18 @@
           "role": "b",
           "label": "Rice",
           "match": {
-            "max": [
-              {"in": "format", "values": ["rice"], "hit": 1, "miss": 0},
+            "min": [
+              {"in": "format", "values": ["drink"], "hit": 0, "miss": 1},
               {
-                "in": "ingredients",
-                "values": ["white_rice", "jasmine_rice", "basmati_rice", "brown_rice", "sticky_rice", "sushi_rice", "arborio_rice"],
-                "hit": 0.8,
-                "miss": 0
+                "max": [
+                  {"in": "format", "values": ["rice"], "hit": 1, "miss": 0},
+                  {
+                    "in": "ingredients",
+                    "values": ["white_rice", "jasmine_rice", "basmati_rice", "brown_rice", "sticky_rice", "sushi_rice", "arborio_rice"],
+                    "hit": 0.8,
+                    "miss": 0
+                  }
+                ]
               }
             ]
           },
@@ -278,7 +283,11 @@
           "label": "Savory",
           "match": {
             "not": {
-              "max": [{"in": "course", "values": ["dessert"], "hit": 1, "miss": 0}, {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0}]
+              "max": [
+                {"in": "course", "values": ["dessert"], "hit": 1, "miss": 0},
+                {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0},
+                {"in": "format", "values": ["drink"], "hit": 0.5, "miss": 0}
+              ]
             }
           },
           "reasonPhrase": "savory",
@@ -289,7 +298,11 @@
           "role": "b",
           "label": "Sweet",
           "match": {
-            "max": [{"in": "course", "values": ["dessert"], "hit": 1, "miss": 0}, {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0}]
+            "max": [
+              {"in": "course", "values": ["dessert"], "hit": 1, "miss": 0},
+              {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0},
+              {"in": "format", "values": ["drink"], "hit": 0.5, "miss": 0}
+            ]
           },
           "reasonPhrase": "sweet",
           "imageKey": "question/sweet_or_savory/b"
@@ -725,13 +738,18 @@
           "role": "yes",
           "label": "Yes",
           "match": {
-            "max": [
-              {"in": "format", "values": ["rice"], "hit": 1, "miss": 0},
+            "min": [
+              {"in": "format", "values": ["drink"], "hit": 0, "miss": 1},
               {
-                "in": "ingredients",
-                "values": ["white_rice", "jasmine_rice", "basmati_rice", "brown_rice", "sticky_rice", "sushi_rice", "arborio_rice"],
-                "hit": 0.8,
-                "miss": 0
+                "max": [
+                  {"in": "format", "values": ["rice"], "hit": 1, "miss": 0},
+                  {
+                    "in": "ingredients",
+                    "values": ["white_rice", "jasmine_rice", "basmati_rice", "brown_rice", "sticky_rice", "sushi_rice", "arborio_rice"],
+                    "hit": 0.8,
+                    "miss": 0
+                  }
+                ]
               }
             ]
           },
@@ -743,13 +761,18 @@
           "label": "Not really",
           "match": {
             "not": {
-              "max": [
-                {"in": "format", "values": ["rice"], "hit": 1, "miss": 0},
+              "min": [
+                {"in": "format", "values": ["drink"], "hit": 0, "miss": 1},
                 {
-                  "in": "ingredients",
-                  "values": ["white_rice", "jasmine_rice", "basmati_rice", "brown_rice", "sticky_rice", "sushi_rice", "arborio_rice"],
-                  "hit": 0.8,
-                  "miss": 0
+                  "max": [
+                    {"in": "format", "values": ["rice"], "hit": 1, "miss": 0},
+                    {
+                      "in": "ingredients",
+                      "values": ["white_rice", "jasmine_rice", "basmati_rice", "brown_rice", "sticky_rice", "sushi_rice", "arborio_rice"],
+                      "hit": 0.8,
+                      "miss": 0
+                    }
+                  ]
                 }
               ]
             }
@@ -821,7 +844,11 @@
           "role": "yes",
           "label": "Yes",
           "match": {
-            "max": [{"in": "course", "values": ["dessert"], "hit": 1, "miss": 0}, {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0}]
+            "max": [
+              {"in": "course", "values": ["dessert"], "hit": 1, "miss": 0},
+              {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0},
+              {"in": "format", "values": ["drink"], "hit": 0.5, "miss": 0}
+            ]
           },
           "reasonPhrase": "sweet"
         },
@@ -831,7 +858,11 @@
           "label": "Not really",
           "match": {
             "not": {
-              "max": [{"in": "course", "values": ["dessert"], "hit": 1, "miss": 0}, {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0}]
+              "max": [
+                {"in": "course", "values": ["dessert"], "hit": 1, "miss": 0},
+                {"in": "format", "values": ["pastry"], "hit": 0.8, "miss": 0},
+                {"in": "format", "values": ["drink"], "hit": 0.5, "miss": 0}
+              ]
             }
           },
           "reasonPhrase": "savory"
@@ -853,13 +884,18 @@
           "role": "yes",
           "label": "Extra cheesy",
           "match": {
-            "max": [
-              {"in": "proteins", "values": ["cheese"], "hit": 1, "miss": 0},
+            "min": [
+              {"in": "format", "values": ["drink"], "hit": 0, "miss": 1},
               {
-                "in": "ingredients",
-                "values": ["cheddar", "mozzarella", "parmesan", "pecorino", "ricotta", "feta", "goat_cheese", "blue_cheese", "swiss_cheese", "gruyere", "provolone", "american_cheese", "monterey_jack", "mascarpone", "halloumi", "paneer", "queso_fresco", "cotija", "oaxaca_cheese", "cheese_sauce", "cream_cheese"],
-                "hit": 0.8,
-                "miss": 0
+                "max": [
+                  {"in": "proteins", "values": ["cheese"], "hit": 1, "miss": 0},
+                  {
+                    "in": "ingredients",
+                    "values": ["cheddar", "mozzarella", "parmesan", "pecorino", "ricotta", "feta", "goat_cheese", "blue_cheese", "swiss_cheese", "gruyere", "provolone", "american_cheese", "monterey_jack", "mascarpone", "halloumi", "paneer", "queso_fresco", "cotija", "oaxaca_cheese", "cheese_sauce", "cream_cheese"],
+                    "hit": 0.8,
+                    "miss": 0
+                  }
+                ]
               }
             ]
           },
@@ -871,13 +907,18 @@
           "label": "Skip the cheese",
           "match": {
             "not": {
-              "max": [
-                {"in": "proteins", "values": ["cheese"], "hit": 1, "miss": 0},
+              "min": [
+                {"in": "format", "values": ["drink"], "hit": 0, "miss": 1},
                 {
-                  "in": "ingredients",
-                  "values": ["cheddar", "mozzarella", "parmesan", "pecorino", "ricotta", "feta", "goat_cheese", "blue_cheese", "swiss_cheese", "gruyere", "provolone", "american_cheese", "monterey_jack", "mascarpone", "halloumi", "paneer", "queso_fresco", "cotija", "oaxaca_cheese", "cheese_sauce", "cream_cheese"],
-                  "hit": 0.8,
-                  "miss": 0
+                  "max": [
+                    {"in": "proteins", "values": ["cheese"], "hit": 1, "miss": 0},
+                    {
+                      "in": "ingredients",
+                      "values": ["cheddar", "mozzarella", "parmesan", "pecorino", "ricotta", "feta", "goat_cheese", "blue_cheese", "swiss_cheese", "gruyere", "provolone", "american_cheese", "monterey_jack", "mascarpone", "halloumi", "paneer", "queso_fresco", "cotija", "oaxaca_cheese", "cheese_sauce", "cream_cheese"],
+                      "hit": 0.8,
+                      "miss": 0
+                    }
+                  ]
                 }
               ]
             }

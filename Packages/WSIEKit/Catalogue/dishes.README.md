@@ -41,7 +41,7 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
 | `aliases` | other names people use, 0–4 (e.g. "beef pho"). No diet words. |
 | `cuisines` | your cuisine first; add a second only for a real fusion or shared dish |
 | `course` | `main`, `side`, `snack`, `dessert`, `drink` |
-| `format` | `bowl`, `noodles`, `noodle_soup`, `soup`, `rice`, `handheld`, `plate`, `salad`, `bread`, `shareable`, `pastry` |
+| `format` | `bowl`, `noodles`, `noodle_soup`, `soup`, `rice`, `handheld`, `plate`, `salad`, `bread`, `shareable`, `pastry`, `drink`. A drink has course `drink` and format `drink`; nothing else uses either (rule `drink`). |
 | `slots`, `attr`, `seasons`, `popularity`, `availability` | see below |
 | `textures` | 1–3 from `enums.json` that a diner would name first |
 | `proteins` | the main protein(s); `none` alone for dishes without one. Each protein must come from a listed ingredient. |

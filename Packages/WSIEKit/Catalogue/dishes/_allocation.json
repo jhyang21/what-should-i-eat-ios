@@ -1,5 +1,5 @@
 {
- "note": "Planned dishes per cuisine file (id and name). Each id belongs to exactly one file. Drafters write only the dishes listed for their cuisine; see dishes.README.md.",
+ "note": "Planned dishes per cuisine file (id and name). Each id belongs to exactly one file. Drafters write only the dishes listed for their cuisine; see dishes.README.md. Drinks take course drink and format drink.",
  "cuisines": {
   "american": [
    {

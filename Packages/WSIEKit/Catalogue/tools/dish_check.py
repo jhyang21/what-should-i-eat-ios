@@ -183,6 +183,8 @@ def check_dish(d, cuisine, ship, err):
         err("enum", f"course {d.get('course')!r} is not one of {E['courses']}")
     if d.get("format") not in E["formats"]:
         err("enum", f"format {d.get('format')!r} is not one of {E['formats']}")
+    if (d.get("course") == "drink") != (d.get("format") == "drink"):
+        err("drink", "course drink and format drink go together: a drink has both, a food has neither")
     sl = d.get("slots")
     if not isinstance(sl, dict) or not sl:
         err("slots", "slots must be an object")
@@ -598,7 +600,7 @@ def coverage(dishes, emit=print):
         if c["tier"] != "A":
             continue
         mine = [d for d in ds if d["cuisines"][0] == cid]
-        fm = len({d["format"] for d in mine})
+        fm = len({d["format"] for d in mine} - {"drink"})
         lo = sum(d["attr"]["price"] <= 2 for d in mine)
         hi = sum(d["attr"]["price"] >= 3 for d in mine)
         if fm < 3 or not lo or not hi:
@@ -730,6 +732,8 @@ BAD = [
                         SOUP_IDS))),
     ("frozen-temp", _many(_set(["course"], "dessert"), _set(["name"], "Veggie ice cream bowl"),
                           _set(["ingredients"], ["ice_cream"]), _set(["claims"], ["vegetarian"]))),
+    ("drink", _set(["course"], "drink")),
+    ("drink", _set(["format"], "drink")),
     ("review", _set(["review", "date"], "Dec 10")),
     ("review", _set(["review", "status"], "approved")),
 ]
@@ -740,6 +744,8 @@ GOOD_EXTRA = [
     # sentinel exception: "cauliflower wings" needs no poultry (the wings sauce rule still applies)
     _many(_set(["aliases"], ["cauliflower wings bowl"]),
           _set(["absentChecked"], ["buffalo_sauce", "butter", "ranch_dressing", "blue_cheese_dressing"])),
+    # a drink: course and format both drink
+    _many(_set(["course"], "drink"), _set(["format"], "drink")),
     # cold soup may sit below temp 3 when its name says so
     _many(_set(["format"], "soup"), _set(["name"], "Chilled veggie soup"), _set(["attr", "temp"], 0),
           _set(["absentChecked"], SOUP_IDS)),

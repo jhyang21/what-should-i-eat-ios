@@ -47,7 +47,7 @@
     "japanese": ["sesame"]
   },
   "courses": ["main", "side", "snack", "dessert", "drink"],
-  "formats": ["bowl", "noodles", "noodle_soup", "soup", "rice", "handheld", "plate", "salad", "bread", "shareable", "pastry"],
+  "formats": ["bowl", "noodles", "noodle_soup", "soup", "rice", "handheld", "plate", "salad", "bread", "shareable", "pastry", "drink"],
   "slots": ["breakfast", "brunch", "lunch", "afternoon", "dinner", "late"],
   "textures": ["crispy", "crunchy", "chewy", "creamy", "soft", "fluffy", "flaky", "tender", "juicy", "saucy", "soupy", "sticky"],
   "proteins": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish", "egg", "tofu", "legumes", "cheese", "none"],

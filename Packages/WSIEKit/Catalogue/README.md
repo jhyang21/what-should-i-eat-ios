@@ -4,7 +4,7 @@ These files are the shared vocabulary for every dish file. `docs/engine-spec.md`
 
 ## Files
 
-**`enums.json`** holds every closed list a dish may use: 24 cuisines (each with a tier, A or B, and a family), the 8 cuisine families, courses, formats, slots, textures, proteins, seasons, the 8 attributes with their ranges, the 18 allergen classes, and the 12 restriction presets. `cuisineMayContain` gives the classes that every dish of a cuisine gets in `mayContain` by default.
+**`enums.json`** holds every closed list a dish may use: 24 cuisines (each with a tier, A or B, and a family), the 8 cuisine families, courses, formats (12; `drink` is the format of every `drink`-course dish and of nothing else), slots, textures, proteins, seasons, the 8 attributes with their ranges, the 18 allergen classes, and the 12 restriction presets. `cuisineMayContain` gives the classes that every dish of a cuisine gets in `mayContain` by default.
 
 Each preset lists the classes it `excludes`, whether `adaptable` may pass it, whether it is an `allergy`, its search qualifier, and a `disclosure`: the line the app shows with every result for that preset. Some presets add fields:
 
