@@ -11,7 +11,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
 | 5 | Data layer | Not started | |
 | 6 | Design module + tour | In review | Branch `design-module`, draft PR: WSIEDesign components, Debug-only component gallery, screenshot tour + `screenshots.yml`, design lint in `ci.yml`. CI runs are the first compile. |
-| 7 | Services | Not started | |
+| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type follows PR #5. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
 | 8 | App shell | Not started | |
 | 9 | Features | Not started | |
 | 10 | Hardening | Not started | |
@@ -65,3 +65,23 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   data; `WSIEDietCopy` holds only the fixed framing. The gallery is
   Debug-only. The design lint runs on every PR in `ci.yml`; the screenshot
   tour runs on PRs that touch UI paths.
+- 2026-12-10: services decisions (branch `services`). A Yelp answer empty
+  after the whole ladder falls to Apple, recorded as fallback reason
+  `empty`; `.empty` only when no provider found a place. A geocoder outage
+  is `placeLookupFailed`, not `placeNotFound`. Every active diet word is
+  kept end to end (`DishSearch.qualifiers`, catalogue preset order); Yelp
+  gets the first one today and the rest come back in
+  `unappliedQualifiers`. Contract change requested: `wsie_nearby` should
+  take `qualifiers: [String]` (edge-function owner); the client switch is
+  `YelpEdgeProvider.qualifierEncoding`, one line.
+- 2026-12-10: telemetry queue storage. Owner: Phase 8 (app shell).
+  Services defines `TelemetryQueueStoring` with an in-memory default; the
+  composition root supplies an adapter over WSIEData storage (WSIEData sits
+  below Services and cannot implement a Services protocol). Removal
+  condition: when the composition root passes that adapter, the in-memory
+  store stays for tests and previews only. Until then a relaunch starts
+  with an empty queue.
+- 2026-12-10: `PlaceRef`/`PlaceSource` belong to WSIEData (`data-layer`).
+  Services keeps an identical copy in `Places/PlaceRef.swift` until the
+  data layer's `PlaceRef {source: PlaceSource, id}` lands; then that file
+  is deleted and WSIEServices depends on WSIEData.

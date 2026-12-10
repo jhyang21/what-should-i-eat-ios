@@ -1,0 +1,75 @@
+import Foundation
+
+/// Where the `wsie_*` edge functions live and the anon key that opens them.
+///
+/// The composition root builds one from the app's Info.plist (CI fills
+/// `SupabaseURL` and `SupabaseAnonKey` from repo secrets). A build without
+/// them gets `nil`, and every caller treats that as "missing key": search
+/// goes to Apple Maps and telemetry stays queued.
+public struct EdgeConfig: Sendable, Hashable {
+    public let baseURL: URL
+    public let anonKey: String
+
+    public init?(baseURL: URL, anonKey: String) {
+        guard baseURL.scheme == "https", baseURL.host() != nil else { return nil }
+        let key = anonKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard Self.isUsable(key) else { return nil }
+        self.baseURL = baseURL
+        self.anonKey = key
+    }
+
+    /// Reads `SupabaseURL` and `SupabaseAnonKey`. Placeholders from
+    /// `Secrets.example.xcconfig` and unexpanded `$(…)` values count as
+    /// missing.
+    public init?(infoDictionary: [String: Any]?) {
+        guard let rawURL = infoDictionary?["SupabaseURL"] as? String,
+              let rawKey = infoDictionary?["SupabaseAnonKey"] as? String,
+              Self.isUsable(rawURL),
+              let url = URL(string: rawURL.trimmingCharacters(in: .whitespacesAndNewlines))
+        else { return nil }
+        self.init(baseURL: url, anonKey: rawKey)
+    }
+
+    public func functionURL(_ name: String) -> URL {
+        baseURL.appending(path: "functions/v1/\(name)")
+    }
+
+    /// A POST with the JSON body and the headers both functions expect.
+    func request(function name: String, body: Data, timeout: TimeInterval) -> URLRequest {
+        var request = URLRequest(url: functionURL(name), timeoutInterval: timeout)
+        request.httpMethod = "POST"
+        request.httpBody = body
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        return request
+    }
+
+    private static func isUsable(_ value: String) -> Bool {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !trimmed.isEmpty && !trimmed.contains("$(") && trimmed != "replace-me"
+            && !trimmed.contains("xyz.supabase.co")
+    }
+}
+
+/// The edge functions' error body: `{ "error": "<code>" }`.
+struct EdgeErrorBody: Decodable {
+    let error: String
+}
+
+/// The app's version as both edge functions accept it: "1.2.3 (45)".
+public enum AppVersion {
+    public static func current(bundle: Bundle = .main) -> String {
+        let info = bundle.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "0"
+        let build = info?["CFBundleVersion"] as? String ?? "0"
+        return sanitized("\(short) (\(build))")
+    }
+
+    /// Anything that does not match the server's pattern becomes "0", so one
+    /// odd build string cannot get every telemetry batch refused.
+    public static func sanitized(_ value: String) -> String {
+        value.wholeMatch(of: /\d{1,4}(\.\d{1,4}){0,3}( \(\d{1,7}\))?/) != nil ? value : "0"
+    }
+}
