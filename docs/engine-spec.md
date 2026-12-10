@@ -106,7 +106,7 @@ When any restriction is active the result carries each active restriction's `dis
 9. Warnings: near-duplicates (similarity > 0.95 in a cuisine); questions with P(yes) < 5% over the catalogue.
 10. Coverage tests above.
 
-Authoring: a drafter writes one cuisine; lint runs; a second, adversarial reviewer checks every allergen field and writes a diff; Andrew spot-checks a sheet at the TestFlight checkpoint.
+Authoring: a drafter writes one cuisine; lint runs; a second, adversarial reviewer checks every allergen field and writes a diff; the owner spot-checks a sheet at the TestFlight checkpoint.
 
 ## 2. Questions
 
