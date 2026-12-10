@@ -73,21 +73,20 @@ included. That run closed the old entries for MapKit (`MKLocalSearch`,
 calls, `NWPathMonitor` in a `Sendable` class, URLSession,
 `UIApplication.open`, `Date.ISO8601FormatStyle`, regex literals, `Mutex`,
 `SerialGate`'s continuation, the Swift Testing forms and the telemetry
-actor `init`.
+actor `init`. Run 48659773463 then proved the simplify pass, including
+the `DCError` `.serverUnavailable` catch around `attestKey` (110 kit tests,
+no warnings).
 
-Open:
+Open (run-time only; CI cannot prove them):
 
-1. `Attest/AppAttestClient.swift:97` — `catch let error as DCError where
-   error.code == .serverUnavailable` around `attestKey`. Not yet compiled
-   (added after run 48650954139).
-2. Run, not compile: the app's Info.plist needs
+1. The app's Info.plist needs
    `NSLocationWhenInUseUsageDescription` (not added; `project.yml` is out
    of this branch's scope).
-3. Run, not compile: App Attest needs the
+2. App Attest needs the
    `com.apple.developer.devicecheck.appattest-environment` entitlement
    (not added). Without it the client sends no headers, which the
    server's grace mode accepts.
-4. Run, not compile: `Network/Transport.swift:41` sets the session's
+3. `Network/Transport.swift:41` sets the session's
    `timeoutIntervalForRequest` (15 s), and requests set their own
    `timeoutInterval` (search 12 s, telemetry 15 s, attest registration
    20 s). Confirm which one URLSession honours; if the session's wins,
