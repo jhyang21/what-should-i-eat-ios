@@ -59,11 +59,14 @@ Gates (pass or fail, no test):
 - zero diet violations;
 - every question answerable (`bench/answerable.py`);
 - determinism (the same seed gives the same trace);
-- step latency: p95 of one engine step, on the reference desktop, at most
-  1.5 ms at 419 dishes and 5 ms at 2,500 dishes. This assumes a phone core
-  runs about 3 times slower than the reference desktop, so 1.5 ms here is
-  about 5 ms on a phone. Owner: harness owner. Removal condition: replace the
-  factor with a measured step time on a phone (VALIDITY.md);
+- step cost (amendment 3): the p95 of one engine step, divided by the
+  baseline port's p95 measured on the same machine in the same run, is at
+  most 10 at 419 dishes and at most 10 at 2,500 dishes. The report also
+  gives the absolute p95 in ms. The absolute gate (1.5 ms at 419 dishes and
+  5 ms at 2,500 dishes on the reference desktop, about 5 ms on a phone at a
+  3x slower core) applies to a Swift port of the winner, not to Python
+  prototypes. Owner: harness owner. Removal condition: a measured phone step
+  time for the Swift engine replaces the 3x factor (VALIDITY.md);
 - per-user state within 64 KiB.
 
 ## 4. The verdict
@@ -102,6 +105,10 @@ These arms run beside the prototypes in every run:
 - popularity (the catalogue prior, no questions);
 - prior-only (the baseline with no questions);
 - random questions (the baseline asking bank questions in random order);
+- prior-eight random (amendment 3): eight dishes drawn from the baseline
+  prior without replacement; four shown as a picture question with "none",
+  then a slate of the picked dish and the other four;
+- prior-eight top (amendment 3): the prior's top eight, shown the same way;
 - the baseline;
 - oracle-Bayes (knows the family's persona set; a privileged arm);
 - clairvoyant (shows the user's four best allowed dishes).
@@ -114,12 +121,80 @@ A run is valid only if these hold:
 If any of these fails, the bench is wrong, and no prototype result from that
 run is read.
 
+Every table that reports a prototype also reports prior-only (the
+zero-question floor) and the two prior-eight floors on the same users. A
+prototype that does not beat prior-only has not shown that its questions
+help; one that does not beat both prior-eight floors has not shown better
+inference than showing more food. Both are stated beside the verdict, which
+section 4 still decides against the baseline.
+
 ## 6. Tiers
 
 | Tier | Users | Worlds | Time | Can conclude | Cannot conclude |
 |---|---|---|---|---|---|
 | fast | 300 per family | 3 | minutes | gates, sanity cards, a crude direction | any verdict, any guardrail |
 | full | 10,000 per family | 20 | hours | the verdict in section 4, on dev personas | anything about held-out personas until the test run |
+
+## 7. How users answer, and what time is charged (amendment 3)
+
+These rules apply to every question any engine can pose, bank or not.
+
+Answers, in order:
+1. Users with the always-neutral trait tap the neutral option.
+2. Misclick (world rate): a uniform real option.
+3. Not sure (world rate): the neutral option, when there is one.
+4. Table answer: if the question is a bank question shown with bank options
+   (all or a subset; same ids, roles and matches) and the persona's judge
+   tapped an option that is on screen, the user taps it.
+5. Otherwise the computed answer, then stated noise:
+   - option questions: the option whose matched dishes the user grades
+     highest on average (mean utility); neutral if no option stands out by
+     the world's indifference share;
+   - dish_pick (each option one dish picture, optional "none"): the
+     highest-graded shown dish if its grade is at least 2 (acceptable),
+     else "none". Ties go to a keyed draw per (user, dish). With no "none"
+     option the user taps the best dish;
+   - stated noise: with probability `flip` the tap is replaced: by the
+     neutral option with probability `neutral_share` (if the tap was not
+     already neutral and one exists), else by a uniform other real option;
+   - rank: the user orders options by value; the top two swap with
+     probability misclick + (1 - misclick) * flip.
+6. `flip` and `neutral_share` are measured per truth set on the bank
+   questions: the share of (judge, persona, bank question) where the judge's
+   tap differs from the computed answer, and the neutral share of those
+   (`truth/tools/calibrate_answers.py`, `answer_noise.json`). So an
+   engine-made question is answered no more reliably, relative to the
+   grades, than a bank question. On the dev truth: flip 0.42, neutral
+   share 0.39.
+7. Sensitivity row: the same run with `flip_low`, the share of (persona,
+   bank question) where two judges of one persona tap differently (0.18 on
+   the dev truth). The judges' taps agree with each other more than with
+   the grades, so `flip` may overstate noise for picture questions. A
+   prototype's gain that relies on its own questions is reported as
+   "depends on answer noise" unless it holds under both rates.
+
+Slates. The user rejects a slate honestly: each shown dish is accepted
+with the keyed draw for its grade (section 2), and the user rejects the
+slate when no draw succeeds. A rejected first slate is a failure for the
+primary metric whatever follows.
+
+Exposure. A dish seen and picked in a picture question counts only if the
+engine's final slate holds it and its acceptance draw succeeds. Each
+session reports `distinct_shown` (distinct dishes shown in questions and on
+all slates) and `shown_in_questions`; the leaderboard shows the mean per
+engine beside the primary metric, so a gain from showing more food is
+visible as such.
+
+Time (`bench/costs.py`; middle model, with fast and slow in brackets):
+- a question: tap 1.2 s (0.8, 2.0) + reading 0.25 s a word (0.18, 0.40) of
+  the prompt and every option, where a dish option is read as its dish
+  name + choosing 0.6 s a bit (0.3, 1.0) times log2(n + 1) over the n real
+  options;
+- a slate: reading every dish name and reason at the word rate + one
+  choice over its dishes;
+- a refinement: tap 1.2 s (0.8, 2.0) + reading the new slate as above.
+Question time counts against patience; slate and refinement time are
+reported (`seconds_total`), and enter the time-to-decision metric.
 
 ## L. Label set (frozen before the remaining judge runs)
 
@@ -206,3 +281,23 @@ without the catalogue's attributes.
   The self-consistency of batch 01 and of the control runs is reported as
   "not informative". The floors are unchanged. The haiku control rerun passed
   the method audit and the controls, so haiku stays as the third-vote judge.
+- 2026-12-10, protocol for engine-made questions, exposure, time and step
+  cost (amendment 3). Seen first: the reports of two prototypes
+  (`engine-next-bayes` at 637e709 and `engine-next-policy` at b88f007) as
+  relayed by the coordinator, a smoke run of the floors on the dev truth
+  (40 users a family, one world), and the measured answer noise (flip 0.42,
+  flip_low 0.18). No prototype was run on the bench. Changes:
+  - section 7 is new: answer rules for any question kind (picture questions
+    and honest slate rejection included), stated noise measured from the
+    bank, exposure counting and the per-name reading cost on every slate
+    and picture question; a refined slate's reading is now charged (it was
+    not);
+  - section 5 adds the two prior-eight floors and puts prior-only and both
+    prior-eight floors in every table;
+  - section 3 replaces the absolute latency gate with a ratio to the
+    baseline port (at most 10 times its p95 on the same machine). Reason:
+    the Python prototypes measure about 100 ms a step and the Python
+    baseline port about 29 ms, so an absolute phone budget cannot apply to
+    them; the absolute gate moves to a later Swift port;
+  - the harness now applies the diet gate to dish pictures in questions,
+    not only to slates.

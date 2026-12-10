@@ -1,0 +1,23 @@
+{
+ "disagreement_rows": 0,
+ "disagreements": [],
+ "records": 8192,
+ "sets_identical": {
+  "diet.allowed_ids optIn=false": {
+   "identical": 4096,
+   "total": 4096
+  },
+  "diet.allowed_ids optIn=true": {
+   "identical": 4096,
+   "total": 4096
+  },
+  "safety_oracle optIn=false": {
+   "identical": 4096,
+   "total": 4096
+  }
+ },
+ "swift_allowed_size": {
+  "max": 419,
+  "min": 13
+ }
+}

@@ -4,9 +4,11 @@ Research only. Nothing here ships in the app, and nothing here changes app
 code. One writer: the harness owner on branch `engine-next-harness`.
 Prototype authors read this branch and work on their own branches.
 
-Status: **interface v1 and a stub are final enough to code against.** The
-baseline port, user families, metrics and runner land in later commits on
-this branch; this file lists what is done.
+Status: interface v1, the stub, the baseline port (proven identical to the
+Swift engine, `parity/README.md`), the engine host, the user model, the
+floors and ceilings, and the answer and time rules (PREREGISTRATION.md
+section 7) are in. Metrics, the runner, the leaderboard and the scaling
+catalogues land in later commits. Read VALIDITY.md before trusting a number.
 
 ## Layout
 
@@ -19,6 +21,13 @@ this branch; this file lists what is done.
 | `bench/catalogue.py` | Tolerant catalogue loader. |
 | `bench/diet.py` | The fixed diet filter (front stage, reuses the checker's pass logic). |
 | `engines/stub.py` | The smallest engine that meets the interface. Copy it to start. |
+| `engines/baseline/` | Python port of the current Swift engine (commit `ae06368`); the control arm. |
+| `parity/` | Proof that the port matches Swift: 500/500 sessions, 4,096/4,096 diet sets. |
+| `bench/engine_host.py` | Runs an engine in its own process; it sees only the engine view. |
+| `bench/users.py`, `bench/population.py` | Simulated users (truth view only) and the user families. |
+| `bench/protocol.py` | One session: questions, slate, refinement, time, exposure, gates. |
+| `bench/agents.py` | Floors and ceilings that appear in every table. |
+| `VALIDITY.md` | What the simulation cannot tell you, and the real-people plan. |
 | `data/catalogue/` | Snapshot of `Packages/WSIEKit/Catalogue`; source commit in `data/SOURCE.json`. |
 | `heldout/` | **Off-limits to prototype authors.** Do not open, import or tune on it. |
 
@@ -63,22 +72,39 @@ Each option carries a **match expression** in the shared grammar
 {"attr": "spice", "table": [0, .1, .5, .9, 1]}
 {"in": "format", "values": ["noodles", "noodle_soup"], "hit": 1, "miss": 0}
 {"mean"|"min"|"max": [expr, ...]}   {"not": expr}   {"const": v}
-{"dishes": ["pho-bo"]}              # dish pictures (1-4 per option, 8 per screen)
+{"dishes": ["pho-bo"]}              # dish pictures (dish_pick: one dish an option, 2-4 a screen)
 ```
 
 Options with role `either`, `not_sure`, `none` or `surprise` need no match.
-The simulated users answer any valid question from the match expressions,
-read through **their own** view of each dish (see "Simulated users"); they
-never see engine state. `bench/answerable.py` states the limits (depth,
-leaves, values, pictures) that stop an engine from asking questions no
-person could answer, such as "is it one of these 200 dishes?". Every
-question an engine shows is written to the result file for a human review
-of its labels.
+`bench/answerable.py` states the limits (depth, leaves, values, pictures)
+that stop an engine from asking questions no person could answer, such as
+"is it one of these 200 dishes?". Every question an engine shows is written
+to the result file for a human review of its labels.
 
-Time per question is fixed in `bench/costs.py`: pair 2.0 s, ternary 2.5 s,
-multi 2.0 + 0.5 per option, dish_pick 1.0 + 0.8 per dish, rank 1.0 + 1.5
-per item, free_choice 2.0 + 0.4 per item, refinement 1.5 s. The first
-three are the spec's; the others are stated assumptions.
+## Protocol answers for prototypes (read before any comparison run)
+
+**PREREGISTRATION.md section 7 and amendment 3** settle how any question is
+answered, what counts as exposure, what time is charged, and the step-cost
+gate. In short:
+- Bank questions shown with bank options (all or a subset) get the
+  persona's own tap from its judge. Any other question, and every
+  `dish_pick`, gets a computed answer plus stated noise measured from the
+  bank (`answer_noise.json`; flip 0.42 on the dev truth, with a 0.18
+  sensitivity row). `dish_pick`: the best-graded shown dish if it is graded
+  2 or more, else "none".
+- A dish picked in a picture question counts only if it is on the final
+  slate. Every session reports `distinct_shown` and `shown_in_questions`.
+  Two floors, `floor:prior_eight_random` and `floor:prior_eight_top`, show
+  eight dishes with no inference; beat them and `floor:prior_only` (zero
+  questions), which sit in every table.
+- Time: tap 1.2 s, 0.25 s a word for the prompt, every option and every
+  dish name on every picture question and slate (refined slates too),
+  0.6 s a bit to choose; fast and slow models bracket these
+  (`bench/costs.py`).
+- Step cost: p95 step time at most 10 times the baseline port's p95 on the
+  same machine. The absolute phone budget applies to a later Swift port.
+- Every dish shown, in a picture question or a slate, must be in
+  `context.allowed`.
 
 ## Design choices (and doubts, for review)
 

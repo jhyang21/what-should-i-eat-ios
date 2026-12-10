@@ -7,7 +7,9 @@ A question costs: tap + reading + choosing.
 - choosing: Hick-Hyman, b * log2(n + 1) over the n options a person must
   weigh. A rank answer needs n - 1 such choices.
 A slate costs reading its four names and reasons; a refinement costs a tap
-plus reading the new slate.
+plus reading the new slate. Every dish shown anywhere (a picture in a
+question, a slate, a refined slate) is read by name at the word rate, the
+same for every engine (PREREGISTRATION.md section 7).
 
 Three models (fast, middle, slow readers) run in every verdict; a ranking
 that flips between them is reported as "depends on real timing".

@@ -1,0 +1,43 @@
+{
+ "by_category": {
+  "history": {
+   "identical": 100,
+   "sessions": 100
+  },
+  "instant": {
+   "identical": 50,
+   "sessions": 50
+  },
+  "plain": {
+   "identical": 150,
+   "sessions": 150
+  },
+  "presets": {
+   "identical": 50,
+   "sessions": 50
+  },
+  "refine": {
+   "identical": 100,
+   "sessions": 100
+  },
+  "skip": {
+   "identical": 50,
+   "sessions": 50
+  }
+ },
+ "dump_seed": "20261210",
+ "header_problems": [],
+ "identical": 500,
+ "mismatches": [],
+ "ops": {
+  "answer->ask": 1940,
+  "answer->recommend": 400,
+  "recommendNow->recommend": 100,
+  "refine->noImprovement": 95,
+  "refine->recommend": 228,
+  "start->ask": 500
+ },
+ "rate": 1.0,
+ "sessions": 500,
+ "target": 0.995
+}

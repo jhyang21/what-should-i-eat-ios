@@ -11,6 +11,8 @@ A truth set has four parts, all made without the catalogue's attribute values
 - answers: per judge, per persona, the option each persona taps on each bank
   question (answer tables).
 - attributes: per rater, eight 0-4 scales for every dish (rated blind).
+- answer_noise: how often a stated answer differs from the one the grades
+  imply, measured on the bank questions (truth/tools/calibrate_answers.py).
 
 The dev set lives in truth/ (open). The test set lives in the private folder
 outside the repo (heldout/README.md); `load_truth(directory)` reads either.
@@ -27,7 +29,8 @@ ATTR_ORDER = ("temp", "spice", "rich", "fresh", "familiar", "speed", "comfort", 
 
 
 class Truth:
-    def __init__(self, personas, grades, answers, attributes, dish_ids, source):
+    def __init__(self, personas, grades, answers, attributes, dish_ids, source, answer_noise=None):
+        self.answer_noise = answer_noise  # stated-answer noise from the bank (bench.users.calibrate_answer_noise)
         self.personas = {p["id"]: p for p in personas}
         self.grades = grades            # judge -> persona -> list[float] over dish_ids
         self.answers = answers          # judge -> persona -> {question id: option id}
@@ -67,4 +70,6 @@ def load_truth(directory=DEV_DIR):
     keep = {p["id"] for p in personas}
     grades = {j: {p: v for p, v in per.items() if p in keep} for j, per in g["grades"].items()}
     answers = {j: {p: v for p, v in per.items() if p in keep} for j, per in answers.items()}
-    return Truth(personas, grades, answers, attributes, g["dish_ids"], directory)
+    noise_path = os.path.join(directory, "answer_noise.json")
+    noise = _read(noise_path) if os.path.exists(noise_path) else None   # absent only while calibrating
+    return Truth(personas, grades, answers, attributes, g["dish_ids"], directory, noise)

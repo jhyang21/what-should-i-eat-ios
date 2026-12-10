@@ -217,7 +217,7 @@ def collect(private, out_dir):
         judge = name.split("_")[0]
         keymap = json.load(open(os.path.join(L, "keymaps", fn), encoding="utf-8"))
         run = json.load(open(os.path.join(L, "runs", fn), encoding="utf-8"))
-        out = json.load(open(os.path.join(L, "out", fn), encoding="utf-8"))
+        out = json.load(open(os.path.join(L, "out", fn), encoding="utf-8-sig"))  # judges' PowerShell may write a BOM
         audit_path = os.path.join(L, "audit", fn)
         audit = json.load(open(audit_path, encoding="utf-8")) if os.path.exists(audit_path) else {"pass": False,
                                                                                                     "why": ["no audit"]}
@@ -261,10 +261,12 @@ def collect(private, out_dir):
             b = [round(v) for p in common for v in grades[jb][p]]
             pair[f"{ja}-{jb}"] = {"personas": len(common), "kappa": round(weighted_kappa(a, b), 3) if a else None}
     batch_kappa = {}
-    for b in sorted(by_batch):
+    planned = {_batch(fn[:-5]) for fn in os.listdir(os.path.join(L, "runs"))
+               if fn.split("_")[0] in ("opus", "sonnet")}       # a batch whose run was dropped still counts
+    for b in sorted(planned | set(by_batch)):
         if b == 0:
             continue
-        ps = sorted(p for p in by_batch[b] if p in grades["opus"] and p in grades["sonnet"])
+        ps = sorted(p for p in by_batch.get(b, ()) if p in grades["opus"] and p in grades["sonnet"])
         a = [round(v) for p in ps for v in grades["opus"][p]]
         c = [round(v) for p in ps for v in grades["sonnet"][p]]
         batch_kappa[b] = round(weighted_kappa(a, c), 3) if a else None

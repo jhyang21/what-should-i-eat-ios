@@ -1,0 +1,178 @@
+# What this bench can and cannot tell you
+
+Every number the bench prints comes from simulated people. This file states
+where the simulation is weak, what has been measured about it, and how real
+people will replace each guess. Read it before you trust a result.
+
+Owner: harness owner. Each open item names the event or study that closes it.
+
+## 1. Where the truth comes from
+
+Three views are kept apart (README, PREREGISTRATION.md section L):
+- **engine view**: the catalogue (attributes, slots, popularity, the bank);
+- **truth view**: personas, 0-3 grades and bank-question taps from a panel
+  of language-model judges, plus dish attributes re-rated blind;
+- **judge view**: the same grades, used to score.
+
+Known weak points:
+1. **One vendor.** Every judge is one vendor's model (two sizes for the full
+   set, a third for six tie-break batches). Shared training can give shared
+   blind spots that agreement figures cannot show. Open item for the owner:
+   a second-vendor judge on the same batches.
+2. **No human audit yet.** The preregistration asks for 300 (persona, dish)
+   pairs graded by people, with weighted kappa of 0.6 or more against the
+   panel. Until then **every result is provisional**.
+3. **Shared source.** Judges read the catalogue's names, aliases, cuisine,
+   course and blurbs. Engines read the same catalogue. A blurb that misleads
+   both will not show up as an engine error. Option matches on format,
+   course, proteins, textures, cuisines or ingredients also read the
+   catalogue's own values; only attributes are re-rated blind.
+4. **Restaurant-bound personas.** Some personas are already at one
+   restaurant (a BBQ joint, an izakaya). Judges grade most other dishes 0,
+   so these personas have few acceptable dishes. That is intended (it tests
+   narrow wants), but it lowers every arm's mean.
+
+## 2. What was measured about the panel (dev and test sets together)
+
+As of the last collect (2026-12-10): opus and sonnet each graded 72
+personas in 18 of 19 batches.
+- opus–sonnet quadratic weighted kappa: 0.74 over 72 personas;
+  Krippendorff's alpha (interval) 0.74.
+- Per batch: 1 .79, 2 .71, 3 .80, 4 .51, 5 .61, 6 .68, 7 .71, 8 .76, 9 .63,
+  10 .74, 11 .72, 12 .80, 13 .88, 14 .87, 15 .88, 16 .44, 17 .84, 18 .77,
+  19 n/a (opus run dropped).
+- Third votes (haiku), by the frozen rule: batches 19, 16, 4, 5, 9, 6.
+  As of this commit no haiku third vote is accepted: one run failed the
+  method audit (a search tool on its own input file) and the others wrote
+  no output. Until third votes land, batch 19 rests on one sonnet vote and
+  the other five on two votes.
+- Self-consistency on aliased repeats only (amendment 2): reported per run
+  in the private label report; batch 01 and the control runs are "not
+  informative".
+
+Runs that failed the method audit, all counted (private `FAILED_RUNS.txt`):
+- sonnet_05 try 1 (named a path outside its folder);
+- opus_13 try 1, opus_16 try 1, opus_19 try 1 and try 2. opus_19 failed
+  twice and is dropped, so batch 19 has no opus vote.
+
+**The audit rule is coarse.** It fails any tool call whose code mentions
+"grades" and also reads a dish name. All four opus failures were check or
+listing scripts that printed names next to hand-typed key lists, not
+rule-based grading. The rule stays frozen; a finer rule (does the script
+*assign* a grade from a name?) is an open item for the next label set.
+
+Other label notes:
+- Judges sometimes typed item keys that do not exist (one sonnet run had
+  3). Intake drops them; the dish stays at grade 0 for that judge.
+- haiku_07 was launched by mistake (a bug in the third-vote code skipped
+  the dropped batch); its output is not used.
+
+## 3. How users answer (PREREGISTRATION.md section 7)
+
+Bank questions get the judge's own tap. Other questions get a computed
+answer from the user's grades and its own blind-rated view of each dish,
+then stated noise.
+
+Measured on the dev truth (5,544 judge × persona × bank-question pairs):
+- the judge's tap differs from the computed answer in **42%** of pairs
+  (neutral taps are 39% of those); the rate barely moves with the rule
+  used for an option's value (mean 0.42, best 3 dishes 0.41, best 10 0.39);
+- two judges of one persona tap differently in **18%** of pairs.
+
+So judges' taps agree with each other more than with the grades. Part of
+the 42% is the gap between how the bank's option matches describe dishes
+and how a person reads the option. For picture questions there is no such
+gap, so 42% may overstate their noise; the bench reports both rates and
+calls a gain "depends on answer noise" unless it holds under both.
+
+## 4. Early readings (smoke run, not a result)
+
+One world, 40 users per family, dev truth, before the test split. These
+numbers only check that the bench ranks known arms sensibly.
+
+| Arm | Success | Questions | Seconds | Dishes shown |
+|---|---|---|---|---|
+| prior-only (zero questions) | .58 | 0 | 10 | 4.6 |
+| baseline | .61 | 4.8 | 35 | 3.7 |
+| random questions | .61 | 5.0 | 34 | 3.5 |
+| prior-eight top | .54 | 1 | 14 | 7.5 |
+| prior-eight random | .52 | 1 | 18 | 7.5 |
+| random | .43 | 0 | 9 | 4.3 |
+| popularity | .41 | 0 | 7 | 4.3 |
+| oracle-Bayes (ceiling) | .77 | 3.1 | 29 | 3.5 |
+| clairvoyant (ceiling) | .98 | 0 | 8 | 4.0 |
+
+What this already says, if it holds at full size:
+- The baseline's questions add 2 to 3 points over its own prior with no
+  questions, at 25 more seconds and 15% abandoned sessions. Asking bank
+  questions at random does as well as choosing them by information gain.
+  Two prototypes report the same shape on their own users. **Prior-only is
+  the bar that matters**, and it is in every table.
+- Popularity scored below random at 40 users per family. At 250 users per
+  family (one world) the preregistered order holds: random .36, popularity
+  .40, prior-only .59. The gap between random and popularity is small,
+  because the popularity prior ignores time and story; the sanity card
+  checks the order on every run.
+- The gap from the baseline to oracle-Bayes (16 points) is what a perfect
+  model of the persona pool gains with bank questions alone.
+
+## 5. Findings reported by prototypes, not yet reproduced here
+
+Two prototypes report, on their own users, that a slate chosen to cover the
+engine's own similarity kernel gains about 5 points on users built from the
+engine's model and loses 5 to 15 on independent users. The bench has not
+yet reproduced the sign on persona truth; it will be cited as a finding
+once a run of such a slate policy shows it on both user kinds. Until then it
+is a warning: do not tune slates against users built from your own kernel.
+
+## 6. Step time on a phone
+
+Python prototypes are gated on step time relative to the Python baseline
+port on the same machine (at most 10 times). The phone budget (5 ms a step)
+applies to a Swift port. The 3x desktop-to-phone factor is a guess; it is
+replaced by a measured step time on a phone for the Swift engine.
+
+## 7. Real-people validation plan
+
+In order; each step replaces a named guess.
+
+1. **Five-person test** (owner runs it, 30 minutes each). Each person does
+   ten guided sessions on a build with the beta events below, then grades
+   20 dishes for three of their own moments. Replaces: the time model
+   (tap, word rate, choice slope), patience, skip share, and gives a first
+   check of the persona grades.
+2. **Human label audit**: 300 (persona, dish) pairs graded by at least two
+   people, stratified by batch and grade. Pass: weighted kappa of 0.6 or
+   more against the panel. Ends "provisional".
+3. **Beta events** (below) for four weeks. Replace WORLD_RANGES
+   (misclick, not sure, patience, skip share, accept rates, refine share)
+   with medians and the 20th/80th percentiles, and the answerable limits
+   with measured answer consistency per option count.
+4. **Live A/B** of the winner against the current engine on the primary
+   metric (a dish accepted from the first slate), only after 1 to 3.
+
+### Beta events (anonymous)
+
+No location, no free text, no diet presets, no account or device id.
+Each install gets a random id that rotates every 30 days. Times are
+milliseconds since the session started; the wall clock is bucketed to the
+hour.
+
+| Event | Fields |
+|---|---|
+| `session_started` | mode (guided or instant), hour bucket, weekday, engine version |
+| `question_shown` | question id (bank) or kind (engine-made), option count, dish pictures shown |
+| `answered` | option role (a, b, yes, no, choice, neutral kind), ms since shown |
+| `slate_shown` | dish ids shown, ms since session start |
+| `dish_accepted` | position on the slate (0-3), ms since slate shown |
+| `slate_rejected` | ms since slate shown |
+| `refined` | refinement kind, ms since slate shown |
+| `skipped` | questions answered so far ("show me now") |
+| `abandoned` | stage (question, slate), ms since session start |
+| `confirmed_eaten` | position, hours since session (bucketed) |
+
+What each replaces: `answered` ms → the time model and patience;
+`skipped`/`abandoned` → skip share and patience; `dish_accepted` by
+position → accept rates; `refined` → refine share; answer consistency on
+repeated bank questions → misclick and not-sure; `question_shown` with
+option counts → the answerable limits.

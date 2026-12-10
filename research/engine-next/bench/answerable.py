@@ -116,8 +116,9 @@ def check_question(q, catalogue_ids=None, ingredient_ids=None):
         raise Unanswerable("rank options must all be described")
     if q.kind == "dish_pick":
         for o in q.options:
-            if o.role not in NEUTRAL_ROLES and set(o.match) != {"dishes"}:
-                raise Unanswerable("dish_pick options are pictures: {'dishes': [id]}")
+            if o.role not in NEUTRAL_ROLES and (o.match is None or set(o.match) != {"dishes"}
+                                                or len(o.match["dishes"]) != 1):
+                raise Unanswerable("dish_pick options are single pictures: {'dishes': [id]}")
     if len(question_dishes(q)) > MAX_QUESTION_DISHES:
         raise Unanswerable(f"more than {MAX_QUESTION_DISHES} dish pictures on one screen")
 
