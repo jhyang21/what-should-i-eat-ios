@@ -1,0 +1,6 @@
+# bench_time  {'command': 'python -I -B bench_time.py', 'code': 'c084ac5762a8', 'dirty': False, 'python': '3.14.0'}
+Python 3, best of 5, one process (ms)
+ 10 sessions: personal rebuild 14.8, prior (state cached) 0.6, instant 3.4 | baseline prior 1.3, instant 2.8 | mix prior (state cached) 1.8
+100 sessions: personal rebuild 138.7, prior (state cached) 0.7, instant 3.2 | baseline prior 2.6, instant 3.4 | mix prior (state cached) 2.1
+300 sessions: personal rebuild 386.4, prior (state cached) 0.9, instant 2.5 | baseline prior 2.4, instant 3.3 | mix prior (state cached) 1.5
+Operation count: one scoring pass = 7223 multiply-adds (419 dishes x 17.2 features); one learning step = 2 passes + 419 exp; a rebuild = sessions x (1 + rejects) steps.
