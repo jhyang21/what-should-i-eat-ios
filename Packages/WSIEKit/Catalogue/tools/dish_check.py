@@ -847,11 +847,15 @@ GOOD_EXTRA = [
     # steak frites: the steak covers beef tallow and beef flavoring is checked absent
     _many(_set(["name"], "Steak frites test plate"), _set(["ingredients"], ["steak", "french_fries", "cheddar"]),
           _set(["proteins"], ["beef"]), _set(["absentChecked"], ["beef_flavoring"])),
+    # kosher pairs: crossContact counts as absent for non-allergy presets, so poultry with a shared fish fryer passes
+    _many(_set(["name"], "Chicken test plate"), _set(["ingredients"], ["chicken", "brown_rice", "vegetable_oil"]),
+          _set(["proteins"], ["chicken"]), _set(["crossContact"], ["fish", "shellfish"])),
 ]
 # (fixture index, preset, expected eligibility)
 GOOD_EXTRA_DIETS = [(6, "vegetarian", True), (6, "halal", True), (6, "kosher", True), (6, "shellfish_free", False),
                     (6, "fish_free", True), (7, "vegetarian", False), (7, "gluten_free", False),
-                    (8, "gluten_free", False), (8, "soy_free", False), (8, "dairy_free", False), (8, "egg_free", True)]
+                    (8, "gluten_free", False), (8, "soy_free", False), (8, "dairy_free", False), (8, "egg_free", True),
+                    (10, "kosher", True), (10, "halal", True), (10, "fish_free", False)]
 
 
 def self_test():

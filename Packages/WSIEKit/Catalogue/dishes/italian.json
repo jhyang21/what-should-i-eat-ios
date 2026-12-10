@@ -1588,7 +1588,9 @@
     "cocoa_powder",
     "vanilla_extract"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "tree_nut"
+   ],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1598,7 +1600,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {

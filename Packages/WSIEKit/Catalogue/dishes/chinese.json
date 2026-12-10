@@ -376,16 +376,15 @@
     "scallion",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "shellfish"
+   ],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [
-    "oyster_sauce"
-   ],
+   "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
-    "shellfish_free"
+    "fish_free"
    ],
    "search": {
     "term": "mapo tofu",
