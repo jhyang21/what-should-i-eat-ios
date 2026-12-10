@@ -4,29 +4,42 @@ name: TestFlight
 #   gh workflow run testflight.yml -R jhyang21/what-should-i-eat-ios
 # Before dispatching a run that ships new work, bump MARKETING_VERSION in
 # project.yml. The build number is github.run_number.
+# The first run needs `-f create_profile=true` so match can mint this app's
+# profile; every run after that stays read-only.
 on:
   workflow_dispatch:
+    inputs:
+      create_profile:
+        description: "Let match write to the certificates repo. Use once to mint this app's profile."
+        type: boolean
+        default: false
 
 concurrency:
   group: testflight
-  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  # The runner label comes from .github/macos.env, shared with ci.yml.
+  target:
+    uses: ./.github/workflows/macos-target.yml
+
   beta:
-    runs-on: macos-26
+    needs: target
+    runs-on: ${{ needs.target.outputs.runner }}
     timeout-minutes: 90
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Select Xcode (newest 26.x, at least 26.4)
+      - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh
 
       - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: brew install xcodegen
 
       - name: Generate Xcode project
@@ -54,7 +67,6 @@ jobs:
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.3"
-          bundler-cache: false
 
       - name: Install fastlane
         run: bundle install
@@ -67,4 +79,5 @@ jobs:
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           MATCH_GIT_TOKEN: ${{ secrets.MATCH_GIT_TOKEN }}
           BUILD_NUMBER: ${{ github.run_number }}
+          MATCH_CREATE_PROFILE: ${{ inputs.create_profile }}
         run: bundle exec fastlane beta

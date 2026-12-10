@@ -10,7 +10,6 @@ supabase/.temp/
 .env
 *.p8
 
-# No Gemfile.lock is committed: a lock made on Windows breaks macOS runners.
-Gemfile.lock
-
+# Pointers to the owner's other repos; this repo is public.
+docs/local-references.md
 __pycache__/

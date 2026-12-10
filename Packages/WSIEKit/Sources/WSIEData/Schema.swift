@@ -1,0 +1,188 @@
+import GRDB
+
+/// One schema step. Migrations run forward only and a shipped one never
+/// changes: add a new one. `MigrationTests` freezes each migration's text
+/// and upgrades a seeded database from every earlier version.
+struct Migration: Sendable {
+    let id: String
+    let statements: [String]
+}
+
+/// The schema as an ordered list of migrations.
+///
+/// Conventions, each held by a test:
+/// - snake_case names; timestamps are `REAL` seconds since 1970
+///   (`Date.timeIntervalSince1970`), so ordering and range queries are
+///   plain numbers.
+/// - Every user table has `uid TEXT NOT NULL UNIQUE`, a UUID minted once
+///   and never changed, and `updated_at`, the time of the last edit. The
+///   `uid` is the public id and the key a later sync merges on; the
+///   integer `id` is local insertion order only and never leaves the
+///   module. The exceptions, each with its reason, are listed in
+///   `StableValueTests.withoutUid` and `withoutUpdatedAt`: the restriction
+///   tables are sets replaced whole on each save, keyed by their value, and
+///   `taste_event` rows never change, so they have no `updated_at`.
+/// - `taste_event` is append-only: a trigger refuses updates. Rows leave
+///   only by retention, "Forget this dish" or a reset.
+/// - Enumerations are `TEXT` with no list of allowed values. An older build
+///   must keep a row that a newer build or a sync wrote; its readers skip a
+///   value they do not know. The Swift enums gate what this build writes.
+///   A value list here would need a table rebuild for every new case. The
+///   place source is open in Swift too (`PlaceSource`): an unknown one is
+///   read back unchanged instead of skipped.
+///
+/// Yelp terms: a place is `place_provider` + `place_id` and nothing else.
+/// The column keeps its v1 name; Swift calls it `PlaceRef.source`.
+/// `YelpColumnGuardTests` holds the exact column list of every table.
+enum Schema {
+    static let migrations: [Migration] = [
+        Migration(id: "v1", statements: v1),
+    ]
+
+    static var migrator: DatabaseMigrator {
+        var migrator = DatabaseMigrator()
+        for migration in migrations {
+            let statements = migration.statements
+            migrator.registerMigration(migration.id) { db in
+                for statement in statements {
+                    try db.execute(sql: statement)
+                }
+            }
+        }
+        return migrator
+    }
+
+    /// Tables that hold the user's data, in the order `deleteEverything`
+    /// clears them. `settings` is reset, not cleared.
+    static let userTables = [
+        "taste_event", "forgotten_dish", "meal_history", "saved_meal", "restriction_preset", "restriction_custom",
+    ]
+
+    // MARK: v1
+
+    private static let v1: [String] = [
+        // One row. `install_id` is minted on first read (and again after
+        // "delete everything"). The telemetry switch defaults on; the
+        // settings screen turns it off.
+        //
+        // `erase_seq` counts erases (`AppDatabase.erase`) and only grows.
+        // `taste_reset_seq` is its value at the last "Reset taste": a meal
+        // chosen before it logs no taste event when confirmed later
+        // (`TasteEventRepository.mayLearn`). A counter, not a time, so a
+        // clock change cannot reorder a meal and an erase.
+        //
+        // `activity_days` lists the most recent days (UTC day numbers,
+        // comma-separated, newest first) on which an event was recorded,
+        // at most `EventRetention.pruneEvidenceDays` of them. The age prune
+        // needs that many days after an event's expiry before it deletes it.
+        """
+        CREATE TABLE settings (
+          id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+          install_id TEXT,
+          telemetry_enabled INTEGER NOT NULL DEFAULT 1 CHECK (telemetry_enabled IN (0, 1)),
+          adaptable_opt_in INTEGER NOT NULL DEFAULT 0 CHECK (adaptable_opt_in IN (0, 1)),
+          previous_opener TEXT,
+          erase_seq INTEGER NOT NULL DEFAULT 0,
+          taste_reset_seq INTEGER,
+          activity_days TEXT NOT NULL DEFAULT ''
+        )
+        """,
+        "INSERT INTO settings (id) VALUES (1)",
+
+        // Active restrictions. Preset ids come from the catalogue's
+        // `enums.json`; custom entries are kept as typed and read by the
+        // engine at session start.
+        """
+        CREATE TABLE restriction_preset (
+          position INTEGER PRIMARY KEY NOT NULL,
+          preset_id TEXT NOT NULL UNIQUE CHECK (preset_id <> '')
+        )
+        """,
+        """
+        CREATE TABLE restriction_custom (
+          position INTEGER PRIMARY KEY NOT NULL,
+          entry TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (entry <> '')
+        )
+        """,
+
+        // The engine's feedback log (`HistoryEvent`). `kind` and `mode` hold
+        // the raw values of `HistoryEvent.Kind` and `SessionMode`.
+        """
+        CREATE TABLE taste_event (
+          id INTEGER PRIMARY KEY NOT NULL,
+          uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
+          dish_id TEXT NOT NULL CHECK (dish_id <> ''),
+          kind TEXT NOT NULL CHECK (kind <> ''),
+          occurred_at REAL NOT NULL,
+          session_id TEXT,
+          mode TEXT NOT NULL CHECK (mode <> ''),
+          slot TEXT
+        )
+        """,
+        "CREATE INDEX taste_event_occurred_at ON taste_event (occurred_at)",
+        "CREATE INDEX taste_event_dish_id ON taste_event (dish_id)",
+        """
+        CREATE TRIGGER taste_event_append_only BEFORE UPDATE ON taste_event
+        BEGIN
+          SELECT RAISE(ABORT, 'taste_event is append-only');
+        END
+        """,
+
+        // "Forget this dish": `settings.erase_seq` at the last time the user
+        // forgot each dish. With `settings.taste_reset_seq` it decides
+        // whether a late "Yes, I ate it" may teach
+        // (`TasteEventRepository.mayLearn`).
+        """
+        CREATE TABLE forgotten_dish (
+          id INTEGER PRIMARY KEY NOT NULL,
+          uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
+          dish_id TEXT NOT NULL UNIQUE CHECK (dish_id <> ''),
+          forgotten_seq INTEGER NOT NULL,
+          updated_at REAL NOT NULL
+        )
+        """,
+
+        // Saved meals: our dish id, an optional place reference and the
+        // user's own note. Nothing from the provider.
+        """
+        CREATE TABLE saved_meal (
+          id INTEGER PRIMARY KEY NOT NULL,
+          uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
+          dish_id TEXT NOT NULL CHECK (dish_id <> ''),
+          place_provider TEXT CHECK (place_provider <> ''),
+          place_id TEXT CHECK (place_id <> ''),
+          note TEXT,
+          saved_at REAL NOT NULL,
+          updated_at REAL NOT NULL,
+          CHECK ((place_provider IS NULL) = (place_id IS NULL))
+        )
+        """,
+        "CREATE UNIQUE INDEX saved_meal_dish_place ON saved_meal (dish_id, IFNULL(place_provider, ''), IFNULL(place_id, ''))",
+        "CREATE INDEX saved_meal_saved_at ON saved_meal (saved_at)",
+
+        // Meal history: each "I'm having this", then the answer to
+        // "Did you eat it?". `chosen_seq` is `settings.erase_seq` when the
+        // meal was chosen. A row without one (a sync wrote it) counts as
+        // chosen before every erase, so it never brings back erased taste.
+        """
+        CREATE TABLE meal_history (
+          id INTEGER PRIMARY KEY NOT NULL,
+          uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
+          dish_id TEXT NOT NULL CHECK (dish_id <> ''),
+          chosen_at REAL NOT NULL,
+          session_id TEXT,
+          mode TEXT NOT NULL CHECK (mode <> ''),
+          slot TEXT,
+          place_provider TEXT CHECK (place_provider <> ''),
+          place_id TEXT CHECK (place_id <> ''),
+          confirmation TEXT NOT NULL DEFAULT 'pending' CHECK (confirmation <> ''),
+          confirmed_at REAL,
+          chosen_seq INTEGER NOT NULL DEFAULT 0,
+          updated_at REAL NOT NULL,
+          CHECK ((place_provider IS NULL) = (place_id IS NULL)),
+          CHECK ((confirmation = 'pending') = (confirmed_at IS NULL))
+        )
+        """,
+        "CREATE INDEX meal_history_chosen_at ON meal_history (chosen_at)",
+    ]
+}

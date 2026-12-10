@@ -1,0 +1,211 @@
+import DishEngine
+import Foundation
+import GRDB
+@testable import WSIEData
+
+/// A clock tests can move. Shared across the store's repositories.
+final class TestClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current: Date
+
+    init(_ start: Date = Fixture.start) {
+        current = start
+    }
+
+    var now: Date { lock.withLock { current } }
+
+    func advance(days: Double = 0, hours: Double = 0, seconds: Double = 0) {
+        lock.withLock { current = current.addingTimeInterval(days * 86_400 + hours * 3600 + seconds) }
+    }
+
+    var wall: WallClock { WallClock { self.now } }
+}
+
+/// Hands out "install-1", "install-2", ... so a re-mint is visible.
+final class InstallIds: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+
+    func next() -> String {
+        lock.withLock {
+            count += 1
+            return "install-\(count)"
+        }
+    }
+}
+
+/// A flag a test flips while code under test reads it from a `@Sendable`
+/// closure.
+final class Switch: @unchecked Sendable {
+    private let lock = NSLock()
+    private var on = false
+
+    var isOn: Bool {
+        get { lock.withLock { on } }
+        set { lock.withLock { on = newValue } }
+    }
+}
+
+/// What an injected checkpoint throws to act like a busy database.
+struct CheckpointRefused: Error {}
+
+enum Fixture {
+    /// 2026-12-10 12:00:00 UTC.
+    static let start = Date(timeIntervalSince1970: 1_796_904_000)
+
+    static func store(clock: TestClock = TestClock(), config: EngineConfig = .default,
+                      ids: InstallIds = InstallIds()) throws -> DataStore {
+        try DataStore.inMemory(clock: clock.wall, config: config, makeInstallId: { ids.next() })
+    }
+
+    /// The default engine config with a smaller event log.
+    static func config(maxEvents: Int = EngineConfig.default.historyMax,
+                       maxAgeDays: Double = EngineConfig.default.historyDays) -> EngineConfig {
+        var config = EngineConfig.default
+        config.historyMax = maxEvents
+        config.historyDays = maxAgeDays
+        return config
+    }
+
+    static let yelpPlace = place(.yelp, "yelp-business-1")
+    static let applePlace = place(.apple, "apple-place-1")
+
+    /// A place the test knows is valid.
+    static func place(_ source: PlaceSource, _ id: String) -> PlaceRef {
+        try! PlaceRef(source: source, id: id)
+    }
+}
+
+/// A database file in a fresh temporary folder, removed with its `-wal`
+/// and `-shm` when the test ends.
+final class TemporaryDatabaseFile {
+    let folder: URL
+    let url: URL
+
+    init() throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent("wsie-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        url = folder.appendingPathComponent("wsie.sqlite")
+    }
+
+    deinit {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    /// The database, its `-wal` and its `-shm`, as they are on disk now.
+    func files() -> [(name: String, bytes: Data)] {
+        ["", "-wal", "-shm"].map { suffix in
+            (url.lastPathComponent + suffix, FileManager.default.contents(atPath: url.path + suffix) ?? Data())
+        }
+    }
+
+    /// The files that contain `text` (UTF-8) anywhere in their bytes.
+    func filesContaining(_ text: String) -> [String] {
+        let needle = Data(text.utf8)
+        return files().filter { $0.bytes.range(of: needle) != nil }.map(\.name)
+    }
+}
+
+/// Schema introspection for the guard and reset tests.
+extension AppDatabase {
+    /// Tables the app owns: everything except SQLite's and GRDB's own.
+    func tableNames() throws -> [String] {
+        try read { db in
+            try String.fetchAll(
+                db,
+                sql: """
+                    SELECT name FROM sqlite_master
+                    WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'grdb_%'
+                    ORDER BY name
+                    """)
+        }
+    }
+
+    func columnNames(_ table: String) throws -> [String] {
+        try read { db in
+            try Row.fetchAll(db, sql: "PRAGMA table_info(\(table))").map { row -> String in row["name"] }
+        }
+    }
+
+    /// The columns of each unique index or constraint on `table`.
+    func uniqueColumns(_ table: String) throws -> [[String]] {
+        try read { db in
+            try Row.fetchAll(db, sql: "PRAGMA index_list(\(table))")
+                .filter { row in (row["unique"] as Int) == 1 }
+                .map { row -> [String] in
+                    let index: String = row["name"]
+                    // An expression part has no column name.
+                    return try Row.fetchAll(db, sql: "PRAGMA index_info(\(index))").map { info in
+                        (info["name"] as String?) ?? "(expression)"
+                    }
+                }
+        }
+    }
+
+    func currentEraseSeq() throws -> Int64 {
+        try read { db in try AppDatabase.eraseSeq(db) }
+    }
+
+    func rowCount(_ table: String) throws -> Int {
+        try read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \(table)") ?? 0 }
+    }
+
+    func appliedMigrations() throws -> [String] {
+        try read { db in try Schema.migrator.appliedMigrations(db) }
+    }
+
+    /// Every table, index and trigger the app owns, as normalized SQL.
+    func schemaDump() throws -> [String] {
+        try read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                    SELECT type, name, sql FROM sqlite_master
+                    WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'grdb_%'
+                    ORDER BY type, name
+                    """
+            ).map { row -> String in
+                let type: String = row["type"]
+                let name: String = row["name"]
+                let sql: String = row["sql"]
+                return "\(type) \(name): \(Fingerprint.normalized(sql))"
+            }
+        }
+    }
+
+    func updatedAt(_ table: String, uid: String) throws -> Double? {
+        try read { db in
+            try Double.fetchOne(db, sql: "SELECT updated_at FROM \(table) WHERE uid = ?", arguments: [uid])
+        }
+    }
+
+    /// Makes every insert into `taste_event` fail, so a test can show that
+    /// a write spanning two tables rolls back whole.
+    func refuseTasteEvents() throws {
+        try write { db in
+            try db.execute(sql: """
+                CREATE TRIGGER refuse_events BEFORE INSERT ON taste_event
+                BEGIN SELECT RAISE(ABORT, 'refused'); END
+                """)
+        }
+    }
+}
+
+/// A stable fingerprint of SQL text: FNV-1a 64 over the statements with
+/// runs of whitespace collapsed, so indentation edits do not count but any
+/// other change does.
+enum Fingerprint {
+    static func normalized(_ sql: String) -> String {
+        sql.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    static func of(_ migration: Migration) -> UInt64 {
+        let text = migration.statements.map(normalized).joined(separator: "\n")
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in text.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x0000_0100_0000_01b3
+        }
+        return hash
+    }
+}

@@ -1,0 +1,156 @@
+import DishEngine
+import Foundation
+
+/// Who a place came from. Open, like the database's enum columns: a source
+/// this build does not know (written by a newer build, or a provider added
+/// later) is kept and round-trips unchanged. The raw value is stored in
+/// `place_provider` and must never change for a shipped source.
+public struct PlaceSource: RawRepresentable, Sendable, Hashable, Codable, CustomStringConvertible {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public init(_ rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    /// Encodes as the bare string, so JSON reads `"yelp"`, not an object.
+    public init(from decoder: any Decoder) throws {
+        rawValue = try decoder.singleValueContainer().decode(String.self)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    public var description: String { rawValue }
+
+    /// Yelp, through the `wsie_nearby` edge function.
+    public static let yelp = PlaceSource("yelp")
+    /// Apple Maps, through MapKit.
+    public static let apple = PlaceSource("apple")
+}
+
+/// The only part of a place the app may keep: who it came from and their id
+/// for it (a Yelp business id or an Apple Maps place id). Yelp terms allow
+/// storing business ids; everything shown about the place is fetched again.
+/// The one definition for every layer; services and features import it.
+public struct PlaceRef: Sendable, Hashable, Codable {
+    public let source: PlaceSource
+    public let id: String
+
+    /// A source or id that is empty or only spaces.
+    public struct Invalid: Error, Hashable {
+        public let source: String
+        public let id: String
+    }
+
+    /// Throws `Invalid` when either part is blank, so a half place never
+    /// reaches the store or a lookup. JSON decoding runs the same check.
+    public init(source: PlaceSource, id: String) throws {
+        guard !Self.isBlank(source.rawValue), !Self.isBlank(id) else {
+            throw Invalid(source: source.rawValue, id: id)
+        }
+        self.source = source
+        self.id = id
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case source, id
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(source: container.decode(PlaceSource.self, forKey: .source),
+                      id: container.decode(String.self, forKey: .id))
+    }
+
+    private static func isBlank(_ text: String) -> Bool {
+        text.allSatisfy(\.isWhitespace)
+    }
+}
+
+public struct SavedMeal: Sendable, Hashable, Identifiable {
+    /// The row's `uid`: stable for the life of the meal, across launches
+    /// and (later) devices.
+    public let id: String
+    public let dishId: String
+    public let place: PlaceRef?
+    /// The user's own words. Never provider text.
+    public let note: String?
+    public let savedAt: Date
+}
+
+/// The answer to "Did you eat it?".
+public enum MealConfirmation: String, Sendable, Hashable, Codable, CaseIterable {
+    case pending, eaten, notEaten
+}
+
+public struct MealHistoryEntry: Sendable, Hashable, Identifiable {
+    /// The row's `uid`, as for `SavedMeal.id`.
+    public let id: String
+    public let dishId: String
+    /// When the user tapped "I'm having this".
+    public let chosenAt: Date
+    public let sessionId: String?
+    public let mode: SessionMode
+    public let slot: String?
+    public let place: PlaceRef?
+    public let confirmation: MealConfirmation
+    public let confirmedAt: Date?
+}
+
+/// How much of the event log to keep, taken from the `EngineConfig` the app
+/// gives the engine, so the store keeps exactly what the engine reads
+/// (spec section 6).
+struct EventRetention: Sendable, Hashable {
+    /// `EngineConfig.historyMax`: the most events stored and read.
+    let maxEvents: Int
+    /// `EngineConfig.historyDays`: older events are not read, and
+    /// `TasteEventRepository.pruneExpired` deletes them.
+    let maxAgeDays: Double
+    /// Raw values of the kinds whose `EngineConfig.signals` weight is zero
+    /// (today only `impression`). The count cap drops these first. A kind
+    /// this build does not know counts as a signal and is kept.
+    let zeroSignalKinds: [String]
+
+    /// How many distinct days with recorded events must fall after an
+    /// event's expiry before `pruneExpired` may delete it.
+    ///
+    /// Why: one session under a clock set a year ahead would otherwise make
+    /// the whole log look expired and delete it. One wrong session gives one
+    /// day of evidence, so nothing goes; a clock that stays wrong for three
+    /// separate days is taken as the time. Waiting costs nothing: reads keep
+    /// the age window, so expired events never reach the engine, and the
+    /// count cap bounds the size. Owner: data layer. Removal condition:
+    /// none; this is the rule, not a stopgap.
+    static let pruneEvidenceDays = 3
+
+    init(config: EngineConfig) {
+        maxEvents = config.historyMax
+        maxAgeDays = config.historyDays
+        // Learning reads `signals[kind] ?? 0`, so a missing weight is zero.
+        zeroSignalKinds = TasteEventRepository.knownKinds.filter { (config.signals[$0] ?? 0) == 0 }
+    }
+
+    /// The oldest timestamp kept at `now`, in seconds since 1970.
+    func cutoff(_ now: Date) -> Double {
+        now.timeIntervalSince1970 - maxAgeDays * 86_400
+    }
+
+    /// The UTC day number of `time`: whole days since 1970. A UTC day, not a
+    /// local one: the rule needs distinct days, not the user's calendar, and
+    /// a time zone would be one more input that a trip or a setting can
+    /// change.
+    static func day(_ time: Date) -> Int64 {
+        Int64((time.timeIntervalSince1970 / 86_400).rounded(.down))
+    }
+
+    /// The first instant of a UTC day number.
+    static func start(ofDay day: Int64) -> Date {
+        Date(timeIntervalSince1970: Double(day) * 86_400)
+    }
+}

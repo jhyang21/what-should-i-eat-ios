@@ -172,7 +172,12 @@ The reason cites the operator ("Lighter than the ramen").
 
 ## 6. Learning
 
-Stored by the app (the engine takes the log as input): append-only events `{dishId, type, timestamp, slot, mode}`, at most 1,000 or one year.
+Stored by the app (the engine takes the log as input): append-only events `{dishId, type, timestamp, slot, mode}`, at most `historyMax` (1,000) or `historyDays` (one year); the data layer takes both from `EngineConfig`.
+
+- **Count cap**, on every write: past `historyMax`, events whose signal is 0 (impressions) go first, then the oldest by recording order. So a heavy user's eaten and saved events outlive hundreds of sessions of impressions. Recording order, not the timestamp, so a clock set ahead cannot keep an event alive.
+- **Age window**, on read: the engine gets only events from the last `historyDays` and none stamped after now.
+- **Age prune**, once a launch, apart from writes: deletes an event only when it is past the window at the current clock *and* the app recorded activity on at least 3 distinct days (UTC) after the event's expiry. The app keeps the 3 latest activity days and drops any day after the one it records, so a day written under a clock set ahead never stands in for a real one. One session under a clock set far ahead gives one day, so it prunes nothing; a clock set back puts the events inside the window again. Known limit: these are clock days, so a user who sets the clock to three later dates in one sitting meets the rule. A wrong clock never costs the user the log, and the read window keeps stale events from the engine meanwhile.
+- `confirmedEaten` carries the time the meal was chosen, not the time of the answer. Erases are ordered by a counter, not by the clock: every erase (Reset taste, Forget dish, any delete of user data) adds one to it, and each meal stores the counter when it is chosen. The answer logs `confirmedEaten` only when the meal's counter is at least the counter of the last Reset taste and of the last Forget dish for that dish; otherwise the answer is kept as history and logs no event, so a reset or forget holds whatever the clock does. Delete everything keeps the counter.
 
 Signals: confirmedEaten +1.0 · saved +0.8 · directions +0.7 · accepted +0.5 · rejected −0.6 · impression 0. Impressions count only after the dish is on screen; accepted = explicit tap.
 

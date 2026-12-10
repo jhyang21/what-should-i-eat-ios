@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
   # their tests). Package.swift leaves every other target out on Linux.
   linux:
     runs-on: ubuntu-latest
-    container: swift:6.2
+    container: swift:6.2.4
     timeout-minutes: 20
     defaults:
       run:
@@ -36,8 +36,26 @@ jobs:
       - name: Test
         run: swift test
 
+  # Fails if a tracked file names a sibling product, a person or a local
+  # user path. The public repo must never carry them.
+  hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check for private names and paths
+        run: python3 scripts/ci/check-hygiene.py
+
+  # The runner label comes from .github/macos.env, the one place that picks
+  # the macOS runner and Xcode (the fallback is written there).
+  target:
+    uses: ./.github/workflows/macos-target.yml
+
   macos:
-    runs-on: macos-26
+    needs: target
+    runs-on: ${{ needs.target.outputs.runner }}
     timeout-minutes: 45
     env:
       DERIVED_DATA: build/DerivedData
@@ -45,13 +63,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Select Xcode (newest 26.x, at least 26.4)
+      - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh
 
       - name: Install XcodeGen
-        run: |
-          brew install xcodegen
-          xcodegen --version
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: brew install xcodegen
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -129,7 +147,6 @@ jobs:
         run: |
           set -euo pipefail
           cd Packages/WSIEKit
-          xcodebuild -list 2>&1 | tee ../../build/logs/kit-list.log
           xcodebuild test \
             -scheme WSIEKit-Package \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
@@ -157,16 +174,4 @@ jobs:
           path: |
             build/diagnostics
             build/logs
-          if-no-files-found: warn
-
-      # SPM resolution happens before compilation, so these files exist even
-      # when the build fails; dependency versions can be read from run #1.
-      - name: Upload Package.resolved
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: package-resolved
-          path: |
-            Packages/WSIEKit/Package.resolved
-            WhatShouldIEat.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
           if-no-files-found: warn
