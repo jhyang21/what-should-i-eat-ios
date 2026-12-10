@@ -5,9 +5,10 @@ import PackageDescription
 //   DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
 //
 // DishCatalogue, DishEngine, their tests and the two CLIs are Foundation-only
-// and also build on Linux (WSL locally, the `linux` CI job). Everything else
-// needs Apple SDKs or GRDB, so it is added only when the manifest is not
-// evaluated on Linux. On macOS (xcodebuild) the full graph is present.
+// and also build on Windows (the native toolchain via scripts\swiftw.cmd) and
+// Linux (the `linux` CI job). Everything else needs Apple SDKs or GRDB, so it
+// is added only when the manifest is evaluated on macOS, the host xcodebuild
+// uses for iOS builds.
 
 var products: [Product] = [
     .library(name: "DishCatalogue", targets: ["DishCatalogue"]),
@@ -27,7 +28,7 @@ var targets: [Target] = [
     .testTarget(name: "DishEngineTests", dependencies: ["DishEngine", "DishCatalogue"]),
 ]
 
-#if !os(Linux)
+#if os(macOS)
 // Pinned exact: the generated xcodeproj resolves dependencies through its own
 // gitignored workspace, so this line is the only version lock CI honors.
 // Bump deliberately, never by drift.

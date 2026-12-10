@@ -32,19 +32,25 @@ Xcode step `XCODE_SERIES: "26"` and `MIN_XCODE: "26.4"` in place of
 ## Proven by CI
 
 The scaffold's manifest (`.iOS(.v26)`, `.defaultIsolation(MainActor.self)`,
-`swiftLanguageModes`, the `#if !os(Linux)` split, executables in the
-`WSIEKit-Package` scheme), GRDB 7.11.1, the app-hosted Swift Testing bundle,
-the UI launch test, the privacy-manifest check, Xcode selection, simulator
-discovery and `xcresulttool` all ran green in CI run 48609165407 (Xcode
-26.6, iPhone 17 on iOS 26.5; Linux Swift 6.2.4) and again on `xcode-27` in
-run 48617825932 (Xcode 27.2 build 27B52, iPhone 18 Pro on iOS 27.2, no
-Swift warnings). No open entries there.
+`swiftLanguageModes`, executables in the `WSIEKit-Package` scheme), GRDB
+7.11.1, the app-hosted Swift Testing bundle, the UI launch test, the
+privacy-manifest check, Xcode selection, simulator discovery and
+`xcresulttool` first ran green in run 48609165407 (`macos-26`, Xcode 26.6)
+and on `xcode-27` in run 48617825932 (Xcode 27.2 build 27B52, iPhone 18 Pro
+on iOS 27.2, no Swift warnings). No open entries there.
 
 ## 1. TestFlight path (not run yet; signing secrets are not set)
 
 1. `project.yml:58` — `PROVISIONING_PROFILE_SPECIFIER: match AppStore
-   com.immform.whatshouldieat` must match the profile name match mints.
-2. `Fastfile:31-37` — `build_app` export mapping via
-   `ENV["sigh_<bundle id>_appstore_profile-name"]` (copied from relora).
-3. `testflight.yml:47` — the `://` → `:/$()/` escape; confirm the value
+   com.immform.whatshouldieat` (Release only) must match the profile name
+   match mints.
+2. `Fastfile:42` — `build_app` export mapping via
+   `ENV["sigh_<bundle id>_appstore_profile-name"]`.
+3. `Fastfile:24` — match is read-only unless `MATCH_CREATE_PROFILE` is
+   `"true"` (`testflight.yml:81`, from the `create_profile` input). The
+   first run needs `create_profile=true`.
+4. `testflight.yml:59` — the `://` → `:/$()/` escape; confirm the value
    that lands in `Bundle.main` under `SupabaseURL` (`Info.plist:36`).
+5. `Gemfile.lock` — locked on Windows with `arm64-darwin` and
+   `x86_64-darwin` added (fastlane 2.242.0, bundler 4.0.6). Every locked gem
+   allows Ruby 3.3, but no macOS `bundle install` has used it yet.
