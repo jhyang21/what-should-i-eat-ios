@@ -144,7 +144,8 @@ class Question:
 class Catalogue:
     def __init__(self, root):
         self.root = root
-        enums = json.load(open(os.path.join(root, "enums.json"), encoding="utf-8"))
+        with open(os.path.join(root, "enums.json"), encoding="utf-8") as fh:
+            enums = json.load(fh)
         self.attributes = enums["attributes"]
         self.attr_ids = [a["id"] for a in self.attributes]
         self.families = {c["id"]: c["family"] for c in enums["cuisines"]}
@@ -155,7 +156,8 @@ class Catalogue:
         for f in sorted(glob.glob(os.path.join(root, "dishes", "*.json"))):
             if os.path.basename(f).startswith("_"):
                 continue
-            data = json.load(open(f, encoding="utf-8"))
+            with open(f, encoding="utf-8") as fh:
+                data = json.load(fh)
             ds = data if isinstance(data, list) else data.get("dishes", [])
             dishes.extend(ds)
         dishes.sort(key=lambda d: d["id"])
@@ -166,7 +168,8 @@ class Catalogue:
         self.cuisines_of = [list(d["cuisines"]) for d in dishes]
         self._centred()
         self.sim = self._similarity()
-        qs = json.load(open(os.path.join(root, "questions.json"), encoding="utf-8"))["questions"]
+        with open(os.path.join(root, "questions.json"), encoding="utf-8") as fh:
+            qs = json.load(fh)["questions"]
         self.questions = [Question(q, k, dishes, self.families) for k, q in enumerate(qs)]
 
     def attr(self, i, a):

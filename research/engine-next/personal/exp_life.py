@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # `python -I` dr
 from wsie_personal import catalogue
 from wsie_personal import events as ev
 from wsie_personal.baseline import BaselineEngine, context_logprior
+from wsie_personal import provenance
 from wsie_personal.personal import PersonalEngine
 from wsie_personal.rng import SplitMix64, derive
 from wsie_personal.simuser import MEAL_TIMES, Answerer, LifeParams, LifeUser, softmax
@@ -203,7 +204,12 @@ def main():
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     data.setdefault("meta", {"users": users, "days": days, "params": pspec, "seed": SEED})
+    meta = data["meta"]
+    if (meta["users"], meta["days"], meta["params"], meta["seed"]) != (users, days, pspec, SEED):
+        sys.exit("results/%s.json was made with other users, days, family or seed; use a new name" % out)
+    stamp = provenance.stamp()
     for spec in engines:
+        meta.setdefault("runs", {})[spec] = stamp
         t0 = time.time()
         rs = pool_map(run_life, [(u, spec, pspec, days) for u in range(users)])
         data[spec] = rs

@@ -61,7 +61,8 @@ def table(data, ref, field, mode=None, scale=100.0):
 def harm(data, ref, field="slate", lo=21, hi=200):
     """Share of people for whom the engine is worse than `ref` over sessions
     lo..hi, and by how much at the 10th percentile."""
-    lines = ["do-no-harm, %s, sessions %d+ (share of people worse than %s; 10th percentile difference):" % (field, lo, ref)]
+    lines = ["do-no-harm, %s, sessions %d-%d (share of people worse than %s; 10th percentile difference):"
+             % (field, lo, hi, ref)]
     for e in data:
         if e in ("meta", ref):
             continue
@@ -75,10 +76,62 @@ def harm(data, ref, field="slate", lo=21, hi=200):
     return lines
 
 
+DRIFT_WINDOWS = ((-30, 0), (0, 10), (10, 30), (30, 90))
+
+
+def per_user_days(rs, field, lo, hi):
+    """Mean of `field` over days drift_day+lo .. drift_day+hi−1, per person
+    who drifted (None for the others)."""
+    out = []
+    for r in rs:
+        dd = r.get("drift_day")
+        xs = [x[F[field]] for x in r["recs"] if dd is not None and dd + lo <= x[F["day"]] < dd + hi]
+        out.append(sum(xs) / len(xs) if xs else None)
+    return out
+
+
+def drift(data, ref):
+    """Slate hit around the day each person's taste shifted."""
+    engines = [k for k in data if k != "meta"]
+    if not any(r.get("drift_day") is not None for r in data[engines[0]]):
+        return []
+    lines = ["Slate hit around the taste shift (days from the shift; %)",
+             "%-34s" % "days" + "".join("%17s" % ("%d..%d" % w) for w in DRIFT_WINDOWS)]
+    for e in engines:
+        row = "%-34s" % e
+        for lo, hi in DRIFT_WINDOWS:
+            m, h, n = mean_ci(per_user_days(data[e], "slate", lo, hi))
+            row += "%17s" % ("%.1f ± %.1f" % (100 * m, 100 * h))
+        lines.append(row)
+    lines.append("paired difference against %s:" % ref)
+    for e in engines:
+        if e == ref:
+            continue
+        row = "%-34s" % ("  " + e)
+        for lo, hi in DRIFT_WINDOWS:
+            m, h, n = mean_ci(paired(per_user_days(data[e], "slate", lo, hi),
+                                     per_user_days(data[ref], "slate", lo, hi)))
+            row += "%17s" % ("%+.1f ± %.1f" % (100 * m, 100 * h))
+        lines.append(row)
+    return lines
+
+
+def provenance_lines(name, meta):
+    """How to reproduce this file: the command behind each engine's runs."""
+    out = ["# %s  users %s, days %s, user family %s, seed %s" % (
+        name, meta.get("users"), meta.get("days"), meta.get("params"), meta.get("seed"))]
+    for spec, st in sorted(meta.get("runs", {}).items()):
+        out.append("#   %s: code %s%s, python %s: %s" % (
+            spec, st.get("code"), " (uncommitted changes)" if st.get("dirty") else "",
+            st.get("python"), st.get("command")))
+    out.append("# then: python -I -B analyse.py %s baseline" % name)
+    return out
+
+
 def report(name, ref="baseline"):
     with open(os.path.join("results", name + ".json"), encoding="utf-8") as f:
         data = json.load(f)
-    out = ["# %s  %s" % (name, json.dumps(data.get("meta", {})))]
+    out = provenance_lines(name, data.get("meta", {}))
     out += ["", "Slate hit, all sessions (%)"] + table(data, ref, "slate")
     out += ["", "Slate hit, instant sessions (%)"] + table(data, ref, "slate", 1)
     out += ["", "Slate hit, guided sessions (%)"] + table(data, ref, "slate", 0)
@@ -93,6 +146,10 @@ def report(name, ref="baseline"):
         shown = sum(x[7] for r in data[e] for x in r["recs"])
         out.append("  %-32s %.1f%% of %d" % (e, 100 * hits / max(1, shown), shown))
     out += [""] + harm(data, ref)
+    out += [""] + harm(data, ref, lo=1, hi=10)
+    dl = drift(data, ref)
+    if dl:
+        out += [""] + dl
     out += ["", "Step time (ms, Python; median of per-person medians / worst):"]
     for e in data:
         if e == "meta":

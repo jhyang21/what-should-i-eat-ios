@@ -362,9 +362,12 @@ class PersonalEngine:
         self._newton(g, h, cfg.w_reject)
 
     def _newton(self, g, h, w):
-        """Diagonal Laplace step, damped by the total predictive variance
-        (the factorised update of Graepel et al. 2010) so that features that
-        explain the same choice do not each take the whole step."""
+        """Diagonal Laplace step (one Newton step from the prior mean, as in
+        Chapelle & Li 2011, Algorithm 3), damped by the total predictive
+        variance so that features that explain the same choice do not each
+        take the whole step. The damping is this prototype's own choice; it
+        plays the part of the summed variance in the factorised Gaussian
+        update of Graepel et al. 2010."""
         st = self._state
         tot = 0.0
         for k, hk in h.items():
