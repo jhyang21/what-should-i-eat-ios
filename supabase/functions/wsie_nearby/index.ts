@@ -33,23 +33,21 @@ import {
   enforceRates,
   type GuardDeps,
   identify,
-  log,
-  logError,
   parseRegistration,
   registerKey,
   withinRate,
 } from '../_shared_wsie/guard.ts';
 import {
   dayKey,
-  errorResponse,
-  INSTALL_ID_PATTERN,
   isInt,
   isNumberIn,
+  isUuid,
   type JsonObject,
   jsonResponse,
   minuteKey,
   onlyKeys,
   readBody,
+  servePost,
   WsieError,
 } from '../_shared_wsie/http.ts';
 import { productionAttestDeps, productionGuardDeps } from '../_shared_wsie/db.ts';
@@ -61,9 +59,9 @@ const TAG = 'wsie_nearby';
  * search body is a few hundred bytes. */
 const MAX_BODY_BYTES = 24 * 1024;
 
-export const YELP_TIMEOUT_MS = 8_000;
+const YELP_TIMEOUT_MS = 8_000;
 /** A rung with at least this many places ends the ladder. */
-export const MIN_PLACES = 3;
+const MIN_PLACES = 3;
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 20;
 const MAX_RADIUS_M = 40_000;
@@ -81,11 +79,11 @@ export const IP_PER_DAY = 300;
 export const YELP_DAILY_CAP_DEFAULT = 150;
 export const YELP_BUDGET_KEY = 'n:g';
 
-export function yelpDailyCap(raw: string | undefined): number {
+function yelpDailyCap(raw: string | undefined): number {
   return raw !== undefined && /^\d{1,9}$/.test(raw) ? Number(raw) : YELP_DAILY_CAP_DEFAULT;
 }
 
-export const QUALIFIERS = ['halal', 'kosher', 'vegan', 'vegetarian', 'gluten-free'] as const;
+const QUALIFIERS = ['halal', 'kosher', 'vegan', 'vegetarian', 'gluten-free'] as const;
 
 /** Letters (any script, with accents), digits, spaces and light punctuation,
  * up to 60 characters. Enough for "pho", "crème brûlée", "mac & cheese". */
@@ -134,12 +132,12 @@ export interface NearbyResponse {
 // Validation
 // ---------------------------------------------------------------------------
 
-export function parseNearby(body: JsonObject): NearbyRequest {
+function parseNearby(body: JsonObject): NearbyRequest {
   onlyKeys(body, NEARBY_FIELDS, 'request');
   const bad = (detail: string) => new WsieError('bad_request', detail);
   const { installId, lat, lng, terms, qualifier, radiusM, priceMax, openNow, sort, limit } = body;
 
-  if (typeof installId !== 'string' || !INSTALL_ID_PATTERN.test(installId)) throw bad('installId');
+  if (!isUuid(installId)) throw bad('installId');
   if (!isNumberIn(lat, -90, 90)) throw bad('lat');
   if (!isNumberIn(lng, -180, 180)) throw bad('lng');
 
@@ -238,7 +236,7 @@ async function searchOnce(
  * `yelp_budget`), so the app falls back to Apple rather than showing an
  * empty list that is not true.
  */
-export async function walkLadder(
+async function walkLadder(
   deps: Deps,
   apiKey: string,
   request: NearbyRequest,
@@ -292,32 +290,20 @@ export async function walkLadder(
 // Handler
 // ---------------------------------------------------------------------------
 
-export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
-  const startedAt = Date.now();
-  let status = 500;
-  let code: string | undefined;
-  let op: 'search' | 'attest' = 'search';
-  let user = 'none';
-  let summary: Record<string, unknown> = {};
-
-  try {
-    if (req.method === 'OPTIONS') {
-      status = 204;
-      return new Response(null, { status });
-    }
-    if (req.method !== 'POST') throw new WsieError('bad_request', 'method');
-
+// The log line holds no coordinates, no terms, no Yelp content, and the
+// install ID only as a hash prefix.
+export function handleRequest(req: Request, deps: Deps): Promise<Response> {
+  return servePost(TAG, req, { op: 'search', user: 'none' }, async (fields) => {
     const { bytes, json } = await readBody(req, MAX_BODY_BYTES);
 
     if ('op' in json) {
       if (json.op !== 'attest') throw new WsieError('bad_request', 'op');
-      op = 'attest';
+      fields.op = 'attest';
       const registration = parseRegistration(json);
       const caller = await identify(req, deps, registration.installId);
-      user = caller.tag;
+      fields.user = caller.tag;
       await registerKey(deps, TAG, caller, registration);
-      status = 204;
-      return new Response(null, { status });
+      return new Response(null, { status: 204 });
     }
 
     const request = parseNearby(json);
@@ -325,7 +311,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     const apiKey = deps.env('YELP_API_KEY');
     if (!apiKey) throw new WsieError('not_configured', 'YELP_API_KEY');
     const caller = await identify(req, deps, request.installId);
-    user = caller.tag;
+    fields.user = caller.tag;
 
     // Limits before App Attest, so made-up key IDs cannot buy unlimited key
     // lookups; IP before install, so a refused IP spends no install budget.
@@ -344,39 +330,22 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
       outcome = await walkLadder(deps, apiKey, request);
     } catch (error) {
       if (error instanceof UpstreamFailure) {
-        summary = { upstream: error.category, ...(error.yelpStatus ? { yelp_status: error.yelpStatus } : {}) };
+        fields.upstream = error.category;
+        if (error.yelpStatus) fields.yelp_status = error.yelpStatus;
         throw new WsieError('upstream');
       }
       throw error;
     }
 
-    summary = {
+    Object.assign(fields, {
       yelp_calls: outcome.calls,
       ...(outcome.budgetSpent ? { yelp_budget: 'spent' } : {}),
       rung: outcome.result.rung,
       terms: request.terms.length,
       places: outcome.result.places.length,
-    };
-    status = 200;
+    });
     return jsonResponse(outcome.result, 200);
-  } catch (error) {
-    if (error instanceof WsieError) {
-      code = error.code;
-      const response = errorResponse(error.code);
-      status = response.status;
-      return response;
-    }
-    // Only the error's class name: a message could carry request content.
-    logError(TAG, { event: 'unhandled', error: error instanceof Error ? error.name : typeof error });
-    code = 'upstream';
-    const response = errorResponse('upstream');
-    status = response.status;
-    return response;
-  } finally {
-    // One line per request. No coordinates, no terms, no Yelp content, and
-    // the install ID only as a hash prefix.
-    log(TAG, { ms: Date.now() - startedAt, status, op, user, ...(code ? { code } : {}), ...summary });
-  }
+  });
 }
 
 // ---------------------------------------------------------------------------

@@ -18,6 +18,7 @@ import {
   normalizeTs,
 } from './index.ts';
 import { hmacHex } from '../_shared_wsie/http.ts';
+import { captureLogs, type RateCall } from '../_shared_wsie/testing.ts';
 
 const INSTALL = 'abcdef12-3456-4789-8abc-def012345678';
 const IP_HASH_KEY = 'test-ip-hash-secret';
@@ -29,8 +30,6 @@ const BATCH_ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 
 const INSTALL_HASH = await hmacHex(IP_HASH_KEY, `install:${INSTALL}`);
 const IP_HASH = await hmacHex(IP_HASH_KEY, `ip:${CLIENT_IP}`);
-
-type RateCall = { key: string; window: string; limit: number; cost: number };
 
 interface StubOptions {
   env?: Record<string, string | undefined>;
@@ -90,20 +89,6 @@ async function call(body: unknown, options: StubOptions = {}) {
   const response = await handleRequest(post(body), harness.deps);
   const text = await response.text();
   return { ...harness, response, json: text ? JSON.parse(text) : null };
-}
-
-async function captureLogs<T>(body: () => Promise<T>): Promise<{ result: T; logs: string }> {
-  const lines: string[] = [];
-  const { log, error } = console;
-  console.log = (...args: unknown[]) => lines.push(args.map(String).join(' '));
-  console.error = (...args: unknown[]) => lines.push(args.map(String).join(' '));
-  try {
-    const result = await body();
-    return { result, logs: lines.join('\n') };
-  } finally {
-    console.log = log;
-    console.error = error;
-  }
 }
 
 /** The smallest valid event of each type. */

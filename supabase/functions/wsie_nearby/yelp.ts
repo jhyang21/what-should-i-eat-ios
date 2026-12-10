@@ -4,7 +4,7 @@
 // Yelp terms this file serves: nothing from Yelp is stored or cached, and only
 // the fields below leave this function. No photos, no review text, no phone.
 
-export const YELP_SEARCH_URL = 'https://api.yelp.com/v3/businesses/search';
+const YELP_SEARCH_URL = 'https://api.yelp.com/v3/businesses/search';
 
 export const SORTS = ['best_match', 'distance', 'rating'] as const;
 export type Sort = typeof SORTS[number];
@@ -56,7 +56,7 @@ export function searchUrl(term: string, filters: SearchFilters): string {
 }
 
 /** Thrown when Yelp's body is not the documented shape. */
-export class MalformedYelpResponse extends Error {}
+class MalformedYelpResponse extends Error {}
 
 function finiteOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -87,7 +87,7 @@ function closedNow(value: unknown): boolean | null {
 
 /** One Yelp business reduced to the allow-list, or null when it lacks an id or
  * a name, or Yelp marks it permanently closed. */
-export function toPlace(raw: unknown): Place | null {
+function toPlace(raw: unknown): Place | null {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const b = raw as Record<string, unknown>;
   if (typeof b.id !== 'string' || b.id.length === 0 || typeof b.name !== 'string' || b.name.length === 0) return null;

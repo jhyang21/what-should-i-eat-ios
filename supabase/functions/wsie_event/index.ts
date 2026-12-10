@@ -19,19 +19,19 @@
 // serialize its event uploads with its searches. Strict validation and the
 // limits below carry the load instead.
 
-import { enforceRates, type GuardDeps, identify, log, logError } from '../_shared_wsie/guard.ts';
+import { enforceRates, type GuardDeps, identify } from '../_shared_wsie/guard.ts';
 import {
   dayKey,
-  errorResponse,
-  INSTALL_ID_PATTERN,
   isInt,
   isPlainObject,
+  isUuid,
   type JsonObject,
   jsonResponse,
+  logError,
   minuteKey,
   onlyKeys,
   readBody,
-  UUID_PATTERN,
+  servePost,
   WsieError,
 } from '../_shared_wsie/http.ts';
 import { productionGuardDeps, serviceClient } from '../_shared_wsie/db.ts';
@@ -81,7 +81,7 @@ const APP_VERSION_PATTERN = /^\d{1,4}(\.\d{1,4}){0,3}( \(\d{1,7}\))?$/;
  * milliseconds. The calendar check is in `normalizeTs`. */
 const TS_PATTERN = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?Z$/;
 /** Catalogue dish IDs are slugs (docs/engine-spec.md). */
-export const DISH_ID_PATTERN = /^[a-z0-9-]{1,48}$/;
+const DISH_ID_PATTERN = /^[a-z0-9-]{1,48}$/;
 
 /**
  * The catalogue's dish IDs, from `dish_ids.json` beside this file. While the
@@ -190,27 +190,23 @@ export interface ParsedBatch {
 
 /** The envelope only. Events are parsed after the caller is hashed, because
  * each row stores the hash. */
-export function parseEnvelope(body: JsonObject): ParsedBatch {
+function parseEnvelope(body: JsonObject): ParsedBatch {
   onlyKeys(body, BODY_FIELDS, 'request');
   const { installId, appVersion, batchId, events } = body;
-  if (typeof installId !== 'string' || !INSTALL_ID_PATTERN.test(installId)) {
-    throw new WsieError('bad_request', 'installId');
-  }
+  if (!isUuid(installId)) throw new WsieError('bad_request', 'installId');
   if (typeof appVersion !== 'string' || !APP_VERSION_PATTERN.test(appVersion)) {
     throw new WsieError('bad_request', 'appVersion');
   }
-  if (batchId !== undefined && (typeof batchId !== 'string' || !UUID_PATTERN.test(batchId))) {
-    throw new WsieError('bad_request', 'batchId');
-  }
+  if (batchId !== undefined && !isUuid(batchId)) throw new WsieError('bad_request', 'batchId');
   if (!Array.isArray(events) || events.length < 1 || events.length > MAX_EVENTS) {
     throw new WsieError('bad_request', 'events');
   }
-  return { installId, appVersion, batchId: (batchId as string | undefined) ?? null, events };
+  return { installId, appVersion, batchId: batchId ?? null, events };
 }
 
 /** All or nothing: one bad event refuses the batch, so a client bug shows up
  * as a 400 instead of as quietly missing data. */
-export function parseEvents(
+function parseEvents(
   batch: ParsedBatch,
   installHash: string,
   now: Date,
@@ -224,25 +220,13 @@ export function parseEvents(
 // Handler
 // ---------------------------------------------------------------------------
 
-export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
-  const startedAt = Date.now();
-  let status = 500;
-  let code: string | undefined;
-  let user = 'none';
-  let accepted: number | undefined;
-
-  try {
-    if (req.method === 'OPTIONS') {
-      status = 204;
-      return new Response(null, { status });
-    }
-    if (req.method !== 'POST') throw new WsieError('bad_request', 'method');
-
+export function handleRequest(req: Request, deps: Deps): Promise<Response> {
+  return servePost(TAG, req, { user: 'none' }, async (fields) => {
     const { json } = await readBody(req, MAX_BODY_BYTES);
     const now = deps.now();
     const batch = parseEnvelope(json);
     const caller = await identify(req, deps, batch.installId);
-    user = caller.tag;
+    fields.user = caller.tag;
     const rows = parseEvents(batch, caller.install, now, deps.dishIds);
 
     // IP before install, so a refused IP spends no install budget. Day caps
@@ -254,36 +238,21 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
       { prefix: 'e:id', by: 'install', window: dayKey(now), limit: INSTALL_EVENTS_PER_DAY, cost: rows.length },
     ]);
 
+    let accepted: number;
     try {
       accepted = await deps.insertEvents(rows);
     } catch (error) {
-      logError(TAG, { event: 'insert_failed', user, message: error instanceof Error ? error.name : 'unknown' });
+      logError(TAG, {
+        event: 'insert_failed',
+        user: caller.tag,
+        message: error instanceof Error ? error.name : 'unknown',
+      });
       throw new WsieError('upstream', 'insert');
     }
 
-    status = 200;
+    fields.accepted = accepted;
     return jsonResponse({ ok: true, accepted }, 200);
-  } catch (error) {
-    if (error instanceof WsieError) {
-      code = error.code;
-      const response = errorResponse(error.code);
-      status = response.status;
-      return response;
-    }
-    logError(TAG, { event: 'unhandled', error: error instanceof Error ? error.name : typeof error });
-    code = 'upstream';
-    const response = errorResponse('upstream');
-    status = response.status;
-    return response;
-  } finally {
-    log(TAG, {
-      ms: Date.now() - startedAt,
-      status,
-      user,
-      ...(code ? { code } : {}),
-      ...(accepted !== undefined ? { accepted } : {}),
-    });
-  }
+  });
 }
 
 // ---------------------------------------------------------------------------

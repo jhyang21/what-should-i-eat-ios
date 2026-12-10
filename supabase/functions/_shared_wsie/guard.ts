@@ -5,7 +5,7 @@
 // through `deps.env` inside a call, never at import time.
 
 import { sha256 as sha256Bytes, type verifyAssertion, type verifyAttestation } from './attest.ts';
-import { clientIp, hmacHex, hourKey, INSTALL_ID_PATTERN, type JsonObject, onlyKeys, WsieError } from './http.ts';
+import { clientIp, hmacHex, hourKey, isUuid, type JsonObject, log, logError, onlyKeys, WsieError } from './http.ts';
 
 /** What every wsie_ handler needs. Injected so tests never open a socket. */
 export interface GuardDeps {
@@ -40,14 +40,6 @@ export interface AttestDeps {
    * statement. False when no row changed: another request already used this
    * counter value, so this one is a replay. */
   advanceAttestCounter(keyId: string, counter: number, at: Date): Promise<boolean>;
-}
-
-export function log(tag: string, fields: Record<string, unknown>): void {
-  console.log(JSON.stringify({ tag, ...fields }));
-}
-
-export function logError(tag: string, fields: Record<string, unknown>): void {
-  console.error(JSON.stringify({ tag, ...fields }));
 }
 
 // ---------------------------------------------------------------------------
@@ -152,14 +144,14 @@ export function attestMode(raw: string | undefined): AttestMode {
 }
 
 /** A key ID is the base64 of a SHA-256: 43 characters and one pad. */
-export const KEY_ID_PATTERN = /^[A-Za-z0-9+/\-_]{43}=$/;
+const KEY_ID_PATTERN = /^[A-Za-z0-9+/\-_]{43}=$/;
 const MAX_ATTESTATION_CHARS = 16_000;
 const MAX_ASSERTION_CHARS = 4_000;
 export const ATTESTS_PER_HOUR = 5;
 const MAX_ATTESTATION_SKEW_SECONDS = 300;
 
-export const KEY_ID_HEADER = 'x-wsie-key-id';
-export const ASSERTION_HEADER = 'x-wsie-assertion';
+const KEY_ID_HEADER = 'x-wsie-key-id';
+const ASSERTION_HEADER = 'x-wsie-assertion';
 
 /**
  * Checks the assertion headers on a request, per the attest mode.
@@ -251,7 +243,7 @@ export interface Registration {
 export function parseRegistration(payload: JsonObject): Registration {
   onlyKeys(payload, ATTEST_FIELDS, 'attest');
   const { installId, keyId, attestation, timestamp } = payload;
-  if (typeof installId !== 'string' || !INSTALL_ID_PATTERN.test(installId)) throw new WsieError('bad_request');
+  if (!isUuid(installId)) throw new WsieError('bad_request');
   if (typeof keyId !== 'string' || !KEY_ID_PATTERN.test(keyId)) throw new WsieError('bad_request');
   if (typeof attestation !== 'string' || attestation.length === 0 || attestation.length > MAX_ATTESTATION_CHARS) {
     throw new WsieError('bad_request');

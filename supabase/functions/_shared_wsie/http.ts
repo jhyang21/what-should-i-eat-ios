@@ -18,7 +18,7 @@
  */
 export type ErrorCode = 'bad_request' | 'rate_limited' | 'attest_failed' | 'upstream' | 'not_configured';
 
-export const ERROR_STATUS: Record<ErrorCode, number> = {
+const ERROR_STATUS: Record<ErrorCode, number> = {
   bad_request: 400,
   attest_failed: 401,
   rate_limited: 429,
@@ -37,7 +37,7 @@ export function jsonResponse(payload: unknown, status: number): Response {
   });
 }
 
-export function errorResponse(code: ErrorCode): Response {
+function errorResponse(code: ErrorCode): Response {
   const response = jsonResponse({ error: code }, ERROR_STATUS[code]);
   if (code === 'rate_limited') response.headers.set('Retry-After', '60');
   return response;
@@ -50,6 +50,48 @@ export class WsieError extends Error {
     super(detail ?? code);
     this.code = code;
   }
+}
+
+export function log(tag: string, fields: Record<string, unknown>): void {
+  console.log(JSON.stringify({ tag, ...fields }));
+}
+
+export function logError(tag: string, fields: Record<string, unknown>): void {
+  console.error(JSON.stringify({ tag, ...fields }));
+}
+
+/**
+ * The shell of every wsie_ function: POST only, any thrown error answered
+ * with the `{ error }` envelope, and one log line per request whatever
+ * happens. `handle` adds to `fields` what that line should carry. Nothing it
+ * adds may hold coordinates, terms, the raw install ID, an IP or a key.
+ */
+export async function servePost(
+  tag: string,
+  req: Request,
+  fields: Record<string, unknown>,
+  handle: (fields: Record<string, unknown>) => Promise<Response>,
+): Promise<Response> {
+  const startedAt = Date.now();
+  let response: Response;
+  try {
+    if (req.method === 'OPTIONS') {
+      response = new Response(null, { status: 204 });
+    } else {
+      if (req.method !== 'POST') throw new WsieError('bad_request', 'method');
+      response = await handle(fields);
+    }
+  } catch (error) {
+    if (!(error instanceof WsieError)) {
+      // Only the error's class name: a message could carry request content.
+      logError(tag, { event: 'unhandled', error: error instanceof Error ? error.name : typeof error });
+    }
+    const code = error instanceof WsieError ? error.code : 'upstream';
+    fields.code = code;
+    response = errorResponse(code);
+  }
+  log(tag, { ms: Date.now() - startedAt, status: response.status, ...fields });
+  return response;
 }
 
 // ---------------------------------------------------------------------------
@@ -73,12 +115,13 @@ export function dayKey(now: Date): string {
 // Request helpers
 // ---------------------------------------------------------------------------
 
-/** The install ID is a lowercase UUID and nothing else, so it cannot carry
- * text. The app lowercases `UUID().uuidString`. */
-export const INSTALL_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** Same shape, for other UUID fields. */
-export const UUID_PATTERN = INSTALL_ID_PATTERN;
+/** A lowercase UUID and nothing else, so it cannot carry text. The install ID
+ * is one: the app lowercases `UUID().uuidString`. */
+export function isUuid(value: unknown): value is string {
+  return typeof value === 'string' && UUID_PATTERN.test(value);
+}
 
 function hex(bytes: ArrayBuffer): string {
   return Array.from(new Uint8Array(bytes))

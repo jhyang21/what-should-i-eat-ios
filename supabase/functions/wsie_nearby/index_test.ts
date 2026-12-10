@@ -18,6 +18,7 @@ import {
 import { type AttestKeyRow, ATTESTS_PER_HOUR } from '../_shared_wsie/guard.ts';
 import { APP_IDS, sha256 } from '../_shared_wsie/attest.ts';
 import { hmacHex } from '../_shared_wsie/http.ts';
+import { captureLogs, type RateCall } from '../_shared_wsie/testing.ts';
 import yelpFixture from './fixtures/yelp_search_pho.json' with { type: 'json' };
 
 const INSTALL = 'abcdef12-3456-4789-8abc-def012345678';
@@ -63,8 +64,6 @@ function yelpOk(count: number, prefix = 'b'): Response {
     headers: { 'Content-Type': 'application/json' },
   });
 }
-
-type RateCall = { key: string; window: string; limit: number; cost: number };
 
 interface StubOptions {
   env?: Record<string, string | undefined>;
@@ -164,21 +163,6 @@ async function call(body: unknown, options: StubOptions = {}, headers: Record<st
   const response = await handleRequest(post(body, headers), harness.deps);
   const text = await response.text();
   return { ...harness, response, text, json: text ? JSON.parse(text) : null };
-}
-
-/** Runs `body` with console.log and console.error captured. */
-async function captureLogs<T>(body: () => Promise<T>): Promise<{ result: T; logs: string }> {
-  const lines: string[] = [];
-  const { log, error } = console;
-  console.log = (...args: unknown[]) => lines.push(args.map(String).join(' '));
-  console.error = (...args: unknown[]) => lines.push(args.map(String).join(' '));
-  try {
-    const result = await body();
-    return { result, logs: lines.join('\n') };
-  } finally {
-    console.log = log;
-    console.error = error;
-  }
 }
 
 function storedKey(overrides: Partial<AttestKeyRow> = {}): AttestKeyRow {
@@ -702,9 +686,7 @@ Deno.test('the Yelp key appears in no response body, header or log line on any p
   const scenarios: Array<[string, StubOptions]> = [
     ['success', {}],
     ['empty', { yelp: [() => Promise.resolve(yelpOk(0))] }],
-    ['budget spent mid-ladder', {
-      rate: (c) => Promise.resolve(c.key !== YELP_BUDGET_KEY || c.limit < 0),
-    }],
+    ['budget spent', { rate: (c) => Promise.resolve(c.key !== YELP_BUDGET_KEY) }],
     ...Object.entries(UPSTREAM_CASES),
     ['Yelp echoes the key', {
       yelp: [() => Promise.resolve(new Response(`{"error":"${YELP_KEY}"}`, { status: 400 }))],
