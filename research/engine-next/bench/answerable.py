@@ -11,7 +11,7 @@ consistency per option size (VALIDITY.md) replaces it.
 """
 from __future__ import annotations
 
-from .costs import COSTS, NEUTRAL_ROLES
+from .costs import NEUTRAL_ROLES
 from .interface import OPTION_ROLES, QUESTION_KINDS
 from .match import IN_FIELDS, depth, walk
 
@@ -83,7 +83,7 @@ def question_dishes(q):
 
 
 def check_question(q, catalogue_ids=None, ingredient_ids=None):
-    if q.kind not in QUESTION_KINDS or q.kind not in COSTS:
+    if q.kind not in QUESTION_KINDS:
         raise Unanswerable(f"unknown kind {q.kind!r}")
     if not q.prompt or not q.options:
         raise Unanswerable("needs a prompt and options")
