@@ -405,7 +405,8 @@ def check_dish(d, cuisine, ship, err):
     # hidden-ingredient rules. A group passes when the dish lists one of its ids, or when each id is either in
     # absentChecked or already accounted for: every class it carries (animal_product aside) is in the fixed
     # ingredients or the dish's mayContain. An id with no classes (vegetable_oil) is covered only by listing it or
-    # checking it absent.
+    # checking it absent. Ingredient-level mayContain folds and cuisine defaults do not count: only the author's own
+    # mayContain on this dish accounts for an id, so a stock's fold never excuses leaving out soy sauce.
     names = [x for w, x in texts if w != "blurb"]
     covered = classes_of(fixed) | set(mc)
 
