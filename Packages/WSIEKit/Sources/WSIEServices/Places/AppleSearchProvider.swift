@@ -25,7 +25,8 @@ public struct LocalSearchHit: Sendable, Hashable {
 /// is tested without MapKit.
 public protocol LocalSearching: Sendable {
     /// Hits for `text` around `center`, or `[]` when Apple found nothing.
-    /// Throws `ProviderFailure` or `CancellationError`.
+    /// Throws what MapKit throws, unchanged; `AppleSearchProvider` maps it
+    /// (`MapKitErrors`), so a stub can throw MapKit's own errors.
     func search(_ text: String, near center: GeoPoint, radiusMeters: Double) async throws -> [LocalSearchHit]
 }
 
@@ -60,28 +61,36 @@ public struct AppleSearchProvider: RestaurantProvider {
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
+                // Nil: MapKit's way of saying this rung found nothing.
+                guard let failure = MapKitErrors.failure(for: error) else { continue ladder }
+                if failure is CancellationError { throw failure }
                 // A later rung failing should not throw away places already
                 // found; with nothing found, the failure stands.
                 if let best, !best.places.isEmpty { break ladder }
-                throw (error as? ProviderFailure) ?? .unavailable
+                throw failure
             }
             let places = Self.places(from: hits, query: query)
             if places.count > (best?.places.count ?? -1) { best = (rung, places) }
             if places.count >= threshold { break ladder }
         }
 
-        // Apple has no price or opening-hours filter.
+        // Apple has no price or opening-hours filter. Diet words go into the
+        // search text, which ranks by them but filters nothing, so none of
+        // them counts as applied.
         let unapplied = filters.requestedRefinements
+        let diet = query.search.qualifiers
 
         guard let best, !best.places.isEmpty else {
-            return ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: nil, unappliedRefinements: unapplied)
+            return ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: nil,
+                                  unappliedRefinements: unapplied, unappliedQualifiers: diet)
         }
         return ProviderResult(
             places: best.places,
             matchedTerm: query.search.ladder[best.rung],
             rung: best.rung,
             attribution: nil,
-            unappliedRefinements: unapplied
+            unappliedRefinements: unapplied,
+            unappliedQualifiers: diet
         )
     }
 
@@ -105,12 +114,7 @@ public struct AppleSearchProvider: RestaurantProvider {
                 hasStableID: stableID != nil
             ))
         }
-        if query.filters.sort == .distance {
-            // Stable: equal distances keep Apple's order.
-            places = places.enumerated()
-                .sorted { ($0.element.distanceMeters ?? .infinity, $0.offset) < ($1.element.distanceMeters ?? .infinity, $1.offset) }
-                .map(\.element)
-        }
+        if query.filters.sort == .distance { places = places.sortedByDistance() }
         return Array(places.prefix(query.filters.limit))
     }
 
@@ -142,14 +146,7 @@ public struct MapKitLocalSearch: LocalSearching {
         request.resultTypes = .pointOfInterest
         request.pointOfInterestFilter = MKPointOfInterestFilter(including: [.restaurant, .cafe, .bakery, .foodMarket])
 
-        let response: MKLocalSearch.Response
-        do {
-            response = try await MKLocalSearch(request: request).start()
-        } catch {
-            if let failure = MapKitErrors.failure(for: error) { throw failure }
-            return []
-        }
-
+        let response = try await MKLocalSearch(request: request).start()
         return response.mapItems.compactMap { item -> LocalSearchHit? in
             guard let name = item.name, !name.isEmpty else { return nil }
             let coordinate = item.location.coordinate
@@ -167,7 +164,13 @@ public struct MapKitLocalSearch: LocalSearching {
 enum MapKitErrors {
     /// The failure a MapKit error stands for, or nil for "found nothing"
     /// (MapKit reports an empty search as `placemarkNotFound`).
+    ///
+    /// MapKit wraps a network failure in an `MKError` with the `URLError`
+    /// under `NSUnderlyingErrorKey`; that one decides, so no network means
+    /// `.offline`, not an Apple outage.
     static func failure(for error: any Error) -> (any Error)? {
+        if let failure = error as? ProviderFailure { return failure }
+        if let network = networkFailure(in: error) { return network.providerError }
         if let mapKit = error as? MKError {
             switch mapKit.code {
             case .placemarkNotFound:
@@ -178,6 +181,14 @@ enum MapKitErrors {
                 return ProviderFailure.unavailable
             }
         }
-        return NetworkFailureKind(error).providerError
+        // `networkFailure(in:)` found no network failure in `error`.
+        return ProviderFailure.unavailable
+    }
+
+    /// An offline, timeout or cancelled failure in `error` or the error
+    /// directly under it.
+    private static func networkFailure(in error: any Error) -> NetworkFailureKind? {
+        let underlying = (error as NSError).userInfo[NSUnderlyingErrorKey] as? any Error
+        return [error, underlying].compactMap { $0 }.map(NetworkFailureKind.init).first { $0 != .other }
     }
 }

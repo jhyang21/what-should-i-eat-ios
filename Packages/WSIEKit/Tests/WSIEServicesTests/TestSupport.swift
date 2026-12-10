@@ -48,18 +48,24 @@ final class StubTransport: Transport {
 /// Records attestation calls and hands out fixed headers.
 final class StubAttestor: AppAttesting {
     private let headers: [String: String]
+    private let keepsHeadersAfterInvalidate: Bool
     private let state = Mutex<(bodies: [Data], invalidations: Int)>(([], 0))
 
-    init(headers: [String: String]) {
+    /// - Parameter keepsHeadersAfterInvalidate: true stands for a device
+    ///   that has a fresh key registered by the next search.
+    init(headers: [String: String], keepsHeadersAfterInvalidate: Bool = false) {
         self.headers = headers
+        self.keepsHeadersAfterInvalidate = keepsHeadersAfterInvalidate
     }
 
     var bodies: [Data] { state.withLock { $0.bodies } }
     var invalidations: Int { state.withLock { $0.invalidations } }
 
+    func prepare(installID: InstallID) async {}
+
     func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] {
         state.withLock { $0.bodies.append(body) }
-        return invalidations > 0 ? [:] : headers
+        return invalidations > 0 && !keepsHeadersAfterInvalidate ? [:] : headers
     }
 
     func invalidate() async {
@@ -74,6 +80,86 @@ struct StubLocalSearch: LocalSearching {
     func search(_ text: String, near center: GeoPoint, radiusMeters: Double) async throws -> [LocalSearchHit] {
         try hits(text)
     }
+}
+
+/// A one-way gate for ordering tasks in a test: `wait()` returns once
+/// `open()` has been called, at once if it already was.
+final class Latch: Sendable {
+    private let state = Mutex<(open: Bool, waiters: [CheckedContinuation<Void, Never>])>((false, []))
+
+    func open() {
+        let waiters = state.withLock { state -> [CheckedContinuation<Void, Never>] in
+            state.open = true
+            let waiting = state.waiters
+            state.waiters = []
+            return waiting
+        }
+        for waiter in waiters { waiter.resume() }
+    }
+
+    func wait() async {
+        await withCheckedContinuation { continuation in
+            let resumeNow = state.withLock { state -> Bool in
+                if state.open { return true }
+                state.waiters.append(continuation)
+                return false
+            }
+            if resumeNow { continuation.resume() }
+        }
+    }
+}
+
+/// App Attest's key calls with no Secure Enclave: keys are "key-1",
+/// "key-2", … and an assertion is the key ID's bytes.
+final class StubAttestKeys: AttestKeyService {
+    let isSupported = true
+    private let attestResult: @Sendable () throws -> Data
+    private let attestStarted: Latch?
+    private let attestGate: Latch?
+    private let calls = Mutex<(generated: Int, attested: Int)>((0, 0))
+
+    /// - Parameters:
+    ///   - attestStarted: opened when `attestKey` is entered.
+    ///   - attestGate: when set, `attestKey` waits for it to open.
+    init(
+        attestStarted: Latch? = nil,
+        attestGate: Latch? = nil,
+        attestResult: @escaping @Sendable () throws -> Data = { Data("attestation".utf8) }
+    ) {
+        self.attestStarted = attestStarted
+        self.attestGate = attestGate
+        self.attestResult = attestResult
+    }
+
+    var generatedCount: Int { calls.withLock { $0.generated } }
+    var attestedCount: Int { calls.withLock { $0.attested } }
+
+    func generateKey() async throws -> String {
+        let count = calls.withLock { calls -> Int in
+            calls.generated += 1
+            return calls.generated
+        }
+        return "key-\(count)"
+    }
+
+    func attestKey(_ keyID: String, clientDataHash: Data) async throws -> Data {
+        calls.withLock { $0.attested += 1 }
+        attestStarted?.open()
+        await attestGate?.wait()
+        return try attestResult()
+    }
+
+    func generateAssertion(_ keyID: String, clientDataHash: Data) async throws -> Data {
+        Data(keyID.utf8)
+    }
+}
+
+/// `AttestState` in memory, in place of the Keychain.
+final class InMemoryAttestStateStore: AttestStateStoring {
+    private let state = Mutex<AttestState?>(nil)
+
+    func load() -> AttestState? { state.withLock { $0 } }
+    func save(_ value: AttestState) { state.withLock { $0 = value } }
 }
 
 enum TestValues {

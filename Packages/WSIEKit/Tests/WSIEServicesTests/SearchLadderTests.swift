@@ -1,4 +1,5 @@
 import Foundation
+import MapKit
 import Synchronization
 import Testing
 @testable import WSIEServices
@@ -214,6 +215,39 @@ struct AppleSearchProviderTests {
         #expect(result.unappliedRefinements == [.cheaper, .openNow])
     }
 
+    @Test func dietWordsComeBackUnappliedWithOrWithoutPlaces() async throws {
+        // Apple ranks by the words in the text; it filters by none of them.
+        let found = StubLocalSearch { _ in (1...3).map { Self.hit("P\($0)", dLat: 0.001, id: "p\($0)") } }
+        let result = try await AppleSearchProvider(local: found).search(query())
+        #expect(result.unappliedQualifiers == ["halal"])
+
+        let none = try await AppleSearchProvider(local: StubLocalSearch { _ in [] }).search(query())
+        #expect(none.unappliedQualifiers == ["halal"])
+    }
+
+    static let mapKitErrors: [(@Sendable () -> any Error, ProviderFailure?)] = [
+        // No network: MapKit wraps the URL error.
+        ({ MKError(.serverFailure, userInfo: [NSUnderlyingErrorKey: URLError(.notConnectedToInternet)]) }, .offline),
+        ({ MKError(.unknown, userInfo: [NSUnderlyingErrorKey: URLError(.timedOut)]) }, .timeout),
+        ({ URLError(.notConnectedToInternet) }, .offline),
+        ({ MKError(.serverFailure) }, .unavailable),
+        ({ MKError(.loadingThrottled) }, .rateLimited),
+        // Found nothing on any rung: an empty answer, not a failure.
+        ({ MKError(.placemarkNotFound) }, nil),
+    ]
+
+    @Test(arguments: mapKitErrors.indices)
+    func mapKitsOwnErrorsMapToTheirKind(_ index: Int) async throws {
+        let (error, expected) = Self.mapKitErrors[index]
+        let local = StubLocalSearch { _ in throw error() }
+        if let expected {
+            await #expect(throws: expected) { try await AppleSearchProvider(local: local).search(query()) }
+        } else {
+            let result = try await AppleSearchProvider(local: local).search(query())
+            #expect(result.places.isEmpty)
+        }
+    }
+
     @Test func aFailureOnTheFirstRungIsAFailure() async {
         let local = StubLocalSearch { _ in throw ProviderFailure.offline }
         await #expect(throws: ProviderFailure.offline) {
@@ -229,6 +263,16 @@ struct AppleSearchProviderTests {
         let result = try await AppleSearchProvider(local: local).search(query())
         #expect(result.places.count == 1)
         #expect(result.rung == 0)
+    }
+
+    @Test func aCancelAfterPlacesWereFoundIsStillACancel() async {
+        let local = StubLocalSearch { text in
+            if text == "halal pho" { return [Self.hit("One", dLat: 0.001, id: "a")] }
+            throw URLError(.cancelled)
+        }
+        await #expect(throws: CancellationError.self) {
+            try await AppleSearchProvider(local: local).search(query())
+        }
     }
 }
 

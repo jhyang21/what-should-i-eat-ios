@@ -6,6 +6,7 @@ import Testing
 /// off switch, the offline queue and batch retries.
 struct TelemetryTests {
     static let now = Date(timeIntervalSince1970: 1_800_000_000.123)
+    static let dishes = KnownDishIDs(["pho-bo"])
 
     private func client(
         transport: StubTransport,
@@ -56,7 +57,7 @@ struct TelemetryTests {
         let transport = StubTransport(always: Self.ok)
         let telemetry = client(transport: transport)
         let full = try #require(TelemetryEvent(
-            .dishShown, at: Self.now, dishID: "pho-bo", mode: .guided,
+            .dishShown, at: Self.now, dishID: Self.dishes.id("pho-bo"), mode: .guided,
             milliseconds: 1_234, questions: 4, rung: 1, source: .yelp, first: true
         ))
         await telemetry.record(full)
@@ -88,6 +89,32 @@ struct TelemetryTests {
         #expect(text.hasPrefix("2027-01-15T08:00:00"))
     }
 
+    @Test(arguments: [0.0004, 0.0005, 0.9994, 0.9996, 0.123456789])
+    func aSubMillisecondTimeStillWritesThreeDigits(_ fraction: Double) {
+        // TS_PATTERN allows at most three; the style rounds to the
+        // millisecond (docs/compile-risk.md).
+        let text = TelemetryEvent.timestampString(Date(timeIntervalSince1970: 1_800_000_000 + fraction))
+        #expect(text.wholeMatch(of: /2027-01-15T08:00:0[01]\.\d{3}Z/) != nil, "\(text)")
+    }
+
+    // MARK: - Dish IDs
+
+    @Test func onlyACatalogueDishIDCanBeSent() {
+        let known = KnownDishIDs(["pho-bo", "banh-mi", "Not A Slug"])
+        #expect(known.id("pho-bo")?.value == "pho-bo")
+        // A ZIP code and a place slug have the server's shape but are not dishes.
+        #expect(known.id("94102") == nil)
+        #expect(known.id("pho-synthetic-one-san-francisco") == nil)
+        // An ID the server would refuse by shape is left out of the set.
+        #expect(known.id("Not A Slug") == nil)
+    }
+
+    @Test func aStoredDishIDIsCheckedForShape() {
+        #expect(CatalogueDishID.restored("pho-bo") != nil)
+        #expect(CatalogueDishID.restored("Pho Bo") == nil)
+        #expect(CatalogueDishID.restored(String(repeating: "a", count: 49)) == nil)
+    }
+
     @Test func theEventTypesAreTheServersList() {
         #expect(TelemetryEventType.allCases.map(\.rawValue) == [
             "session_started", "question_answered", "dish_shown", "dish_accepted", "dish_rejected",
@@ -100,8 +127,6 @@ struct TelemetryTests {
         #expect(TelemetryEvent(.dishShown, at: Self.now) == nil, "mode required")
         #expect(TelemetryEvent(.dishAccepted, at: Self.now) == nil, "mode required")
         #expect(TelemetryEvent(.dishShown, at: Self.now, mode: .instant) != nil)
-        #expect(TelemetryEvent(.dishRejected, at: Self.now, dishID: "Pho Bo") == nil, "dish ID is a slug")
-        #expect(TelemetryEvent(.dishRejected, at: Self.now, dishID: String(repeating: "a", count: 49)) == nil)
         #expect(TelemetryEvent(.dishAccepted, at: Self.now, mode: .guided, first: true) == nil, "first is dish_shown only")
         #expect(TelemetryEvent(.placesShown, at: Self.now, rung: 4) == nil)
         #expect(TelemetryEvent(.placesShown, at: Self.now, source: PlaceSource("other")) == nil)
@@ -214,6 +239,87 @@ struct TelemetryTests {
         #expect(await telemetry.queuedCount == 1)
     }
 
+    @Test func aBatchThatAlwaysFailsIsDroppedAtTheCap() async throws {
+        let failures = Array(repeating: StubTransport.status(500), count: TelemetryClient.maxBatchAttempts)
+        let transport = StubTransport(failures, fallback: Self.ok)
+        let telemetry = client(transport: transport)
+        await telemetry.record(event())
+        for _ in 0..<TelemetryClient.maxBatchAttempts {
+            #expect(await telemetry.flush() == .deferred)
+        }
+
+        await telemetry.record(event(.placeOpened))
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        #expect(transport.callCount == TelemetryClient.maxBatchAttempts + 1)
+        let first = try TestValues.jsonObject(transport.requests.first?.httpBody)
+        let last = try TestValues.jsonObject(transport.requests.last?.httpBody)
+        #expect(last["batchId"] as? String != first["batchId"] as? String)
+        #expect((last["events"] as? [[String: Any]])?.compactMap { $0["type"] as? String } == ["place_opened"])
+    }
+
+    @Test func networkFailuresDoNotCountTowardTheCap() async throws {
+        let failures = Array(repeating: StubTransport.failing(.timedOut), count: TelemetryClient.maxBatchAttempts)
+        let transport = StubTransport(failures, fallback: Self.ok)
+        let telemetry = client(transport: transport)
+        await telemetry.record(event())
+        for _ in 0..<TelemetryClient.maxBatchAttempts {
+            #expect(await telemetry.flush() == .deferred)
+        }
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        let ids = try transport.requests.map { try TestValues.jsonObject($0.httpBody)["batchId"] as? String }
+        #expect(Set(ids).count == 1)
+    }
+
+    @Test func aRateLimitWaitsForRetryAfter() async {
+        let clock = FixedClock(Self.now)
+        let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": "120"])
+        let transport = StubTransport([limited], fallback: Self.ok)
+        let telemetry = client(transport: transport, clock: clock)
+        await telemetry.record(event())
+
+        #expect(await telemetry.flush() == .deferred)
+        #expect(await telemetry.flush() == .deferred)
+        clock.advance(by: 119)
+        #expect(await telemetry.flush() == .deferred)
+        #expect(transport.callCount == 1)
+
+        clock.advance(by: 2)
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        #expect(transport.callCount == 2)
+    }
+
+    @Test func aFastPhoneClockIsClampedToTheServers() async throws {
+        // The phone reads 08:00:00.123; the server says 07:00:00 and, like
+        // wsie_event, refuses any time more than 5 minutes past its own.
+        let serverDate = ["Date": "Fri, 15 Jan 2027 07:00:00 GMT"]
+        let transport = StubTransport(always: { request in
+            let body = try TestValues.jsonObject(request.httpBody)
+            let stamps = (body["events"] as? [[String: Any]] ?? []).compactMap { $0["ts"] as? String }
+            // Same fixed-width form, so text order is time order.
+            let tooLate = stamps.contains { $0 > "2027-01-15T07:05:00.000Z" }
+            let answer = tooLate
+                ? StubTransport.status(400, json: #"{"error":"bad_request"}"#, headers: serverDate)
+                : StubTransport.status(200, json: #"{"ok":true,"accepted":1}"#, headers: serverDate)
+            return try answer(request)
+        })
+        let telemetry = client(transport: transport)
+        await telemetry.record(event())
+
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        #expect(transport.callCount == 2, "the first answer teaches the offset; one resend")
+        let resent = try TestValues.jsonObject(transport.requests.last?.httpBody)
+        let stamp = try #require((resent["events"] as? [[String: Any]])?.first?["ts"] as? String)
+        // Server time plus the 4-minute allowance, to the millisecond.
+        #expect(stamp >= "2027-01-15T07:03:59.999Z" && stamp <= "2027-01-15T07:04:00.000Z", "\(stamp)")
+        let first = try TestValues.jsonObject(transport.requests.first?.httpBody)
+        #expect(first["batchId"] as? String == resent["batchId"] as? String)
+
+        // Learned: the next batch goes right the first time.
+        await telemetry.record(event(.placeOpened))
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        #expect(transport.callCount == 3)
+    }
+
     @Test func noConfigSendsNothingAndKeepsTheQueue() async {
         let transport = StubTransport(always: Self.ok)
         let telemetry = client(transport: transport, config: nil)
@@ -301,14 +407,14 @@ struct TelemetryTests {
 
     @Test func theStoredFormRoundTripsEveryField() throws {
         let full = try #require(TelemetryEvent(
-            .dishShown, at: Self.now, dishID: "pho-bo", mode: .guided, milliseconds: 1_200,
+            .dishShown, at: Self.now, dishID: Self.dishes.id("pho-bo"), mode: .guided, milliseconds: 1_200,
             questions: 4, rung: 1, source: .yelp, first: true
         ))
-        let data = try #require(TelemetryQueueSnapshot(queued: [full], pending: TelemetryBatch(batchID: "b-1", events: [full])).encoded())
+        let pending = TelemetryBatch(batchID: "b-1", events: [full], attempts: 3)
+        let data = try #require(TelemetryQueueSnapshot(queued: [full], pending: pending).encoded())
         let restored = try #require(TelemetryQueueSnapshot.restore(data))
         #expect(restored.queued == [full])
-        #expect(restored.pending?.batchID == "b-1")
-        #expect(restored.pending?.events == [full])
+        #expect(restored.pending == pending)
     }
 
     @Test func anOddAppVersionIsSentAsZero() {

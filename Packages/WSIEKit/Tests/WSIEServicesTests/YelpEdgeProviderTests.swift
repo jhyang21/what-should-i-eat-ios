@@ -169,6 +169,34 @@ struct YelpEdgeProviderTests {
         #expect(transport.callCount == 1)
     }
 
+    private static let signed = ["x-wsie-key-id": "key-1", "x-wsie-assertion": "c2lnbmF0dXJl"]
+    private static let attestFailed = StubTransport.status(401, json: #"{"error":"attest_failed"}"#)
+
+    @Test func onceTheServerShowsEnforceARefusedKeyIsNotRetriedWithout() async throws {
+        let transport = StubTransport(always: Self.attestFailed)
+        let attestor = StubAttestor(headers: Self.signed, keepsHeadersAfterInvalidate: true)
+        let yelp = provider(transport, attestor: attestor)
+
+        // Signed and refused, then refused without headers: only enforce
+        // does that.
+        await #expect(throws: ProviderFailure.attestRejected) { try await yelp.search(query()) }
+        #expect(transport.callCount == 2)
+
+        await #expect(throws: ProviderFailure.attestRejected) { try await yelp.search(query()) }
+        #expect(transport.callCount == 3, "no headerless retry once enforce is known")
+    }
+
+    @Test func aGatewayRefusalIsNotTakenForEnforce() async throws {
+        let gateway = StubTransport.status(401, json: #"{"code":401,"message":"Invalid JWT"}"#)
+        let transport = StubTransport([Self.attestFailed, gateway], fallback: Self.attestFailed)
+        let attestor = StubAttestor(headers: Self.signed, keepsHeadersAfterInvalidate: true)
+        let yelp = provider(transport, attestor: attestor)
+
+        await #expect(throws: ProviderFailure.attestRejected) { try await yelp.search(query()) }
+        await #expect(throws: ProviderFailure.attestRejected) { try await yelp.search(query()) }
+        #expect(transport.callCount == 4, "the second search still retries without headers")
+    }
+
     // MARK: - Response
 
     @Test func theFixtureAnswerDecodesToYelpPlaces() async throws {

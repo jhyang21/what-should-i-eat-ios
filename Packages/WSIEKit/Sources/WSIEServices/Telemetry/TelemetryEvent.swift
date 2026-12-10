@@ -27,15 +27,15 @@ public enum TelemetryMode: String, Sendable, Hashable, Encodable {
 }
 
 /// One product metric. The type holds only enums, bounded integers, a
-/// timestamp and a catalogue dish ID: there is no field for a location, a
+/// timestamp and a `CatalogueDishID`: there is no field for a location, a
 /// place, a search term or any text, so none can be sent.
 ///
 /// The init checks every rule `wsie_event` checks and returns nil on a
 /// break, because the server refuses a whole batch for one bad event.
 public struct TelemetryEvent: Sendable, Hashable, Encodable {
     public let type: TelemetryEventType
-    public let timestamp: Date
-    public let dishID: String?
+    public private(set) var timestamp: Date
+    public let dishID: CatalogueDishID?
     public let mode: TelemetryMode?
     /// A duration in milliseconds, 0–86,400,000.
     public let milliseconds: Int?
@@ -57,7 +57,7 @@ public struct TelemetryEvent: Sendable, Hashable, Encodable {
     public init?(
         _ type: TelemetryEventType,
         at timestamp: Date,
-        dishID: String? = nil,
+        dishID: CatalogueDishID? = nil,
         mode: TelemetryMode? = nil,
         milliseconds: Int? = nil,
         questions: Int? = nil,
@@ -65,7 +65,6 @@ public struct TelemetryEvent: Sendable, Hashable, Encodable {
         source: PlaceSource? = nil,
         first: Bool? = nil
     ) {
-        if let dishID, dishID.wholeMatch(of: /[a-z0-9-]{1,48}/) == nil { return nil }
         if type.requiresMode && mode == nil { return nil }
         if let milliseconds, !(0...Self.maxMilliseconds).contains(milliseconds) { return nil }
         if let questions, !(0...Self.maxQuestions).contains(questions) { return nil }
@@ -91,7 +90,7 @@ public struct TelemetryEvent: Sendable, Hashable, Encodable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(type, forKey: .type)
         try container.encode(Self.timestampString(timestamp), forKey: .ts)
-        try container.encodeIfPresent(dishID, forKey: .dishId)
+        try container.encodeIfPresent(dishID?.value, forKey: .dishId)
         try container.encodeIfPresent(mode, forKey: .mode)
         try container.encodeIfPresent(milliseconds, forKey: .ms)
         try container.encodeIfPresent(questions, forKey: .questions)
@@ -100,8 +99,16 @@ public struct TelemetryEvent: Sendable, Hashable, Encodable {
         try container.encodeIfPresent(first, forKey: .first)
     }
 
+    /// The same event, its time moved back to `limit` if it was later.
+    func clamped(notAfter limit: Date) -> TelemetryEvent {
+        var copy = self
+        copy.timestamp = min(timestamp, limit)
+        return copy
+    }
+
     /// UTC, millisecond precision, `Z`: "2026-12-10T18:04:05.123Z", the form
-    /// the server's `TS_PATTERN` takes.
+    /// the server's `TS_PATTERN` takes. The style writes exactly three
+    /// fraction digits, rounded to the millisecond (see docs/compile-risk.md).
     static func timestampString(_ date: Date) -> String {
         date.formatted(
             Date.ISO8601FormatStyle(includingFractionalSeconds: true, timeZone: .gmt)

@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Yelp results through the `wsie_nearby` edge function. The app never
 /// calls Yelp itself and never holds a Yelp key.
@@ -6,8 +7,7 @@ import Foundation
 /// The function walks the term ladder server-side, so one search is one
 /// request. Searches go out one at a time across the whole process, however
 /// many providers exist: an App Attest assertion's counter must rise on
-/// every call, two in flight could arrive out of order, and two first
-/// searches at once would each mint and register a key.
+/// every call, and two in flight could arrive out of order.
 public struct YelpEdgeProvider: RestaurantProvider {
     public let source = PlaceSource.yelp
 
@@ -26,6 +26,9 @@ public struct YelpEdgeProvider: RestaurantProvider {
     private let attestor: any AppAttesting
     /// One for the process: the attest key and its counter are per device.
     private static let gate = SerialGate()
+    /// Shared by copies of this provider and lasts as long as it does, so
+    /// the composition root keeps one provider.
+    private let enforcement = AttestEnforcementMemory()
 
     /// - Parameter config: nil when the build has no Supabase URL or anon
     ///   key; every search then fails with `.notConfigured` without touching
@@ -52,13 +55,22 @@ public struct YelpEdgeProvider: RestaurantProvider {
         let unapplied = query.search.qualifiers.filter { !request.sentQualifiers.contains($0) }
 
         return try await Self.gate.run {
-            let headers = await attestor.assertionHeaders(for: body, installID: installID)
+            var headers = await attestor.assertionHeaders(for: body, installID: installID)
             var (data, response) = try await post(body, headers: headers, config: config)
             if response.statusCode == 401 && !headers.isEmpty {
-                // Grace: a key the server no longer knows should not cost the
-                // user Yelp results. Drop it and ask once more without one.
                 await attestor.invalidate()
-                (data, response) = try await post(body, headers: [:], config: config)
+                // Under grace, a key the server no longer knows should not
+                // cost the person Yelp results: ask once more without one.
+                // Under enforce that request is refused too, so once the
+                // server has shown it enforces, skip it.
+                if !enforcement.serverEnforces {
+                    headers = [:]
+                    (data, response) = try await post(body, headers: headers, config: config)
+                }
+            }
+            // Only enforce mode refuses a request sent without headers.
+            if headers.isEmpty && Self.isAttestRefusal(data: data, response: response) {
+                enforcement.noteEnforced()
             }
             return try Self.result(
                 data: data,
@@ -125,6 +137,13 @@ public struct YelpEdgeProvider: RestaurantProvider {
         }
     }
 
+    /// A 401 `attest_failed`, not the gateway refusing the anon key (also
+    /// 401, with another body).
+    static func isAttestRefusal(data: Data, response: HTTPURLResponse) -> Bool {
+        response.statusCode == 401
+            && (try? JSONDecoder().decode(EdgeErrorBody.self, from: data))?.error == "attest_failed"
+    }
+
     static func decode(_ data: Data, ladder: [String], unappliedQualifiers: [String]) throws -> ProviderResult {
         guard let body = try? JSONDecoder().decode(NearbyResponseBody.self, from: data),
               body.source == "yelp"
@@ -145,6 +164,20 @@ public struct YelpEdgeProvider: RestaurantProvider {
             attribution: body.attribution?.attribution ?? .yelpDefault,
             unappliedQualifiers: unappliedQualifiers
         )
+    }
+}
+
+/// Whether `wsie_nearby` has shown it runs with `WSIE_ATTEST_MODE=enforce`.
+/// Only enforce refuses a search sent without headers (401
+/// `attest_failed`), so one such refusal proves it; grace and off serve it. Never reset: if the server
+/// goes back to grace, the only loss is the headerless retry.
+final class AttestEnforcementMemory: Sendable {
+    private let enforced = Mutex(false)
+
+    var serverEnforces: Bool { enforced.withLock { $0 } }
+
+    func noteEnforced() {
+        enforced.withLock { $0 = true }
     }
 }
 

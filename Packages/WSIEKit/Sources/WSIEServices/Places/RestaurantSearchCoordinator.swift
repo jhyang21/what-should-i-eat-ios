@@ -79,9 +79,8 @@ public struct RestaurantSearchCoordinator: Sendable {
         var firstEmpty: (source: PlaceSource, result: ProviderResult)?
         for provider in providers {
             try Task.checkCancellation()
-            let key = PlaceCache.Key(query: query, source: provider.source)
             let result: ProviderResult
-            if let cached = await cache?.result(for: key) {
+            if let cached = await cache?.result(for: query, source: provider.source) {
                 result = cached
             } else {
                 do {
@@ -96,7 +95,7 @@ public struct RestaurantSearchCoordinator: Sendable {
                     fallbacks.append(ProviderFallback(source: provider.source, failure: .unavailable))
                     continue
                 }
-                await cache?.store(result, for: key)
+                await cache?.store(result, for: query, source: provider.source)
             }
             let results = Self.results(provider.source, result, origin: origin, request: request,
                                        fallbacks: fallbacks, isFallback: !fallbacks.isEmpty)

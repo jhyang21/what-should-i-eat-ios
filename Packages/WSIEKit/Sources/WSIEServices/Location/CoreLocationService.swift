@@ -26,6 +26,9 @@ public final class CoreLocationService: NSObject, LocationProviding {
         Self.map(manager.authorizationStatus)
     }
 
+    /// Waits as long as the person takes on the system prompt, so there is
+    /// no timeout. If the Info.plist key is missing the system shows no
+    /// prompt and the wait never ends (see docs/compile-risk.md).
     public func requestAuthorization() async -> LocationAuthorization {
         let now = Self.map(manager.authorizationStatus)
         guard now == .notDetermined else { return now }

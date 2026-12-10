@@ -11,6 +11,40 @@ public struct SystemClock: ServiceClock {
     public func now() -> Date { Date() }
 }
 
+/// Seconds on a clock that never jumps: for "how long since", never for
+/// "what time is it". A person changing the phone's time cannot stretch or
+/// cut a lifetime measured on it.
+public protocol ElapsedClock: Sendable {
+    /// Seconds since an arbitrary fixed start.
+    func elapsed() -> TimeInterval
+}
+
+/// `ContinuousClock`: monotonic, and keeps counting while the phone sleeps.
+public struct SystemElapsedClock: ElapsedClock {
+    private let start = ContinuousClock.now
+
+    public init() {}
+
+    public func elapsed() -> TimeInterval {
+        start.duration(to: .now) / .seconds(1)
+    }
+}
+
+/// An elapsed clock that moves only when told to.
+public final class FixedElapsedClock: ElapsedClock {
+    private let seconds = Mutex<TimeInterval>(0)
+
+    public init() {}
+
+    public func elapsed() -> TimeInterval {
+        seconds.withLock { $0 }
+    }
+
+    public func advance(by delta: TimeInterval) {
+        seconds.withLock { $0 += delta }
+    }
+}
+
 /// A clock that stays where it is put. `advance(by:)` moves it.
 public final class FixedClock: ServiceClock {
     private let current: Mutex<Date>

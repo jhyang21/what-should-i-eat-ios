@@ -37,30 +37,84 @@ struct YelpTermsTests {
         #expect(PlaceCache.defaultLifetime <= PlaceCache.maximumLifetime)
     }
 
+    private static let yelpAnswer = ProviderResult(places: PlaceFixtures.yelp, matchedTerm: "pho", rung: 0, attribution: .yelpDefault)
+
+    private static func query(at origin: GeoPoint = TestValues.origin, filters: PlaceFilters = .default) -> ProviderQuery {
+        ProviderQuery(search: TestValues.pho, origin: origin, filters: filters)
+    }
+
     @Test func aCachedResultIsGoneAtItsLifetime() async {
-        let clock = FixedClock(Date(timeIntervalSince1970: 1_800_000_000))
+        // Elapsed time, not the wall clock: setting the phone's clock back
+        // cannot keep an entry alive.
+        let clock = FixedElapsedClock()
         let cache = PlaceCache(lifetime: 10 * 86_400, clock: clock)
-        let query = ProviderQuery(search: TestValues.pho, origin: TestValues.origin, filters: .default)
-        let key = PlaceCache.Key(query: query, source: .yelp)
-        await cache.store(ProviderResult(places: PlaceFixtures.yelp, matchedTerm: "pho", rung: 0, attribution: .yelpDefault), for: key)
+        await cache.store(Self.yelpAnswer, for: Self.query(), source: .yelp)
 
         clock.advance(by: 86_399)
-        #expect(await cache.result(for: key) != nil)
+        #expect(await cache.result(for: Self.query(), source: .yelp) != nil)
         clock.advance(by: 1)
-        #expect(await cache.result(for: key) == nil)
+        #expect(await cache.result(for: Self.query(), source: .yelp) == nil)
         #expect(await cache.count == 0)
     }
 
     @Test func theCacheIsBounded() async {
-        let clock = FixedClock(Date(timeIntervalSince1970: 1_800_000_000))
+        let clock = FixedElapsedClock()
         let cache = PlaceCache(clock: clock)
         for index in 0..<(PlaceCache.capacity + 5) {
             clock.advance(by: 1)
             let search = DishSearch(term: "dish \(index)", fallback: "food")
-            let key = PlaceCache.Key(query: ProviderQuery(search: search, origin: TestValues.origin, filters: .default), source: .yelp)
-            await cache.store(ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: nil), for: key)
+            let query = ProviderQuery(search: search, origin: TestValues.origin, filters: .default)
+            await cache.store(ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: nil), for: query, source: .yelp)
         }
         #expect(await cache.count == PlaceCache.capacity)
+    }
+
+    @Test func aHitFromANearbyPointMeasuresFromThatPoint() async throws {
+        let cache = PlaceCache(clock: FixedElapsedClock())
+        await cache.store(Self.yelpAnswer, for: Self.query(), source: .yelp)
+
+        // About 30 m north: the same rounded key, other distances.
+        let moved = GeoPoint(latitude: 37.784, longitude: TestValues.origin.longitude)
+        let hit = try #require(await cache.result(for: Self.query(at: moved), source: .yelp))
+        #expect(hit.places.map(\.ref) == PlaceFixtures.yelp.map(\.ref))
+        for place in hit.places {
+            let coordinate = try #require(place.coordinate)
+            #expect(place.distanceMeters == moved.distance(to: coordinate).rounded(), "\(place.name)")
+        }
+        #expect(hit.places.map(\.distanceMeters) != PlaceFixtures.yelp.map(\.distanceMeters))
+    }
+
+    @Test func aDistanceThatCannotBeMeasuredAgainIsAMiss() async {
+        let cache = PlaceCache(clock: FixedElapsedClock())
+        let noPoint = Place(ref: PlaceRef(source: .yelp, id: "no-point"), name: "No Point", distanceMeters: 400)
+        let answer = ProviderResult(places: [noPoint], matchedTerm: "pho", rung: 0, attribution: .yelpDefault)
+        await cache.store(answer, for: Self.query(), source: .yelp)
+
+        #expect(await cache.result(for: Self.query(), source: .yelp) != nil, "same point: as stored")
+        let moved = GeoPoint(latitude: 37.784, longitude: TestValues.origin.longitude)
+        #expect(await cache.result(for: Self.query(at: moved), source: .yelp) == nil)
+    }
+
+    @Test func aHitSortedByDistanceIsSortedFromTheNewPoint() async throws {
+        let filters = PlaceFilters.default.refined(.closer)
+        #expect(filters.sort == .distance)
+        let origin = TestValues.origin
+        func place(_ id: String, north offset: Double) -> Place {
+            let point = GeoPoint(latitude: origin.latitude + offset, longitude: origin.longitude)
+            return Place(ref: PlaceRef(source: .yelp, id: id), name: id,
+                         distanceMeters: origin.distance(to: point).rounded(), coordinate: point)
+        }
+        // About 33 m south and 66 m north of the stored point.
+        let answer = [place("south", north: -0.0003), place("north", north: 0.0006)]
+        let cache = PlaceCache(clock: FixedElapsedClock())
+        await cache.store(ProviderResult(places: answer, matchedTerm: "pho", rung: 0, attribution: .yelpDefault),
+                          for: Self.query(filters: filters), source: .yelp)
+
+        // 44 m north, in the same rounded cell: now "north" is nearer.
+        let moved = GeoPoint(latitude: origin.latitude + 0.0004, longitude: origin.longitude)
+        try #require(moved.rounded(toPlaces: 3) == origin.rounded(toPlaces: 3))
+        let hit = try #require(await cache.result(for: Self.query(at: moved, filters: filters), source: .yelp))
+        #expect(hit.places.map(\.ref.id) == ["north", "south"])
     }
 
     // MARK: Never mix Yelp ratings with others

@@ -5,7 +5,8 @@ import Foundation
 ///
 /// Yelp's terms forbid keeping its content past 24 hours, so no lifetime can
 /// be set above `maximumLifetime`, and nothing here ever touches disk. A
-/// relaunch starts empty.
+/// relaunch starts empty. Ages are measured on an `ElapsedClock`, so moving
+/// the phone's clock back cannot keep an entry alive.
 public actor PlaceCache {
     /// Yelp's limit. A hard ceiling, not a default.
     public static let maximumLifetime: TimeInterval = 24 * 60 * 60
@@ -33,30 +34,44 @@ public actor PlaceCache {
 
     private struct Entry {
         let result: ProviderResult
-        let storedAt: Date
+        /// The exact point the result's distances were measured from.
+        let origin: GeoPoint
+        let storedAt: TimeInterval
     }
 
     public nonisolated let lifetime: TimeInterval
-    private let clock: any ServiceClock
+    private let clock: any ElapsedClock
     private var entries: [Key: Entry] = [:]
 
     /// - Parameter lifetime: clamped to 0…`maximumLifetime`.
-    public init(lifetime: TimeInterval = PlaceCache.defaultLifetime, clock: any ServiceClock = SystemClock()) {
+    public init(lifetime: TimeInterval = PlaceCache.defaultLifetime, clock: any ElapsedClock = SystemElapsedClock()) {
         self.lifetime = min(max(lifetime, 0), Self.maximumLifetime)
         self.clock = clock
     }
 
-    func result(for key: Key) -> ProviderResult? {
-        let now = clock.now()
-        dropExpired(now: now)
-        return entries[key]?.result
+    /// The fresh answer `source` gave for this search, with every distance
+    /// measured from `query.origin`. Nil when there is none, or when a place
+    /// has a distance but no point to measure it again from.
+    func result(for query: ProviderQuery, source: PlaceSource) -> ProviderResult? {
+        dropExpired(now: clock.elapsed())
+        guard let entry = entries[Key(query: query, source: source)] else { return nil }
+        guard entry.origin != query.origin else { return entry.result }
+
+        var result = entry.result
+        var places: [Place] = []
+        for place in result.places {
+            guard let moved = place.measured(from: query.origin) else { return nil }
+            places.append(moved)
+        }
+        result.places = query.filters.sort == .distance ? places.sortedByDistance() : places
+        return result
     }
 
-    func store(_ result: ProviderResult, for key: Key) {
+    func store(_ result: ProviderResult, for query: ProviderQuery, source: PlaceSource) {
         guard lifetime > 0 else { return }
-        let now = clock.now()
+        let now = clock.elapsed()
         dropExpired(now: now)
-        entries[key] = Entry(result: result, storedAt: now)
+        entries[Key(query: query, source: source)] = Entry(result: result, origin: query.origin, storedAt: now)
         while entries.count > Self.capacity,
               let oldest = entries.min(by: { $0.value.storedAt < $1.value.storedAt })?.key {
             entries.removeValue(forKey: oldest)
@@ -69,7 +84,7 @@ public actor PlaceCache {
 
     public var count: Int { entries.count }
 
-    private func dropExpired(now: Date) {
-        entries = entries.filter { now.timeIntervalSince($0.value.storedAt) < lifetime }
+    private func dropExpired(now: TimeInterval) {
+        entries = entries.filter { now - $0.value.storedAt < lifetime }
     }
 }

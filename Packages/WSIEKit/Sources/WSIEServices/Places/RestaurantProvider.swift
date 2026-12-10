@@ -29,7 +29,7 @@ public struct ProviderQuery: Sendable, Hashable {
 
 /// What a provider found.
 public struct ProviderResult: Sendable, Hashable {
-    public let places: [Place]
+    public internal(set) var places: [Place]
     /// The ladder term that produced `places`, without qualifiers; nil when
     /// every rung was empty.
     public let matchedTerm: String?

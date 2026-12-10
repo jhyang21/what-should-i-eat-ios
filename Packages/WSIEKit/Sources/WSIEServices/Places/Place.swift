@@ -26,7 +26,7 @@ public struct Place: Sendable, Hashable, Identifiable {
     public let ref: PlaceRef
     public let name: String
     /// Metres from the search origin, when known.
-    public let distanceMeters: Double?
+    public private(set) var distanceMeters: Double?
     public let coordinate: GeoPoint?
     /// One line, as the provider formats it.
     public let address: String?
@@ -80,6 +80,18 @@ public struct Place: Sendable, Hashable, Identifiable {
     /// no stable ID and there is nothing the app could refetch later.
     public var savableRef: PlaceRef? { hasStableID ? ref : nil }
 
+    /// The same place with its distance measured from `origin`, or nil when
+    /// it has a distance but no point to measure from.
+    func measured(from origin: GeoPoint) -> Place? {
+        var copy = self
+        if let coordinate {
+            copy.distanceMeters = origin.distance(to: coordinate).rounded()
+        } else if distanceMeters != nil {
+            return nil
+        }
+        return copy
+    }
+
     /// "$" to "$$$$", or nil.
     public var priceText: String? { priceLevel.map { String(repeating: "$", count: $0) } }
 
@@ -87,6 +99,16 @@ public struct Place: Sendable, Hashable, Identifiable {
     public static func priceLevel(fromDollars text: String?) -> Int? {
         guard let text, (1...4).contains(text.count), text.allSatisfy({ $0 == "$" }) else { return nil }
         return text.count
+    }
+}
+
+extension [Place] {
+    /// Nearest first; places with no distance last. Stable: equal distances
+    /// keep the provider's order.
+    func sortedByDistance() -> [Place] {
+        enumerated()
+            .sorted { ($0.element.distanceMeters ?? .infinity, $0.offset) < ($1.element.distanceMeters ?? .infinity, $1.offset) }
+            .map(\.element)
     }
 }
 

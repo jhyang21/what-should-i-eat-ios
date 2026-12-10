@@ -6,94 +6,144 @@ import Security
 /// App Attest for `wsie_nearby`, in grace mode: any failure returns no
 /// headers and the search goes out unattested.
 ///
-/// Flow: generate a Secure Enclave key once, have Apple attest it, register
-/// it with `wsie_nearby` (`op: "attest"`), then sign each search body with
-/// it. Being an actor does not stop two first searches from each minting a
-/// key: an actor lets a second call in while the first waits on Apple. The
-/// caller serializes instead (`YelpEdgeProvider` runs every search through
-/// one process-wide gate), so the server's five registrations an hour are
-/// not spent on keys thrown away.
+/// Flow: at launch `prepare` makes a Secure Enclave key, has Apple attest
+/// it and registers it with `wsie_nearby` (`op: "attest"`). Each search
+/// then signs its body with the registered key. A search never registers
+/// and never waits for a registration in flight: it goes without headers.
+///
+/// After any rejection (Apple refused the key, the server refused the
+/// registration or an assertion, or the key can no longer sign) the key is
+/// dropped and nothing is tried, and no headers are sent, for
+/// `rejectionBackoff`. The back-off is kept in the Keychain with the key, so
+/// a relaunch does not reset it.
 ///
 /// Needs the App Attest entitlement
 /// (`com.apple.developer.devicecheck.appattest-environment`) on the app
 /// target; without it `isSupported` is false and searches go unattested.
 public actor AppAttestClient: AppAttesting {
-    /// Apple's servers and then ours, without holding a search for long.
+    /// Apple's servers and then ours. Off the search path, so it may be long.
     static let registrationTimeout: TimeInterval = 20
-    static let keychainService = "com.immform.whatshouldieat.appattest"
-    static let keychainAccount = "wsie_nearby"
+    /// How long a rejection stops every try.
+    ///
+    /// Owner: services. Provisional: under grace an unattested search costs
+    /// nothing, so a day only stops a refused device from minting a key on
+    /// every launch (the server allows five registrations an hour).
+    /// Removal condition: when `WSIE_ATTEST_MODE` moves to `enforce`, the
+    /// edge-function owner sets the final value, because under enforce a
+    /// device in back-off gets no Yelp results.
+    static let rejectionBackoff: TimeInterval = 24 * 60 * 60
 
     private let config: EdgeConfig?
     private let transport: any Transport
     private let clock: any ServiceClock
+    private let keys: any AttestKeyService
+    private let store: any AttestStateStoring
+    private var preparing = false
 
     public init(config: EdgeConfig?, transport: any Transport, clock: any ServiceClock = SystemClock()) {
+        self.init(config: config, transport: transport, clock: clock,
+                  keys: DeviceCheckKeys(), store: KeychainAttestStateStore())
+    }
+
+    init(
+        config: EdgeConfig?,
+        transport: any Transport,
+        clock: any ServiceClock,
+        keys: any AttestKeyService,
+        store: any AttestStateStoring
+    ) {
         self.config = config
         self.transport = transport
         self.clock = clock
+        self.keys = keys
+        self.store = store
     }
 
-    public func invalidate() async {
-        deleteState()
+    public func prepare(installID: InstallID) async {
+        // `isSupported` is false on every simulator.
+        guard let config, keys.isSupported, !preparing else { return }
+        var state = store.load() ?? AttestState()
+        guard !state.isUsable, !isBackingOff(state) else { return }
+        preparing = true
+        defer { preparing = false }
+
+        let keyID: String
+        if let stored = state.keyID {
+            // Kept from a registration that did not settle.
+            keyID = stored
+        } else {
+            guard let made = try? await keys.generateKey() else {
+                reject()
+                return
+            }
+            keyID = made
+            state = AttestState(keyID: made)
+            store.save(state)
+        }
+
+        switch await register(keyID, installID: installID, config: config) {
+        case .registered:
+            state.registered = true
+            store.save(state)
+        case .rejected:
+            reject()
+        case .retryLater:
+            // Keep the key; the next launch tries again with it.
+            break
+        }
     }
 
     public func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] {
-        // False on every simulator.
-        guard let config, Self.isSupported else { return [:] }
-
-        var state: AttestState
-        if let stored = loadState() {
-            state = stored
-        } else {
-            guard let keyID = try? await Self.generateKey() else { return [:] }
-            state = AttestState(keyID: keyID, registered: false)
-            save(state)
-        }
-
-        if !state.registered {
-            switch await register(state, installID: installID, config: config) {
-            case .registered:
-                state.registered = true
-                save(state)
-            case .rejected:
-                deleteState()
-                return [:]
-            case .retryLater:
-                return [:]
-            }
-        }
+        guard config != nil, keys.isSupported,
+              let state = store.load(), state.isUsable, let keyID = state.keyID
+        else { return [:] }
 
         // The server hashes the bytes it receives, so these must be the bytes
         // that go out.
-        guard let assertion = try? await Self.generateAssertion(
-            state.keyID, clientDataHash: Data(SHA256.hash(data: body))
-        ) else {
+        guard let assertion = try? await keys.generateAssertion(keyID, clientDataHash: Data(SHA256.hash(data: body))) else {
             // The key can no longer sign (`DCError.invalidKey` or worse).
-            deleteState()
+            reject()
             return [:]
         }
         return [
-            AttestHeaders.keyID: state.keyID,
+            AttestHeaders.keyID: keyID,
             AttestHeaders.assertion: assertion.base64EncodedString(),
         ]
     }
 
+    public func invalidate() async {
+        reject()
+    }
+
+    /// Drops the key and starts the back-off.
+    private func reject() {
+        store.save(AttestState(notBefore: clock.now().addingTimeInterval(Self.rejectionBackoff)))
+    }
+
+    /// A `notBefore` further off than one back-off means the clock was moved
+    /// back since it was set; that ends the back-off rather than stretching it.
+    private func isBackingOff(_ state: AttestState) -> Bool {
+        guard let notBefore = state.notBefore else { return false }
+        let remaining = notBefore.timeIntervalSince(clock.now())
+        return remaining > 0 && remaining <= Self.rejectionBackoff
+    }
+
     private enum Registration {
         case registered
-        /// The key is no good; drop it.
+        /// The key is no good; drop it and back off.
         case rejected
-        /// Nothing settled; keep the key and try on the next search.
+        /// Nothing settled; keep the key for the next launch.
         case retryLater
     }
 
-    private func register(_ state: AttestState, installID: InstallID, config: EdgeConfig) async -> Registration {
+    private func register(_ keyID: String, installID: InstallID, config: EdgeConfig) async -> Registration {
         // The server allows 300 s of clock skew, so read the time last.
         let timestamp = Int(clock.now().timeIntervalSince1970)
         let clientDataHash = Data(SHA256.hash(data: Data("\(installID.value)|\(timestamp)".utf8)))
 
         let attestation: Data
         do {
-            attestation = try await Self.attestKey(state.keyID, clientDataHash: clientDataHash)
+            attestation = try await keys.attestKey(keyID, clientDataHash: clientDataHash)
         } catch let error as DCError where error.code == .serverUnavailable {
             // Apple's advice for this one error: try again later with the
             // same key.
@@ -103,7 +153,7 @@ public actor AppAttestClient: AppAttesting {
         }
         let payload = AttestRegistrationBody(
             installId: installID.value,
-            keyId: state.keyID,
+            keyId: keyID,
             attestation: attestation.base64EncodedString(),
             timestamp: timestamp
         )
@@ -124,68 +174,6 @@ public actor AppAttestClient: AppAttesting {
             return .retryLater
         }
     }
-
-    // `DCAppAttestService` never touches the actor: only strings and bytes
-    // come back.
-
-    private static var isSupported: Bool {
-        DCAppAttestService.shared.isSupported
-    }
-
-    private static func generateKey() async throws -> String {
-        try await DCAppAttestService.shared.generateKey()
-    }
-
-    private static func attestKey(_ keyID: String, clientDataHash: Data) async throws -> Data {
-        try await DCAppAttestService.shared.attestKey(keyID, clientDataHash: clientDataHash)
-    }
-
-    private static func generateAssertion(_ keyID: String, clientDataHash: Data) async throws -> Data {
-        try await DCAppAttestService.shared.generateAssertion(keyID, clientDataHash: clientDataHash)
-    }
-
-    // MARK: - Keychain
-
-    /// Which key is held and whether the server has it.
-    private struct AttestState: Codable {
-        var keyID: String
-        var registered: Bool
-    }
-
-    private func baseQuery() -> [String: Any] {
-        [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.keychainService,
-            kSecAttrAccount as String: Self.keychainAccount,
-        ]
-    }
-
-    private func loadState() -> AttestState? {
-        var query = baseQuery()
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data
-        else { return nil }
-        return try? JSONDecoder().decode(AttestState.self, from: data)
-    }
-
-    /// This device only: an attested key means nothing on other hardware.
-    private func save(_ state: AttestState) {
-        guard let data = try? JSONEncoder().encode(state) else { return }
-        let query = baseQuery()
-        let update: [String: Any] = [kSecValueData as String: data]
-        if SecItemUpdate(query as CFDictionary, update as CFDictionary) == errSecSuccess { return }
-        var insert = query
-        insert[kSecValueData as String] = data
-        insert[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        _ = SecItemAdd(insert as CFDictionary, nil)
-    }
-
-    private func deleteState() {
-        _ = SecItemDelete(baseQuery() as CFDictionary)
-    }
 }
 
 /// The registration request `wsie_nearby` takes.
@@ -195,4 +183,86 @@ struct AttestRegistrationBody: Encodable {
     let keyId: String
     let attestation: String
     let timestamp: Int
+}
+
+/// What is kept between launches: which key is held, whether the server has
+/// it, and when trying is allowed again after a rejection.
+struct AttestState: Codable, Equatable {
+    var keyID: String?
+    var registered = false
+    /// No registration and no headers before this time.
+    var notBefore: Date?
+
+    /// A registered key to sign with.
+    var isUsable: Bool { registered && keyID != nil }
+}
+
+// MARK: - Seams (DeviceCheck and the Keychain, so tests use neither)
+
+/// The `DCAppAttestService` calls, as plain values.
+protocol AttestKeyService: Sendable {
+    var isSupported: Bool { get }
+    func generateKey() async throws -> String
+    func attestKey(_ keyID: String, clientDataHash: Data) async throws -> Data
+    func generateAssertion(_ keyID: String, clientDataHash: Data) async throws -> Data
+}
+
+/// Where `AttestState` is kept.
+protocol AttestStateStoring: Sendable {
+    func load() -> AttestState?
+    func save(_ state: AttestState)
+}
+
+/// `DCAppAttestService.shared`. Only strings and bytes come back.
+struct DeviceCheckKeys: AttestKeyService {
+    var isSupported: Bool { DCAppAttestService.shared.isSupported }
+
+    func generateKey() async throws -> String {
+        try await DCAppAttestService.shared.generateKey()
+    }
+
+    func attestKey(_ keyID: String, clientDataHash: Data) async throws -> Data {
+        try await DCAppAttestService.shared.attestKey(keyID, clientDataHash: clientDataHash)
+    }
+
+    func generateAssertion(_ keyID: String, clientDataHash: Data) async throws -> Data {
+        try await DCAppAttestService.shared.generateAssertion(keyID, clientDataHash: clientDataHash)
+    }
+}
+
+/// One generic-password item, this device only: an attested key means
+/// nothing on other hardware.
+struct KeychainAttestStateStore: AttestStateStoring {
+    static let service = "com.immform.whatshouldieat.appattest"
+    static let account = "wsie_nearby"
+
+    private var baseQuery: [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: Self.account,
+        ]
+    }
+
+    func load() -> AttestState? {
+        var query = baseQuery
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+              let data = item as? Data
+        else { return nil }
+        return try? JSONDecoder().decode(AttestState.self, from: data)
+    }
+
+    func save(_ state: AttestState) {
+        guard let data = try? JSONEncoder().encode(state) else { return }
+        let query = baseQuery
+        let update: [String: Any] = [kSecValueData as String: data]
+        if SecItemUpdate(query as CFDictionary, update as CFDictionary) == errSecSuccess { return }
+        var insert = query
+        insert[kSecValueData as String] = data
+        insert[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        _ = SecItemAdd(insert as CFDictionary, nil)
+    }
 }

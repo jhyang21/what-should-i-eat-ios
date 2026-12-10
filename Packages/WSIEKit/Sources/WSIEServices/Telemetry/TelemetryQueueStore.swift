@@ -41,7 +41,7 @@ public final class InMemoryTelemetryQueueStore: TelemetryQueueStoring {
 /// provider.
 struct TelemetryQueueSnapshot: Codable, Equatable {
     /// Bumped when the stored shape changes; any other version is dropped.
-    static let currentVersion = 1
+    static let currentVersion = 2
 
     let version: Int
     let queued: [StoredEvent]
@@ -50,6 +50,8 @@ struct TelemetryQueueSnapshot: Codable, Equatable {
     struct StoredBatch: Codable, Equatable {
         let batchID: String
         let events: [StoredEvent]
+        /// Server failures so far (`TelemetryClient.maxBatchAttempts`).
+        let attempts: Int
     }
 
     struct StoredEvent: Codable, Equatable {
@@ -66,7 +68,7 @@ struct TelemetryQueueSnapshot: Codable, Equatable {
         init(_ event: TelemetryEvent) {
             type = event.type.rawValue
             timestamp = event.timestamp
-            dishID = event.dishID
+            dishID = event.dishID?.value
             mode = event.mode?.rawValue
             milliseconds = event.milliseconds
             questions = event.questions
@@ -83,10 +85,15 @@ struct TelemetryQueueSnapshot: Codable, Equatable {
                 guard let known = TelemetryMode(rawValue: mode) else { return nil }
                 parsedMode = known
             }
+            var parsedDish: CatalogueDishID?
+            if let dishID {
+                guard let restored = CatalogueDishID.restored(dishID) else { return nil }
+                parsedDish = restored
+            }
             return TelemetryEvent(
                 type,
                 at: timestamp,
-                dishID: dishID,
+                dishID: parsedDish,
                 mode: parsedMode,
                 milliseconds: milliseconds,
                 questions: questions,
@@ -100,7 +107,9 @@ struct TelemetryQueueSnapshot: Codable, Equatable {
     init(queued: [TelemetryEvent], pending: TelemetryBatch?) {
         version = Self.currentVersion
         self.queued = queued.map(StoredEvent.init)
-        self.pending = pending.map { StoredBatch(batchID: $0.batchID, events: $0.events.map(StoredEvent.init)) }
+        self.pending = pending.map {
+            StoredBatch(batchID: $0.batchID, events: $0.events.map(StoredEvent.init), attempts: $0.attempts)
+        }
     }
 
     func encoded() -> Data? {
@@ -119,7 +128,9 @@ struct TelemetryQueueSnapshot: Codable, Equatable {
         var pending: TelemetryBatch?
         if let batch = snapshot.pending, !batch.batchID.isEmpty, !batch.events.isEmpty {
             let events = batch.events.compactMap(\.event)
-            if events.count == batch.events.count { pending = TelemetryBatch(batchID: batch.batchID, events: events) }
+            if events.count == batch.events.count {
+                pending = TelemetryBatch(batchID: batch.batchID, events: events, attempts: batch.attempts)
+            }
         }
         return (queued: queued, pending: pending)
     }

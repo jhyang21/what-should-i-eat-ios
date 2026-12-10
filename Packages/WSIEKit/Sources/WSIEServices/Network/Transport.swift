@@ -25,10 +25,11 @@ public struct URLSessionTransport: Transport {
         return (data, http)
     }
 
-    /// The session's idle timeout for a request. Search (12 s), telemetry
-    /// (15 s) and attest registration (20 s) also set
-    /// `URLRequest.timeoutInterval`; see docs/compile-risk.md for which one
-    /// URLSession honours.
+    /// The session's idle timeout, for a request that sets none. Search
+    /// (12 s), telemetry (15 s) and attest registration (20 s) set
+    /// `URLRequest.timeoutInterval`, and a request's own value wins unless it
+    /// is exactly 60 s, which URLSession reads as unset (docs/compile-risk.md;
+    /// a test keeps every edge timeout off 60).
     public static let requestTimeout: TimeInterval = 15
 
     /// No cookies, no cache, no credential store: nothing from a response is

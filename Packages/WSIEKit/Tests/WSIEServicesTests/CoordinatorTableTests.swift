@@ -1,4 +1,5 @@
 import Foundation
+import MapKit
 import Testing
 @testable import WSIEServices
 
@@ -295,7 +296,7 @@ struct CoordinatorEdgeTests {
     }
 
     @Test func anEmptyAnswerIsCachedLikeAnyOther() async throws {
-        let cache = PlaceCache(lifetime: 600, clock: FixedClock(Date(timeIntervalSince1970: 1_800_000_000)))
+        let cache = PlaceCache(lifetime: 600, clock: FixedElapsedClock())
         let yelp = FixtureProvider.yelp(.empty)
         let apple = FixtureProvider.apple(.empty)
         let search = coordinator(providers: [yelp, apple], cache: cache)
@@ -443,7 +444,7 @@ struct CoordinatorEdgeTests {
     }
 
     @Test func aCachedAnswerSavesACallUntilItExpires() async throws {
-        let clock = FixedClock(Date(timeIntervalSince1970: 1_800_000_000))
+        let clock = FixedElapsedClock()
         let cache = PlaceCache(lifetime: 60, clock: clock)
         let yelp = FixtureProvider.yelp()
         let search = coordinator(providers: [yelp], cache: cache)
@@ -459,7 +460,7 @@ struct CoordinatorEdgeTests {
     }
 
     @Test func aFailedProviderIsAskedAgainNextTime() async throws {
-        let cache = PlaceCache(lifetime: 600, clock: FixedClock(Date(timeIntervalSince1970: 1_800_000_000)))
+        let cache = PlaceCache(lifetime: 600, clock: FixedElapsedClock())
         let yelp = FixtureProvider.yelp(.failure(.rateLimited))
         let apple = FixtureProvider.apple()
         let search = coordinator(providers: [yelp, apple], cache: cache)
@@ -470,6 +471,90 @@ struct CoordinatorEdgeTests {
         #expect(yelp.queries.count == 2)
         // Apple's answer was cached.
         #expect(apple.queries.count == 1)
+    }
+
+    // MARK: App Attest through the coordinator
+
+    @Test func theAttestedPathSignsTheSearchAndShowsYelp() async throws {
+        let transport = StubTransport(always: AppAttestClientTests.edge(attestStatus: 204))
+        let attestor = AppAttestClient(
+            config: TestValues.config, transport: transport, clock: FixedClock(AppAttestClientTests.now),
+            keys: StubAttestKeys(), store: InMemoryAttestStateStore()
+        )
+        await attestor.prepare(installID: TestValues.installID)
+        let yelp = YelpEdgeProvider(config: TestValues.config, installID: TestValues.installID, transport: transport, attestor: attestor)
+        let apple = FixtureProvider.apple()
+
+        let state = try await coordinator(providers: [yelp, apple])
+            .search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
+        guard case .results(let results) = state else {
+            Issue.record("expected Yelp results, got \(state)")
+            return
+        }
+        #expect(results.source == .yelp)
+        #expect(apple.queries.isEmpty)
+        let sent = try #require(transport.requests.last)
+        #expect(!AppAttestClientTests.isRegistration(sent))
+        #expect(sent.value(forHTTPHeaderField: AttestHeaders.keyID) == "key-1")
+        #expect(sent.value(forHTTPHeaderField: AttestHeaders.assertion) == Data("key-1".utf8).base64EncodedString())
+    }
+
+    struct AttestRow: Sendable, CustomTestStringConvertible {
+        let testDescription: String
+        let answers: [StubTransport.Responder]
+        let source: PlaceSource
+        let fallbacks: [ProviderFallback]
+        let calls: Int
+    }
+
+    static let attestFailed = StubTransport.status(401, json: #"{"error":"attest_failed"}"#)
+    static let yelpAnswer = StubTransport.status(200, json: TestValues.nearbyFixtureJSON)
+
+    static let attestRows: [AttestRow] = [
+        AttestRow(testDescription: "grace: a refused key retries without and shows Yelp",
+                  answers: [attestFailed, yelpAnswer], source: .yelp, fallbacks: [], calls: 2),
+        AttestRow(testDescription: "enforce: refused twice falls back to Apple",
+                  answers: [attestFailed, attestFailed], source: .apple,
+                  fallbacks: [ProviderFallback(source: .yelp, failure: .attestRejected)], calls: 2),
+    ]
+
+    @Test(arguments: attestRows)
+    func aRefusedKeyThroughTheCoordinator(_ row: AttestRow) async throws {
+        let transport = StubTransport(row.answers)
+        let attestor = StubAttestor(headers: ["x-wsie-key-id": "key-1", "x-wsie-assertion": "c2lnbmF0dXJl"])
+        let yelp = YelpEdgeProvider(config: TestValues.config, installID: TestValues.installID, transport: transport, attestor: attestor)
+
+        let state = try await coordinator(providers: [yelp, FixtureProvider.apple()])
+            .search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
+        guard case .results(let results) = state else {
+            Issue.record("expected results, got \(state)")
+            return
+        }
+        #expect(results.source == row.source)
+        #expect(results.fallbacks == row.fallbacks)
+        #expect(transport.callCount == row.calls)
+        #expect(transport.requests.last?.value(forHTTPHeaderField: AttestHeaders.keyID) == nil)
+    }
+
+    // MARK: Apple's own errors through the coordinator
+
+    @Test func appleOfflineBehindMapKitsWrapperIsOffline() async throws {
+        let local = StubLocalSearch { _ in
+            throw MKError(.serverFailure, userInfo: [NSUnderlyingErrorKey: URLError(.notConnectedToInternet)])
+        }
+        let state = try await coordinator(providers: [FixtureProvider.yelp(.failure(.unavailable)), AppleSearchProvider(local: local)])
+            .search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
+        #expect(state == .offline)
+    }
+
+    @Test func anAppleOutageIsProviderDown() async throws {
+        let local = StubLocalSearch { _ in throw MKError(.serverFailure) }
+        let state = try await coordinator(providers: [FixtureProvider.yelp(.failure(.unavailable)), AppleSearchProvider(local: local)])
+            .search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
+        #expect(state == .providerDown(failures: [
+            ProviderFallback(source: .yelp, failure: .unavailable),
+            ProviderFallback(source: .apple, failure: .unavailable),
+        ]))
     }
 
     @Test func cancellationIsThrownNotReported() async {
