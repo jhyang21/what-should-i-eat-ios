@@ -121,6 +121,14 @@
    {
     "id": "new-york-cheesecake",
     "name": "New York cheesecake"
+   },
+   {
+    "id": "tater-tots",
+    "name": "Tater tots"
+   },
+   {
+    "id": "curly-fries",
+    "name": "Curly fries"
    }
   ],
   "southern": [
@@ -341,6 +349,18 @@
    {
     "id": "refried-beans",
     "name": "Refried beans"
+   },
+   {
+    "id": "chips-and-salsa",
+    "name": "Chips and salsa"
+   },
+   {
+    "id": "carnitas-tacos",
+    "name": "Carnitas tacos"
+   },
+   {
+    "id": "tacos-de-lengua",
+    "name": "Tacos de lengua"
    }
   ],
   "italian": [
@@ -667,6 +687,10 @@
    {
     "id": "mochi-ice-cream",
     "name": "Mochi ice cream"
+   },
+   {
+    "id": "spicy-garlic-edamame",
+    "name": "Spicy garlic edamame"
    }
   ],
   "korean": [

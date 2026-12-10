@@ -1523,7 +1523,7 @@
     "lunch": 0.6,
     "dinner": 1,
     "afternoon": 0.4,
-    "late": 0.3
+    "late": 0.5
    },
    "attr": {
     "temp": 3,
@@ -1942,6 +1942,84 @@
    },
    "imageKey": "dish/mochi-ice-cream",
    "blurb": "Chewy rice-dough rounds wrapped around ice cream",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "spicy-garlic-edamame",
+   "name": "Spicy garlic edamame",
+   "aliases": [
+    "garlic edamame",
+    "spicy edamame"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1,
+    "afternoon": 0.3,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "juicy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "edamame",
+    "garlic",
+    "soy_sauce",
+    "chili_pepper",
+    "sesame_oil",
+    "vegetable_oil",
+    "sugar",
+    "salt"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "spicy garlic edamame",
+    "alt": [
+     "garlic edamame",
+     "spicy edamame"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/spicy-garlic-edamame",
+   "blurb": "Edamame in the pod tossed in a wok with garlic, chili, soy and sesame oil",
    "review": {
     "status": "draft",
     "allergenReviewer": null,

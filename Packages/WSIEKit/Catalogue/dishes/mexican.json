@@ -2340,6 +2340,246 @@
     "allergenReviewer": null,
     "date": "2026-12-10"
    }
+  },
+  {
+   "id": "chips-and-salsa",
+   "name": "Chips and salsa",
+   "aliases": [
+    "salsa and chips",
+    "totopos con salsa"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 0.7,
+    "dinner": 0.7,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "tortilla_chips",
+    "tomato",
+    "onion",
+    "jalapeno",
+    "garlic",
+    "cilantro",
+    "lime",
+    "salt",
+    "chicken_bouillon"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "chips and salsa",
+    "alt": [
+     "salsa",
+     "tortilla chips"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/chips-and-salsa",
+   "blurb": "Warm tortilla chips with a blended red table salsa",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "carnitas-tacos",
+   "name": "Carnitas tacos",
+   "aliases": [
+    "tacos de carnitas",
+    "pork carnitas tacos"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "crispy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.75,
+   "availability": 5,
+   "ingredients": [
+    "corn_tortilla",
+    "pork_shoulder",
+    "lard",
+    "orange_juice",
+    "garlic",
+    "bay_leaf",
+    "oregano",
+    "salt",
+    "onion",
+    "cilantro",
+    "lime",
+    "salsa"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "carnitas tacos",
+    "alt": [
+     "carnitas",
+     "tacos de carnitas"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/carnitas-tacos",
+   "blurb": "Pork slow-cooked in lard until tender and crisp, on corn tortillas",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "tacos-de-lengua",
+   "name": "Tacos de lengua",
+   "aliases": [
+    "lengua tacos",
+    "beef tongue tacos"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.9,
+    "late": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "corn_tortilla",
+    "beef_tongue",
+    "onion",
+    "garlic",
+    "bay_leaf",
+    "black_pepper",
+    "salt",
+    "vegetable_oil",
+    "cilantro",
+    "lime",
+    "salsa"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "tacos de lengua",
+    "alt": [
+     "lengua tacos",
+     "lengua"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/tacos-de-lengua",
+   "blurb": "Slow-simmered beef tongue, chopped and seared, on corn tortillas",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
   }
  ]
 }

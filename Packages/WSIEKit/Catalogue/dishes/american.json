@@ -2303,6 +2303,164 @@
     "allergenReviewer": null,
     "date": "2026-12-10"
    }
+  },
+  {
+   "id": "tater-tots",
+   "name": "Tater tots",
+   "aliases": [
+    "tots",
+    "tater tot"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.5,
+    "dinner": 0.7,
+    "late": 0.8
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "tater_tots",
+    "vegetable_oil",
+    "salt"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "tater tots",
+    "alt": [
+     "tots",
+     "bar food tots"
+    ],
+    "fallback": "burgers"
+   },
+   "imageKey": "dish/tater-tots",
+   "blurb": "Bite-size shredded potato nuggets, fried crisp and salted",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "curly-fries",
+   "name": "Curly fries",
+   "aliases": [
+    "seasoned curly fries"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "afternoon": 0.5,
+    "dinner": 0.7,
+    "late": 0.7
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "potato",
+    "wheat_flour",
+    "paprika",
+    "chili_powder",
+    "garlic",
+    "onion",
+    "salt",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "beef_tallow",
+    "beef_flavoring"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "curly fries",
+    "alt": [
+     "seasoned curly fries"
+    ],
+    "fallback": "burgers"
+   },
+   "imageKey": "dish/curly-fries",
+   "blurb": "Spiral-cut potatoes in a seasoned coating, fried crisp",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
   }
  ]
 }

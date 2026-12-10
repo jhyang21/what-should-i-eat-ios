@@ -173,6 +173,7 @@
       "notes": "Scratch stock. Many kitchens use a commercial base instead; see beef_bouillon."
     },
     {"id": "beef_tallow", "name": "Beef tallow", "classes": ["meat", "beef", "animal_product"], "base": true},
+    {"id": "beef_tongue", "name": "Beef tongue (lengua)", "classes": ["meat", "beef", "animal_product"]},
     {"id": "beef_tripe", "name": "Beef tripe", "classes": ["meat", "beef", "animal_product"]},
     {"id": "beer", "name": "Beer", "classes": ["gluten", "alcohol"]},
     {
@@ -1671,6 +1672,12 @@
       "notes": "Yakitori and ramen seasoning: soy sauce, mirin, sake."
     },
     {"id": "tartar_sauce", "name": "Tartar sauce", "classes": ["egg", "animal_product"], "notes": "Mayonnaise based."},
+    {
+      "id": "tater_tots",
+      "name": "Tater tots",
+      "classes": [],
+      "notes": "Shredded potato nuggets, fried; the common frozen brands use no wheat. Fryer cross-contact goes in the dish's mayContain."
+    },
     {"id": "teff_flour", "name": "Teff flour", "classes": []},
     {"id": "tempeh", "name": "Tempeh", "classes": ["soy"]},
     {
