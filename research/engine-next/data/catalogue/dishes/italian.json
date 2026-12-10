@@ -1,0 +1,1989 @@
+{
+ "cuisine": "italian",
+ "dishes": [
+  {
+   "id": "margherita-pizza",
+   "name": "Margherita pizza",
+   "aliases": [
+    "pizza margherita",
+    "cheese pizza"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "afternoon": 0.3,
+    "dinner": 1,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "crispy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "pizza_dough",
+    "pizza_sauce",
+    "mozzarella",
+    "basil",
+    "olive_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "margherita pizza",
+    "alt": [
+     "neapolitan pizza",
+     "wood fired pizza"
+    ],
+    "fallback": "pizza"
+   },
+   "imageKey": "dish/margherita-pizza",
+   "blurb": "Thin crust with tomato sauce, melted mozzarella and fresh basil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pepperoni-pizza",
+   "name": "Pepperoni pizza",
+   "aliases": [
+    "pepperoni slice",
+    "pepperoni pie"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "afternoon": 0.4,
+    "dinner": 1,
+    "late": 0.8
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "crispy"
+   ],
+   "proteins": [
+    "pork",
+    "beef",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.95,
+   "availability": 5,
+   "ingredients": [
+    "pizza_dough",
+    "pizza_sauce",
+    "mozzarella",
+    "pepperoni",
+    "olive_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "pepperoni pizza",
+    "alt": [
+     "pizza"
+    ],
+    "fallback": "pizza"
+   },
+   "imageKey": "dish/pepperoni-pizza",
+   "blurb": "Pizza with tomato sauce, mozzarella and spicy cured pepperoni slices",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "spaghetti-and-meatballs",
+   "name": "Spaghetti and meatballs",
+   "aliases": [
+    "spaghetti with meatballs"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "saucy",
+    "tender"
+   ],
+   "proteins": [
+    "beef",
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.75,
+   "availability": 5,
+   "ingredients": [
+    "pasta",
+    "meatball",
+    "marinara",
+    "parmesan",
+    "basil",
+    "olive_oil"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "spaghetti and meatballs",
+    "alt": [
+     "spaghetti meatballs"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/spaghetti-and-meatballs",
+   "blurb": "Spaghetti and beef-and-pork meatballs in tomato sauce with grated cheese",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "fettuccine-alfredo",
+   "name": "Fettuccine Alfredo",
+   "aliases": [
+    "alfredo pasta"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "chewy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "fresh_pasta",
+    "alfredo_sauce",
+    "butter",
+    "cream",
+    "parmesan",
+    "parsley",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fettuccine alfredo",
+    "alt": [
+     "alfredo"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/fettuccine-alfredo",
+   "blurb": "Fettuccine in a rich butter, cream and parmesan sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chicken-parmesan",
+   "name": "Chicken parmesan",
+   "aliases": [
+    "chicken parm",
+    "chicken parmigiana"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "saucy",
+    "juicy"
+   ],
+   "proteins": [
+    "chicken",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.75,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "wheat_flour",
+    "egg",
+    "breadcrumbs",
+    "vegetable_oil",
+    "marinara",
+    "mozzarella",
+    "parmesan",
+    "pasta",
+    "basil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "chicken parmesan",
+    "alt": [
+     "chicken parm",
+     "chicken parmigiana"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/chicken-parmesan",
+   "blurb": "Breaded chicken cutlet baked with marinara and cheese, served over spaghetti",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "eggplant-parmesan",
+   "name": "Eggplant parmesan",
+   "aliases": [
+    "eggplant parm",
+    "melanzane alla parmigiana"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "saucy",
+    "crispy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "eggplant",
+    "wheat_flour",
+    "egg",
+    "breadcrumbs",
+    "vegetable_oil",
+    "marinara",
+    "mozzarella",
+    "parmesan",
+    "pasta",
+    "basil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "eggplant parmesan",
+    "alt": [
+     "eggplant parm"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/eggplant-parmesan",
+   "blurb": "Breaded eggplant layered with marinara and melted cheese, served over spaghetti",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "lasagna",
+   "name": "Lasagna",
+   "aliases": [
+    "lasagne",
+    "meat lasagna",
+    "lasagna bolognese"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "saucy",
+    "creamy"
+   ],
+   "proteins": [
+    "beef",
+    "pork",
+    "cheese"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.8
+   },
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "lasagna_noodle",
+    "bolognese",
+    "ricotta",
+    "mozzarella",
+    "parmesan",
+    "egg",
+    "basil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "lasagna",
+    "alt": [
+     "lasagne",
+     "meat lasagna"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/lasagna",
+   "blurb": "Layers of pasta, meat sauce, ricotta and melted mozzarella",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "spaghetti-carbonara",
+   "name": "Spaghetti carbonara",
+   "aliases": [
+    "carbonara",
+    "pasta carbonara"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "chewy"
+   ],
+   "proteins": [
+    "pork",
+    "egg",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "pasta",
+    "pancetta",
+    "egg",
+    "pecorino",
+    "parmesan",
+    "cream",
+    "black_pepper",
+    "olive_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "spaghetti carbonara",
+    "alt": [
+     "carbonara"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/spaghetti-carbonara",
+   "blurb": "Spaghetti with crisp pancetta, egg, cheese and black pepper",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "cacio-e-pepe",
+   "name": "Cacio e pepe",
+   "aliases": [
+    "spaghetti cacio e pepe",
+    "tonnarelli cacio e pepe"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "chewy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "pasta",
+    "pecorino",
+    "parmesan",
+    "butter",
+    "black_pepper"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "cacio e pepe",
+    "alt": [
+     "pasta cacio e pepe"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/cacio-e-pepe",
+   "blurb": "Spaghetti tossed in sharp pecorino and cracked black pepper",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "penne-alla-vodka",
+   "name": "Penne alla vodka",
+   "aliases": [
+    "penne vodka"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "saucy",
+    "chewy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "pasta",
+    "vodka_sauce",
+    "parmesan",
+    "basil",
+    "olive_oil"
+   ],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "penne alla vodka",
+    "alt": [
+     "penne vodka",
+     "vodka pasta"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/penne-alla-vodka",
+   "blurb": "Penne in a creamy pink tomato and vodka sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "spaghetti-aglio-e-olio",
+   "name": "Spaghetti aglio e olio",
+   "aliases": [
+    "aglio e olio",
+    "garlic and oil pasta"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "pasta",
+    "garlic",
+    "olive_oil",
+    "chili_pepper",
+    "parsley",
+    "parmesan"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [
+    {
+     "remove": "parmesan",
+     "note": "Most places will leave off the cheese."
+    }
+   ],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "aglio e olio",
+    "alt": [
+     "spaghetti aglio e olio",
+     "garlic pasta"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/spaghetti-aglio-e-olio",
+   "blurb": "Spaghetti tossed in garlic, olive oil, chili flakes and parsley",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "linguine-alle-vongole",
+   "name": "Linguine with clams",
+   "aliases": [
+    "linguine alle vongole",
+    "linguine and clams",
+    "linguine with clam sauce"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 0.4,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "chewy",
+    "saucy",
+    "tender"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "pasta",
+    "clam",
+    "clam_juice",
+    "white_wine",
+    "garlic",
+    "olive_oil",
+    "butter",
+    "chili_pepper",
+    "parsley"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "linguine with clams",
+    "alt": [
+     "linguine alle vongole",
+     "clam linguine"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/linguine-alle-vongole",
+   "blurb": "Linguine with clams in a garlic, white wine and parsley broth",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mushroom-risotto",
+   "name": "Mushroom risotto",
+   "aliases": [
+    "risotto ai funghi",
+    "wild mushroom risotto"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 0.4,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 4,
+    "price": 3
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.45,
+   "availability": 4,
+   "ingredients": [
+    "arborio_rice",
+    "mushroom",
+    "butter",
+    "parmesan",
+    "white_wine",
+    "onion",
+    "chicken_stock",
+    "olive_oil",
+    "parsley"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "mushroom risotto",
+    "alt": [
+     "risotto"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/mushroom-risotto",
+   "blurb": "Creamy arborio rice with sauteed mushrooms, wine, butter and parmesan",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "osso-buco",
+   "name": "Osso buco",
+   "aliases": [
+    "ossobuco",
+    "braised veal shank"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 0,
+    "comfort": 4,
+    "price": 4
+   },
+   "textures": [
+    "tender",
+    "saucy",
+    "soft"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "veal",
+    "wheat_flour",
+    "olive_oil",
+    "butter",
+    "onion",
+    "carrot",
+    "celery",
+    "tomato",
+    "white_wine",
+    "beef_stock",
+    "garlic",
+    "lemon",
+    "parsley",
+    "arborio_rice",
+    "saffron",
+    "parmesan"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "osso buco",
+    "alt": [
+     "ossobuco",
+     "veal shank"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/osso-buco",
+   "blurb": "Veal shank braised in wine and tomato, with saffron risotto and gremolata",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chicken-piccata",
+   "name": "Chicken piccata",
+   "aliases": [
+    "piccata"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "saucy",
+    "juicy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.45,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "wheat_flour",
+    "butter",
+    "olive_oil",
+    "white_wine",
+    "chicken_stock",
+    "lemon",
+    "caper",
+    "parsley"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "chicken piccata",
+    "alt": [
+     "piccata"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/chicken-piccata",
+   "blurb": "Pan-fried chicken cutlets in a lemon, butter and caper sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "caprese-salad",
+   "name": "Caprese salad",
+   "aliases": [
+    "insalata caprese",
+    "tomato mozzarella salad"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "side",
+   "format": "salad",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.3,
+    "dinner": 0.6
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "soft"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "tomato",
+    "mozzarella",
+    "basil",
+    "olive_oil",
+    "balsamic_vinegar",
+    "salt"
+   ],
+   "mayContain": [
+    "tree_nut"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "caprese salad",
+    "alt": [
+     "caprese"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/caprese-salad",
+   "blurb": "Sliced tomato and fresh mozzarella with basil, olive oil and balsamic",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "bruschetta",
+   "name": "Bruschetta",
+   "aliases": [
+    "tomato bruschetta"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.4,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "ciabatta",
+    "tomato",
+    "garlic",
+    "basil",
+    "olive_oil",
+    "balsamic_vinegar",
+    "salt"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "bruschetta",
+    "alt": [
+     "tomato bruschetta"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/bruschetta",
+   "blurb": "Grilled bread topped with chopped tomato, garlic, basil and olive oil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "minestrone",
+   "name": "Minestrone",
+   "aliases": [
+    "minestrone soup"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soupy",
+    "soft"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.35,
+   "availability": 4,
+   "ingredients": [
+    "onion",
+    "carrot",
+    "celery",
+    "zucchini",
+    "potato",
+    "tomato",
+    "kidney_bean",
+    "green_bean",
+    "pasta",
+    "chicken_stock",
+    "garlic",
+    "basil",
+    "olive_oil",
+    "parmesan"
+   ],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "minestrone",
+    "alt": [
+     "minestrone soup"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/minestrone",
+   "blurb": "Tomato broth with beans, vegetables and small pasta, topped with parmesan",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "garlic-knots",
+   "name": "Garlic knots",
+   "aliases": [
+    "garlic knot",
+    "pizza knots"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "side",
+   "format": "bread",
+   "slots": {
+    "lunch": 0.3,
+    "afternoon": 0.5,
+    "dinner": 0.6,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "fluffy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "pizza_dough",
+    "butter",
+    "garlic",
+    "parsley",
+    "parmesan",
+    "olive_oil",
+    "marinara"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "garlic knots",
+    "alt": [
+     "garlic knot"
+    ],
+    "fallback": "pizza"
+   },
+   "imageKey": "dish/garlic-knots",
+   "blurb": "Knotted pizza dough baked with garlic butter, served with marinara",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "arancini",
+   "name": "Arancini",
+   "aliases": [
+    "rice balls",
+    "arancine",
+    "fried risotto balls"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.3,
+    "afternoon": 0.3,
+    "dinner": 0.8,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "arborio_rice",
+    "chicken_stock",
+    "white_wine",
+    "parmesan",
+    "mozzarella",
+    "butter",
+    "egg",
+    "breadcrumbs",
+    "wheat_flour",
+    "vegetable_oil",
+    "marinara"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "arancini",
+    "alt": [
+     "rice balls",
+     "italian rice balls"
+    ],
+    "fallback": "italian"
+   },
+   "imageKey": "dish/arancini",
+   "blurb": "Fried risotto balls with a melted mozzarella center, served with marinara",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "tiramisu",
+   "name": "Tiramisu",
+   "aliases": [
+    "italian tiramisu",
+    "tiramisu cake"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.5,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 1,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "ladyfinger",
+    "mascarpone",
+    "egg",
+    "sugar",
+    "espresso",
+    "marsala",
+    "cocoa_powder",
+    "vanilla_extract"
+   ],
+   "mayContain": [
+    "tree_nut"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "tiramisu",
+    "alt": [
+     "italian dessert"
+    ],
+    "fallback": "desserts"
+   },
+   "imageKey": "dish/tiramisu",
+   "blurb": "Espresso-soaked ladyfingers layered with mascarpone cream and cocoa",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "cannoli",
+   "name": "Cannoli",
+   "aliases": [
+    "cannolo",
+    "sicilian cannoli"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.7,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "cannoli_shell",
+    "ricotta",
+    "sugar",
+    "dark_chocolate",
+    "pistachio",
+    "cinnamon",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free"
+   ],
+   "search": {
+    "term": "cannoli",
+    "alt": [
+     "italian pastry",
+     "sicilian cannoli"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/cannoli",
+   "blurb": "Crisp fried pastry tube filled with sweet ricotta cream and chocolate chips",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "gelato",
+   "name": "Gelato",
+   "aliases": [
+    "italian ice cream"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.5,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.65,
+   "availability": 4,
+   "ingredients": [
+    "gelato",
+    "vanilla_extract"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [
+    "gluten",
+    "peanut",
+    "tree_nut"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "gelato",
+    "alt": [
+     "italian gelato",
+     "gelato shop"
+    ],
+    "fallback": "desserts"
+   },
+   "imageKey": "dish/gelato",
+   "blurb": "Dense, smooth Italian frozen custard scooped in a cup or cone",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "panna-cotta",
+   "name": "Panna cotta",
+   "aliases": [
+    "panna cotta with berries"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.3,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.45,
+   "availability": 4,
+   "ingredients": [
+    "cream",
+    "milk",
+    "sugar",
+    "gelatin",
+    "vanilla_extract",
+    "strawberry"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "panna cotta",
+    "alt": [
+     "italian dessert"
+    ],
+    "fallback": "desserts"
+   },
+   "imageKey": "dish/panna-cotta",
+   "blurb": "Chilled, wobbly vanilla cream set with gelatin, topped with berry sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "cappuccino",
+   "name": "Cappuccino",
+   "aliases": [
+    "cappuccino coffee"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.3,
+    "afternoon": 0.8
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "fluffy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "espresso",
+    "milk"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "cappuccino",
+    "alt": [
+     "cappuccino coffee"
+    ],
+    "fallback": "coffee"
+   },
+   "imageKey": "dish/cappuccino",
+   "blurb": "Espresso topped with steamed milk and a thick layer of foam",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "aperol-spritz",
+   "name": "Aperol spritz",
+   "aliases": [
+    "spritz"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "afternoon": 0.7,
+    "dinner": 0.7,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "aperitivo_bitter",
+    "sparkling_wine",
+    "soda_water",
+    "orange"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "aperol spritz",
+    "alt": [
+     "spritz",
+     "italian cocktail"
+    ],
+    "fallback": "cocktail bars"
+   },
+   "imageKey": "dish/aperol-spritz",
+   "blurb": "Bittersweet orange aperitif with prosecco and soda over ice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}
