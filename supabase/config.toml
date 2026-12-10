@@ -1,0 +1,22 @@
+# What Should I Eat?'s slice of the Supabase project it shares with Relora
+# and TidyNote.
+#
+# This file exists so `supabase functions deploy wsie_nearby` and
+# `supabase functions deploy wsie_event` know each function's JWT setting. It
+# declares nothing else: Relora's repo owns the project's auth config,
+# database migrations and other functions, and a second config.toml
+# describing any of that would be a second source of truth waiting to
+# overwrite the first.
+#
+# project_id names the local dev stack only. The real target is always passed
+# explicitly as --project-ref.
+project_id = "wsie"
+
+# The app authenticates with the publishable anon key, which satisfies the
+# gateway. There are no accounts: the real guards are the install ID, the
+# per-install and per-IP rate limits and App Attest inside each function.
+[functions.wsie_nearby]
+verify_jwt = true
+
+[functions.wsie_event]
+verify_jwt = true
