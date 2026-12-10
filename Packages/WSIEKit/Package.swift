@@ -1,0 +1,85 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+// Layering (each target may import only the ones to its left):
+//   DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
+//
+// DishCatalogue, DishEngine, their tests and the two CLIs are Foundation-only
+// and also build on Linux (WSL locally, the `linux` CI job). Everything else
+// needs Apple SDKs or GRDB, so it is added only when the manifest is not
+// evaluated on Linux. On macOS (xcodebuild) the full graph is present.
+
+var products: [Product] = [
+    .library(name: "DishCatalogue", targets: ["DishCatalogue"]),
+    .library(name: "DishEngine", targets: ["DishEngine"]),
+    .executable(name: "catalogue-lint", targets: ["catalogue-lint"]),
+    .executable(name: "wsie-sim", targets: ["wsie-sim"]),
+]
+
+var dependencies: [Package.Dependency] = []
+
+var targets: [Target] = [
+    .target(name: "DishCatalogue"),
+    .target(name: "DishEngine", dependencies: ["DishCatalogue"]),
+    .executableTarget(name: "catalogue-lint", dependencies: ["DishCatalogue"]),
+    .executableTarget(name: "wsie-sim", dependencies: ["DishCatalogue", "DishEngine"]),
+    .testTarget(name: "DishCatalogueTests", dependencies: ["DishCatalogue"]),
+    .testTarget(name: "DishEngineTests", dependencies: ["DishEngine", "DishCatalogue"]),
+]
+
+#if !os(Linux)
+// Pinned exact: the generated xcodeproj resolves dependencies through its own
+// gitignored workspace, so this line is the only version lock CI honors.
+// Bump deliberately, never by drift.
+dependencies.append(
+    .package(url: "https://github.com/groue/GRDB.swift.git", exact: "7.11.1")
+)
+
+products += [
+    .library(name: "WSIEData", targets: ["WSIEData"]),
+    .library(name: "WSIEServices", targets: ["WSIEServices"]),
+    .library(name: "WSIEDesign", targets: ["WSIEDesign"]),
+    .library(name: "WSIEFeatures", targets: ["WSIEFeatures"]),
+]
+
+// UI modules run on the main actor unless a declaration says otherwise.
+let mainActorByDefault: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
+
+targets += [
+    .target(
+        name: "WSIEData",
+        dependencies: [
+            "DishCatalogue",
+            .product(name: "GRDB", package: "GRDB.swift"),
+        ]
+    ),
+    .target(
+        name: "WSIEServices",
+        dependencies: ["DishEngine", "WSIEData"]
+    ),
+    .target(
+        name: "WSIEDesign",
+        swiftSettings: mainActorByDefault
+    ),
+    .target(
+        name: "WSIEFeatures",
+        dependencies: ["DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign"],
+        swiftSettings: mainActorByDefault
+    ),
+    .testTarget(name: "WSIEDataTests", dependencies: ["WSIEData"]),
+    .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices"]),
+    .testTarget(name: "WSIEDesignTests", dependencies: ["WSIEDesign"]),
+    .testTarget(name: "WSIEFeaturesTests", dependencies: ["WSIEFeatures"]),
+]
+#endif
+
+let package = Package(
+    name: "WSIEKit",
+    platforms: [
+        .iOS(.v26),
+    ],
+    products: products,
+    dependencies: dependencies,
+    targets: targets,
+    swiftLanguageModes: [.v6]
+)
