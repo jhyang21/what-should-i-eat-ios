@@ -70,7 +70,7 @@ Name. Files and licence are in `design/fonts/`. Four static faces are used:
 The app copies the four `.ttf` files into its bundle and lists them under
 `UIAppFonts`. Ship `OFL.txt` with them and name the font on the
 acknowledgements screen. A missing face falls back to the system font
-without any error; see `docs/compile-risk.md`, section 2, item 29. The
+without any error; see `docs/compile-risk.md`, "Font names". The
 gallery's type page checks all four, and the tour fails if one is missing.
 
 ## 2. Components
@@ -420,7 +420,7 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
   one step heavier when `legibilityWeight == .bold` (Regular to Medium,
   Medium to Bold; Bold and Display Bold stay). This rests on an unverified
   belief that `Font.custom` ignores Bold Text; see
-  `docs/compile-risk.md`, section 2, item 33.
+  `docs/compile-risk.md`, "Bold Text".
 
 ## 10. Checks, gallery and screenshot tour
 

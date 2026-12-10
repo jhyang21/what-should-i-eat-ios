@@ -25,7 +25,7 @@ struct WSIETextModifier: ViewModifier {
 
 extension WSIETextStyle {
     /// The font with Bold Text applied. `Font.custom` may not follow the Bold
-    /// Text setting on its own (docs/compile-risk.md, section 2, item 33), so
+    /// Text setting on its own (docs/compile-risk.md, "Bold Text"), so
     /// WSIEDesign swaps the face itself.
     fileprivate func font(boldText: Bool) -> Font {
         font(face: WSIEBoldText.face(for: face, boldText: boldText))

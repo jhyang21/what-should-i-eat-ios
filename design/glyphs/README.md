@@ -161,7 +161,7 @@ always printed next to it.
 ## Building it in SwiftUI
 
 Load `glyphs.json` once. Put the SVGs in an asset catalog with "Preserve
-Vector Data" on (see `docs/compile-risk.md`, section 2, item 32). Draw a dish as
+Vector Data" on (see `docs/compile-risk.md`, "Glyph SVGs"). Draw a dish as
 a `ZStack` in a square frame: `Circle().fill(WSIEPlacemat.color(forCuisine:))`,
 the back image, each topping image sized to `side * 48 / 200 * slot.scale`,
 rotated by `slot.rotation` and offset to `(slot.x - 100, slot.y - 100) * side / 200`,

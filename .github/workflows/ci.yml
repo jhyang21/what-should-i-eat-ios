@@ -185,7 +185,9 @@ jobs:
       # The component gallery is Debug-only: its files sit in `#if DEBUG`
       # and the design lint checks every reference. This proves it on the
       # binaries. The Debug app must contain gallery names (else the search
-      # proves nothing); the Release app must not.
+      # proves nothing); the Release app must not. Costs about 3 minutes
+      # (job about 16 in run 48661784130). If this job grows past about 25
+      # minutes, move this step to its own job.
       - name: Release build has no gallery
         run: |
           set -euo pipefail

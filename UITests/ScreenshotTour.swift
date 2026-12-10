@@ -42,7 +42,8 @@ final class ScreenshotTour: XCTestCase {
         if let size = env["WSIE_TOUR_TEXT_SIZE"], !size.isEmpty {
             extraArguments += ["-UIPreferredContentSizeCategoryName", size]
         }
-        let only = env["WSIE_TOUR_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
+        // run_tour.sh always passes the variable; empty means every state.
+        let only = env["WSIE_TOUR_ONLY"].flatMap { $0.isEmpty ? nil : Set($0.split(separator: ",").map(String.init)) }
 
         let states = TourRegistry.states.filter { only?.contains($0.name) ?? true }
         XCTAssertFalse(states.isEmpty, "WSIE_TOUR_ONLY matched no state")
