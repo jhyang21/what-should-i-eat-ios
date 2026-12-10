@@ -56,7 +56,7 @@ targets += [
     ),
     .target(
         name: "WSIEServices",
-        dependencies: ["DishEngine", "WSIEData"]
+        dependencies: ["DishEngine"]
     ),
     .target(
         name: "WSIEDesign",

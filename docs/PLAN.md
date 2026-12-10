@@ -39,7 +39,7 @@ Failure modes: **location denied** → type a place (city, ZIP, address); never 
 |---|---|---|
 | `DishCatalogue`, `DishEngine` | Models, loader, validator; prior, Bayesian update, question choice, stopping, alternatives, reasons, refinement, learning. Foundation only, seeded RNG, injected clock. Plus CLIs `catalogue-lint`, `wsie-sim`. | WSL locally + Linux CI + macOS CI |
 | `WSIEData` | GRDB/SQLite: restrictions, event log, saved meals, history | macOS CI |
-| `WSIEServices` | `RestaurantProvider` protocol (`YelpEdgeProvider`, `AppleSearchProvider`, `FixtureProvider`), `RestaurantSearchCoordinator`, location, telemetry, App Attest | macOS CI |
+| `WSIEServices` | `RestaurantProvider` protocol (`YelpEdgeProvider`, `AppleSearchProvider`, `FixtureProvider`), `RestaurantSearchCoordinator`, location, telemetry (queue storage is a protocol here; the app shell adapts WSIEData to it), App Attest. No haptics: they live in `WSIEDesign`. | macOS CI |
 | `WSIEDesign` | Generated tokens, motion (Reduce Motion handled once), haptics player, components | macOS CI |
 | `WSIEFeatures` | Screens and view models | macOS CI + screenshot tour |
 
@@ -69,7 +69,7 @@ Reference patterns from the owner's other app repos live in the gitignored
 | 3 ∥ | **Engine + catalogue:** build stages 0–10 of the spec; catalogue drafted per cuisine, linted, then an adversarial allergen-review pass | `catalogue-lint` clean; sim gates pass: **0 restriction violations** over all preset combinations, median ≤ 5 questions, instant-mode variety, same seed → same trace |
 | 4 ∥ | **Edge functions:** test the old Yelp key, check dish-term search quality on ~30 dishes, deploy, record fixtures | `deno test` green; smoke returns ≥ 5 places, or key is dead and fixtures come from the documented schema |
 | 5 ∥ 6 | Data layer ∥ Design module + component gallery + screenshot workflow | Kit tests green; gallery tour passes audit; PNGs inspected |
-| 7 | Services | Coordinator table test green over {Yelp ok, 5xx, 429, timeout, malformed} × {location states} × {online, offline} |
+| 7 | Services | Coordinator table test green over {Yelp ok, empty, 5xx, 429, timeout, malformed, no key} × {Apple ok, empty, failed} × {location states} × {online, offline}; a Yelp answer empty after the whole ladder falls to the next provider (recorded as `empty`, not a failure), and `.empty` only when no provider found a place; geocoder "no match" and "could not look up" are separate states |
 | 8 | App shell, navigation, fixtures, tour registry (serial, one owner) | Tour runs on empty screens |
 | 9 ∥ | Features, one branch each: decide + reveal · nearby + map · meals (saved + history) · restrictions + settings | Each state passes the tour with 0 unwaived audit issues |
 | 10 | Hardening: failure-mode tours, privacy manifest, purpose strings, icon, Yelp display rules check, version | Full matrix green |
