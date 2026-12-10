@@ -10,9 +10,7 @@ public struct MapKitGeocoder: PlaceGeocoding {
     public init() {}
 
     public func resolve(_ text: String) async throws -> [ResolvedOrigin] {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return [] }
-        return try await Self.run(trimmed)
+        try await Self.run(text)
     }
 
     @MainActor

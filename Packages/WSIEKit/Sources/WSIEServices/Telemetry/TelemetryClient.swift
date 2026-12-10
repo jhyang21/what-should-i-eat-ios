@@ -51,7 +51,7 @@ public actor TelemetryClient: TelemetryRecording {
 
     private var enabled: Bool
     private var queue: [TelemetryEvent]
-    private var pending: (batchID: String, events: [TelemetryEvent])?
+    private var pending: TelemetryBatch?
     private var isFlushing = false
 
     /// - Parameters:
@@ -80,11 +80,14 @@ public actor TelemetryClient: TelemetryRecording {
 
         let restored = enabled ? TelemetryQueueSnapshot.restore(store.loadTelemetryQueue()) : nil
         if !enabled { store.saveTelemetryQueue(nil) }
-        var queue = restored?.queued ?? []
-        let overflow = queue.count + (restored?.pending?.events.count ?? 0) - Self.queueCapacity
-        if overflow > 0 { queue.removeFirst(min(overflow, queue.count)) }
         self.pending = restored?.pending
-        self.queue = queue
+        self.queue = Self.trimmed(restored?.queued ?? [], pending: restored?.pending)
+    }
+
+    /// `queue` with its oldest events dropped, so it and `pending` together
+    /// hold at most `queueCapacity`.
+    private static func trimmed(_ queue: [TelemetryEvent], pending: TelemetryBatch?) -> [TelemetryEvent] {
+        Array(queue.suffix(max(0, queueCapacity - (pending?.events.count ?? 0))))
     }
 
     public var isEnabled: Bool { enabled }
@@ -104,9 +107,7 @@ public actor TelemetryClient: TelemetryRecording {
 
     public func record(_ event: TelemetryEvent) {
         guard enabled else { return }
-        queue.append(event)
-        let overflow = queuedCount - Self.queueCapacity
-        if overflow > 0 { queue.removeFirst(min(overflow, queue.count)) }
+        queue = Self.trimmed(queue + [event], pending: pending)
         save()
     }
 
@@ -133,8 +134,12 @@ public actor TelemetryClient: TelemetryRecording {
 
         var accepted = 0
         var sentAny = false
+        // Once a batch went up, the flush reports that over why it stopped.
+        func finish(_ otherwise: TelemetryFlushOutcome) -> TelemetryFlushOutcome {
+            sentAny ? .sent(accepted: accepted) : otherwise
+        }
         while let batch = nextBatch() {
-            guard await reachability.isOnline() else { return sentAny ? .sent(accepted: accepted) : .offline }
+            guard await reachability.isOnline() else { return finish(.offline) }
             let outcome = await send(batch, config: config)
             // The switch may have been turned off while the request was out.
             guard enabled else { return .disabled }
@@ -149,17 +154,17 @@ public actor TelemetryClient: TelemetryRecording {
                 pending = nil
                 save()
             case .retryLater:
-                return sentAny ? .sent(accepted: accepted) : .deferred
+                return finish(.deferred)
             case .offline:
-                return sentAny ? .sent(accepted: accepted) : .offline
+                return finish(.offline)
             }
         }
-        return sentAny ? .sent(accepted: accepted) : .nothingToSend
+        return finish(.nothingToSend)
     }
 
     // MARK: - Batching
 
-    private func nextBatch() -> (batchID: String, events: [TelemetryEvent])? {
+    private func nextBatch() -> TelemetryBatch? {
         let oldest = clock.now().addingTimeInterval(-Self.maxEventAge)
         if let current = pending {
             // Resent as it was, under the same batchId. If any event aged out
@@ -175,7 +180,7 @@ public actor TelemetryClient: TelemetryRecording {
         }
         let events = Array(queue.prefix(Self.batchSize))
         queue.removeFirst(events.count)
-        let batch = (batchID: UUID().uuidString.lowercased(), events: events)
+        let batch = TelemetryBatch(batchID: UUID().uuidString.lowercased(), events: events)
         pending = batch
         // Saved before it goes out, so a relaunch resends it under this ID.
         save()
@@ -189,9 +194,9 @@ public actor TelemetryClient: TelemetryRecording {
         case offline
     }
 
-    private func send(_ batch: (batchID: String, events: [TelemetryEvent]), config: EdgeConfig) async -> SendOutcome {
+    private func send(_ batch: TelemetryBatch, config: EdgeConfig) async -> SendOutcome {
         let body = EventBatchBody(installId: installID.value, appVersion: appVersion, batchId: batch.batchID, events: batch.events)
-        guard let data = try? Self.encode(body) else { return .refused }
+        guard let data = try? EdgeJSON.encode(body) else { return .refused }
         let request = config.request(function: Self.functionName, body: data, timeout: Self.timeout)
         do {
             let (responseData, response) = try await transport.send(request)
@@ -209,11 +214,13 @@ public actor TelemetryClient: TelemetryRecording {
         }
     }
 
-    static func encode(_ body: EventBatchBody) throws -> Data {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        return try encoder.encode(body)
-    }
+}
+
+/// One batch for `wsie_event`. `batchID` stays with it across retries and
+/// relaunches, so the server stores it once.
+struct TelemetryBatch: Sendable, Equatable {
+    let batchID: String
+    let events: [TelemetryEvent]
 }
 
 /// The `wsie_event` request: these four fields and nothing else.
@@ -224,8 +231,8 @@ struct EventBatchBody: Encodable {
     let events: [TelemetryEvent]
 }
 
+/// The one field read from a 200 answer.
 struct EventBatchAnswer: Decodable {
-    let ok: Bool
     let accepted: Int
 }
 

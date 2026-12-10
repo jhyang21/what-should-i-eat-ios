@@ -35,6 +35,15 @@ public enum LocationNeed: Sendable, Hashable {
     /// The geocoder could not answer (an outage or throttling, not "no
     /// match"); offer a retry with the same text, or the current location.
     case placeLookupFailed(String)
+
+    init(_ failure: LocationFailure) {
+        switch failure {
+        case .notDetermined: self = .notDetermined
+        case .denied: self = .denied
+        case .restricted: self = .restricted
+        case .unavailable: self = .unavailable
+        }
+    }
 }
 
 /// Why a provider's answer is not the one shown.

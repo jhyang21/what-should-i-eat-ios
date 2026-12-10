@@ -74,8 +74,9 @@ public struct RestaurantSearchCoordinator: Sendable {
 
         let query = ProviderQuery(search: request.search, origin: origin.point, filters: request.filters)
         var fallbacks: [ProviderFallback] = []
-        // The first empty answer, and where its own entry sits in `fallbacks`.
-        var firstEmpty: (source: PlaceSource, result: ProviderResult, index: Int)?
+        // The first empty answer; its own `.empty` entry is the first one in
+        // `fallbacks`.
+        var firstEmpty: (source: PlaceSource, result: ProviderResult)?
         for provider in providers {
             try Task.checkCancellation()
             let key = PlaceCache.Key(query: query, source: provider.source)
@@ -100,14 +101,16 @@ public struct RestaurantSearchCoordinator: Sendable {
             let results = Self.results(provider.source, result, origin: origin, request: request,
                                        fallbacks: fallbacks, isFallback: !fallbacks.isEmpty)
             if !results.places.isEmpty { return .results(results) }
-            if firstEmpty == nil { firstEmpty = (source: provider.source, result: result, index: fallbacks.count) }
+            if firstEmpty == nil { firstEmpty = (source: provider.source, result: result) }
             fallbacks.append(ProviderFallback(source: provider.source, reason: .empty))
         }
-        guard let firstEmpty else { return .providerDown(failures: fallbacks) }
+        guard let firstEmpty, let index = fallbacks.firstIndex(where: { $0.reason == .empty }) else {
+            return .providerDown(failures: fallbacks)
+        }
         var others = fallbacks
-        others.remove(at: firstEmpty.index)
+        others.remove(at: index)
         return .empty(Self.results(firstEmpty.source, firstEmpty.result, origin: origin, request: request,
-                                   fallbacks: others, isFallback: firstEmpty.index > 0))
+                                   fallbacks: others, isFallback: index > 0))
     }
 
     private static func results(
@@ -144,6 +147,8 @@ public struct RestaurantSearchCoordinator: Sendable {
             return origin.point.isValid ? .success(origin) : .failure(.need(.unavailable))
 
         case .currentLocation:
+            // Checked here as well as in `currentLocation()`, so rule 2 holds
+            // for any `LocationProviding`.
             switch await location.authorization() {
             case .notDetermined: return .failure(.need(.notDetermined))
             case .denied: return .failure(.need(.denied))
@@ -157,12 +162,7 @@ public struct RestaurantSearchCoordinator: Sendable {
             } catch is CancellationError {
                 throw CancellationError()
             } catch let failure as LocationFailure {
-                switch failure {
-                case .notDetermined: return .failure(.need(.notDetermined))
-                case .denied: return .failure(.need(.denied))
-                case .restricted: return .failure(.need(.restricted))
-                case .unavailable: return .failure(.need(.unavailable))
-                }
+                return .failure(.need(LocationNeed(failure)))
             } catch {
                 return .failure(.need(.unavailable))
             }

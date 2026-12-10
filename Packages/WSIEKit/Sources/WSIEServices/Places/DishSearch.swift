@@ -30,17 +30,16 @@ public struct DishSearch: Sendable, Hashable {
         func clean(_ raw: String) -> String? {
             SearchTermRules.sanitize(Self.strippingQualifiers(raw, cleanQualifiers))
         }
+        // The specific term always first and the broad fallback always last
+        // (one rung when they match); alternates fill the rungs between.
         let head = clean(term).map { [$0] } ?? []
-        let tail = clean(fallback).map { [$0] } ?? []
-        let middle = alt.compactMap(clean)
-        // Keep the specific term and the broad fallback; alternates fill the
-        // rungs between them.
-        var rungs = Self.dedupe(head + middle + tail)
-        if rungs.count > Self.maxRungs, let last = tail.first {
-            rungs = Array(Self.dedupe(head + middle).filter { $0.lowercased() != last.lowercased() }
-                .prefix(Self.maxRungs - 1)) + [last]
-        }
-        ladder = Array(rungs.prefix(Self.maxRungs))
+        var tail = clean(fallback).map { [$0] } ?? []
+        if Self.dedupe(head + tail).count < head.count + tail.count { tail = [] }
+        let ends = head + tail
+        let between = Array(
+            Self.dedupe(ends + alt.compactMap(clean)).dropFirst(ends.count).prefix(Self.maxRungs - ends.count)
+        )
+        ladder = head + between + tail
     }
 
     /// The words `wsie_nearby` accepts (`SearchTermRules.edgeQualifiers`), in

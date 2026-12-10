@@ -9,14 +9,8 @@ actor SerialGate {
 
     func run<T: Sendable>(_ work: @Sendable () async throws -> T) async rethrows -> T {
         await acquire()
-        do {
-            let value = try await work()
-            release()
-            return value
-        } catch {
-            release()
-            throw error
-        }
+        defer { release() }
+        return try await work()
     }
 
     private func acquire() async {

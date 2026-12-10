@@ -304,7 +304,7 @@ struct TelemetryTests {
             .dishShown, at: Self.now, dishID: "pho-bo", mode: .guided, milliseconds: 1_200,
             questions: 4, rung: 1, source: .yelp, first: true
         ))
-        let data = try #require(TelemetryQueueSnapshot(queued: [full], pending: (batchID: "b-1", events: [full])).encoded())
+        let data = try #require(TelemetryQueueSnapshot(queued: [full], pending: TelemetryBatch(batchID: "b-1", events: [full])).encoded())
         let restored = try #require(TelemetryQueueSnapshot.restore(data))
         #expect(restored.queued == [full])
         #expect(restored.pending?.batchID == "b-1")

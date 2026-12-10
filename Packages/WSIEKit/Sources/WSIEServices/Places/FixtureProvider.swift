@@ -53,10 +53,7 @@ public final class FixtureProvider: RestaurantProvider {
         log.withLock { $0.append(query) }
         try Task.checkCancellation()
         let filters = query.filters
-        var asked = Set<PlaceRefinement>()
-        if filters.priceMax != nil { asked.insert(.cheaper) }
-        if filters.openNow { asked.insert(.openNow) }
-        let unapplied = asked.intersection(unsupported)
+        let unapplied = filters.requestedRefinements.intersection(unsupported)
         let none = ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: attribution, unappliedRefinements: unapplied)
 
         switch outcome {

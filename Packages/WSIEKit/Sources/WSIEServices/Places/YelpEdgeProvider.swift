@@ -4,8 +4,10 @@ import Foundation
 /// calls Yelp itself and never holds a Yelp key.
 ///
 /// The function walks the term ladder server-side, so one search is one
-/// request. Searches go out one at a time: an App Attest assertion's counter
-/// must rise on every call, and two in flight could arrive out of order.
+/// request. Searches go out one at a time across the whole process, however
+/// many providers exist: an App Attest assertion's counter must rise on
+/// every call, two in flight could arrive out of order, and two first
+/// searches at once would each mint and register a key.
 public struct YelpEdgeProvider: RestaurantProvider {
     public let source = PlaceSource.yelp
 
@@ -22,7 +24,8 @@ public struct YelpEdgeProvider: RestaurantProvider {
     private let installID: InstallID
     private let transport: any Transport
     private let attestor: any AppAttesting
-    private let gate = SerialGate()
+    /// One for the process: the attest key and its counter are per device.
+    private static let gate = SerialGate()
 
     /// - Parameter config: nil when the build has no Supabase URL or anon
     ///   key; every search then fails with `.notConfigured` without touching
@@ -47,16 +50,15 @@ public struct YelpEdgeProvider: RestaurantProvider {
         let request = NearbyRequestBody(query: query, installID: installID)
         let body = try Self.encode(request)
         let unapplied = query.search.qualifiers.filter { !request.sentQualifiers.contains($0) }
-        let (transport, attestor, installID) = (self.transport, self.attestor, self.installID)
 
-        return try await gate.run {
+        return try await Self.gate.run {
             let headers = await attestor.assertionHeaders(for: body, installID: installID)
-            var (data, response) = try await Self.post(body, headers: headers, config: config, transport: transport)
+            var (data, response) = try await post(body, headers: headers, config: config)
             if response.statusCode == 401 && !headers.isEmpty {
                 // Grace: a key the server no longer knows should not cost the
                 // user Yelp results. Drop it and ask once more without one.
                 await attestor.invalidate()
-                (data, response) = try await Self.post(body, headers: [:], config: config, transport: transport)
+                (data, response) = try await post(body, headers: [:], config: config)
             }
             return try Self.result(
                 data: data,
@@ -69,36 +71,28 @@ public struct YelpEdgeProvider: RestaurantProvider {
 
     // MARK: - Request
 
-    /// Sorted keys, so the same search always signs the same bytes.
+    /// The same search always signs the same bytes.
     static func encode(_ body: NearbyRequestBody) throws -> Data {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         do {
-            return try encoder.encode(body)
+            return try EdgeJSON.encode(body)
         } catch {
             throw ProviderFailure.badRequest
         }
     }
 
-    private static func post(
+    private func post(
         _ body: Data,
         headers: [String: String],
-        config: EdgeConfig,
-        transport: any Transport
+        config: EdgeConfig
     ) async throws -> (Data, HTTPURLResponse) {
-        var request = config.request(function: functionName, body: body, timeout: timeout)
+        var request = config.request(function: Self.functionName, body: body, timeout: Self.timeout)
         for (name, value) in headers.sorted(by: { $0.key < $1.key }) {
             request.setValue(value, forHTTPHeaderField: name)
         }
         do {
             return try await transport.send(request)
         } catch {
-            switch NetworkFailureKind(error) {
-            case .cancelled: throw CancellationError()
-            case .offline: throw ProviderFailure.offline
-            case .timeout: throw ProviderFailure.timeout
-            case .other: throw ProviderFailure.unavailable
-            }
+            throw NetworkFailureKind(error).providerError
         }
     }
 
@@ -160,13 +154,6 @@ enum QualifierEncoding: Sendable {
     case single
     /// All of them, in preset order, as `qualifiers`.
     case list
-
-    func sent(from edgeQualifiers: [String]) -> [String] {
-        switch self {
-        case .single: Array(edgeQualifiers.prefix(1))
-        case .list: edgeQualifiers
-        }
-    }
 }
 
 // MARK: - Wire types (supabase/functions/wsie_nearby, README "Contract")
@@ -201,14 +188,14 @@ struct NearbyRequestBody: Encodable, Equatable {
         lat = origin.latitude
         lng = origin.longitude
         terms = query.search.ladder
-        let sent = encoding.sent(from: query.search.edgeQualifiers)
+        let edge = query.search.edgeQualifiers
         switch encoding {
         case .single:
-            qualifier = sent.first
+            qualifier = edge.first
             qualifiers = nil
         case .list:
             qualifier = nil
-            qualifiers = sent.isEmpty ? nil : sent
+            qualifiers = edge.isEmpty ? nil : edge
         }
         radiusM = filters.radiusMeters
         priceMax = filters.priceMax
@@ -218,9 +205,11 @@ struct NearbyRequestBody: Encodable, Equatable {
     }
 }
 
+/// The fields read from the answer. `matchedTerm` is not one: the term comes
+/// from `rung` and the ladder sent, so it can only be a term this app asked
+/// for.
 struct NearbyResponseBody: Decodable {
     let source: String
-    let matchedTerm: String?
     let rung: Int?
     let places: [PlaceDTO]
     let attribution: AttributionDTO?

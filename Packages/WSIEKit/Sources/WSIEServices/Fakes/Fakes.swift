@@ -67,7 +67,7 @@ public struct FixedGeocoder: PlaceGeocoding {
 
     public func resolve(_ text: String) async throws -> [ResolvedOrigin] {
         if let failure { throw failure }
-        return table[text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()] ?? []
+        return table[text.lowercased()] ?? []
     }
 
     /// A city and a ZIP code near the fixture places.

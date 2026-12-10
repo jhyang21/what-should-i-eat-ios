@@ -39,6 +39,8 @@ public protocol PlaceGeocoding: Sendable {
     /// Best match first; `[]` when nothing matched.
     /// Throws `ProviderFailure.offline`, `.timeout`, `.unavailable`, or
     /// `CancellationError`.
+    ///
+    /// - Parameter text: trimmed and never empty; the coordinator sees to it.
     func resolve(_ text: String) async throws -> [ResolvedOrigin]
 }
 

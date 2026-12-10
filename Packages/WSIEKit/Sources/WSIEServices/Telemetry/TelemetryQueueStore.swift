@@ -97,7 +97,7 @@ struct TelemetryQueueSnapshot: Codable, Equatable {
         }
     }
 
-    init(queued: [TelemetryEvent], pending: (batchID: String, events: [TelemetryEvent])?) {
+    init(queued: [TelemetryEvent], pending: TelemetryBatch?) {
         version = Self.currentVersion
         self.queued = queued.map(StoredEvent.init)
         self.pending = pending.map { StoredBatch(batchID: $0.batchID, events: $0.events.map(StoredEvent.init)) }
@@ -110,16 +110,16 @@ struct TelemetryQueueSnapshot: Codable, Equatable {
     /// The queue and pending batch in `data`, or nil when there is none or
     /// it cannot be read. A pending batch with any event that fails the
     /// checks is dropped whole, since the server would refuse it.
-    static func restore(_ data: Data?) -> (queued: [TelemetryEvent], pending: (batchID: String, events: [TelemetryEvent])?)? {
+    static func restore(_ data: Data?) -> (queued: [TelemetryEvent], pending: TelemetryBatch?)? {
         guard let data,
               let snapshot = try? JSONDecoder().decode(TelemetryQueueSnapshot.self, from: data),
               snapshot.version == currentVersion
         else { return nil }
         let queued = snapshot.queued.compactMap(\.event)
-        var pending: (batchID: String, events: [TelemetryEvent])?
+        var pending: TelemetryBatch?
         if let batch = snapshot.pending, !batch.batchID.isEmpty, !batch.events.isEmpty {
             let events = batch.events.compactMap(\.event)
-            if events.count == batch.events.count { pending = (batchID: batch.batchID, events: events) }
+            if events.count == batch.events.count { pending = TelemetryBatch(batchID: batch.batchID, events: events) }
         }
         return (queued: queued, pending: pending)
     }

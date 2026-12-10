@@ -78,7 +78,8 @@ public enum ProviderFailure: Error, Sendable, Hashable {
     case notConfigured
     /// 401 `attest_failed`, even after retrying without attestation.
     case attestRejected
-    /// 400 `bad_request`: a client bug. Logged, then treated like an outage.
+    /// 400 `bad_request`: a client bug. Treated like an outage; the search's
+    /// `fallbacks` keep it apart from one.
     case badRequest
     /// Anything else the provider could not get past (DNS, TLS, an Apple
     /// search error).

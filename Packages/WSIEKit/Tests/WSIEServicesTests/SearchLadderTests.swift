@@ -15,6 +15,16 @@ struct DishSearchTests {
         #expect(search.ladder.count == DishSearch.maxRungs)
     }
 
+    @Test func theTermStaysFirstWhenItIsAlsoTheFallback() {
+        let search = DishSearch(term: "pho", alt: ["b2", "c3", "d4", "e5"], fallback: "pho")
+        #expect(search.ladder == ["pho", "b2", "c3", "d4"])
+    }
+
+    @Test func theFallbackStaysLastWhenAnAlternateRepeatsIt() {
+        let search = DishSearch(term: "pho", alt: ["vietnamese", "bun bo hue"], fallback: "vietnamese")
+        #expect(search.ladder == ["pho", "bun bo hue", "vietnamese"])
+    }
+
     @Test func duplicatesGoWhateverTheirCase() {
         let search = DishSearch(term: "Sushi", alt: ["sushi", "maki"], fallback: "SUSHI")
         #expect(search.ladder == ["Sushi", "maki"])
@@ -94,6 +104,16 @@ struct PlaceFiltersTests {
         #expect(filters.sort == .distance)
         for _ in 0..<5 { filters = filters.refined(.closer) }
         #expect(filters.radiusMeters == PlaceFilters.minimumRadiusMeters)
+    }
+
+    @Test func closerNeverWidensASmallRadius() {
+        let small = PlaceFilters(radiusMeters: 300, sort: .bestMatch, priceMax: nil, openNow: false, limit: 10)
+        #expect(small.refined(.closer).radiusMeters == 300)
+    }
+
+    @Test func requestedRefinementsFollowTheFilters() {
+        #expect(PlaceFilters.default.requestedRefinements.isEmpty)
+        #expect(PlaceFilters.default.refined(.cheaper).refined(.openNow).requestedRefinements == [.cheaper, .openNow])
     }
 
     @Test func cheaperStepsBelowTheShownPlace() {

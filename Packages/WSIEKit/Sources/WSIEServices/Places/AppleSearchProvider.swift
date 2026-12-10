@@ -70,9 +70,8 @@ public struct AppleSearchProvider: RestaurantProvider {
             if places.count >= threshold { break ladder }
         }
 
-        var unapplied = Set<PlaceRefinement>()
-        if filters.priceMax != nil { unapplied.insert(.cheaper) }
-        if filters.openNow { unapplied.insert(.openNow) }
+        // Apple has no price or opening-hours filter.
+        let unapplied = filters.requestedRefinements
 
         guard let best, !best.places.isEmpty else {
             return ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: nil, unappliedRefinements: unapplied)
@@ -169,7 +168,6 @@ enum MapKitErrors {
     /// The failure a MapKit error stands for, or nil for "found nothing"
     /// (MapKit reports an empty search as `placemarkNotFound`).
     static func failure(for error: any Error) -> (any Error)? {
-        if error is CancellationError { return CancellationError() }
         if let mapKit = error as? MKError {
             switch mapKit.code {
             case .placemarkNotFound:
@@ -180,11 +178,6 @@ enum MapKitErrors {
                 return ProviderFailure.unavailable
             }
         }
-        switch NetworkFailureKind(error) {
-        case .offline: return ProviderFailure.offline
-        case .timeout: return ProviderFailure.timeout
-        case .cancelled: return CancellationError()
-        case .other: return ProviderFailure.unavailable
-        }
+        return NetworkFailureKind(error).providerError
     }
 }

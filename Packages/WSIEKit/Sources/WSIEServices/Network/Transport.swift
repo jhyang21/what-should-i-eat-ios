@@ -71,4 +71,24 @@ enum NetworkFailureKind: Sendable, Equatable {
             self = .other
         }
     }
+
+    /// What a provider throws for this failure.
+    var providerError: any Error {
+        switch self {
+        case .cancelled: return CancellationError()
+        case .offline: return ProviderFailure.offline
+        case .timeout: return ProviderFailure.timeout
+        case .other: return ProviderFailure.unavailable
+        }
+    }
+}
+
+/// The JSON every edge request body is written in. Sorted keys, so the same
+/// value always gives the same bytes (an App Attest assertion signs them).
+enum EdgeJSON {
+    static func encode(_ value: some Encodable) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        return try encoder.encode(value)
+    }
 }

@@ -215,7 +215,8 @@ struct CoordinatorTableTests {
 
     /// The rows the empty-fallback rule added stay in the table.
     @Test func theTableCoversEveryYelpAndAppleOutcome() {
-        #expect(Self.rows.count == YelpMode.allCases.count * AppleMode.allCases.count * 3 * 2)
+        #expect(Self.rows.count == YelpMode.allCases.count * AppleMode.allCases.count
+            * LocationMode.allCases.count * NetworkMode.allCases.count)
         for apple in AppleMode.allCases {
             #expect(Self.rows.contains { $0.yelp == .empty && $0.apple == apple && $0.network == .online })
         }

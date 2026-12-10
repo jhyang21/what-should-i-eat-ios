@@ -58,119 +58,40 @@ on iOS 27.2, no Swift warnings). No open entries there.
    `x86_64-darwin` added (fastlane 2.242.0, bundler 4.0.6). Every locked gem
    allows Ruby 3.3, but no macOS `bundle install` has used it yet.
 
-## 2. WSIEServices (Phase 7, branch `services`; never compiled)
+## 2. WSIEServices (Phase 7, branch `services`)
 
 Paths are under `Packages/WSIEKit/Sources/WSIEServices/` unless they start
-with `Tests/` (under `Packages/WSIEKit/`). MapKit and DeviceCheck names were
-checked against Apple's documentation JSON on 2026-12-10; the rest is from
-memory.
+with `Tests/` (under `Packages/WSIEKit/`).
 
-MapKit (iOS 26 names)
+Proven by CI: PR #2's first run, 48650954139 (Xcode 27.2, iPhone 18 Pro on
+iOS 27.2), built WSIEServices and its tests with no errors and no
+warnings, and all 106 kit tests passed, the 126-row coordinator table
+included. That run closed the old entries for MapKit (`MKLocalSearch`,
+`MKGeocodingRequest`, `MKMapItem`, `MKError`), CoreLocation (the
+`@MainActor` service and its `nonisolated` delegate methods), DeviceCheck
+(`DCAppAttestService` from static functions), CryptoKit, the Keychain
+calls, `NWPathMonitor` in a `Sendable` class, URLSession,
+`UIApplication.open`, `Date.ISO8601FormatStyle`, regex literals, `Mutex`,
+`SerialGate`'s continuation, the Swift Testing forms and the telemetry
+actor `init`.
 
-1. `Places/AppleSearchProvider.swift:137` — `MKLocalSearch.Request`:
-   `naturalLanguageQuery`, `region`
-   (`MKCoordinateRegion(center:latitudinalMeters:longitudinalMeters:)`),
-   `resultTypes = .pointOfInterest` (`:143`), `pointOfInterestFilter =
-   MKPointOfInterestFilter(including: [.restaurant, .cafe, .bakery, .foodMarket])` (`:144`).
-2. `Places/AppleSearchProvider.swift:148` — `try await MKLocalSearch(request:).start()`
-   from a `@MainActor` static; `response.mapItems` (`:154`).
-3. `Places/AppleSearchProvider.swift:156` — `MKMapItem.location`
-   (non-optional `CLLocation` in iOS 26), `address?.shortAddress` /
-   `fullAddress` (`:160`), `url`, `identifier?.rawValue` (`:162`).
-4. `Places/AppleSearchProvider.swift:173` — `error as? MKError`; `.code`
-   cases `.placemarkNotFound` and `.loadingThrottled`.
-5. `Location/MapKitGeocoder.swift:20` — `MKGeocodingRequest(addressString:)`
-   is `init?` (checked); `try await request.mapItems` (`:23`) as an async
-   throwing property.
+Open:
 
-CoreLocation
-
-6. `Location/CoreLocationService.swift:8` — a `@MainActor` class meets the
-   nonisolated async requirements of `LocationProviding`. If Swift 6
-   refuses, mark the three methods `nonisolated` and hop to the main actor
-   inside.
-7. `Location/CoreLocationService.swift:94` — `nonisolated` delegate methods
-   that call `MainActor.assumeIsolated` (`:96`, `:102`, `:107`). The
-   manager is made on the main thread, so callbacks arrive there.
-8. `Location/CoreLocationService.swift:22` — `kCLLocationAccuracyHundredMeters`;
-   `manager.authorizationStatus` (`:26`); `requestWhenInUseAuthorization()`
-   (`:35`); `requestLocation()` (`:51`); `(error as? CLError)?.code == .denied` (`:106`).
-9. `Location/CoreLocationService.swift:32` — `withCheckedContinuation` and
-   `withCheckedThrowingContinuation` (`:48`) stored and resumed on the main
-   actor; `Task.sleep(for:)` timeout (`:53`).
-10. Run, not compile: the app's Info.plist needs
-    `NSLocationWhenInUseUsageDescription` (not added; `project.yml` is out
-    of this branch's scope).
-
-DeviceCheck, CryptoKit, Security
-
-11. `Attest/AppAttestClient.swift:128` — `DCAppAttestService.shared.isSupported`,
-    `generateKey()` (`:132`), `attestKey(_:clientDataHash:)` (`:136`),
-    `generateAssertion(_:clientDataHash:)` (`:140`) as async throws.
-    `DCAppAttestService` is not `Sendable`; the calls sit in static
-    functions so it never crosses the actor. If Swift 6 still complains,
-    move them into a `@MainActor` helper.
-12. `Attest/AppAttestClient.swift:72` — `Data(SHA256.hash(data:))`.
-13. `Attest/AppAttestClient.swift:159` — `SecItemCopyMatching` with
-    `var item: CFTypeRef?` (`:169`), `SecItemUpdate` (`:181`), `SecItemAdd`
-    (`:185`), `SecItemDelete` (`:189`),
-    `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (`:184`).
-14. Run, not compile: App Attest needs the
-    `com.apple.developer.devicecheck.appattest-environment` entitlement
-    (not added). Without it the client sends no headers, which the
-    server's grace mode accepts.
-
-Network, Foundation, UIKit
-
-15. `Network/Reachability.swift:23` — `NWPathMonitor()`; `pathUpdateHandler`
-    (`:24`) capturing a `Sendable` state box; `path.status == .satisfied`
-    (`:25`); `start(queue:)` (`:28`); `cancel()` in `deinit` (`:32`).
-16. `Network/Transport.swift:21` — `session.data(for:)`;
-    `URLSessionConfiguration.ephemeral` with `waitsForConnectivity`,
-    `requestCachePolicy` and `urlCache = nil` (`:37`).
-17. Run, not compile: `Network/Transport.swift:40` sets the session's
-    `timeoutIntervalForRequest` (15 s), and requests set their own
-    `timeoutInterval` (search 12 s, telemetry 15 s, attest registration
-    20 s). Confirm which one URLSession honours; if the session's wins,
-    raise it to 20 s.
-18. `Directions/Directions.swift:64` — `await UIApplication.shared.open(url, options: [:])`
-    returning `Bool`, from a `@MainActor` static.
-19. `Telemetry/TelemetryEvent.swift:106` —
-    `Date.ISO8601FormatStyle(includingFractionalSeconds: true, timeZone: .gmt)`;
-    expected output `2027-01-15T08:00:00.123Z` (test
-    `theTimestampIsUTCWithMilliseconds`).
-20. `Network/EdgeConfig.swift:73`, `Network/InstallID.swift:10`,
-    `Telemetry/TelemetryEvent.swift:67` — bare-slash regex literals with
-    `wholeMatch(of:)`.
-
-Swift concurrency and Swift Testing
-
-21. `Core/ServiceClock.swift:19`, `Network/Reachability.swift:45`,
-    `Fakes/Fakes.swift:26`, `Places/FixtureProvider.swift`,
-    `Telemetry/TelemetryQueueStore.swift:23` — `Mutex` from
-    `Synchronization` (iOS 18+) held in `final class ...: Sendable`.
-22. `Core/SerialGate.swift:27` — `withCheckedContinuation` whose body
-    appends to actor state; relies on its `isolation: #isolation` parameter.
-    `run` is `async rethrows` over a non-escaping `@Sendable` closure.
-23. `Tests/WSIEServicesTests/CoordinatorTableTests.swift:101` and
-    `Tests/WSIEServicesTests/SearchLadderTests.swift:47` — `@Test(arguments:)`
-    over a custom `Row` type and over `(String, String)` tuples spread into
-    two parameters; `CoordinatorTableTests.swift:370` and
-    `TelemetryTests.swift:280` over `ProviderFailure` and `Data` values.
-24. `Tests/WSIEServicesTests/YelpEdgeProviderTests.swift:241`,
-    `SearchLadderTests.swift:199`, `WSIEServicesModuleTests.swift:77` —
-    `await #expect(throws: <Equatable error value>) { ... }`.
-25. `Tests/WSIEServicesTests/YelpTermsTests.swift:12` — `type is any Encodable.Type`
-    on an `Any.Type` value, so the "not Codable" checks run at run time.
-26. `Tests/WSIEServicesTests/CoordinatorTableTests.swift:162` — a `switch`
-    over `(FallbackReason, FallbackReason?)` with `.empty?` and
-    `.failed(let x)?` patterns (`:190`); relies on the compiler proving it
-    exhaustive without a `default`.
-27. `Telemetry/TelemetryClient.swift:81` — the synchronous actor `init`
-    calls the `store` parameter (not `self.store`) and sets `pending` and
-    `queue` last, so `self` is never used before it is fully initialised.
-28. `Places/YelpEdgeProvider.swift:166` — a `switch` expression as the
-    implicit return of `QualifierEncoding.sent(from:)`.
+1. `Attest/AppAttestClient.swift:97` — `catch let error as DCError where
+   error.code == .serverUnavailable` around `attestKey`. Not yet compiled
+   (added after run 48650954139).
+2. Run, not compile: the app's Info.plist needs
+   `NSLocationWhenInUseUsageDescription` (not added; `project.yml` is out
+   of this branch's scope).
+3. Run, not compile: App Attest needs the
+   `com.apple.developer.devicecheck.appattest-environment` entitlement
+   (not added). Without it the client sends no headers, which the
+   server's grace mode accepts.
+4. Run, not compile: `Network/Transport.swift:41` sets the session's
+   `timeoutIntervalForRequest` (15 s), and requests set their own
+   `timeoutInterval` (search 12 s, telemetry 15 s, attest registration
+   20 s). Confirm which one URLSession honours; if the session's wins,
+   raise it to 20 s. Kit tests use a stub transport, so CI cannot show it.
 
 Contract notes (not compile risks)
 
@@ -178,7 +99,18 @@ Contract notes (not compile risks)
   active word in catalogue preset order and reports the unsent ones in
   `unappliedQualifiers`. Requested change for the edge-function owner:
   accept `qualifiers: [String]` (each from the same allow-list). When it
-  ships, set `YelpEdgeProvider.qualifierEncoding` (`Places/YelpEdgeProvider.swift:19`)
+  ships, set `YelpEdgeProvider.qualifierEncoding` (`Places/YelpEdgeProvider.swift:21`)
   to `.list` and add `qualifiers` to the known-field list in
   `YelpEdgeProviderTests.everyFieldSentIsOneTheContractKnows`; nothing
   else on the client changes.
+- `wsie_event` refuses a whole batch (400) when one event's `ts` is more
+  than 5 minutes ahead of the server clock. A phone whose clock runs fast
+  loses every batch it sends, since the client drops a refused batch.
+  Open question for the edge-function owner: clamp or drop the one event
+  instead of refusing the batch.
+- App Attest: Apple says to retry a `serverUnavailable` attestation later
+  "using the same key and client data hash". The client keeps the key but
+  builds a fresh hash, because the hash carries a timestamp and
+  `wsie_nearby` allows 300 s of skew. Registration also runs inline
+  before the first attested search, which can hold that search up to
+  20 s. Both are open for the edge-function owner.

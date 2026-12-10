@@ -41,7 +41,7 @@ public struct TelemetryEvent: Sendable, Hashable, Encodable {
     public let milliseconds: Int?
     /// Questions asked so far, 0–50.
     public let questions: Int?
-    /// The ladder rung places came from, 0–3.
+    /// The ladder rung places came from, 0 to `DishSearch.maxRungs - 1`.
     public let rung: Int?
     public let source: PlaceSource?
     /// First dish of the session; `dish_shown` only.
@@ -51,7 +51,8 @@ public struct TelemetryEvent: Sendable, Hashable, Encodable {
     public static let allowedSources: Set<PlaceSource> = [.yelp, .apple]
     static let maxMilliseconds = 86_400_000
     static let maxQuestions = 50
-    static let maxRung = 3
+    /// The server's rung bound; both follow the four-term ladder.
+    static let maxRung = DishSearch.maxRungs - 1
 
     public init?(
         _ type: TelemetryEventType,

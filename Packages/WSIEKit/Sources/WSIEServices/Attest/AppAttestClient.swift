@@ -1,19 +1,18 @@
 import CryptoKit
+import DeviceCheck
 import Foundation
 import Security
-
-#if canImport(DeviceCheck)
-import DeviceCheck
-#endif
 
 /// App Attest for `wsie_nearby`, in grace mode: any failure returns no
 /// headers and the search goes out unattested.
 ///
 /// Flow: generate a Secure Enclave key once, have Apple attest it, register
 /// it with `wsie_nearby` (`op: "attest"`), then sign each search body with
-/// it. An actor, so two first searches cannot mint two keys. Use `shared`:
-/// two clients over one Keychain item could each register a key and spend
-/// the server's five registrations an hour.
+/// it. Being an actor does not stop two first searches from each minting a
+/// key: an actor lets a second call in while the first waits on Apple. The
+/// caller serializes instead (`YelpEdgeProvider` runs every search through
+/// one process-wide gate), so the server's five registrations an hour are
+/// not spent on keys thrown away.
 ///
 /// Needs the App Attest entitlement
 /// (`com.apple.developer.devicecheck.appattest-environment`) on the app
@@ -37,8 +36,6 @@ public actor AppAttestClient: AppAttesting {
     public func invalidate() async {
         deleteState()
     }
-
-    #if canImport(DeviceCheck)
 
     public func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] {
         // False on every simulator.
@@ -94,7 +91,14 @@ public actor AppAttestClient: AppAttesting {
         let timestamp = Int(clock.now().timeIntervalSince1970)
         let clientDataHash = Data(SHA256.hash(data: Data("\(installID.value)|\(timestamp)".utf8)))
 
-        guard let attestation = try? await Self.attestKey(state.keyID, clientDataHash: clientDataHash) else {
+        let attestation: Data
+        do {
+            attestation = try await Self.attestKey(state.keyID, clientDataHash: clientDataHash)
+        } catch let error as DCError where error.code == .serverUnavailable {
+            // Apple's advice for this one error: try again later with the
+            // same key.
+            return .retryLater
+        } catch {
             return .rejected
         }
         let payload = AttestRegistrationBody(
@@ -103,12 +107,12 @@ public actor AppAttestClient: AppAttesting {
             attestation: attestation.base64EncodedString(),
             timestamp: timestamp
         )
-        guard let body = try? JSONEncoder().encode(payload) else { return .retryLater }
+        guard let body = try? EdgeJSON.encode(payload) else { return .retryLater }
         let request = config.request(function: YelpEdgeProvider.functionName, body: body, timeout: Self.registrationTimeout)
         // A 204 with no body: only the status matters.
-        guard let received = try? await transport.send(request) else { return .retryLater }
+        guard let response = try? await transport.send(request).1 else { return .retryLater }
 
-        switch received.1.statusCode {
+        switch response.statusCode {
         case 204:
             return .registered
         case 429:
@@ -139,12 +143,6 @@ public actor AppAttestClient: AppAttesting {
     private static func generateAssertion(_ keyID: String, clientDataHash: Data) async throws -> Data {
         try await DCAppAttestService.shared.generateAssertion(keyID, clientDataHash: clientDataHash)
     }
-
-    #else
-
-    public func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] { [:] }
-
-    #endif
 
     // MARK: - Keychain
 

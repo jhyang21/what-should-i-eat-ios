@@ -37,6 +37,9 @@ public final class CoreLocationService: NSObject, LocationProviding {
         }
     }
 
+    /// Cancelling the calling task does not end the wait: it lasts until the
+    /// fix or `fixTimeout`, since other callers may share the request. The
+    /// coordinator checks for cancellation before it asks any provider.
     public func currentLocation() async throws -> GeoPoint {
         switch Self.map(manager.authorizationStatus) {
         case .notDetermined: throw LocationFailure.notDetermined
