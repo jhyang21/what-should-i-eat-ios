@@ -1,38 +1,57 @@
-import os, sys, time, json
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from wsie_policy.engine import EngineConfig
-from wsie_policy import quicksim as Q
-from wsie_policy.catalogue import DEFAULT_ROOT
+"""Budget frontier (PROVISIONAL quick sim): hit rate against the number of
+questions for the current question rule (EIG per second) and the VOI rule,
+both with the current MMR slate, plus a pacing ablation and the cost stop.
+
+Usage: frontier.py [FAMILY] [USERS] [SEED]
+Writes results/frontier/frontier_<family>_s<seed>.{txt,json}.
+"""
+import json
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+from wsie_policy import quicksim as Q  # noqa: E402
+from wsie_policy.catalogue import DEFAULT_ROOT  # noqa: E402
+from wsie_policy.engine import EngineConfig  # noqa: E402
+from wsie_policy.personas import TASTE, TASTE_NOISY, TASTE_PICKY  # noqa: E402
+from wsie_policy.users import TRAIN  # noqa: E402
+
+FAMILIES = {p.name: p for p in [TRAIN, TASTE, TASTE_NOISY, TASTE_PICKY]}
 
 
 def main():
-    """Usage: frontier.py [catalogue_dir|-] [users] [seed] [out.json]"""
-    root = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != "-" else DEFAULT_ROOT
-    users = int(sys.argv[2]) if len(sys.argv) > 2 else 300
-    cfgs = [EngineConfig(name="baseline(spec stop)")]
-    for b in range(0, 7):
-        cfgs.append(EngineConfig(name=f"eig+mmr b{b}", stop="budget", budget=b, min_questions=0))
-        cfgs.append(EngineConfig(name=f"eig+cov b{b}", slate="coverage", stop="budget", budget=b, min_questions=0))
-        if b:
-            cfgs.append(EngineConfig(name=f"voi+cov b{b}", selector="voi", slate="coverage", stop="budget", budget=b))
-            cfgs.append(EngineConfig(name=f"voi+cov nopace b{b}", selector="voi", slate="coverage", stop="budget",
-                                     budget=b, pacing=False))
-    for c in (0.002, 0.005, 0.01, 0.02):
-        cfgs.append(EngineConfig(name=f"voi+cov cost{c}", selector="voi", slate="coverage", stop="cost",
-                                 cost_per_second=c, min_questions=1))
-    t = time.time()
-    res = Q.run(root, cfgs, users=users, seed=int(sys.argv[3]) if len(sys.argv) > 3 else 1)
-    print('time', time.time() - t)
+    fam = FAMILIES[sys.argv[1] if len(sys.argv) > 1 else "taste"]
+    users = int(sys.argv[2]) if len(sys.argv) > 2 else 400
+    seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+    b = dict(stop="budget", min_questions=0)
+    cfgs = [EngineConfig(name="baseline (spec stop, cap 6)")]
+    for n in range(1, 7):
+        cfgs.append(EngineConfig(name=f"eig+mmr b{n}", budget=n, **b))
+        cfgs.append(EngineConfig(name=f"voi+mmr b{n}", selector="voi", budget=n, **b))
+        cfgs.append(EngineConfig(name=f"voi+mmr nopace b{n}", selector="voi", budget=n, pacing=False, **b))
+    for c in (0.005, 0.01):
+        cfgs.append(EngineConfig(name=f"voi+mmr cost{c}", selector="voi", stop="cost", cost_per_second=c,
+                                 min_questions=1))
+    t0 = time.time()
+    res = Q.run(DEFAULT_ROOT, cfgs, users=users, seed=seed, params=fam)
+    lines = [f"PROVISIONAL quick sim | frontier | family {fam.name} | users {users} | seed {seed} | "
+             f"{time.time() - t0:.0f}s"]
     out = {}
     for c, r in zip(cfgs, res):
         s = Q.summarise(r)
         d = Q.paired_diff(res[0], r)
-        out[c.name] = {**s, "any_vs_base": d}
-        print(f"{c.name:28s} top {s['top']:.3f} any {s['any']:.3f} q {s['q_mean']:.2f} med {s['q_median']} "
-              f"sec {s['sec_mean']:.1f}  d_any {d[0]:+.3f} [{d[1]:+.3f},{d[2]:+.3f}]")
-    if len(sys.argv) > 4:
-        with open(sys.argv[4], "w") as f:
-            json.dump(out, f, indent=1)
+        out[c.name] = {**s, "d_any_vs_baseline": d}
+        lines.append(f"{c.name:28s} top {s['top']:.3f} any {s['any']:.3f} q {s['q_mean']:.2f} "
+                     f"sec {s['sec_bench']:5.1f}  d_any {d[0]:+.3f} [{d[1]:+.3f},{d[2]:+.3f}]")
+    print("\n".join(lines))
+    od = os.path.join(HERE, "results", "frontier")
+    os.makedirs(od, exist_ok=True)
+    with open(os.path.join(od, f"frontier_{fam.name}_s{seed}.txt"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+    with open(os.path.join(od, f"frontier_{fam.name}_s{seed}.json"), "w") as f:
+        json.dump(out, f, indent=1)
 
 
 if __name__ == "__main__":

@@ -168,6 +168,9 @@ def summarise(recs: list) -> dict:
     for m in TIME_MODELS:
         out["sec_" + m] = sum(r["sec_" + m] for r in recs) / n
         out["hit12_" + m] = sum(r["any"] and r["sec_" + m] <= PATIENCE for r in recs) / n
+    ms = sorted(r["ms_step"] for r in recs)
+    out["ms_step_median"] = ms[n // 2]
+    out["ms_step_p95"] = ms[min(n - 1, int(n * .95))]
     return out
 
 

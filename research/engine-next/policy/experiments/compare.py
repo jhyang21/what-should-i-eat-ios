@@ -77,7 +77,8 @@ def main():
         s = Q.summarise(r)
         d = Q.paired_diff(res[0], r)
         d2 = Q.paired_diff(res[0], r, "any2")
-        out["engines"][c.name] = {**s, "d_any": d, "d_any2": d2}
+        d5 = Q.paired_diff(res[1], r)   # equal budget: against baseline-b5
+        out["engines"][c.name] = {**s, "d_any": d, "d_any2": d2, "d_any_vs_b5": d5}
         print(f"{c.name:18s} {s['top']:5.3f} {s['any']:5.3f} {s['any2']:5.3f} {s['q_mean']:4.2f} {s['q_median']:3d} "
               f"{s['sec_bench']:7.1f} {s['sec_flat']:6.1f} {s['sec_hick']:6.1f} "
               f"{s['hit12_bench']:.2f}/{s['hit12_flat']:.2f}/{s['hit12_hick']:.2f}  "

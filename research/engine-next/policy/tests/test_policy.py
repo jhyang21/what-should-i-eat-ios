@@ -156,6 +156,29 @@ class PolicyTableTests(unittest.TestCase):
         self.assertEqual(getattr(s, "table_hits", 0), 1)
         self.assertLess(time.perf_counter() - t0, 0.5)
 
+    def test_pruned_table_falls_back_on_missing_paths(self):
+        cfg = EngineConfig(selector="voi", stop="budget", budget=3, min_questions=0)
+        eng = Engine(CAT, cfg)
+        ctx = C.Context(minute=19 * 60, weekend=False, month=10)
+        lp = C.log_prior(CAT, ctx)
+        allowed = list(range(len(CAT)))
+        full = PT.build(eng, [lp], allowed, budget=3, min_reach=0.0)
+        pruned = PT.build(eng, [lp], allowed, budget=3, min_reach=0.2)
+        self.assertLess(len(pruned.entries), len(full.entries))
+        self.assertTrue(set(pruned.entries) <= set(full.entries))
+        walk = Engine(CAT, EngineConfig(selector="policy", policy=pruned, stop="budget", budget=3, min_questions=0))
+        rng = random.Random(1)
+        misses = 0
+        for seed in range(6):
+            s = walk.session(ctx, allowed, seed, lp)
+            kind, plan = s.next()
+            while kind == "ask":
+                s.answer(rng.randrange(len(plan.options)))
+                kind, plan = s.next()
+            self.assertEqual(len(s.asked), 3)   # fallback keeps asking to the budget
+            misses += getattr(s, "table_misses", 0)
+        self.assertGreater(misses, 0)
+
 
 class GeneratedQuestionTests(unittest.TestCase):
     def test_every_candidate_is_answerable(self):
