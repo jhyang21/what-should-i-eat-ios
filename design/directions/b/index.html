@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B · Specials Board — What Should I Eat? visual direction</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* ===== Specials Board: screen styles. Every value is a token var. ===== */
+.phone{font-family:var(--f-text);--icon-w:2.2;--icon-cap:square;--icon-join:miter;color:var(--c-text-primary)}
+.scr{position:absolute;inset:0;padding-top:54px;display:flex;flex-direction:column}
+.topbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--s-2)}
+.tbtn{height:44px;min-width:44px;display:inline-flex;align-items:center;gap:6px;padding:0 var(--s-3);font:700 15px/20px var(--f-text);color:var(--c-text-primary);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;color:inherit}
+.muted{color:var(--c-text-secondary)}
+.rule2{border-top:3px solid var(--c-rule)}
+.rule1{border-top:1.5px solid var(--c-rule)}
+.bar{height:60px;width:100%;border-radius:var(--r-button);display:flex;align-items:center;justify-content:space-between;padding:0 var(--s-5)}
+.bar.primary{background:var(--c-accent-fill);color:var(--c-on-accent)}
+.bar.outline{box-shadow:inset 0 0 0 2px var(--c-control);color:var(--c-text-primary);height:56px}
+.press{transition:background-color var(--d-tap) linear}
+.bar.primary:active{background:var(--c-accent-fill-pressed)}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 var(--s-4);border-radius:var(--r-chip);box-shadow:inset 0 0 0 1.5px var(--c-control);color:var(--c-text-primary)}
+.chip.on{background:var(--c-selected);color:var(--c-on-selected)}
+.chips{display:flex;gap:var(--s-2);overflow:hidden;padding:0 var(--s-5)}
+
+/* ----- 1 Decide ----- */
+.decide .mast{text-align:center}
+.decide .dateline{display:flex;justify-content:space-between;align-items:center;margin:0 var(--s-5);height:34px;border-top:3px solid var(--c-rule);border-bottom:1.5px solid var(--c-rule)}
+.decide .dateline span{display:inline-flex;align-items:center;gap:6px}
+.decide h1{margin:var(--s-8) var(--s-5) 0}
+.bands{margin-top:var(--s-6);display:flex;flex-direction:column}
+.band{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--s-5)}
+.band .ty-title{font-size:24px}
+.decide .count{margin:var(--s-3) var(--s-5) 0}
+.decide .spacer{flex:1}
+.decide .bars{display:grid;gap:var(--s-3);padding:0 var(--s-5)}
+.decide .tagline{margin:var(--s-3) 0 30px;text-align:center}
+
+/* ----- 2 Question ----- */
+.q .sentence{margin:var(--s-2) var(--s-5) var(--s-5);font:500 22px/30px var(--f-text);letter-spacing:-.01em}
+.q .sentence b{font-weight:760;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.q .blank{display:inline-block;width:76px;height:4px;vertical-align:-2px;border-bottom:2.5px dashed var(--c-text-secondary)}
+.halves{position:relative;flex:1;display:flex;flex-direction:column}
+.half{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:var(--s-5);text-align:left}
+.half.a{background:var(--c-choice-a);color:var(--c-on-choice-a);justify-content:flex-end}
+.half.b{background:var(--c-choice-b);color:var(--c-on-choice-b);justify-content:flex-start}
+.half .line{font:560 17px/22px var(--f-text);margin-top:var(--s-1)}
+.half.b .line{order:-1;margin:0 0 var(--s-1)}
+.or{position:absolute;right:var(--s-5);top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;background:var(--c-bg);color:var(--c-text-primary);display:grid;place-items:center;box-shadow:0 0 0 3px var(--c-rule)}
+.q .escape{display:grid;grid-template-columns:1fr 1fr;height:60px;margin-bottom:34px;border-top:3px solid var(--c-rule)}
+.q .escape button{display:flex;align-items:center;justify-content:center;gap:8px}
+.q .escape button + button{border-left:1.5px solid var(--c-rule)}
+
+/* ----- 3 Reveal ----- */
+.rv .field{position:relative;background:var(--cu-thai-field);color:var(--cu-thai-ink);padding-top:54px;margin-top:-54px;padding-bottom:var(--s-6)}
+.rv .field .ty-label{margin:var(--s-2) var(--s-5) 0;display:flex;justify-content:space-between}
+.rv .reel{margin:var(--s-2) var(--s-5) 0;height:144px;position:relative}
+.rv .reel h1{margin:0;position:absolute;left:0;right:0;bottom:0}
+.rv .aka{margin:var(--s-2) var(--s-5) 0;font:600 17px/22px var(--f-text)}
+.rv .reason{margin:var(--s-3) var(--s-5) 0;max-width:330px}
+.diet{display:flex;align-items:flex-start;gap:8px;margin:0 var(--s-5);padding:var(--s-3) 0;border-bottom:1.5px solid var(--c-hairline);color:var(--c-positive)}
+.diet .ic{margin-top:1px}
+.rv .chips{margin-top:var(--s-4)}
+.rv .alts-h{margin:var(--s-5) var(--s-5) 0;padding-bottom:var(--s-2);border-bottom:3px solid var(--c-rule);display:flex;justify-content:space-between}
+.alts{list-style:none;margin:0 var(--s-5);padding:0}
+.alt{width:100%;height:50px;display:flex;align-items:center;gap:var(--s-3);border-bottom:1.5px solid var(--c-hairline);text-align:left}
+.alt .sw{width:10px;height:30px}
+.alt .ty-title{font-size:22px;line-height:24px;flex:1}
+.alt .tag{height:22px;padding:0 6px;display:inline-flex;align-items:center;gap:4px;background:var(--c-selected);color:var(--c-on-selected)}
+.rv .cta{margin:auto var(--s-5) 40px}
+
+/* ----- 4 Nearby ----- */
+.nb .topbar .ty-label{flex:1;text-align:center}
+.nb .map{height:292px;border-top:3px solid var(--c-rule);border-bottom:3px solid var(--c-rule);overflow:hidden}
+.nb .chips{margin-top:var(--s-3)}
+.places{list-style:none;margin:var(--s-2) var(--s-5) 0;padding:0}
+.place{display:grid;grid-template-columns:40px 1fr auto;grid-template-areas:"num name go" "num meta go" "num yelp yelp";column-gap:var(--s-3);align-items:center;padding:var(--s-3) 0;border-bottom:1.5px solid var(--c-hairline)}
+.place .ty-numeral{grid-area:num;align-self:start;margin-top:-2px}
+.place .pn{grid-area:name}.place .meta{grid-area:meta;color:var(--c-text-secondary)}.place .yelp-row{grid-area:yelp;margin-top:8px}
+.place .go{grid-area:go;height:44px;padding:0 var(--s-3);display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-button);box-shadow:inset 0 0 0 2px var(--c-control)}
+.place:first-child .go{background:var(--c-accent-fill);color:var(--c-on-accent)}
+.yelp-count{white-space:nowrap}
+
+/* ----- imagery specimens ----- */
+.spec{display:grid;grid-template-columns:repeat(8,1fr);gap:16px;background:var(--c-bg);padding:24px;width:1712px}
+.card{height:250px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.card .ty-title{font-size:34px;line-height:32px;font-stretch:62%}
+.card .ty-title.long{font-size:28px;line-height:27px}
+.card .ty-footnote{font-weight:600}
+
+/* ----- reveal moment (demo) ----- */
+.demo-wrap{display:flex;gap:48px;align-items:flex-start}
+.demo .layer{position:absolute;inset:0}
+.demo .rv{visibility:hidden}
+.demo.revealed .decide{visibility:hidden}
+.demo.revealed .rv{visibility:visible}
+.demo.revealed{--sb-color:var(--cu-thai-ink)}
+.demo .reel .it{position:absolute;left:0;right:0;bottom:0;opacity:0;margin:0}
+.demo .decide.leaving .bar.primary{background:var(--c-accent-fill-pressed)}
+.demo .decide.leaving{animation:fadeOut var(--d-fade) linear .06s both}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes flood{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fieldCycle{
+  0%{background-color:var(--cu-vietnamese-field)} 21.7%{background-color:var(--cu-korean-field)} 30.4%{background-color:var(--cu-mexican-field)}
+  40.2%{background-color:var(--cu-japanese-field)} 51.1%{background-color:var(--cu-italian-field)} 64.1%{background-color:var(--cu-indian-field)}
+  80.4%{background-color:var(--cu-american-field)} 100%{background-color:var(--cu-thai-field)}}
+@keyframes flip{0%{opacity:1;transform:translateY(-22px)}30%{opacity:1;transform:none}99%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes land{0%{opacity:1;transform:translateY(-30px)}100%{opacity:1;transform:none}}
+@keyframes fadeUp{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.demo.revealed .rv .field{animation:flood var(--d-flood) var(--ease-flood) both,fieldCycle .92s step-end both}
+.demo.revealed .reel .it{animation:flip var(--span) linear var(--at) forwards}
+.demo.revealed .reel .it.last{animation:land var(--d-land-settle) var(--ease-land) .92s forwards}
+.demo.revealed .rv .field .topbar,.demo.revealed .rv .field .ty-label{animation:fadeIn .2s linear .95s both}
+.demo.revealed .rv .aka{animation:fadeUp .24s ease-out 1.0s both}
+.demo.revealed .rv .reason{animation:fadeUp .24s ease-out 1.05s both}
+.demo.revealed .rv .field ~ *{animation:fadeUp .26s ease-out 1.12s both}
+.demo.revealed .rv .alts-h,.demo.revealed .rv .alts{animation-delay:1.18s}
+.demo.revealed .rv .cta{animation-delay:1.22s}
+@media (prefers-reduced-motion: reduce){
+  .demo .decide.leaving{animation:fadeOut var(--d-reduced-fade) linear both}
+  .demo.revealed .rv *{animation:none !important}
+  .demo.revealed .rv{animation:fadeIn var(--d-reduced-fade) linear both}
+  .demo .reel .it.last{opacity:1}
+}
+.demo-notes{max-width:620px;font:400 15px/23px "ChromeUI";color:#33302c}
+.demo-notes h3{font-size:17px;margin:0 0 6px}
+.demo-notes ol{padding-left:20px;margin:6px 0 18px}
+.demo-btns{display:flex;gap:10px;margin:0 0 18px}
+.demo-btns button{height:44px;padding:0 18px;border-radius:22px;background:#1d1b19;color:#fff;font:600 15px/1 "ChromeUI"}
+.demo-btns button.ghost{background:transparent;color:#1d1b19;box-shadow:inset 0 0 0 1.5px #1d1b19}
+</style>
+</head>
+<body class="board">
+<div class="page">
+  <div class="page-nav"><a href="../index.html">← All three directions</a> · <a href="../a/index.html">A</a> · B · <a href="../c/index.html">C</a></div>
+  <div class="head">
+    <div>
+      <div class="kicker">Direction B</div>
+      <h1>Specials Board</h1>
+      <p id="concept"></p>
+      <p><b>Voice.</b> <span id="voice"></span></p>
+    </div>
+    <div class="facts">
+      <div><b>Dish imagery</b><span id="img-approach"></span></div>
+      <div><b>Cost</b><span id="img-cost"></span></div>
+      <div><b>Risk</b><span id="img-risk"></span></div>
+      <div><b>Type</b>Archivo, one variable file (SIL OFL 1.1) with a width axis: 62% for dish names, 100% for reading, 112–118% for labels. Bundled; scales with Dynamic Type.</div>
+      <div><b>Files</b><a href="tokens.json">tokens.json</a> · <a href="tokens.css">tokens.css</a> (generated) · <a href="contrast.md">contrast.md</a></div>
+    </div>
+  </div>
+
+  <div class="board-sheet" id="board">
+    <div class="row-label">Light</div>
+    <div class="row" data-clone-dark="Dark">
+
+      <!-- 1 DECIDE -->
+      <div class="phone t-light" data-shot="01-decide-light">
+        <div class="scr decide">
+          <header class="topbar">
+            <button class="tbtn">Meals</button>
+            <span class="mast ty-label">What Should I Eat?</span>
+            <button class="tbtn">Settings</button>
+          </header>
+          <div class="dateline ty-label"><span><i data-icon="clock" data-size="16"></i>Tuesday · Lunch</span><span><i data-icon="leaf" data-size="16"></i>No peanuts</span></div>
+          <h1 class="ty-display">Lunch.<br>Let’s not make<br>it a thing.</h1>
+          <div class="bands" aria-hidden="true">
+            <div class="band" style="background:var(--cu-vietnamese-field);color:var(--cu-vietnamese-ink)"><span class="ty-title">Beef pho</span><span class="ty-label">Vietnamese</span></div>
+            <div class="band" style="background:var(--cu-korean-field);color:var(--cu-korean-ink)"><span class="ty-title">Bibimbap</span><span class="ty-label">Korean</span></div>
+            <div class="band" style="background:var(--cu-mexican-field);color:var(--cu-mexican-ink)"><span class="ty-title">Shrimp tacos</span><span class="ty-label">Mexican</span></div>
+            <div class="band" style="background:var(--cu-japanese-field);color:var(--cu-japanese-ink)"><span class="ty-title">Tonkotsu ramen</span><span class="ty-label">Japanese</span></div>
+            <div class="band" style="background:var(--cu-italian-field);color:var(--cu-italian-ink)"><span class="ty-title">Margherita</span><span class="ty-label">Italian</span></div>
+          </div>
+          <p class="count ty-footnote muted">About 400 dishes on the board. You get one.</p>
+          <div class="spacer"></div>
+          <div class="bars">
+            <button class="bar primary press ty-button">Just tell me<i data-icon="arrowR" data-size="20"></i></button>
+            <button class="bar outline press ty-button">Ask me a few things<i data-icon="arrowR" data-size="20"></i></button>
+          </div>
+          <p class="tagline ty-footnote muted">Less deciding. More enjoying.</p>
+        </div>
+      </div>
+
+      <!-- 2 QUESTION -->
+      <div class="phone t-light" data-shot="02-question-light">
+        <div class="scr q">
+          <header class="topbar">
+            <button class="tbtn" aria-label="Undo: take back spicy"><i data-icon="undo" data-size="20"></i>Undo</button>
+            <button class="iconbtn" aria-label="Stop and go back"><i data-icon="x"></i></button>
+          </header>
+          <p class="sentence" aria-label="So far: you want something warm and spicy. Next question: noodles or rice?">You want something <b>warm</b>, <b>spicy</b>, and <span class="blank"></span></p>
+          <div class="halves">
+            <button class="half a"><span class="ty-split">Noodles</span><span class="line">Slurp and twirl</span></button>
+            <span class="or ty-label" aria-hidden="true">or</span>
+            <button class="half b"><span class="ty-split">Rice</span><span class="line">Soaks up the sauce</span></button>
+          </div>
+          <div class="escape">
+            <button class="ty-button">Either</button>
+            <button class="ty-button">Not sure</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 REVEAL -->
+      <div class="phone t-light" data-shot="03-reveal-light" style="--sb-color:var(--cu-thai-ink)">
+        <div class="scr rv">
+          <div class="field">
+            <header class="topbar">
+              <button class="iconbtn" aria-label="Start over"><i data-icon="x"></i></button>
+              <button class="iconbtn" aria-label="Save for later"><i data-icon="bookmark"></i></button>
+            </header>
+            <div class="ty-label"><span>Thai · rice plate</span><span>Your pick</span></div>
+            <div class="reel"><h1 class="ty-poster">Thai basil<br>chicken</h1></div>
+            <p class="aka">Pad kra pao</p>
+            <p class="reason ty-body">Warm and spicy, and quick enough for a Tuesday lunch.</p>
+          </div>
+          <div class="diet ty-footnote"><i data-icon="leaf" data-size="18"></i><span><b>No peanuts</b> in the typical recipe; confirm with the restaurant.</span></div>
+          <div class="chips ty-callout" role="group" aria-label="Refine">
+            <button class="chip">Not this</button><button class="chip">Lighter</button><button class="chip">Cheaper</button><button class="chip">Less spicy</button><button class="chip">More like this</button>
+          </div>
+          <div class="alts-h ty-label"><span>Also on the board</span><span class="muted">Tap to swap</span></div>
+          <ul class="alts">
+            <li><button class="alt"><span class="sw" style="background:var(--cu-vietnamese-field)"></span><span class="ty-title">Beef pho</span><span class="ty-label muted">Vietnamese</span></button></li>
+            <li><button class="alt"><span class="sw" style="background:var(--cu-korean-field)"></span><span class="ty-title">Bibimbap</span><span class="ty-label muted">Korean</span></button></li>
+            <li><button class="alt"><span class="sw" style="background:var(--cu-mexican-field)"></span><span class="ty-title">Shrimp tacos</span><span class="tag ty-label"><i data-icon="shuffle" data-size="16"></i>Wildcard</span></button></li>
+          </ul>
+          <div class="cta"><button class="bar primary press ty-button">I’m having this<i data-icon="arrowR" data-size="20"></i></button></div>
+        </div>
+      </div>
+
+      <!-- 4 NEARBY -->
+      <div class="phone t-light" data-shot="04-nearby-light">
+        <div class="scr nb">
+          <header class="topbar">
+            <button class="tbtn" aria-label="Back to the dish"><i data-icon="chevL" data-size="20"></i>Dish</button>
+            <span class="ty-label">Thai basil chicken</span>
+            <span style="width:68px"></span>
+          </header>
+          <div class="map" data-map></div>
+          <div class="chips ty-callout" role="group" aria-label="Refine places">
+            <button class="chip">Closer</button><button class="chip">Cheaper</button><button class="chip on" aria-pressed="true"><i data-icon="check" data-size="16"></i>Open now</button><button class="chip">Another place</button>
+          </div>
+          <ol class="places">
+            <li class="place"><span class="ty-numeral">1</span><div class="pn ty-headline">Soi 7 Kitchen</div><div class="meta ty-footnote">0.3 mi · 6 min walk · $$</div><button class="go ty-label"><i data-icon="directions" data-size="18"></i>Directions</button><i data-yelp="4.5" data-count="318"></i></li>
+            <li class="place"><span class="ty-numeral">2</span><div class="pn ty-headline">Little Krapow</div><div class="meta ty-footnote">0.6 mi · 12 min walk · $</div><button class="go ty-label"><i data-icon="directions" data-size="18"></i>Directions</button><i data-yelp="4" data-count="142"></i></li>
+            <li class="place"><span class="ty-numeral">3</span><div class="pn ty-headline">Basil &amp; Flame</div><div class="meta ty-footnote">1.1 mi · 5 min drive · $$</div><button class="go ty-label"><i data-icon="directions" data-size="18"></i>Directions</button><i data-yelp="4.5" data-count="806"></i></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="legend"><span class="slot-eg"></span>Dashed boxes are slots for Yelp’s own logo and star images (Yelp’s display rules require their artwork). The map is a drawn placeholder; the app uses an Apple map.</div>
+  </div>
+
+  <div class="row" style="gap:40px;margin-top:14px">
+    <div class="cap"><b>Decide.</b> A dateline, one dry headline, a glimpse of the board, and two full-width bars. Meals and Settings are plain words in the corners.</div>
+    <div class="cap"><b>Question.</b> Each answer is half the screen. Progress is a sentence that fills in, not a count. Either and Not sure sit under your thumb.</div>
+    <div class="cap"><b>Reveal.</b> The dish owns the top half in its cuisine’s color. Swaps are a ruled list, like the specials under the main.</div>
+    <div class="cap"><b>Nearby.</b> A line map between heavy rules, then a numbered list. Numbers match the pins; the nearest place gets the black button.</div>
+  </div>
+
+  <div class="section" data-capture="imagery">
+    <h2>Dish cards without pictures</h2>
+    <p>Every dish is drawn from three facts the catalogue already has: name, cuisine and vessel. 24 field and ink pairs cover the cuisines. Long names drop to a smaller size at the same width (“Chicken tikka masala”).</p>
+    <div class="spec t-light" id="spec-l"></div>
+    <div class="spec t-dark" id="spec-d" style="margin-top:20px"></div>
+  </div>
+
+  <div class="section">
+    <h2>The reveal moment</h2>
+    <p>Tap “Just tell me”. The color floods up from the bottom and dish names flip past like a departures board, each a little slower than the last, until it stops on yours. About 1.2 s. With Reduce Motion on, the screen simply crossfades in.</p>
+    <div class="demo-wrap">
+      <div class="phone t-light demo" id="demo"></div>
+      <div class="demo-notes">
+        <div class="demo-btns"><button id="replay">Replay reveal</button><button class="ghost" id="reset">Back to Decide</button></div>
+        <h3>Timeline</h3>
+        <ol>
+          <li>0 ms — bar goes one step darker; haptic: heavy impact.</li>
+          <li>0–300 ms — the field floods up from the bottom edge.</li>
+          <li>120–740 ms — seven names flip past (80, 80, 90, 100, 120, 150, 180 ms each), the field color changing with each; one selection tick per flip.</li>
+          <li>920 ms — Thai basil chicken lands with a small overshoot (land spring); haptic: heavy impact, then success.</li>
+          <li>950–1220 ms — label, reason, diet line, chips, list and bar fade up. Done.</li>
+        </ol>
+        <h3>Reduce Motion</h3>
+        <p>No flood and no flipping; the finished screen crossfades in over 0.18 s. Haptics: one success.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/map.js"></script>
+<script>
+(function () {
+  // Concept copy lives in tokens.json; mirrored here so the page opens from disk without a server.
+  const T = {
+    concept: "The app is a specials board, not a menu. No pictures at all: each dish is its name, set huge in condensed Archivo on a field of its cuisine's color, the way a good chalkboard or a market sign works. The chrome is black ink on newsprint, ruled like a menu card, so the only color on screen belongs to food. Choices are whole halves of the screen, so you answer with your thumb, not your eyes. The reveal flips through names like a departures board and stops on yours.",
+    voice: "Brisk and dry, like a short-order cook who likes you. Short lines, verbs first, one deadpan joke where it saves time. Never cute, never a lecture.",
+    approach: "No pictures. A dish is typography: its name in condensed Archivo on its cuisine's color field, with a one-word vessel line and the cuisine named in small caps. About 24 field/ink pairs cover every cuisine.",
+    cost: "Lowest of the three: a few days to tune 24 color pairs and the line-breaking rules; then each new dish costs nothing. Zero image bytes, works offline, right in dark mode and with Dynamic Type.",
+    risk: "No appetite appeal from the food itself; the name and the one-line reason have to make you hungry, so dish copy needs care. Two Thai dishes look alike apart from the words. Long names need a short display name in the catalogue."
+  };
+  for (const [id, k] of [["concept","concept"],["voice","voice"],["img-approach","approach"],["img-cost","cost"],["img-risk","risk"]]) document.getElementById(id).textContent = T[k];
+})();
+
+window.beforeFrames = function () {
+  // specimen cards
+  const cards = [["thai","Thai basil chicken","Rice plate"],["vietnamese","Beef pho","Soup bowl"],["korean","Bibimbap","Rice bowl"],["mexican","Shrimp tacos","Handheld"],["japanese","Tonkotsu ramen","Noodle bowl"],["italian","Margherita","Slice"],["indian","Chicken tikka masala","Curry plate"],["american","Club sandwich","Stacked"]];
+  for (const id of ["spec-l","spec-d"]) document.getElementById(id).innerHTML = cards.map(([cu,n,v]) =>
+    `<div class="card" style="background:var(--cu-${cu}-field);color:var(--cu-${cu}-ink)"><span class="ty-label">${cu}</span><span class="ty-title${n.length > 16 ? " long" : ""}">${n}</span><span class="ty-footnote">${v}</span></div>`).join("");
+  // maps: line style, square pins
+  const pin = (x, y, n) => `<g><rect x="${x - 15}" y="${y - 15}" width="30" height="30" fill="var(--c-map-pin)"/><path d="M${x - 6} ${y + 15} h12 l-6 8z" fill="var(--c-map-pin)"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Archivo" font-stretch="62%" font-weight="800" font-size="19" fill="var(--c-on-map-pin)">${n}</text></g>`;
+  document.querySelectorAll("[data-map]").forEach((m) => m.innerHTML = placeholderMap({ w: 393, h: 292, style: "line", roadW: 2, majorW: 4, labels: [[16, 82, "Main St", 0], [212, 174, "Orchard St", 0], [16, 266, "Harbor Ave", 0]], pins: [[150, 132, 1], [262, 60, 2], [334, 196, 3]], you: [104, 196], pin }));
+  // demo phone: copy Decide + Reveal into one device, and give the reveal a reel of names
+  const demo = document.getElementById("demo");
+  const decide = document.querySelector('[data-shot="01-decide-light"] .scr').cloneNode(true);
+  const rv = document.querySelector('[data-shot="03-reveal-light"] .scr').cloneNode(true);
+  decide.classList.add("layer"); rv.classList.add("layer");
+  const reel = [["vietnamese","Beef<br>pho",120,80],["korean","Bibim-<br>bap",200,80],["mexican","Shrimp<br>tacos",280,90],["japanese","Tonkotsu<br>ramen",370,100],["italian","Pesto<br>gnocchi",470,120],["indian","Chicken<br>tikka",590,150],["american","Club<br>sandwich",740,180]];
+  rv.querySelector(".reel").innerHTML = reel.map(([cu, n, at, span]) => `<div class="it ty-poster" aria-hidden="true" style="color:var(--cu-${cu}-ink);--at:${at}ms;--span:${span}ms">${n}</div>`).join("") + `<h1 class="it last ty-poster">Thai basil<br>chicken</h1>`;
+  demo.append(decide, rv);
+};
+window.afterFrames = function () {
+  const demo = document.getElementById("demo");
+  const decide = demo.querySelector(".decide");
+  const play = () => {
+    demo.classList.remove("revealed"); decide.classList.remove("leaving");
+    void demo.offsetWidth;
+    decide.classList.add("leaving");
+    setTimeout(() => demo.classList.add("revealed"), matchMedia("(prefers-reduced-motion: reduce)").matches ? 120 : 160);
+  };
+  demo.querySelector(".bar.primary").addEventListener("click", play);
+  document.getElementById("replay").addEventListener("click", play);
+  document.getElementById("reset").addEventListener("click", () => { demo.classList.remove("revealed"); decide.classList.remove("leaving"); });
+  window.playReveal = play;
+};
+</script>
+<script src="../shared/frame.js"></script>
+</body>
+</html>
