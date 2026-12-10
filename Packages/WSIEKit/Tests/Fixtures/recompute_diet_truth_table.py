@@ -81,12 +81,6 @@ class Vocab:
         return self.close(rec.get("classes", [])) | self.close(rec.get("mayContain", []))
 
 
-def full_dish(defaults, dish):
-    out = dict(defaults)
-    out.update(dish)
-    return out
-
-
 def statuses(v, dish):
     removable = {a["remove"] for a in dish["adaptable"]}
     kept = [i for i in dish["ingredients"] if i not in removable and i in v.ing]
@@ -118,29 +112,14 @@ def statuses(v, dish):
     return out
 
 
-def rule_passes(st, excludes, pairs, allergy, adapt_ok, opt_in):
-    for c in excludes:
-        s = st[c]
-        if s == "absent":
-            continue
-        if s == "crossContact" and not allergy:
-            continue
-        if s == "adaptable" and adapt_ok and opt_in:
-            continue
-        return False
-
+def rule_passes(st, rule, opt_in):
     def present(c):
-        s = st[c]
-        if s == "absent":
-            return False
-        if s == "crossContact" and not allergy:
-            return False
-        return True
+        return st[c] != "absent" and (rule["allergy"] or st[c] != "crossContact")
 
-    for a, b in pairs:
-        if present(a) and present(b):
+    for c in rule["excludes"]:
+        if present(c) and not (st[c] == "adaptable" and rule["adapt_ok"] and opt_in):
             return False
-    return True
+    return not any(present(a) and present(b) for a, b in rule["pairs"])
 
 
 def preset_rule(v, pid):
@@ -157,7 +136,8 @@ def evaluate(v, table, dish, session):
     opt_in = session["adaptableOptIn"]
     draft = dish["review"] != "approved"
 
-    # Each active item: label, kind, rule (or None), extra.
+    # Each active item has a label and a kind: preset or classes (both carry a
+    # rule), ingredients, or miss.
     active = []
     rejected = []
     for pid in session["presets"]:
@@ -192,8 +172,7 @@ def evaluate(v, table, dish, session):
         if draft:
             ok = False
         elif item["kind"] in ("preset", "classes"):
-            r = item["rule"]
-            ok = rule_passes(st, r["excludes"], r["pairs"], r["allergy"], r["adapt_ok"], opt_in)
+            ok = rule_passes(st, item["rule"], opt_in)
         elif item["kind"] == "ingredients":
             ok = not any(i in dish["ingredients"] for i in item["ids"])
         else:
@@ -222,19 +201,16 @@ def evaluate(v, table, dish, session):
                     seen_texts.add(n["text"])
                     notices.append({"key": text_key.get(n["text"], "?" + n["text"]),
                                     "from": pid, "class": n["class"]})
-        named = set()
-        for item in active:
-            if item["kind"] in ("preset", "classes"):
-                named |= set(item["rule"]["excludes"])
-                for a, b in item["rule"]["pairs"]:
-                    named |= {a, b}
-        for c in v.classes:
-            if st[c] == "crossContact" and c in named:
-                notices.append({"key": "crossContact", "class": c})
-        excluded = set()
+        named, excluded = set(), set()
         for item in active:
             if item["kind"] in ("preset", "classes"):
                 excluded |= set(item["rule"]["excludes"])
+                for a, b in item["rule"]["pairs"]:
+                    named |= {a, b}
+        named |= excluded
+        for c in v.classes:
+            if st[c] == "crossContact" and c in named:
+                notices.append({"key": "crossContact", "class": c})
         for a in dish["adaptable"]:
             brought = v.brings(a["remove"]) if a["remove"] in v.ing else set()
             if any(st[c] == "adaptable" and c in excluded for c in brought):
@@ -287,9 +263,7 @@ def lint(v, dish):
     st = statuses(v, as_approved)
 
     def passes_preset(statuses_now, pid, opt_in):
-        r = preset_rule(v, pid)
-        return rule_passes(statuses_now, r["excludes"], r["pairs"], r["allergy"], r["adapt_ok"],
-                           opt_in)
+        return rule_passes(statuses_now, preset_rule(v, pid), opt_in)
 
     for a in dish["adaptable"]:
         if a["remove"] not in listed:
@@ -314,18 +288,8 @@ def lint(v, dish):
 def compare(rid, want, got, problems):
     for key, value in got.items():
         expected = want.get(key, [] if key == "customRejected" else None)
-        if key == "notices" and expected is None and value is None:
-            continue
         if expected != value:
             problems.append(f"{rid}: {key} table={json.dumps(expected)} recompute={json.dumps(value)}")
-
-
-def strip_texts(notices):
-    """crossContact notices carry no text in the table; compare keys and classes only."""
-    if notices is None:
-        return None
-    return [{k: v for k, v in n.items() if not (n["key"] == "crossContact" and k == "text")}
-            for n in notices]
 
 
 def main(argv):
@@ -342,7 +306,8 @@ def main(argv):
         if PARENTS in row.get("needsField", []) and not v.has_parents:
             skipped += 1
             continue
-        dish = full_dish(table["dishDefaults"], row["dish"])
+        checked += 1
+        dish = {**table["dishDefaults"], **row["dish"]}
         want = row["expect"]
         codes = lint(v, dish)
         if "lint" in want:
@@ -350,23 +315,16 @@ def main(argv):
             if want["lint"] != got_lint or want.get("rules", []) != codes:
                 problems.append(f"{rid}: lint table={want['lint']} {want.get('rules', [])} "
                                 f"recompute={got_lint} {codes}")
-            checked += 1
             continue
         if "load" in want:
             unknown = [i for i in dish["ingredients"] if i not in v.ing]
             if (want["load"] == "error") != bool(unknown):
                 problems.append(f"{rid}: load table={want['load']} recompute unknown={unknown}")
-            checked += 1
             continue
         if row.get("lintInvalid", []) != codes:
             problems.append(f"{rid}: lintInvalid table={row.get('lintInvalid', [])} recompute={codes}")
-        session = dict(table["sessionDefaults"])
-        session.update(row.get("session", {}))
-        got = evaluate(v, table, dish, session)
-        want_cmp = dict(want)
-        want_cmp["notices"] = strip_texts(want.get("notices"))
-        compare(rid, want_cmp, got, problems)
-        checked += 1
+        session = {**table["sessionDefaults"], **row.get("session", {})}
+        compare(rid, want, evaluate(v, table, dish, session), problems)
     for p in problems:
         print("MISMATCH", p)
     if skipped:

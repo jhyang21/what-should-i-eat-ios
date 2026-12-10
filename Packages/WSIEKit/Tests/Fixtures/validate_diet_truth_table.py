@@ -24,6 +24,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 
 STATUSES = {"contains", "mayContain", "adaptable", "crossContact", "absent", "unknown"}
 ROW_KEYS = {"id", "area", "spec", "about", "dish", "session", "expect", "assumes",
@@ -155,8 +156,7 @@ def check_session(where, session, vocab):
 def check_notices(where, row, expect, session, vocab, texts, synonyms):
     if not expect["passes"]:
         err(where, "a failing row asserts no notices (use null)")
-    dish = row["dish"]
-    notes = {a["remove"]: a["note"] for a in dish.get("adaptable", [])}
+    notes = {a["remove"]: a["note"] for a in row["dish"].get("adaptable", [])}
     reachable = set(session.get("presets", []))
     for typed in session.get("custom", []):
         hit = synonyms.get(" ".join(typed.lower().split()))
@@ -168,6 +168,7 @@ def check_notices(where, row, expect, session, vocab, texts, synonyms):
         if key not in NOTICE_GROUP:
             err(where, f"unknown notice key {key!r}")
             continue
+        group = NOTICE_GROUP[key]
         if key == "crossContact":
             if set(n) != {"key", "class"}:
                 err(where, "crossContact notice keys must be key and class")
@@ -175,23 +176,23 @@ def check_notices(where, row, expect, session, vocab, texts, synonyms):
                 err(where, f"crossContact notice for {n.get('class')!r} without that status")
             if SENTENCE_LABEL not in row.get("needsField", []):
                 err(where, f"crossContact notice needs needsField {SENTENCE_LABEL}")
-            order_keys.append((1, vocab["class_order"].index(n["class"])))
+            order_keys.append((group, vocab["class_order"].index(n["class"])))
         elif key == "adaptableNote":
             if notes.get(n.get("remove")) != n.get("text"):
                 err(where, "adaptableNote does not match a dish adaptable entry")
-            order_keys.append((2, 0))
+            order_keys.append((group, 0))
         elif key == "customMiss":
             if n.get("entry") not in [c.strip() for c in session.get("custom", [])]:
                 err(where, "customMiss entry is not a trimmed session entry")
             elif n.get("text") != texts["customMiss"].replace("{entry}", n["entry"]):
                 err(where, "customMiss text is wrong")
-            order_keys.append((3, 0))
+            order_keys.append((group, 0))
         else:
             if n.get("from") not in reachable:
                 err(where, f"notice {key} from an inactive preset")
             if expect["statuses"].get(n.get("class")) is None:
                 err(where, f"notice {key} for a class the row leaves absent")
-            order_keys.append((0, vocab["presets"].index(n["from"])
+            order_keys.append((group, vocab["presets"].index(n["from"])
                                if n.get("from") in vocab["presets"] else 0))
     if order_keys != sorted(order_keys):
         err(where, "notices out of order (restriction, cross-contact, adaptable, miss)")
@@ -199,11 +200,11 @@ def check_notices(where, row, expect, session, vocab, texts, synonyms):
 
 def check_filter_row(where, row, vocab, texts, synonyms):
     expect = row["expect"]
-    check_session(where, row.get("session", {}), vocab)
+    session = row.get("session", {})
+    check_session(where, session, vocab)
     if set(expect) - FILTER_EXPECT_KEYS or not (FILTER_EXPECT_KEYS - {"customRejected"}) <= set(expect):
         err(where, f"expect keys {sorted(expect)}")
         return
-    session = row.get("session", {})
     if not isinstance(expect["passes"], bool):
         err(where, "passes must be a boolean")
     if expect["passes"] != (expect["failedBy"] == []):
@@ -257,7 +258,7 @@ def main(argv):
         "class_order": [c["id"] for c in enums["allergenClasses"]],
         "presets": [r["id"] for r in enums["restrictions"]],
         "cuisines": {c["id"] for c in enums["cuisines"]},
-        "ingredients": set(table.get("ingredientsFixture", {})),
+        "ingredients": set(table["ingredientsFixture"]),
     }
     drift = ingredient_drift(table["ingredientsFixture"], args[3]) if len(args) == 4 else []
     texts = table["texts"]
@@ -387,7 +388,7 @@ def main(argv):
         if len(set(ids)) != len(ids):
             err(name, "duplicate ids")
     for entry in table["decisions"] + table["openQuestions"]:
-        where = f"{entry['id']}"
+        where = entry["id"]
         for rid in entry.get("rows", []):
             if rid not in seen:
                 err(where, f"row {rid!r} does not exist")
@@ -413,9 +414,7 @@ def main(argv):
             print("ERROR", e)
         print(f"{len(errors)} error(s)")
         return 1
-    counts = {}
-    for rid in order:
-        counts[rid[:2]] = counts.get(rid[:2], 0) + 1
+    counts = Counter(rid[:2] for rid in order)
     needing = {f: sum(f in r.get("needsField", []) for r in table["rows"]) for f in sorted(FIELDS)}
     print(f"OK: {len(order)} rows, {len(decision_ids)} decisions, {len(open_ids)} open questions")
     print(" ".join(f"{k}={v}" for k, v in counts.items()))
