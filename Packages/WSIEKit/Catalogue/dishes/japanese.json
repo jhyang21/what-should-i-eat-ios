@@ -273,9 +273,10 @@
     "ginger",
     "lemon"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "shrimp"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -439,9 +440,10 @@
     "ginger",
     "sesame_seed"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "shrimp"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -520,15 +522,15 @@
     "sesame_oil",
     "sesame_seed"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish"
+   "sometimes": [
+    "dashi_scratch",
+    "dried_scallop"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free"
    ],
    "search": {
@@ -605,9 +607,10 @@
     "ajitama",
     "nori"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "dried_scallop"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -683,6 +686,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -903,9 +909,10 @@
     "carrot",
     "sesame_seed"
    ],
-   "mayContain": [
-    "dairy"
+   "sometimes": [
+    "butter"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1054,6 +1061,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

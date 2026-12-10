@@ -920,24 +920,24 @@
     "parsley",
     "lemon"
    ],
+   "sometimes": [
+    "ground_beef",
+    "pine_nut",
+    "tzatziki"
+   ],
    "mayContain": [
-    "egg",
-    "tree_nut",
-    "meat",
-    "beef"
+    "egg"
    ],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "gluten_free",
-    "dairy_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "dolmades",
@@ -1034,7 +1034,7 @@
    "name": "Saganaki (flaming cheese)",
    "aliases": [
     "flaming cheese",
-    "fried cheese",
+    "pan-fried cheese",
     "opa cheese"
    ],
    "cuisines": [
@@ -1465,10 +1465,12 @@
     "walnut",
     "vanilla_extract"
    ],
+   "sometimes": [
+    "sesame_seed"
+   ],
    "mayContain": [
     "dairy",
-    "egg",
-    "sesame"
+    "egg"
    ],
    "crossContact": [
     "fish",

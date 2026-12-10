@@ -320,12 +320,10 @@
     "scallion",
     "parsley"
    ],
-   "mayContain": [
-    "gluten",
-    "dairy",
-    "soy",
-    "poultry"
+   "sometimes": [
+    "chicken_bouillon"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -406,7 +404,9 @@
     "hot_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

@@ -304,14 +304,17 @@
     "lettuce",
     "pickle"
    ],
+   "sometimes": [
+    "tzatziki"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -1043,9 +1046,10 @@
     "vegetable_stock",
     "salt"
    ],
-   "mayContain": [
-    "poultry"
+   "sometimes": [
+    "chicken_stock"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1275,6 +1279,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

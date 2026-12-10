@@ -665,10 +665,10 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "meat",
-    "pork"
+   "sometimes": [
+    "bacon_fat"
    ],
+   "mayContain": [],
    "crossContact": [
     "gluten"
    ],
@@ -742,11 +742,10 @@
     "butter",
     "salt"
    ],
-   "mayContain": [
-    "gluten",
-    "meat",
-    "beef"
+   "sometimes": [
+    "beef_flavoring"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1838,11 +1837,10 @@
     "vegetable_oil",
     "salt"
    ],
-   "mayContain": [
-    "dairy",
-    "meat",
-    "beef"
+   "sometimes": [
+    "beef_flavoring"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"
@@ -2455,11 +2453,10 @@
     "salt",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "dairy",
-    "meat",
-    "beef"
+   "sometimes": [
+    "beef_flavoring"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"

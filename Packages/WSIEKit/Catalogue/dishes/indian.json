@@ -1158,10 +1158,11 @@
     "cilantro",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "dairy",
-    "sesame"
+   "sometimes": [
+    "ghee",
+    "sesame_oil"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
@@ -1247,10 +1248,11 @@
     "coconut",
     "cilantro"
    ],
-   "mayContain": [
-    "dairy",
-    "sesame"
+   "sometimes": [
+    "ghee",
+    "sesame_oil"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [

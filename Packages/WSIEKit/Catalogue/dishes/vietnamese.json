@@ -65,15 +65,11 @@
     "lime",
     "jalapeno"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
     "shellfish_free",
     "sesame_free",
@@ -245,14 +241,14 @@
     "lime",
     "jalapeno"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish"
+   "sometimes": [
+    "fish_sauce",
+    "oyster_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "fish_sauce",
     "nuoc_cham",
     "shrimp_paste",
     "beef_bone_broth",
@@ -342,15 +338,11 @@
     "scallion",
     "lime"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
     "sesame_free"
    ],
@@ -432,16 +424,11 @@
     "mint",
     "lime"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "sesame_free"
-   ],
+   "claims": [],
    "search": {
     "term": "bun rieu",
     "alt": [
@@ -516,10 +503,11 @@
     "cilantro",
     "jalapeno"
    ],
-   "mayContain": [
-    "shellfish",
-    "sesame"
+   "sometimes": [
+    "oyster_sauce",
+    "sesame_oil"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -593,14 +581,14 @@
     "cilantro",
     "jalapeno"
    ],
-   "mayContain": [
-    "dairy",
-    "fish"
+   "sometimes": [
+    "butter",
+    "fish_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "fish_sauce",
     "nuoc_cham",
     "shrimp_paste",
     "pate"
@@ -691,10 +679,11 @@
     "scallion",
     "nuoc_cham"
    ],
-   "mayContain": [
-    "shellfish",
-    "sesame"
+   "sometimes": [
+    "oyster_sauce",
+    "sesame_oil"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -773,11 +762,12 @@
     "pickled_radish",
     "nuoc_cham"
    ],
-   "mayContain": [
-    "dairy",
-    "shellfish",
-    "sesame"
+   "sometimes": [
+    "oyster_sauce",
+    "sesame_oil",
+    "condensed_milk"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -851,9 +841,10 @@
     "cucumber",
     "tomato"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "oyster_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -926,14 +917,14 @@
     "vegetable_oil",
     "scallion"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish"
+   "sometimes": [
+    "fish_sauce",
+    "oyster_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "fish_sauce",
     "nuoc_cham",
     "shrimp_paste"
    ],
@@ -1208,7 +1199,7 @@
    "aliases": [
     "summer rolls",
     "salad rolls",
-    "shrimp spring rolls"
+    "shrimp summer rolls"
    ],
    "cuisines": [
     "vietnamese"
@@ -1338,6 +1329,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

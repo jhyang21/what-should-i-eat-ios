@@ -724,10 +724,10 @@
     "basil",
     "olive_oil"
    ],
-   "mayContain": [
-    "meat",
-    "pork"
+   "sometimes": [
+    "pancetta"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1355,10 +1355,10 @@
     "olive_oil",
     "parmesan"
    ],
-   "mayContain": [
-    "meat",
-    "pork"
+   "sometimes": [
+    "pancetta"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1588,9 +1588,10 @@
     "cocoa_powder",
     "vanilla_extract"
    ],
-   "mayContain": [
-    "tree_nut"
+   "sometimes": [
+    "amaretto"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],

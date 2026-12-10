@@ -137,10 +137,11 @@
     "salsa",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "fish",
-    "alcohol"
+   "sometimes": [
+    "worcestershire",
+    "beer"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -380,10 +381,10 @@
     "cheddar",
     "salsa"
    ],
-   "mayContain": [
-    "meat",
-    "pork"
+   "sometimes": [
+    "lard"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -467,9 +468,10 @@
     "sour_cream",
     "guacamole"
    ],
-   "mayContain": [
-    "fish"
+   "sometimes": [
+    "worcestershire"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -622,10 +624,10 @@
     "salsa",
     "sour_cream"
    ],
-   "mayContain": [
-    "meat",
-    "pork"
+   "sometimes": [
+    "lard"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1092,9 +1094,10 @@
     "mexican_rice",
     "refried_beans"
    ],
-   "mayContain": [
-    "fish"
+   "sometimes": [
+    "worcestershire"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1332,9 +1335,10 @@
     "cilantro",
     "lime"
    ],
-   "mayContain": [
+   "sometimes": [
     "pork"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],

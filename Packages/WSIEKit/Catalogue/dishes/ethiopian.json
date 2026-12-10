@@ -130,14 +130,13 @@
     "vegetable_oil",
     "injera"
    ],
-   "mayContain": [
-    "dairy"
-   ],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [
+   "sometimes": [
     "niter_kibbeh"
    ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
    "claims": [
     "vegetarian",
     "egg_free",
@@ -214,14 +213,13 @@
     "vegetable_oil",
     "injera"
    ],
-   "mayContain": [
-    "dairy"
-   ],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [
+   "sometimes": [
     "niter_kibbeh"
    ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
    "claims": [
     "egg_free",
     "fish_free",
@@ -302,14 +300,13 @@
     "vegetable_oil",
     "injera"
    ],
-   "mayContain": [
-    "dairy"
-   ],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [
+   "sometimes": [
     "niter_kibbeh"
    ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
    "claims": [
     "egg_free",
     "fish_free",
@@ -531,9 +528,10 @@
     "jalapeno",
     "injera"
    ],
-   "mayContain": [
-    "dairy"
+   "sometimes": [
+    "niter_kibbeh"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],

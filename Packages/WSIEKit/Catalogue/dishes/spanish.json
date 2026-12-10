@@ -218,12 +218,10 @@
     "olive_oil",
     "aioli"
    ],
-   "mayContain": [
-    "gluten",
-    "dairy",
-    "soy",
-    "poultry"
+   "sometimes": [
+    "chicken_stock"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"
@@ -377,9 +375,10 @@
     "lemon",
     "baguette"
    ],
-   "mayContain": [
-    "dairy"
+   "sometimes": [
+    "butter"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -499,7 +498,7 @@
     "lunch": 0.4,
     "afternoon": 0.5,
     "dinner": 1,
-    "late": 0.3
+    "late": 0.5
    },
    "attr": {
     "temp": 3,

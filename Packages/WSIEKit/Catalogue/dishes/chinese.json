@@ -372,9 +372,10 @@
     "scallion",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "oyster_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -967,9 +968,10 @@
     "sesame_oil",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "shrimp"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish"
    ],
@@ -1195,9 +1197,11 @@
     "cornstarch",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "oyster_sauce",
+    "shrimp"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1271,9 +1275,11 @@
     "sesame_oil",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "oyster_sauce"
+   ],
    "mayContain": [
-    "egg",
-    "shellfish"
+    "egg"
    ],
    "crossContact": [],
    "adaptable": [],
@@ -1354,7 +1360,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
     "fish_free",
     "shellfish_free"
@@ -1746,16 +1751,15 @@
     "sesame_oil",
     "black_pepper"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish"
+   "sometimes": [
+    "dried_scallop",
+    "dried_flounder"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free"
-   ],
+   "claims": [],
    "search": {
     "term": "congee",
     "alt": [
@@ -1819,17 +1823,18 @@
     "sesame_oil",
     "sesame_seed"
    ],
+   "sometimes": [
+    "lard",
+    "soy_sauce"
+   ],
    "mayContain": [
-    "egg",
-    "meat",
-    "pork"
+    "egg"
    ],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "soy_free",
     "fish_free",
     "shellfish_free"
    ],
@@ -2061,7 +2066,9 @@
    "mayContain": [
     "gluten"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -2070,8 +2077,7 @@
     "dairy_free",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free"
+    "fish_free"
    ],
    "search": {
     "term": "sesame balls",

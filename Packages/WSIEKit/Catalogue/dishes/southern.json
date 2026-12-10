@@ -287,9 +287,10 @@
     "hot_sauce",
     "black_pepper"
    ],
-   "mayContain": [
-    "fish"
+   "sometimes": [
+    "worcestershire"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -359,16 +360,15 @@
     "milk",
     "black_pepper"
    ],
-   "mayContain": [
-    "poultry"
+   "sometimes": [
+    "chicken_stock"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1200,10 +1200,10 @@
     "white_bread",
     "pickle"
    ],
-   "mayContain": [
-    "meat",
-    "pork"
+   "sometimes": [
+    "lard"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"

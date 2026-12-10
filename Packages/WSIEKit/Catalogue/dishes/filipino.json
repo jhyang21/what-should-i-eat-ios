@@ -385,10 +385,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -464,15 +461,15 @@
     "vegetable_bouillon",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "sinigang_mix"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -626,9 +623,10 @@
     "vegetable_oil",
     "sweet_chili_sauce"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "shrimp"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish"
    ],
@@ -795,11 +793,11 @@
     "coconut",
     "vanilla_extract"
    ],
+   "sometimes": [
+    "gelatin"
+   ],
    "mayContain": [
-    "gluten",
-    "meat",
-    "pork",
-    "beef"
+    "gluten"
    ],
    "crossContact": [
     "tree_nut"

@@ -52,10 +52,11 @@
     "seaweed_salad",
     "spicy_mayo"
    ],
-   "mayContain": [
-    "tree_nut",
-    "alcohol"
+   "sometimes": [
+    "inamona",
+    "mirin"
    ],
+   "mayContain": [],
    "crossContact": [
     "shellfish"
    ],
@@ -377,11 +378,12 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "fish",
-    "sesame",
-    "alcohol"
+   "sometimes": [
+    "worcestershire",
+    "sesame_oil",
+    "sherry"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],

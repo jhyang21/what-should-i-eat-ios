@@ -623,12 +623,10 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "gluten",
-    "dairy",
-    "soy",
-    "poultry"
+   "sometimes": [
+    "chicken_bouillon"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],

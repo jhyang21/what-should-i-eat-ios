@@ -69,11 +69,8 @@
     "pork_bone_broth"
    ],
    "claims": [
-    "dairy_free",
     "egg_free",
-    "fish_free",
-    "shellfish_free",
-    "kosher"
+    "shellfish_free"
    ],
    "search": {
     "term": "beef noodle soup",
@@ -146,9 +143,10 @@
     "pickled_radish",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "oyster_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -455,10 +453,11 @@
     "vegetable_oil",
     "sweet_chili_sauce"
    ],
+   "sometimes": [
+    "lard"
+   ],
    "mayContain": [
-    "dairy",
-    "meat",
-    "pork"
+    "dairy"
    ],
    "crossContact": [],
    "adaptable": [],
@@ -537,6 +536,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "soy_sauce",

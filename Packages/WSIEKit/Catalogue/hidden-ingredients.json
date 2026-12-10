@@ -726,7 +726,7 @@
       "why": "Every soup states its stock.",
       "match": {"formats": ["soup", "noodle_soup"]},
       "require": [
-        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "fish_stock", "seafood_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "asian_chicken_stock", "clam_juice"]
+        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "fish_stock", "seafood_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "clam_juice", "asian_chicken_stock"]
       ]
     },
     {
@@ -949,7 +949,7 @@
       "id": "pilaf",
       "why": "Rice pilaf is toasted in butter and cooked in stock.",
       "match": {"nameKeywords": ["pilaf", "pilav"]},
-      "require": [["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock", "vegetable_bouillon"]]
+      "require": [["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock", "vegetable_bouillon", "asian_chicken_stock"]]
     },
     {
       "id": "peking_duck",
@@ -1005,6 +1005,25 @@
       "why": "Salvadoran salsa de tomate for pupusas and yuca is cooked and seasoned with chicken bouillon.",
       "match": {"cuisines": ["salvadoran"], "ingredientsAny": ["salsa"]},
       "require": [["chicken_bouillon"]]
+    },
+    {
+      "id": "latin_bouillon_ingredients",
+      "why": "Mexican and Salvadoran kitchens season their rice and whole beans with chicken bouillon, whatever the dish is called.",
+      "match": {
+        "cuisines": ["mexican", "salvadoran"],
+        "courses": ["main", "side", "snack"],
+        "ingredientsAny": ["white_rice", "pinto_bean", "black_bean", "kidney_bean"]
+      },
+      "require": [["chicken_bouillon", "tomato_bouillon", "mexican_rice"]]
+    }
+  ],
+  "equipmentRules": [
+    {
+      "id": "fryer",
+      "why": "Restaurant fryers are shared: the same oil cooks breaded items, fish, shrimp and often pork.",
+      "nameKeywords": ["fried", "fries", "frites", "tempura", "katsu", "croquette", "croqueta", "fritter", "pakora", "samosa", "rangoon", "egg roll", "spring roll", "lumpia", "churro", "hush puppy", "hush puppies", "tostones", "wings", "nuggets", "karaage", "chicharron", "calamari", "falafel", "doughnut", "donut", "beignet", "chimichanga", "taquito", "arancini", "kibbeh", "youtiao", "sesame balls", "onion rings", "fish and chips", "corn dog"],
+      "exceptions": ["fried rice", "pan fried", "stir fried", "fresh spring roll", "fresh spring rolls", "summer roll", "summer rolls"],
+      "ingredientsAny": ["french_fries", "tempura_batter", "beer_batter", "breading_mix", "churro_dough", "egg_roll_wrapper", "lumpia_wrapper"]
     }
   ]
 }

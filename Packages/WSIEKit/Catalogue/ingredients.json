@@ -54,7 +54,8 @@
       "name": "Anchovy broth",
       "classes": ["fish", "animal_product"],
       "base": true,
-      "notes": "Korean myeolchi broth; base of many Korean soups and stews."
+      "mayContain": ["gluten", "dairy", "soy", "shellfish"],
+      "notes": "Korean anchovy stock. Many kitchens use a stock powder or pack (CJ Dasida, Chungjungone, Yuksu Time) that adds shrimp or oyster, soy, wheat and some milk, so those are may-contains."
     },
     {"id": "andouille", "name": "Andouille", "classes": ["meat", "pork", "animal_product"]},
     {"id": "angostura_bitters", "name": "Angostura bitters", "classes": ["alcohol"], "notes": "Aromatic bitters, about 45% alcohol."},
@@ -116,7 +117,8 @@
       "id": "bao_bun",
       "name": "Bao bun",
       "classes": ["gluten", "dairy", "animal_product"],
-      "notes": "Steamed buns; many doughs contain milk."
+      "mayContain": ["soy"],
+      "notes": "Steamed buns; many doughs contain milk. Some frozen buns list soy flour in the bread improver (Lee Kum Kee, itsu) and some do not (Ichiban), so soy is a may-contain."
     },
     {"id": "bara", "name": "Bara", "classes": ["gluten"], "notes": "Turmeric yeast flatbread, fried; the bread in doubles."},
     {"id": "barley", "name": "Barley", "classes": ["gluten"]},
@@ -150,7 +152,14 @@
       "notes": "Milk, butter and flour."
     },
     {"id": "beef", "name": "Beef", "classes": ["meat", "beef", "animal_product"]},
-    {"id": "beef_bone_broth", "name": "Beef bone broth", "classes": ["meat", "beef", "animal_product"], "base": true},
+    {
+      "id": "beef_bone_broth",
+      "name": "Beef bone broth",
+      "classes": ["meat", "beef", "animal_product"],
+      "base": true,
+      "mayContain": ["gluten", "dairy", "soy", "fish"],
+      "notes": "Beef bone broth (pho, gomtang, seolleongtang). Bases list soy and wheat (Minor's), some milk (Better Than Bouillon); pho bases add fish sauce (Quoc Viet). All may-contains; a pho dish lists fish sauce itself."
+    },
     {
       "id": "beef_bouillon",
       "name": "Beef bouillon",
@@ -568,9 +577,10 @@
     {
       "id": "demi_glace",
       "name": "Demi-glace",
-      "classes": ["gluten", "dairy", "meat", "beef", "alcohol", "animal_product"],
+      "classes": ["gluten", "meat", "beef", "animal_product"],
       "base": true,
-      "notes": "Veal or beef stock reduced with wine; often finished with butter and flour."
+      "mayContain": ["dairy", "soy", "alcohol"],
+      "notes": "Reduced veal or beef stock with flour. Makers disagree on milk and wine (Minor's: wheat, soy; More Than Gourmet: wheat, red wine), so dairy, soy and alcohol are may-contains."
     },
     {"id": "dende_oil", "name": "Dende oil", "classes": [], "base": true, "notes": "Red palm oil."},
     {"id": "dijon_mustard", "name": "Dijon mustard", "classes": ["alcohol"], "notes": "Traditional Dijon is made with white wine."},
@@ -592,6 +602,12 @@
     },
     {"id": "dried_anchovy", "name": "Dried anchovy", "classes": ["fish", "animal_product"]},
     {"id": "dried_chile", "name": "Dried chile", "classes": [], "notes": "Dried guajillo, ancho, arbol and similar chiles."},
+    {
+      "id": "dried_flounder",
+      "name": "Dried flounder",
+      "classes": ["fish", "animal_product"],
+      "notes": "Dried flatfish (daai deih yu), toasted and ground into Cantonese congee and wonton broth."
+    },
     {"id": "dried_scallop", "name": "Dried scallop", "classes": ["shellfish", "animal_product"]},
     {"id": "dried_shrimp", "name": "Dried shrimp", "classes": ["shellfish", "animal_product"]},
     {"id": "duck", "name": "Duck", "classes": ["poultry", "animal_product"]},
@@ -665,7 +681,8 @@
       "id": "fish_cake",
       "name": "Fish cake",
       "classes": ["gluten", "egg", "fish", "animal_product"],
-      "notes": "Kamaboko, eomuk, fish balls: fish paste usually bound with wheat starch and egg white."
+      "mayContain": ["shellfish"],
+      "notes": "Kamaboko, eomuk, fish balls: fish paste usually bound with wheat starch and egg white. Many Korean eomuk add squid or shrimp (Maangchi's recipe uses both; a Samjin fish cake pack comes with shrimp); labels vary, so shellfish is a may-contain."
     },
     {
       "id": "fish_roe",
@@ -1118,9 +1135,10 @@
     {
       "id": "mojo",
       "name": "Mojo",
-      "classes": ["meat", "pork", "animal_product"],
+      "classes": [],
       "base": true,
-      "notes": "Cuban sour-orange and garlic sauce; many cooks use lard."
+      "mayContain": ["meat", "pork"],
+      "notes": "Cuban sour-orange and garlic sauce. Most restaurants make it with olive oil; some cooks use lard, so pork is a may-contain."
     },
     {"id": "molasses", "name": "Molasses", "classes": []},
     {
@@ -1149,6 +1167,13 @@
       "name": "Naan",
       "classes": ["gluten", "dairy", "egg", "animal_product"],
       "notes": "Usually made with yogurt or milk and brushed with ghee; many recipes add egg."
+    },
+    {
+      "id": "naengmyeon_broth",
+      "name": "Packaged naengmyeon broth",
+      "classes": [],
+      "mayContain": ["gluten", "dairy", "soy", "shellfish", "meat", "beef"],
+      "notes": "Packaged cold-noodle broth (naengmyeon yuksu), which many US restaurants use. Labels vary: Nongshim's lists beef, milk, wheat and soy; a DaeRim broth lists squid, oyster and shrimp extracts. All are may-contains. Neither label lists fish or alcohol."
     },
     {
       "id": "naengmyeon_noodle",
@@ -1373,7 +1398,8 @@
       "name": "Pork bone broth",
       "classes": ["meat", "pork", "animal_product"],
       "base": true,
-      "notes": "Tonkotsu and other pork-bone broths."
+      "mayContain": ["gluten", "dairy", "soy", "sesame"],
+      "notes": "Pork bone broth (tonkotsu, Chinese soups). Foodservice tonkotsu bases list wheat and soy, most add sesame oil (Kikkoman, Lee Kum Kee), and creamy ones add milk (Wakou), so those are may-contains."
     },
     {
       "id": "pork_floss",
@@ -1613,6 +1639,12 @@
     {"id": "sichuan_peppercorn", "name": "Sichuan peppercorn", "classes": []},
     {"id": "silken_tofu", "name": "Silken tofu", "classes": ["soy"]},
     {"id": "simple_syrup", "name": "Simple syrup", "classes": []},
+    {
+      "id": "sinigang_mix",
+      "name": "Sinigang mix",
+      "classes": ["gluten", "dairy", "shellfish", "animal_product"],
+      "notes": "Tamarind soup mix (Knorr Sinigang sa Sampalok and similar), which many kitchens use in place of fresh tamarind. The Unilever Food Solutions label lists shrimp and declares milk, crustaceans and cereal containing gluten."
+    },
     {"id": "smoked_paprika", "name": "Smoked paprika", "classes": []},
     {"id": "smoked_salmon", "name": "Smoked salmon", "classes": ["fish", "animal_product"]},
     {"id": "smoked_turkey", "name": "Smoked turkey", "classes": ["poultry", "animal_product"]},

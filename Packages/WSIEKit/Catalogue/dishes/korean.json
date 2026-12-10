@@ -54,12 +54,13 @@
     "ssamjang",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "tree_nut",
-    "fish",
-    "shellfish",
-    "alcohol"
+   "sometimes": [
+    "oyster_sauce",
+    "fish_sauce",
+    "mirin",
+    "pine_nut"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -212,11 +213,12 @@
     "black_pepper",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish",
-    "alcohol"
+   "sometimes": [
+    "oyster_sauce",
+    "fish_sauce",
+    "mirin"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -298,9 +300,10 @@
     "sugar",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "alcohol"
+   "sometimes": [
+    "mirin"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [
     {
@@ -390,10 +393,12 @@
     "sesame_seed",
     "pickled_radish"
    ],
-   "mayContain": [
-    "dairy",
+   "sometimes": [
     "peanut",
-    "alcohol"
+    "mirin"
+   ],
+   "mayContain": [
+    "dairy"
    ],
    "crossContact": [
     "fish",
@@ -479,7 +484,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
     "nut_free"
    ],
@@ -564,7 +568,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free"
    ],
    "search": {
@@ -720,9 +723,10 @@
     "vegetable_oil",
     "egg"
    ],
-   "mayContain": [
-    "alcohol"
+   "sometimes": [
+    "mirin"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [
     {
@@ -807,9 +811,10 @@
     "sesame_seed",
     "sugar"
    ],
-   "mayContain": [
-    "dairy"
+   "sometimes": [
+    "butter"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -887,10 +892,10 @@
     "soy_sauce",
     "salt"
    ],
-   "mayContain": [
-    "fish",
-    "alcohol"
+   "sometimes": [
+    "naengmyeon_broth"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
@@ -901,8 +906,9 @@
     "chili_oil"
    ],
    "claims": [
-    "shellfish_free",
-    "nut_free"
+    "fish_free",
+    "nut_free",
+    "halal"
    ],
    "search": {
     "term": "naengmyeon",
@@ -967,10 +973,7 @@
     "garlic",
     "sesame_oil"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
@@ -988,6 +991,8 @@
     "tare"
    ],
    "claims": [
+    "fish_free",
+    "shellfish_free",
     "nut_free",
     "halal"
    ],
@@ -1062,14 +1067,14 @@
     "cabbage",
     "sesame_seed"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "dried_shrimp"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free",
     "halal"
    ],
@@ -1143,9 +1148,10 @@
     "soy_sauce",
     "salt"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "imitation_crab"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1484,12 +1490,13 @@
    "mayContain": [
     "soy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
-    "shellfish_free",
     "nut_free"
    ],
    "search": {

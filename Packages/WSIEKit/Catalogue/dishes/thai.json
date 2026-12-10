@@ -296,10 +296,10 @@
     "palm_sugar",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
+   "sometimes": [
+    "soy_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -377,10 +377,10 @@
     "palm_sugar",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
+   "sometimes": [
+    "soy_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -460,10 +460,10 @@
     "cardamom",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
+   "sometimes": [
+    "soy_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -536,10 +536,10 @@
     "palm_sugar",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
+   "sometimes": [
+    "soy_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],

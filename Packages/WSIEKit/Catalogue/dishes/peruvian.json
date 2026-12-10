@@ -48,10 +48,11 @@
     "garlic",
     "cilantro"
    ],
-   "mayContain": [
-    "shellfish",
-    "alcohol"
+   "sometimes": [
+    "oyster_sauce",
+    "pisco"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish"
    ],

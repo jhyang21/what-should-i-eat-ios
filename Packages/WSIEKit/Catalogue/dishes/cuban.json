@@ -48,6 +48,9 @@
     "yellow_mustard",
     "butter"
    ],
+   "sometimes": [
+    "mayonnaise"
+   ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
@@ -68,7 +71,6 @@
     "date": "2026-12-10"
    },
    "claims": [
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -285,10 +287,10 @@
     "white_wine",
     "olive_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "fish"
+   "sometimes": [
+    "worcestershire"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -509,12 +511,9 @@
    "availability": 4,
    "ingredients": [
     "yuca",
+    "mojo",
     "onion",
-    "salt",
-    "olive_oil",
-    "garlic",
-    "orange_juice",
-    "lime"
+    "salt"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -536,8 +535,6 @@
     "date": "2026-12-10"
    },
    "claims": [
-    "vegetarian",
-    "vegan",
     "gluten_free",
     "dairy_free",
     "egg_free",
@@ -545,9 +542,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ]
   },
   {

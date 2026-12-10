@@ -490,11 +490,14 @@
     "black_pepper",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "egg",
-    "alcohol"
+   "sometimes": [
+    "bearnaise"
    ],
+   "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "beef_flavoring"
@@ -569,12 +572,15 @@
     "celery",
     "bay_leaf"
    ],
-   "mayContain": [
-    "egg",
-    "meat",
-    "beef"
+   "sometimes": [
+    "beef_tallow",
+    "mayonnaise"
    ],
+   "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "beef_flavoring"
