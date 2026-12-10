@@ -28,7 +28,38 @@ TIME_MODELS = {
 }
 
 
+def _words(text) -> int:
+    return len([w for w in str(text or "").replace("_", " ").split() if w])
+
+
+def harness_seconds(asked, model: str) -> float:
+    """Approximation of the harness word-count time model (bench/costs.py, fast/middle/slow):
+    tap + seconds per word read + Hick-Hyman choice. Prompts are not kept here,
+    so a prompt counts as 6 words and a neutral option as 2."""
+    import math
+    from bench.costs import TIME_MODELS as HT
+    m = HT[model]
+    if asked.kind == "cards":
+        dishes = _G["shared"].cat.dishes
+        words = 6 + 2 + sum(_words(dishes[i].name) for i in asked.cards)
+        weighed = len(asked.cards)
+    else:
+        cq = asked.cq
+        words, weighed = 6, 0
+        for k in asked.options:
+            if cq.roles[k] in NEUTRAL:
+                words += 2
+            else:
+                words += _words(cq.phrases[k] or cq.option_ids[k])
+                weighed += 1
+        if cq.kind == "ternary":
+            weighed = 2
+    return m["tap"] + m["word"] * words + m["bit"] * math.log2(max(weighed, 1) + 1)
+
+
 def true_seconds(asked, model: str) -> float:
+    if model.startswith("h_"):
+        return harness_seconds(asked, model[2:])
     if asked.kind == "cards":
         kind, shown = "dish_pick", len(asked.cards)
     else:
@@ -138,6 +169,9 @@ def summarise(rows) -> dict:
             "cap_share": sum(1 for x in xs if x[1] >= 6) / n,
             "ms_p50": sorted(x[5] for x in xs)[(n - 1) // 2],
             "top4_15s": sum(1 for x in xs if x[4] and x[2] <= 15.0) / n,
+            # patience curve: success when patience is 8 / 30 s (no "show me now" fallback)
+            "top4_8s": sum(1 for x in xs if x[4] and x[2] <= 8.0) / n,
+            "top4_30s": sum(1 for x in xs if x[4] and x[2] <= 30.0) / n,
         }
     return out
 
@@ -153,7 +187,7 @@ def paired_diff(rows, a: str, b: str, key: int = 4) -> tuple[float, float]:
 
 
 def show(summary: dict, file=sys.stdout):
-    print(f"{'engine':28s} {'n':>5s} {'top1':>12s} {'top4':>12s} {'q_med':>5s} {'q_p90':>5s} {'cap%':>5s} {'secs':>5s} {'ms':>6s} {'t4@15s':>6s}", file=file)
+    print(f"{'engine':28s} {'n':>5s} {'top1':>12s} {'top4':>12s} {'q_med':>5s} {'q_p90':>5s} {'cap%':>5s} {'secs':>5s} {'ms':>6s} {'t4@15s':>6s} {'t4@8s':>6s} {'t4@30s':>6s}", file=file)
     for name, s in summary.items():
         print(f"{name:28s} {s['n']:5d} {s['top1']*100:6.1f}+-{s['top1_ci']*100:4.1f} {s['top4']*100:6.1f}+-{s['top4_ci']*100:4.1f} "
-              f"{s['q_median']:5d} {s['q_p90']:5d} {s['cap_share']*100:5.0f} {s['secs_mean']:5.1f} {s['ms_p50']:6.1f} {s['top4_15s']*100:6.1f}", file=file)
+              f"{s['q_median']:5d} {s['q_p90']:5d} {s['cap_share']*100:5.0f} {s['secs_mean']:5.1f} {s['ms_p50']:6.1f} {s['top4_15s']*100:6.1f} {s['top4_8s']*100:6.1f} {s['top4_30s']*100:6.1f}", file=file)

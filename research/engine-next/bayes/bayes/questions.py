@@ -5,16 +5,30 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from bench.costs import COSTS   # the harness owns question times; never copy them
-
 from .catalogue import Catalogue, evaluate
 
 NU, BETA, GAMMA = 0.15, 0.5, 0.5
 NEUTRAL = ("either", "not_sure", "none", "surprise")   # bench/costs.py NEUTRAL_ROLES
 
+# The engine's own planning guess at answer time: (fixed seconds, seconds per
+# option shown). Engines may not see the harness time model (bench/costs.py),
+# so this is the engine's belief, scored against whatever time the harness
+# charges. Values: the old harness table (spec: pair 2.0, ternary 2.5, multi
+# 4.0 at four groups; the rest a fixed look plus a look per option).
+# Owner: this prototype. Removal condition: replace with medians of the beta's
+# question_shown -> question_answered timings per kind (VALIDITY.md).
+COSTS = {
+    "pair": (2.0, 0.0),
+    "ternary": (2.5, 0.0),
+    "multi": (2.0, 0.5),
+    "dish_pick": (1.0, 0.8),
+    "rank": (1.0, 1.5),
+    "free_choice": (2.0, 0.4),
+}
+
 
 def seconds(kind: str, shown: int) -> float:
-    """Seconds for a question showing `shown` described options (bench/costs.py)."""
+    """The engine's planning guess, in seconds, for a question showing `shown` described options."""
     fixed, per = COSTS[kind]
     return fixed + per * shown
 
