@@ -6,7 +6,7 @@ Approach: a log-space Bayesian posterior over the dishes that pass a determinist
 
 ## 1. Catalogue
 
-Source files: `Packages/WSIEKit/Catalogue/dishes/<cuisine>.json`, `ingredients.json`, `questions.json`, `hidden-ingredients.json`, `synonyms.json`. `catalogue-lint --merge` writes `catalogue.json` into the `DishCatalogue` resources.
+Source files: `Packages/WSIEKit/Catalogue/dishes/<cuisine>.json`, `enums.json`, `ingredients.json`, `questions.json`, `hidden-ingredients.json`, `sentinels.json`, `synonyms.json`. `catalogue-lint --merge` writes `catalogue.json` into the `DishCatalogue` resources.
 
 Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 20–30 dishes; Tier B = 12 × 8–12. Coverage tests, not headcount, guard breadth:
 
@@ -54,28 +54,41 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
 
 ### Diet and allergen model
 
-Authors never set diet flags. Each vocabulary ingredient (about 350) carries classes, e.g. `fish_sauce → [fish]`, `ghee → [dairy]`, `worcestershire → [fish, gluten]`, `honey → [animal_product]`.
+The vocabulary files under `Packages/WSIEKit/Catalogue/` are the source of truth; `README.md` there holds the full rules. This section states what the engine and lint must do with them.
 
-Classes: `gluten, dairy, egg, peanut, tree_nut, soy, fish, shellfish, sesame, meat, poultry, pork, beef, alcohol, animal_product, blood`.
+Authors never set diet flags. Each vocabulary ingredient carries classes, e.g. `fish_sauce → [fish]`, `ghee → [dairy]`, `worcestershire → [fish, gluten]`, `honey → [animal_product]`. An ingredient may also carry `base: true` (stocks, broths, sauces, pastes, fats, doughs, batters): a kitchen cannot leave it out.
 
-Per dish and class the status is the first that applies: **contains** (derived from ingredients) → **mayContain** (authored, plus cuisine defaults: Thai, Vietnamese, Chinese, Indian add `peanut, tree_nut`) → **adaptable** → **absent** (only when `review.status == approved`) → **unknown**.
+Classes (18, from `enums.json`): `gluten, dairy, egg, peanut, tree_nut, soy, fish, shellfish, sesame, meat, poultry, pork, beef, alcohol, animal_product, blood, nonkosher_fish, animal_rennet`. `meat` = flesh of any land animal other than poultry, including reptiles, amphibians and insects. Alcohol from natural fermentation (soy sauce, miso, vinegar) is not counted.
 
-Restrictions map to class sets:
+Per dish and class the status is the first that applies: **contains** (derived from ingredients) → **mayContain** (authored, plus `cuisineMayContain` in `enums.json`) → **adaptable** → **absent** (only when `review.status == approved`) → **unknown**.
 
-| Restriction | Excludes |
+Restrictions are data (`enums.json` → `restrictions`), 12 presets. The engine hard-codes none of them. Fields:
+
+| Field | Meaning |
 |---|---|
-| Vegetarian | meat, poultry, pork, beef, fish, shellfish, blood |
-| Vegan | vegetarian set + dairy, egg, animal_product |
-| Gluten-free, Dairy-free, Egg-free, Soy-free, Shellfish-free | that class |
-| Nut allergies | peanut, tree_nut |
-| Halal | pork, alcohol, blood; adds search qualifier "halal" |
-| Kosher | pork, shellfish, blood, meat-with-dairy; adds search qualifier "kosher" |
+| `excludes[]` | classes; the dish passes only when each is **absent** |
+| `excludesTogether[][]` | class pairs; the dish fails when both classes of a pair are anything but **absent** (kosher: meat+dairy, poultry+dairy, meat+fish) |
+| `allergy` | true → `adaptable` never passes |
+| `adaptableAllowed` | true (vegetarian, vegan) → `adaptable` passes when the user opts in |
+| `searchQualifier` | word added to the place search |
+| `disclosure` | text shown with every result while the restriction is active |
+| `note` | settings-screen text on what is not counted |
+| `notices[]` | `{class, text}`; shown when the picked dish contains that class; never filters (vegetarian + `animal_rennet`) |
 
-The filter keeps a dish only when every excluded class is **absent**. `adaptable` passes only for vegetarian and vegan, only when the user opts in, never for allergies. Halal and kosher never claim certification.
+Presets: vegetarian, vegan, gluten_free, dairy_free, egg_free, soy_free, fish_free, shellfish_free, sesame_free, nut_free, halal, kosher. Halal and kosher never claim certification; no string says "halal" or "kosher" about a dish.
 
-Custom free-text entries: map through `synonyms.json` to ingredient ids ("coriander" → `cilantro`) and exclude dishes containing them. An unmapped entry becomes a case-insensitive substring exclusion on name, aliases and ingredient names, and returns a standing notice: "We can't check 'X'. Confirm with the restaurant."
+`adaptable[].remove` may name only ingredients without `base`. Lint enforces it. After removal the dish must pass on its remaining ingredients.
 
-When any restriction is active the result carries the note "Typical recipe; confirm with the restaurant." No API has a boolean "safe".
+Custom free-text entries (`synonyms.json`):
+
+1. Normalize: lower-case, fold accents, collapse spaces.
+2. Look up as typed. On a miss, strip a leading "no " and a trailing " allergy", " intolerance", "-free" or " free", then look up again.
+3. A hit yields any of: ingredient `ids` (exclude dishes that list them), `classes` (exclude like a preset, with allergy rules: mayContain and unknown fail), `preset` (apply that preset whole, so "kosher" gets `excludesTogether`).
+4. A miss becomes a case-insensitive substring exclusion on name, aliases and ingredient names, and returns a standing notice: "We can't check 'X'. Confirm with the restaurant."
+
+Name matching for sentinels and hidden-ingredient `nameKeywords` (lint): fold accents; whole words; plurals `s`, `es`, `y → ies`; `-ed` forms; exception phrases win.
+
+When any restriction is active the result carries each active restriction's `disclosure` once. No API has a boolean "safe".
 
 ### `catalogue-lint` (any error fails the build)
 
@@ -180,7 +193,7 @@ Gates live in `eval-thresholds.json`. Starred values are set from the first base
 
 | Check | Gate |
 |---|---|
-| Restriction violations: all 2¹⁰ preset combinations × random custom entries × every mode and refinement | **exactly 0** |
+| Restriction violations: all 2¹² preset combinations × random custom entries × every mode and refinement | **exactly 0** |
 | Median questions / 90th percentile | ≤ 5 / ≤ 6 |
 | Primary in A(t) at ε = .15 | ≥ 55%* |
 | Primary or an alternative in A(t) | ≥ 80%* |
@@ -198,10 +211,10 @@ Gates live in `eval-thresholds.json`. Starred values are set from the first base
 
 0. **Skeleton:** RNG, injected clock. *Same seed → same stream.*
 1. **Catalogue + lint** with a 40-dish test catalogue. *Vegan + fish sauce fails; "shrimp" in a name without shellfish fails; unknown ingredient fails; duplicate id fails; Thai curry without `absentChecked` fails.*
-2. **Hard filter.** *Property test over all restriction combinations; mayContain and unknown excluded for allergies; "coriander" → cilantro; unmapped custom entry yields the notice; halal excludes pork and alcohol.*
+2. **Hard filter.** *Property test over all restriction combinations; mayContain and unknown excluded for allergies; "coriander" → cilantro; unmapped custom entry yields the notice; halal excludes pork and alcohol; kosher fails beef with cheese and beef with Worcestershire; "kosher" typed as custom equals the preset; "peanut allergy" → class `peanut`; vegetarian + parmesan passes with the rennet notice; `adaptable` naming a `base` ingredient fails lint.*
 3. **Prior.** *07:30 Tuesday → ≥ 7 breakfast dishes in the top 10; the same instant in Tokyo and New York gives different slots; weekend brunch boost; recent-meal penalty; smaller penalty for favourites.*
 4. **Likelihoods, update, EIG, stop, pacing.** *Two-dish toy case has EIG = 1 bit; identical likelihoods → 0; β = 0 "not sure" leaves the posterior unchanged; no axis repeats; stops at the cap.*
-5. **Alternatives + reasons.** *No near-duplicates; diet note present when a restriction is active.*
+5. **Alternatives + reasons.** *No near-duplicates; disclosures present when a restriction is active.*
 6. **Refinement**, then a first sim run.
 7. **Instant mode.**
 8. **Learning.** *Reset equals cold start; decay works; one rejection does not sink a cuisine.*
@@ -226,8 +239,8 @@ public struct Session {                       // value type; every step returns 
 public struct Recommendation {
     public let primary: DishPick              // dish, reason, searchTerms (with diet qualifier)
     public let alternatives: [DishPick]       // contrast line each; one flagged wildcard
-    public let dietNote: String?              // set when any restriction is active
-    public let notices: [String]              // unmapped custom exclusions
+    public let disclosures: [String]          // one per distinct active-restriction disclosure, preset order
+    public let notices: [String]              // restriction notices for the primary dish, then unmapped custom exclusions
 }
 ```
 
