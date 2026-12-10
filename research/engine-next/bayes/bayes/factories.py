@@ -67,6 +67,27 @@ def broad(sh):
                 _g("broad.6_nor_cards", theta=0.6, width=0.03, peak=0.5, slate="noisy_or", cards=4))
 
 
+def diverse(sh):
+    """Coverage slate with one pick per cuisine (or per cuisine+format family)."""
+    return _set(sh,
+                NextConfig(name="instant_mmr", cap=0, slate="mmr"),
+                NextConfig(name="instant_cuisine", cap=0, distinct="cuisine"),
+                GRIDS,
+                _g("grids_dfamily", distinct="family"),
+                _g("grids_dcuisine", distinct="cuisine"),
+                _g("grids_dcuisine_cards", distinct="cuisine", cards=4))
+
+
+def candidates(sh):
+    """The designs left standing, run on every family and time model."""
+    return _set(sh,
+                NextConfig(name="instant_mmr", cap=0, slate="mmr"),
+                GRIDS,
+                _g("grids_mmr_cards", slate="mmr", cards=4),
+                _g("grids_mmr_cards_v02", slate="mmr", cards=4, value_per_second=0.02),
+                _g("grids_dcuisine_cards", distinct="cuisine", cards=4))
+
+
 def instant(sh):
     """No questions: the prior slate alone."""
     return _set(sh, NextConfig(name="instant_coverage", cap=0),

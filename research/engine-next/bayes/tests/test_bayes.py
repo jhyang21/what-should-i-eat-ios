@@ -42,10 +42,11 @@ def drive(engine, ctx, pick=0, limit=12):
 class Toy:
     """A 4-dish core with a hand-written kernel, for exact checks."""
 
-    def __init__(self, nbr, slate="coverage"):
+    def __init__(self, nbr, slate="coverage", groups=None):
         self.e = NextEngine.__new__(NextEngine)
         self.e.cfg = NextConfig(slate=slate, top_m=10)
         self.e.nbr = nbr
+        self.e.groups = groups
 
 
 class CoreTests(unittest.TestCase):
@@ -64,6 +65,17 @@ class CoreTests(unittest.TestCase):
         t = Toy([[(0, 0.5)], [(0, 0.5)]], slate="coverage")
         v, _ = t.e.value([1.0, 0.0], [0, 1], k=2)
         self.assertAlmostEqual(v, 0.5)
+
+    def test_distinct_groups_spread_the_slate(self):
+        # dishes 0 and 1 share a group; with the constraint the second pick moves to dish 2
+        nbr = [[(0, 1.0)], [(1, 1.0)], [(2, 1.0)]]
+        _, s = Toy(nbr).e.value([0.5, 0.4, 0.1], [0, 1, 2], k=2)
+        self.assertEqual(s, [0, 1])
+        _, s = Toy(nbr, groups=["a", "a", "b"]).e.value([0.5, 0.4, 0.1], [0, 1, 2], k=2)
+        self.assertEqual(s, [0, 2])
+        # once every group is used, repeats are allowed
+        _, s = Toy(nbr, groups=["a", "a", "b"]).e.value([0.5, 0.4, 0.1], [0, 1, 2], k=3)
+        self.assertEqual(s, [0, 2, 1])
 
     def test_value_is_positively_homogeneous(self):
         t = Toy([[(0, 1.0), (1, 0.6)], [(1, 1.0)], [(2, 0.8), (3, 1.0)], [(3, 1.0)]])

@@ -44,6 +44,7 @@ class NextConfig:
     theta: float = 0.8
     width: float = 0.0
     peak: float = 1.0                 # < 1: even the right kind of dish may not suit today
+    distinct: str = ""                # "" | family (cuisine+format) | cuisine: one slate pick per group
     # question kinds
     bank: bool = True
     grid_cuisine: bool = False
@@ -116,6 +117,14 @@ class NextEngine:
         cid = {c: k for k, c in enumerate(cells)}
         self.cell = [cid[f] for f in shared.family]
         self.ncell = len(cells)
+        # slate diversity: at most one pick per group while another group is left
+        # (a partition-matroid constraint; greedy keeps 1/2 of the best value)
+        if cfg.distinct == "family":
+            self.groups = shared.family
+        elif cfg.distinct == "cuisine":
+            self.groups = [d.cuisines[0] if d.cuisines else "" for d in cat.dishes]
+        else:
+            self.groups = None
 
     # -- kernel ---------------------------------------------------------------
     def _accept(self, x: float) -> float:
@@ -145,10 +154,13 @@ class NextEngine:
         covered: dict[int, float] = {}      # max mode: best a so far; noisy-or: P(every pick so far fails)
         chosen: list[int] = []
         total = 0.0
+        group = self.groups
+        used: set = set()
         for _ in range(min(k, len(pool))):
             best = None
+            free = group is None or any(s not in chosen and group[s] not in used for s in pool)
             for s in pool:
-                if s in chosen:
+                if s in chosen or (group is not None and free and group[s] in used):
                     continue
                 v = 0.0
                 for t, a in nbr[s]:
@@ -165,6 +177,8 @@ class NextEngine:
             if best is None:
                 break
             chosen.append(best[1])
+            if group is not None:
+                used.add(group[best[1]])
             total += best[0]
             for t, a in nbr[best[1]]:
                 if noisy:
@@ -276,7 +290,10 @@ class NextEngine:
 
     def _cards(self, st: NState, w) -> Asked:
         c = self.cfg
-        _, cards = self.value(w, st.cand, c.cards)
+        if c.slate == "mmr":                     # show the slate the user would get now
+            cards = self.recommend(st)[: c.cards]
+        else:
+            _, cards = self.value(w, st.cand, c.cards)
         sim = self.s.sim
         n = self.s.n
         k = len(cards)
