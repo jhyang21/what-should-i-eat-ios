@@ -62,19 +62,29 @@ struct SimUser {
 }
 
 extension Dish {
-    /// A copy with other attribute values, through JSON so every other
-    /// field stays as authored.
-    func replacingAttr(_ attr: [String: Int]) -> Dish {
+    /// A copy with some fields changed, through JSON so every other field
+    /// stays as authored.
+    private func editing(_ change: (inout [String: Any]) -> Void) -> Dish {
         var o = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(self)) as! [String: Any]
-        o["attr"] = attr
+        change(&o)
         return try! JSONDecoder().decode(Dish.self, from: JSONSerialization.data(withJSONObject: o))
     }
 
+    func replacingAttr(_ attr: [String: Int]) -> Dish {
+        editing { $0["attr"] = attr }
+    }
+
+    /// The dish as if an allergen reviewer had signed it off. Sim only: it
+    /// lets the restriction sweep judge draft dishes by their ingredients.
+    func approvedForSim() -> Dish {
+        editing { $0["review"] = ["status": "approved", "allergenReviewer": "wsie-sim", "date": review.date] }
+    }
+
     func copy(id: String, attr: [String: Int]) -> Dish {
-        var o = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(self)) as! [String: Any]
-        o["id"] = id
-        o["attr"] = attr
-        o["imageKey"] = "dish/" + id
-        return try! JSONDecoder().decode(Dish.self, from: JSONSerialization.data(withJSONObject: o))
+        editing {
+            $0["id"] = id
+            $0["attr"] = attr
+            $0["imageKey"] = "dish/" + id
+        }
     }
 }

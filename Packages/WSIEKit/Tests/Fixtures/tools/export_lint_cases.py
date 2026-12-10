@@ -17,9 +17,8 @@ def rules_of(d):
     itself is a repr that holds ": "."""
     got = set()
 
-    def err(rule, msg, warn=False):
-        if not warn:
-            got.add(rule)
+    def err(rule, msg):
+        got.add(rule)
     dc.check_dish(d, "american", False, err)
     return sorted(got)
 

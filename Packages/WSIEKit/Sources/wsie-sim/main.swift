@@ -5,15 +5,17 @@ import Foundation
 // wsie-sim: the offline evaluation (spec section 7).
 //
 //   wsie-sim [--seed N] [--users N] [--catalogue DIR] [--dishes PATH...]
-//            [--trace FILE] [--thresholds FILE] [--quick]
+//            [--trace FILE] [--thresholds FILE] [--quick] [--as-approved]
 //
-// Without --dishes it runs on the bundled catalogue.json. The trace holds
+// Without --dishes it runs on the bundled catalogue.json. --as-approved
+// treats draft dishes as reviewed, so the restriction sweep can judge them
+// by their ingredients; it changes nothing that ships. The trace holds
 // every simulated choice; its FNV-1a hash must match across platforms for
 // the same seed. Timing is printed but kept out of the trace.
 
 let usage = """
     usage: wsie-sim [--seed N] [--users N] [--catalogue DIR] [--dishes PATH...]
-                    [--trace FILE] [--thresholds FILE] [--quick]
+                    [--trace FILE] [--thresholds FILE] [--quick] [--as-approved]
     """
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -24,6 +26,7 @@ var dishPaths: [String] = []
 var tracePath: String?
 var thresholdsPath: String?
 var quick = false
+var asApproved = false
 
 func value(_ i: inout Int) -> String {
     i += 1
@@ -48,6 +51,7 @@ while i < args.count {
     case "--trace": tracePath = value(&i)
     case "--thresholds": thresholdsPath = value(&i)
     case "--quick": quick = true
+    case "--as-approved": asApproved = true
     case "-h", "--help":
         print(usage)
         exit(0)
@@ -58,7 +62,7 @@ while i < args.count {
     i += 1
 }
 
-let catalogue: Catalogue
+var catalogue: Catalogue
 do {
     if dishPaths.isEmpty {
         catalogue = try Catalogue.bundled()
@@ -69,6 +73,10 @@ do {
 } catch {
     print("wsie-sim: \(error)")
     exit(2)
+}
+
+if asApproved {
+    catalogue = Catalogue(vocabulary: catalogue.vocabulary, dishes: catalogue.dishes.map { $0.approvedForSim() })
 }
 
 var sim = Simulator(catalogue: catalogue, config: EngineConfig(), seed: seed)

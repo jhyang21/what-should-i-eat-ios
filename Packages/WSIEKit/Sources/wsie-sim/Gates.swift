@@ -81,8 +81,9 @@ enum Gates {
                 out.append("\(g.metric): not measured")
                 continue
             }
-            if let lo = g.min, v < lo { out.append("\(g.metric) = \(FixedFormat.fixed(v, 4)) < \(lo)") }
-            if let hi = g.max, v > hi { out.append("\(g.metric) = \(FixedFormat.fixed(v, 4)) > \(hi)") }
+            let tag = g.provisional == true ? " (provisional)" : ""
+            if let lo = g.min, v < lo { out.append("\(g.metric) = \(FixedFormat.fixed(v, 4)) < \(lo)\(tag)") }
+            if let hi = g.max, v > hi { out.append("\(g.metric) = \(FixedFormat.fixed(v, 4)) > \(hi)\(tag)") }
         }
         return out
     }

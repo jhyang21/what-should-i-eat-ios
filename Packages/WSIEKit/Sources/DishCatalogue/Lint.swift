@@ -143,7 +143,7 @@ public struct CatalogueLinter: Sendable {
                 let did: String
                 if let s = d["id"]?.string { did = s } else if d.isObject, d["id"] != nil { did = Self.pyRepr(d["id"]) } else { did = "?" }
                 for f in checkDish(d, cuisine: cuisine, ship: ship) {
-                    report.issues.append(LintIssue(path: path, dishId: did, rule: f.rule, message: f.message, isWarning: f.warning))
+                    report.issues.append(LintIssue(path: path, dishId: did, rule: f.rule, message: f.message, isWarning: false))
                 }
                 if let other = seen[did] {
                     report.issues.append(LintIssue(path: path, dishId: did, rule: "id-unique", message: "id also used in \(other)", isWarning: false))
@@ -330,13 +330,12 @@ public struct CatalogueLinter: Sendable {
     public struct Finding: Sendable, Hashable {
         public let rule: String
         public let message: String
-        public let warning: Bool
     }
 
     public func checkDish(_ d: JSONValue, cuisine: String, ship: Bool) -> [Finding] {
         var out: [Finding] = []
-        func err(_ rule: String, _ msg: String, warn: Bool = false) {
-            out.append(Finding(rule: rule, message: msg, warning: warn))
+        func err(_ rule: String, _ msg: String) {
+            out.append(Finding(rule: rule, message: msg))
         }
         guard let keys = d.objectKeys else {
             err("schema", "dish is not an object")
