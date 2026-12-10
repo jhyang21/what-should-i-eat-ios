@@ -12,17 +12,17 @@ struct YelpColumnGuardTests {
     /// step: a new column must not hold provider content.
     static let expected: [String: [String]] = [
         "settings": ["id", "install_id", "telemetry_enabled", "adaptable_opt_in", "previous_opener",
-                     "taste_reset_at"],
+                     "erase_seq", "taste_reset_seq", "activity_days"],
         "restriction_preset": ["position", "preset_id"],
         "restriction_custom": ["position", "entry"],
         "taste_event": ["id", "uid", "dish_id", "kind", "occurred_at", "session_id", "mode", "slot"],
-        "forgotten_dish": ["id", "uid", "dish_id", "forgotten_at", "updated_at"],
+        "forgotten_dish": ["id", "uid", "dish_id", "forgotten_seq", "updated_at"],
         // A saved meal keeps the place id, provider, dish id and note; the
         // rest are the row's own ids and timestamps.
         "saved_meal": ["id", "uid", "dish_id", "place_provider", "place_id", "note", "saved_at", "updated_at"],
         "meal_history": [
             "id", "uid", "dish_id", "chosen_at", "session_id", "mode", "slot", "place_provider", "place_id",
-            "confirmation", "confirmed_at", "updated_at",
+            "confirmation", "confirmed_at", "chosen_seq", "updated_at",
         ],
     ]
 

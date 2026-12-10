@@ -59,29 +59,79 @@ struct TasteEventRepositoryTests {
         #expect(try events.count() == 2)
     }
 
-    @Test("pruneExpired deletes events past the window")
+    @Test("pruneExpired deletes an expired event once enough days of activity follow its expiry")
     func pruneExpired() throws {
         let clock = TestClock()
         let events = try Fixture.store(clock: clock, config: Fixture.config(maxAgeDays: 10)).events
         #expect(try events.pruneExpired() == 0)
         try events.record(.accepted, dishId: "old", sessionId: nil, mode: .guided)
-        clock.advance(days: 11)
-        try events.record(.accepted, dishId: "new", sessionId: nil, mode: .guided)
+        clock.advance(days: 10)
+        for day in 1...EventRetention.pruneEvidenceDays {
+            #expect(try events.pruneExpired() == 0, "pruned with \(day - 1) days of evidence")
+            clock.advance(days: 1)
+            try events.record(.accepted, dishId: "new-\(day)", sessionId: nil, mode: .guided)
+        }
         #expect(try events.pruneExpired() == 1)
-        #expect(try events.count() == 1)
-        #expect(try events.engineHistory().map(\.dishId) == ["new"])
+        #expect(try events.engineHistory().map(\.dishId) == ["new-1", "new-2", "new-3"])
     }
 
-    @Test("pruneExpired refuses when the clock reads far past the newest event")
-    func pruneExpiredRefusesOnSkew() throws {
+    /// Five accepted events, then one impression under a clock 400 days
+    /// ahead: the setup for the evidence tests.
+    static func jumpedClock() throws -> (TasteEventRepository, TestClock) {
         let clock = TestClock()
         let events = try Fixture.store(clock: clock).events
-        try events.record(.accepted, dishId: "pho-bo", sessionId: nil, mode: .guided)
+        for dish in ["a", "b", "c", "d", "e"] {
+            try events.record(.accepted, dishId: dish, sessionId: nil, mode: .guided)
+        }
         clock.advance(days: 400)
-        #expect(try events.pruneExpired() == nil)
-        #expect(try events.count() == 1)
-        clock.advance(days: -400 + EventRetention.pruneClockToleranceDays)
+        try events.record(.impression, dishId: "f", sessionId: nil, mode: .guided)
+        return (events, clock)
+    }
+
+    @Test("one session under a clock set far ahead prunes nothing; days of activity after it do")
+    func pruneNeedsSustainedEvidence() throws {
+        let (events, clock) = try Self.jumpedClock()
         #expect(try events.pruneExpired() == 0)
+        #expect(try events.count() == 6)
+
+        for day in 1...3 {
+            clock.advance(days: 1)
+            try events.record(.impression, dishId: "later-\(day)", sessionId: nil, mode: .guided)
+        }
+        #expect(try events.pruneExpired() == 5)
+        #expect(try events.count() == 4)
+        let kept = try events.database.read { db in try TasteEventRepository.activityDays(db) }
+        #expect(kept.count == EventRetention.pruneEvidenceDays)
+        #expect(kept == kept.sorted(by: >))
+    }
+
+    @Test("a clock set back never prunes")
+    func clockSetBackNeverPrunes() throws {
+        let (events, clock) = try Self.jumpedClock()
+        for _ in 1...3 {
+            clock.advance(days: 1)
+            try events.record(.impression, dishId: "later", sessionId: nil, mode: .guided)
+        }
+        // Back to the first day: the days on record would allow the prune,
+        // but at the clock's time the old events are inside the window.
+        clock.advance(days: -403)
+        #expect(try events.pruneExpired() == 0)
+        #expect(try events.count() == 9)
+        clock.advance(days: 403)
+        #expect(try events.pruneExpired() == 5)
+    }
+
+    @Test("a day recorded under a clock set ahead never stands in for a real day")
+    func aheadDayIsNotEvidence() throws {
+        let (events, clock) = try Self.jumpedClock()
+        // The clock is put right: one day past the old events' expiry.
+        clock.advance(days: -34)
+        for day in 1...3 {
+            try events.record(.impression, dishId: "real-\(day)", sessionId: nil, mode: .guided)
+            #expect(try events.pruneExpired() == (day < 3 ? 0 : 5), "after \(day) real days")
+            clock.advance(days: 1)
+        }
+        #expect(try events.database.read { db in try TasteEventRepository.activityDays(db) }.count == 3)
     }
 
     @Test("the log keeps at most maxEvents, most recently recorded first")

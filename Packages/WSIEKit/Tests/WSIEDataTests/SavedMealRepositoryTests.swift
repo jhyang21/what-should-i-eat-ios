@@ -72,6 +72,19 @@ struct SavedMealRepositoryTests {
         #expect(try meals.all().count == 2)
     }
 
+    @Test("a re-save erases only when a new note replaces a different one")
+    func resaveErasesOnlyOnNewNote() throws {
+        let store = try Fixture.store()
+        try store.savedMeals.save(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        try store.savedMeals.save(dishId: "pho-bo", note: "first", sessionId: nil, mode: .guided)
+        try store.savedMeals.save(dishId: "pho-bo", note: "first", sessionId: nil, mode: .guided)
+        try store.savedMeals.save(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        #expect(try store.database.currentEraseSeq() == 0)
+        try store.savedMeals.save(dishId: "pho-bo", note: "second", sessionId: nil, mode: .guided)
+        #expect(try store.database.currentEraseSeq() == 1)
+        #expect(try store.savedMeals.meal(dishId: "pho-bo", place: nil)?.note == "second")
+    }
+
     @Test("the same dish at different places, or with no place, are separate meals")
     func distinctPlaces() throws {
         let meals = try Fixture.store().savedMeals

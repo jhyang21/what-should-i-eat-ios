@@ -35,11 +35,12 @@ public struct MealHistoryRepository: Sendable {
             try db.execute(
                 sql: """
                     INSERT INTO meal_history
-                      (uid, dish_id, chosen_at, session_id, mode, slot, place_provider, place_id, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                      (uid, dish_id, chosen_at, session_id, mode, slot, place_provider, place_id, chosen_seq,
+                       updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                 arguments: [uid, dishId, time, sessionId, mode.rawValue, slot,
-                            place?.source.rawValue, place?.id, time])
+                            place?.source.rawValue, place?.id, try AppDatabase.eraseSeq(db), time])
             try events.insert(db, kind: .accepted, dishId: dishId, sessionId: sessionId, mode: mode, slot: slot,
                               at: now)
             guard let entry = try Self.fetch(db, uid: uid) else { throw MissingRow(table: "meal_history", key: uid) }
@@ -47,17 +48,27 @@ public struct MealHistoryRepository: Sendable {
         }
     }
 
-    /// Sets the place the user went to (after "Directions"). Returns false
+    /// Sets the place the user went to (after "Directions"). Replacing a
+    /// different place erases the old one from the files. Returns false
     /// when no entry has that id.
     @discardableResult
     public func attachPlace(_ place: PlaceRef, to id: MealHistoryEntry.ID) throws -> Bool {
         let time = clock.now().timeIntervalSince1970
-        return try database.write { db in
+        return try database.write(erasingIf: { db in
+            // The raw columns, not `fetch`: a row this build cannot map (a
+            // newer mode) still takes the place, and any stored part that
+            // differs counts as replaced.
+            guard let old = try Row.fetchOne(
+                db, sql: "SELECT place_provider, place_id FROM meal_history WHERE uid = ?", arguments: [id])
+            else { return (false, false) }
+            let source: String? = old["place_provider"]
+            let placeId: String? = old["place_id"]
             try db.execute(
                 sql: "UPDATE meal_history SET place_provider = ?, place_id = ?, updated_at = ? WHERE uid = ?",
                 arguments: [place.source.rawValue, place.id, time, id])
-            return db.changesCount > 0
-        }
+            let replaced = (source != nil || placeId != nil) && (source != place.source.rawValue || placeId != place.id)
+            return (true, replaced)
+        })
     }
 
     /// Records the answer to "Did you eat it?". Only a pending entry takes
@@ -71,16 +82,20 @@ public struct MealHistoryRepository: Sendable {
     /// so the erase holds; the entry is still marked eaten.
     @discardableResult
     public func confirm(_ id: MealHistoryEntry.ID, ate: Bool) throws -> Bool {
-        let time = clock.now().timeIntervalSince1970
+        let now = clock.now()
+        let time = now.timeIntervalSince1970
         return try database.write { db in
             guard let entry = try Self.fetch(db, uid: id), entry.confirmation == .pending else { return false }
             let answer: MealConfirmation = ate ? .eaten : .notEaten
             try db.execute(
                 sql: "UPDATE meal_history SET confirmation = ?, confirmed_at = ?, updated_at = ? WHERE uid = ?",
                 arguments: [answer.rawValue, time, time, id])
-            if ate, try TasteEventRepository.mayLearn(db, dishId: entry.dishId, chosenAt: entry.chosenAt) {
+            let chosenSeq = try Int64.fetchOne(
+                db, sql: "SELECT chosen_seq FROM meal_history WHERE uid = ?", arguments: [id]) ?? 0
+            if ate, try TasteEventRepository.mayLearn(db, dishId: entry.dishId, chosenSeq: chosenSeq) {
                 try events.insert(db, kind: .confirmedEaten, dishId: entry.dishId, sessionId: entry.sessionId,
-                                  mode: entry.mode, slot: entry.slot, at: entry.chosenAt)
+                                  mode: entry.mode, slot: entry.slot, at: entry.chosenAt,
+                                  recordedAt: now)
             }
             return true
         }

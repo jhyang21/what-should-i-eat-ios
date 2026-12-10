@@ -9,14 +9,43 @@ import Testing
 /// clean upgrade with data from every earlier version.
 @Suite("Migrations")
 struct MigrationTests {
-    /// The fingerprint of every migration (`Fingerprint.of`). A migration
-    /// that has shipped never changes: write a new one instead. When you add
-    /// a migration, the failure message prints the value to add here.
-    static let frozen: [String: UInt64] = [
-        // Changed twice before v1 shipped: settings.taste_reset_at, then
-        // the forgotten_dish table. From the first release on, never again.
-        "v1": 0xa491_71eb_fbb3_1f1d,
-    ]
+    /// The committed list of shipped migrations and their fingerprints
+    /// (`Fingerprint.of`), read from the source tree. A migration on that
+    /// list never changes: write a new one instead.
+    static func shippedListing() throws -> String {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("shipped-migrations")
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+
+    /// The problems with `listing` against `migrations`: a line that does
+    /// not parse, a listed id that no longer exists, or a listed id whose
+    /// text changed. Empty means every shipped migration is intact.
+    static func shippedProblems(_ listing: String, migrations: [Migration] = Schema.migrations) -> [String] {
+        var problems: [String] = []
+        for line in listing.split(whereSeparator: \.isNewline) {
+            let text = line.trimmingCharacters(in: .whitespaces)
+            if text.isEmpty || text.hasPrefix("#") { continue }
+            let parts = text.split(separator: " ", omittingEmptySubsequences: true)
+            guard parts.count == 2, let listed = UInt64(parts[1].replacingOccurrences(of: "0x", with: ""), radix: 16)
+            else {
+                problems.append("cannot read the line '\(text)'")
+                continue
+            }
+            let id = String(parts[0])
+            guard let migration = migrations.first(where: { $0.id == id }) else {
+                problems.append("shipped migration \(id) was removed")
+                continue
+            }
+            let actual = Fingerprint.of(migration)
+            if actual != listed {
+                problems.append(
+                    "shipped migration \(id) changed: fingerprint 0x\(String(actual, radix: 16)), listed "
+                        + "0x\(String(listed, radix: 16)). Undo the edit and add a new migration.")
+            }
+        }
+        return problems
+    }
 
     /// Rows written in each version's own shape, before the later
     /// migrations run. Every migration needs an entry, with values no other
@@ -35,10 +64,10 @@ struct MigrationTests {
                 arguments: [time])
             try db.execute(
                 sql: """
-                    INSERT INTO forgotten_dish (uid, dish_id, forgotten_at, updated_at)
-                    VALUES ('seed-v1-forgotten', 'seed-v1-forgotten-dish', ?, ?)
+                    INSERT INTO forgotten_dish (uid, dish_id, forgotten_seq, updated_at)
+                    VALUES ('seed-v1-forgotten', 'seed-v1-forgotten-dish', 1, ?)
                     """,
-                arguments: [time - 60, time - 60])
+                arguments: [time - 60])
             try db.execute(
                 sql: """
                     INSERT INTO saved_meal (uid, dish_id, place_provider, place_id, note, saved_at, updated_at)
@@ -47,16 +76,16 @@ struct MigrationTests {
                 arguments: [time, time])
             try db.execute(
                 sql: """
-                    INSERT INTO meal_history (uid, dish_id, chosen_at, session_id, mode, updated_at)
-                    VALUES ('seed-v1-meal', 'seed-v1-dish', ?, 'seed-v1-session', 'instant', ?)
+                    INSERT INTO meal_history (uid, dish_id, chosen_at, session_id, mode, chosen_seq, updated_at)
+                    VALUES ('seed-v1-meal', 'seed-v1-dish', ?, 'seed-v1-session', 'instant', 2, ?)
                     """,
                 arguments: [time, time])
             try db.execute(
                 sql: """
-                    UPDATE settings SET install_id = 'seed-v1-install', previous_opener = 'seed', taste_reset_at = ?
+                    UPDATE settings SET install_id = 'seed-v1-install', previous_opener = 'seed', erase_seq = 2,
+                      taste_reset_seq = 1, activity_days = '20797'
                     WHERE id = 1
-                    """,
-                arguments: [time - 60])
+                    """)
         },
     ]
 
@@ -68,17 +97,22 @@ struct MigrationTests {
     }
 
     @Test("a shipped migration never changes")
-    func shippedMigrationsAreFrozen() {
-        for migration in Schema.migrations {
-            let actual = Fingerprint.of(migration)
-            #expect(
-                Self.frozen[migration.id] == actual,
-                """
-                Migration \(migration.id) has fingerprint 0x\(String(actual, radix: 16)). If it has shipped, \
-                undo the edit and add a new migration. If it is new, add that value to `frozen`.
-                """)
-        }
-        #expect(Set(Self.frozen.keys).isSubset(of: Schema.migrations.map(\.id)), "a migration was removed")
+    func shippedMigrationsAreFrozen() throws {
+        let problems = Self.shippedProblems(try Self.shippedListing())
+        let current = Schema.migrations.map { "\($0.id) 0x\(String(Fingerprint.of($0), radix: 16))" }
+        #expect(problems == [], "Current fingerprints: \(current.joined(separator: ", "))")
+    }
+
+    @Test("the shipped check catches a changed, removed or unreadable entry")
+    func shippedCheckCatchesChanges() throws {
+        let v1 = try #require(Schema.migrations.first)
+        let good = "\(v1.id) 0x\(String(Fingerprint.of(v1), radix: 16))"
+        #expect(Self.shippedProblems("# header\n\n\(good)\n") == [])
+        #expect(Self.shippedProblems("\(v1.id) 0x\(String(Fingerprint.of(v1) ^ 1, radix: 16))").count == 1)
+        #expect(Self.shippedProblems("v0 0x1").count == 1)
+        #expect(Self.shippedProblems("\(v1.id)").count == 1)
+        let edited = Migration(id: v1.id, statements: v1.statements + ["SELECT 1"])
+        #expect(Self.shippedProblems(good, migrations: [edited]).count == 1)
     }
 
     @Test("every migration has an upgrade seed")

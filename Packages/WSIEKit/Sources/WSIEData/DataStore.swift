@@ -66,20 +66,21 @@ public struct DataStore: Sendable {
     // MARK: Reset paths
 
     /// "Reset taste": clears the event log only (spec section 6: reset
-    /// equals cold start; restrictions stay). The reset time is kept, so a
-    /// meal chosen before it and confirmed after logs nothing.
+    /// equals cold start; restrictions stay). The reset's erase count is
+    /// kept, so a meal chosen before it and confirmed after logs nothing.
     public func resetTaste() throws {
-        let time = clock.now().timeIntervalSince1970
         try database.erase { db in
             try db.execute(sql: "DELETE FROM taste_event")
-            try db.execute(sql: "UPDATE settings SET taste_reset_at = ? WHERE id = 1", arguments: [time])
+            try db.execute(sql: "UPDATE settings SET taste_reset_seq = erase_seq WHERE id = 1")
         }
     }
 
     /// "Delete everything": clears every user table in one transaction and
     /// resets settings. A new install id is minted on next read, so
     /// telemetry after the wipe cannot be linked to before. The telemetry
-    /// switch keeps its value: a wipe never turns telemetry back on.
+    /// switch keeps its value: a wipe never turns telemetry back on. The
+    /// erase count keeps counting (it only grows); the days with activity
+    /// go, since they tell when the app was used.
     public func deleteEverything() throws {
         try database.erase { db in
             for table in Schema.userTables {
@@ -88,7 +89,7 @@ public struct DataStore: Sendable {
             try db.execute(
                 sql: """
                     UPDATE settings SET install_id = NULL, adaptable_opt_in = 0, previous_opener = NULL,
-                      taste_reset_at = NULL
+                      taste_reset_seq = NULL, activity_days = ''
                     WHERE id = 1
                     """)
         }

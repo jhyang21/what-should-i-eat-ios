@@ -11,6 +11,17 @@ struct SettingsRepositoryTests {
         #expect(try settings.installId() == "install-1")
     }
 
+    @Test("once minted, reading the install id writes nothing")
+    func installIdReadWritesNothing() throws {
+        let store = try Fixture.store()
+        _ = try store.settings.installId()
+        // An in-memory store has one connection, so its change count sees
+        // every write.
+        let before = try store.database.read { db in db.totalChangesCount }
+        #expect(try store.settings.installId() == "install-1")
+        #expect(try store.database.read { db in db.totalChangesCount } == before)
+    }
+
     @Test("a first read that loses a race returns the id already stored")
     func installIdKeepsFirstWrite() throws {
         let database = try AppDatabase.inMemory()

@@ -34,6 +34,21 @@ final class InstallIds: @unchecked Sendable {
     }
 }
 
+/// A flag a test flips while code under test reads it from a `@Sendable`
+/// closure.
+final class Switch: @unchecked Sendable {
+    private let lock = NSLock()
+    private var on = false
+
+    var isOn: Bool {
+        get { lock.withLock { on } }
+        set { lock.withLock { on = newValue } }
+    }
+}
+
+/// What an injected checkpoint throws to act like a busy database.
+struct CheckpointRefused: Error {}
+
 enum Fixture {
     /// 2026-12-10 12:00:00 UTC.
     static let start = Date(timeIntervalSince1970: 1_796_904_000)
@@ -125,6 +140,10 @@ extension AppDatabase {
                     }
                 }
         }
+    }
+
+    func currentEraseSeq() throws -> Int64 {
+        try read { db in try AppDatabase.eraseSeq(db) }
     }
 
     func rowCount(_ table: String) throws -> Int {

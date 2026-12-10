@@ -63,9 +63,18 @@ enum Schema {
     private static let v1: [String] = [
         // One row. `install_id` is minted on first read (and again after
         // "delete everything"). The telemetry switch defaults on; the
-        // settings screen turns it off. `taste_reset_at` is the time of the
-        // last "Reset taste": a meal chosen before it logs no taste event
-        // when confirmed later.
+        // settings screen turns it off.
+        //
+        // `erase_seq` counts erases (`AppDatabase.erase`) and only grows.
+        // `taste_reset_seq` is its value at the last "Reset taste": a meal
+        // chosen before it logs no taste event when confirmed later
+        // (`TasteEventRepository.mayLearn`). A counter, not a time, so a
+        // clock change cannot reorder a meal and an erase.
+        //
+        // `activity_days` lists the most recent days (UTC day numbers,
+        // comma-separated, newest first) on which an event was recorded,
+        // at most `EventRetention.pruneEvidenceDays` of them. The age prune
+        // needs that many days after an event's expiry before it deletes it.
         """
         CREATE TABLE settings (
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
@@ -73,7 +82,9 @@ enum Schema {
           telemetry_enabled INTEGER NOT NULL DEFAULT 1 CHECK (telemetry_enabled IN (0, 1)),
           adaptable_opt_in INTEGER NOT NULL DEFAULT 0 CHECK (adaptable_opt_in IN (0, 1)),
           previous_opener TEXT,
-          taste_reset_at REAL
+          erase_seq INTEGER NOT NULL DEFAULT 0,
+          taste_reset_seq INTEGER,
+          activity_days TEXT NOT NULL DEFAULT ''
         )
         """,
         "INSERT INTO settings (id) VALUES (1)",
@@ -117,15 +128,16 @@ enum Schema {
         END
         """,
 
-        // "Forget this dish": the last time the user forgot each dish. With
-        // `settings.taste_reset_at` it decides whether a late "Yes, I ate
-        // it" may teach (`TasteEventRepository.mayLearn`).
+        // "Forget this dish": `settings.erase_seq` at the last time the user
+        // forgot each dish. With `settings.taste_reset_seq` it decides
+        // whether a late "Yes, I ate it" may teach
+        // (`TasteEventRepository.mayLearn`).
         """
         CREATE TABLE forgotten_dish (
           id INTEGER PRIMARY KEY NOT NULL,
           uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
           dish_id TEXT NOT NULL UNIQUE CHECK (dish_id <> ''),
-          forgotten_at REAL NOT NULL,
+          forgotten_seq INTEGER NOT NULL,
           updated_at REAL NOT NULL
         )
         """,
@@ -149,7 +161,9 @@ enum Schema {
         "CREATE INDEX saved_meal_saved_at ON saved_meal (saved_at)",
 
         // Meal history: each "I'm having this", then the answer to
-        // "Did you eat it?".
+        // "Did you eat it?". `chosen_seq` is `settings.erase_seq` when the
+        // meal was chosen. A row without one (a sync wrote it) counts as
+        // chosen before every erase, so it never brings back erased taste.
         """
         CREATE TABLE meal_history (
           id INTEGER PRIMARY KEY NOT NULL,
@@ -163,6 +177,7 @@ enum Schema {
           place_id TEXT CHECK (place_id <> ''),
           confirmation TEXT NOT NULL DEFAULT 'pending' CHECK (confirmation <> ''),
           confirmed_at REAL,
+          chosen_seq INTEGER NOT NULL DEFAULT 0,
           updated_at REAL NOT NULL,
           CHECK ((place_provider IS NULL) = (place_id IS NULL)),
           CHECK ((confirmation = 'pending') = (confirmed_at IS NULL))

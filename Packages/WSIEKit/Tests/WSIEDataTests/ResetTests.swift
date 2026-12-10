@@ -56,7 +56,11 @@ struct ResetTests {
         try store.deleteEverything()
         #expect(try store.database.rowCount("settings") == 1)
         #expect(try store.settings.previousOpener() == nil)
-        #expect(try store.database.read { db in try SettingsRepository.tasteResetAt(db) } == nil)
+        #expect(try store.database.read { db in try SettingsRepository.tasteResetSeq(db) } == nil)
+        #expect(try store.database.read { db in try TasteEventRepository.activityDays(db) } == [])
+        // The erase count keeps counting, so a meal recorded after the wipe
+        // still sorts after every earlier erase.
+        #expect(try store.database.currentEraseSeq() > 0)
         #expect(try !store.settings.telemetryEnabled())
         #expect(try store.settings.installId() == "install-2")
     }
@@ -106,6 +110,9 @@ struct EraseTests {
                 let meal = try #require(try store.savedMeals.meal(dishId: "pho-bo", place: nil))
                 try store.savedMeals.setNote("plain", for: meal.id)
             }),
+            ("re-save with a new note", .note, { store, _ in
+                try store.savedMeals.save(dishId: "pho-bo", note: "plain", sessionId: nil, mode: .guided)
+            }),
             ("remove custom restriction", .restriction, { store, _ in
                 try store.restrictions.save(RestrictionSettings())
             }),
@@ -129,6 +136,68 @@ struct EraseTests {
         #expect(!file.filesContaining(marker).isEmpty)
         try store.history.remove(entry.id)
         #expect(file.filesContaining(marker) == [])
+    }
+
+    @Test("Replacing a history entry's place")
+    func replaceHistoryPlace() throws {
+        let file = try TemporaryDatabaseFile()
+        let marker = "marker-\(UUID().uuidString)"
+        let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
+        let entry = try store.history.record(
+            dishId: "pho-bo", sessionId: nil, mode: .guided, place: Fixture.place(.apple, marker))
+        #expect(!file.filesContaining(marker).isEmpty)
+        try store.history.attachPlace(Fixture.yelpPlace, to: entry.id)
+        #expect(file.filesContaining(marker) == [])
+    }
+
+    @Test("a failed checkpoint after a delete still reports the delete, and the next erase clears the log")
+    func failedCheckpointRetriesOnNextErase() throws {
+        let file = try TemporaryDatabaseFile()
+        let marker = "marker-\(UUID().uuidString)"
+        let refuse = Switch()
+        let database = try AppDatabase.onDisk(url: file.url, checkpoint: { writer in
+            if refuse.isOn { throw CheckpointRefused() }
+            try AppDatabase.truncateLog(writer)
+        })
+        let store = DataStore(database: database, clock: TestClock().wall)
+        let meal = try store.savedMeals.save(dishId: "pho-bo", note: marker, sessionId: nil, mode: .guided).meal
+
+        refuse.isOn = true
+        #expect(try store.savedMeals.remove(meal.id))
+        #expect(try store.savedMeals.meal(meal.id) == nil)
+        #expect(database.checkpointPending)
+        #expect(!file.filesContaining(marker).isEmpty, "the log was emptied anyway; the test proves nothing")
+
+        refuse.isOn = false
+        try store.events.forgetDish("ramen")
+        #expect(!database.checkpointPending)
+        #expect(file.filesContaining(marker) == [])
+    }
+
+    @Test("a checkpoint left pending is finished when the database opens")
+    func failedCheckpointRetriesOnOpen() throws {
+        let file = try TemporaryDatabaseFile()
+        let marker = "marker-\(UUID().uuidString)"
+        let refuse = Switch()
+        let first = try AppDatabase.onDisk(url: file.url, checkpoint: { writer in
+            if refuse.isOn { throw CheckpointRefused() }
+            try AppDatabase.truncateLog(writer)
+        })
+        let store = DataStore(database: first, clock: TestClock().wall)
+        let meal = try store.savedMeals.save(dishId: "pho-bo", note: marker, sessionId: nil, mode: .guided).meal
+        refuse.isOn = true
+        #expect(try store.savedMeals.remove(meal.id))
+        #expect(first.checkpointPending)
+        #expect(!file.filesContaining(marker).isEmpty)
+
+        // The first connection stays open, as when the app is killed: a
+        // clean close would checkpoint by itself and prove nothing. The
+        // second open empties the log.
+        try withExtendedLifetime(first) {
+            let second = try AppDatabase.onDisk(url: file.url)
+            #expect(!second.checkpointPending)
+            #expect(file.filesContaining(marker) == [])
+        }
     }
 
     /// Removes every copy of the marker but `kept` with plain writes (no

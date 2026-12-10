@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 
 /// The one settings row: install id, telemetry switch, the engine's pacing
-/// memory and the time of the last "Reset taste".
+/// memory and the erase count at the last "Reset taste".
 public struct SettingsRepository: Sendable {
     let database: AppDatabase
     let makeInstallId: @Sendable () -> String
@@ -61,9 +61,8 @@ public struct SettingsRepository: Sendable {
         try String.fetchOne(db, sql: "SELECT previous_opener FROM settings WHERE id = 1")
     }
 
-    /// When the user last chose "Reset taste", or nil.
-    static func tasteResetAt(_ db: Database) throws -> Date? {
-        try Double.fetchOne(db, sql: "SELECT taste_reset_at FROM settings WHERE id = 1")
-            .map { Date(timeIntervalSince1970: $0) }
+    /// The erase count at the last "Reset taste", or nil.
+    static func tasteResetSeq(_ db: Database) throws -> Int64? {
+        try Int64.fetchOne(db, sql: "SELECT taste_reset_seq FROM settings WHERE id = 1")
     }
 }

@@ -1,5 +1,6 @@
 import DishEngine
 import Foundation
+import GRDB
 import Testing
 @testable import WSIEData
 
@@ -48,6 +49,34 @@ struct MealHistoryRepositoryTests {
         #expect(try store.history.attachPlace(place, to: entry.id))
         #expect(try store.history.entry(entry.id)?.place == place)
         #expect(try !store.history.attachPlace(place, to: "no-such-entry"))
+    }
+
+    @Test("attaching a place erases only when it replaces a different one")
+    func attachPlaceErasesOnlyOnReplace() throws {
+        let store = try Fixture.store()
+        let entry = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .instant)
+        try store.history.attachPlace(Fixture.applePlace, to: entry.id)
+        try store.history.attachPlace(Fixture.applePlace, to: entry.id)
+        #expect(try store.database.currentEraseSeq() == 0)
+        try store.history.attachPlace(Fixture.yelpPlace, to: entry.id)
+        #expect(try store.database.currentEraseSeq() == 1)
+        #expect(try store.history.entry(entry.id)?.place == Fixture.yelpPlace)
+    }
+
+    @Test("a row this build cannot read still takes a place, and replacing its place erases")
+    func attachPlaceToUnknownRow() throws {
+        let store = try Fixture.store()
+        let entry = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .instant)
+        try store.history.attachPlace(Fixture.applePlace, to: entry.id)
+        try store.database.write { db in
+            try db.execute(sql: "UPDATE meal_history SET mode = 'future_mode' WHERE uid = ?", arguments: [entry.id])
+        }
+        #expect(try store.history.attachPlace(Fixture.yelpPlace, to: entry.id))
+        #expect(try store.database.currentEraseSeq() == 1)
+        let stored = try store.database.read { db in
+            try String.fetchOne(db, sql: "SELECT place_id FROM meal_history WHERE uid = ?", arguments: [entry.id])
+        }
+        #expect(stored == Fixture.yelpPlace.id)
     }
 
     @Test("every change keeps the id and stamps updated_at")
@@ -130,6 +159,60 @@ struct MealHistoryRepositoryTests {
         #expect(try store.history.confirm(meal.id, ate: true))
         #expect(try store.history.entry(meal.id)?.confirmation == .eaten)
         #expect(try store.events.count() == 0)
+    }
+
+    enum Erase: CaseIterable {
+        case resetTaste, forgetDish
+
+        /// Runs the erase; `forgetDish` forgets "pho-bo".
+        func run(_ store: DataStore) throws {
+            switch self {
+            case .resetTaste: try store.resetTaste()
+            case .forgetDish: try store.events.forgetDish("pho-bo")
+            }
+        }
+    }
+
+    /// Chooses a meal, moves the clock by `shift` days, runs `erase`, says
+    /// "Yes, I ate it", then sets the clock to two days after the start so
+    /// every event is inside the read window. Returns the event types the
+    /// engine then reads.
+    static func eatenAfterErase(_ erase: Erase, shiftAfterChoice shift: Double,
+                                shiftBeforeChoice before: Double = 0) throws -> [HistoryEvent.Kind] {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock)
+        clock.advance(days: before)
+        let meal = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        clock.advance(days: shift)
+        try erase.run(store)
+        #expect(try store.history.confirm(meal.id, ate: true))
+        clock.advance(days: 2 - before - shift)
+        return try store.events.engineHistory().map(\.type)
+    }
+
+    @Test("a meal chosen under a clock set ahead, then erased after the clock is put back, teaches nothing",
+          arguments: Erase.allCases)
+    func eraseHoldsWhenClockMovesBack(_ erase: Erase) throws {
+        #expect(try Self.eatenAfterErase(erase, shiftAfterChoice: -1, shiftBeforeChoice: 1) == [])
+    }
+
+    @Test("a clock set back between the choice and the erase does not let the meal teach",
+          arguments: Erase.allCases)
+    func eraseHoldsWhenClockSetBackBeforeErase(_ erase: Erase) throws {
+        #expect(try Self.eatenAfterErase(erase, shiftAfterChoice: -1) == [])
+    }
+
+    @Test("a meal chosen after an erase teaches even when the clock went back in between",
+          arguments: Erase.allCases)
+    func mealAfterEraseTeachesDespiteClock(_ erase: Erase) throws {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock)
+        clock.advance(days: 1)
+        try erase.run(store)
+        clock.advance(days: -1)
+        let meal = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        #expect(try store.history.confirm(meal.id, ate: true))
+        #expect(try store.events.engineHistory().map(\.type) == [.accepted, .confirmedEaten])
     }
 
     @Test("a meal chosen at the same instant as an erase teaches nothing")

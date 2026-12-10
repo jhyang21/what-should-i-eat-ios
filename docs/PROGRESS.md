@@ -91,16 +91,33 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 - 2026-12-10: event log retention (engine-spec §6). The count cap drops
   zero-signal events (impressions) first, then by recording order. The
   age window applies on read; the age prune is a separate call
-  (`TasteEventRepository.pruneExpired`) that refuses when now is more than
-  7 days past the newest event. Owner of wiring it once a launch: the app
-  shell phase. Owner of the 7-day tolerance: the data layer; revisit if a
-  sync brings a trusted server time.
+  (`TasteEventRepository.pruneExpired`) that deletes an expired event only
+  after activity on `EventRetention.pruneEvidenceDays` (3) distinct days
+  past its expiry (`settings.activity_days`, the 3 latest UTC days). No
+  network time: one session under a jumped clock is one day and prunes
+  nothing. Days are UTC, not local, so a time-zone change neither adds nor
+  merges a day. Owner of wiring it once a launch: the app shell phase.
+  Owner of the 3-day rule: the data layer; no removal condition, it is the
+  rule.
 - 2026-12-10: a late "Yes, I ate it" logs `confirmedEaten` only when the
-  meal was chosen after every erase that covers it: the last Reset taste
-  (`settings.taste_reset_at`) and the last Forget dish for that dish
-  (`forgotten_dish`, kept per dish, cleared by Delete everything). One
-  function decides (`TasteEventRepository.mayLearn`). The column and the
-  table went into v1 before it shipped.
+  meal was chosen after every erase that covers it. Order comes from a
+  counter, not the clock: `settings.erase_seq` goes up in every erase;
+  `meal_history.chosen_seq`, `settings.taste_reset_seq` and
+  `forgotten_dish.forgotten_seq` store it. The meal learns when its seq is
+  at least the latest covering erase's seq. One function decides
+  (`TasteEventRepository.mayLearn`). Delete everything keeps the counter.
+  The columns went into v1 before it shipped.
+- 2026-12-10: every erase empties the WAL with `checkpoint(.truncate)`,
+  and `onDisk` does once after migrating. A checkpoint that fails after a
+  committed delete does not fail the delete: the call returns success, the
+  store marks the checkpoint pending, and the next open or erase runs it
+  again. A re-save with a new note and a place replaced on a history entry
+  count as erases.
+- 2026-12-10: the migration freeze is a check. `shipped-migrations` (in
+  `WSIEDataTests`, empty for now) lists each shipped migration id with its
+  fingerprint, and the test fails when a listed migration changes. The first
+  TestFlight run that carries real data adds v1 to it (owner: TestFlight
+  phase).
 - 2026-12-10: sync must merge `saved_meal` on its natural key (dish id +
   place) as well as on `uid`: the same meal saved on two devices gets two
   uids, and the table allows one row per dish and place. Owner: the sync

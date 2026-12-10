@@ -54,9 +54,12 @@ SOURCE_RULES = [
         # The store stamps every row with an injected WallClock, so tests
         # and fixtures control time.
         "Packages/WSIEKit/Sources/WSIEData/",
+        # `.now` alone is the inferred `Date.now` (`let t: Date = .now`);
+        # `clock.now()` is the injected clock and does not match.
         re.compile(
             r"\bDate\(\)|\bDate\.now\b|timeIntervalSinceNow|CFAbsoluteTimeGetCurrent"
             r"|\b(?:Continuous|Suspending)Clock\b|DispatchTime\.now|systemUptime"
+            r"|(?<![\w.])\.now\b(?!\()|\bclock_gettime\b|\bmach_absolute_time\b|\btime\(nil\)"
         ),
         {"Packages/WSIEKit/Sources/WSIEData/WallClock.swift"},
         "reads the system clock; take the time from the injected WallClock",

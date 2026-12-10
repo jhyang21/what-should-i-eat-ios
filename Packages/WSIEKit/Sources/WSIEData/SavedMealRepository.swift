@@ -25,19 +25,22 @@ public struct SavedMealRepository: Sendable {
     /// A new save also logs one `saved` taste event, in the same
     /// transaction. Saving the same dish and place again logs nothing,
     /// keeps the meal's id, moves it to the top, and replaces the note only
-    /// when a new non-empty one is given.
+    /// when a new non-empty one is given. A new note over a different old
+    /// one erases the old text from the files, as `setNote` does.
     @discardableResult
     public func save(dishId: String, place: PlaceRef? = nil, note: String? = nil, sessionId: String?,
                      mode: SessionMode, slot: String? = nil) throws -> (meal: SavedMeal, isNew: Bool) {
         let note = Columns.text(note)
         let now = clock.now()
         let time = now.timeIntervalSince1970
-        return try database.write { db in
+        return try database.write(erasingIf: { db in
             if let uid = try Self.existingUid(db, dishId: dishId, place: place) {
+                let old = try Self.require(db, uid: uid).note
                 try db.execute(
                     sql: "UPDATE saved_meal SET saved_at = ?, updated_at = ?, note = IFNULL(?, note) WHERE uid = ?",
                     arguments: [time, time, note, uid])
-                return (try Self.require(db, uid: uid), false)
+                let replaced = note != nil && old != nil && note != old
+                return ((meal: try Self.require(db, uid: uid), isNew: false), replaced)
             }
             let uid = Columns.newUid()
             try db.execute(
@@ -48,8 +51,8 @@ public struct SavedMealRepository: Sendable {
                 arguments: [uid, dishId, place?.source.rawValue, place?.id, note, time, time])
             try events.insert(db, kind: .saved, dishId: dishId, sessionId: sessionId, mode: mode, slot: slot,
                               at: now)
-            return (try Self.require(db, uid: uid), true)
-        }
+            return ((meal: try Self.require(db, uid: uid), isNew: true), false)
+        })
     }
 
     /// Replaces the note; nil or blank clears it. The old text is erased

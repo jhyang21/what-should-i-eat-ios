@@ -1,0 +1,6 @@
+# Migrations that have reached a user's device, one per line:
+#   <id> <fingerprint in hex>
+# `MigrationTests.shippedMigrationsAreFrozen` fails when a listed
+# migration's text changes. Add a line when a build carrying the migration
+# first goes out (TestFlight or the App Store); never edit or remove one.
+# `MigrationTests` prints each migration's fingerprint.

@@ -117,13 +117,17 @@ struct EventRetention: Sendable, Hashable {
     /// this build does not know counts as a signal and is kept.
     let zeroSignalKinds: [String]
 
-    /// How far the clock may read past the newest stored event before
-    /// `pruneExpired` refuses to run. A clock set years ahead would
-    /// otherwise delete the whole log by age. Refusing costs nothing: the
-    /// read filter already hides old events and the count cap bounds the
-    /// size. Seven days covers a weekly user. Owner: data layer; revisit
-    /// if a sync brings a trusted server time.
-    static let pruneClockToleranceDays: Double = 7
+    /// How many distinct days with recorded events must fall after an
+    /// event's expiry before `pruneExpired` may delete it.
+    ///
+    /// Why: one session under a clock set a year ahead would otherwise make
+    /// the whole log look expired and delete it. One wrong session gives one
+    /// day of evidence, so nothing goes; a clock that stays wrong for three
+    /// separate days is taken as the time. Waiting costs nothing: reads keep
+    /// the age window, so expired events never reach the engine, and the
+    /// count cap bounds the size. Owner: data layer. Removal condition:
+    /// none; this is the rule, not a stopgap.
+    static let pruneEvidenceDays = 3
 
     init(config: EngineConfig) {
         maxEvents = config.historyMax
@@ -135,5 +139,18 @@ struct EventRetention: Sendable, Hashable {
     /// The oldest timestamp kept at `now`, in seconds since 1970.
     func cutoff(_ now: Date) -> Double {
         now.timeIntervalSince1970 - maxAgeDays * 86_400
+    }
+
+    /// The UTC day number of `time`: whole days since 1970. A UTC day, not a
+    /// local one: the rule needs distinct days, not the user's calendar, and
+    /// a time zone would be one more input that a trip or a setting can
+    /// change.
+    static func day(_ time: Date) -> Int64 {
+        Int64((time.timeIntervalSince1970 / 86_400).rounded(.down))
+    }
+
+    /// The first instant of a UTC day number.
+    static func start(ofDay day: Int64) -> Date {
+        Date(timeIntervalSince1970: Double(day) * 86_400)
     }
 }

@@ -78,7 +78,17 @@ macOS or iOS:
 
 ## 3. WSIEData (branch `data-layer`, stacked on `engine`)
 
-No open entries. Every GRDB call, the raw SQL, the Foundation calls and the
+Open entries from the second review round (written against the Windows
+stand-in, not yet compiled with real GRDB):
+
+1. `Packages/WSIEKit/Tests/WSIEDataTests/SettingsRepositoryTests.swift:20` —
+   `Database.totalChangesCount`, written from memory.
+2. `Packages/WSIEKit/Tests/WSIEDataTests/MigrationTests.swift:16` — reads
+   the `shipped-migrations` file next to the test through `#filePath`. The
+   engine tests read files the same way and pass on the simulator; this file
+   is excluded from the target in `Package.swift`, so it is not a resource.
+
+Earlier state: every GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1 and all
 73 WSIEData tests passed on the iOS 27.2 simulator (Xcode 27.2) in run
 48668009366. No GRDB call behaved differently from the Windows stand-in.

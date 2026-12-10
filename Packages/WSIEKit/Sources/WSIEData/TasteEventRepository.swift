@@ -9,7 +9,7 @@ import GRDB
 /// `EventRetention.maxEvents`, dropping zero-signal events (impressions)
 /// before any event that carries a signal. Nothing is deleted by age on a
 /// write: a clock that jumps ahead must not wipe the log. `pruneExpired`
-/// does the age trim, and refuses when the clock looks wrong.
+/// does the age trim, and only on evidence from several days.
 public struct TasteEventRepository: Sendable {
     let database: AppDatabase
     let clock: WallClock
@@ -42,28 +42,35 @@ public struct TasteEventRepository: Sendable {
         try database.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM taste_event") ?? 0 }
     }
 
-    /// Deletes events older than the retention window. Returns how many
-    /// went, or nil without deleting when the clock reads more than
-    /// `EventRetention.pruneClockToleranceDays` past the newest event: the
-    /// clock may be wrong, and the read filter hides old events anyway.
-    /// The app calls this once a launch.
+    /// Deletes events past the retention window, and returns how many
+    /// went. The app calls this once a launch.
+    ///
+    /// An event goes only when `EventRetention.pruneEvidenceDays` distinct
+    /// days with recorded events fall after its expiry, and when it is past
+    /// the window at the clock's time too. One session under a clock set
+    /// far ahead is one day of evidence, so it deletes nothing; a clock set
+    /// back moves the window back and drops the days after today, so it
+    /// deletes nothing new either.
+    ///
+    /// Known limit: the days are clock days. A user who sets the clock to
+    /// three later dates in one sitting, using the app on each, meets the
+    /// rule. That user chose those dates; no network time is used.
     @discardableResult
-    public func pruneExpired() throws -> Int? {
+    public func pruneExpired() throws -> Int {
         let now = clock.now()
+        let today = EventRetention.day(now)
         return try database.write { db in
-            guard let newest = try Double.fetchOne(db, sql: "SELECT MAX(occurred_at) FROM taste_event") else {
-                return 0
-            }
-            let tolerance = EventRetention.pruneClockToleranceDays * 86_400
-            guard now.timeIntervalSince1970 - newest <= tolerance else { return nil }
+            let days = try Self.activityDays(db).filter { $0 <= today }
+            guard days.count >= EventRetention.pruneEvidenceDays else { return 0 }
+            let evidence = EventRetention.start(ofDay: days[EventRetention.pruneEvidenceDays - 1])
             try db.execute(
-                sql: "DELETE FROM taste_event WHERE occurred_at < ?", arguments: [retention.cutoff(now)])
+                sql: "DELETE FROM taste_event WHERE occurred_at < ?", arguments: [retention.cutoff(min(now, evidence))])
             return db.changesCount
         }
     }
 
-    /// "Forget this dish": deletes every event for it and keeps the time,
-    /// so a meal of the dish chosen before now teaches nothing when
+    /// "Forget this dish": deletes every event for it and keeps the erase
+    /// count, so a meal of the dish chosen before now teaches nothing when
     /// confirmed later (`mayLearn`).
     public func forgetDish(_ dishId: String) throws {
         let time = clock.now().timeIntervalSince1970
@@ -71,11 +78,11 @@ public struct TasteEventRepository: Sendable {
             try db.execute(sql: "DELETE FROM taste_event WHERE dish_id = ?", arguments: [dishId])
             try db.execute(
                 sql: """
-                    INSERT INTO forgotten_dish (uid, dish_id, forgotten_at, updated_at) VALUES (?, ?, ?, ?)
-                    ON CONFLICT (dish_id) DO UPDATE SET forgotten_at = excluded.forgotten_at,
+                    INSERT INTO forgotten_dish (uid, dish_id, forgotten_seq, updated_at) VALUES (?, ?, ?, ?)
+                    ON CONFLICT (dish_id) DO UPDATE SET forgotten_seq = excluded.forgotten_seq,
                       updated_at = excluded.updated_at
                     """,
-                arguments: [Columns.newUid(), dishId, time, time])
+                arguments: [Columns.newUid(), dishId, try AppDatabase.eraseSeq(db), time])
         }
     }
 
@@ -85,23 +92,29 @@ public struct TasteEventRepository: Sendable {
     /// `confirmedEaten`): log it only when the meal was chosen after the
     /// last "Reset taste" and after the last "Forget this dish" for its
     /// dish. Otherwise the answer would bring back taste the user removed.
-    static func mayLearn(_ db: Database, dishId: String, chosenAt: Date) throws -> Bool {
-        let erasedAt = try Double.fetchOne(
+    ///
+    /// "After" compares erase counts, not times: `chosenSeq` is
+    /// `settings.erase_seq` when the meal was chosen, and each erase stores
+    /// the count it raised. Equal means the meal came after that erase. A
+    /// clock moved back or ahead cannot change the order.
+    static func mayLearn(_ db: Database, dishId: String, chosenSeq: Int64) throws -> Bool {
+        let erasedSeq = try Int64.fetchOne(
             db,
             sql: """
-                SELECT MAX(erased_at) FROM (
-                  SELECT taste_reset_at AS erased_at FROM settings WHERE id = 1
+                SELECT MAX(seq) FROM (
+                  SELECT taste_reset_seq AS seq FROM settings WHERE id = 1
                   UNION ALL
-                  SELECT forgotten_at FROM forgotten_dish WHERE dish_id = ?
+                  SELECT forgotten_seq FROM forgotten_dish WHERE dish_id = ?
                 )
                 """,
             arguments: [dishId])
-        return erasedAt.map { chosenAt.timeIntervalSince1970 > $0 } ?? true
+        return erasedSeq.map { chosenSeq >= $0 } ?? true
     }
 
-    /// Appends one event stamped `at`, then applies the count cap.
+    /// Appends one event stamped `at`, applies the count cap, and notes the
+    /// day of `recordedAt` (default: `at`) as a day with activity.
     func insert(_ db: Database, kind: HistoryEvent.Kind, dishId: String, sessionId: String?,
-                mode: SessionMode, slot: String?, at time: Date) throws {
+                mode: SessionMode, slot: String?, at time: Date, recordedAt: Date? = nil) throws {
         try db.execute(
             sql: """
                 INSERT INTO taste_event (uid, dish_id, kind, occurred_at, session_id, mode, slot)
@@ -110,6 +123,27 @@ public struct TasteEventRepository: Sendable {
             arguments: [Columns.newUid(), dishId, kind.rawValue, time.timeIntervalSince1970, sessionId,
                         mode.rawValue, slot])
         try capCount(db)
+        try Self.noteActivity(db, day: EventRetention.day(recordedAt ?? time))
+    }
+
+    /// The days in `settings.activity_days`, newest first.
+    static func activityDays(_ db: Database) throws -> [Int64] {
+        let text = try String.fetchOne(db, sql: "SELECT activity_days FROM settings WHERE id = 1") ?? ""
+        return text.split(separator: ",").compactMap { Int64($0) }
+    }
+
+    /// Adds `day` to the activity days and keeps the newest
+    /// `pruneEvidenceDays`. Days after `day` go: they were written under a
+    /// clock set ahead (or this clock is behind), and kept they would stand
+    /// in for real days. Dropping real days under a clock set back costs
+    /// only a later prune.
+    static func noteActivity(_ db: Database, day: Int64) throws {
+        let days = try activityDays(db)
+        let kept = Array((days.filter { $0 < day } + [day]).sorted(by: >).prefix(EventRetention.pruneEvidenceDays))
+        guard kept != days else { return }
+        try db.execute(
+            sql: "UPDATE settings SET activity_days = ? WHERE id = 1",
+            arguments: [kept.map(String.init).joined(separator: ",")])
     }
 
     /// Keeps at most `maxEvents`: every signal-carrying event before any
