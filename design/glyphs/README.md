@@ -22,6 +22,7 @@ catalogue. One dish map is four small fields:
 | `glyphs.json` | The index the app reads: vessels (name, formats, fills, files, slots) and toppings (name, group, file). |
 | `map.schema.json` | JSON Schema (2020-12) for one dish map. Checks the fill against the vessel. |
 | `examples.json` | 20 dishes across 18 cuisines; the build fails if any is invalid. |
+| `edge-check.mjs` | Checks toppings stay visible on dark fills (see Dark toppings). |
 | `contact.html`, `render.mjs`, `contact-sheet.png` | The review sheet: dishes at 44 and 120 pt, every vessel fill, every topping, light above dark. `node design/glyphs/render.mjs` (needs `npm install` in `design/`). |
 
 Inks come from `glyphInk` in `design/tokens.json`. Change a color there and
@@ -54,7 +55,7 @@ slots are `top`, `garnish`, `bottom` (boba goes third).
 
 ## Vessels
 
-| Vessel | Fills (first is the default) | Catalogue formats |
+| Vessel | Fills (first is the default) | Catalogue match |
 |---|---|---|
 | `rice_plate` | white, fried, yellow | rice, plate |
 | `plate` | plain | plate |
@@ -72,12 +73,21 @@ slots are `top`, `garnish`, `bottom` (boba goes third).
 | `salad_bowl` | greens | salad |
 | `flatbread` | injera, naan, pupusa | bread, plate |
 | `pastry` | empanada, bun, flan | pastry |
-| `cup` | milk_tea, coffee, matcha, mango, ube, ice | pastry (drinks and cold desserts) |
+| `cup` | milk_tea, coffee, matcha, mango, ube, ice | course `drink`; course `dessert` with `temp` 0 |
 | `board` | wood | shareable |
 
-A dish's catalogue `format` suggests the vessel; the map decides. Gumbo is a
-`soup` and gets `soup_bowl` with the `brown` fill; a curry with naan is a
-`soup_bowl` with the `curry` fill, not a flatbread.
+The catalogue suggests a vessel and the dish map decides. The suggestion
+(`defaultVessel` in `glyphs.json`) goes in this order:
+
+1. Course `drink`: `cup`.
+2. Course `dessert` with attribute `temp` 0 (frozen or iced, such as
+   halo-halo or shave ice): `cup`.
+3. Otherwise the dish's `format`: the first vessel in the table that lists it.
+
+Course comes before format because the catalogue has no drink format; a milk
+tea would otherwise fall to whatever format it carries. Gumbo is a `soup` and
+gets `soup_bowl` with the `brown` fill; a curry with naan is a `soup_bowl`
+with the `curry` fill, not a flatbread.
 
 ## Toppings
 
@@ -106,12 +116,34 @@ can guess them.
   lighter top), no gradients, no outlines for their own sake.
 - A thin `chinaDeep` edge only where the food would vanish on white rice or
   china: egg white, feta, sour cream, whipped cream, buns.
+- Dark toppings get a light rim instead (next section). Don't draw it by hand;
+  add the topping to `RIMMED` in `build.mjs`.
 - Nothing thinner than 2.5 grid units in a topping box (about 0.6 pt when the
   glyph is 44 pt). Detail below that is invisible; leave it out.
 - Bold, known silhouettes over accuracy. A topping should read as its color
   and shape at 15 pt; the vessel's outline carries the dish at 44 pt.
 - Glyph inks are the same in light and dark mode. Only the placemat changes.
 - If a new topping needs a color, add it to `glyphInk` in `tokens.json`.
+
+## Dark toppings: the light rim
+
+Glyph inks are fixed, but the surfaces under a topping are not all light:
+brown soup, coffee, red sauce, ube and every dark-mode placemat are dark.
+Dark toppings (beans, nori, chocolate, boba, olives, beef, dried chili and
+others, 24 in all; `rim: true` in `glyphs.json`) are drawn over a copy of
+themselves in `chinaShade`, widened 1.2 units on each side. On light fills
+the rim disappears into the fill and the dark body does the work; on dark
+fills the rim does.
+
+`node design/glyphs/edge-check.mjs` measures this. It samples the colors
+under every slot of every vessel fill (on the darkest and lightest dark-mode
+placemats), then checks each topping's outline against them at 3:1. It
+fails when a topping without a rim is lost on the darkest dark-mode
+placemat, or when a rimmed topping is lost on any dark fill. Mid-tone
+toppings on mid-tone fills (pork on brown soup, chili on red sauce) are
+listed with `--verbose` but allowed: 3:1 there would need an outline on
+every topping, which turns the set into stickers. Hue and the dish name
+carry those.
 
 ## Sizes
 
@@ -150,6 +182,8 @@ I rendered the contact sheet in light and dark and fixed what read badly:
 - Sauce pools looked like rocks; they are now smoother and flattened.
 - Fries ran together into a block; there are now four spaced sticks with a
   shaded side.
+- Dark toppings nearly vanished on dark fills and dark-mode placemats; they
+  now carry the light rim above.
 
 Known limits: sesame and peanuts read only as speckle below about 60 pt, by
 design. The four bowl-based vessels share a silhouette; the fill color,

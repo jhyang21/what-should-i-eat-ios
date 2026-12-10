@@ -70,3 +70,9 @@ The target is built with Swift 6 language mode, iOS 26, and
     caps. Asset-catalog SVG import does not support every SVG feature; group
     `opacity` is the one I am least sure renders the same. If it does not, the
     build script can bake opacity into each fill.
+12. **Bold Text.** I believe a face loaded with `Font.custom` does not get
+    heavier when the user turns on Bold Text, unlike the system font.
+    `DesignDoc.md` section 9 has WSIEDesign read
+    `@Environment(\.legibilityWeight)` and swap to the next heavier face. If
+    `Font.custom` does follow Bold Text, the swap would double up; check one
+    screenshot with Bold Text on before building the swap.

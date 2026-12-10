@@ -7,8 +7,9 @@ light and dark. Open `index.html` from disk to compare them.
 `design/tokens.json` and the rules in `design/DesignDoc.md`; `a/` here is
 the frozen mockup. This folder is the record of the choice. To keep the
 repo small, the single-screen PNGs for B and C, C's imagery study and C's
-photos were removed; `out/b-board.png`, `out/c-board.png`,
-`out/b-imagery.png` and `out/compare.png` remain. `c/index.html` no longer
+photos were removed; `out/a-board.png`, `out/b-board.png`,
+`out/c-board.png` and `out/compare.png` remain, with A's screens and
+imagery study. `c/index.html` no longer
 shows its photos, and `node render.mjs c` will not work.
 
 | Folder | Direction |

@@ -303,10 +303,12 @@ the press sink becomes a `tap`-length darken. Haptics stay, but only
 
 ## 5. Haptics
 
-One player in WSIEDesign maps `WSIEHapticEvent` to UIKit feedback
-generators and prepares them ahead. (It cannot live in WSIEServices,
-because Services cannot import Design.) Features call
-`haptics.play(.answerPicked)`; they never make a generator.
+The haptics player lives in **WSIEDesign** (decided 2026-12-10). It maps
+`WSIEHapticEvent` to UIKit feedback generators and prepares them ahead.
+Features call `haptics.play(.answerPicked)`; they never make a generator.
+It cannot live in WSIEServices, because Services cannot import Design.
+`docs/PLAN.md` still lists haptics under WSIEServices; that line should
+move to WSIEDesign the next time the plan is edited.
 
 | Event | When | Feedback |
 |---|---|---|
@@ -394,7 +396,8 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
 - State is never shown by color alone: selected chips get a checkmark,
   closed places say "Closed now", diet notes have an icon and words.
 - Reduce Motion, Reduce Transparency (use opaque `surface` for the bottom
-  bar) and Bold Text are checked on the reveal. I believe `Font.custom`
-  does not follow Bold Text on its own; if so, WSIEDesign should map each
-  face one step heavier when `legibilityWeight == .bold` (Regular to
-  Medium, Medium to Bold).
+  bar) and Bold Text are checked on the reveal. WSIEDesign maps each face
+  one step heavier when `legibilityWeight == .bold` (Regular to Medium,
+  Medium to Bold; Bold and Display Bold stay). This rests on an unverified
+  belief that `Font.custom` ignores Bold Text; see
+  `design/compile-risk-notes.md`, item 12.
