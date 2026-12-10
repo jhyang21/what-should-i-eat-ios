@@ -49,19 +49,19 @@
     "cilantro"
    ],
    "mayContain": [
-    "gluten"
+    "shellfish",
+    "alcohol"
+   ],
+   "crossContact": [
+    "fish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
     "egg_free",
-    "fish_free",
-    "halal",
-    "kosher",
-    "nut_free",
     "sesame_free",
-    "shellfish_free"
+    "nut_free"
    ],
    "search": {
     "term": "lomo saltado",
@@ -129,16 +129,16 @@
     "tomato",
     "aji_verde"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "nut_free",
     "sesame_free",
-    "shellfish_free"
+    "nut_free"
    ],
    "search": {
     "term": "peruvian chicken",
@@ -207,6 +207,7 @@
     "chili_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -289,14 +290,14 @@
     "olive"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
-    "halal",
-    "sesame_free",
     "shellfish_free",
-    "soy_free"
+    "sesame_free",
+    "halal"
    ],
    "search": {
     "term": "aji de gallina",
@@ -361,20 +362,20 @@
     "aji_amarillo_paste"
    ],
    "mayContain": [
+    "gluten",
+    "dairy",
+    "egg",
     "soy",
-    "gluten"
+    "alcohol"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "fish_free",
-    "halal",
-    "kosher",
-    "nut_free",
+    "shellfish_free",
     "sesame_free",
-    "shellfish_free"
+    "nut_free"
    ],
    "search": {
     "term": "anticuchos",
@@ -435,6 +436,7 @@
     "lettuce"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -513,20 +515,22 @@
    "mayContain": [
     "egg"
    ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
    ],
    "claims": [
+    "vegetarian",
     "dairy_free",
-    "fish_free",
-    "halal",
-    "kosher",
-    "nut_free",
-    "sesame_free",
-    "shellfish_free",
     "soy_free",
-    "vegetarian"
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "picarones",
@@ -587,16 +591,18 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [
+    "tree_nut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "kosher",
-    "nut_free",
-    "sesame_free",
-    "shellfish_free",
+    "vegetarian",
     "soy_free",
-    "vegetarian"
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
    ],
    "search": {
     "term": "alfajores",
@@ -660,6 +666,7 @@
     "lime"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -685,6 +692,79 @@
    },
    "imageKey": "dish/chicha-morada",
    "blurb": "Chilled purple corn drink spiced with cinnamon, clove and fruit",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pisco-sour",
+   "name": "Pisco sour",
+   "aliases": [
+    "peruvian pisco sour"
+   ],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "afternoon": 0.3,
+    "dinner": 0.8,
+    "late": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 3
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "pisco",
+    "lime",
+    "simple_syrup",
+    "egg",
+    "angostura_bitters"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "dairy_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "pisco sour",
+    "alt": [
+     "pisco",
+     "peruvian cocktail"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/pisco-sour",
+   "blurb": "Pisco shaken with lime, syrup and egg white, topped with bitters",
    "review": {
     "status": "draft",
     "allergenReviewer": null,

@@ -60,6 +60,7 @@
     "lime"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -137,6 +138,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -214,12 +216,14 @@
     "sugar",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -292,14 +296,16 @@
     "palm_sugar",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten",
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -371,14 +377,16 @@
     "palm_sugar",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten",
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -452,14 +460,16 @@
     "cardamom",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten",
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -526,14 +536,16 @@
     "palm_sugar",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten",
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -599,7 +611,7 @@
     "egg_noodle",
     "chicken",
     "coconut_milk",
-    "chicken_stock",
+    "asian_chicken_stock",
     "red_curry_paste",
     "curry_powder",
     "turmeric",
@@ -613,10 +625,10 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "halal"
    ],
    "search": {
@@ -675,7 +687,7 @@
    "popularity": 0.6,
    "availability": 5,
    "ingredients": [
-    "chicken_stock",
+    "asian_chicken_stock",
     "shrimp",
     "mushroom",
     "lemongrass",
@@ -689,15 +701,11 @@
     "nam_prik_pao",
     "cilantro"
    ],
-   "mayContain": [
-    "dairy"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -758,7 +766,7 @@
    "popularity": 0.6,
    "availability": 5,
    "ingredients": [
-    "chicken_stock",
+    "asian_chicken_stock",
     "coconut_milk",
     "chicken",
     "mushroom",
@@ -773,13 +781,10 @@
     "cilantro"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -853,6 +858,7 @@
     "lime"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -931,6 +937,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1010,6 +1017,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1084,6 +1092,7 @@
     "lettuce"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1093,8 +1102,7 @@
     "soy_free",
     "shellfish_free",
     "sesame_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "larb",
@@ -1162,6 +1170,7 @@
     "chili_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1241,18 +1250,18 @@
     "cucumber",
     "white_vinegar",
     "shallot",
-    "chili_pepper"
+    "chili_pepper",
+    "red_curry_paste"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
     "egg_free",
-    "shellfish_free",
     "sesame_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "chicken satay",
@@ -1321,6 +1330,10 @@
    "mayContain": [
     "egg"
    ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [
     "fish_sauce",
@@ -1331,8 +1344,6 @@
    "claims": [
     "vegetarian",
     "dairy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1409,6 +1420,7 @@
     "tomato"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1489,11 +1501,13 @@
    "mayContain": [
     "egg"
    ],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1566,6 +1580,7 @@
     "sesame_seed"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -1645,6 +1660,7 @@
     "evaporated_milk"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

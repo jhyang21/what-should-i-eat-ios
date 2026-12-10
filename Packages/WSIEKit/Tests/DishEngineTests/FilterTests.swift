@@ -12,7 +12,6 @@ struct ReferenceDiet {
     let cuisineMay: [String: [String]]
     let ingredientMay: [String: [String]]
     let presets: [Restriction]
-    let crossNoticeExists: Bool
 
     init(_ v: Vocabulary) {
         classes = v.allergenClasses.map(\.id)
@@ -26,21 +25,25 @@ struct ReferenceDiet {
         ingredientMay = im
         cuisineMay = v.cuisineMayContain
         presets = v.restrictions
-        crossNoticeExists = v.crossContactNotice != nil
     }
 
     func statuses(_ d: Dish) -> [String: String] {
         let removable = Set(d.adaptable.map(\.remove))
         var contains: Set<String> = []
         var adapt: Set<String> = []
+        var may = Set(d.mayContain)
         var unknownIngredient = false
         for i in d.ingredients {
             guard let cs = ingredientClasses[i] else { unknownIngredient = true; continue }
-            if removable.contains(i) { adapt.formUnion(cs) } else { contains.formUnion(cs) }
+            // An ingredient's own mayContain goes where the ingredient goes.
+            if removable.contains(i) {
+                adapt.formUnion(cs + (ingredientMay[i] ?? []))
+            } else {
+                contains.formUnion(cs)
+                may.formUnion(ingredientMay[i] ?? [])
+            }
         }
-        var may = Set(d.mayContain)
         for c in d.cuisines { may.formUnion(cuisineMay[c] ?? []) }
-        for i in d.ingredients { may.formUnion(ingredientMay[i] ?? []) }
         let cross = Set(d.crossContact ?? [])
         var st: [String: String] = [:]
         for c in classes {
@@ -57,7 +60,7 @@ struct ReferenceDiet {
     func passes(_ p: Restriction, _ st: [String: String], optIn: Bool) -> Bool {
         func ok(_ c: String) -> Bool {
             st[c] == "absent" || (st[c] == "adaptable" && optIn && p.adaptableAllowed && !p.allergy)
-                || (st[c] == "crossContact" && !p.allergy && crossNoticeExists)
+                || (st[c] == "crossContact" && !p.allergy)
         }
         for c in p.excludes where !ok(c) { return false }
         for pair in p.excludesTogether where pair.count == 2 && !ok(pair[0]) && !ok(pair[1]) { return false }
@@ -69,7 +72,8 @@ struct ReferenceDiet {
     static let v = Fixture.catalogue.vocabulary
 
     /// Fixtures plus edited copies: not approved, an unknown ingredient,
-    /// authored mayContain and crossContact, and adaptable removals.
+    /// authored mayContain and crossContact, adaptable removals, and an
+    /// ingredient with its own mayContain (cornbread: pork), held and not.
     static let wideDishes: [Dish] = {
         var ds: [Dish] = []
         for d in Fixture.catalogue.dishes {
@@ -81,13 +85,17 @@ struct ReferenceDiet {
             if let first = d.ingredients.first(where: { !Fixture.index.diet.baseIngredients.contains($0) }) {
                 ds.append(d.with(id: d.id + "-adapt", adaptable: [.init(remove: first, note: "Hold the \(first)")]))
             }
+            if !d.ingredients.contains("cornbread") {
+                let withBread = d.ingredients + ["cornbread"]
+                ds.append(d.with(id: d.id + "-bread", ingredients: withBread))
+                ds.append(d.with(id: d.id + "-bread-held", ingredients: withBread,
+                                 adaptable: d.adaptable + [.init(remove: "cornbread", note: "Hold the cornbread")]))
+            }
         }
         return ds
     }()
 
     static let wideIndex = CatalogueIndex(Fixture.catalogue(wideDishes), config: .default)
-    static let wideSpecIndex = CatalogueIndex(Catalogue(vocabulary: Fixture.specVocabulary, dishes: wideDishes),
-                                              config: .default)
 
     func filter(_ s: RestrictionSettings, _ idx: CatalogueIndex = Fixture.index) -> HardFilter {
         HardFilter(s, core: idx, customDisclosure: EngineConfig.default.customDisclosure)
@@ -98,10 +106,8 @@ struct ReferenceDiet {
         return idx.dishes.indices.filter { f.allows($0, idx) }.map { idx.dishes[$0].id }
     }
 
-    /// Run once with the vocabulary as it stands and once with the spec
-    /// f4938ef data, where crossContact passes non-allergy presets.
-    @Test(arguments: [false, true]) func everyPresetCombinationMatchesTheReference(spec: Bool) {
-        let idx = spec ? Self.wideSpecIndex : Self.wideIndex
+    @Test func everyPresetCombinationMatchesTheReference() {
+        let idx = Self.wideIndex
         let ref = ReferenceDiet(idx.vocabulary)
         let presets = idx.vocabulary.restrictions
         #expect(presets.count == 12)
@@ -260,17 +266,18 @@ struct ReferenceDiet {
     }
 }
 
-/// Spec f4938ef rules: mayContain from dishes and ingredients, crossContact,
-/// kosher poultry+fish, and the new notices. Data comes from
-/// `Fixture.specVocabulary` until `Catalogue/` holds it.
+/// mayContain from dishes and ingredients, crossContact, kosher
+/// poultry+fish, and the preset notices.
 @Suite struct CrossContactTests {
-    func filter(_ s: RestrictionSettings, _ idx: CatalogueIndex = Fixture.specIndex) -> HardFilter {
+    func filter(_ s: RestrictionSettings, _ idx: CatalogueIndex = Fixture.index) -> HardFilter {
         HardFilter(s, core: idx, customDisclosure: EngineConfig.default.customDisclosure)
     }
 
     func index(_ dishes: [Dish]) -> CatalogueIndex {
-        CatalogueIndex(Catalogue(vocabulary: Fixture.specVocabulary, dishes: dishes), config: .default)
+        CatalogueIndex(Fixture.catalogue(dishes), config: .default)
     }
+
+    static func crossNote(_ label: String) -> String { "May share a fryer, grill or other equipment with \(label)." }
 
     @Test func mayContainFailsEveryRestrictionThatExcludesTheClass() {
         let base = Fixture.dish("chana-masala")
@@ -281,16 +288,33 @@ struct ReferenceDiet {
             #expect(filter(.init(presets: [preset]), idx).allows(plain, idx), "\(preset)")
             #expect(!filter(.init(presets: [preset]), idx).allows(may, idx), "\(preset)")
         }
-        // An ingredient's own mayContain counts: pancake batter may carry tree nuts.
-        let idx2 = Fixture.specIndex
-        let pancakes = idx2.indexById["buttermilk-pancakes"]!
-        #expect(idx2.profiles[pancakes].status(idx2.diet.classBit["tree_nut"]!) == .mayContain)
-        #expect(!filter(.init(presets: ["nut_free"])).allows(pancakes, idx2))
-        #expect(filter(.init(presets: ["nut_free"]), Fixture.index).allows(Fixture.index.indexById["buttermilk-pancakes"]!, Fixture.index))
+    }
+
+    /// An ingredient's own mayContain counts where the ingredient goes:
+    /// cornbread may hold pork (lard, bacon fat). Kept, it is mayContain;
+    /// held, it is adaptable and leaves with the bread.
+    @Test func ingredientMayContainFollowsTheIngredient() {
+        let base = Fixture.dish("chana-masala")
+        let bread = base.ingredients + ["cornbread"]
+        let idx = index([
+            base.with(id: "kept", ingredients: bread),
+            base.with(id: "held", ingredients: bread, adaptable: [.init(remove: "cornbread", note: "Hold the cornbread")]),
+        ])
+        let pork = idx.diet.classBit["pork"]!
+        let kept = idx.indexById["kept"]!, held = idx.indexById["held"]!
+        #expect(idx.profiles[kept].status(pork) == .mayContain)
+        #expect(idx.profiles[held].status(pork) == .adaptable)
+        let veg = filter(.init(presets: ["vegetarian"], adaptableOptIn: true), idx)
+        #expect(!veg.allows(kept, idx))
+        #expect(veg.allows(held, idx))
+        #expect(veg.adaptations(held, idx) == ["Hold the cornbread"])
+        // Halal is not adaptable: held or not, the bread's maybe-pork fails it.
+        let halal = filter(.init(presets: ["halal"], adaptableOptIn: true), idx)
+        #expect(!halal.allows(kept, idx) && !halal.allows(held, idx))
     }
 
     @Test func crossContactFailsAllergiesOnlyAndGivesTheNotice() {
-        let idx = Fixture.specIndex
+        let idx = Fixture.index
         let i = idx.indexById["falafel-wrap"]!
         let p = idx.profiles[i]
         #expect(p.status(idx.diet.classBit["fish"]!) == .crossContact)
@@ -298,7 +322,7 @@ struct ReferenceDiet {
             #expect(!filter(.init(presets: [allergy])).allows(i, idx), "\(allergy)")
         }
         #expect(!filter(.init(custom: ["fish allergy"])).allows(i, idx))
-        let notes = ["Shares equipment with Fish.", "Shares equipment with Shellfish."]
+        let notes = [Self.crossNote("Fish"), Self.crossNote("Shellfish")]
         // Kosher names shellfish alone and fish in a pair with poultry.
         for preset in ["vegetarian", "vegan", "kosher"] {
             let f = filter(.init(presets: [preset]))
@@ -309,14 +333,6 @@ struct ReferenceDiet {
         #expect(filter(.init(presets: ["fish_free"])).notices(i, idx).isEmpty)
         // A dish without crossContact gets no such notice.
         #expect(filter(.init(presets: ["vegetarian"])).notices(idx.indexById["chana-masala"]!, idx).isEmpty)
-    }
-
-    @Test func crossContactFailsEverythingWithoutTheNotice() {
-        let idx = Fixture.index
-        let i = idx.indexById["falafel-wrap"]!
-        for preset in ["vegetarian", "vegan", "kosher", "fish_free"] {
-            #expect(!filter(.init(presets: [preset]), idx).allows(i, idx), "\(preset)")
-        }
     }
 
     @Test func unknownStatusFailsEveryRestriction() {
@@ -339,7 +355,7 @@ struct ReferenceDiet {
         let ok = idx.dishes.indices.filter { filter(.init(presets: ["kosher"]), idx).allows($0, idx) }
         #expect(ok.map { idx.dishes[$0].id } == ["chicken-cross-fish", "chicken-only"])
         let cross = idx.indexById["chicken-cross-fish"]!
-        #expect(filter(.init(presets: ["kosher"]), idx).notices(cross, idx) == ["Shares equipment with Fish."])
+        #expect(filter(.init(presets: ["kosher"]), idx).notices(cross, idx) == [Self.crossNote("Fish")])
     }
 
     @Test func halalAndKosherGiveRennetAndAlcoholNotices() {
@@ -351,7 +367,7 @@ struct ReferenceDiet {
         let parmesan = idx.indexById["parmesan"]!
         let mirin = idx.indexById["mirin"]!
         let rennet = "Often made with animal rennet."
-        let alcohol = "May be cooked with wine or spirits."
+        let alcohol = "Wine and grape products need kosher certification."
         #expect(filter(.init(presets: ["halal"]), idx).notices(parmesan, idx) == [rennet])
         #expect(filter(.init(presets: ["kosher"]), idx).notices(parmesan, idx) == [rennet])
         #expect(filter(.init(presets: ["kosher"]), idx).notices(mirin, idx) == [alcohol])

@@ -77,7 +77,7 @@
       "id": "pho",
       "why": "Pho broth: beef or chicken bones; fish sauce.",
       "match": {"nameKeywords": ["pho"]},
-      "require": [["beef_bone_broth", "chicken_stock"], ["fish_sauce"]]
+      "require": [["beef_bone_broth", "chicken_stock", "asian_chicken_stock"], ["fish_sauce"]]
     },
     {
       "id": "vietnamese_coffee",
@@ -102,7 +102,7 @@
       "why": "Ramen broth is pork, chicken or fish based; noodles are wheat, often with egg; tare is soy sauce or miso.",
       "match": {"nameKeywords": ["ramen", "tonkotsu", "shoyu ramen", "tsukemen"]},
       "require": [
-        ["pork_bone_broth", "chicken_stock", "beef_bone_broth", "dashi", "fish_stock", "seafood_stock", "dashi_scratch"],
+        ["pork_bone_broth", "chicken_stock", "beef_bone_broth", "dashi", "fish_stock", "seafood_stock", "dashi_scratch", "asian_chicken_stock"],
         ["ramen_noodle"],
         ["soy_sauce", "miso", "tare"]
       ]
@@ -355,7 +355,7 @@
         "courses": ["main", "side"],
         "nameKeywords": ["rice", "arroz"]
       },
-      "require": [["chicken_stock", "chicken_bouillon", "tomato_bouillon"]]
+      "require": [["chicken_stock", "chicken_bouillon", "tomato_bouillon", "asian_chicken_stock"]]
     },
     {
       "id": "latin_beans",
@@ -376,7 +376,7 @@
       "id": "enchiladas",
       "why": "Enchilada sauces are often made with chicken stock and flour.",
       "match": {"nameKeywords": ["enchilada", "enchiladas", "chilaquiles"]},
-      "require": [["enchilada_sauce", "chicken_stock", "chicken_bouillon"]]
+      "require": [["enchilada_sauce", "chicken_stock", "chicken_bouillon", "asian_chicken_stock"]]
     },
     {
       "id": "elote",
@@ -421,7 +421,12 @@
       "id": "risotto",
       "why": "Risotto: butter, parmesan, white wine, stock.",
       "match": {"nameKeywords": ["risotto"]},
-      "require": [["butter"], ["parmesan"], ["white_wine"], ["chicken_stock", "chicken_bouillon", "vegetable_stock", "seafood_stock", "fish_stock"]]
+      "require": [
+        ["butter"],
+        ["parmesan"],
+        ["white_wine"],
+        ["chicken_stock", "chicken_bouillon", "vegetable_stock", "seafood_stock", "fish_stock", "asian_chicken_stock"]
+      ]
     },
     {
       "id": "carbonara",
@@ -500,7 +505,7 @@
       "id": "paella",
       "why": "Paella is cooked in chicken, fish or seafood stock.",
       "match": {"nameKeywords": ["paella", "arroz negro", "fideua"]},
-      "require": [["chicken_stock", "chicken_bouillon", "fish_stock", "seafood_stock"]]
+      "require": [["chicken_stock", "chicken_bouillon", "fish_stock", "seafood_stock", "asian_chicken_stock"]]
     },
     {
       "id": "bravas_aioli",
@@ -540,7 +545,7 @@
         "nameKeywords": ["rice", "pilaf", "pilav", "riz"],
         "exceptions": ["lentils and rice", "lentil and rice"]
       },
-      "require": [["vermicelli"], ["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock"]]
+      "require": [["vermicelli"], ["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock", "asian_chicken_stock"]]
     },
     {
       "id": "phyllo_sweets",
@@ -558,7 +563,7 @@
       "id": "avgolemono",
       "why": "Avgolemono: egg and chicken stock.",
       "match": {"nameKeywords": ["avgolemono"]},
-      "require": [["egg"], ["chicken_stock", "chicken_bouillon"]]
+      "require": [["egg"], ["chicken_stock", "chicken_bouillon", "asian_chicken_stock"]]
     },
     {
       "id": "gyro",
@@ -685,15 +690,15 @@
     },
     {
       "id": "fries_tallow",
-      "why": "Some fries are fried in beef tallow, or coated with natural beef flavoring made from wheat and milk (not vegetarian).",
-      "match": {"nameKeywords": ["fries", "french fries", "frites", "poutine", "fish and chips"]},
+      "why": "Some fries and hash browns are fried in beef tallow, or coated with natural beef flavoring made from wheat and milk (not vegetarian).",
+      "match": {"nameKeywords": ["fries", "french fries", "frites", "poutine", "fish and chips", "hash brown", "hash browns", "hashbrowns"]},
       "require": [["beef_tallow", "beef_flavoring"]]
     },
     {
       "id": "gumbo_roux",
       "why": "Gumbo and étouffée start from a roux and use stock.",
       "match": {"nameKeywords": ["gumbo", "etouffee", "jambalaya", "sauce piquante"]},
-      "require": [["roux", "wheat_flour"], ["chicken_stock", "seafood_stock", "chicken_bouillon"]]
+      "require": [["roux", "wheat_flour", "cajun_roux"], ["chicken_stock", "seafood_stock", "chicken_bouillon", "asian_chicken_stock"]]
     },
     {
       "id": "cornbread",
@@ -721,7 +726,7 @@
       "why": "Every soup states its stock.",
       "match": {"formats": ["soup", "noodle_soup"]},
       "require": [
-        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "fish_stock", "seafood_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "clam_juice"]
+        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "fish_stock", "seafood_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "asian_chicken_stock", "clam_juice"]
       ]
     },
     {
@@ -732,12 +737,6 @@
         "exceptions": ["pizza pie", "pepperoni pie"]
       },
       "require": [["butter", "lard", "shortening", "pie_crust", "puff_pastry"]]
-    },
-    {
-      "id": "pie_crust_lard",
-      "why": "When pie crust is listed, the author confirms lard is or is not used.",
-      "match": {"ingredientsAny": ["pie_crust"]},
-      "require": [["lard", "butter", "shortening"]]
     },
     {
       "id": "gelatin_sweets",
@@ -1000,6 +999,12 @@
         "nameKeywords": ["stew", "braised", "short rib", "short ribs"]
       },
       "require": [["white_wine", "red_wine", "cooking_wine", "marsala", "sherry", "brandy", "beer", "shaoxing_wine", "rice_wine"]]
+    },
+    {
+      "id": "salvadoran_salsa",
+      "why": "Salvadoran salsa de tomate for pupusas and yuca is cooked and seasoned with chicken bouillon.",
+      "match": {"cuisines": ["salvadoran"], "ingredientsAny": ["salsa"]},
+      "require": [["chicken_bouillon"]]
     }
   ]
 }

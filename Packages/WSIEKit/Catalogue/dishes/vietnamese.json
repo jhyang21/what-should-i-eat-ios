@@ -69,6 +69,7 @@
     "gluten",
     "soy"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -137,7 +138,7 @@
    "popularity": 0.6,
    "availability": 5,
    "ingredients": [
-    "chicken_stock",
+    "asian_chicken_stock",
     "rice_noodle",
     "chicken",
     "onion",
@@ -156,19 +157,14 @@
     "lime",
     "jalapeno"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "shellfish_free",
     "sesame_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "chicken pho",
@@ -253,16 +249,17 @@
     "fish",
     "shellfish"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "fish_sauce",
     "nuoc_cham",
     "shrimp_paste",
     "beef_bone_broth",
-    "chicken_stock"
+    "chicken_stock",
+    "asian_chicken_stock"
    ],
    "claims": [
-    "dairy_free",
     "egg_free",
     "sesame_free",
     "halal"
@@ -349,6 +346,7 @@
     "gluten",
     "soy"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -437,6 +435,7 @@
    "mayContain": [
     "gluten"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -517,13 +516,14 @@
     "cilantro",
     "jalapeno"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "shellfish",
+    "sesame"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "shellfish_free",
-    "sesame_free"
-   ],
+   "claims": [],
    "search": {
     "term": "banh mi",
     "alt": [
@@ -594,8 +594,10 @@
     "jalapeno"
    ],
    "mayContain": [
+    "dairy",
     "fish"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "fish_sauce",
@@ -604,7 +606,6 @@
     "pate"
    ],
    "claims": [
-    "dairy_free",
     "shellfish_free",
     "sesame_free",
     "halal",
@@ -690,14 +691,16 @@
     "scallion",
     "nuoc_cham"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "shellfish",
+    "sesame"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "egg_free",
-    "shellfish_free",
-    "sesame_free"
+    "egg_free"
    ],
    "search": {
     "term": "bun thit nuong",
@@ -770,14 +773,15 @@
     "pickled_radish",
     "nuoc_cham"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "dairy",
+    "shellfish",
+    "sesame"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "shellfish_free",
-    "sesame_free"
-   ],
+   "claims": [],
    "search": {
     "term": "com tam",
     "alt": [
@@ -848,17 +852,16 @@
     "tomato"
    ],
    "mayContain": [
-    "gluten"
+    "shellfish"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
     "egg_free",
-    "shellfish_free",
     "sesame_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "lemongrass chicken",
@@ -927,6 +930,7 @@
     "fish",
     "shellfish"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "fish_sauce",
@@ -1007,10 +1011,8 @@
     "lime",
     "salt"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1085,6 +1087,7 @@
     "coconut_milk"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1164,7 +1167,10 @@
     "cilantro",
     "nuoc_cham"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "egg",
@@ -1175,7 +1181,6 @@
     "butter"
    ],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
     "soy_free",
@@ -1252,6 +1257,7 @@
     "nuoc_cham"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1330,9 +1336,8 @@
     "mint",
     "nuoc_cham"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1407,16 +1412,19 @@
    "mayContain": [
     "gluten"
    ],
+   "crossContact": [
+    "shellfish",
+    "meat",
+    "pork"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
     "egg_free",
     "soy_free",
-    "shellfish_free",
     "sesame_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "fish sauce wings",
@@ -1481,6 +1489,7 @@
     "condensed_milk"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1562,6 +1571,7 @@
     "shaved_ice"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -1643,6 +1653,7 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

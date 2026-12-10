@@ -28,36 +28,6 @@ enum Fixture {
     }
 
     static let utc = TimeZone(identifier: "UTC")!
-
-    /// The fixture vocabulary plus the spec f4938ef data that `Catalogue/`
-    /// does not hold yet: a cross-contact notice, kosher poultry+fish, the
-    /// halal and kosher rennet notices, the kosher alcohol notice, and one
-    /// ingredient (`pancake_batter`) that may carry tree nuts.
-    static let specVocabulary: Vocabulary = {
-        var o = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(catalogue.vocabulary)) as! [String: Any]
-        o["crossContactNotice"] = "Shares equipment with {class}."
-        let rennet: [String: Any] = ["class": "animal_rennet", "text": "Often made with animal rennet."]
-        var rs = o["restrictions"] as! [[String: Any]]
-        for i in rs.indices {
-            switch rs[i]["id"] as! String {
-            case "halal":
-                rs[i]["notices"] = [rennet]
-            case "kosher":
-                rs[i]["excludesTogether"] = (rs[i]["excludesTogether"] as! [[String]]) + [["poultry", "fish"]]
-                rs[i]["notices"] = [rennet, ["class": "alcohol", "text": "May be cooked with wine or spirits."]]
-            default:
-                break
-            }
-        }
-        o["restrictions"] = rs
-        var ings = o["ingredients"] as! [[String: Any]]
-        for i in ings.indices where ings[i]["id"] as! String == "pancake_batter" { ings[i]["mayContain"] = ["tree_nut"] }
-        o["ingredients"] = ings
-        return try! JSONDecoder().decode(Vocabulary.self, from: JSONSerialization.data(withJSONObject: o))
-    }()
-
-    /// The fixture dishes under `specVocabulary`.
-    static let specIndex = CatalogueIndex(Catalogue(vocabulary: specVocabulary, dishes: catalogue.dishes), config: .default)
 }
 
 extension Dish {

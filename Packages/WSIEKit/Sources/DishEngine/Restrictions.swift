@@ -119,16 +119,17 @@ public struct HardFilter: Sendable {
             if !disclosures.contains(info.disclosure) { disclosures.append(info.disclosure) }
             if let q = info.searchQualifier, !q.isEmpty, !qualifiers.contains(q) { qualifiers.append(q) }
             for n in info.notices { notices.append((diet.mask([n.className]), n.text)) }
+            // classMask covers pairs too, so a pair that passes only through
+            // adaptable classes still gets its "ask to leave out" note.
             if r.adaptablePasses && settings.adaptableOptIn { adaptMask |= r.classMask }
         }
         var crossMask: UInt32 = 0
         for r in rules where r.crossPasses { crossMask |= r.classMask }
         var cross: [(UInt32, String)] = []
-        if let template = core.vocabulary.crossContactNotice {
-            for c in core.vocabulary.allergenClasses {
-                let bit = diet.mask([c.id])
-                if bit & crossMask != 0 { cross.append((bit, template.replacingOccurrences(of: "{class}", with: c.label))) }
-            }
+        let template = core.vocabulary.crossContactNotice
+        for c in core.vocabulary.allergenClasses {
+            let bit = diet.mask([c.id])
+            if bit & crossMask != 0 { cross.append((bit, template.replacingOccurrences(of: "{class}", with: c.label))) }
         }
         rules += customRules
         if customActive && !disclosures.contains(customDisclosure) { disclosures.append(customDisclosure) }
@@ -171,7 +172,9 @@ public struct HardFilter: Sendable {
         let need = adaptMask & p.adapt & ~p.contains & ~p.may
         guard need != 0 else { return [] }
         var out: [String] = []
-        for a in d.adaptable where (core.diet.ingredientMask[a.remove] ?? 0) & need != 0 {
+        // A held ingredient takes its own mayContain with it, so that counts too.
+        for a in d.adaptable
+        where ((core.diet.ingredientMask[a.remove] ?? 0) | (core.diet.ingredientMay[a.remove] ?? 0)) & need != 0 {
             if !out.contains(a.note) { out.append(a.note) }
         }
         return out

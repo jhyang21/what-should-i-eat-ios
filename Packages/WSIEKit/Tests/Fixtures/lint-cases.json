@@ -45,6 +45,7 @@
     "cheddar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -117,6 +118,7 @@
     "cheddar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [
     {
      "remove": "bacon",
@@ -193,6 +195,7 @@
     "cheddar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "buffalo_sauce",
@@ -272,6 +275,7 @@
     "cheddar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -346,6 +350,7 @@
     "cheddar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
@@ -362,6 +367,7 @@
     "beef_bouillon",
     "tomato_bouillon",
     "dashi_scratch",
+    "asian_chicken_stock",
     "clam_juice"
    ],
    "claims": [
@@ -436,6 +442,7 @@
     "cheddar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -511,6 +518,7 @@
     "ice_cream"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -521,6 +529,372 @@
     "soy_free",
     "fish_free",
     "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Veggie test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "pork",
+    "meat"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Fries test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar",
+    "french_fries"
+   ],
+   "mayContain": [
+    "meat",
+    "beef"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Stock test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "chicken_stock"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Steak frites test plate",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "steak",
+    "french_fries",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "beef_flavoring"
+   ],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Chicken test plate",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "chicken",
+    "brown_rice",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -593,6 +967,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -675,6 +1050,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -754,6 +1130,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -834,6 +1211,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -914,6 +1292,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -995,6 +1374,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1075,6 +1455,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1155,6 +1536,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1233,6 +1615,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1312,6 +1695,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1391,6 +1775,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1470,6 +1855,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1550,6 +1936,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1630,6 +2017,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1709,6 +2097,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1789,6 +2178,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1869,6 +2259,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -1949,6 +2340,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -2026,6 +2418,7 @@
      "unicorn_meat"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -2103,6 +2496,7 @@
      "brown_rice"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -2183,6 +2577,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [
      "cheddar"
@@ -2270,6 +2665,929 @@
     "mayContain": [
      "peanut"
     ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "may-contain",
+   "rules": [
+    "may-contain"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [
+     "dairy"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "may-contain",
+   "rules": [
+    "claims",
+    "may-contain"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "chicken_stock"
+    ],
+    "mayContain": [
+     "gluten"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "enum",
+   "rules": [
+    "enum"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "gravel"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "cross-contact",
+   "rules": [
+    "cross-contact"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "cross-contact",
+   "rules": [
+    "claims",
+    "cross-contact"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [
+     "shellfish"
+    ],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "cross-contact",
+   "rules": [
+    "claims",
+    "cross-contact",
+    "hidden:thai_savory"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american",
+     "thai"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "peanut"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "cross-contact",
+   "rules": [
+    "cross-contact"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "dairy"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "implied-class",
+   "rules": [
+    "claims",
+    "implied-class"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [
+     "pork"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "implied-class",
+   "rules": [
+    "claims",
+    "implied-class"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [
+     "beef"
+    ],
+    "crossContact": [
+     "meat"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "implied-class",
+   "rules": [
+    "implied-class"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "nonkosher_fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "claims",
+   "rules": [
+    "claims"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "gluten"
+    ],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -2352,6 +3670,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -2423,6 +3742,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -2504,6 +3824,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -2579,6 +3900,7 @@
     "mayContain": [
      "gluten"
     ],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -2649,6 +3971,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -2719,6 +4042,7 @@
      "chicken_stock"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [
      {
       "remove": "chicken_stock",
@@ -2793,6 +4117,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [
      {
       "remove": "bacon",
@@ -2877,6 +4202,7 @@
      "peanut"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [
      {
       "remove": "peanut",
@@ -2962,6 +4288,7 @@
      "chicken"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [
      {
       "remove": "bacon",
@@ -3036,6 +4363,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [
      {
       "remove": "cheddar"
@@ -3120,6 +4448,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3200,6 +4529,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3280,6 +4610,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3360,6 +4691,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3440,6 +4772,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3520,6 +4853,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3601,6 +4935,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3682,6 +5017,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3753,6 +5089,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3830,6 +5167,7 @@
      "black_bean"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3901,6 +5239,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -3981,6 +5320,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [
      "chicken_bouillon",
@@ -3996,6 +5336,7 @@
      "beef_bouillon",
      "tomato_bouillon",
      "dashi_scratch",
+     "asian_chicken_stock",
      "clam_juice"
     ],
     "claims": [
@@ -4076,6 +5417,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -4156,8 +5498,177 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "hidden:fries_tallow",
+   "rules": [
+    "claims",
+    "hidden:fries_tallow"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie fries bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [
+     "meat",
+     "beef"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "hidden:fries_tallow",
+   "rules": [
+    "hidden:fries_tallow"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie fries bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "beef_flavoring"
+    ],
     "claims": [
      "vegetarian",
      "gluten_free",
@@ -4236,6 +5747,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -4317,6 +5829,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -4397,6 +5910,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [
      "chicken_stock",
@@ -4413,6 +5927,7 @@
      "beef_bouillon",
      "tomato_bouillon",
      "dashi_scratch",
+     "asian_chicken_stock",
      "clam_juice"
     ],
     "claims": [
@@ -4490,6 +6005,7 @@
      "ice_cream"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -4561,6 +6077,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -4641,6 +6158,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -4721,6 +6239,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -4801,6 +6320,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -4882,6 +6402,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": null,
     "claims": [
@@ -4961,6 +6482,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": 5,
     "claims": [
@@ -5040,6 +6562,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": "x",
     "claims": [
@@ -5119,6 +6642,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [
      [
@@ -5202,6 +6726,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": {
      "a": 1
@@ -5283,6 +6808,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [
      null
@@ -5364,6 +6890,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": null,
     "absentChecked": [],
     "claims": [
@@ -5443,6 +6970,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": 5,
     "absentChecked": [],
     "claims": [
@@ -5522,6 +7050,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": "x",
     "absentChecked": [],
     "claims": [
@@ -5601,6 +7130,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [
      [
       "x"
@@ -5684,6 +7214,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": {
      "a": 1
     },
@@ -5765,6 +7296,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [
      null
     ],
@@ -5844,6 +7376,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -5921,6 +7454,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -5998,6 +7532,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6079,6 +7614,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6158,6 +7694,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6237,6 +7774,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6307,6 +7845,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6377,6 +7916,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6447,6 +7987,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6521,6 +8062,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6593,6 +8135,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6665,6 +8208,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6744,6 +8288,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6821,6 +8366,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6900,6 +8446,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -6983,6 +8530,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -7064,6 +8612,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -7145,6 +8694,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -7224,6 +8774,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -7303,6 +8854,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -7380,6 +8932,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -7459,6 +9012,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -7542,6 +9096,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -7623,6 +9178,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -7706,6 +9262,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": null,
@@ -7776,6 +9333,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": 5,
@@ -7846,6 +9404,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": "x",
@@ -7916,6 +9475,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -7990,6 +9550,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": {
@@ -8062,6 +9623,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8132,6 +9694,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8211,6 +9774,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8290,6 +9854,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8373,6 +9938,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8454,6 +10020,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8535,6 +10102,495 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "rules": [
+    "cross-contact"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": null,
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "rules": [
+    "cross-contact"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": 5,
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "rules": [
+    "cross-contact"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": "x",
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "rules": [
+    "cross-contact"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     [
+      "x"
+     ]
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "rules": [
+    "cross-contact"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": {
+     "a": 1
+    },
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "rules": [
+    "cross-contact"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     null
+    ],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8612,6 +10668,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8689,6 +10746,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8766,6 +10824,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8847,6 +10906,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -8926,6 +10986,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9005,6 +11066,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9084,6 +11146,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9163,6 +11226,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9242,6 +11306,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9325,6 +11390,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9406,6 +11472,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9487,6 +11554,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9567,6 +11635,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9647,6 +11716,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9726,6 +11796,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9810,6 +11881,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9892,6 +11964,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -9974,6 +12047,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10053,6 +12127,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10132,6 +12207,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10211,6 +12287,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10290,6 +12367,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10373,6 +12451,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10454,6 +12533,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10529,6 +12609,7 @@
     "availability": 3,
     "ingredients": null,
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10602,6 +12683,7 @@
     "availability": 3,
     "ingredients": 5,
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10675,6 +12757,7 @@
     "availability": 3,
     "ingredients": "x",
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10752,6 +12835,7 @@
      ]
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10827,6 +12911,7 @@
      "a": 1
     },
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10902,6 +12987,7 @@
      null
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -10981,6 +13067,7 @@
      "cheddar"
     ],
     "mayContain": null,
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11060,6 +13147,7 @@
      "cheddar"
     ],
     "mayContain": 5,
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11139,6 +13227,7 @@
      "cheddar"
     ],
     "mayContain": "x",
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11222,6 +13311,7 @@
       "x"
      ]
     ],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11303,6 +13393,7 @@
     "mayContain": {
      "a": 1
     },
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11384,6 +13475,7 @@
     "mayContain": [
      null
     ],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11463,6 +13555,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11542,6 +13635,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11619,6 +13713,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11702,6 +13797,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11783,6 +13879,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11864,6 +13961,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -11943,6 +14041,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12022,6 +14121,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12101,6 +14201,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12184,6 +14285,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12265,6 +14367,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12346,6 +14449,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12423,6 +14527,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12500,6 +14605,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12577,6 +14683,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12658,6 +14765,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12737,6 +14845,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12816,6 +14925,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12895,6 +15005,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -12970,6 +15081,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13045,6 +15157,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13120,6 +15233,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13199,6 +15313,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13276,6 +15391,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13353,6 +15469,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13426,6 +15543,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13499,6 +15617,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13572,6 +15691,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13649,6 +15769,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13724,6 +15845,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13797,6 +15919,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13874,6 +15997,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -13951,6 +16075,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14032,6 +16157,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14111,6 +16237,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14190,6 +16317,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14266,6 +16394,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14342,6 +16471,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14418,6 +16548,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14498,6 +16629,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14576,6 +16708,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14654,6 +16787,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14731,6 +16865,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14808,6 +16943,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14885,6 +17021,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -14966,6 +17103,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -15045,6 +17183,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -15124,6 +17263,7 @@
      "cheddar"
     ],
     "mayContain": [],
+    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [

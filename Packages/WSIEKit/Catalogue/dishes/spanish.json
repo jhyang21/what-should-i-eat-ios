@@ -57,14 +57,13 @@
     "paprika",
     "lemon"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -132,6 +131,7 @@
     "olive_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "butter",
@@ -219,20 +219,21 @@
     "aioli"
    ],
    "mayContain": [
-    "gluten"
+    "gluten",
+    "dairy",
+    "soy",
+    "poultry"
+   ],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "dairy_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "patatas bravas",
@@ -296,6 +297,7 @@
     "garlic"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -372,14 +374,16 @@
     "chili_pepper",
     "sherry",
     "parsley",
-    "lemon"
+    "lemon",
+    "baguette"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "dairy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -452,12 +456,14 @@
     "onion"
    ],
    "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -523,6 +529,7 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -602,13 +609,16 @@
     "onion",
     "garlic",
     "olive_oil",
-    "red_wine_vinegar",
-    "baguette"
+    "red_wine_vinegar"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
+    "asian_chicken_stock",
     "chicken_bouillon",
     "beef_stock",
     "beef_bone_broth",
@@ -622,7 +632,8 @@
     "beef_bouillon",
     "tomato_bouillon",
     "dashi_scratch",
-    "clam_juice"
+    "clam_juice",
+    "white_bread"
    ],
    "claims": [
     "vegetarian",
@@ -703,12 +714,14 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "kosher"
@@ -780,6 +793,7 @@
     "soda_water"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

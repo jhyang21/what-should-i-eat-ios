@@ -55,16 +55,17 @@
     "vegetable_oil"
    ],
    "mayContain": [
+    "tree_nut",
     "fish",
-    "shellfish"
+    "shellfish",
+    "alcohol"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "egg_free",
-    "nut_free",
-    "halal"
+    "egg_free"
    ],
    "search": {
     "term": "galbi",
@@ -134,10 +135,8 @@
     "rice_vinegar",
     "black_pepper"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -215,15 +214,16 @@
    ],
    "mayContain": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "alcohol"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
     "egg_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "bulgogi",
@@ -298,7 +298,10 @@
     "sugar",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "alcohol"
+   ],
+   "crossContact": [],
    "adaptable": [
     {
      "remove": "beef",
@@ -311,7 +314,6 @@
     "fish_free",
     "shellfish_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -389,17 +391,17 @@
     "pickled_radish"
    ],
    "mayContain": [
-    "peanut"
+    "dairy",
+    "peanut",
+    "alcohol"
+   ],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "fish_free",
-    "shellfish_free",
-    "halal",
-    "kosher"
-   ],
+   "claims": [],
    "search": {
     "term": "korean fried chicken",
     "alt": [
@@ -473,6 +475,7 @@
     "sugar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -557,6 +560,7 @@
     "zucchini"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -640,6 +644,7 @@
     "sugar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -712,11 +717,13 @@
     "sugar",
     "garlic",
     "sesame_seed",
-    "vegetable_oil"
+    "vegetable_oil",
+    "egg"
    ],
    "mayContain": [
-    "gluten"
+    "alcohol"
    ],
+   "crossContact": [],
    "adaptable": [
     {
      "remove": "beef",
@@ -726,11 +733,9 @@
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -803,12 +808,12 @@
     "sugar"
    ],
    "mayContain": [
-    "gluten"
+    "dairy"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free"
    ],
    "search": {
@@ -882,7 +887,11 @@
     "soy_sauce",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "fish",
+    "alcohol"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "sesame_paste",
@@ -892,12 +901,8 @@
     "chili_oil"
    ],
    "claims": [
-    "dairy_free",
-    "fish_free",
     "shellfish_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "naengmyeon",
@@ -966,10 +971,12 @@
     "fish",
     "shellfish"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "pork_bone_broth",
     "chicken_stock",
+    "asian_chicken_stock",
     "beef_bone_broth",
     "dashi",
     "fish_stock",
@@ -1055,15 +1062,16 @@
     "cabbage",
     "sesame_seed"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "shellfish"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "shellfish_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "tteokbokki",
@@ -1138,6 +1146,7 @@
    "mayContain": [
     "shellfish"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1216,6 +1225,7 @@
     "gochugaru"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "milk",
@@ -1297,6 +1307,9 @@
     "gochugaru"
    ],
    "mayContain": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [
     "milk",
@@ -1309,7 +1322,6 @@
     "vegetarian",
     "dairy_free",
     "fish_free",
-    "shellfish_free",
     "nut_free",
     "halal",
     "kosher"
@@ -1388,13 +1400,13 @@
     "scallion"
    ],
    "mayContain": [
-    "gluten"
+    "egg"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "nut_free"
@@ -1472,6 +1484,7 @@
    "mayContain": [
     "soy"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1550,6 +1563,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "egg",
@@ -1638,13 +1652,14 @@
     "vanilla_extract"
    ],
    "mayContain": [
-    "tree_nut"
+    "tree_nut",
+    "soy"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "kosher"

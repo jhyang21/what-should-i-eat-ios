@@ -12,9 +12,6 @@ struct Oracle {
     let cuisineMay: [String: [String]]
     let presets: [String: Restriction]
     let synonyms: [String: Synonym]
-    /// The vocabulary has a cross-contact notice, so non-allergy presets
-    /// may pass a crossContact class.
-    let crossNoticeExists: Bool
     let statuses: [String: [String: String]]
     let dishes: [String: Dish]
 
@@ -28,7 +25,6 @@ struct Oracle {
             names[i.id] = i.name
             ingMay[i.id] = i.mayContain
         }
-        crossNoticeExists = v.crossContactNotice != nil
         ingredientClasses = ic
         ingredientNames = names
         cuisineMay = v.cuisineMayContain
@@ -44,6 +40,7 @@ struct Oracle {
             byId[d.id] = d
             var contains: Set<String> = []
             var adapt: Set<String> = []
+            var may = Set(d.mayContain)
             var unknown = false
             let removable = Set(d.adaptable.map(\.remove))
             for i in d.ingredients {
@@ -51,11 +48,16 @@ struct Oracle {
                     unknown = true
                     continue
                 }
-                if removable.contains(i) { adapt.formUnion(cs) } else { contains.formUnion(cs) }
+                // A held ingredient's own mayContain leaves with it.
+                if removable.contains(i) {
+                    adapt.formUnion(cs)
+                    adapt.formUnion(ingMay[i] ?? [])
+                } else {
+                    contains.formUnion(cs)
+                    may.formUnion(ingMay[i] ?? [])
+                }
             }
-            var may = Set(d.mayContain)
             for c in d.cuisines { may.formUnion(v.cuisineMayContain[c] ?? []) }
-            for i in d.ingredients { may.formUnion(ingMay[i] ?? []) }
             let cross = Set(d.crossContact ?? [])
             var s: [String: String] = [:]
             for c in classes {
@@ -85,7 +87,7 @@ struct Oracle {
     func passesPreset(_ p: Restriction, _ st: [String: String], optIn: Bool) -> Bool {
         func ok(_ c: String) -> Bool {
             st[c] == "absent" || (st[c] == "adaptable" && optIn && p.adaptableAllowed && !p.allergy)
-                || (st[c] == "crossContact" && !p.allergy && crossNoticeExists)
+                || (st[c] == "crossContact" && !p.allergy)
         }
         for c in p.excludes where !ok(c) { return false }
         for pair in p.excludesTogether where pair.count == 2 && !ok(pair[0]) && !ok(pair[1]) { return false }

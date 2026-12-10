@@ -2,10 +2,6 @@
 
 Usage: python -I make_fixtures.py <dir holding dish_check.py> <output dir>
 The oracle is Catalogue/tools/dish_check.py on the catalogue branch.
-
-Until enums.json has a crossContactNotice, a crossContact class fails
-every restriction like mayContain, so claims are derived with the
-crossContact classes counted as mayContain.
 """
 import json, os, sys
 sys.path.insert(0, os.path.abspath(sys.argv[1]))
@@ -25,10 +21,9 @@ def dish(cuisine, id, name, course, fmt, slots, attr, textures, proteins, ings, 
          "review": {"status": "approved", "allergenReviewer": "test-fixture", "date": "2026-12-10"}}
     if seasons:
         d["seasons"] = seasons
-    st = dc.statuses(dict(d, mayContain=list(may) + list(cross)), True)
     if cross:
         d["crossContact"] = list(cross)
-    d["claims"] = [p for p in dc.PRESETS if dc.passes(dc.PRESETS[p], st)]
+    d["claims"] = [p for p in dc.PRESETS if dc.passes(dc.PRESETS[p], dc.statuses(d, True))]
     return cuisine, d
 
 B, BR, L, AF, DN, LT = "breakfast", "brunch", "lunch", "afternoon", "dinner", "late"

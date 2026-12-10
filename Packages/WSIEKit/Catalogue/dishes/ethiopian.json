@@ -55,6 +55,7 @@
    "mayContain": [
     "alcohol"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -132,6 +133,7 @@
    "mayContain": [
     "dairy"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "niter_kibbeh"
@@ -215,6 +217,7 @@
    "mayContain": [
     "dairy"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "niter_kibbeh"
@@ -302,6 +305,7 @@
    "mayContain": [
     "dairy"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "niter_kibbeh"
@@ -380,17 +384,19 @@
     "black_pepper",
     "injera"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "alcohol"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
+    "soy_free",
     "fish_free",
-    "halal",
-    "nut_free",
-    "sesame_free",
     "shellfish_free",
-    "soy_free"
+    "sesame_free",
+    "nut_free"
    ],
    "search": {
     "term": "beef tibs",
@@ -454,6 +460,7 @@
     "cardamom"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -527,6 +534,7 @@
    "mayContain": [
     "dairy"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -597,6 +605,7 @@
     "sugar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

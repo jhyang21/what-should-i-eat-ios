@@ -129,6 +129,14 @@
    {
     "id": "curly-fries",
     "name": "Curly fries"
+   },
+   {
+    "id": "chia-pudding",
+    "name": "Chia pudding"
+   },
+   {
+    "id": "green-smoothie",
+    "name": "Green smoothie"
    }
   ],
   "southern": [
@@ -361,6 +369,14 @@
    {
     "id": "tacos-de-lengua",
     "name": "Tacos de lengua"
+   },
+   {
+    "id": "tacos-de-tripas",
+    "name": "Tacos de tripas"
+   },
+   {
+    "id": "paloma",
+    "name": "Paloma"
    }
   ],
   "italian": [
@@ -691,6 +707,10 @@
    {
     "id": "spicy-garlic-edamame",
     "name": "Spicy garlic edamame"
+   },
+   {
+    "id": "hot-sake",
+    "name": "Hot sake"
    }
   ],
   "korean": [
@@ -1505,6 +1525,10 @@
    {
     "id": "festival",
     "name": "Festival (sweet fried dumpling)"
+   },
+   {
+    "id": "steamed-callaloo",
+    "name": "Steamed callaloo"
    }
   ],
   "cuban": [
@@ -1623,6 +1647,10 @@
    {
     "id": "chicha-morada",
     "name": "Chicha morada"
+   },
+   {
+    "id": "pisco-sour",
+    "name": "Pisco sour"
    }
   ],
   "brazilian": [

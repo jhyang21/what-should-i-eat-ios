@@ -43,6 +43,9 @@
     "croissant"
    ],
    "mayContain": [],
+   "crossContact": [
+    "tree_nut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -51,7 +54,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -114,6 +116,9 @@
     "dark_chocolate"
    ],
    "mayContain": [],
+   "crossContact": [
+    "tree_nut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -121,7 +126,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -189,6 +193,7 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -263,10 +268,10 @@
     "dijon_mustard"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -336,6 +341,7 @@
     "gruyere"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -412,11 +418,11 @@
     "gruyere"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -484,20 +490,21 @@
     "black_pepper",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg",
+    "alcohol"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "beef_tallow",
     "beef_flavoring"
    ],
    "claims": [
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "steak frites",
@@ -562,14 +569,17 @@
     "celery",
     "bay_leaf"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg",
+    "meat",
+    "beef"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "beef_tallow",
     "beef_flavoring"
    ],
    "claims": [
-    "egg_free",
     "soy_free",
     "fish_free",
     "sesame_free",
@@ -642,6 +652,7 @@
     "basil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -715,6 +726,7 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -787,12 +799,15 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "peanut",
+    "soy"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",

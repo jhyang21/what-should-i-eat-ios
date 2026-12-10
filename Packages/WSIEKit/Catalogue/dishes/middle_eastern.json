@@ -55,9 +55,8 @@
     "tomato",
     "onion"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -142,6 +141,7 @@
     "pickle"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -225,6 +225,7 @@
     "onion"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -303,9 +304,8 @@
     "lettuce",
     "pickle"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -387,11 +387,13 @@
     "onion",
     "pickle"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal"
@@ -463,19 +465,22 @@
     "pita",
     "tahini_sauce",
     "tomato",
-    "sumac"
+    "sumac",
+    "basmati_rice",
+    "vermicelli",
+    "butter",
+    "chicken_bouillon"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "lamb kofta",
@@ -555,6 +560,7 @@
     "tomato"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -629,6 +635,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -711,6 +718,7 @@
     "pita"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -793,6 +801,7 @@
     "pita"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -867,12 +876,14 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [
+    "dairy"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -951,6 +962,7 @@
     "lemon"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1031,20 +1043,17 @@
     "vegetable_stock",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "poultry"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "lentil soup",
@@ -1112,6 +1121,7 @@
     "pita"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1184,12 +1194,14 @@
     "parsley",
     "pita"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -1261,9 +1273,8 @@
     "black_pepper",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1338,6 +1349,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1414,6 +1426,7 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1496,6 +1509,7 @@
     "lemon"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1575,6 +1589,7 @@
     "pistachio"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "honey",
@@ -1649,6 +1664,7 @@
     "cardamom"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1721,6 +1737,7 @@
     "sugar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

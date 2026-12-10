@@ -44,7 +44,7 @@
    "popularity": 0.8,
    "availability": 2,
    "ingredients": [
-    "roux",
+    "cajun_roux",
     "seafood_stock",
     "chicken_stock",
     "shrimp",
@@ -66,12 +66,13 @@
     "worcestershire",
     "hot_sauce"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -152,6 +153,7 @@
     "parsley"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "roux",
@@ -235,11 +237,11 @@
     "white_rice"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -318,14 +320,17 @@
     "scallion",
     "parsley"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten",
+    "dairy",
+    "soy",
+    "poultry"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -400,9 +405,8 @@
     "pickle",
     "hot_sauce"
    ],
-   "mayContain": [
-    "fish"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -478,6 +482,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -562,6 +567,7 @@
     "bay_leaf"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -594,8 +600,7 @@
    "name": "Boudin",
    "aliases": [
     "boudin sausage",
-    "boudin links",
-    "boudin balls"
+    "boudin links"
    ],
    "cuisines": [
     "cajun_creole"
@@ -639,6 +644,7 @@
     "cajun_seasoning"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -716,13 +722,15 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "kosher"
@@ -790,6 +798,9 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [
+    "tree_nut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -799,7 +810,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {

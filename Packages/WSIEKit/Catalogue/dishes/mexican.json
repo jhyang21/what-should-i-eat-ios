@@ -55,14 +55,16 @@
     "salsa",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten",
+    "dairy",
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -135,18 +137,19 @@
     "salsa",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "fish",
+    "alcohol"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "carne asada tacos",
@@ -215,7 +218,8 @@
     "lime",
     "cilantro"
    ],
-   "mayContain": [
+   "mayContain": [],
+   "crossContact": [
     "shellfish"
    ],
    "adaptable": [],
@@ -223,7 +227,8 @@
    "claims": [
     "soy_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "kosher"
    ],
    "search": {
     "term": "fish tacos",
@@ -300,6 +305,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -374,18 +380,19 @@
     "cheddar",
     "salsa"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "breakfast taco",
@@ -460,12 +467,14 @@
     "sour_cream",
     "guacamole"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "fish"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
@@ -540,6 +549,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -612,19 +622,20 @@
     "salsa",
     "sour_cream"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "cheese quesadilla",
@@ -690,19 +701,20 @@
     "monterey_jack",
     "onion",
     "cilantro",
-    "sour_cream"
+    "sour_cream",
+    "mexican_rice",
+    "refried_beans"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "chicken enchiladas",
@@ -765,19 +777,20 @@
     "cheddar",
     "monterey_jack",
     "onion",
-    "sour_cream"
+    "sour_cream",
+    "mexican_rice",
+    "refried_beans"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "cheese enchiladas",
@@ -847,14 +860,14 @@
     "cilantro",
     "avocado"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -925,6 +938,7 @@
     "cilantro"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -995,18 +1009,20 @@
     "tomato",
     "onion",
     "garlic",
-    "chicken_bouillon"
+    "chicken_bouillon",
+    "mexican_rice",
+    "refried_beans"
    ],
-   "mayContain": [
+   "mayContain": [],
+   "crossContact": [
+    "fish",
     "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "chiles rellenos",
@@ -1027,9 +1043,7 @@
   {
    "id": "vegetable-fajitas",
    "name": "Vegetable fajitas",
-   "aliases": [
-    "veggie fajitas"
-   ],
+   "aliases": [],
    "cuisines": [
     "mexican"
    ],
@@ -1074,20 +1088,21 @@
     "pico_de_gallo",
     "guacamole",
     "sour_cream",
-    "cheddar"
+    "cheddar",
+    "mexican_rice",
+    "refried_beans"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "fish"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "vegetable fajitas",
@@ -1156,13 +1171,11 @@
     "salsa"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1240,6 +1253,7 @@
     "tostada_shell"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1318,7 +1332,10 @@
     "cilantro",
     "lime"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "pork"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1326,8 +1343,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "menudo",
@@ -1389,6 +1405,7 @@
     "onion"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1465,16 +1482,16 @@
     "jalapeno",
     "olive"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1542,8 +1559,11 @@
     "salt",
     "tortilla_chips"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -1553,8 +1573,6 @@
     "dairy_free",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -1628,6 +1646,7 @@
     "cilantro"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1710,6 +1729,7 @@
     "chile_lime_salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1786,15 +1806,18 @@
     "dark_chocolate",
     "vanilla_extract"
    ],
-   "mayContain": [
+   "mayContain": [],
+   "crossContact": [
+    "fish",
     "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
+    "vegetarian",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "kosher"
    ],
    "search": {
     "term": "churros",
@@ -1859,6 +1882,7 @@
     "cinnamon"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1933,6 +1957,7 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2011,6 +2036,7 @@
    "mayContain": [
     "tree_nut"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2085,6 +2111,7 @@
     "sugar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2165,6 +2192,7 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2244,6 +2272,7 @@
     "pea"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2317,6 +2346,7 @@
     "cheddar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2389,15 +2419,15 @@
     "salt",
     "chicken_bouillon"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -2471,6 +2501,7 @@
     "salsa"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2551,6 +2582,7 @@
     "salsa"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2575,6 +2607,163 @@
    },
    "imageKey": "dish/tacos-de-lengua",
    "blurb": "Slow-simmered beef tongue, chopped and seared, on corn tortillas",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "tacos-de-tripas",
+   "name": "Tacos de tripas",
+   "aliases": [
+    "tripas tacos",
+    "crispy tripe tacos"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.9,
+    "late": 0.9
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "chewy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "corn_tortilla",
+    "beef_tripe",
+    "lard",
+    "garlic",
+    "onion",
+    "salt",
+    "cilantro",
+    "lime",
+    "salsa"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "tacos de tripas",
+    "alt": [
+     "tripas tacos",
+     "tripas"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/tacos-de-tripas",
+   "blurb": "Beef tripe simmered, then fried crisp in lard, on corn tortillas",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "paloma",
+   "name": "Paloma",
+   "aliases": [
+    "tequila paloma",
+    "grapefruit paloma"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 0.2,
+    "afternoon": 0.5,
+    "dinner": 0.7,
+    "late": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.45,
+   "availability": 4,
+   "ingredients": [
+    "tequila",
+    "grapefruit_soda",
+    "lime",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "paloma",
+    "alt": [
+     "paloma cocktail",
+     "tequila paloma"
+    ],
+    "fallback": "cocktail bars"
+   },
+   "imageKey": "dish/paloma",
+   "blurb": "Tequila and grapefruit soda with lime over ice, salted rim",
    "review": {
     "status": "draft",
     "allergenReviewer": null,

@@ -12,3 +12,5 @@ supabase/.temp/
 
 # No Gemfile.lock is committed: a lock made on Windows breaks macOS runners.
 Gemfile.lock
+
+__pycache__/

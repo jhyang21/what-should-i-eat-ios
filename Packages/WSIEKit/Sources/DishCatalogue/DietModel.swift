@@ -11,9 +11,11 @@ public enum ClassStatus: String, Sendable, Hashable, Codable {
 public struct DietProfile: Sendable, Hashable, Codable {
     /// Classes of ingredients the kitchen cannot hold.
     public let contains: UInt32
-    /// Authored `mayContain`, the cuisine defaults and the ingredients' own.
+    /// Authored `mayContain`, the cuisine defaults and the own `mayContain`
+    /// of ingredients the kitchen cannot hold.
     public let may: UInt32
-    /// Classes that only removable (`adaptable`) ingredients bring.
+    /// Classes that only removable (`adaptable`) ingredients bring, their
+    /// own `mayContain` included.
     public let adapt: UInt32
     /// Authored `crossContact`, less any class the recipe itself brings.
     public let cross: UInt32
@@ -49,8 +51,8 @@ public struct CompiledRule: Sendable, Hashable {
     public let togetherB: [UInt32]
     /// `adaptableAllowed && !allergy`.
     public let adaptablePasses: Bool
-    /// `!allergy`, and the vocabulary has a notice to show for it. Then
-    /// `crossContact` counts as absent, in pairs too.
+    /// `!allergy`: `crossContact` counts as absent, in pairs too, and the
+    /// app shows `crossContactNotice`.
     public let crossPasses: Bool
 
     /// Every class the rule names, alone or in a pair.
@@ -109,7 +111,7 @@ public struct DietModel: Sendable {
                 togetherA: r.excludesTogether.map { mask(Array($0.prefix(1))) },
                 togetherB: r.excludesTogether.map { mask(Array($0.dropFirst().prefix(1))) },
                 adaptablePasses: r.adaptableAllowed && !r.allergy,
-                crossPasses: !r.allergy && v.crossContactNotice != nil)
+                crossPasses: !r.allergy)
         }
         var byId: [String: Restriction] = [:]
         for r in v.restrictions { byId[r.id] = r }
@@ -145,8 +147,13 @@ public struct DietModel: Sendable {
         var known = true
         for i in ingredients {
             guard let m = ingredientMask[i] else { known = false; continue }
-            if removable.contains(i) { adapt |= m } else { contains |= m }
-            may |= ingredientMay[i] ?? 0
+            let im = ingredientMay[i] ?? 0
+            if removable.contains(i) {
+                adapt |= m | im
+            } else {
+                contains |= m
+                may |= im
+            }
         }
         for c in cuisines { may |= cuisineMay[c] ?? 0 }
         let cross = mask(crossContact) & ~(contains | may | adapt)

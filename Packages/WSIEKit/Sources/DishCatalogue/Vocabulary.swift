@@ -202,9 +202,8 @@ public struct Vocabulary: Codable, Sendable, Hashable {
     public var synonyms: [Synonym]
     public var questions: [Question]
     /// Shown when a dish passes a restriction despite `crossContact`;
-    /// `{class}` stands for the class. Without it, crossContact fails every
-    /// restriction that excludes the class.
-    public var crossContactNotice: String?
+    /// `{class}` stands for the class label.
+    public var crossContactNotice: String
 }
 
 /// Lint-only vocabulary: the engine never reads these two files.
@@ -228,7 +227,7 @@ extension Vocabulary {
         let attributes: [AttributeInfo]
         let allergenClasses: [AllergenClassInfo]
         let restrictions: [Restriction]
-        let crossContactNotice: String?
+        let crossContactNotice: String
     }
 
     fileprivate struct IngredientsFile: Decodable { let ingredients: [Ingredient] }

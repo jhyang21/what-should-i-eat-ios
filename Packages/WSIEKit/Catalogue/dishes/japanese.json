@@ -51,12 +51,12 @@
     "fish_roe"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "california roll",
@@ -122,14 +122,17 @@
     "sesame_seed",
     "chili_pepper"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten",
+    "soy"
+   ],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
-    "soy_free",
-    "shellfish_free",
     "nut_free",
     "halal",
     "kosher"
@@ -195,6 +198,9 @@
     "wasabi"
    ],
    "mayContain": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -202,7 +208,6 @@
     "dairy_free",
     "egg_free",
     "soy_free",
-    "shellfish_free",
     "nut_free",
     "halal",
     "kosher"
@@ -271,6 +276,7 @@
    "mayContain": [
     "shellfish"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -343,6 +349,9 @@
     "sesame_seed"
    ],
    "mayContain": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -353,7 +362,6 @@
     "egg_free",
     "soy_free",
     "fish_free",
-    "shellfish_free",
     "nut_free",
     "halal",
     "kosher"
@@ -434,6 +442,7 @@
    "mayContain": [
     "shellfish"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -512,13 +521,14 @@
     "sesame_seed"
    ],
    "mayContain": [
-    "fish"
+    "fish",
+    "shellfish"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -595,11 +605,13 @@
     "ajitama",
     "nori"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "shellfish"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -670,6 +682,7 @@
     "scallion"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -740,8 +753,11 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "shellfish"
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "meat",
+    "pork"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -816,7 +832,8 @@
     "onion",
     "white_rice"
    ],
-   "mayContain": [
+   "mayContain": [],
+   "crossContact": [
     "shellfish"
    ],
    "adaptable": [],
@@ -886,16 +903,17 @@
     "carrot",
     "sesame_seed"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "dairy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "chicken teriyaki",
@@ -965,6 +983,7 @@
     "egg"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1034,6 +1053,7 @@
     "daikon"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1103,13 +1123,15 @@
     "mirin",
     "daikon"
    ],
-   "mayContain": [
+   "mayContain": [],
+   "crossContact": [
     "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "nut_free"
+    "nut_free",
+    "kosher"
    ],
    "search": {
     "term": "vegetable tempura",
@@ -1180,6 +1202,7 @@
     "rice_vinegar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1259,15 +1282,19 @@
     "lemon",
     "kewpie_mayo"
    ],
-   "mayContain": [
-    "shellfish"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "fish_free",
-    "nut_free"
+    "nut_free",
+    "kosher"
    ],
    "search": {
     "term": "karaage",
@@ -1331,6 +1358,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1411,6 +1439,7 @@
     "nori"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1483,11 +1512,13 @@
     "ginger"
    ],
    "mayContain": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "shellfish_free",
     "nut_free",
     "kosher"
    ],
@@ -1550,6 +1581,7 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1625,6 +1657,7 @@
     "sesame_seed"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1701,6 +1734,7 @@
     "scallion"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1770,6 +1804,7 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1842,6 +1877,7 @@
     "simple_syrup"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1920,16 +1956,20 @@
     "sugar",
     "vanilla_extract"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [
+    "peanut",
+    "tree_nut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -1997,6 +2037,7 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2020,6 +2061,79 @@
    },
    "imageKey": "dish/spicy-garlic-edamame",
    "blurb": "Edamame in the pod tossed in a wok with garlic, chili, soy and sesame oil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "hot-sake",
+   "name": "Hot sake",
+   "aliases": [
+    "warm sake",
+    "atsukan"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "dinner": 0.8,
+    "late": 0.8
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "sake"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "hot sake",
+    "alt": [
+     "warm sake",
+     "sake"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/hot-sake",
+   "blurb": "Rice wine served warm in a small flask",
    "review": {
     "status": "draft",
     "allergenReviewer": null,
