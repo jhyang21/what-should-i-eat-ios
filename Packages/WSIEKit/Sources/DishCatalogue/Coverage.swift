@@ -55,7 +55,7 @@ extension CatalogueLinter {
         }
         for c in v.cuisines.sorted(by: { $0.id < $1.id }) where c.tier == "A" {
             let mine = ds.filter { $0.cuisines.first == c.id }
-            let fm = Set(mine.map(\.format)).count
+            let fm = Set(mine.map(\.format)).subtracting(["drink"]).count
             let lo = mine.filter { ($0.attr["price"] ?? 0) <= 2 }.count
             let hi = mine.filter { ($0.attr["price"] ?? 0) >= 3 }.count
             if fm < 3 || lo == 0 || hi == 0 {

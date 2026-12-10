@@ -29,6 +29,7 @@ out["good"].append(copy.deepcopy(dc.GOOD))
 for f in dc.GOOD_EXTRA:
     d = copy.deepcopy(dc.GOOD)
     f(d)
+    d["claims"] = [p for p in dc.PRESETS if dc.eligible(d, p)]  # as the oracle's self-test does
     out["good"].append(d)
 for want, f in dc.BAD:
     d = copy.deepcopy(dc.GOOD)

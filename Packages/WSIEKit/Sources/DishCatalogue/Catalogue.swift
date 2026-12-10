@@ -40,6 +40,20 @@ public struct Catalogue: Codable, Sendable {
         return Catalogue(vocabulary: linter.lint.vocabulary, dishes: try decodeDishes(report))
     }
 
+    /// Builds the shipped catalogue. Every dish must pass the draft lint, and
+    /// only approved dishes ship (spec rule 6); `drafts` counts the rest.
+    /// Ship mode adds only the approval check, so this equals a ship lint of
+    /// the approved dishes.
+    public static func merge(vocabulary dir: URL, dishes paths: [URL]) throws -> (catalogue: Catalogue, drafts: Int) {
+        let linter = CatalogueLinter(try LintVocabulary.load(directory: dir))
+        var report = linter.run(paths: paths, ship: false)
+        guard report.errors.isEmpty else { throw CatalogueError.lintFailed(errors: report.errors.map(\.line)) }
+        let all = report.dishes.count
+        report.dishes = report.dishes.filter { $0.value["review"]?["status"]?.string == "approved" }
+        let cat = Catalogue(vocabulary: linter.lint.vocabulary, dishes: try decodeDishes(report))
+        return (cat, all - cat.dishes.count)
+    }
+
     static func decodeDishes(_ report: LintReport) throws -> [Dish] {
         let dec = JSONDecoder()
         var out: [Dish] = []

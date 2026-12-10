@@ -49,7 +49,15 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free"
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "grain bowl",
@@ -117,7 +125,13 @@
    ],
    "absentChecked": [],
    "claims": [
-    "gluten_free"
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
    ],
    "search": {
     "term": "grain bowl",
@@ -188,7 +202,89 @@
    ],
    "claims": [
     "vegetarian",
-    "gluten_free"
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Veggie test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "grain bowl",
@@ -270,7 +366,165 @@
    ],
    "claims": [
     "vegetarian",
-    "gluten_free"
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Veggie test bowl",
+   "aliases": [
+    "scallion pancake bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Veggie bowl a la mode",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar",
+    "ice_cream"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "grain bowl",
@@ -343,7 +597,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -417,7 +679,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -488,7 +758,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -560,7 +838,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -632,7 +918,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -705,7 +999,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -777,7 +1079,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -849,7 +1159,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -919,7 +1237,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -990,7 +1316,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1061,7 +1395,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1132,7 +1474,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1204,7 +1554,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1276,7 +1634,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1347,7 +1713,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1419,7 +1793,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1491,7 +1873,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1563,7 +1953,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1584,6 +1982,7 @@
   {
    "want": "ingredient-unknown",
    "rules": [
+    "claims-unclaimed",
     "ingredient-unknown"
    ],
    "dish": {
@@ -1631,7 +2030,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1652,6 +2059,7 @@
   {
    "want": "ingredients",
    "rules": [
+    "claims-unclaimed",
     "ingredients"
    ],
    "dish": {
@@ -1699,7 +2107,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1773,7 +2189,15 @@
     ],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1794,6 +2218,7 @@
   {
    "want": "may-contain",
    "rules": [
+    "claims",
     "hidden:thai_savory",
     "may-contain"
    ],
@@ -1849,7 +2274,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -1871,6 +2304,7 @@
    "want": "claims",
    "rules": [
     "claims",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -1940,9 +2374,89 @@
    }
   },
   {
+   "want": "claims-unclaimed",
+   "rules": [
+    "claims-unclaimed"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
    "want": "claims",
    "rules": [
     "claims",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -2015,6 +2529,7 @@
    "want": "claims",
    "rules": [
     "claims",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -2089,6 +2604,7 @@
    "want": "claims",
    "rules": [
     "claims",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -2158,6 +2674,7 @@
    "want": "adaptable-base",
    "rules": [
     "adaptable-base",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -2285,7 +2802,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -2306,7 +2831,9 @@
   {
    "want": "adaptable-diet-only",
    "rules": [
-    "adaptable-diet-only"
+    "adaptable-diet-only",
+    "claims",
+    "claims-unclaimed"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -2359,7 +2886,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -2381,6 +2916,7 @@
    "want": "adaptable-pass",
    "rules": [
     "adaptable-pass",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -2508,7 +3044,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -2580,7 +3124,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "big bowl of rice and beans",
@@ -2652,7 +3204,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "american",
@@ -2724,7 +3284,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -2796,7 +3364,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -2868,7 +3444,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -2940,7 +3524,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3013,7 +3605,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3034,6 +3634,7 @@
   {
    "want": "diet-word",
    "rules": [
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -3156,7 +3757,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3177,6 +3786,7 @@
   {
    "want": "sentinel:cheese",
    "rules": [
+    "claims-unclaimed",
     "sentinel:cheese"
    ],
    "dish": {
@@ -3295,7 +3905,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3382,7 +4000,15 @@
     ],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3454,7 +4080,95 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "hidden:pancakes",
+   "rules": [
+    "hidden:pancakes"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "pancake bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3526,7 +4240,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3599,7 +4321,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3687,7 +4417,15 @@
     ],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3708,6 +4446,7 @@
   {
    "want": "frozen-temp",
    "rules": [
+    "claims-unclaimed",
     "frozen-temp",
     "hidden:dessert_vanilla"
    ],
@@ -3755,6 +4494,166 @@
     "absentChecked": [],
     "claims": [
      "vegetarian"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "drink",
+   "rules": [
+    "drink"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "drink",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "allergenReviewer": null,
+     "date": "2026-12-10"
+    }
+   }
+  },
+  {
+   "want": "drink",
+   "rules": [
+    "drink"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "drink",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3826,7 +4725,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3898,7 +4805,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -3971,7 +4886,15 @@
     "absentChecked": null,
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4042,7 +4965,15 @@
     "absentChecked": 5,
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4113,7 +5044,15 @@
     "absentChecked": "x",
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4188,7 +5127,15 @@
     ],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4261,7 +5208,15 @@
     },
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4334,7 +5289,15 @@
     ],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4405,7 +5368,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4476,7 +5447,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4547,7 +5526,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4622,7 +5609,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4695,7 +5690,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4768,7 +5771,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4837,7 +5848,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4906,7 +5925,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -4975,7 +6002,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5048,7 +6083,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5119,7 +6162,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5190,7 +6241,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5252,7 +6311,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5314,7 +6381,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5376,7 +6451,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5442,7 +6525,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5506,7 +6597,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5570,7 +6669,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5641,7 +6748,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5710,7 +6825,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5781,7 +6904,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5856,7 +6987,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -5929,7 +7068,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -6002,7 +7149,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -6073,7 +7228,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -6144,7 +7307,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -6213,7 +7384,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -6284,7 +7463,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -6359,7 +7546,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -6432,7 +7627,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -6455,6 +7658,7 @@
   {
    "rules": [
     "claims",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -6524,6 +7728,7 @@
   {
    "rules": [
     "claims",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -6593,6 +7798,7 @@
   {
    "rules": [
     "claims",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -6662,6 +7868,7 @@
   {
    "rules": [
     "claims",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -6735,6 +7942,7 @@
   {
    "rules": [
     "claims",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -6806,6 +8014,7 @@
   {
    "rules": [
     "claims",
+    "claims-unclaimed",
     "diet-word"
    ],
    "dish": {
@@ -6927,7 +8136,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -6998,7 +8215,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7069,7 +8294,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7144,7 +8377,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7217,7 +8458,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7290,7 +8539,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7359,7 +8616,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7428,7 +8693,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7497,7 +8770,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7570,7 +8851,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7641,7 +8930,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7712,7 +9009,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7783,7 +9088,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7854,7 +9167,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -7925,7 +9246,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8000,7 +9329,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8073,7 +9410,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8146,7 +9491,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8218,7 +9571,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8290,7 +9651,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8361,7 +9730,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8437,7 +9814,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8511,7 +9896,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8585,7 +9978,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8656,7 +10057,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8727,7 +10136,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8798,7 +10215,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8869,7 +10294,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -8944,7 +10377,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9017,7 +10458,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9039,6 +10488,7 @@
   },
   {
    "rules": [
+    "claims-unclaimed",
     "ingredients"
    ],
    "dish": {
@@ -9083,7 +10533,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9103,6 +10561,7 @@
   },
   {
    "rules": [
+    "claims-unclaimed",
     "ingredients"
    ],
    "dish": {
@@ -9147,7 +10606,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9167,6 +10634,7 @@
   },
   {
    "rules": [
+    "claims-unclaimed",
     "ingredients"
    ],
    "dish": {
@@ -9211,7 +10679,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9231,6 +10707,7 @@
   },
   {
    "rules": [
+    "claims-unclaimed",
     "ingredients"
    ],
    "dish": {
@@ -9279,7 +10756,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9299,6 +10784,7 @@
   },
   {
    "rules": [
+    "claims-unclaimed",
     "ingredients"
    ],
    "dish": {
@@ -9345,7 +10831,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9365,6 +10859,7 @@
   },
   {
    "rules": [
+    "claims-unclaimed",
     "ingredients"
    ],
    "dish": {
@@ -9411,7 +10906,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9482,7 +10985,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9553,7 +11064,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9624,7 +11143,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9699,7 +11226,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9772,7 +11307,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9845,7 +11388,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9916,7 +11467,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -9987,7 +11546,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10056,7 +11623,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10131,7 +11706,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10204,7 +11787,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10277,7 +11868,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10348,7 +11947,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10419,7 +12026,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10490,7 +12105,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10565,7 +12188,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10638,7 +12269,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10711,7 +12350,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10780,7 +12427,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10849,7 +12504,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10918,7 +12581,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -10991,7 +12662,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -11062,7 +12741,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -11133,7 +12820,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -11204,7 +12899,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -11271,7 +12974,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -11338,7 +13049,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -11405,7 +13124,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -11476,7 +13203,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -11545,7 +13280,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -11614,7 +13357,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": null,
     "imageKey": "dish/veggie-test-bowl",
@@ -11679,7 +13430,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": 5,
     "imageKey": "dish/veggie-test-bowl",
@@ -11744,7 +13503,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": "x",
     "imageKey": "dish/veggie-test-bowl",
@@ -11809,7 +13576,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": [
      [
@@ -11878,7 +13653,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "a": 1
@@ -11945,7 +13728,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": [
      null
@@ -12010,7 +13801,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12079,7 +13878,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12148,7 +13955,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12221,7 +14036,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12292,7 +14115,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12363,7 +14194,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12431,7 +14270,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12499,7 +14346,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12567,7 +14422,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12639,7 +14502,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12709,7 +14580,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12779,7 +14658,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12848,7 +14735,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12917,7 +14812,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -12986,7 +14889,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -13059,7 +14970,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -13130,7 +15049,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",
@@ -13201,7 +15128,15 @@
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "gluten_free"
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
     ],
     "search": {
      "term": "grain bowl",

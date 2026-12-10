@@ -30,7 +30,9 @@ enum LintWords {
     static let frozenWords = ["ice cream", "gelato", "sorbet", "sherbet", "shave ice", "shaved ice", "halo halo", "bingsu",
                               "kakigori", "paleta", "popsicle", "granita", "frozen", "affogato", "mochi ice cream",
                               "raspado", "slushie", "frappe"]
-    static let frozenIngredients: Set<String> = ["ice_cream", "sorbet"]
+    static let frozenIngredients: Set<String> = ["ice_cream", "sorbet", "gelato", "fruit_ice", "shaved_ice", "shaved_snow"]
+    /// Hot desserts served over ice cream: not judged frozen.
+    static let hotWithIceCream = ["bananas foster", "a la mode", "cherries jubilee"]
     static let coldWords = ["cold", "chilled", "iced", "gazpacho", "naengmyeon", "salmorejo", "vichyssoise"]
     static let copyBanned = ["safe", "certified", "free of", "halal", "kosher"]
     static let dietWords: [(word: String, preset: String)] = [
@@ -83,8 +85,9 @@ public struct CatalogueLinter: Sendable {
         attrById = ab
         classSet = Set(v.allergenClasses.map(\.id))
         var words = LintWords.copyBanned + LintWords.dietWords.map(\.word) + LintWords.coldWords + LintWords.frozenWords
+        words += LintWords.hotWithIceCream
         for s in lint.sentinels { words += [s.word] + s.exceptions }
-        for r in lint.hiddenRules { words += r.match.nameKeywords ?? [] }
+        for r in lint.hiddenRules { words += (r.match.nameKeywords ?? []) + (r.match.exceptions ?? []) }
         var pats: [String: TextMatch.Pattern] = [:]
         for w in words { pats[w] = TextMatch.Pattern(w) }
         patterns = pats
@@ -374,6 +377,9 @@ public struct CatalogueLinter: Sendable {
         if format == nil || !v.formats.contains(format!) {
             err("enum", "format \(Self.pyRepr(d["format"])) is not one of \(Self.pyList(v.formats))")
         }
+        if (course == "drink") != (format == "drink") {
+            err("drink", "course drink and format drink go together: a drink has both, a food has neither")
+        }
         if case let .object(sl)? = d["slots"], !sl.isEmpty {
             for (k, x) in sl {
                 if !v.slots.contains(k) { err("enum", "unknown slot \(Self.q(k))") }
@@ -521,7 +527,7 @@ public struct CatalogueLinter: Sendable {
         let unclaimed = v.restrictions.map(\.id).filter { !cl.contains($0) && passes($0, full) }
         if !unclaimed.isEmpty && cl.allSatisfy({ diet.presetById[$0] != nil }) {
             err("claims-unclaimed", "ingredients pass " + unclaimed.joined(separator: ", ")
-                + " but claims omit them; list what the typical recipe has, or add the claim", warn: true)
+                + " but claims omit them; claims must list every preset the ingredients pass (if the typical recipe has more, list it)")
         }
 
         // Text.
@@ -593,7 +599,10 @@ public struct CatalogueLinter: Sendable {
             if let xs = m.formats, format == nil || !xs.contains(format!) { continue }
             if let xs = m.courses, course == nil || !xs.contains(course!) { continue }
             if let xs = m.ingredientsAny, Set(xs).isDisjoint(with: ingSet) { continue }
-            if let xs = m.nameKeywords, !names.contains(where: { n in xs.contains { says(n, $0) } }) { continue }
+            if let xs = m.nameKeywords {
+                let ex = (m.exceptions ?? []).map(pattern)
+                if !names.contains(where: { n in xs.contains { TextMatch.hits(n, pattern($0), exceptions: ex) } }) { continue }
+            }
             for g in r.require where Set(g).isDisjoint(with: ingSet) && !Set(g).isSubset(of: abSet) {
                 err("hidden:\(r.id)", "list one of \(g.joined(separator: ", ")) or put all of them in absentChecked (\(r.why))")
             }
@@ -614,8 +623,9 @@ public struct CatalogueLinter: Sendable {
                 && !names.contains(where: { n in LintWords.coldWords.contains { says(n, $0) } }) {
                 err("soup-temp", "soups need temp 3 or more; a cold soup must say cold or chilled in its name or aliases")
             }
-            let frozen = !LintWords.frozenIngredients.isDisjoint(with: ingSet)
-                || names.contains(where: { n in LintWords.frozenWords.contains { says(n, $0) } })
+            let frozen = (!LintWords.frozenIngredients.isDisjoint(with: ingSet)
+                || names.contains(where: { n in LintWords.frozenWords.contains { says(n, $0) } }))
+                && !names.contains(where: { n in LintWords.hotWithIceCream.contains { says(n, $0) } })
             if (course == "dessert" || course == "drink") && frozen && temp != 0 {
                 err("frozen-temp", "frozen desserts and drinks need temp 0")
             }

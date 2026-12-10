@@ -7,9 +7,9 @@ import Foundation
 //   catalogue-lint [--catalogue DIR] [--ship] [--coverage] [paths...]
 //   catalogue-lint [--catalogue DIR] --merge [OUT]
 //
-// DIR defaults to ./Catalogue; paths default to DIR/dishes. --merge always
-// lints in ship mode and writes nothing if any error is found. OUT defaults
-// to Sources/DishCatalogue/Resources/catalogue.json.
+// DIR defaults to ./Catalogue; paths default to DIR/dishes. --merge writes
+// nothing if any dish fails the lint, and ships approved dishes only. OUT
+// defaults to Sources/DishCatalogue/Resources/catalogue.json.
 
 let usage = """
     usage: catalogue-lint [--catalogue DIR] [--ship] [--coverage] [paths...]
@@ -63,7 +63,7 @@ if urls.isEmpty {
     if FileManager.default.fileExists(atPath: d.path) { urls = [d] }
 }
 
-let report = linter.run(paths: urls, ship: ship || merge != nil)
+let report = linter.run(paths: urls, ship: ship)
 for issue in report.issues { print(issue.line) }
 let errors = report.errors.count
 
@@ -73,11 +73,11 @@ if let out = merge {
         exit(1)
     }
     do {
-        let cat = try Catalogue.load(vocabulary: dir, dishes: urls, ship: true)
+        let (cat, drafts) = try Catalogue.merge(vocabulary: dir, dishes: urls)
         let url = URL(fileURLWithPath: out)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try cat.encoded().write(to: url)
-        print("wrote \(out): \(cat.dishes.count) dishes")
+        print("wrote \(out): \(cat.dishes.count) dishes; \(drafts) drafts left out")
         exit(0)
     } catch {
         print("catalogue-lint: \(error)")

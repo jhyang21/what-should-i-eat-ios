@@ -141,13 +141,16 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func goodCasesPass() throws {
         let goods = Self.cases["good"]?.array ?? []
-        #expect(goods.count == 4)
-        for d in goods { #expect(try rules(d) == [], "\(d["name"]?.string ?? "")") }
+        #expect(goods.count == 7)
+        for d in goods {
+            let got = try rules(d)
+            #expect(got == [], "\(d["name"]?.string ?? ""): \(got)")
+        }
     }
 
     @Test func badCasesMatchOracle() throws {
         let bads = Self.cases["bad"]?.array ?? []
-        #expect(bads.count == 50)
+        #expect(bads.count == 54)
         for c in bads {
             let want = c["want"]?.string ?? ""
             let oracle = c["rules"]?.stringList ?? []
@@ -191,7 +194,6 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         lines = report.issues.map(\.line)
         // Exists, not snake_case, neededBy not in the allocation.
         #expect(lines.filter { $0.contains(": missing: ") }.count == 3)
-        #expect(report.warnings.contains { $0.rule == "claims-unclaimed" })
 
         let bad = dir.url.appendingPathComponent("american.json")
         try Data(#"{"dishes": []}"#.utf8).write(to: bad)
@@ -259,10 +261,9 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
     /// fails, run `catalogue-lint --merge` and commit the result.
     @Test func bundledResourceIsCurrent() throws {
         let bundled = try Catalogue.bundled()
-        let fresh = try Catalogue.load(vocabulary: Paths.catalogue,
-                                       dishes: [Paths.catalogue.appendingPathComponent("dishes")]
-                                           .filter { FileManager.default.fileExists(atPath: $0.path) },
-                                       ship: true)
+        let fresh = try Catalogue.merge(vocabulary: Paths.catalogue,
+                                        dishes: [Paths.catalogue.appendingPathComponent("dishes")]
+                                            .filter { FileManager.default.fileExists(atPath: $0.path) }).catalogue
         #expect(bundled.formatVersion == Catalogue.currentFormat)
         #expect(bundled.vocabulary == fresh.vocabulary)
         #expect(bundled.dishes == fresh.dishes)

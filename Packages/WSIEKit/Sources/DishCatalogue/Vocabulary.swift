@@ -117,6 +117,8 @@ public struct HiddenRule: Codable, Sendable, Hashable {
         public let courses: [String]?
         public let nameKeywords: [String]?
         public let ingredientsAny: [String]?
+        /// Phrases that hold a keyword; a hit wholly inside one does not count.
+        public let exceptions: [String]?
     }
 
     public let id: String
