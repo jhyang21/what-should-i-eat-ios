@@ -1,0 +1,118 @@
+"""Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "screenshots"))
+
+import contact_sheet  # noqa: E402
+import pick_simulator  # noqa: E402
+
+RT26 = "com.apple.CoreSimulator.SimRuntime.iOS-26-2"
+RT27 = "com.apple.CoreSimulator.SimRuntime.iOS-27-1"
+RT18 = "com.apple.CoreSimulator.SimRuntime.iOS-18-6"
+
+
+def device(name, kind, available=True):
+    return {"name": name, "udid": f"udid-{name}", "isAvailable": available, "deviceTypeIdentifier": kind}
+
+
+def profile(width, height, scale):
+    return {"mainScreenWidth": width, "mainScreenHeight": height, "mainScreenScale": scale}
+
+
+PROFILES = {
+    "big": profile(1320, 2868, 3),    # 440 x 956 pt
+    "mid": profile(1206, 2622, 3),    # 402 x 874 pt
+    "small": profile(750, 1334, 2),   # 375 x 667 pt
+    "pad": profile(2048, 2732, 2),
+}
+
+
+class PickSimulator(unittest.TestCase):
+    def listing(self):
+        return {"devices": {
+            RT18: [device("iPhone Old", "small")],
+            RT26: [device("iPhone A", "mid")],
+            RT27: [
+                device("iPhone Big", "big"),
+                device("iPhone Mid", "mid"),
+                device("iPhone Small", "small"),
+                device("iPhone Gone", "small", available=False),
+                device("iPad Pro", "pad"),
+            ],
+        }}
+
+    def test_large_and_small_use_the_newest_runtime(self):
+        large, version = pick_simulator.choose(self.listing(), PROFILES, "large")
+        small, _ = pick_simulator.choose(self.listing(), PROFILES, "small")
+        self.assertEqual(large["name"], "iPhone Big")
+        self.assertEqual(small["name"], "iPhone Small")
+        self.assertEqual(version, "27.1")
+
+    def test_ipads_and_unavailable_devices_are_skipped(self):
+        listing = self.listing()
+        listing["devices"][RT27] = [device("iPad Pro", "pad"), device("iPhone Gone", "small", available=False)]
+        with self.assertRaises(pick_simulator.PickError):
+            pick_simulator.choose(listing, PROFILES, "large")
+
+    def test_runtimes_below_the_target_are_ignored(self):
+        listing = {"devices": {RT18: [device("iPhone Old", "small")]}}
+        with self.assertRaises(pick_simulator.PickError):
+            pick_simulator.choose(listing, PROFILES, "small")
+
+    def test_missing_screen_size_fails_loudly(self):
+        with self.assertRaises(pick_simulator.PickError) as caught:
+            pick_simulator.choose(self.listing(), {"big": PROFILES["big"]}, "large")
+        self.assertIn("iPhone Mid", str(caught.exception))
+
+    def test_runtime_versions_parse(self):
+        self.assertEqual(pick_simulator.ios_version(RT26), (26, 2, 0))
+        self.assertEqual(pick_simulator.ios_version(RT26 + "-1"), (26, 2, 1))
+        self.assertIsNone(pick_simulator.ios_version("com.apple.CoreSimulator.SimRuntime.watchOS-12-0"))
+
+
+class ContactSheet(unittest.TestCase):
+    def make_shots(self, root, audit_text="no issues", skip=None):
+        for config in ("small-ax3", "large-light"):
+            folder = root / config
+            folder.mkdir(parents=True)
+            for state in ("gallery-chips", "gallery-index"):
+                if (config, state) == skip:
+                    continue
+                for screen in (1, 2):
+                    (folder / f"{state}-{screen:02d}.png").write_bytes(b"")
+                (folder / f"{state}.audit.txt").write_text(audit_text + "\n", encoding="utf-8")
+
+    def test_configs_keep_the_fixed_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            table, _ = contact_sheet.scan(Path(tmp))
+        self.assertEqual(list(table), ["large-light", "small-ax3"])
+        self.assertEqual(len(table["large-light"]["gallery-chips"]), 2)
+
+    def test_clean_run_has_no_problems(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+        self.assertEqual(problems, [])
+        self.assertIn("| gallery-chips | 2 screens, audit ok | 2 screens, audit ok |", summary)
+
+    def test_audit_issues_are_problems(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), audit_text="gallery-chips-01: Contrast failed\ngallery-chips-02: Hit region too small")
+            _, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+        self.assertTrue(any("2 audit issue(s)" in p for p in problems), problems)
+
+    def test_missing_state_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), skip=("small-ax3", "gallery-index"))
+            _, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+        self.assertIn("small-ax3: no screenshots for gallery-index", problems)
+        self.assertIn("small-ax3: no audit log for gallery-index", problems)
+
+
+if __name__ == "__main__":
+    unittest.main()

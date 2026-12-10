@@ -9,7 +9,7 @@ WCAG 2.1 ratios. Text needs 4.5:1; large text and UI parts (outlines, pins) need
 | textSecondary on background | text 4.5:1 | 6.12 ok | 8.86 ok | secondary text, captions |
 | textPrimary on surface | text 4.5:1 | 16.53 ok | 13.75 ok | card text |
 | textSecondary on surface | text 4.5:1 | 6.71 ok | 7.83 ok | card secondary text |
-| textPrimary on surfaceSunken | text 4.5:1 | 13.55 ok | 16.45 ok | sunken tile text |
+| textPrimary on surfaceSunken | text 4.5:1 | 13.55 ok | 16.45 ok | sunken tile text; chip and secondary-button label while pressed under Reduce Motion |
 | textSecondary on surfaceSunken | text 4.5:1 | 5.50 ok | 9.36 ok | sunken tile secondary text |
 | onAccent on accentFill | text 4.5:1 | 9.36 ok | 9.36 ok | primary button label |
 | onAccent on accentFillPressed | text 4.5:1 | 7.86 ok | 7.86 ok | primary button label, pressed |
@@ -17,8 +17,11 @@ WCAG 2.1 ratios. Text needs 4.5:1; large text and UI parts (outlines, pins) need
 | accentText on surface | text 4.5:1 | 6.34 ok | 10.04 ok | text buttons on cards, Wildcard tag |
 | positive on positiveFill | text 4.5:1 | 5.72 ok | 7.27 ok | diet note |
 | caution on cautionFill | text 4.5:1 | 5.83 ok | 7.18 ok | caution and error notes |
+| caution on surface | text 4.5:1 | 6.89 ok | 7.87 ok | Closed now on a place row |
+| caution on background | text 4.5:1 | 6.27 ok | 8.90 ok | caution notice rows on the page |
+| selected on surface | ui 3.0:1 | 16.53 ok | 13.75 ok | picked answer card outline |
 | onSelected on selected | text 4.5:1 | 16.53 ok | 15.57 ok | selected chip, So-far sticker |
-| textPrimary on surfaceSunken | text 4.5:1 | 13.55 ok | 16.45 ok | unselected chip label |
+| control on surfaceSunken | ui 3.0:1 | 3.38 ok | 4.67 ok | chip and secondary-button outline while pressed under Reduce Motion |
 | control on background | ui 3.0:1 | 3.76 ok | 4.42 ok | chip and secondary-button outline |
 | control on surface | ui 3.0:1 | 4.13 ok | 3.90 ok | outline on cards |
 | accentEdge on background | ui 3.0:1 | 4.20 ok | 9.90 ok | primary button edge vs page |

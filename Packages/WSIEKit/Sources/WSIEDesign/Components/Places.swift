@@ -1,0 +1,256 @@
+import SwiftUI
+
+/// One place on the nearby sheet: number badge (matching its map pin), name,
+/// one meta line, "Closed now" when closed, the provider's rating line, and
+/// Directions (primary on the nearest place only). At accessibility sizes
+/// Directions moves to its own line under the text.
+public struct WSIEPlaceRow<Rating: View>: View {
+    private let number: Int
+    private let name: String
+    private let meta: String
+    private let metaAccessibilityLabel: String?
+    private let closedLabel: String?
+    private let isNearest: Bool
+    private let directionsTitle: String
+    private let onDirections: () -> Void
+    private let save: WSIESaveAction?
+    private let rating: Rating
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// - Parameters:
+    ///   - meta: "0.3 mi · 6 min walk · $$". One line; truncates at normal
+    ///     sizes, so pass the full words in `metaAccessibilityLabel`.
+    ///   - closedLabel: "Closed now", or nil when open.
+    ///   - rating: the provider's rating line, built in a `WSIEProviderAttribution`.
+    public init(
+        number: Int,
+        name: String,
+        meta: String,
+        metaAccessibilityLabel: String? = nil,
+        closedLabel: String? = nil,
+        isNearest: Bool,
+        directionsTitle: String,
+        onDirections: @escaping () -> Void,
+        save: WSIESaveAction? = nil,
+        @ViewBuilder rating: () -> Rating
+    ) {
+        self.number = number
+        self.name = name
+        self.meta = meta
+        self.metaAccessibilityLabel = metaAccessibilityLabel
+        self.closedLabel = closedLabel
+        self.isNearest = isNearest
+        self.directionsTitle = directionsTitle
+        self.onDirections = onDirections
+        self.save = save
+        self.rating = rating()
+    }
+
+    public var body: some View {
+        let accessibilityLayout = WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize)
+        WSIEAdaptiveStack(horizontalAlignment: .leading, verticalAlignment: .top, spacing: WSIESpace.s3) {
+            HStack(alignment: .top, spacing: WSIESpace.s3) {
+                WSIENumberBadge(number: number)
+                VStack(alignment: .leading, spacing: WSIESpace.s1) {
+                    Text(name)
+                        .wsieText(WSIEType.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(meta)
+                        .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                        .lineLimit(accessibilityLayout ? nil : 1)
+                        .accessibilityLabel(metaAccessibilityLabel ?? meta)
+                    if let closedLabel {
+                        HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
+                            WSIESymbol(WSIEIcon.closed, style: WSIEType.footnote, color: WSIEColor.caution)
+                            Text(closedLabel)
+                                .wsieText(WSIEType.footnote, color: WSIEColor.caution)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    rating
+                }
+                Spacer(minLength: 0)
+                if let save {
+                    WSIESaveToggle(save)
+                }
+            }
+            if isNearest {
+                WSIEPrimaryButton(directionsTitle, systemImage: WSIEIcon.directions, size: .compact, action: onDirections)
+            } else {
+                WSIESecondaryButton(directionsTitle, systemImage: WSIEIcon.directions, size: .compact, action: onDirections)
+            }
+        }
+        .padding(.vertical, WSIESpace.s3)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// What the bookmark on a place row shows and does.
+public nonisolated struct WSIESaveAction {
+    public let isSaved: Bool
+    /// VoiceOver label, "Save".
+    public let label: String
+    public let action: @MainActor () -> Void
+
+    public init(isSaved: Bool, label: String, action: @escaping @MainActor () -> Void) {
+        self.isSaved = isSaved
+        self.label = label
+        self.action = action
+    }
+}
+
+/// The bookmark: 44 pt, selected trait when saved.
+public struct WSIESaveToggle: View {
+    private let save: WSIESaveAction
+
+    public init(_ save: WSIESaveAction) {
+        self.save = save
+    }
+
+    public var body: some View {
+        Button(action: save.action) {
+            WSIESymbol(save.isSaved ? WSIEIcon.bookmarkFilled : WSIEIcon.bookmark, style: WSIEType.headline, color: WSIEColor.accentText)
+                .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
+        }
+        .buttonStyle(WSIEPressStyle(.plain))
+        .accessibilityLabel(save.label)
+        .accessibilityAddTraits(save.isSaved ? .isSelected : [])
+    }
+}
+
+/// The number that ties a place row to its map pin.
+struct WSIENumberBadge: View {
+    let number: Int
+
+    var body: some View {
+        Text(number, format: .number)
+            .wsieText(WSIEType.callout, color: WSIEColor.onMapPin)
+            .frame(minWidth: WSIESize.numberBadge, minHeight: WSIESize.numberBadge)
+            .background(WSIEColor.mapPin, in: Capsule())
+            .accessibilityHidden(true)
+    }
+}
+
+/// A place pin for the map: `mapPin` fill, the number in `onMapPin`, a
+/// `surface` ring. VoiceOver reads the place, not the pin; label it with the
+/// place name where it sits on the map.
+public struct WSIEMapPin: View {
+    private let number: Int
+
+    public init(number: Int) {
+        self.number = number
+    }
+
+    public var body: some View {
+        Text(number, format: .number)
+            .wsieText(WSIEType.callout, color: WSIEColor.onMapPin)
+            .frame(minWidth: WSIESize.numberBadge, minHeight: WSIESize.numberBadge)
+            .background(WSIEColor.mapPin, in: Capsule())
+            .overlay { Capsule().strokeBorder(WSIEColor.surface, lineWidth: WSIESize.pinRingWidth) }
+            .wsieShadow(WSIEShadow.card)
+    }
+}
+
+/// Still rows in `surfaceSunken` while places load. No shimmer.
+public struct WSIEPlaceRowSkeleton: View {
+    /// One per place the sheet will show (DesignDoc.md: three places).
+    public static let rowCount = 3
+
+    private let accessibilityLabel: String
+
+    /// - Parameter accessibilityLabel: what VoiceOver reads, "Finding places".
+    public init(accessibilityLabel: String) {
+        self.accessibilityLabel = accessibilityLabel
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: WSIESpace.s4) {
+            ForEach(0..<Self.rowCount, id: \.self) { _ in
+                HStack(alignment: .top, spacing: WSIESpace.s3) {
+                    block(WSIEType.callout, words: "00")
+                    VStack(alignment: .leading, spacing: WSIESpace.s1) {
+                        block(WSIEType.headline, words: "A place to eat")
+                        block(WSIEType.footnote, words: "0.0 mi · 0 min walk · $$")
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, WSIESpace.s3)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
+    }
+
+    /// A block the size of `words` in `style`, so it scales with Dynamic Type.
+    private func block(_ style: WSIETextStyle, words: String) -> some View {
+        Text(verbatim: words)
+            .wsieText(style)
+            .hidden()
+            .background(WSIEColor.surfaceSunken, in: Capsule())
+    }
+}
+
+/// The required attribution of a ratings provider, laid out as one line:
+/// its rating art, its review count, its logo, and a link to the business
+/// on the provider. A container only: the provider's own artwork comes in
+/// as views, and WSIEDesign never draws stars. Show no other rating near it.
+public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
+    private let reviewCount: String?
+    private let link: URL?
+    private let linkTitle: String?
+    private let ratingArt: RatingArt
+    private let logo: Logo
+
+    /// - Parameters:
+    ///   - reviewCount: "128 reviews".
+    ///   - link, linkTitle: the business on the provider, "View on Yelp".
+    public init(
+        reviewCount: String?,
+        link: URL?,
+        linkTitle: String?,
+        @ViewBuilder ratingArt: () -> RatingArt,
+        @ViewBuilder logo: () -> Logo
+    ) {
+        self.reviewCount = reviewCount
+        self.link = link
+        self.linkTitle = linkTitle
+        self.ratingArt = ratingArt()
+        self.logo = logo()
+    }
+
+    public var body: some View {
+        WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s1) {
+            ratingArt
+            if let reviewCount {
+                Text(reviewCount)
+                    .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+            }
+            logo
+            if let link, let linkTitle {
+                Link(destination: link) {
+                    Text(linkTitle)
+                        .wsieText(WSIEType.footnote, color: WSIEColor.accentText)
+                        .frame(minHeight: WSIESize.minTapTarget)
+                }
+            }
+        }
+    }
+}
+
+/// The header over a list from one source, "From Apple Maps". Places from
+/// different sources never share a list.
+public struct WSIESourceHeader: View {
+    private let title: String
+
+    public init(_ title: String) {
+        self.title = title
+    }
+
+    public var body: some View {
+        Text(title)
+            .wsieText(WSIEType.eyebrow, color: WSIEColor.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}

@@ -1,0 +1,83 @@
+import Foundation
+
+/// One page of the component gallery. Each case needs a line in
+/// `UITests/TourRegistry.swift`; `scripts/lint_design.py` fails CI if one
+/// is missing, so a new page cannot skip the screenshot tour.
+public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashable, Identifiable {
+    case type
+    case colors
+    case glyphs
+    case buttons
+    case chips
+    case questions
+    case dish
+    case reveal
+    case diet
+    case places
+    case states
+    case map
+
+    public var id: String { rawValue }
+
+    /// The page's heading, shown on the page and in the index.
+    public var title: String {
+        switch self {
+        case .type: return "Type"
+        case .colors: return "Colors and placemats"
+        case .glyphs: return "Dish glyphs"
+        case .buttons: return "Buttons"
+        case .chips: return "Chips"
+        case .questions: return "Questions"
+        case .dish: return "Dish card"
+        case .reveal: return "Reveal"
+        case .diet: return "Diet notes"
+        case .places: return "Places"
+        case .states: return "Empty and error states"
+        case .map: return "Map card"
+        }
+    }
+}
+
+/// Accessibility identifiers the screenshot tour waits for. The UI test
+/// target cannot import this module, so `UITests/TourRegistry.swift` spells
+/// the same strings; the lint checks they match.
+public nonisolated enum WSIEGalleryID {
+    /// On every page's heading: `gallery.<page>`.
+    public static func page(_ page: WSIEGalleryPage) -> String { "gallery.\(page.rawValue)" }
+    /// The gallery index.
+    public static let index = "gallery.index"
+    /// The last element of every page; the tour scrolls until it is on screen.
+    public static let end = "tour.end"
+    /// The font check on the type page.
+    public static let fonts = "gallery.fonts"
+}
+
+/// Which gallery the launch arguments ask for.
+///
+///     -uitest-fixture gallery                       the index
+///     -uitest-fixture gallery -uitest-gallery-page chips   one page
+public nonisolated struct WSIEGalleryRoute: Sendable, Hashable {
+    public static let fixtureArgument = "-uitest-fixture"
+    public static let fixtureName = "gallery"
+    public static let pageArgument = "-uitest-gallery-page"
+
+    /// nil opens the index.
+    public let page: WSIEGalleryPage?
+
+    public init(page: WSIEGalleryPage?) {
+        self.page = page
+    }
+
+    /// nil unless the arguments ask for the gallery. An unknown page name
+    /// opens the index, so a typo shows up as the wrong screen in the tour
+    /// rather than as the app.
+    public init?(arguments: [String]) {
+        guard Self.value(after: Self.fixtureArgument, in: arguments) == Self.fixtureName else { return nil }
+        self.page = Self.value(after: Self.pageArgument, in: arguments).flatMap(WSIEGalleryPage.init(rawValue:))
+    }
+
+    private static func value(after flag: String, in arguments: [String]) -> String? {
+        guard let index = arguments.firstIndex(of: flag), arguments.indices.contains(index + 1) else { return nil }
+        return arguments[index + 1]
+    }
+}

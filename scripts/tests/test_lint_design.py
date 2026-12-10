@@ -1,0 +1,138 @@
+"""Tests for scripts/lint_design.py. Run: python -m unittest discover -s scripts/tests"""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import lint_design  # noqa: E402
+
+
+def lint(source):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "View.swift"
+        path.write_text(source, encoding="utf-8")
+        return lint_design.lint_file(path)
+
+
+class Flags(unittest.TestCase):
+    """Each line is a mistake the lint must catch."""
+
+    CASES = [
+        "Color(red: 1, green: 0.5, blue: 0)",
+        "Color(.sRGB, red: 1, green: 0, blue: 0)",
+        "UIColor(red: 1, green: 0, blue: 0, alpha: 1)",
+        "Color(hex: 0xFF0000)",
+        'Color("Brand")',
+        "Color.red",
+        "Text(x).foregroundStyle(.blue)",
+        "Text(x).font(.system(size: 12))",
+        "Text(x).font(.headline)",
+        "Font.custom(name, size: size)",
+        "x.padding(16)",
+        "x.padding(.horizontal, 12)",
+        "x.frame(width: 44, height: 44)",
+        "VStack(spacing: 8) { }",
+        "RoundedRectangle(cornerRadius: 12)",
+        "x.offset(y: -4)",
+        "x.opacity(0.5)",
+        "x.scaleEffect(0.98)",
+        "x.shadow(color: c, radius: 4, x: 0, y: 2)",
+        "x.animation(.spring(duration: 0.3), value: v)",
+        "x.animation(.easeInOut, value: v)",
+        "withAnimation { flag = true }",
+        "try await Task.sleep(for: .seconds(0.3))",
+        "@Environment(\\.accessibilityReduceMotion) var reduceMotion",
+        "x.rotationEffect(.degrees(4))",
+    ]
+
+    def test_each_case_is_flagged(self):
+        for line in self.CASES:
+            with self.subTest(line=line):
+                self.assertNotEqual(lint(line + "\n"), [], f"not flagged: {line}")
+
+
+class Passes(unittest.TestCase):
+    """Each line is correct token use and must pass."""
+
+    CASES = [
+        "x.padding(WSIESpace.s4)",
+        "x.padding(.horizontal, -WSIESize.screenMargin)",
+        "x.frame(minWidth: WSIESize.minTapTarget, maxWidth: .infinity)",
+        "VStack(spacing: 0) { }",
+        "Spacer(minLength: 0)",
+        "x.opacity(isShown ? 1 : 0)",
+        "x.wsieAnimation(.press, value: v)",
+        "withWSIEAnimation(.drop) { flag = true }",
+        "Color.clear",
+        "x.foregroundStyle(WSIEColor.textPrimary)",
+        'Text("Ready in 30 minutes, serves 2")',
+        "// .padding(16) in a comment",
+        "ForEach(1...3) { n in WSIEMapPin(number: n) }",
+        "x.lineLimit(2)",
+        "x.padding(13) // design-lint: allow matches the system list inset",
+    ]
+
+    def test_each_case_passes(self):
+        for line in self.CASES:
+            with self.subTest(line=line):
+                self.assertEqual(lint(line + "\n"), [], f"flagged: {line}")
+
+    def test_allow_without_reason_is_flagged(self):
+        problems = lint("x.padding(13) // design-lint: allow\n")
+        self.assertTrue(any("needs a reason" in message for _, message in problems), problems)
+
+    def test_line_numbers_point_at_the_problem(self):
+        problems = lint("let a = 1\n\nx.padding(16)\n")
+        self.assertEqual([line for line, _ in problems], [3])
+
+    def test_multiline_string_is_ignored(self):
+        self.assertEqual(lint('let s = """\n.padding(16) Color.red\n"""\n'), [])
+
+
+class Exemptions(unittest.TestCase):
+    def test_motion_file_may_build_curves(self):
+        source = lint_design.MOTION_FILE.read_text(encoding="utf-8")
+        self.assertIn("accessibilityReduceMotion", source)
+        self.assertEqual(lint_design.lint_file(lint_design.MOTION_FILE), [])
+
+    def test_generated_files_are_skipped(self):
+        names = [p.name for p in lint_design.swift_files()]
+        self.assertFalse(any(n.endswith(".generated.swift") for n in names))
+        self.assertIn("Motion.swift", names)
+
+
+class Repository(unittest.TestCase):
+    def test_sources_are_clean(self):
+        problems = {p: lint_design.lint_file(p) for p in lint_design.swift_files()}
+        self.assertEqual({str(p): v for p, v in problems.items() if v}, {})
+
+    def test_tour_covers_every_page(self):
+        self.assertEqual(lint_design.check_tour(), [])
+
+    def test_missing_tour_line_is_caught(self):
+        registry = lint_design.TOUR_REGISTRY.read_text(encoding="utf-8")
+        self.assertIn('.gallery("map")', registry)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "TourRegistry.swift"
+            path.write_text(registry.replace('        .gallery("map"),\n', ""), encoding="utf-8")
+            with mock.patch.object(lint_design, "TOUR_REGISTRY", path):
+                problems = lint_design.check_tour()
+        self.assertTrue(any("'map'" in p for p in problems), problems)
+
+    def test_drifted_identifier_is_caught(self):
+        registry = lint_design.TOUR_REGISTRY.read_text(encoding="utf-8")
+        self.assertIn('"tour.end"', registry)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "TourRegistry.swift"
+            path.write_text(registry.replace('"tour.end"', '"tour.finish"'), encoding="utf-8")
+            with mock.patch.object(lint_design, "TOUR_REGISTRY", path):
+                problems = lint_design.check_tour()
+        self.assertTrue(any("TourID.end" in p for p in problems), problems)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,6 +1,6 @@
 # Plateful: design rules
 
-Direction A, "Plateful", picked by Andrew on 2026-12-10. This file holds the
+Direction A, "Plateful", picked by the owner on 2026-12-10. This file holds the
 rules an engineer needs to build any screen without asking. The mockup it
 came from is `design/directions/a/` (open `design/directions/index.html`);
 where the two disagree, this file wins.
@@ -69,7 +69,8 @@ Name. Files and licence are in `design/fonts/`. Four static faces are used:
 The app copies the four `.ttf` files into its bundle and lists them under
 `UIAppFonts`. Ship `OFL.txt` with them and name the font on the
 acknowledgements screen. A missing face falls back to the system font
-without any error; see `design/compile-risk-notes.md`, item 8.
+without any error; see `docs/compile-risk.md`, section 2, item 29. The
+gallery's type page checks all four, and the tour fails if one is missing.
 
 ## 2. Components
 
@@ -257,9 +258,13 @@ empty states.
 
 ## 4. Motion
 
-All motion goes through WSIEDesign. Only WSIEDesign reads
-`accessibilityReduceMotion`; features ask for a named motion
-(`.wsieReveal`, `.wsiePress`...) and get the right one.
+All motion goes through WSIEDesign. Only `Motion.swift` reads Reduce
+Motion; other WSIEDesign views read it through the `@WSIEReduceMotion`
+property wrapper, and the design lint fails on any other reader. Features
+ask for a named motion and get the right one:
+`.wsieAnimation(_:value:)`, `withWSIEAnimation(_:_:)`, the transitions
+`.wsieDishReveal`, `.wsieChipChange` and `.wsieQuestionAdvance`, the
+reveal modifiers in `RevealTimeline.swift`, and `WSIEPressStyle`.
 
 | Token | Value | Use |
 |---|---|---|
@@ -303,8 +308,11 @@ the press sink becomes a `tap`-length darken. Haptics stay, but only
 
 ## 5. Haptics
 
-The haptics player lives in **WSIEDesign** (decided 2026-12-10). It maps
-`WSIEHapticEvent` to UIKit feedback generators and prepares them ahead.
+The haptics player lives in **WSIEDesign** (decided 2026-12-10). It plays
+each `WSIEHapticEvent` through SwiftUI's `sensoryFeedback`, not UIKit
+generators: the plain `UIImpactFeedbackGenerator(style:)` is deprecated
+from iOS 17.5 in favour of a view-bound one, and SwiftUI owns the view.
+The app attaches one `WSIEHaptics` at the root with `.wsieHaptics(_:)`.
 Features call `haptics.play(.answerPicked)`; they never make a generator.
 It cannot live in WSIEServices, because Services cannot import Design.
 `docs/PLAN.md` still lists haptics under WSIEServices; that line should
@@ -400,4 +408,35 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
   one step heavier when `legibilityWeight == .bold` (Regular to Medium,
   Medium to Bold; Bold and Display Bold stay). This rests on an unverified
   belief that `Font.custom` ignores Bold Text; see
-  `design/compile-risk-notes.md`, item 12.
+  `docs/compile-risk.md`, section 2, item 33.
+
+## 10. Checks, gallery and screenshot tour
+
+These rules are enforced by checks, not by review.
+
+- **Tokens.** `python scripts/gen_tokens.py --check` fails if the generated
+  Swift or `design/contrast.md` is stale, or a text pair is under 4.5:1 (UI
+  parts 3:1). `python scripts/gen_glyph_assets.py --check` does the same
+  for the glyph catalog.
+- **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
+  generated files), WSIEFeatures and `App/`. It fails on:
+  - colors built from numbers, color literals, asset or system colors;
+  - system fonts, and `Font.custom` outside `Typography.swift`;
+  - numbers other than 0 and 1 in size, spacing, radius, offset, opacity,
+    duration and similar arguments;
+  - `withAnimation`, named animation curves and any Reduce Motion read
+    outside `Motion.swift`.
+
+  A real exception takes `// design-lint: allow <reason>` on its line; a
+  missing reason fails.
+- **Gallery.** `ComponentGallery` shows every component in every state
+  above. Debug builds open it with the launch arguments
+  `-uitest-fixture gallery` (and `-uitest-gallery-page <id>` for one page).
+- **Tour.** `UITests/TourRegistry.swift` lists one line per state. The tour
+  launches each state, saves a PNG and the accessibility tree, and runs
+  `performAccessibilityAudit()` with no waivers. The lint fails if a
+  gallery page has no tour line. New screen states add one line there.
+- **Workflow.** `.github/workflows/screenshots.yml` runs the checks, then
+  the tour on the largest iPhone (light, dark) and the smallest (default,
+  AX3), and uploads the PNGs and one contact sheet per state. It runs on
+  every pull request that touches UI paths, and by hand.

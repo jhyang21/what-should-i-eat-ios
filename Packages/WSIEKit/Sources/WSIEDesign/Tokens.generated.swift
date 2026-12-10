@@ -56,6 +56,33 @@ public nonisolated enum WSIEColor {
     public static var onMapPin: Color { dynamicColor(light: 0xFFFCF6FF, dark: 0x1C1611FF) }
     /// light `#241B1266` · dark `#0000008C`
     public static var scrim: Color { dynamicColor(light: 0x241B1266, dark: 0x0000008C) }
+
+    /// Every role by token name, in token order. For the component gallery.
+    public static var all: [(name: String, color: Color)] {
+        [
+            ("background", background),
+            ("surface", surface),
+            ("surfaceSunken", surfaceSunken),
+            ("textPrimary", textPrimary),
+            ("textSecondary", textSecondary),
+            ("accentFill", accentFill),
+            ("accentFillPressed", accentFillPressed),
+            ("accentEdge", accentEdge),
+            ("onAccent", onAccent),
+            ("accentText", accentText),
+            ("positive", positive),
+            ("positiveFill", positiveFill),
+            ("caution", caution),
+            ("cautionFill", cautionFill),
+            ("hairline", hairline),
+            ("control", control),
+            ("selected", selected),
+            ("onSelected", onSelected),
+            ("mapPin", mapPin),
+            ("onMapPin", onMapPin),
+            ("scrim", scrim),
+        ]
+    }
 }
 
 // MARK: - Placemats
@@ -291,6 +318,10 @@ public nonisolated enum WSIESize {
     public static let glyphAnswer: CGFloat = 148
     public static let glyphTile: CGFloat = 64
     public static let glyphInline: CGFloat = 30
+    public static let selectedEdgeWidth: CGFloat = 2
+    public static let pinRingWidth: CGFloat = 2
+    public static let numberBadge: CGFloat = 30
+    public static let hairlineWidth: CGFloat = 1
 }
 
 /// One shadow. Apply with `.shadow(color: s.color, radius: s.radius, x: s.x, y: s.y)`.
@@ -350,6 +381,46 @@ public nonisolated enum WSIESpring {
     public static let pressDepth: CGFloat = 2
 }
 
+/// The reveal timeline and shapes. Read through WSIERevealTimeline.
+public nonisolated enum WSIEReveal {
+    /// Placemat starts to grow, after the press sink.
+    public static let placematStart: TimeInterval = 0.1
+    /// Topping 0 starts to drop; each next one waits one stagger.
+    public static let toppingStart: TimeInterval = 0.2
+    /// Eyebrow starts to fade up, for a dish with every slot filled.
+    public static let textStart: TimeInterval = 0.42
+    /// Gap between eyebrow, name, reason and diet note.
+    public static let textGap: TimeInterval = 0.06
+    /// Chips, alternatives and the button fade in, for a dish with every slot filled.
+    public static let controlsStart: TimeInterval = 0.68
+    /// The reveal must end before this.
+    public static let maxDuration: TimeInterval = 0.9
+    /// Toppings per dish, and so the most foodLayer ticks.
+    public static let toppingSlots: Int = 3
+    /// Staggered text lines (eyebrow, name, reason, diet note); must equal WSIERevealTimeline.TextLine's cases, a test checks.
+    public static let textSteps: Int = 4
+    /// Placemat and vessel back grow from this scale.
+    public static let placematFrom: CGFloat = 0.6
+    /// A topping drops in from this scale.
+    public static let toppingFrom: CGFloat = 0.9
+    /// A topping drops from this far above its slot.
+    public static let toppingDrop: CGFloat = 24
+    /// Reveal text fades up from this far below.
+    public static let textRise: CGFloat = 10
+}
+
+/// Shapes of the named transitions. Read through WSIEDesign's motion helpers.
+public nonisolated enum WSIEMove {
+    /// Next question rises from below; the old one leaves upward.
+    public static let questionShift: CGFloat = 24
+    /// A chip or sticker that comes or goes scales from this.
+    public static let chipFrom: CGFloat = 0.9
+    /// A dish that replaces another grows from this.
+    public static let dishFrom: CGFloat = 0.6
+    /// So far stickers lean this far, alternating left and right; still, never animated.
+    public static let stickerTilt: Double = 2
+}
+
 // MARK: - Haptics
 
 public nonisolated enum WSIEImpactStyle: Sendable, Hashable {
@@ -360,7 +431,7 @@ public nonisolated enum WSIENotificationType: Sendable, Hashable {
     case success, warning, error
 }
 
-/// What the phone plays. The haptics player maps these to UIKit feedback generators.
+/// What the phone plays. The haptics player (Haptics.swift) plays these through SwiftUI sensoryFeedback.
 public nonisolated enum WSIEHapticFeedback: Sendable, Hashable {
     case selection
     case impact(WSIEImpactStyle, intensity: Double)

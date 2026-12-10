@@ -3,7 +3,7 @@
 Three directions for What Should I Eat?, each on the same four screens in
 light and dark. Open `index.html` from disk to compare them.
 
-**Andrew picked A, Plateful, on 2026-12-10.** Its tokens now live in
+**The owner picked A, Plateful, on 2026-12-10.** Its tokens now live in
 `design/tokens.json` and the rules in `design/DesignDoc.md`; `a/` here is
 the frozen mockup. This folder is the record of the choice. To keep the
 repo small, the single-screen PNGs for B and C, C's imagery study and C's

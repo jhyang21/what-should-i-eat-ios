@@ -9,7 +9,10 @@ Outputs:
 
 Also fails when the cuisines in Packages/WSIEKit/Catalogue/enums.json (if that file
 exists) do not match the placemat list one for one. Pass --enums PATH to check
-against another copy.
+against another copy. The file arrives with the catalogue-foundations branch;
+until then the check prints a note and skips. Owner: whoever merges the second
+of that branch and design-module; once both are on main, make a missing file
+an error in check_cuisines.
 
 Standard library only.
 """
@@ -100,8 +103,12 @@ def ratio(fg, bg):
 
 def contrast_report(tokens):
     colors = tokens["color"]
-    rows, failures = [], []
+    rows, failures, seen = [], [], set()
     for pair in tokens["contrastPairs"]:
+        key = (pair["fg"], pair["bg"])
+        if key in seen:
+            raise TokenError(f"contrastPairs: {pair['fg']} on {pair['bg']} is listed twice; merge the uses")
+        seen.add(key)
         need = MIN_RATIO[pair["kind"]]
         cells = []
         for mode in ("light", "dark"):
@@ -200,7 +207,12 @@ def gen_colors(tokens):
         lhex, dhex = rgba(lv, f"color.light.{role}"), rgba(dv, f"color.dark.{role}")
         out.append(f"    /// light `{lv}` · dark `{dv}`")
         out.append(f"    public static var {camel(role)}: Color {{ dynamicColor(light: {swift_hex(lhex)}, dark: {swift_hex(dhex)}) }}")
-    out.append("}")
+    out += ["",
+            "    /// Every role by token name, in token order. For the component gallery.",
+            "    public static var all: [(name: String, color: Color)] {",
+            "        ["]
+    out += [f"            (\"{role}\", {camel(role)})," for role, _ in entries(light)]
+    out += ["        ]", "    }", "}"]
     return out
 
 
@@ -353,6 +365,28 @@ def gen_motion(tokens):
             "    /// How far a pressed card or button sinks, in points.",
             f"    public static let pressDepth: CGFloat = {number(motion['pressDepth'])}",
             "}"]
+    out += [""] + gen_measures("WSIEReveal", "The reveal timeline and shapes. Read through WSIERevealTimeline.", motion["reveal"], "motion.reveal")
+    out += [""] + gen_measures("WSIEMove", "Shapes of the named transitions. Read through WSIEDesign's motion helpers.", motion["move"], "motion.move")
+    return out
+
+
+MEASURE_TYPES = {"s": "TimeInterval", "pt": "CGFloat", "scale": "CGFloat", "deg": "Double", "count": "Int"}
+
+
+def gen_measures(enum_name, doc, group, where):
+    """A group of {value, unit, use} entries as typed constants."""
+    out = [f"/// {doc}", f"public nonisolated enum {enum_name} {{"]
+    for key, m in entries(group):
+        unit = m.get("unit")
+        if unit not in MEASURE_TYPES:
+            raise TokenError(f"{where}.{key}: unit {unit!r} is not one of {sorted(MEASURE_TYPES)}")
+        value = m["value"]
+        if unit == "count" and value != int(value):
+            raise TokenError(f"{where}.{key}: a count must be a whole number")
+        literal = str(int(value)) if unit == "count" else number(value)
+        out.append(f"    /// {m['use']}.")
+        out.append(f"    public static let {camel(key)}: {MEASURE_TYPES[unit]} = {literal}")
+    out.append("}")
     return out
 
 
@@ -367,7 +401,7 @@ def gen_haptics(tokens):
            "    case " + ", ".join(NOTIFICATION_TYPES),
            "}",
            "",
-           "/// What the phone plays. The haptics player maps these to UIKit feedback generators.",
+           "/// What the phone plays. The haptics player (Haptics.swift) plays these through SwiftUI sensoryFeedback.",
            "public nonisolated enum WSIEHapticFeedback: Sendable, Hashable {",
            "    case selection",
            "    case impact(WSIEImpactStyle, intensity: Double)",

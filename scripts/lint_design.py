@@ -1,0 +1,269 @@
+"""Design lint: keeps views on tokens and every gallery page on the tour.
+
+    python scripts/lint_design.py
+
+Fails (exit 1) when a view file:
+
+  - builds a color from numbers or names a system color (use WSIEColor),
+  - passes a number other than 0 or 1 to a size, spacing, radius, offset,
+    shadow, opacity, scale, angle, font size or duration (use WSIESize,
+    WSIESpace, WSIERadius, WSIEShadow, WSIEMove, WSIEDuration...),
+  - builds an animation curve or calls withAnimation outside Motion.swift
+    (use WSIEMotion with wsieAnimation or withWSIEAnimation),
+  - sets a system font or a custom font outside Typography.swift and the
+    generated tokens (use .wsieText),
+  - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design).
+
+and when the screenshot tour misses a gallery page, or its copied
+identifiers drift from the app's.
+
+Scanned: Swift files in WSIEDesign (not *.generated.swift), WSIEFeatures and
+App/. String literals and comments are blanked first, so copy and doc
+comments may hold numbers.
+
+To allow one line, end it with `// design-lint: allow <reason>`. The reason
+is required and shows in review.
+
+Standard library only.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCES = ROOT / "Packages" / "WSIEKit" / "Sources"
+SCAN_DIRS = [SOURCES / "WSIEDesign", SOURCES / "WSIEFeatures", ROOT / "App"]
+MOTION_FILE = SOURCES / "WSIEDesign" / "Motion.swift"
+TYPOGRAPHY_FILE = SOURCES / "WSIEDesign" / "Typography.swift"
+GALLERY_ROUTE = SOURCES / "WSIEDesign" / "Gallery" / "GalleryRoute.swift"
+TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
+
+ALLOW = re.compile(r"//\s*design-lint:\s*allow\b(.*)$")
+
+SYSTEM_COLORS = (
+    "red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|"
+    "white|gray|black|primary|secondary|accentColor"
+)
+# Color.clear is allowed: it is the absence of a fill, not a color choice.
+
+# (pattern, message). Run on text with strings and comments blanked.
+FORBIDDEN = [
+    (re.compile(r"\b(?:Color|UIColor)\s*\(\s*(?:red|hue|white|displayP3|\.sRGB|\.displayP3|\.linearSRGB|hex)\b"),
+     "color built from numbers; use a WSIEColor role"),
+    (re.compile(r"#colorLiteral"), "color literal; use a WSIEColor role"),
+    (re.compile(r"\b(?:Color|UIColor)\s*\(\s*(?:\"|named\s*:)"), "asset color; use a WSIEColor role"),
+    (re.compile(rf"\b(?:Color|UIColor)\s*\.\s*(?:{SYSTEM_COLORS}|system\w+|label|secondaryLabel)\b"),
+     "system color; use a WSIEColor role"),
+    (re.compile(rf"\.(?:foregroundStyle|foregroundColor|background|fill|stroke|strokeBorder|tint|overlay|shadow)\s*\(\s*\.(?:{SYSTEM_COLORS})\b"),
+     "system color; use a WSIEColor role"),
+    (re.compile(r"\.font\s*\(\s*\.(?:system|largeTitle|title|title2|title3|headline|subheadline|body|callout|footnote|caption|caption2)\b"),
+     "system font; use .wsieText"),
+    (re.compile(r"\bFont\s*\.\s*(?:system|custom)\s*\("), "font built in a view; use .wsieText"),
+    (re.compile(r"\.font\s*\(\s*\.custom\b"), "font built in a view; use .wsieText"),
+    (re.compile(r"\bUIFont\s*\.\s*(?:systemFont|boldSystemFont)\b"), "system font; use .wsieText"),
+]
+
+# Only Motion.swift may do these.
+MOTION_ONLY = [
+    (re.compile(r"\bwithAnimation\b"), "withAnimation; use withWSIEAnimation"),
+    (re.compile(r"\.\s*(?:spring|interpolatingSpring|interactiveSpring|easeIn|easeOut|easeInOut|linear|bouncy|snappy|smooth|timingCurve)\b(?!\s*:)"),
+     "animation curve; use a WSIEMotion"),
+    (re.compile(r"\baccessibilityReduceMotion\b|\bisReduceMotionEnabled\b"),
+     "Reduce Motion read outside Motion.swift; use @WSIEReduceMotion or a WSIEMotion"),
+]
+
+# Fonts may be built only in Typography.swift (the generated tokens are not scanned).
+TYPOGRAPHY_ONLY = {"font built in a view; use .wsieText"}
+
+# A label or call whose argument must not be a bare number other than 0 or 1.
+MEASURE_KEYS = (
+    "padding|frame|spacing|lineSpacing|cornerRadius|radius|lineWidth|offset|shadow|"
+    "opacity|scaleEffect|degrees|radians|width|height|minWidth|minHeight|maxWidth|"
+    "maxHeight|idealWidth|idealHeight|size|tracking|kerning|blur|minimumScaleFactor|"
+    "duration|delay|seconds|milliseconds|bounce|response|dampingFraction|x|y|"
+    "topLeadingRadius|topTrailingRadius|bottomLeadingRadius|bottomTrailingRadius|"
+    "minimum|maximum|minLength|top|bottom|leading|trailing|horizontal|vertical"
+)
+# A call `.padding(` or a label `width:`. Labels are written with no space
+# before the colon, which keeps a ternary like `a ? size.width : 0` out.
+MEASURE = re.compile(rf"(?<!\w)\.?(?:{MEASURE_KEYS})(?:\s*\(|:(?!:))")
+NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])")
+ALLOWED_NUMBERS = {"0", "1", "0.0", "1.0"}
+
+
+def blank_strings_and_comments(text):
+    """Replace string contents and comments with spaces, keeping line breaks
+    and columns, so positions still map to the source."""
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        if text.startswith('"""', i):
+            end = text.find('"""', i + 3)
+            end = n if end < 0 else end + 3
+            out.append(re.sub(r"[^\n]", " ", text[i:end]))
+            i = end
+        elif text[i] == '"':
+            j = i + 1
+            while j < n and text[j] != '"' and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            j = min(j + 1, n)
+            out.append('"' + " " * (j - i - 2) + '"' if j - i >= 2 else text[i:j])
+            i = j
+        elif text.startswith("//", i):
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+            out.append(" " * (end - i))
+            i = end
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            end = n if end < 0 else end + 2
+            out.append(re.sub(r"[^\n]", " ", text[i:end]))
+            i = end
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def argument_after(code, start, whole_call):
+    """The text after `start` up to the closing bracket at depth 0: all of a
+    call's arguments when `whole_call`, else one labeled argument (up to the
+    first comma at depth 0)."""
+    depth = 0
+    i = start
+    while i < len(code):
+        ch = code[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch == "," and depth == 0 and not whole_call:
+            break
+        i += 1
+    return code[start:i]
+
+
+def line_of(code, index):
+    return code.count("\n", 0, index) + 1
+
+
+def lint_file(path):
+    raw = path.read_text(encoding="utf-8")
+    raw_lines = raw.splitlines()
+    code = blank_strings_and_comments(raw)
+    problems = []
+
+    def allowed(line_no):
+        line = raw_lines[line_no - 1] if line_no - 1 < len(raw_lines) else ""
+        match = ALLOW.search(line)
+        if not match:
+            return False
+        if not match.group(1).strip():
+            problems.append((line_no, "design-lint allow needs a reason"))
+        return True
+
+    def report(index, message):
+        line_no = line_of(code, index)
+        if not allowed(line_no):
+            problems.append((line_no, message))
+
+    for pattern, message in FORBIDDEN:
+        if message in TYPOGRAPHY_ONLY and path == TYPOGRAPHY_FILE:
+            continue
+        for match in pattern.finditer(code):
+            report(match.start(), message)
+
+    if path != MOTION_FILE:
+        for pattern, message in MOTION_ONLY:
+            for match in pattern.finditer(code):
+                report(match.start(), message)
+
+    for match in MEASURE.finditer(code):
+        argument = argument_after(code, match.end(), whole_call=match.group(0).endswith("("))
+        for number in NUMBER.finditer(argument):
+            if number.group(1) not in ALLOWED_NUMBERS:
+                report(match.end() + number.start(), f"literal {number.group(1)} in {match.group(0).strip(' :(')}; use a token")
+    return sorted(set(problems))
+
+
+def swift_files():
+    for directory in SCAN_DIRS:
+        if not directory.exists():
+            continue
+        for path in sorted(directory.rglob("*.swift")):
+            if path.name.endswith(".generated.swift"):
+                continue
+            yield path
+
+
+def string_constant(text, name):
+    match = re.search(rf"\b{name}\s*=\s*\"([^\"]*)\"", text)
+    return match.group(1) if match else None
+
+
+def check_tour():
+    """Every WSIEGalleryPage case has a `.gallery("<case>")` line in the tour
+    registry, and the identifiers the tour copies match the app's."""
+    problems = []
+    route = GALLERY_ROUTE.read_text(encoding="utf-8")
+    registry = TOUR_REGISTRY.read_text(encoding="utf-8")
+
+    enum = re.search(r"enum WSIEGalleryPage\b[^{]*\{(.*?)\n\s*public var id", route, re.S)
+    if not enum:
+        return ["GalleryRoute.swift: WSIEGalleryPage not found"]
+    pages = re.findall(r"^\s*case\s+(\w+)\s*$", enum.group(1), re.M)
+    toured = re.findall(r"\.gallery\(\s*\"(\w+)\"", registry)
+    for page in pages:
+        if page not in toured:
+            problems.append(f"TourRegistry.swift: gallery page '{page}' has no .gallery(\"{page}\") line")
+    for page in toured:
+        if page not in pages:
+            problems.append(f"TourRegistry.swift: .gallery(\"{page}\") names no WSIEGalleryPage case")
+    if len(toured) != len(set(toured)):
+        problems.append("TourRegistry.swift: a gallery page is listed twice")
+
+    pairs = [
+        ("fixtureArgument", "fixtureArgument"),
+        ("fixtureName", "galleryFixture"),
+        ("pageArgument", "galleryPageArgument"),
+        ("index", "galleryIndex"),
+        ("end", "end"),
+        ("fonts", "fonts"),
+    ]
+    for app_name, tour_name in pairs:
+        app_value = string_constant(route, app_name)
+        tour_value = string_constant(registry, tour_name)
+        if app_value is None or tour_value is None or app_value != tour_value:
+            problems.append(
+                f"TourRegistry.swift: TourID.{tour_name} ({tour_value!r}) must equal "
+                f"GalleryRoute.swift {app_name} ({app_value!r})"
+            )
+    page_id = re.search(r"func page\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
+    tour_page_id = re.search(r"readyIdentifier:\s*\"([^\"\\]*)\\\(page\)", registry)
+    if not page_id or not tour_page_id or page_id.group(1) != tour_page_id.group(1):
+        problems.append("TourRegistry.swift: gallery readyIdentifier prefix must match WSIEGalleryID.page")
+    return problems
+
+
+def main():
+    failures = 0
+    files = list(swift_files())
+    for path in files:
+        for line_no, message in lint_file(path):
+            print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
+            failures += 1
+    for message in check_tour():
+        print(message)
+        failures += 1
+    if failures:
+        print(f"design lint: {failures} problem(s)", file=sys.stderr)
+        return 1
+    print(f"design lint: {len(files)} files clean; every gallery page is on the tour")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

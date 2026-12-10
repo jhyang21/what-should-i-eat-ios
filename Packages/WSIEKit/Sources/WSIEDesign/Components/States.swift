@@ -1,0 +1,179 @@
+import SwiftUI
+
+/// An action on a state view.
+public nonisolated struct WSIEStateAction {
+    public let title: String
+    public let action: @MainActor () -> Void
+
+    public init(_ title: String, action: @escaping @MainActor () -> Void) {
+        self.title = title
+        self.action = action
+    }
+}
+
+/// The one layout for empty, offline and error states (DesignDoc.md, Empty
+/// and error states): the empty plate on a `neutral` placemat, a `title`
+/// line, one `body` line, then a way forward. Never a dead end: give it a
+/// primary action, chips, or both, except where the doc lists none.
+public struct WSIEStateView: View {
+    private let title: String
+    private let message: String
+    private let chips: [WSIEChipItem]
+    private let onChip: (WSIEChipItem) -> Void
+    private let primary: WSIEStateAction?
+    private let secondary: WSIEStateAction?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// - Parameters:
+    ///   - chips: one per answer the user can drop ("No dish fits").
+    ///   - primary, secondary: at most one of each.
+    public init(
+        title: String,
+        message: String,
+        chips: [WSIEChipItem] = [],
+        onChip: @escaping (WSIEChipItem) -> Void = { _ in },
+        primary: WSIEStateAction? = nil,
+        secondary: WSIEStateAction? = nil
+    ) {
+        self.title = title
+        self.message = message
+        self.chips = chips
+        self.onChip = onChip
+        self.primary = primary
+        self.secondary = secondary
+    }
+
+    public var body: some View {
+        VStack(spacing: WSIESpace.s4) {
+            WSIEDishGlyph(
+                .emptyPlate,
+                size: WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize) ? WSIESize.glyphTile : WSIESize.glyphAnswer
+            )
+            VStack(spacing: WSIESpace.s2) {
+                Text(title)
+                    .wsieText(WSIEType.title)
+                    .accessibilityAddTraits(.isHeader)
+                Text(message)
+                    .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+
+            if !chips.isEmpty {
+                WSIEFlowLayout() {
+                    ForEach(chips) { chip in
+                        WSIEChip(chip) { onChip(chip) }
+                    }
+                }
+            }
+            if let primary {
+                WSIEPrimaryButton(primary.title, action: primary.action)
+            }
+            if let secondary {
+                WSIESecondaryButton(secondary.title, action: secondary.action)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// A map filling the screen with a card of content over its bottom edge:
+/// the nearby screen's frame. A container only; the feature passes the map
+/// (MapKit) and the card's content. The card hugs its content and scrolls
+/// once it would pass the top of the screen (accessibility sizes).
+public struct WSIEMapCardShell<MapContent: View, Card: View>: View {
+    private let map: MapContent
+    private let card: Card
+
+    public init(@ViewBuilder map: () -> MapContent, @ViewBuilder card: () -> Card) {
+        self.map = map()
+        self.card = card()
+    }
+
+    public var body: some View {
+        ZStack(alignment: .bottom) {
+            map
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea()
+            ViewThatFits(in: .vertical) {
+                cardBody
+                ScrollView { cardBody }
+                    .scrollBounceBehavior(.basedOnSize)
+            }
+            .background(
+                WSIEColor.surface,
+                in: UnevenRoundedRectangle(
+                    topLeadingRadius: WSIERadius.sheet,
+                    topTrailingRadius: WSIERadius.sheet,
+                    style: .continuous
+                )
+            )
+            .wsieShadow(WSIEShadow.float)
+        }
+        .background(WSIEColor.background)
+    }
+
+    private var cardBody: some View {
+        card
+            .padding(.horizontal, WSIESize.screenMargin)
+            .padding(.vertical, WSIESpace.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+public extension View {
+    /// Token chrome for a system sheet: `sheet` corner radius and `surface`
+    /// fill. Use on the sheet's root view; never build a custom sheet.
+    func wsieSheetChrome() -> some View {
+        self
+            .presentationCornerRadius(WSIERadius.sheet)
+            .presentationBackground(WSIEColor.surface)
+    }
+}
+
+/// A scrolling screen with its one primary action pinned to the bottom safe
+/// area on a `background` bar with a hairline above it. At accessibility
+/// sizes the action scrolls with the content instead, so it never covers
+/// large text.
+public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
+    private let content: Content
+    private let action: Action
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    public init(@ViewBuilder content: () -> Content, @ViewBuilder action: () -> Action) {
+        self.content = content()
+        self.action = action()
+    }
+
+    public var body: some View {
+        if WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize) {
+            ScrollView {
+                VStack(spacing: WSIESpace.s6) {
+                    content
+                    action
+                        .padding(.horizontal, WSIESize.screenMargin)
+                        .padding(.bottom, WSIESpace.s4)
+                }
+            }
+            .background(WSIEColor.background)
+        } else {
+            ScrollView {
+                content
+            }
+            .background(WSIEColor.background)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    Rectangle()
+                        .fill(WSIEColor.hairline)
+                        .frame(height: WSIESize.hairlineWidth)
+                        .accessibilityHidden(true)
+                    action
+                        .padding(.horizontal, WSIESize.screenMargin)
+                        .padding(.vertical, WSIESpace.s3)
+                }
+                // Opaque, so Reduce Transparency needs nothing more.
+                .background(WSIEColor.background)
+            }
+        }
+    }
+}
