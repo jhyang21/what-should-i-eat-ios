@@ -1,0 +1,258 @@
+import DishEngine
+import Foundation
+import GRDB
+import Testing
+@testable import WSIEData
+
+/// The schema has to carry years of app updates. These tests hold the
+/// rules in `Schema`: forward-only migrations, frozen once shipped, and a
+/// clean upgrade with data from every earlier version.
+@Suite("Migrations")
+struct MigrationTests {
+    /// The fingerprint of every migration (`Fingerprint.of`). A migration
+    /// that has shipped never changes: write a new one instead. When you add
+    /// a migration, the failure message prints the value to add here.
+    static let frozen: [String: UInt64] = [
+        "v1": 0x8342_9216_e772_05d5,
+    ]
+
+    /// Rows written in each version's own shape, before the later
+    /// migrations run. Every migration needs an entry, with values no other
+    /// entry uses; timestamps must be inside the event retention window at
+    /// `Fixture.start`.
+    static let seeds: [String: @Sendable (Database) throws -> Void] = [
+        "v1": { db in
+            let time = Fixture.start.timeIntervalSince1970
+            try db.execute(sql: "INSERT INTO restriction_preset (position, preset_id) VALUES (100, 'seed-v1-preset')")
+            try db.execute(sql: "INSERT INTO restriction_custom (position, entry) VALUES (100, 'seed-v1-entry')")
+            try db.execute(
+                sql: """
+                    INSERT INTO taste_event (uid, dish_id, kind, occurred_at, session_id, mode, slot)
+                    VALUES ('seed-v1-event', 'seed-v1-dish', 'accepted', ?, 'seed-v1-session', 'guided', 'lunch')
+                    """,
+                arguments: [time])
+            try db.execute(
+                sql: """
+                    INSERT INTO saved_meal (uid, dish_id, place_provider, place_id, note, saved_at, updated_at)
+                    VALUES ('seed-v1-saved', 'seed-v1-dish', 'yelp', 'seed-v1-place', 'note', ?, ?)
+                    """,
+                arguments: [time, time])
+            try db.execute(
+                sql: """
+                    INSERT INTO meal_history (uid, dish_id, chosen_at, session_id, mode, updated_at)
+                    VALUES ('seed-v1-meal', 'seed-v1-dish', ?, 'seed-v1-session', 'instant', ?)
+                    """,
+                arguments: [time, time])
+            try db.execute(sql: "UPDATE settings SET install_id = 'seed-v1-install', previous_opener = 'seed' WHERE id = 1")
+        },
+    ]
+
+    @Test("migration ids are unique and registered in order")
+    func idsUniqueAndOrdered() {
+        let ids = Schema.migrations.map(\.id)
+        #expect(Set(ids).count == ids.count)
+        #expect(Schema.migrator.migrations == ids)
+    }
+
+    @Test("a shipped migration never changes")
+    func shippedMigrationsAreFrozen() {
+        for migration in Schema.migrations {
+            let actual = Fingerprint.of(migration)
+            #expect(
+                Self.frozen[migration.id] == actual,
+                """
+                Migration \(migration.id) has fingerprint 0x\(String(actual, radix: 16)). If it has shipped, \
+                undo the edit and add a new migration. If it is new, add that value to `frozen`.
+                """)
+        }
+        #expect(Set(Self.frozen.keys).isSubset(of: Schema.migrations.map(\.id)), "a migration was removed")
+    }
+
+    @Test("every migration has an upgrade seed")
+    func everyMigrationHasASeed() {
+        #expect(Set(Self.seeds.keys) == Set(Schema.migrations.map(\.id)))
+    }
+
+    @Test("a database from every earlier version upgrades with its data intact")
+    func upgradesFromEveryVersion() throws {
+        let fresh = try AppDatabase.inMemory().schemaDump()
+        for last in Schema.migrations.indices {
+            // Build the database as version `last` shipped it, with rows
+            // written at each step along the way.
+            let queue = try DatabaseQueue(configuration: AppDatabase.configuration())
+            for step in Schema.migrations[...last] {
+                try Schema.migrator.migrate(queue, upTo: step.id)
+                let seed = try #require(Self.seeds[step.id], "no seed for \(step.id)")
+                try queue.write(seed)
+            }
+            let counts = try queue.read { db in
+                try Dictionary(uniqueKeysWithValues: Schema.userTables.compactMap { table -> (String, Int)? in
+                    guard try db.tableExists(table) else { return nil }
+                    return (table, try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \(table)") ?? 0)
+                })
+            }
+            let installId = try queue.read { db in
+                try String.fetchOne(db, sql: "SELECT install_id FROM settings WHERE id = 1")
+            }
+
+            let store = DataStore(database: try AppDatabase(queue), clock: TestClock().wall)
+            let version = Schema.migrations[last].id
+            #expect(try store.database.appliedMigrations() == Schema.migrations.map(\.id), "from \(version)")
+            #expect(try store.database.schemaDump() == fresh, "upgraded schema differs from a new one, from \(version)")
+            for (table, count) in counts {
+                #expect(try store.database.rowCount(table) == count, "\(table) lost rows upgrading from \(version)")
+            }
+            // Every seeded row still reads back through the repositories.
+            #expect(try store.events.engineHistory().count == counts["taste_event"] ?? 0)
+            #expect(try store.savedMeals.all().count == counts["saved_meal"] ?? 0)
+            #expect(try store.history.all().count == counts["meal_history"] ?? 0)
+            let restrictions = try store.restrictions.load()
+            #expect(restrictions.presets.count == counts["restriction_preset"] ?? 0)
+            #expect(restrictions.custom.count == counts["restriction_custom"] ?? 0)
+            #expect(installId != nil)
+            #expect(try store.settings.installId() == installId, "the install id changed upgrading from \(version)")
+        }
+    }
+
+    @Test("a new database applies every migration")
+    func freshDatabaseIsCurrent() throws {
+        let store = try Fixture.store()
+        #expect(try store.database.appliedMigrations() == Schema.migrations.map(\.id))
+    }
+
+    @Test("the settings row exists with its defaults")
+    func settingsDefaults() throws {
+        let store = try Fixture.store()
+        #expect(try store.database.rowCount("settings") == 1)
+        #expect(try store.settings.previousOpener() == nil)
+        #expect(throws: (any Error).self) {
+            try store.database.write { db in try db.execute(sql: "INSERT INTO settings (id) VALUES (2)") }
+        }
+    }
+
+    @Test("reopening a file keeps its data and runs no migration twice")
+    func reopenOnDisk() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("wsie-\(UUID().uuidString).sqlite")
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(atPath: url.path + suffix)
+            }
+        }
+        let clock = TestClock()
+        let mealId: String
+        do {
+            let first = try DataStore.onDisk(url: url, clock: clock.wall)
+            try first.restrictions.save(RestrictionSettings(presets: ["vegan"]))
+            try first.events.record(.accepted, dishId: "pho-bo", sessionId: "s1", mode: .guided)
+            mealId = try first.savedMeals.save(dishId: "pho-bo").id
+        }
+        let second = try DataStore.onDisk(url: url, clock: clock.wall)
+        #expect(try second.database.appliedMigrations() == Schema.migrations.map(\.id))
+        #expect(try second.restrictions.load().presets == ["vegan"])
+        #expect(try second.events.count() == 1)
+        #expect(try second.savedMeals.meal(mealId) != nil, "ids must survive a relaunch")
+        #expect(try second.database.rowCount("settings") == 1)
+    }
+}
+
+/// Stored values outlive the code that wrote them.
+@Suite("Stable stored values")
+struct StableValueTests {
+    @Test("enum columns carry no list of allowed values")
+    func noValueListsInSchema() throws {
+        // A value list would make an older build refuse a row that a newer
+        // build or a sync wrote, and each new case would need a table rebuild.
+        for line in try AppDatabase.inMemory().schemaDump() {
+            #expect(!line.contains("IN ('"), "value list in \(line)")
+        }
+    }
+
+    @Test("raw values written to the database never change")
+    func rawValuesAreFrozen() {
+        // Renaming a case orphans every stored row that used the old name.
+        // Adding a case is fine: add its raw value here.
+        #expect(Set(HistoryEvent.Kind.allCases.map(\.rawValue)) ==
+            ["impression", "accepted", "saved", "directions", "confirmedEaten", "rejected"])
+        #expect(SessionMode(rawValue: "guided") == .guided)
+        #expect(SessionMode(rawValue: "instant") == .instant)
+        #expect(Set(MealConfirmation.allCases.map(\.rawValue)) == ["pending", "eaten", "notEaten"])
+        #expect(Set(PlaceRef.Provider.allCases.map(\.rawValue)) == ["yelp", "apple"])
+    }
+
+    @Test("every event kind and mode this build writes reads back")
+    func everyKindRoundTrips() throws {
+        let store = try Fixture.store()
+        for kind in HistoryEvent.Kind.allCases {
+            for mode in [SessionMode.guided, .instant] {
+                try store.events.record(kind, dishId: "pho-bo", sessionId: nil, mode: mode)
+            }
+        }
+        let history = try store.events.engineHistory()
+        #expect(history.count == HistoryEvent.Kind.allCases.count * 2)
+        #expect(Set(history.map(\.type)) == Set(HistoryEvent.Kind.allCases))
+    }
+
+    @Test("values this build does not know are kept and skipped, not refused")
+    func unknownValuesAreKept() throws {
+        let store = try Fixture.store()
+        let time = Fixture.start.timeIntervalSince1970
+        try store.database.write { db in
+            try db.execute(
+                sql: """
+                    INSERT INTO taste_event (uid, dish_id, kind, occurred_at, mode)
+                    VALUES ('future-1', 'pho-bo', 'liked', ?, 'guided'), ('future-2', 'pho-bo', 'accepted', ?, 'later')
+                    """,
+                arguments: [time, time])
+            try db.execute(
+                sql: """
+                    INSERT INTO meal_history (uid, dish_id, chosen_at, mode, confirmation, confirmed_at, updated_at)
+                    VALUES ('future-3', 'pho-bo', ?, 'guided', 'skipped', ?, ?)
+                    """,
+                arguments: [time, time, time])
+            try db.execute(
+                sql: """
+                    INSERT INTO saved_meal (uid, dish_id, place_provider, place_id, saved_at, updated_at)
+                    VALUES ('future-4', 'pho-bo', 'newmaps', 'p1', ?, ?)
+                    """,
+                arguments: [time, time])
+        }
+        try store.events.record(.accepted, dishId: "ramen", sessionId: nil, mode: .guided)
+
+        #expect(try store.events.count() == 3)
+        #expect(try store.events.engineHistory().map(\.dishId) == ["ramen"])
+        #expect(try store.history.all().isEmpty)
+        #expect(try store.database.rowCount("meal_history") == 1)
+        let meal = try #require(try store.savedMeals.meal("future-4"))
+        #expect(meal.place == nil)
+    }
+
+    @Test("the event log is append-only")
+    func eventLogIsAppendOnly() throws {
+        let store = try Fixture.store()
+        try store.events.record(.accepted, dishId: "pho-bo", sessionId: nil, mode: .guided)
+        #expect(throws: (any Error).self) {
+            try store.database.write { db in try db.execute(sql: "UPDATE taste_event SET kind = 'rejected'") }
+        }
+        try store.events.forgetDish("pho-bo")
+        #expect(try store.events.count() == 0)
+    }
+
+    @Test("every row the user makes gets its own uid")
+    func uidsAreUnique() throws {
+        let store = try Fixture.store()
+        for dish in ["a", "b", "c"] {
+            try store.events.record(.impression, dishId: dish, sessionId: nil, mode: .guided)
+            try store.savedMeals.save(dishId: dish)
+            try store.history.record(dishId: dish, sessionId: nil, mode: .guided)
+        }
+        let uids = try store.database.read { db in
+            try String.fetchAll(
+                db,
+                sql: "SELECT uid FROM taste_event UNION ALL SELECT uid FROM saved_meal UNION ALL SELECT uid FROM meal_history")
+        }
+        #expect(uids.count == 9)
+        #expect(Set(uids).count == 9)
+        #expect(uids.allSatisfy { UUID(uuidString: $0) != nil })
+    }
+}

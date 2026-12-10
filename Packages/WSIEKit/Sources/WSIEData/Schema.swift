@@ -1,0 +1,150 @@
+import GRDB
+
+/// One schema step. Migrations run forward only and a shipped one never
+/// changes: add a new one. `MigrationTests` freezes each migration's text
+/// and upgrades a seeded database from every earlier version.
+struct Migration: Sendable {
+    let id: String
+    let statements: [String]
+}
+
+/// The schema as an ordered list of migrations.
+///
+/// Conventions, each held by a test:
+/// - snake_case names; timestamps are `REAL` seconds since 1970
+///   (`Date.timeIntervalSince1970`), so ordering and range queries are
+///   plain numbers.
+/// - Every row the user makes (`taste_event`, `saved_meal`,
+///   `meal_history`) has a `uid`: a UUID minted once and never changed. It
+///   is the public id and the key a later sync merges on. The integer `id`
+///   is local insertion order only and never leaves the module.
+/// - Rows that change carry `updated_at`, so a later sync can keep the
+///   newest edit.
+/// - `taste_event` is append-only: a trigger refuses updates. Rows leave
+///   only by retention, "Forget this dish" or a reset.
+/// - Enumerations are `TEXT` with no list of allowed values. An older build
+///   must keep a row that a newer build or a sync wrote; its readers skip a
+///   value they do not know. The Swift enums gate what this build writes.
+///   A value list here would need a table rebuild for every new case.
+///
+/// Yelp terms: a place is `place_provider` + `place_id` and nothing else.
+/// `YelpColumnGuardTests` holds the exact column list of every table.
+enum Schema {
+    static let migrations: [Migration] = [
+        Migration(id: "v1", statements: v1),
+    ]
+
+    static var migrator: DatabaseMigrator {
+        var migrator = DatabaseMigrator()
+        for migration in migrations {
+            let statements = migration.statements
+            migrator.registerMigration(migration.id) { db in
+                for statement in statements {
+                    try db.execute(sql: statement)
+                }
+            }
+        }
+        return migrator
+    }
+
+    /// Tables that hold the user's data, in the order `deleteEverything`
+    /// clears them. `settings` is reset, not cleared.
+    static let userTables = ["taste_event", "meal_history", "saved_meal", "restriction_preset", "restriction_custom"]
+
+    // MARK: v1
+
+    private static let v1: [String] = [
+        // One row. `install_id` is minted on first read (and again after
+        // "delete everything"). The telemetry switch defaults on; the
+        // settings screen turns it off.
+        """
+        CREATE TABLE settings (
+          id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+          install_id TEXT,
+          telemetry_enabled INTEGER NOT NULL DEFAULT 1 CHECK (telemetry_enabled IN (0, 1)),
+          adaptable_opt_in INTEGER NOT NULL DEFAULT 0 CHECK (adaptable_opt_in IN (0, 1)),
+          previous_opener TEXT
+        )
+        """,
+        "INSERT INTO settings (id) VALUES (1)",
+
+        // Active restrictions. Preset ids come from the catalogue's
+        // `enums.json`; custom entries are kept as typed and read by the
+        // engine at session start.
+        """
+        CREATE TABLE restriction_preset (
+          position INTEGER PRIMARY KEY NOT NULL,
+          preset_id TEXT NOT NULL UNIQUE CHECK (preset_id <> '')
+        )
+        """,
+        """
+        CREATE TABLE restriction_custom (
+          position INTEGER PRIMARY KEY NOT NULL,
+          entry TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (entry <> '')
+        )
+        """,
+
+        // The engine's feedback log (`HistoryEvent`). `kind` and `mode` hold
+        // the raw values of `HistoryEvent.Kind` and `SessionMode`.
+        """
+        CREATE TABLE taste_event (
+          id INTEGER PRIMARY KEY NOT NULL,
+          uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
+          dish_id TEXT NOT NULL CHECK (dish_id <> ''),
+          kind TEXT NOT NULL CHECK (kind <> ''),
+          occurred_at REAL NOT NULL,
+          session_id TEXT,
+          mode TEXT NOT NULL CHECK (mode <> ''),
+          slot TEXT
+        )
+        """,
+        "CREATE INDEX taste_event_occurred_at ON taste_event (occurred_at)",
+        "CREATE INDEX taste_event_dish_id ON taste_event (dish_id)",
+        """
+        CREATE TRIGGER taste_event_append_only BEFORE UPDATE ON taste_event
+        BEGIN
+          SELECT RAISE(ABORT, 'taste_event is append-only');
+        END
+        """,
+
+        // Saved meals: our dish id, an optional place reference and the
+        // user's own note. Nothing from the provider.
+        """
+        CREATE TABLE saved_meal (
+          id INTEGER PRIMARY KEY NOT NULL,
+          uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
+          dish_id TEXT NOT NULL CHECK (dish_id <> ''),
+          place_provider TEXT CHECK (place_provider <> ''),
+          place_id TEXT CHECK (place_id <> ''),
+          note TEXT,
+          saved_at REAL NOT NULL,
+          updated_at REAL NOT NULL,
+          CHECK ((place_provider IS NULL) = (place_id IS NULL))
+        )
+        """,
+        "CREATE UNIQUE INDEX saved_meal_dish_place ON saved_meal (dish_id, IFNULL(place_provider, ''), IFNULL(place_id, ''))",
+        "CREATE INDEX saved_meal_saved_at ON saved_meal (saved_at)",
+
+        // Meal history: each "I'm having this", then the answer to
+        // "Did you eat it?".
+        """
+        CREATE TABLE meal_history (
+          id INTEGER PRIMARY KEY NOT NULL,
+          uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
+          dish_id TEXT NOT NULL CHECK (dish_id <> ''),
+          chosen_at REAL NOT NULL,
+          session_id TEXT,
+          mode TEXT NOT NULL CHECK (mode <> ''),
+          slot TEXT,
+          place_provider TEXT CHECK (place_provider <> ''),
+          place_id TEXT CHECK (place_id <> ''),
+          confirmation TEXT NOT NULL DEFAULT 'pending' CHECK (confirmation <> ''),
+          confirmed_at REAL,
+          updated_at REAL NOT NULL,
+          CHECK ((place_provider IS NULL) = (place_id IS NULL)),
+          CHECK ((confirmation = 'pending') = (confirmed_at IS NULL))
+        )
+        """,
+        "CREATE INDEX meal_history_chosen_at ON meal_history (chosen_at)",
+    ]
+}
