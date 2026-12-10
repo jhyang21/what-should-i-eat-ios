@@ -11,7 +11,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
 | 5 | Data layer | Not started | |
 | 6 | Design module + tour | Not started | Needs Checkpoint 1 |
-| 7 | Services | Not started | |
+| 7 | Services | In progress | Written on `services` (never compiled); waits for PR #1 so CI can build it. Compile risks in `docs/compile-risk.md` §2. |
 | 8 | App shell | Not started | |
 | 9 | Features | Not started | |
 | 10 | Hardening | Not started | |
