@@ -1,0 +1,2153 @@
+{
+ "cuisine": "chinese",
+ "dishes": [
+  {
+   "id": "orange-chicken",
+   "name": "Orange chicken",
+   "aliases": [
+    "crispy orange chicken"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "sticky"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "wheat_flour",
+    "cornstarch",
+    "egg",
+    "vegetable_oil",
+    "orange_juice",
+    "orange",
+    "sugar",
+    "rice_vinegar",
+    "soy_sauce",
+    "shaoxing_wine",
+    "garlic",
+    "ginger",
+    "dried_chile",
+    "scallion"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "oyster_sauce"
+   ],
+   "claims": [
+    "dairy_free",
+    "fish_free",
+    "shellfish_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "orange chicken",
+    "alt": [
+     "chinese takeout",
+     "orange chicken near me"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/orange-chicken",
+   "blurb": "Crispy battered chicken in a sweet orange glaze",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "general-tsos-chicken",
+   "name": "General Tso's chicken",
+   "aliases": [
+    "general tao chicken",
+    "general tso chicken"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "sticky"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "wheat_flour",
+    "cornstarch",
+    "egg",
+    "vegetable_oil",
+    "soy_sauce",
+    "hoisin",
+    "oyster_sauce",
+    "shaoxing_wine",
+    "rice_vinegar",
+    "sugar",
+    "ketchup",
+    "garlic",
+    "ginger",
+    "dried_chile",
+    "scallion",
+    "broccoli",
+    "chicken_stock",
+    "sesame_oil"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "general tso's chicken",
+    "alt": [
+     "general tso chicken"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/general-tsos-chicken",
+   "blurb": "Fried chicken pieces in a sweet, tangy, mildly spicy sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "kung-pao-chicken",
+   "name": "Kung pao chicken",
+   "aliases": [
+    "gong bao chicken",
+    "kung po chicken"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "crunchy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "peanut",
+    "dried_chile",
+    "sichuan_peppercorn",
+    "soy_sauce",
+    "oyster_sauce",
+    "black_vinegar",
+    "sugar",
+    "shaoxing_wine",
+    "cornstarch",
+    "garlic",
+    "ginger",
+    "scallion",
+    "bell_pepper",
+    "celery",
+    "vegetable_oil",
+    "sesame_oil",
+    "chicken_stock"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "kung pao chicken",
+    "alt": [
+     "kung pao"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/kung-pao-chicken",
+   "blurb": "Wok-fried chicken, peanuts and dried chiles in a tangy brown sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "beef-and-broccoli",
+   "name": "Beef and broccoli",
+   "aliases": [
+    "broccoli beef"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "beef",
+    "broccoli",
+    "soy_sauce",
+    "oyster_sauce",
+    "shaoxing_wine",
+    "cornstarch",
+    "sugar",
+    "garlic",
+    "ginger",
+    "sesame_oil",
+    "vegetable_oil",
+    "chicken_stock"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "beef and broccoli",
+    "alt": [
+     "broccoli beef"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/beef-and-broccoli",
+   "blurb": "Sliced beef and broccoli in a savory brown sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mapo-tofu",
+   "name": "Mapo tofu",
+   "aliases": [
+    "mapo doufu",
+    "ma po tofu"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "saucy"
+   ],
+   "proteins": [
+    "tofu",
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "tofu",
+    "ground_pork",
+    "doubanjiang",
+    "black_bean_sauce",
+    "sichuan_peppercorn",
+    "chili_oil",
+    "soy_sauce",
+    "shaoxing_wine",
+    "chicken_stock",
+    "cornstarch",
+    "garlic",
+    "ginger",
+    "scallion",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "oyster_sauce"
+   ],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "mapo tofu",
+    "alt": [
+     "ma po tofu",
+     "sichuan tofu"
+    ],
+    "fallback": "sichuan"
+   },
+   "imageKey": "dish/mapo-tofu",
+   "blurb": "Soft tofu and minced pork in a numbing, spicy chili sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chicken-lo-mein",
+   "name": "Chicken lo mein",
+   "aliases": [],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "saucy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "lo_mein_noodle",
+    "chicken",
+    "cabbage",
+    "carrot",
+    "onion",
+    "bean_sprout",
+    "scallion",
+    "soy_sauce",
+    "dark_soy_sauce",
+    "oyster_sauce",
+    "shaoxing_wine",
+    "sesame_oil",
+    "vegetable_oil",
+    "garlic",
+    "chicken_stock"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "chicken lo mein",
+    "alt": [
+     "lo mein"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/chicken-lo-mein",
+   "blurb": "Soft egg noodles tossed with chicken and vegetables in soy sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "vegetable-lo-mein",
+   "name": "Vegetable lo mein",
+   "aliases": [],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 5,
+   "ingredients": [
+    "lo_mein_noodle",
+    "cabbage",
+    "carrot",
+    "broccoli",
+    "bok_choy",
+    "mushroom",
+    "onion",
+    "bean_sprout",
+    "scallion",
+    "soy_sauce",
+    "dark_soy_sauce",
+    "oyster_sauce",
+    "shaoxing_wine",
+    "sesame_oil",
+    "vegetable_oil",
+    "garlic"
+   ],
+   "mayContain": [
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "vegetable lo mein",
+    "alt": [
+     "lo mein"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/vegetable-lo-mein",
+   "blurb": "Soft egg noodles tossed with mixed vegetables in soy sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "shrimp-fried-rice",
+   "name": "Shrimp fried rice",
+   "aliases": [],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "fluffy",
+    "tender"
+   ],
+   "proteins": [
+    "shellfish",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "white_rice",
+    "shrimp",
+    "egg",
+    "pea",
+    "carrot",
+    "onion",
+    "scallion",
+    "soy_sauce",
+    "oyster_sauce",
+    "shaoxing_wine",
+    "sesame_oil",
+    "vegetable_oil",
+    "garlic"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "shrimp fried rice",
+    "alt": [
+     "fried rice"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/shrimp-fried-rice",
+   "blurb": "Wok-fried rice with shrimp, egg, peas and carrot",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "vegetable-fried-rice",
+   "name": "Vegetable fried rice",
+   "aliases": [],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "fluffy"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "white_rice",
+    "egg",
+    "pea",
+    "carrot",
+    "onion",
+    "scallion",
+    "soy_sauce",
+    "oyster_sauce",
+    "shaoxing_wine",
+    "sesame_oil",
+    "vegetable_oil",
+    "garlic"
+   ],
+   "mayContain": [
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "vegetable fried rice",
+    "alt": [
+     "fried rice"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/vegetable-fried-rice",
+   "blurb": "Wok-fried rice with egg, peas, carrot and scallion",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "dan-dan-noodles",
+   "name": "Dan dan noodles",
+   "aliases": [
+    "dandan noodles",
+    "dan dan mian"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "saucy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "wheat_noodle",
+    "ground_pork",
+    "sesame_paste",
+    "chili_oil",
+    "soy_sauce",
+    "black_vinegar",
+    "sichuan_peppercorn",
+    "pickled_mustard_greens",
+    "scallion",
+    "garlic",
+    "peanut",
+    "sugar",
+    "shaoxing_wine",
+    "chicken_stock",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "oyster_sauce"
+   ],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "dan dan noodles",
+    "alt": [
+     "dandan noodles",
+     "sichuan noodles"
+    ],
+    "fallback": "sichuan"
+   },
+   "imageKey": "dish/dan-dan-noodles",
+   "blurb": "Wheat noodles with spicy pork, sesame sauce and chili oil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "hot-and-sour-soup",
+   "name": "Hot and sour soup",
+   "aliases": [],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "side",
+   "format": "soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soupy",
+    "soft"
+   ],
+   "proteins": [
+    "pork",
+    "egg",
+    "tofu"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "pork_bone_broth",
+    "chicken_stock",
+    "pork",
+    "egg",
+    "tofu",
+    "mushroom",
+    "bamboo_shoot",
+    "black_vinegar",
+    "soy_sauce",
+    "sesame_oil",
+    "cornstarch",
+    "black_pepper",
+    "scallion"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "hot and sour soup",
+    "alt": [],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/hot-and-sour-soup",
+   "blurb": "Peppery, tangy broth with pork, tofu, mushroom and egg ribbons",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "wonton-soup",
+   "name": "Wonton soup",
+   "aliases": [],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "side",
+   "format": "soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soupy",
+    "tender"
+   ],
+   "proteins": [
+    "pork",
+    "shellfish"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "pork_bone_broth",
+    "chicken_stock",
+    "wonton_wrapper",
+    "ground_pork",
+    "shrimp",
+    "bok_choy",
+    "scallion",
+    "ginger",
+    "soy_sauce",
+    "shaoxing_wine",
+    "sesame_oil",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "wonton soup",
+    "alt": [
+     "wanton soup"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/wonton-soup",
+   "blurb": "Pork and shrimp wontons in a light savory broth",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "egg-rolls",
+   "name": "Egg rolls",
+   "aliases": [
+    "pork egg rolls"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.5,
+    "dinner": 0.8,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "egg_roll_wrapper",
+    "ground_pork",
+    "cabbage",
+    "carrot",
+    "celery",
+    "scallion",
+    "garlic",
+    "ginger",
+    "soy_sauce",
+    "sesame_oil",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "egg rolls",
+    "alt": [
+     "chinese egg rolls"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/egg-rolls",
+   "blurb": "Crisp fried wrapper filled with pork and cabbage",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "vegetable-spring-rolls",
+   "name": "Vegetable spring rolls",
+   "aliases": [],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.5,
+    "dinner": 0.8,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "spring_roll_wrapper",
+    "cabbage",
+    "carrot",
+    "mushroom",
+    "glass_noodle",
+    "scallion",
+    "garlic",
+    "soy_sauce",
+    "sesame_oil",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "egg",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free",
+    "halal"
+   ],
+   "search": {
+    "term": "spring rolls",
+    "alt": [
+     "vegetable spring rolls",
+     "chinese spring rolls"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/vegetable-spring-rolls",
+   "blurb": "Thin crisp wrappers filled with cabbage, carrot and mushroom",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "crab-rangoon",
+   "name": "Crab rangoon",
+   "aliases": [
+    "crab wontons",
+    "cream cheese wontons"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.5,
+    "dinner": 0.8,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "creamy"
+   ],
+   "proteins": [
+    "shellfish",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "wonton_wrapper",
+    "cream_cheese",
+    "imitation_crab",
+    "scallion",
+    "garlic",
+    "sugar",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "halal"
+   ],
+   "search": {
+    "term": "crab rangoon",
+    "alt": [
+     "crab wontons"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/crab-rangoon",
+   "blurb": "Fried wontons stuffed with cream cheese and crab",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pork-potstickers",
+   "name": "Pork potstickers",
+   "aliases": [
+    "pork pot stickers",
+    "pan fried pork dumplings",
+    "pork gyoza"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.9,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "crispy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "dumpling_wrapper",
+    "ground_pork",
+    "napa_cabbage",
+    "scallion",
+    "ginger",
+    "garlic",
+    "soy_sauce",
+    "shaoxing_wine",
+    "sesame_oil",
+    "cornstarch",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "potstickers",
+    "alt": [
+     "pork dumplings",
+     "pan fried dumplings"
+    ],
+    "fallback": "dumplings"
+   },
+   "imageKey": "dish/pork-potstickers",
+   "blurb": "Pan-fried pork and cabbage dumplings with a crisp base",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "vegetable-dumplings",
+   "name": "Vegetable dumplings",
+   "aliases": [
+    "steamed vegetable dumplings"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.8,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "dumpling_wrapper",
+    "napa_cabbage",
+    "carrot",
+    "shiitake",
+    "tofu",
+    "scallion",
+    "ginger",
+    "garlic",
+    "soy_sauce",
+    "sesame_oil",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "egg",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free",
+    "halal"
+   ],
+   "search": {
+    "term": "vegetable dumplings",
+    "alt": [],
+    "fallback": "dumplings"
+   },
+   "imageKey": "dish/vegetable-dumplings",
+   "blurb": "Steamed or pan-fried dumplings filled with cabbage, mushroom and tofu",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "xiao-long-bao",
+   "name": "Soup dumplings (xiao long bao)",
+   "aliases": [
+    "xiao long bao",
+    "xlb",
+    "pork soup dumplings",
+    "soup dumplings"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.8,
+    "brunch": 0.6,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "dumpling_wrapper",
+    "ground_pork",
+    "gelatin",
+    "pork_bone_broth",
+    "ginger",
+    "scallion",
+    "soy_sauce",
+    "shaoxing_wine",
+    "sesame_oil",
+    "sugar",
+    "black_vinegar"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "xiao long bao",
+    "alt": [
+     "soup dumplings",
+     "xlb"
+    ],
+    "fallback": "dumplings"
+   },
+   "imageKey": "dish/xiao-long-bao",
+   "blurb": "Thin-skinned steamed dumplings holding pork and hot broth",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "har-gow",
+   "name": "Har gow (shrimp dumplings)",
+   "aliases": [
+    "har gow",
+    "ha gow",
+    "shrimp dumplings",
+    "crystal shrimp dumplings"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "brunch": 1,
+    "lunch": 0.9,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "tender"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "wheat_starch",
+    "tapioca",
+    "shrimp",
+    "bamboo_shoot",
+    "lard",
+    "ginger",
+    "sesame_oil",
+    "sugar",
+    "cornstarch"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "har gow",
+    "alt": [
+     "shrimp dumplings",
+     "dim sum"
+    ],
+    "fallback": "dim sum"
+   },
+   "imageKey": "dish/har-gow",
+   "blurb": "Translucent steamed dumplings filled with shrimp",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "char-siu-bao",
+   "name": "Char siu bao",
+   "aliases": [
+    "bbq pork buns",
+    "cha siu bao",
+    "roast pork buns"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "snack",
+   "format": "pastry",
+   "slots": {
+    "breakfast": 0.6,
+    "brunch": 1,
+    "lunch": 0.8,
+    "afternoon": 0.6
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "fluffy",
+    "soft"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 3,
+   "ingredients": [
+    "bao_bun",
+    "char_siu",
+    "onion",
+    "hoisin",
+    "oyster_sauce",
+    "soy_sauce",
+    "sugar",
+    "sesame_oil",
+    "cornstarch",
+    "lard",
+    "egg"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free"
+   ],
+   "search": {
+    "term": "char siu bao",
+    "alt": [
+     "bbq pork bun",
+     "pork buns"
+    ],
+    "fallback": "dim sum"
+   },
+   "imageKey": "dish/char-siu-bao",
+   "blurb": "Fluffy bun filled with sweet barbecued pork",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "peking-duck",
+   "name": "Peking duck",
+   "aliases": [
+    "beijing duck"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 0,
+    "comfort": 2,
+    "price": 4
+   },
+   "textures": [
+    "crispy",
+    "tender"
+   ],
+   "proteins": [
+    "duck"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 2,
+   "ingredients": [
+    "roast_duck",
+    "mandarin_pancake",
+    "hoisin",
+    "scallion",
+    "cucumber",
+    "maltose",
+    "five_spice",
+    "soy_sauce",
+    "shaoxing_wine"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "oyster_sauce"
+   ],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "peking duck",
+    "alt": [
+     "beijing duck",
+     "roast duck"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/peking-duck",
+   "blurb": "Crisp-skinned roast duck with thin pancakes, scallion and hoisin",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "sichuan-hot-pot",
+   "name": "Sichuan hot pot",
+   "aliases": [
+    "mala hot pot",
+    "hot pot",
+    "chinese hot pot"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "shareable",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.3,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 4,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 0,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "soupy",
+    "tender"
+   ],
+   "proteins": [
+    "beef",
+    "tofu"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "beef_tallow",
+    "chicken_stock",
+    "chili_oil",
+    "doubanjiang",
+    "sichuan_peppercorn",
+    "dried_chile",
+    "ginger",
+    "garlic",
+    "soy_sauce",
+    "shaoxing_wine",
+    "beef",
+    "shrimp",
+    "fish_cake",
+    "tofu",
+    "duck_blood",
+    "napa_cabbage",
+    "bok_choy",
+    "mushroom",
+    "glass_noodle",
+    "sesame_paste",
+    "sesame_oil",
+    "cilantro",
+    "scallion"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free"
+   ],
+   "search": {
+    "term": "hot pot",
+    "alt": [
+     "sichuan hot pot",
+     "mala hot pot",
+     "chinese hot pot"
+    ],
+    "fallback": "hot pot"
+   },
+   "imageKey": "dish/sichuan-hot-pot",
+   "blurb": "Table-top bubbling chili broth for cooking meat, seafood and vegetables",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pork-century-egg-congee",
+   "name": "Pork and century egg congee",
+   "aliases": [
+    "pidan congee",
+    "pork congee",
+    "jook"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.7,
+    "dinner": 0.4,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "soupy"
+   ],
+   "proteins": [
+    "pork",
+    "egg"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "white_rice",
+    "pork_bone_broth",
+    "ground_pork",
+    "century_egg",
+    "ginger",
+    "scallion",
+    "cilantro",
+    "soy_sauce",
+    "sesame_oil",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "congee",
+    "alt": [
+     "pork congee",
+     "jook",
+     "century egg congee"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/pork-century-egg-congee",
+   "blurb": "Silky rice porridge with pork, century egg and ginger",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "scallion-pancake",
+   "name": "Scallion pancake",
+   "aliases": [
+    "green onion pancake",
+    "cong you bing"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "side",
+   "format": "bread",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.6,
+    "dinner": 0.7,
+    "brunch": 0.5,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "flaky",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "wheat_flour",
+    "scallion",
+    "vegetable_oil",
+    "sesame_oil",
+    "sesame_seed"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "dairy_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "scallion pancake",
+    "alt": [
+     "green onion pancake"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/scallion-pancake",
+   "blurb": "Flaky pan-fried flatbread layered with scallion",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "buddhas-delight",
+   "name": "Buddha's delight",
+   "aliases": [
+    "buddha delight",
+    "lo han jai",
+    "buddhas delight tofu"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 4,
+   "ingredients": [
+    "tofu",
+    "fried_tofu",
+    "yuba",
+    "napa_cabbage",
+    "bok_choy",
+    "broccoli",
+    "carrot",
+    "shiitake",
+    "mushroom",
+    "bamboo_shoot",
+    "glass_noodle",
+    "soy_sauce",
+    "oyster_sauce",
+    "shaoxing_wine",
+    "cornstarch",
+    "ginger",
+    "garlic",
+    "sesame_oil",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "buddha's delight",
+    "alt": [
+     "buddhas delight",
+     "vegetable tofu"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/buddhas-delight",
+   "blurb": "Tofu, mushrooms and mixed vegetables in a light brown sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "smashed-cucumber-salad",
+   "name": "Smashed cucumber salad",
+   "aliases": [
+    "chinese cucumber salad",
+    "pai huang gua"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "side",
+   "format": "salad",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.7,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "cucumber",
+    "garlic",
+    "black_vinegar",
+    "soy_sauce",
+    "sesame_oil",
+    "chili_oil",
+    "sugar",
+    "cilantro",
+    "sesame_seed"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "cucumber salad",
+    "alt": [
+     "smashed cucumber",
+     "chinese cucumber salad"
+    ],
+    "fallback": "chinese"
+   },
+   "imageKey": "dish/smashed-cucumber-salad",
+   "blurb": "Crushed cucumber with garlic, vinegar and chili oil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "sesame-balls",
+   "name": "Sesame balls",
+   "aliases": [
+    "jian dui",
+    "sesame seed balls",
+    "fried sesame balls"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.8,
+    "brunch": 0.6,
+    "dinner": 0.4,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "sweet_rice_flour",
+    "red_bean_paste",
+    "sesame_seed",
+    "sugar",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "sesame balls",
+    "alt": [
+     "jian dui",
+     "dim sum"
+    ],
+    "fallback": "dim sum"
+   },
+   "imageKey": "dish/sesame-balls",
+   "blurb": "Chewy fried rice-flour balls with sesame crust and sweet bean filling",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "egg-tarts",
+   "name": "Egg tarts",
+   "aliases": [
+    "dan tat",
+    "hong kong egg tarts",
+    "chinese egg custard tarts"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "brunch": 0.8,
+    "afternoon": 1,
+    "breakfast": 0.4,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "flaky",
+    "creamy"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "wheat_flour",
+    "butter",
+    "lard",
+    "egg",
+    "sugar",
+    "milk",
+    "evaporated_milk",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "egg tart",
+    "alt": [
+     "dan tat",
+     "hong kong egg tart"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/egg-tarts",
+   "blurb": "Flaky pastry shell with a smooth baked egg custard",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

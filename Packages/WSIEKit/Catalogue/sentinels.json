@@ -85,6 +85,7 @@
     {"word": "cappuccino", "require": [["dairy"]], "exceptions": ["oat milk cappuccino", "oat cappuccino"]},
     {"word": "caprese", "require": [["dairy"]]},
     {"word": "carne asada", "require": [["beef"]]},
+    {"word": "carne seca", "require": [["beef"]]},
     {"word": "carnitas", "require": [["pork"]]},
     {"word": "cashew", "require": [["tree_nut"]]},
     {"word": "cassoulet", "require": [["pork"]]},
@@ -186,7 +187,11 @@
     {"word": "kebab", "require": [["meat", "poultry"]], "exceptions": ["veggie kebab"]},
     {"word": "kibbeh", "require": [["meat"]], "exceptions": ["pumpkin kibbeh", "potato kibbeh", "niter kibbeh"]},
     {"word": "kielbasa", "require": [["pork"]]},
-    {"word": "kofta", "require": [["meat", "poultry"]], "exceptions": ["malai kofta", "veggie kofta", "lauki kofta", "vegetable kofta"]},
+    {
+      "word": "kofta",
+      "require": [["meat", "poultry"]],
+      "exceptions": ["malai kofta", "veggie kofta", "veg kofta", "lauki kofta", "vegetable kofta"]
+    },
     {"word": "korma", "require": [["tree_nut", "dairy"]]},
     {"word": "kung pao", "require": [["peanut"]]},
     {"word": "labneh", "require": [["dairy"]]},
@@ -203,6 +208,7 @@
     {"word": "lechon", "require": [["pork"]]},
     {"word": "lengua", "require": [["beef"]]},
     {"word": "limoncello", "require": [["alcohol"]]},
+    {"word": "linguica", "require": [["pork"]]},
     {"word": "linguine", "require": [["gluten"]], "exceptions": ["gluten free linguine", "gf linguine"]},
     {"word": "lobster", "require": [["shellfish"]]},
     {"word": "loco moco", "require": [["egg"]]},

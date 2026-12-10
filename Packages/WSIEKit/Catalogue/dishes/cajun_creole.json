@@ -1,0 +1,822 @@
+{
+ "cuisine": "cajun_creole",
+ "dishes": [
+  {
+   "id": "gumbo",
+   "name": "Seafood gumbo",
+   "aliases": [
+    "seafood and andouille gumbo",
+    "shrimp and crab gumbo",
+    "New Orleans gumbo"
+   ],
+   "cuisines": [
+    "cajun_creole"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "tender"
+   ],
+   "proteins": [
+    "shellfish",
+    "pork"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.8,
+   "availability": 2,
+   "ingredients": [
+    "roux",
+    "seafood_stock",
+    "chicken_stock",
+    "shrimp",
+    "crab",
+    "oyster",
+    "andouille",
+    "okra",
+    "onion",
+    "celery",
+    "bell_pepper",
+    "garlic",
+    "tomato",
+    "file_powder",
+    "cajun_seasoning",
+    "white_rice",
+    "vegetable_oil",
+    "bay_leaf",
+    "thyme",
+    "worcestershire",
+    "hot_sauce"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "seafood gumbo",
+    "alt": [
+     "gumbo",
+     "shrimp gumbo",
+     "new orleans gumbo"
+    ],
+    "fallback": "cajun"
+   },
+   "imageKey": "dish/gumbo",
+   "blurb": "Dark roux stew with shrimp, crab, oysters and sausage over rice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "jambalaya",
+   "name": "Jambalaya",
+   "aliases": [
+    "chicken and sausage jambalaya",
+    "creole jambalaya"
+   ],
+   "cuisines": [
+    "cajun_creole"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "sticky",
+    "tender"
+   ],
+   "proteins": [
+    "chicken",
+    "pork",
+    "shellfish"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 3,
+   "ingredients": [
+    "white_rice",
+    "chicken",
+    "andouille",
+    "shrimp",
+    "onion",
+    "celery",
+    "bell_pepper",
+    "tomato",
+    "garlic",
+    "chicken_bouillon",
+    "cajun_seasoning",
+    "vegetable_oil",
+    "hot_sauce",
+    "worcestershire",
+    "bay_leaf",
+    "thyme",
+    "scallion",
+    "parsley"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "roux",
+    "wheat_flour"
+   ],
+   "claims": [
+    "egg_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "jambalaya",
+    "alt": [
+     "creole jambalaya",
+     "chicken sausage jambalaya"
+    ],
+    "fallback": "cajun"
+   },
+   "imageKey": "dish/jambalaya",
+   "blurb": "Spiced rice cooked with chicken, andouille sausage and shrimp",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "crawfish-etouffee",
+   "name": "Crawfish étouffée",
+   "aliases": [
+    "etouffee",
+    "crawfish etouffee"
+   ],
+   "cuisines": [
+    "cajun_creole"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "tender"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {
+    "spring": 1.2,
+    "winter": 1.0
+   },
+   "popularity": 0.7,
+   "availability": 2,
+   "ingredients": [
+    "crawfish",
+    "roux",
+    "butter",
+    "onion",
+    "celery",
+    "bell_pepper",
+    "garlic",
+    "seafood_stock",
+    "cajun_seasoning",
+    "hot_sauce",
+    "scallion",
+    "parsley",
+    "lemon",
+    "white_rice"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "crawfish etouffee",
+    "alt": [
+     "etouffee",
+     "shrimp etouffee"
+    ],
+    "fallback": "cajun"
+   },
+   "imageKey": "dish/crawfish-etouffee",
+   "blurb": "Crawfish tails smothered in a buttery roux gravy over rice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "red-beans-and-rice",
+   "name": "Red beans and rice",
+   "aliases": [
+    "red beans & rice",
+    "Monday red beans"
+   ],
+   "cuisines": [
+    "cajun_creole"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.8,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "saucy"
+   ],
+   "proteins": [
+    "legumes",
+    "pork"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.8
+   },
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "kidney_bean",
+    "white_rice",
+    "andouille",
+    "ham_hock",
+    "onion",
+    "celery",
+    "bell_pepper",
+    "garlic",
+    "cajun_seasoning",
+    "bay_leaf",
+    "thyme",
+    "vegetable_oil",
+    "hot_sauce",
+    "scallion",
+    "parsley"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "red beans and rice",
+    "alt": [
+     "creole red beans"
+    ],
+    "fallback": "cajun"
+   },
+   "imageKey": "dish/red-beans-and-rice",
+   "blurb": "Slow-simmered red beans with sausage and ham hock over white rice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "shrimp-po-boy",
+   "name": "Shrimp po' boy",
+   "aliases": [
+    "fried shrimp po boy",
+    "shrimp poboy",
+    "shrimp po'boy sandwich"
+   ],
+   "cuisines": [
+    "cajun_creole"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.6,
+    "late": 0.2,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 3,
+   "ingredients": [
+    "baguette",
+    "shrimp",
+    "wheat_flour",
+    "cornmeal",
+    "egg",
+    "buttermilk",
+    "cajun_seasoning",
+    "vegetable_oil",
+    "remoulade",
+    "lettuce",
+    "tomato",
+    "pickle",
+    "hot_sauce"
+   ],
+   "mayContain": [
+    "fish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "shrimp po boy",
+    "alt": [
+     "shrimp poboy",
+     "po boy sandwich",
+     "fried shrimp sandwich"
+    ],
+    "fallback": "cajun"
+   },
+   "imageKey": "dish/shrimp-po-boy",
+   "blurb": "Crisp fried shrimp, remoulade and lettuce on French bread",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "blackened-catfish",
+   "name": "Blackened catfish",
+   "aliases": [
+    "cajun blackened catfish",
+    "blackened catfish filet"
+   ],
+   "cuisines": [
+    "cajun_creole"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "catfish",
+    "butter",
+    "cajun_seasoning",
+    "paprika",
+    "garlic",
+    "thyme",
+    "oregano",
+    "black_pepper",
+    "chili_pepper",
+    "lemon",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "blackened catfish",
+    "alt": [
+     "cajun catfish",
+     "blackened fish"
+    ],
+    "fallback": "cajun"
+   },
+   "imageKey": "dish/blackened-catfish",
+   "blurb": "Catfish fillet seared in a smoky spice crust with lemon butter",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "crawfish-boil",
+   "name": "Crawfish boil",
+   "aliases": [
+    "crawfish boil platter",
+    "boiled crawfish",
+    "Cajun seafood boil"
+   ],
+   "cuisines": [
+    "cajun_creole"
+   ],
+   "course": "main",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "dinner": 1,
+    "afternoon": 0.4,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 0,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "shellfish",
+    "pork"
+   ],
+   "seasons": {
+    "spring": 1.4,
+    "summer": 1.1,
+    "winter": 0.6
+   },
+   "popularity": 0.7,
+   "availability": 2,
+   "ingredients": [
+    "crawfish",
+    "potato",
+    "corn",
+    "andouille",
+    "onion",
+    "garlic",
+    "lemon",
+    "cajun_seasoning",
+    "butter",
+    "bay_leaf"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "crawfish boil",
+    "alt": [
+     "boiled crawfish",
+     "cajun boil",
+     "crawfish"
+    ],
+    "fallback": "cajun"
+   },
+   "imageKey": "dish/crawfish-boil",
+   "blurb": "Spicy boiled crawfish with corn, potatoes and sausage, eaten by hand",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "boudin",
+   "name": "Boudin",
+   "aliases": [
+    "boudin sausage",
+    "boudin links",
+    "boudin balls"
+   ],
+   "cuisines": [
+    "cajun_creole"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 0.4,
+    "lunch": 0.7,
+    "afternoon": 0.4,
+    "dinner": 0.4,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "juicy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 2,
+   "ingredients": [
+    "boudin",
+    "white_rice",
+    "onion",
+    "scallion",
+    "bell_pepper",
+    "parsley",
+    "cajun_seasoning"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "boudin",
+    "alt": [
+     "boudin sausage",
+     "boudin links"
+    ],
+    "fallback": "cajun"
+   },
+   "imageKey": "dish/boudin",
+   "blurb": "Pork and rice sausage seasoned with onion, peppers and Cajun spice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "beignets",
+   "name": "Beignets",
+   "aliases": [
+    "New Orleans beignets",
+    "beignets with powdered sugar"
+   ],
+   "cuisines": [
+    "cajun_creole"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "breakfast": 0.7,
+    "brunch": 0.8,
+    "afternoon": 0.8,
+    "dinner": 0.3,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "fluffy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 3,
+   "ingredients": [
+    "wheat_flour",
+    "evaporated_milk",
+    "egg",
+    "sugar",
+    "butter",
+    "vegetable_oil",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "beignets",
+    "alt": [
+     "new orleans beignets",
+     "beignet"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/beignets",
+   "blurb": "Square fried dough puffs buried in powdered sugar",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "bananas-foster",
+   "name": "Bananas Foster",
+   "aliases": [
+    "bananas foster flambe",
+    "flambe bananas"
+   ],
+   "cuisines": [
+    "cajun_creole"
+   ],
+   "course": "dessert",
+   "format": "plate",
+   "slots": {
+    "dinner": 0.8,
+    "afternoon": 0.2,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 2,
+   "ingredients": [
+    "banana",
+    "butter",
+    "brown_sugar",
+    "rum",
+    "cinnamon",
+    "ice_cream",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "bananas foster",
+    "alt": [
+     "banana foster",
+     "flambe dessert"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/bananas-foster",
+   "blurb": "Bananas in warm rum caramel sauce over vanilla ice cream",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

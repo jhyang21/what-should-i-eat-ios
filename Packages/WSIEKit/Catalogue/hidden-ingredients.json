@@ -87,9 +87,9 @@
     },
     {
       "id": "japanese_broth",
-      "why": "Japanese soups and noodle broths are built on dashi (bonito).",
+      "why": "Japanese soups and noodle broths are built on dashi (bonito); tonkotsu broth can be pork bone alone.",
       "match": {"cuisines": ["japanese"], "formats": ["soup", "noodle_soup"]},
-      "require": [["dashi", "dashi_scratch"]]
+      "require": [["dashi", "dashi_scratch", "pork_bone_broth"]]
     },
     {
       "id": "miso_soup",
@@ -264,7 +264,11 @@
     {
       "id": "chinese_rolls",
       "why": "Chinese egg and spring rolls: wheat wrappers, pork or shrimp.",
-      "match": {"cuisines": ["chinese", "taiwanese"], "nameKeywords": ["egg roll", "spring roll"]},
+      "match": {
+        "cuisines": ["chinese", "taiwanese"],
+        "nameKeywords": ["egg roll", "spring roll"],
+        "exceptions": ["vegetable spring roll", "veggie spring roll", "veg spring roll", "vegetable egg roll", "veggie egg roll"]
+      },
       "require": [["egg_roll_wrapper", "spring_roll_wrapper"], ["pork", "ground_pork", "shrimp"]]
     },
     {
@@ -293,10 +297,11 @@
     },
     {
       "id": "indian_nut_sauces",
-      "why": "Korma, makhani and tikka masala sauces are often thickened with cashew or almond.",
+      "why": "Korma, makhani and tikka masala sauces are often thickened with cashew or almond. Dal makhani is not thickened with nuts.",
       "match": {
         "cuisines": ["indian"],
-        "nameKeywords": ["korma", "makhani", "butter chicken", "tikka masala", "shahi", "navratan", "malai", "pasanda"]
+        "nameKeywords": ["korma", "makhani", "butter chicken", "tikka masala", "shahi", "navratan", "malai", "pasanda"],
+        "exceptions": ["dal makhani", "daal makhani"]
       },
       "require": [["cashew", "almond"]]
     },
@@ -338,8 +343,8 @@
     },
     {
       "id": "tamales",
-      "why": "Tamale masa is beaten with lard.",
-      "match": {"nameKeywords": ["tamal", "tamale", "tamales"]},
+      "why": "Tamale masa is beaten with lard. Sweet corn tamales (tamales de elote) use butter, not lard.",
+      "match": {"nameKeywords": ["tamal", "tamale", "tamales"], "exceptions": ["tamal de elote", "tamales de elote", "sweet corn tamale"]},
       "require": [["lard", "tamale_dough"]]
     },
     {
@@ -359,7 +364,7 @@
         "cuisines": ["mexican", "cuban", "salvadoran", "brazilian", "caribbean"],
         "nameKeywords": ["beans", "frijoles", "charro", "borracho", "feijoada", "moros", "congri"]
       },
-      "require": [["bacon", "ham", "ham_hock", "chorizo", "lard", "pork", "salt_pork"]]
+      "require": [["bacon", "ham", "ham_hock", "chorizo", "lard", "pork", "salt_pork", "linguica"]]
     },
     {
       "id": "mole",
@@ -376,7 +381,10 @@
     {
       "id": "elote",
       "why": "Elote and esquites: mayonnaise and cotija.",
-      "match": {"nameKeywords": ["elote", "esquites", "street corn"]},
+      "match": {
+        "nameKeywords": ["elote", "esquites", "street corn"],
+        "exceptions": ["tamal de elote", "tamales de elote", "atol de elote", "pan de elote", "street corn dog"]
+      },
       "require": [["mayonnaise"], ["cotija", "queso_fresco"]]
     },
     {
@@ -443,10 +451,8 @@
     },
     {
       "id": "braises_wine",
-      "why": "Stews, ragù and braises are often cooked with wine or beer.",
-      "match": {
-        "nameKeywords": ["stew", "braised", "ragu", "bolognese", "short rib", "short ribs", "pot roast", "osso buco", "ropa vieja", "carbonnade"]
-      },
+      "why": "Ragu, bolognese, osso buco, pot roast and similar braises are cooked with wine or beer.",
+      "match": {"nameKeywords": ["ragu", "bolognese", "pot roast", "osso buco", "ropa vieja", "carbonnade"]},
       "require": [["white_wine", "red_wine", "cooking_wine", "marsala", "sherry", "brandy", "beer", "shaoxing_wine", "rice_wine", "bolognese"]]
     },
     {
@@ -528,8 +534,12 @@
     },
     {
       "id": "levant_rice",
-      "why": "Middle Eastern and Greek rice is toasted with vermicelli in butter and cooked in stock.",
-      "match": {"cuisines": ["middle_eastern", "greek"], "nameKeywords": ["rice", "pilaf", "pilav", "riz"]},
+      "why": "Middle Eastern and Greek rice is toasted with vermicelli in butter and cooked in stock. Mujaddara (lentils and rice) is cooked in oil and water.",
+      "match": {
+        "cuisines": ["middle_eastern", "greek"],
+        "nameKeywords": ["rice", "pilaf", "pilav", "riz"],
+        "exceptions": ["lentils and rice", "lentil and rice"]
+      },
       "require": [["vermicelli"], ["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock"]]
     },
     {
@@ -638,10 +648,11 @@
     },
     {
       "id": "bbq",
-      "why": "BBQ sauces and rubs usually contain Worcestershire.",
+      "why": "BBQ sauces and rubs usually contain Worcestershire. Hawaiian BBQ and huli huli chicken use a soy-ketchup glaze.",
       "match": {
         "cuisines": ["american", "southern", "cajun_creole", "hawaiian"],
-        "nameKeywords": ["bbq", "barbecue", "barbeque", "brisket", "ribs", "pulled pork", "burnt ends", "huli huli"]
+        "nameKeywords": ["bbq", "barbecue", "barbeque", "brisket", "ribs", "pulled pork", "burnt ends"],
+        "exceptions": ["hawaiian bbq", "hawaiian barbecue"]
       },
       "require": [["bbq_sauce", "worcestershire"]]
     },
@@ -692,8 +703,11 @@
     },
     {
       "id": "pancakes",
-      "why": "Pancakes, waffles and French toast: egg, milk, butter.",
-      "match": {"nameKeywords": ["pancake", "pancakes", "waffle", "waffles", "french toast", "flapjack"]},
+      "why": "Pancakes, waffles and French toast: egg, milk, butter. Chinese scallion and mandarin pancakes are a plain wheat dough.",
+      "match": {
+        "nameKeywords": ["pancake", "pancakes", "waffle", "waffles", "french toast", "flapjack"],
+        "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake"]
+      },
       "require": [["egg", "pancake_batter", "waffle_batter"], ["milk", "buttermilk", "pancake_batter", "waffle_batter"], ["butter"]]
     },
     {
@@ -713,7 +727,10 @@
     {
       "id": "pie_crust_fat",
       "why": "Pie crust is made with butter or lard.",
-      "match": {"nameKeywords": ["pie", "pot pie", "tart", "quiche", "galette", "hand pie", "cobbler", "empanada", "empanadas"]},
+      "match": {
+        "nameKeywords": ["pie", "pot pie", "tart", "quiche", "galette", "hand pie", "cobbler", "empanada", "empanadas"],
+        "exceptions": ["pizza pie", "pepperoni pie"]
+      },
       "require": [["butter", "lard", "shortening", "pie_crust", "puff_pastry"]]
     },
     {
@@ -734,7 +751,7 @@
       "id": "ice_cream_egg",
       "why": "Ice cream and gelato bases often contain egg yolk.",
       "match": {"nameKeywords": ["ice cream", "gelato", "frozen custard", "sundae", "milkshake", "shake", "affogato"]},
-      "require": [["egg", "ice_cream"]]
+      "require": [["egg", "ice_cream", "gelato"]]
     },
     {
       "id": "dessert_vanilla",
@@ -797,9 +814,10 @@
     },
     {
       "id": "fried_coated",
-      "why": "American fried chicken, tenders, fried fish and onion rings: wheat dredge or batter, buttermilk or egg.",
+      "why": "American fried chicken, tenders, fried fish and onion rings: wheat dredge or batter, buttermilk or egg. Taiwanese popcorn chicken is coated in sweet potato starch.",
       "match": {
-        "nameKeywords": ["fried chicken", "chicken tenders", "tenders", "nuggets", "chicken strips", "popcorn chicken", "chicken fried", "country fried", "fried fish", "fish fry", "fried catfish", "fried shrimp", "onion rings", "fish and chips"]
+        "nameKeywords": ["fried chicken", "chicken tenders", "tenders", "nuggets", "chicken strips", "popcorn chicken", "chicken fried", "country fried", "fried fish", "fish fry", "fried catfish", "fried shrimp", "onion rings", "fish and chips"],
+        "exceptions": ["taiwanese popcorn chicken", "taiwanese fried chicken"]
       },
       "require": [
         ["wheat_flour", "beer_batter", "breadcrumbs", "panko", "breading_mix", "chicken_nugget"],
@@ -811,7 +829,8 @@
       "why": "Cakes, cookies, brownies and cheesecake: wheat flour, egg, butter.",
       "match": {
         "courses": ["dessert"],
-        "nameKeywords": ["cake", "cupcake", "cookie", "brownie", "blondie", "cheesecake", "shortcake", "bundt", "madeleine", "bar"]
+        "nameKeywords": ["cake", "cupcake", "cookie", "brownie", "blondie", "cheesecake", "shortcake", "bundt", "madeleine", "bar"],
+        "exceptions": ["tiramisu cake"]
       },
       "require": [
         ["wheat_flour", "sponge_cake", "graham_cracker", "cake_batter", "cookie", "brownie", "pie_crust"],
@@ -972,6 +991,15 @@
         "nameKeywords": ["rice", "arroz", "beans", "frijoles", "salsa", "sopa", "caldo", "consome", "consomme"]
       },
       "require": [["chicken_bouillon"]]
+    },
+    {
+      "id": "stew_wine",
+      "why": "European, American and Cuban stews and braises are often cooked with wine or beer.",
+      "match": {
+        "cuisines": ["american", "southern", "cajun_creole", "french", "italian", "spanish", "greek", "cuban", "peruvian"],
+        "nameKeywords": ["stew", "braised", "short rib", "short ribs"]
+      },
+      "require": [["white_wine", "red_wine", "cooking_wine", "marsala", "sherry", "brandy", "beer", "shaoxing_wine", "rice_wine"]]
     }
   ]
 }

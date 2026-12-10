@@ -1,0 +1,734 @@
+{
+ "cuisine": "caribbean",
+ "dishes": [
+  {
+   "id": "jerk-chicken",
+   "name": "Jerk chicken",
+   "aliases": [
+    "jamaican jerk chicken"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "jerk_marinade",
+    "scotch_bonnet",
+    "scallion",
+    "thyme",
+    "garlic",
+    "ginger",
+    "brown_sugar",
+    "lime",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "jerk chicken",
+    "alt": [
+     "jamaican jerk chicken"
+    ],
+    "fallback": "jamaican"
+   },
+   "imageKey": "dish/jerk-chicken",
+   "blurb": "Charred chicken in a hot, smoky allspice and scotch bonnet marinade",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ]
+  },
+  {
+   "id": "oxtail-stew",
+   "name": "Oxtail stew",
+   "aliases": [
+    "jamaican oxtail",
+    "braised oxtail"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 4,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "oxtail",
+    "butter_bean",
+    "onion",
+    "garlic",
+    "scallion",
+    "thyme",
+    "scotch_bonnet",
+    "carrot",
+    "browning_sauce",
+    "soy_sauce",
+    "worcestershire",
+    "beef_bouillon",
+    "wheat_flour",
+    "vegetable_oil",
+    "brown_sugar"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "oxtail",
+    "alt": [
+     "jamaican oxtail"
+    ],
+    "fallback": "jamaican"
+   },
+   "imageKey": "dish/oxtail-stew",
+   "blurb": "Oxtail braised until falling off the bone with butter beans in a rich gravy",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "egg_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ]
+  },
+  {
+   "id": "curry-goat",
+   "name": "Curry goat",
+   "aliases": [
+    "goat curry",
+    "curried goat"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "goat"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.9
+   },
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "goat",
+    "curry_powder",
+    "onion",
+    "garlic",
+    "ginger",
+    "scotch_bonnet",
+    "thyme",
+    "scallion",
+    "potato",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "curry goat",
+    "alt": [
+     "goat curry",
+     "curried goat"
+    ],
+    "fallback": "jamaican"
+   },
+   "imageKey": "dish/curry-goat",
+   "blurb": "Bone-in goat simmered with Jamaican curry powder, thyme and potato",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ]
+  },
+  {
+   "id": "escovitch-fish",
+   "name": "Escovitch fish",
+   "aliases": [
+    "escovitch snapper",
+    "fried snapper"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 1,
+    "comfort": 2,
+    "price": 3
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "snapper",
+    "wheat_flour",
+    "vegetable_oil",
+    "onion",
+    "carrot",
+    "bell_pepper",
+    "scotch_bonnet",
+    "white_vinegar",
+    "thyme",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "escovitch fish",
+    "alt": [
+     "fried snapper",
+     "jamaican fried fish"
+    ],
+    "fallback": "jamaican"
+   },
+   "imageKey": "dish/escovitch-fish",
+   "blurb": "Fried whole snapper topped with spicy pickled onion, carrot and pepper",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ]
+  },
+  {
+   "id": "ackee-and-saltfish",
+   "name": "Ackee and saltfish",
+   "aliases": [
+    "ackee saltfish"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.6,
+    "lunch": 0.6,
+    "dinner": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "ackee",
+    "salt_cod",
+    "onion",
+    "tomato",
+    "bell_pepper",
+    "scotch_bonnet",
+    "scallion",
+    "thyme",
+    "garlic",
+    "vegetable_oil",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "ackee and saltfish",
+    "alt": [
+     "ackee saltfish",
+     "jamaican breakfast"
+    ],
+    "fallback": "jamaican"
+   },
+   "imageKey": "dish/ackee-and-saltfish",
+   "blurb": "Salted cod sauteed with ackee, onion, tomato and peppers; a Jamaican breakfast",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ]
+  },
+  {
+   "id": "jamaican-beef-patty",
+   "name": "Jamaican beef patty",
+   "aliases": [
+    "beef patty",
+    "jamaican patty"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "snack",
+   "format": "pastry",
+   "slots": {
+    "breakfast": 0.4,
+    "lunch": 0.9,
+    "afternoon": 0.8,
+    "dinner": 0.4,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "flaky",
+    "tender"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.85,
+   "availability": 4,
+   "ingredients": [
+    "wheat_flour",
+    "shortening",
+    "egg",
+    "turmeric",
+    "ground_beef",
+    "breadcrumbs",
+    "onion",
+    "scallion",
+    "scotch_bonnet",
+    "thyme",
+    "curry_powder",
+    "garlic",
+    "salt"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "jamaican beef patty",
+    "alt": [
+     "beef patties",
+     "jamaican patty"
+    ],
+    "fallback": "jamaican"
+   },
+   "imageKey": "dish/jamaican-beef-patty",
+   "blurb": "Flaky turmeric pastry filled with spiced ground beef",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ]
+  },
+  {
+   "id": "doubles",
+   "name": "Doubles",
+   "aliases": [
+    "trini doubles",
+    "bara and channa"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.5,
+    "lunch": 0.6,
+    "afternoon": 0.5,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 3,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 0,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "saucy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 1,
+   "ingredients": [
+    "bara",
+    "chickpea",
+    "curry_powder",
+    "turmeric",
+    "cumin",
+    "garlic",
+    "onion",
+    "scotch_bonnet",
+    "tamarind",
+    "cucumber",
+    "cilantro",
+    "vegetable_oil",
+    "salt"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "doubles",
+    "alt": [
+     "trini doubles",
+     "bara channa"
+    ],
+    "fallback": "trinidadian"
+   },
+   "imageKey": "dish/doubles",
+   "blurb": "Two soft fried flatbreads holding curried chickpeas, tamarind and pepper sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ]
+  },
+  {
+   "id": "rice-and-peas",
+   "name": "Rice and peas",
+   "aliases": [
+    "jamaican rice and peas",
+    "coconut rice and peas"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "side",
+   "format": "rice",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "fluffy",
+    "soft"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "white_rice",
+    "kidney_bean",
+    "coconut_milk",
+    "scallion",
+    "thyme",
+    "garlic",
+    "scotch_bonnet",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_stock",
+    "chicken_bouillon",
+    "tomato_bouillon"
+   ],
+   "search": {
+    "term": "rice and peas",
+    "alt": [
+     "jamaican rice and peas",
+     "coconut rice and peas"
+    ],
+    "fallback": "jamaican"
+   },
+   "imageKey": "dish/rice-and-peas",
+   "blurb": "Rice cooked with coconut milk, kidney beans, thyme and scallion",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ]
+  },
+  {
+   "id": "festival",
+   "name": "Festival (sweet fried dumpling)",
+   "aliases": [
+    "jamaican festival",
+    "festival dumpling"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "side",
+   "format": "bread",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.4,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "wheat_flour",
+    "cornmeal",
+    "sugar",
+    "milk",
+    "vanilla_extract",
+    "cinnamon",
+    "salt",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "festival",
+    "alt": [
+     "jamaican festival",
+     "fried dumpling"
+    ],
+    "fallback": "jamaican"
+   },
+   "imageKey": "dish/festival",
+   "blurb": "Sweet cornmeal dumpling, fried until crisp outside and soft within",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ]
+  }
+ ]
+}

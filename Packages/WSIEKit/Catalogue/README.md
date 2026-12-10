@@ -4,7 +4,7 @@ These files are the shared vocabulary for every dish file. `docs/engine-spec.md`
 
 ## Files
 
-**`enums.json`** holds every closed list a dish may use: 24 cuisines (each with a tier, A or B, and a family), the 8 cuisine families, courses, formats, slots, textures, proteins, seasons, the 8 attributes with their ranges, the 18 allergen classes, and the 12 restriction presets. `cuisineMayContain` gives the classes that every dish of a cuisine gets in `mayContain` by default.
+**`enums.json`** holds every closed list a dish may use: 24 cuisines (each with a tier, A or B, and a family), the 8 cuisine families, courses, formats (12; `drink` is the format of every `drink`-course dish and of nothing else), slots, textures, proteins, seasons, the 8 attributes with their ranges, the 18 allergen classes, and the 12 restriction presets. `cuisineMayContain` gives the classes that every dish of a cuisine gets in `mayContain` by default.
 
 Each preset lists the classes it `excludes`, whether `adaptable` may pass it, whether it is an `allergy`, its search qualifier, and a `disclosure`: the line the app shows with every result for that preset. Some presets add fields:
 
@@ -37,7 +37,7 @@ The engine looks up a typed entry this way (`docs/engine-spec.md`, "Diet and all
 2. Look up the result as typed. On a miss, strip a leading "no " and a trailing " allergy", " intolerance", "-free" or " free", then look up again.
 3. A term that still matches nothing becomes a case-insensitive substring exclusion on dish names, aliases and ingredient names, with the standing notice "We can't check 'X'. Confirm with the restaurant."
 
-**`hidden-ingredients.json`** holds lint rules for ingredients that a dish name hides (Thai curry has fish sauce; refried beans have lard). A rule's `match` uses the fields `cuisines`, `formats`, `courses`, `nameKeywords` and `ingredientsAny`; fields combine with AND, values inside a field with OR. `nameKeywords` use the name matcher below against the dish name and aliases. `require` is a list of groups. A group passes when the dish lists any id in the group as an ingredient, or when every id in the group is in `absentChecked`. Every group must pass, or the dish fails lint.
+**`hidden-ingredients.json`** holds lint rules for ingredients that a dish name hides (Thai curry has fish sauce; refried beans have lard). A rule's `match` uses the fields `cuisines`, `formats`, `courses`, `nameKeywords` and `ingredientsAny`; fields combine with AND, values inside a field with OR. `nameKeywords` use the name matcher below against the dish name and aliases. A rule may also list `exceptions`, phrases that hold a keyword; a keyword hit that lies wholly inside an exception does not count, as with sentinels ("scallion pancake" does not trigger the pancake rule). `require` is a list of groups. A group passes when the dish lists any id in the group as an ingredient, or when every id in the group is in `absentChecked`. Every group must pass, or the dish fails lint.
 
 **`sentinels.json`** holds words that, when found in a dish name, alias or blurb, demand a class. `require` is a list of class groups; each group passes when the dish contains (derives from its ingredients) any class in it. A hit that lies inside one of the `exceptions` phrases is skipped ("cauliflower wings", "wine vinegar"). A sentinel failure means the ingredient list is wrong, not that the sentinel is.
 
@@ -49,6 +49,8 @@ The engine looks up a typed entry this way (`docs/engine-spec.md`, "Diet and all
 
 **`questions.json`** is the question bank. `questions.README.md` states the match grammar, the option roles and the price-table rule.
 
+**`dishes/`** holds one file per cuisine, `<cuisine>.json` = `{"cuisine": id, "dishes": [...]}`, drafted from the list in `dishes/_allocation.json`. `dishes.README.md` is the drafting guide. `tools/dish_check.py` checks dish files against these rules until the Swift `catalogue-lint` exists (`python -I tools/dish_check.py dishes`, `--coverage` for the coverage tests, `--self-test` for its own tests).
+
 ## Rules for dish authors
 
 1. **Write the typical restaurant recipe.** List what a typical US restaurant puts in the dish, not the best or the healthiest version. If half the restaurants use lard, the dish has lard.
@@ -59,7 +61,7 @@ The engine looks up a typed entry this way (`docs/engine-spec.md`, "Diet and all
 6. **Shared fryers and woks.** Deep-fried dishes from places that also fry breaded items add `gluten` to `mayContain`. Wok dishes from kitchens that use soy sauce add `soy` and `gluten` to `mayContain`. Use the same rule for other shared equipment you know of. (A later lint may warn when a fried, crispy, tempura or katsu dish from such a kitchen lacks `gluten` in `mayContain`.)
 7. **Cuisine defaults are automatic.** Do not repeat `cuisineMayContain` classes by hand; the engine adds them. Add other `mayContain` classes the dish itself needs. Peanut is not a cuisine default for Peruvian or Mexican food; rules such as `ocopa` and `salvadoran_horchata` catch the dishes that use it.
 8. **`adaptable` is for vegetarian and vegan only.** Use it when a typical restaurant will drop the item on request ("hold the bacon"). It never helps an allergy. `adaptable.remove` may name only ingredients without `base: true`. Stocks, broths, sauces, pastes, fats, doughs and batters are `base`: they are cooked into the dish and cannot be held. Lint fails a dish whose `adaptable.remove` names a `base` ingredient.
-9. **Unknown ingredient means stop.** If an ingredient is not in `ingredients.json`, add it there first, with classes and a note, in its own change. Do not pick a near match.
+9. **Unknown ingredient means stop.** If an ingredient is not in `ingredients.json`, do not pick a near match and do not invent an id. A drafter leaves the dish out and reports the ingredient in `<cuisine>.missing.json` beside the draft (see `dishes.README.md`); the vocabulary owner adds it, with classes and a note, in its own change.
 10. **Copy.** Any text shown to the user about diet says "typical recipe; confirm with the restaurant". Never write "safe", "free of" or "certified". Each preset's `disclosure` is the approved wording.
 
 ## Changing these files
