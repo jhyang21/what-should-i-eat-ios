@@ -88,6 +88,15 @@ def candidates(sh):
                 _g("grids_dcuisine_cards", distinct="cuisine", cards=4))
 
 
+def final(sh):
+    """The bet and its stop-rule neighbours, for the time-model and preset checks."""
+    return _set(sh,
+                NextConfig(name="instant_mmr", cap=0, slate="mmr"),
+                _g("bet_v01", slate="mmr", cards=4, value_per_second=0.01),
+                _g("bet_v02", slate="mmr", cards=4, value_per_second=0.02),
+                _g("bet_v04", slate="mmr", cards=4, value_per_second=0.04))
+
+
 def instant(sh):
     """No questions: the prior slate alone."""
     return _set(sh, NextConfig(name="instant_coverage", cap=0),

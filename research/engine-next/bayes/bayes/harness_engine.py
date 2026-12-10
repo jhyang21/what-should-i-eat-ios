@@ -12,6 +12,7 @@ over the answers the primary fits.
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 from bench.interface import (Answer, Ask, NoDishes, NoImprovement, Option, Pick, Question,
                              Recommendation, Refinement)
@@ -22,7 +23,12 @@ from .context import Context as BContext
 from .engine_next import NextConfig, NextEngine
 
 # The design REPORT.md recommends. Change it only with the report.
-RECOMMENDED = NextConfig(name="bayes", grid_cuisine=True, grid_format=True, cards=4)
+# The bet (see the report): cuisine/format grids chosen by slate value per second,
+# the would-be slate shown as dish cards, and a stop rule that asks only while a
+# question buys at least 0.02 slate value per second. Provisional until the
+# harness persona truth lands.
+RECOMMENDED = NextConfig(name="bayes", grid_cuisine=True, grid_format=True, cards=4,
+                         slate="mmr", value_per_second=0.02)
 
 FORMAT_LABELS = {
     "bowl": "A bowl", "noodles": "Noodles", "noodle_soup": "Noodle soup", "soup": "Soup",
@@ -161,7 +167,10 @@ class BayesSession:
         mx = max(st.logw[i] for i in cand)
         for i in cand:
             p[i] = math.exp(st.logw[i] - mx)
-        _, slate = core.value(p, cand)
+        if core.cfg.slate == "mmr":
+            slate = core.recommend(replace(st, cand=cand))[:4]
+        else:
+            _, slate = core.value(p, cand)
         if len(slate) < min(4, len(cand)):            # top up from the posterior (zero-mass corner cases)
             rest = sorted((i for i in cand if i not in slate), key=lambda i: (-p[i], i))
             slate += rest[: min(4, len(cand)) - len(slate)]
