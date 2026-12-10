@@ -186,7 +186,7 @@ Use `sometimes` before a bare class in `mayContain` whenever one ingredient expl
 
 ### `mayContain`
 
-Allergen classes (not ingredients) that some kitchens put in the recipe and others do not, when no single ingredient explains it: a nut garnish some places add, egg wash on some breads. Any of the 18 classes except `meat`, `poultry`, `pork`, `beef`, `fish` and `shellfish`: those name the ingredient in `sometimes`, and the checker rejects them here (`may-contain-named`). It fails every preset that excludes the class, allergy or not.
+Allergen classes (not ingredients) that some kitchens put in the recipe and others do not, when no single ingredient explains it: a nut garnish some places add, egg wash on some breads. Any of the 19 classes except `meat`, `poultry`, `pork`, `beef`, `fish`, `shellfish` and `other_animal`: those name the ingredient in `sometimes`, and the checker rejects them here (`may-contain-named`). It fails every preset that excludes the class, allergy or not.
 
 Do not repeat a class the dish already gets another way; the checker rejects it. Classes come in four other ways:
 
@@ -199,7 +199,7 @@ Some ingredients in `ingredients.json` carry their own `mayContain`: classes tha
 
 ### `crossContact`
 
-Allergen classes that reach the dish through shared equipment, not the recipe: a fryer, grill, wok, tandoor, scoop or tray. Any of the 18 classes. It fails the allergy presets (`allergy: true` in `enums.json`); the other presets pass, and the app shows `crossContactNotice` ("May share a fryer, grill or other equipment with {class}."). A class may not be in both `mayContain` and `crossContact` on one dish, and a class the dish contains or already gets in `mayContain` may not be in `crossContact`.
+Allergen classes that reach the dish through shared equipment, not the recipe: a fryer, grill, wok, tandoor, scoop or tray. Any of the 19 classes. It fails the allergy presets (`allergy: true` in `enums.json`); the other presets pass, and the app shows `crossContactNotice` ("May share a fryer, grill or other equipment with {class}."). A class may not be in both `mayContain` and `crossContact` on one dish, and a class the dish contains or already gets in `mayContain` may not be in `crossContact`.
 
 The fryer rule (README rule 6): a deep-fried dish shares its fryer with whatever else that kind of kitchen fries.
 
@@ -223,6 +223,7 @@ For vegetarian and vegan only. Use it when a typical restaurant will leave an it
 - It cannot be a `base` ingredient (stocks, broths, sauces, pastes, fats, doughs, batters): those are cooked in and cannot be held.
 - Removing it must matter to vegetarian or vegan. It never helps an allergy: "hold the peanuts" is not adaptable, because the kitchen still handles peanuts.
 - Removing it must change a status a vegetarian or vegan filter reads (`adaptable-no-effect`). Holding the cheese changes nothing when the butter keeps the dairy.
+- One error per cause: when one of the rules above already reports a removal (not listed, base, diet-only), `adaptable-no-effect` stays quiet about it.
 - A class only the removable item brings is `adaptable`, never `contains`. Do not also put it in `crossContact` (`cross-contact-removable`).
 - After every removal, the rest of the dish must pass vegetarian (or vegan, when what you remove is egg, dairy or honey).
 
@@ -344,15 +345,16 @@ Labels read for the broths and bases. FS is a foodservice product, RT retail. "S
 | `tomato_bouillon`, `chicken_bouillon`, `beef_bouillon`, `vegetable_bouillon` | nothing to add; each already carries at least what its labels list | Knorr Tomato Bouillon: barley (https://world.openfoodfacts.org/product/0048001219847/tomato-bouillon-with-chicken-flavor-knorr). Minor's Chicken Base, FS: milk, soy (https://www.nestleprofessional.us/node/953, snippet, unverified). Minor's Vegan Vegetable Base, FS: none (https://sellsheets.syndigo.com/food/769dce1d-e356-4b44-8fa0-c7a8e18ad417). |
 | `sinigang_mix`, `naengmyeon_broth`, `fish_cake` | added or extended in this audit | Sources in each ingredient's note. |
 | Ramyeon (Shin Ramyun) | `crossContact` fish, shellfish removed | The label's fish and shellfish line names the factory only, so it records nothing. |
+| Ramyeon (top sellers) | `sometimes` anchovy, squid, mussel; fish_free and shellfish_free dropped | Shin Ramyun standard, US: wheat and soy only (https://world.openfoodfacts.org/product/0031146022861). Shin Ramyun Black, US: anchovy in the soup base (https://us.openfoodfacts.org/product/0031146013531/shin-ramyun-black-packs-nongshim). Neoguri Spicy Seafood: cuttlefish, mussel, clam, anchovy, tuna (https://world.openfoodfacts.org/product/0031146023042/neoguri-spicy-seafood-nongshim-noodles). The facility lines record nothing; the ingredient lists do. |
 
 Not checked: Custom Culinary bases (no sheets found), Kikkoman dashi, the Japanese foodservice tonkotsu makers (Mizkan, Sun Noodle, Shimaya).
 
 ### Open items
 
-Each stays out of the data until the evidence named here exists.
+An open question never loosens a verdict. A record stays at the stricter of its old and new forms until the evidence named here exists. An item that would only tighten a verdict stays out of the data until then.
 
 - **Mexican taqueria salsa and chicken bouillon.** Fresh salsa is left out of `latin_bouillon_*`. Settled by a US taqueria chain's published ingredient statement, or a foodservice salsa base label, that lists chicken bouillon. Leaving it out is fine on the evidence grade.
 - **Griddle oil and soy.** Diner flat-tops are often oiled with a liquid butter alternative; one (Crisco Professional) lists soy lecithin, another (Whirl) uses sunflower lecithin. Settled by evidence of which product most diners use.
 - **Chicken powder in wok sauces.** Would add dairy and egg to every Chinese wok dish (vegetable lo mein claims dairy_free). US label evidence for the powders used in wok sauces is thin.
 - **Butter or saltfish in steamed callaloo.** Some Jamaican cooks finish it with butter or add saltfish; no menu evidence on how common either is at US restaurants.
-- **Fish and alcohol in naengmyeon broth.** The two packaged broths found (Nongshim: beef, milk, wheat, soy; DaeRim: squid, oyster, shrimp extracts) list neither, so `naengmyeon_broth` does not carry them. Settled by a label that lists anchovy extract or cooking wine.
+- **Fish and alcohol in naengmyeon broth.** The two packaged broths found (Nongshim: beef, milk, wheat, soy; DaeRim: squid, oyster, shrimp extracts) list neither, so `naengmyeon_broth` does not carry them. Many restaurants make their own broth from beef stock and dongchimi, and no restaurant source for it was found; home recipes mention fish sauce or anchovy stock as stand-ins. Until a restaurant source settles it, the dish keeps the stricter verdict it had: `fish_sauce` in `sometimes` and `alcohol` in `mayContain`, so it claims neither fish_free nor halal.

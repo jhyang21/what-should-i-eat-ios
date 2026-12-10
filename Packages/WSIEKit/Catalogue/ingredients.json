@@ -34,8 +34,8 @@
     {
       "id": "alligator",
       "name": "Alligator",
-      "classes": ["meat", "animal_product"],
-      "notes": "Meat covers all land animals other than poultry, including reptiles."
+      "classes": ["meat", "animal_product", "other_animal"],
+      "notes": "A reptile: meat (any land animal other than poultry) and other_animal."
     },
     {"id": "almond", "name": "Almond", "classes": ["tree_nut"]},
     {
@@ -372,8 +372,8 @@
     {
       "id": "chapulines",
       "name": "Chapulines",
-      "classes": ["shellfish", "meat", "animal_product"],
-      "notes": "Toasted grasshoppers. Insects carry meat, and shellfish because they cross-react with crustacean allergy."
+      "classes": ["shellfish", "meat", "animal_product", "other_animal"],
+      "notes": "Toasted grasshoppers: meat and other_animal, and shellfish because insects cross-react with crustacean allergy. Some halal schools permit locusts; halal still excludes them (over-block)."
     },
     {
       "id": "char_siu",
@@ -653,8 +653,8 @@
     {
       "id": "escargot",
       "name": "Escargot",
-      "classes": ["shellfish", "meat", "animal_product"],
-      "notes": "Land snails: a mollusc (shellfish) and a land animal (meat)."
+      "classes": ["shellfish", "meat", "animal_product", "other_animal"],
+      "notes": "Land snails: a mollusc (shellfish), a land animal (meat) and other_animal."
     },
     {"id": "espresso", "name": "Espresso", "classes": []},
     {"id": "evaporated_milk", "name": "Evaporated milk", "classes": ["dairy", "animal_product"]},
@@ -722,7 +722,12 @@
       "notes": "Packaged fried shallots are often coated in wheat flour."
     },
     {"id": "fried_tofu", "name": "Fried tofu", "classes": ["soy"]},
-    {"id": "frog_legs", "name": "Frog legs", "classes": ["meat", "animal_product"], "notes": "Meat covers amphibians."},
+    {
+      "id": "frog_legs",
+      "name": "Frog legs",
+      "classes": ["meat", "animal_product", "other_animal"],
+      "notes": "An amphibian: meat and other_animal."
+    },
     {
       "id": "fruit_ice",
       "name": "Fruit ice",
@@ -1849,7 +1854,7 @@
     {"id": "turkey", "name": "Turkey", "classes": ["poultry", "animal_product"]},
     {"id": "turkey_bacon", "name": "Turkey bacon", "classes": ["poultry", "animal_product"]},
     {"id": "turmeric", "name": "Turmeric", "classes": []},
-    {"id": "turtle", "name": "Turtle", "classes": ["meat", "animal_product"], "notes": "Meat covers reptiles."},
+    {"id": "turtle", "name": "Turtle", "classes": ["meat", "animal_product", "other_animal"], "notes": "A reptile: meat and other_animal."},
     {"id": "tzatziki", "name": "Tzatziki", "classes": ["dairy", "animal_product"]},
     {"id": "ube", "name": "Ube", "classes": []},
     {

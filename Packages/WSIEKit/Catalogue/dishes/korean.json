@@ -893,9 +893,12 @@
     "salt"
    ],
    "sometimes": [
-    "naengmyeon_broth"
+    "naengmyeon_broth",
+    "fish_sauce"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "alcohol"
+   ],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
@@ -906,9 +909,7 @@
     "chili_oil"
    ],
    "claims": [
-    "fish_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "naengmyeon",
@@ -973,6 +974,11 @@
     "garlic",
     "sesame_oil"
    ],
+   "sometimes": [
+    "anchovy",
+    "squid",
+    "mussel"
+   ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
@@ -991,8 +997,6 @@
     "tare"
    ],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "nut_free",
     "halal"
    ],

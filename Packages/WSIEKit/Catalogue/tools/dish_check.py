@@ -31,16 +31,128 @@ def load(name):
         return json.load(f)
 
 
-E = load("enums.json")
-INGS = {i["id"]: i for i in load("ingredients.json")["ingredients"]}
-HIDDEN = load("hidden-ingredients.json")
-RULES = HIDDEN["rules"]
-EQUIPMENT = HIDDEN["equipmentRules"]
+# ---------------------------------------------------------------- vocabulary shape (README "Vocabulary shape")
+# The shape of every vocabulary file, checked before anything is derived from it. A record lists its keys ("?" marks
+# an optional one; any other key is a fault), [T] is a list of T, {str: T} a map with string keys, a tuple any one of
+# its shapes, None a JSON null, float any number, and a function a shape that nests (question matches).
+
+
+def _match():
+    return MATCH
+
+
+MATCH = ({"attr": str, "table": [float]}, {"in": str, "values": [str], "hit": float, "miss": float},
+         {"mean": [_match]}, {"min": [_match]}, {"max": [_match]}, {"not": _match}, {"const": float})
+VOCAB_SHAPES = {
+    "enums.json": {
+        "version": int, "courses": [str], "formats": [str], "slots": [str], "textures": [str], "proteins": [str],
+        "seasons": [str], "cuisines": [{"id": str, "label": str, "tier": str, "family": str}],
+        "cuisineFamilies": [{"id": str, "label": str}], "cuisineMayContain": {str: [str]},
+        "crossContactNotice": str, "customDisclosure": str, "classImplies": {str: [str]},
+        "attributes": [{"id": str, "min": int, "max": int, "scale": str}],
+        "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}],
+        "restrictions": [{"id": str, "label": str, "excludes": [str], "?excludesTogether": [[str]],
+                          "adaptableAllowed": bool, "allergy": bool, "searchQualifier": (str, None), "disclosure": str,
+                          "?notices": [{"class": str, "text": str}], "?note": str}]},
+    "ingredients.json": {"version": int, "ingredients": [{"id": str, "name": str, "classes": [str],
+                                                          "?mayContain": [str], "?base": bool, "?notes": str}]},
+    "hidden-ingredients.json": {
+        "version": int,
+        "rules": [{"id": str, "match": {"?cuisines": [str], "?courses": [str], "?formats": [str],
+                                        "?ingredientsAny": [str], "?nameKeywords": [str], "?exceptions": [str]},
+                   "require": [[str]], "why": str}],
+        "equipmentRules": [{"id": str, "?ingredientsAny": [str], "?nameKeywords": [str], "?exceptions": [str],
+                            "why": str}]},
+    "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str]], "?exceptions": [str]}]},
+    "synonyms.json": {"version": int, "synonyms": [{"term": str, "ingredients": [str], "classes": [str],
+                                                    "?preset": str}]},
+    "questions.json": {"version": int, "questions": [{
+        "id": str, "kind": str, "axis": str, "stage": str, "prompt": str, "imageKey": str, "reliability": float,
+        "?dynamicOptions": bool, "options": [{"id": str, "role": str, "label": str, "match": MATCH + (None,),
+                                              "reasonPhrase": (str, None), "?imageKey": str}]}]},
+}
+TYPE_NAMES = {str: "a string", int: "a whole number", float: "a number", bool: "true or false"}
+
+
+def json_kind(v):
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "true or false"
+    return {str: "a string", int: "a number", float: "a number", list: "a list", dict: "an object"}.get(type(v), "?")
+
+
+def shape_faults(v, s, path=""):
+    """(path, fault) for each place value v breaks shape s. In a list of records, each id appears once."""
+    if callable(s) and not isinstance(s, type):
+        s = s()
+    if s is None:
+        return [] if v is None else [(path, f"must be null, not {json_kind(v)}")]
+    if isinstance(s, tuple):  # the closest shape's faults
+        tries = [shape_faults(v, a, path) for a in s]
+        return min(tries, key=len) if all(tries) else []
+    if isinstance(s, type):
+        ok = (isinstance(v, (int, float)) if s is float else isinstance(v, s)) and (s is bool or not isinstance(v, bool))
+        return [] if ok else [(path, f"must be {TYPE_NAMES[s]}, not {json_kind(v)}")]
+    if isinstance(s, list):
+        if not isinstance(v, list):
+            return [(path, f"must be a list, not {json_kind(v)}")]
+        out, seen = [], set()
+        for n, x in enumerate(v):
+            key = x.get("id") if isinstance(x, dict) and isinstance(x.get("id"), str) else None
+            at = f"{path}[{key if key is not None else n}]"
+            if key is not None and key in seen:
+                out.append((at, "repeats an id"))
+            seen.add(key)
+            out += shape_faults(x, s[0], at)
+        return out
+    if not isinstance(v, dict):
+        return [(path, f"must be an object, not {json_kind(v)}")]
+    sub = (path + ".") if path else ""
+    if str in s:
+        return [f for k, x in v.items() for f in shape_faults(x, s[str], sub + k)]
+    out = []
+    for k, ks in s.items():
+        name = k.lstrip("?")
+        if name in v:
+            out += shape_faults(v[name], ks, sub + name)
+        elif name == k:
+            out.append((sub + name, "missing"))
+    out += [(sub + k, "unknown key") for k in v if k not in s and "?" + k not in s]
+    return out
+
+
+def load_vocabulary():
+    """Every vocabulary file by name, and each shape fault as '<file>: <path>: <fault>'."""
+    raw, faults = {}, []
+    for name, shape in VOCAB_SHAPES.items():
+        try:
+            raw[name] = load(name)
+        except (OSError, ValueError) as ex:  # a missing file, bad UTF-8 or bad JSON
+            faults.append(f"{name}: (file): cannot read: {ex}")
+            continue
+        faults += [f"{name}: {p or '(file)'}: {w}" for p, w in shape_faults(raw[name], shape)]
+    return raw, faults
+
+
+VOCAB, SHAPE_FAULTS = load_vocabulary()
+if SHAPE_FAULTS:  # nothing below may read a vocabulary file whose shape is wrong
+    if __name__ == "__main__":
+        for f in SHAPE_FAULTS:
+            print(f"vocabulary: {f}")
+        print(f"{len(SHAPE_FAULTS)} vocabulary shape faults; nothing else checked until they are fixed")
+        sys.exit(1)
+    raise ValueError("vocabulary shape faults:\n" + "\n".join(SHAPE_FAULTS))
+
+E = VOCAB["enums.json"]
+INGS = {i["id"]: i for i in VOCAB["ingredients.json"]["ingredients"]}
+RULES = VOCAB["hidden-ingredients.json"]["rules"]
+EQUIPMENT = VOCAB["hidden-ingredients.json"]["equipmentRules"]
 EQUIPMENT_IDS = {q["id"] for q in EQUIPMENT}
 BASE_IDS = sorted(i for i, x in INGS.items() if x.get("base"))
-SENTINELS = load("sentinels.json")["sentinels"]
-SYNONYMS = load("synonyms.json")["synonyms"]
-QUESTIONS = load("questions.json")["questions"]
+SENTINELS = VOCAB["sentinels.json"]["sentinels"]
+SYNONYMS = VOCAB["synonyms.json"]["synonyms"]
+QUESTIONS = VOCAB["questions.json"]["questions"]
 
 CLASSES = [c["id"] for c in E["allergenClasses"]]
 CUISINES = {c["id"]: c for c in E["cuisines"]}
@@ -55,7 +167,7 @@ KEYS = {"id", "name", "aliases", "cuisines", "course", "format", "slots", "attr"
         "imageKey", "blurb", "review", "sometimes", "crossContactChecked"}
 OPTIONAL = {"seasons", "sometimes", "crossContactChecked"}
 # recipe variation in these classes must name the ingredient (sometimes), never a bare mayContain class
-NAMED_ONLY = {"meat", "poultry", "pork", "beef", "fish", "shellfish"}
+NAMED_ONLY = {"meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SLOT_MIN = 0.5  # a dish counts for a slot at this weight or more
@@ -341,7 +453,7 @@ def check_dish(d, cuisine, ship, err):
     if not isinstance(ad, list):
         err("adaptable", "adaptable must be a list")
         ad = []
-    removed = []
+    removed, flagged = [], set()  # flagged: removals a per-entry rule already reported
     for a in ad:
         if (not isinstance(a, dict) or set(a) != {"remove", "note"} or not isinstance(a["remove"], str)
                 or not isinstance(a["note"], str) or not a["note"].strip()):
@@ -355,6 +467,9 @@ def check_dish(d, cuisine, ship, err):
             err("adaptable-base", f"{r!r} is a base ingredient (cooked in); a kitchen cannot hold it")
         elif not classes_of([r]) & ADAPT_CLASSES:
             err("adaptable-diet-only", f"removing {r!r} does not help vegetarian or vegan; adaptable never helps an allergy")
+        else:
+            continue
+        flagged.add(r)
     if len(set(removed)) != len(removed):
         err("adaptable", "an ingredient is removed twice")
     # mayContain: some kitchens' recipe has the class. crossContact: shared equipment. Neither repeats a derived class.
@@ -402,7 +517,7 @@ def check_dish(d, cuisine, ship, err):
     read = {c for p in opt_presets for c in p["excludes"]} | {c for p in opt_presets
                                                              for pair in p.get("excludesTogether", []) for c in pair}
     for r in removed:
-        if r in ings:
+        if r not in flagged:
             without = statuses(dict(clean, adaptable=[{"remove": x} for x in removed if x != r]), True)
             if all(without[c] == st_full[c] for c in read):
                 err("adaptable-no-effect", f"removing {r!r} changes no status that " + ", ".join(
@@ -708,6 +823,10 @@ def run(paths, ship=False, emit=print, allocation=ALLOCATION):
 # ---------------------------------------------------------------- coverage and catalogue warnings
 
 
+# dish fields a question match may test with "in"; cuisineFamily comes from the dish's cuisines
+MATCH_FIELDS = {"format", "course", "cuisineFamily", "cuisines", "ingredients", "textures", "proteins"}
+
+
 def m_eval(m, d):
     if "attr" in m:
         return m["table"][d["attr"][m["attr"]]]
@@ -720,7 +839,7 @@ def m_eval(m, d):
         elif f == "cuisineFamily":
             have = {CUISINES[c]["family"] for c in d["cuisines"]}
         else:
-            have = set(d[f])
+            have = set(d[f])  # question_errors limits f to MATCH_FIELDS
         return m["hit"] if have & set(m["values"]) else m["miss"]
     if "mean" in m:
         v = [m_eval(x, d) for x in m["mean"]]
@@ -813,7 +932,8 @@ def coverage(dishes, emit=print):
 
 # ---------------------------------------------------------------- self-test
 
-SOUP_IDS = [i for g in next(r for r in RULES if r["id"] == "soup_stock")["require"] for i in g]
+# the soup_stock rule's ids; empty (and the soup fixtures fail) if the rule is gone
+SOUP_IDS = [i for r in RULES if r["id"] == "soup_stock" for g in r["require"] for i in g]
 GOOD = {
     "id": "veggie-test-bowl", "name": "Veggie test bowl", "aliases": ["test bowl"], "cuisines": ["american"],
     "course": "main", "format": "bowl",
@@ -968,6 +1088,9 @@ BAD = [
 ]
 # named fixtures that must pass; claims are filled in from eligibility
 GOOD_EXTRA = {
+    # frog legs fail every preset that excludes other_animal, halal and kosher included
+    "frog_legs": _many(_set(["name"], "Bean test bowl"), _set(["ingredients"], ["brown_rice", "black_bean", "frog_legs"]),
+                       _set(["proteins"], ["legumes"])),
     # adaptable bacon makes it vegetarian with opt-in
     "adaptable_bacon": _many(_set(["name"], "Bean test bowl"),
                              _set(["ingredients"], ["brown_rice", "black_bean", "bacon", "cheddar"]),
@@ -1017,6 +1140,7 @@ GOOD_EXTRA = {
 }
 # fixture name -> {preset: expected eligibility}
 GOOD_EXTRA_DIETS = {
+    "frog_legs": {"vegetarian": False, "vegan": False, "halal": False, "kosher": False, "gluten_free": True},
     "shared_fryer": {"vegetarian": True, "halal": True, "kosher": True, "shellfish_free": False, "fish_free": True},
     "fries": {"vegetarian": False, "gluten_free": False},
     "sometimes_fold": {"vegetarian": False, "halal": True, "gluten_free": False, "soy_free": False, "egg_free": True},
@@ -1046,6 +1170,8 @@ def vocab_errors(ings, rules, equipment):
     out = []
     for i in ings.values():
         m, k = i.get("mayContain", []), set(i["classes"])
+        if k - set(CLASSES):
+            out.append(f"ingredient {i['id']}: unknown class {', '.join(sorted(k - set(CLASSES)))}")
         if set(m) - set(CLASSES) or set(m) & k:
             out.append(f"ingredient {i['id']}: mayContain must be new classes")
         lack = {p for c in k for p in IMPLIES.get(c, ())} - k
@@ -1072,38 +1198,58 @@ def vocab_errors(ings, rules, equipment):
 
 # Generic words a user types: each must map to at least these classes, so no later edit can narrow one.
 GENERIC_TERMS = {
-    **dict.fromkeys(["nut", "nuts", "all nuts", "nut allergy", "nuts allergy"], {"peanut", "tree_nut"}),
+    **dict.fromkeys(["nut", "nuts", "all nuts", "nut allergy", "nuts allergy", "nf"], {"peanut", "tree_nut"}),
     **dict.fromkeys(["seafood", "sea food"], {"fish", "shellfish"}),
     **dict.fromkeys(["meat", "meats"], {"meat", "poultry"}),
     "red meat": {"meat"},
     **dict.fromkeys(["legumes", "pulses"], {"peanut", "soy"}),
-    **dict.fromkeys(["pescatarian", "pescetarian"], {"meat", "poultry", "pork", "beef", "blood"}),
+    **dict.fromkeys(["pescatarian", "pescetarian"], {"meat", "poultry", "pork", "beef", "blood", "other_animal"}),
     **dict.fromkeys(["animal product", "animal products"], {"animal_product"}),
     **dict.fromkeys(["shellfish", "shell fish", "crustacean", "crustaceans", "mollusc", "molluscs", "mollusk",
                      "mollusks"], {"shellfish"}),
-    **dict.fromkeys(["dairy", "dairy products", "milk", "milk products", "lactose"], {"dairy"}),
-    **dict.fromkeys(["gluten", "wheat", "celiac", "coeliac"], {"gluten"}),
+    **dict.fromkeys(["dairy", "dairy products", "milk", "milk products", "lactose", "df"], {"dairy"}),
+    **dict.fromkeys(["gluten", "wheat", "celiac", "coeliac", "gf"], {"gluten"}),
     **dict.fromkeys(["fowl", "poultry"], {"poultry"}),
     **dict.fromkeys(["alcohol", "booze"], {"alcohol"}),
 }
 TYPICAL = ("typical recipe", "confirm with the restaurant")
+# Presets that exclude other_animal by name, never through meat; "pescatarian" does the same in GENERIC_TERMS.
+OTHER_ANIMAL_PRESETS = ("vegetarian", "vegan", "halal", "kosher")
 
 
 def enum_errors(e, synonyms):
+    """Checks on enums.json and synonyms.json. Every table the checker indexes by class must name known classes, so a
+    bad vocabulary reports here instead of crashing a dish check."""
     out = []
     ids = {c["id"] for c in e["allergenClasses"]}
+    if "{class}" not in e["crossContactNotice"]:
+        out.append("crossContactNotice must hold {class}")
+    presets = {p["id"]: p for p in e["restrictions"]}
+    for p in e["restrictions"]:
+        used = set(p["excludes"]) | {c for pair in p.get("excludesTogether", []) for c in pair}
+        if not used <= ids:
+            out.append(f"restriction {p['id']}: unknown class {', '.join(sorted(used - ids))}")
+        if any(len(pair) != 2 for pair in p.get("excludesTogether", [])):
+            out.append(f"restriction {p['id']}: each excludesTogether entry is a pair of classes")
+    for pid in OTHER_ANIMAL_PRESETS:  # the adaptable checks also read vegetarian and vegan
+        if pid not in presets:
+            out.append(f"restriction {pid}: missing")
+        elif "other_animal" not in presets[pid]["excludes"]:
+            out.append(f"restriction {pid}: must exclude other_animal by name")
+    for cu, cs in e["cuisineMayContain"].items():
+        if not set(cs) <= ids:
+            out.append(f"cuisineMayContain {cu}: unknown class")
     for c in e["allergenClasses"]:
-        lab = c.get("sentenceLabel")
-        if not isinstance(lab, str) or not lab.strip() or lab != lab.lower():
+        lab = c["sentenceLabel"]
+        if not lab.strip() or lab != lab.lower():
             out.append(f"class {c['id']}: sentenceLabel must be a lower-case phrase")
-    d = e.get("customDisclosure")
-    if not isinstance(d, str) or not all(t in d.lower() for t in TYPICAL):
+    if not all(t in e["customDisclosure"].lower() for t in TYPICAL):
         out.append("customDisclosure must say 'typical recipe' and 'confirm with the restaurant'")
     imp = e["classImplies"]
     closure = implied_closure(imp)
     for c, ps in imp.items():
         if c not in ids or not set(ps) <= ids:
-            out.append(f"classImplies {c}: unknown class")
+            out.append(f"classImplies {c}: unknown class {', '.join(sorted(({c} | set(ps)) - ids))}")
         elif c in closure[c]:
             out.append(f"classImplies {c}: implies itself")
     syn = {s["term"]: set(s["classes"]) for s in synonyms}
@@ -1111,6 +1257,33 @@ def enum_errors(e, synonyms):
         lack = need - syn.get(t, set())
         if lack:
             out.append(f"synonym {t!r}: must map to {', '.join(sorted(lack))}")
+    return out
+
+
+def question_errors(questions):
+    """Question matches name known attributes and dish fields, and an attribute table covers the whole scale."""
+    out = []
+
+    def walk(m, where):
+        if "attr" in m:
+            a = ATTRS.get(m["attr"])
+            if a is None:
+                out.append(f"question {where}: unknown attribute {m['attr']!r}")
+            elif len(m["table"]) != a["max"] + 1:
+                out.append(f"question {where}: table for {m['attr']} needs {a['max'] + 1} values (0 to {a['max']})")
+        elif "in" in m and m["in"] not in MATCH_FIELDS:
+            out.append(f"question {where}: cannot match on {m['in']!r}")
+        for k in ("mean", "min", "max"):
+            if k in m and not m[k]:
+                out.append(f"question {where}: {k} needs at least one match")
+            for x in m.get(k, []):
+                walk(x, where)
+        if "not" in m:
+            walk(m["not"], where)
+    for q in questions:
+        for o in q["options"]:
+            if o["match"] is not None:
+                walk(o["match"], f"{q['id']}.{o['id']}")
     return out
 
 
@@ -1128,6 +1301,97 @@ VOCAB_BAD = [
      "rule pilaf: a group with chicken_stock must also list asian_chicken_stock"),
     ({}, [], [{"id": "fryer", "ingredientsAny": ["unicorn_batter"]}], "equipment rule fryer: unknown ingredient"),
 ]
+
+
+def run_with_vocab(edit):
+    """Run this script on the GOOD dish against a copy of the vocabulary that edit(files) has changed. files maps each
+    vocabulary file name to its data; a string is written as the file's raw text, and a dropped name leaves no file."""
+    import shutil
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        os.mkdir(os.path.join(tmp, "tools"))
+        os.mkdir(os.path.join(tmp, "dishes"))
+        shutil.copy(os.path.abspath(__file__), os.path.join(tmp, "tools", "dish_check.py"))
+        files = copy.deepcopy(VOCAB)
+        edit(files)
+        for name, data in files.items():
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                f.write(data if isinstance(data, str) else json.dumps(data))
+        with open(os.path.join(tmp, "dishes", "american.json"), "w", encoding="utf-8") as f:
+            json.dump({"cuisine": "american", "dishes": [GOOD]}, f)
+        r = subprocess.run([sys.executable, "-B", "-I", os.path.join(tmp, "tools", "dish_check.py"),
+                            os.path.join(tmp, "dishes")], capture_output=True, text=True, encoding="utf-8")
+        return r.returncode, r.stdout + r.stderr
+
+
+def _preset(files, pid):
+    return next(p for p in files["enums.json"]["restrictions"] if p["id"] == pid)
+
+
+def _first(files, name, key):
+    return files[name][key][0]
+
+
+ING0, RULE0, Q0 = next(iter(INGS)), RULES[0]["id"], QUESTIONS[0]["id"]
+OPT0, CLASS0, CUISINE0 = QUESTIONS[0]["options"][0]["id"], CLASSES[0], E["cuisines"][0]["id"]
+# Vocabulary edits the plain dish path must report (exit 1, the wanted line, no traceback): a wrong type, missing key,
+# nested list, unknown key, repeated id or unreadable file in each vocabulary file, then faults of the right shape that
+# later code would trip on.
+VOCAB_FILE_BAD = [
+    ("enums.json: classImplies.pork: must be a list, not a number",
+     lambda v: v["enums.json"]["classImplies"].update(pork=5)),
+    ("enums.json: classImplies.pork[0]: must be a string, not a list",
+     lambda v: v["enums.json"]["classImplies"].update(pork=[["x"]])),
+    ("enums.json: restrictions[vegan].excludes: missing", lambda v: _preset(v, "vegan").pop("excludes")),
+    ("enums.json: restrictions[kosher].excludesTogether[0][0]: must be a string, not a list",
+     lambda v: _preset(v, "kosher").update(excludesTogether=[[["x"]]])),
+    (f"enums.json: allergenClasses[{CLASS0}].colour: unknown key",
+     lambda v: _first(v, "enums.json", "allergenClasses").update(colour="red")),
+    (f"enums.json: cuisines[{CUISINE0}]: repeats an id",
+     lambda v: v["enums.json"]["cuisines"].append(_first(v, "enums.json", "cuisines"))),
+    (f"ingredients.json: ingredients[{ING0}].classes: must be a list, not a string",
+     lambda v: _first(v, "ingredients.json", "ingredients").update(classes="dairy")),
+    (f"hidden-ingredients.json: rules[{RULE0}].why: missing",
+     lambda v: _first(v, "hidden-ingredients.json", "rules").pop("why")),
+    ("sentinels.json: sentinels[0].require[0][0]: must be a string, not a list",
+     lambda v: _first(v, "sentinels.json", "sentinels").update(require=[[["x"]]])),
+    ("synonyms.json: synonyms: must be a list, not an object", lambda v: v["synonyms.json"].update(synonyms={})),
+    (f"questions.json: questions[{Q0}].options[{OPT0}].match.table: missing",
+     lambda v: _first(v, "questions.json", "questions")["options"][0].update(match={"attr": "temp"})),
+    ("questions.json: (file): cannot read", lambda v: v.update({"questions.json": "{not json"})),
+    ("sentinels.json: (file): cannot read", lambda v: v.pop("sentinels.json")),
+    ("classImplies pork: unknown class red_meat", lambda v: v["enums.json"]["classImplies"].update(pork=["red_meat"])),
+    ("restriction vegan: unknown class red_meat", lambda v: _preset(v, "vegan")["excludes"].append("red_meat")),
+    ("restriction vegetarian: missing", lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "vegetarian"))),
+    ("restriction kosher: each excludesTogether entry is a pair",
+     lambda v: _preset(v, "kosher")["excludesTogether"].append(["meat", "dairy", "fish"])),
+    (f"question {Q0}.{OPT0}: unknown attribute 'tempo'",
+     lambda v: _first(v, "questions.json", "questions")["options"][0].update(match={"attr": "tempo", "table": [0]})),
+]
+JUNK = [[1.5]]  # a value no vocabulary shape accepts
+
+
+def shape_locations(v, s, path=(), form=(), seen=None):
+    """(path, required) for the first value at every place shape s describes in v (form: the path with list indexes
+    and map keys as "*"). The shape self-test puts JUNK there and deletes a required record key; each must fault."""
+    seen = set() if seen is None else seen
+    if callable(s) and not isinstance(s, type):
+        s = s()
+    if isinstance(s, tuple):
+        n = next(n for n, a in enumerate(s) if not shape_faults(v, a))
+        s, form = s[n], form + (n,)  # each match form is its own place
+    if isinstance(s, list):
+        steps = [(n, s[0], "*", False) for n in range(len(v))]
+    elif isinstance(s, dict):
+        steps = [(k, s[str], "*", False) if str in s else (k, s.get(k, s.get("?" + k)), k, k in s) for k in v]
+    else:
+        return
+    for k, ks, f, required in steps:
+        if form + (f,) not in seen:
+            seen.add(form + (f,))
+            yield path + (k,), required
+        yield from shape_locations(v[k], ks, path + (k,), form + (f,), seen)
 
 
 def self_test():
@@ -1161,11 +1425,6 @@ def self_test():
         for p, w in want.items():
             if eligible(extras[i], p) != w:
                 failures.append(f"GOOD_EXTRA[{i}] {p}: expected {w}")
-    # vocabulary the model depends on
-    if "{class}" not in E.get("crossContactNotice", ""):
-        failures.append("enums.json crossContactNotice must hold {class}")
-    failures += vocab_errors(INGS, RULES, EQUIPMENT)
-    failures += enum_errors(E, SYNONYMS)
 
     def enum_case(want, fe=lambda e: None, fs=lambda s: None):
         e, syn = copy.deepcopy(E), copy.deepcopy(SYNONYMS)
@@ -1174,10 +1433,14 @@ def self_test():
         got = enum_errors(e, syn)
         if not any(want in g for g in got):
             failures.append(f"enum fixture {want!r}: got {got}")
-    enum_case("class fish: sentenceLabel", lambda e: e["allergenClasses"][CLASSES.index("fish")].pop("sentenceLabel"))
+    enum_case("class fish: sentenceLabel", lambda e: e["allergenClasses"][CLASSES.index("fish")].update(sentenceLabel=" "))
     enum_case("class fish: sentenceLabel", lambda e: e["allergenClasses"][CLASSES.index("fish")].update(sentenceLabel="Fish"))
     enum_case("customDisclosure", lambda e: e.update(customDisclosure="Custom items are matched by name."))
     enum_case("classImplies meat: implies itself", lambda e: e["classImplies"].update(animal_product=["meat"]))
+    enum_case("restriction halal: must exclude other_animal",
+              lambda e: next(p for p in e["restrictions"] if p["id"] == "halal")["excludes"].remove("other_animal"))
+    enum_case("synonym 'pescatarian': must map to other_animal",
+              fs=lambda syn: [s["classes"].remove("other_animal") for s in syn if s["term"] == "pescatarian"])
     enum_case("synonym 'nuts': must map to tree_nut",
               fs=lambda syn: [s.update(classes=["peanut"]) for s in syn if s["term"] == "nuts"])
     for ings, rules, equipment, want in VOCAB_BAD:
@@ -1197,6 +1460,36 @@ def self_test():
         r = run_one(d)
         if want not in r:
             failures.append(f"BAD {want}: got {r}")
+    # one error per cause: a removal a per-entry rule reports is not also reported as adaptable-no-effect
+    d = copy.deepcopy(GOOD)
+    d["ingredients"] = ["brown_rice", "black_bean", "bourbon"]
+    d["adaptable"] = [{"remove": "bourbon", "note": "no bourbon"}]
+    got = [r for r in run_one(d) if r.startswith("adaptable")]
+    if got != ["adaptable-diet-only"]:
+        failures.append(f"one error per adaptable cause: got {got}")
+    # a bad vocabulary reports and exits 1 on the plain dish path; it never crashes
+    for want, edit in VOCAB_FILE_BAD:
+        rc, text = run_with_vocab(edit)
+        if rc != 1 or "Traceback" in text or "vocabulary: " + want not in text:
+            failures.append(f"bad vocabulary {want!r}: exit {rc}, output {text[-400:]!r}")
+    # the shape check covers every place in every vocabulary file: junk anywhere, or a required key gone, is a fault
+    for name, shape in VOCAB_SHAPES.items():
+        data = copy.deepcopy(VOCAB[name])
+        for path, required in list(shape_locations(data, shape)):
+            parent = functools.reduce(lambda x, k: x[k], path[:-1], data)
+            old = parent[path[-1]]
+            parent[path[-1]] = JUNK
+            edits = [("junk", shape_faults(data, shape))]
+            parent[path[-1]] = old
+            if required:
+                del parent[path[-1]]
+                edits.append(("no key", shape_faults(data, shape)))
+                parent[path[-1]] = old  # key order moves; shape_locations already listed every path
+            for what, got in edits:
+                if not got:
+                    failures.append(f"shape: {name} {'/'.join(map(str, path))} with {what} passes")
+        if shape_faults(data, shape):
+            failures.append(f"shape: {name} changed by the shape self-test")
     # the hidden-rule message offers only fields valid for each open id: never mayContain for a NAMED_ONLY class
     d = copy.deepcopy(GOOD)
     d["name"] = "Veggie fries bowl"
@@ -1269,6 +1562,12 @@ def self_test():
 
 
 def main(argv):
+    bad = enum_errors(E, SYNONYMS) + vocab_errors(INGS, RULES, EQUIPMENT) + question_errors(QUESTIONS)
+    if bad:
+        for m in bad:
+            print(f"vocabulary: {m}")
+        print(f"{len(bad)} vocabulary errors; nothing else checked until they are fixed")
+        return 1
     if "--self-test" in argv:
         return self_test()
     ship = "--ship" in argv
