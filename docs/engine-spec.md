@@ -12,7 +12,7 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
 
 - every meal slot × each of {vegetarian, vegan, gluten-free} has ≥ 12 eligible dishes
 - every slot has ≥ 6 cuisines
-- every Tier A cuisine has ≥ 3 formats, and dishes at price ≤ 2 and ≥ 3
+- every Tier A cuisine has ≥ 3 food formats (`drink` not counted), and dishes at price ≤ 2 and ≥ 3
 
 ### Dish
 
@@ -22,7 +22,7 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
 | `name`, `aliases[]` | display text |
 | `cuisines[]` | 1–2 of the `Cuisine` enum |
 | `course` | main · side · snack · dessert · drink |
-| `format` | bowl · noodles · noodle_soup · soup · rice · handheld · plate · salad · bread · shareable · pastry |
+| `format` | bowl · noodles · noodle_soup · soup · rice · handheld · plate · salad · bread · shareable · pastry · drink (course `drink` ⇔ format `drink`) |
 | `slots` | weight 0…1 per breakfast, brunch, lunch, afternoon, dinner, late; at least one ≥ 0.5 |
 | `attr` | integers 0–4: `temp`, `spice`, `rich`, `fresh`, `familiar`, `speed`, `comfort`; `price` 1–4 |
 | `textures[]`, `proteins[]` | enums |
