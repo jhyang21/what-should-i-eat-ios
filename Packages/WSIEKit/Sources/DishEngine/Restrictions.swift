@@ -119,10 +119,10 @@ public struct HardFilter: Sendable {
             if !disclosures.contains(info.disclosure) { disclosures.append(info.disclosure) }
             if let q = info.searchQualifier, !q.isEmpty, !qualifiers.contains(q) { qualifiers.append(q) }
             for n in info.notices { notices.append((diet.mask([n.className]), n.text)) }
-            if r.adaptablePasses && settings.adaptableOptIn { adaptMask |= r.excludes }
+            if r.adaptablePasses && settings.adaptableOptIn { adaptMask |= r.classMask }
         }
         var crossMask: UInt32 = 0
-        for r in rules where r.crossPasses { crossMask |= r.excludes }
+        for r in rules where r.crossPasses { crossMask |= r.classMask }
         var cross: [(UInt32, String)] = []
         if let template = core.vocabulary.crossContactNotice {
             for c in core.vocabulary.allergenClasses {

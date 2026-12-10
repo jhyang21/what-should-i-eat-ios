@@ -137,6 +137,17 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(try with(["fish", "fish", "shellfish"]).contains("cross-contact"))
         // Wheat flour brings gluten: crossContact may not name it.
         #expect(try with(["fish", "shellfish", "gluten"]).contains("cross-contact"))
+        // Tree nuts are a middle_eastern default: the engine adds them.
+        #expect(try with(["fish", "shellfish", "tree_nut"]).contains("cross-contact"))
+        // An ingredient's own mayContain also comes from the recipe.
+        var v = try LintVocabulary.load(directory: Paths.catalogue)
+        let k = try #require(v.vocabulary.ingredients.firstIndex { $0.id == "pita" })
+        var pita = try JSONSerialization.jsonObject(with: JSONEncoder().encode(v.vocabulary.ingredients[k])) as! [String: Any]
+        pita["mayContain"] = ["egg"]
+        v.vocabulary.ingredients[k] = try JSONDecoder().decode(Ingredient.self, from: JSONSerialization.data(withJSONObject: pita))
+        let dir = try TempDir()
+        let f = try dir.write("middle_eastern.json", dishFile("middle_eastern", [d.setting("crossContact", .strings(["fish", "shellfish", "egg"]))]))
+        #expect(CatalogueLinter(v).run(paths: [f], ship: false).errors.contains { $0.rule == "cross-contact" })
         // Dropping crossContact makes fish_free a missing claim.
         #expect(try rules(d.setting("crossContact", .strings([])), cuisine: "middle_eastern").contains("claims-unclaimed"))
     }

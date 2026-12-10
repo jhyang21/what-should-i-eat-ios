@@ -46,10 +46,8 @@ struct ReferenceDiet {
         for c in classes {
             if contains.contains(c) { st[c] = "contains" }
             else if may.contains(c) { st[c] = "mayContain" }
-            // A class an ingredient brings keeps its own status: the spec order
-            // would let crossContact hide a removable ingredient.
-            else if cross.contains(c) && !adapt.contains(c) { st[c] = "crossContact" }
             else if adapt.contains(c) { st[c] = "adaptable" }
+            else if cross.contains(c) { st[c] = "crossContact" }
             else if d.review.status == "approved" && !unknownIngredient { st[c] = "absent" }
             else { st[c] = "unknown" }
         }
@@ -59,9 +57,9 @@ struct ReferenceDiet {
     func passes(_ p: Restriction, _ st: [String: String], optIn: Bool) -> Bool {
         func ok(_ c: String) -> Bool {
             st[c] == "absent" || (st[c] == "adaptable" && optIn && p.adaptableAllowed && !p.allergy)
+                || (st[c] == "crossContact" && !p.allergy && crossNoticeExists)
         }
-        // crossContact passes a lone exclusion for non-allergy rules, never a pair.
-        for c in p.excludes where !ok(c) && !(st[c] == "crossContact" && !p.allergy && crossNoticeExists) { return false }
+        for c in p.excludes where !ok(c) { return false }
         for pair in p.excludesTogether where pair.count == 2 && !ok(pair[0]) && !ok(pair[1]) { return false }
         return true
     }
@@ -301,13 +299,12 @@ struct ReferenceDiet {
         }
         #expect(!filter(.init(custom: ["fish allergy"])).allows(i, idx))
         let notes = ["Shares equipment with Fish.", "Shares equipment with Shellfish."]
-        for preset in ["vegetarian", "vegan"] {
+        // Kosher names shellfish alone and fish in a pair with poultry.
+        for preset in ["vegetarian", "vegan", "kosher"] {
             let f = filter(.init(presets: [preset]))
             #expect(f.allows(i, idx), "\(preset)")
             #expect(f.notices(i, idx) == notes, "\(preset)")
         }
-        // Kosher names shellfish alone and fish only in a pair with poultry.
-        #expect(filter(.init(presets: ["kosher"])).notices(i, idx) == ["Shares equipment with Shellfish."])
         // An allergy preset that fails the dish adds no notice for it.
         #expect(filter(.init(presets: ["fish_free"])).notices(i, idx).isEmpty)
         // A dish without crossContact gets no such notice.
@@ -335,13 +332,14 @@ struct ReferenceDiet {
         let idx = index([
             base.with(id: "chicken-fish-sauce", ingredients: ["chicken", "jasmine_rice", "fish_sauce"], cuisines: ["american"]),
             base.with(id: "chicken-only", ingredients: ["chicken", "jasmine_rice"], cuisines: ["american"]),
-            // A pair fails when both classes are anything but absent, so
-            // crossContact never passes a pair.
+            // Under a non-allergy rule crossContact counts as absent in a pair too.
             base.with(id: "chicken-cross-fish", ingredients: ["chicken", "jasmine_rice"], crossContact: ["fish"],
                       cuisines: ["american"]),
         ])
         let ok = idx.dishes.indices.filter { filter(.init(presets: ["kosher"]), idx).allows($0, idx) }
-        #expect(ok.map { idx.dishes[$0].id } == ["chicken-only"])
+        #expect(ok.map { idx.dishes[$0].id } == ["chicken-cross-fish", "chicken-only"])
+        let cross = idx.indexById["chicken-cross-fish"]!
+        #expect(filter(.init(presets: ["kosher"]), idx).notices(cross, idx) == ["Shares equipment with Fish."])
     }
 
     @Test func halalAndKosherGiveRennetAndAlcoholNotices() {

@@ -61,10 +61,8 @@ struct Oracle {
             for c in classes {
                 if contains.contains(c) { s[c] = "contains" }
                 else if may.contains(c) { s[c] = "mayContain" }
-                // A class an ingredient brings keeps its own status: the spec order
-                // would let crossContact hide a removable ingredient.
-                else if cross.contains(c) && !adapt.contains(c) { s[c] = "crossContact" }
                 else if adapt.contains(c) { s[c] = "adaptable" }
+                else if cross.contains(c) { s[c] = "crossContact" }
                 else if d.review.status == "approved" && !unknown { s[c] = "absent" }
                 else { s[c] = "unknown" }
             }
@@ -87,9 +85,9 @@ struct Oracle {
     func passesPreset(_ p: Restriction, _ st: [String: String], optIn: Bool) -> Bool {
         func ok(_ c: String) -> Bool {
             st[c] == "absent" || (st[c] == "adaptable" && optIn && p.adaptableAllowed && !p.allergy)
+                || (st[c] == "crossContact" && !p.allergy && crossNoticeExists)
         }
-        // crossContact passes a lone exclusion for non-allergy rules, never a pair.
-        for c in p.excludes where !ok(c) && !(st[c] == "crossContact" && !p.allergy && crossNoticeExists) { return false }
+        for c in p.excludes where !ok(c) { return false }
         for pair in p.excludesTogether where pair.count == 2 && !ok(pair[0]) && !ok(pair[1]) { return false }
         return true
     }

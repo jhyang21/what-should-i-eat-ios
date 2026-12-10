@@ -3,9 +3,9 @@
 Usage: python -I make_fixtures.py <dir holding dish_check.py> <output dir>
 The oracle is Catalogue/tools/dish_check.py on the catalogue branch.
 
-The oracle does not read crossContact yet. Until enums.json has a
-crossContactNotice, a crossContact class fails like mayContain, so claims
-are derived with the crossContact classes counted as mayContain.
+Until enums.json has a crossContactNotice, a crossContact class fails
+every restriction like mayContain, so claims are derived with the
+crossContact classes counted as mayContain.
 """
 import json, os, sys
 sys.path.insert(0, os.path.abspath(sys.argv[1]))

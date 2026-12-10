@@ -3,7 +3,7 @@ import Foundation
 /// The status of one allergen class for one dish (spec section 1, "Diet and
 /// allergen model"). The first that applies wins.
 public enum ClassStatus: String, Sendable, Hashable, Codable {
-    case contains, mayContain, crossContact, adaptable, absent, unknown
+    case contains, mayContain, adaptable, crossContact, absent, unknown
 }
 
 /// Per-dish class facts as bit masks, one bit per class in `enums.json`
@@ -15,9 +15,7 @@ public struct DietProfile: Sendable, Hashable, Codable {
     public let may: UInt32
     /// Classes that only removable (`adaptable`) ingredients bring.
     public let adapt: UInt32
-    /// Authored `crossContact`, less any class the recipe itself brings. A
-    /// class an adaptable ingredient brings stays adaptable, so the user
-    /// still has to ask for it to be left out.
+    /// Authored `crossContact`, less any class the recipe itself brings.
     public let cross: UInt32
     /// Absent is only trusted when an allergen reviewer approved the dish.
     public let approved: Bool
@@ -26,8 +24,8 @@ public struct DietProfile: Sendable, Hashable, Codable {
         let m: UInt32 = 1 << UInt32(bit)
         if contains & m != 0 { return .contains }
         if may & m != 0 { return .mayContain }
-        if cross & m != 0 { return .crossContact }
         if adapt & m != 0 { return .adaptable }
+        if cross & m != 0 { return .crossContact }
         return approved ? .absent : .unknown
     }
 
@@ -51,15 +49,16 @@ public struct CompiledRule: Sendable, Hashable {
     public let togetherB: [UInt32]
     /// `adaptableAllowed && !allergy`.
     public let adaptablePasses: Bool
-    /// `!allergy`, and the vocabulary has a notice to show for it. Lets
-    /// `crossContact` pass `excludes` only: a pair fails when both classes
-    /// are anything but absent.
+    /// `!allergy`, and the vocabulary has a notice to show for it. Then
+    /// `crossContact` counts as absent, in pairs too.
     public let crossPasses: Bool
 
+    /// Every class the rule names, alone or in a pair.
+    public var classMask: UInt32 { zip(togetherA, togetherB).reduce(excludes) { $0 | $1.0 | $1.1 } }
+
     public func passes(_ p: DietProfile, optIn: Bool) -> Bool {
-        let adaptOK = optIn && adaptablePasses
-        if excludes & ~p.okMask(adaptableOK: adaptOK, crossOK: crossPasses) != 0 { return false }
-        let ok = p.okMask(adaptableOK: adaptOK, crossOK: false)
+        let ok = p.okMask(adaptableOK: optIn && adaptablePasses, crossOK: crossPasses)
+        if excludes & ~ok != 0 { return false }
         for i in togetherA.indices where togetherA[i] & ok == 0 && togetherB[i] & ok == 0 {
             return false
         }

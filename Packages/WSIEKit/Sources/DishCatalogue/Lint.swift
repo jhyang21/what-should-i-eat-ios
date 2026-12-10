@@ -475,12 +475,17 @@ public struct CatalogueLinter: Sendable {
             err("cross-contact", "crossContact must be a list of classes without repeats")
             cc = []
         }
-        let recipeClasses = classesOf(ings)
+        // Classes the dish already gets from its ingredients, directly or
+        // through an ingredient's own mayContain.
+        var recipeClasses = classesOf(ings)
+        for i in ings { recipeClasses.formUnion(ingredientById[i]?.mayContain ?? []) }
         for c in cc {
             if !classSet.contains(c) {
                 err("enum", "unknown class \(Self.q(c)) in crossContact")
             } else if mc.contains(c) {
                 err("cross-contact", "\(Self.q(c)) is in both mayContain and crossContact")
+            } else if defaults.contains(c) {
+                err("cross-contact", "\(Self.q(c)) is a cuisine default; the engine adds it")
             } else if recipeClasses.contains(c) {
                 err("cross-contact", "\(Self.q(c)) comes from the ingredients; crossContact is for classes the recipe does not hold")
             }
