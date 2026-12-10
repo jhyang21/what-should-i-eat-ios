@@ -24,15 +24,27 @@ No randomness except the "random" card policy (an ablation), which draws
 from a seeded LCG. Ties break by dish index.
 """
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
-# The engine's own time estimates (seconds). They equal the bench's default
-# table so the engine is not tuned to any other; the evaluation varies the
-# true cost separately. Owner: this prototype. Removal condition: measured
-# medians per kind from the beta (bench/costs.py says the same).
-CARD_SECONDS = (1.0, 0.8)          # fixed, per dish shown
-BANK_SECONDS = {"pair": (2.0, 0.0), "ternary": (2.5, 0.0), "multi": (2.0, 0.5)}
+# The engine's own guess at what a screen costs a person, in seconds: a tap,
+# reading every word shown, and a choice that grows with log2(options + 1)
+# (Hick-Hyman). Reading 0.25 s a word is 240 words a minute (Brysbaert 2019);
+# the tap and the per-bit cost are round guesses. The evaluation varies the
+# true cost under three time models, so the engine is never fitted to one.
+# Owner: this prototype. Removal condition: replace with medians of the beta
+# events question_shown/answered.
+TAP_SECONDS, WORD_SECONDS, BIT_SECONDS = 1.0, 0.25, 0.5
 NEUTRAL = ("either", "not_sure", "none", "surprise")
+CARD_PROMPT = "Which sounds best right now?"
+CARD_NONE_LABEL = "None of these"
+
+
+def word_count(text):
+    return len([w for w in (text or "").replace("-", " ").split() if any(ch.isalnum() for ch in w)])
+
+
+def screen_seconds(words, choices):
+    return TAP_SECONDS + WORD_SECONDS * words + BIT_SECONDS * math.log2(choices + 1)
 
 
 @dataclass
@@ -57,7 +69,10 @@ class Config:
     wildcard: bool = True
     wildcard_min_ratio: float = 0.25
     slate_candidates: int = 40
-    policy: str = "eig"         # "eig" | "random" | "spread"
+    policy: str = "eig"         # "eig" | "slate" | "random" | "spread"
+    sparse_top: float = 1.0     # keep only the top share of each rank row (the
+                                # rest share one value), as a large catalogue
+                                # would store top-k neighbour lists
 
 
 def sigmoid(x):
@@ -125,9 +140,10 @@ class Model:
     """What a session reads: a rank matrix per view (Config.views order) and
     the bank's match tables."""
 
-    def __init__(self, R, bank=()):
+    def __init__(self, R, bank=(), name_words=None):
         self.R = R
         self.bank = list(bank)
+        self.name_words = name_words or [2] * len(R[0])   # words in each dish name
 
 
 # ------------------------------------------------------------ likelihoods
@@ -217,13 +233,15 @@ def eig_bank(q, ctx, c):
     return _h(marg.values()) - hc
 
 
-def card_seconds(n):
-    return CARD_SECONDS[0] + CARD_SECONDS[1] * n
+def card_seconds(cards, model):
+    words = word_count(CARD_PROMPT) + word_count(CARD_NONE_LABEL) + sum(model.name_words[d] for d in cards)
+    return screen_seconds(words, len(cards))
 
 
 def bank_seconds(q):
-    fixed, per = BANK_SECONDS[q.kind]
-    return fixed + per * sum(1 for o in q.options if o[2] not in NEUTRAL)
+    words = word_count(q.prompt) + sum(word_count(o[1]) for o in q.options)
+    choices = 2 if q.kind == "ternary" else sum(1 for o in q.options if o[2] not in NEUTRAL)
+    return screen_seconds(words, choices)
 
 
 def _pool(post, c, shown):
@@ -286,6 +304,17 @@ def choose_question(post, model, c, shown, asked_bank, step_seed=0):
         pool = _pool(post, c, shown)
         if c.policy == "eig":
             sets = _best_cards(pool, ctx, c)
+        elif c.policy == "slate":
+            # Show the best coverage set of each size as the cards: under a
+            # choice model the EVOI-best choice query and the best
+            # recommendation set coincide (Viappiani and Boutilier 2010).
+            # Shown dishes are left out so each screen is new.
+            sets = {}
+            for n in c.card_sizes:
+                cards = build_slate(post, model, replace(c, slate=n, wildcard=False), None,
+                                    exclude=frozenset(shown))[0]
+                if len(cards) == n:
+                    sets[n] = (eig_cards(cards, ctx, c), cards)
         else:
             sets = {}
             for n in c.card_sizes:
@@ -295,7 +324,7 @@ def choose_question(post, model, c, shown, asked_bank, step_seed=0):
                     sets[n] = (eig_cards(cards, ctx, c), cards)
         for n in c.card_sizes:
             if n in sets:
-                v = sets[n][0] / card_seconds(n)
+                v = sets[n][0] / card_seconds(sets[n][1], model)
                 if best is None or v > best[0] + 1e-12:
                     best = (v, "dish_pick", sets[n][1])
     if c.use_bank:

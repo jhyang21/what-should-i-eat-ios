@@ -94,6 +94,22 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(a[0], b[0])
         self.assertEqual(a[1], b[1])
 
+    def test_slate_policy_shows_new_cards_and_is_deterministic(self):
+        e = engine.make_engine(self.cat, elicit.Config(policy="slate", sparse_top=0.15))
+        runs = []
+        for _ in range(2):
+            s = e.start(ctx(self.cat, seed=8))
+            step, seen, trace = s.step(), set(), []
+            while isinstance(step, Ask):
+                ids = [o.match["dishes"][0] for o in step.question.options if o.match]
+                self.assertFalse(seen & set(ids), "a card was shown twice in one session")
+                seen.update(ids)
+                trace.append(tuple(ids))
+                step = s.answer(Answer(step.question.id, ("c0",)))
+            self.assertIsInstance(step, Recommendation)
+            runs.append((trace, step.primary.dish_id))
+        self.assertEqual(runs[0], runs[1])
+
     def test_questions_are_answerable(self):
         for e in (self.eng, self.bank_eng):
             for pick in ("c0", "none", "c1", "a", "yes"):

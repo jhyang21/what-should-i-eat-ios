@@ -23,7 +23,7 @@ for p in (HERE, ROOT):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from bench.costs import question_seconds  # noqa: E402
+from bench import costs  # noqa: E402
 from bench.diet import AllowedCache  # noqa: E402
 from bench.interface import Answer, Ask, Context, HistoryEvent, Recommendation  # noqa: E402
 from bench.match import evaluate  # noqa: E402
@@ -37,23 +37,12 @@ PRESETS = ("vegetarian", "vegan", "gluten_free", "dairy_free", "halal", "kosher"
 NEUTRAL = ("either", "not_sure", "none", "surprise")
 
 
-def time_model(name):
-    """Seconds for a question under one of three time models."""
-    def bench(q):
-        return question_seconds(q)
+TIME_MODELS = tuple(costs.TIME_MODELS)          # the bench's fast, middle, slow
 
-    def slow_cards(q):   # pictures take longer to read than the bench assumes
-        if q.kind == "dish_pick":
-            n = sum(1 for o in q.options if o.role not in NEUTRAL)
-            return 1.5 + 1.6 * n
-        return question_seconds(q)
 
-    def slow_words(q):   # sentences take longer, pictures are quick
-        if q.kind == "dish_pick":
-            n = sum(1 for o in q.options if o.role not in NEUTRAL)
-            return 0.8 + 0.5 * n
-        return 1.3 * question_seconds(q)
-    return {"bench": bench, "slow_cards": slow_cards, "slow_words": slow_words}[name]
+def time_model(name, dish_names):
+    """Seconds for a question under one of the bench's time models."""
+    return lambda q: costs.question_seconds(q, dish_names, name)
 
 
 class SimUser:
@@ -170,12 +159,13 @@ def _worker(args):
     user = SimUser(persona, cat, bcat.cuisine_family, random.Random(user_seed * 104729 + 3))
     allowed = AllowedCache(bcat)
     index = {d["id"]: k for k, d in enumerate(cat.dishes)}
+    tmodel = time_model(tmodel_name, {d["id"]: d["name"] for d in cat.dishes})
     history, state, now, rows = [], None, 1.8e9, []
     for k in range(sessions):
         ctx, slot = make_context(rng, cat, allowed, history if use_history else (),
                                  state if use_history else None, now=now, seed=user_seed * 1000 + k)
         rating = persona.ratings(slot)
-        s, step, out = run_session(engine, ctx, slot, user, rating, patience, time_model(tmodel_name), index)
+        s, step, out = run_session(engine, ctx, slot, user, rating, patience, tmodel, index)
         out.update(family=family, user=user_seed, session=k)
         rows.append(out)
         # The user takes the first acceptable dish on the slate, else rejects all.
@@ -220,7 +210,7 @@ def _spec_cache(cat):
     return _SPEC["S"]
 
 
-def run(engine_spec, families=personas.FAMILIES, users=40, sessions=1, patience=20.0, tmodel="bench",
+def run(engine_spec, families=personas.FAMILIES, users=40, sessions=1, patience=20.0, tmodel="middle",
         use_history=True, seed=1, workers=None):
     from concurrent.futures import ProcessPoolExecutor
     jobs = [(engine_spec, f, seed * 100_000 + fi * 1000 + u, sessions, patience, tmodel, use_history)

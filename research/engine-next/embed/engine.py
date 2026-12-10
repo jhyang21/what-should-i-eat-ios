@@ -59,6 +59,16 @@ def slot_of(minutes, weekday):
     return "late"
 
 
+def _sparse(R, top):
+    """Rank rows with only the top share kept; every lower rank becomes the
+    mean of the dropped range, which is what a top-k neighbour list gives."""
+    if top >= 1.0:
+        return R
+    cut = 1.0 - top
+    low = cut / 2
+    return [[x if x >= cut else low for x in row] for row in R]
+
+
 class EmbedEngine:
     def __init__(self, bench_catalogue, config=None, name="embed"):
         self.name = name
@@ -71,7 +81,9 @@ class EmbedEngine:
             _BUILD_CACHE[key] = built
         built = _BUILD_CACHE[key]
         self.S_whole = built["whole"][0]
-        self.model = elicit.Model([built[v][1] for v in self.c.views], self._bank(bench_catalogue))
+        self.model = elicit.Model([_sparse(built[v][1], self.c.sparse_top) for v in self.c.views],
+                                  self._bank(bench_catalogue),
+                                  [elicit.word_count(d["name"][:60]) for d in self.cat.dishes])
         self.ids = [d["id"] for d in self.cat.dishes]
         self.cuisine_of = [d["cuisines"][0] if d["cuisines"] else "" for d in self.cat.dishes]
         self.ing_names = {i: x.get("name", i) for i, x in self.cat.ingredients.items()}
@@ -208,8 +220,8 @@ class Session:
         if kind == "dish_pick":
             opts = tuple(Option(f"c{i}", self.e.cat.dishes[d]["name"][:60], "choice",
                                 {"dishes": [self.e.ids[d]]}) for i, d in enumerate(payload))
-            opts += (Option("none", "None of these", "none"),)
-            return Question(f"embed_cards_{self.n_asked}", "dish_pick", "Which sounds best right now?", opts,
+            opts += (Option("none", elicit.CARD_NONE_LABEL, "none"),)
+            return Question(f"embed_cards_{self.n_asked}", "dish_pick", elicit.CARD_PROMPT, opts,
                             axis="cards")
         q = payload
         return Question(q.id, q.kind, q.prompt, tuple(Option(o[0], o[1], o[2], o[3]) for o in q.options),

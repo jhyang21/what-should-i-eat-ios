@@ -1,6 +1,6 @@
 """PROVISIONAL comparison on the stand-in personas (quicksim.py).
 
-    python -I -B run_quick.py [main|time|patience|history|all] [users]
+    python -I -B run_quick.py [main|time|patience|history|scale|all|a,b] [users]
 
 Writes results/quick_<part>.txt. Same users and contexts for every engine
 (paired), bootstrap intervals over users. The final numbers come from the
@@ -33,7 +33,12 @@ VARIANTS = {
     "cards, no wildcard": ("engine", {"config": C(wildcard=False)}),
     "cards, current engine's similarity": ("engine", {"config": C(views=("spec",))}),
     "cards, kernel PCA 16 view": ("engine", {"config": C(views=("pca16",))}),
+    "cards, top 15% ranks only": ("engine", {"config": C(sparse_top=0.15)}),
+    "cards, small search (12/64)": ("engine", {"config": C(pool=12, support=64)}),
+    "cards = best slate (no EIG search)": ("engine", {"config": C(policy="slate")}),
 }
+# Variants run only in the "scale" part (the main part predates them).
+SCALE_ONLY = ("cards, top 15% ranks only", "cards, small search (12/64)", "cards = best slate (no EIG search)")
 REFERENCE = "attribute questions only"
 
 
@@ -53,12 +58,13 @@ def table(results, families, out):
         s = quicksim.summary(rows)
         line += f"{sum(ind) / len(ind):14.3f}{s['top']:7.2f}{s['median_q']:7d}{s['secs']:7.1f}"
         out.append(line)
-    if REFERENCE in results:
+    ref_name = REFERENCE if REFERENCE in results else names[0]
+    if len(names) > 1:
         out.append("")
-        out.append(f"paired difference in hit@4 against '{REFERENCE}', independent families pooled")
-        ref = {(r["family"], r["user"], r["session"]): float(r["hit"]) for r in results[REFERENCE]}
+        out.append(f"paired difference in hit@4 against '{ref_name}', independent families pooled")
+        ref = {(r["family"], r["user"], r["session"]): float(r["hit"]) for r in results[ref_name]}
         for name in names:
-            if name == REFERENCE:
+            if name == ref_name:
                 continue
             a, b = [], []
             for r in results[name]:
@@ -74,14 +80,17 @@ def run_part(part, users):
     out = [f"PROVISIONAL (stand-in personas, not the bench). part={part}, users per family={users}", ""]
     fams = personas.FAMILIES
     if part == "main":
-        conds = [("bench", 20.0)]
-        names = list(VARIANTS)
+        conds = [("middle", 20.0)]
+        names = [n for n in VARIANTS if n not in SCALE_ONLY]
+    elif part == "scale":
+        conds = [("middle", 20.0)]
+        names = ["cards, six views", "cards, random choice of cards"] + list(SCALE_ONLY)
     elif part == "time":
-        conds = [("slow_cards", 20.0), ("slow_words", 20.0)]
+        conds = [("fast", 20.0), ("slow", 20.0)]
         names = ["prior only (no questions)", "attribute questions only", "cards, six views",
                  "cards + attribute questions", "cards, one view"]
     elif part == "patience":
-        conds = [("bench", 10.0), ("bench", 40.0)]
+        conds = [("middle", 12.0), ("middle", 35.0)]
         names = ["prior only (no questions)", "attribute questions only", "cards, six views",
                  "cards + attribute questions", "cards, one view"]
     else:
@@ -121,7 +130,7 @@ def run_history(users):
 def main():
     part = sys.argv[1] if len(sys.argv) > 1 else "main"
     users = int(sys.argv[2]) if len(sys.argv) > 2 else 40
-    parts = ["main", "time", "patience", "history"] if part == "all" else [part]
+    parts = ["main", "time", "patience", "history", "scale"] if part == "all" else part.split(",")
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
     for p in parts:
         out = run_history(max(users // 2, 10)) if p == "history" else run_part(p, users)

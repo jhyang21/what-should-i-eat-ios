@@ -1,0 +1,6 @@
+PROVISIONAL (stand-in personas). Personalisation: 5 sessions per user
+
+cards, six views               history=on   s1 0.79/q2  s2 0.83/q2  s3 0.85/q2  s4 0.85/q2  s5 0.87/q2   sessions 3-5: 0.857 [0.833, 0.879]
+cards, six views               history=off  s1 0.79/q2  s2 0.79/q2  s3 0.82/q2  s4 0.83/q2  s5 0.81/q2   sessions 3-5: 0.821 [0.797, 0.847]
+attribute questions only       history=on   s1 0.63/q2  s2 0.65/q2  s3 0.66/q2  s4 0.73/q2  s5 0.70/q2   sessions 3-5: 0.697 [0.667, 0.726]
+attribute questions only       history=off  s1 0.63/q2  s2 0.67/q2  s3 0.69/q2  s4 0.68/q2  s5 0.64/q2   sessions 3-5: 0.668 [0.637, 0.697]

@@ -1,0 +1,31 @@
+PROVISIONAL (stand-in personas, not the bench). part=main, users per family=120
+
+== time model middle, patience 20 s ==
+hit@4 by family (95% bootstrap CI over users); last column: mean over the five independent families
+engine                                    ingredient      cuisine_form      derived_feel             words              attr     idiosyncratic        spec_world   indep. mean    top  med q   secs
+stub (bench floor)                  0.52 [0.42,0.60]  0.43 [0.34,0.53]  0.62 [0.54,0.71]  0.45 [0.36,0.54]  0.38 [0.29,0.47]  0.41 [0.32,0.49]  0.48 [0.39,0.57]         0.487   0.14      1    4.2
+prior only (no questions)           0.65 [0.57,0.73]  0.57 [0.48,0.65]  0.58 [0.49,0.68]  0.63 [0.55,0.72]  0.62 [0.54,0.71]  0.62 [0.54,0.71]  0.67 [0.57,0.75]         0.612   0.30      0    0.0
+attribute questions only            0.70 [0.62,0.78]  0.74 [0.67,0.82]  0.62 [0.53,0.71]  0.65 [0.57,0.74]  0.61 [0.53,0.70]  0.59 [0.51,0.68]  0.85 [0.78,0.91]         0.660   0.34      2   15.4
+cards, one view                     0.72 [0.64,0.80]  0.80 [0.72,0.87]  0.78 [0.70,0.84]  0.74 [0.67,0.82]  0.73 [0.65,0.81]  0.73 [0.65,0.81]  0.87 [0.80,0.93]         0.755   0.45      2   14.9
+cards, six views                    0.80 [0.72,0.87]  0.82 [0.75,0.89]  0.81 [0.73,0.88]  0.75 [0.68,0.82]  0.83 [0.76,0.89]  0.82 [0.76,0.89]  0.81 [0.73,0.88]         0.802   0.58      2   13.0
+cards + attribute questions         0.70 [0.62,0.78]  0.72 [0.64,0.81]  0.72 [0.63,0.80]  0.71 [0.62,0.78]  0.68 [0.59,0.76]  0.67 [0.58,0.75]  0.82 [0.75,0.89]         0.703   0.36      2   15.8
+cards, random choice of cards       0.82 [0.75,0.89]  0.82 [0.74,0.88]  0.79 [0.72,0.87]  0.85 [0.78,0.91]  0.83 [0.77,0.90]  0.86 [0.79,0.92]  0.83 [0.77,0.90]         0.828   0.55      2   14.7
+cards, two per screen only          0.78 [0.69,0.85]  0.70 [0.62,0.78]  0.79 [0.72,0.86]  0.72 [0.63,0.79]  0.76 [0.68,0.83]  0.80 [0.72,0.87]  0.81 [0.73,0.88]         0.757   0.53      3   12.9
+cards, four per screen only         0.82 [0.75,0.88]  0.84 [0.78,0.91]  0.81 [0.74,0.88]  0.75 [0.68,0.82]  0.80 [0.72,0.87]  0.82 [0.76,0.89]  0.80 [0.72,0.88]         0.808   0.57      2   12.6
+cards, no wildcard                  0.82 [0.74,0.88]  0.81 [0.73,0.88]  0.82 [0.75,0.88]  0.76 [0.68,0.83]  0.84 [0.77,0.90]  0.82 [0.76,0.89]  0.81 [0.73,0.88]         0.805   0.58      2   12.8
+cards, current engine's similarity  0.72 [0.63,0.79]  0.66 [0.57,0.74]  0.72 [0.64,0.80]  0.65 [0.57,0.73]  0.74 [0.66,0.82]  0.73 [0.65,0.82]  0.82 [0.74,0.88]         0.697   0.43      2   14.6
+cards, kernel PCA 16 view           0.62 [0.54,0.72]  0.72 [0.63,0.79]  0.78 [0.70,0.85]  0.72 [0.64,0.80]  0.78 [0.71,0.86]  0.76 [0.68,0.83]  0.79 [0.72,0.87]         0.720   0.38      2   14.8
+
+paired difference in hit@4 against 'attribute questions only', independent families pooled
+  stub (bench floor)                 -0.173 [-0.227, -0.117]
+  prior only (no questions)          -0.048 [-0.097, +0.002]
+  cards, one view                    +0.095 [+0.047, +0.142]
+  cards, six views                   +0.142 [+0.092, +0.190]
+  cards + attribute questions        +0.043 [-0.002, +0.087]
+  cards, random choice of cards      +0.168 [+0.123, +0.213]
+  cards, two per screen only         +0.097 [+0.048, +0.145]
+  cards, four per screen only        +0.148 [+0.100, +0.197]
+  cards, no wildcard                 +0.145 [+0.098, +0.192]
+  cards, current engine's similarity +0.037 [-0.010, +0.085]
+  cards, kernel PCA 16 view          +0.060 [+0.010, +0.110]
+
