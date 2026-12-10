@@ -71,9 +71,10 @@ public final class AppDatabase: Sendable {
     func erase<T>(_ block: (Database) throws -> T) throws -> T {
         let result = try writer.write(block)
         // The barrier waits for open reads, which would otherwise keep the
-        // log from being truncated.
+        // log from being truncated. The closure returns Void: the barrier's
+        // result is not discardable, and the frame counts are not needed.
         try writer.barrierWriteWithoutTransaction { db in
-            try db.checkpoint(.truncate)
+            _ = try db.checkpoint(.truncate)
         }
         return result
     }

@@ -9,7 +9,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc, glyph spec in progress on `design-directions`. |
 | 3 | Engine + catalogue | In progress | Vocabulary files on `catalogue-foundations`; allergen audit running. Engine code starts after PR #1 merges. |
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
-| 5 | Data layer | In progress | `WSIEData` written on `data-layer`; 73 tests pass locally against a GRDB stand-in over SQLite. Builds in CI once `engine` is in its base. Open questions in the decisions log. |
+| 5 | Data layer | In progress | `WSIEData` on `data-layer`, stacked on `engine` (draft PR #5, base `engine`; retargets to `main` once `engine` lands). 73 tests pass in CI against real GRDB 7.11.1 on the iOS simulator (run 48668009366). Open questions in the decisions log. |
 | 6 | Design module + tour | Not started | Needs Checkpoint 1 |
 | 7 | Services | Not started | |
 | 8 | App shell | Not started | |
