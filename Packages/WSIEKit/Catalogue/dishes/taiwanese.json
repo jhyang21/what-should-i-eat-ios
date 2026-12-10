@@ -1,0 +1,821 @@
+{
+ "cuisine": "taiwanese",
+ "dishes": [
+  {
+   "id": "beef-noodle-soup",
+   "name": "Taiwanese beef noodle soup",
+   "aliases": [
+    "niu rou mian",
+    "braised beef noodle soup"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "main",
+   "format": "noodle_soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "tender",
+    "chewy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.8,
+   "availability": 4,
+   "ingredients": [
+    "beef",
+    "beef_bone_broth",
+    "wheat_noodle",
+    "bok_choy",
+    "pickled_mustard_greens",
+    "doubanjiang",
+    "soy_sauce",
+    "shaoxing_wine",
+    "star_anise",
+    "ginger",
+    "garlic",
+    "onion",
+    "tomato",
+    "scallion",
+    "cilantro",
+    "sugar",
+    "vegetable_oil",
+    "five_spice"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "pork_bone_broth"
+   ],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "beef noodle soup",
+    "alt": [
+     "taiwanese beef noodle soup",
+     "niu rou mian"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/beef-noodle-soup",
+   "blurb": "Braised beef shank and chewy noodles in a spiced beef broth with pickled greens",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "lu-rou-fan",
+   "name": "Braised pork rice (lu rou fan)",
+   "aliases": [
+    "lu rou fan",
+    "lo ro fan",
+    "minced pork rice"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "sticky"
+   ],
+   "proteins": [
+    "pork",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "white_rice",
+    "pork_belly",
+    "soy_sauce",
+    "dark_soy_sauce",
+    "shaoxing_wine",
+    "fried_shallots",
+    "five_spice",
+    "star_anise",
+    "garlic",
+    "ginger",
+    "sugar",
+    "egg",
+    "pickled_radish",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "shellfish"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free"
+   ],
+   "search": {
+    "term": "lu rou fan",
+    "alt": [
+     "braised pork rice",
+     "taiwanese pork rice"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/lu-rou-fan",
+   "blurb": "Soy-braised pork belly on rice with a braised egg and pickles",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "three-cup-chicken",
+   "name": "Three cup chicken",
+   "aliases": [
+    "san bei ji"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "chicken",
+    "sesame_oil",
+    "soy_sauce",
+    "rice_wine",
+    "ginger",
+    "garlic",
+    "thai_basil",
+    "chili_pepper",
+    "sugar",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "oyster_sauce"
+   ],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "three cup chicken",
+    "alt": [
+     "san bei ji",
+     "taiwanese chicken"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/three-cup-chicken",
+   "blurb": "Bone-in chicken braised in sesame oil, soy and rice wine with a lot of basil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "gua-bao",
+   "name": "Gua bao (pork belly bun)",
+   "aliases": [
+    "pork belly bao",
+    "taiwanese hamburger",
+    "bao"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.8,
+    "afternoon": 0.5,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 3,
+   "ingredients": [
+    "bao_bun",
+    "pork_belly",
+    "soy_sauce",
+    "shaoxing_wine",
+    "five_spice",
+    "star_anise",
+    "brown_sugar",
+    "ginger",
+    "garlic",
+    "pickled_mustard_greens",
+    "cilantro",
+    "peanut",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "pork belly bao",
+    "alt": [
+     "gua bao",
+     "bao buns"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/gua-bao",
+   "blurb": "Steamed bun of braised pork belly, pickled greens and ground peanut",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "popcorn-chicken",
+   "name": "Taiwanese popcorn chicken",
+   "aliases": [
+    "salt and pepper chicken",
+    "yan su ji",
+    "taiwanese fried chicken"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.9,
+    "dinner": 0.6,
+    "late": 0.8
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "sweet_potato_starch",
+    "egg",
+    "soy_sauce",
+    "rice_wine",
+    "garlic",
+    "five_spice",
+    "black_pepper",
+    "chili_powder",
+    "salt",
+    "thai_basil",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "popcorn chicken",
+    "alt": [
+     "taiwanese popcorn chicken",
+     "taiwanese fried chicken"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/popcorn-chicken",
+   "blurb": "Bite-size fried chicken with five spice, white pepper and crisp fried basil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "dan-bing",
+   "name": "Dan bing (egg crepe)",
+   "aliases": [
+    "egg crepe",
+    "taiwanese egg pancake"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 2,
+   "ingredients": [
+    "wheat_flour",
+    "egg",
+    "scallion",
+    "soy_sauce",
+    "vegetable_oil",
+    "sweet_chili_sauce"
+   ],
+   "mayContain": [
+    "dairy",
+    "meat",
+    "pork"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "rice_wine",
+    "shaoxing_wine",
+    "milk",
+    "buttermilk",
+    "pancake_batter",
+    "waffle_batter",
+    "butter"
+   ],
+   "claims": [
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "dan bing",
+    "alt": [
+     "egg crepe",
+     "taiwanese breakfast"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/dan-bing",
+   "blurb": "Thin wheat crepe cooked with egg and scallion, rolled with soy glaze",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "soy-milk-and-youtiao",
+   "name": "Soy milk and fried cruller",
+   "aliases": [
+    "dou jiang and you tiao",
+    "soy milk and fried dough",
+    "youtiao"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "main",
+   "format": "shareable",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.7,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "soy_milk",
+    "sugar",
+    "youtiao",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "soy_sauce",
+    "dark_soy_sauce",
+    "rice_wine",
+    "shaoxing_wine"
+   ],
+   "claims": [
+    "vegetarian",
+    "dairy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "soy milk youtiao",
+    "alt": [
+     "youtiao",
+     "taiwanese breakfast"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/soy-milk-and-youtiao",
+   "blurb": "Warm sweet soy milk with a long crisp fried dough stick for dipping",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "boba-milk-tea",
+   "name": "Boba milk tea",
+   "aliases": [
+    "bubble tea",
+    "pearl milk tea",
+    "tapioca milk tea"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 0.3,
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "creamy",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.95,
+   "availability": 5,
+   "ingredients": [
+    "black_tea",
+    "milk",
+    "non_dairy_creamer",
+    "tapioca_pearl",
+    "brown_sugar",
+    "simple_syrup"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "boba milk tea",
+    "alt": [
+     "bubble tea",
+     "boba",
+     "milk tea"
+    ],
+    "fallback": "bubble tea"
+   },
+   "imageKey": "dish/boba-milk-tea",
+   "blurb": "Iced black tea with milk and chewy tapioca pearls in brown sugar syrup",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "fruit-tea-boba",
+   "name": "Fruit tea with boba",
+   "aliases": [
+    "passion fruit green tea",
+    "fruit tea",
+    "fruit tea boba"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 0.3,
+    "afternoon": 1,
+    "dinner": 0.2,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.7
+   },
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "green_tea",
+    "passion_fruit",
+    "orange",
+    "lemon",
+    "pineapple",
+    "honey",
+    "simple_syrup",
+    "tapioca_pearl",
+    "fruit_ice"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "milk",
+    "condensed_milk",
+    "evaporated_milk",
+    "non_dairy_creamer"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fruit tea boba",
+    "alt": [
+     "fruit tea",
+     "bubble tea",
+     "boba"
+    ],
+    "fallback": "bubble tea"
+   },
+   "imageKey": "dish/fruit-tea-boba",
+   "blurb": "Iced green tea with passion fruit, citrus and chewy tapioca pearls",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mango-shaved-snow",
+   "name": "Mango shaved snow",
+   "aliases": [
+    "mango snow ice",
+    "mango xue hua bing",
+    "mango shaved ice"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.4,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "creamy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.6,
+   "availability": 2,
+   "ingredients": [
+    "shaved_snow",
+    "mango",
+    "condensed_milk",
+    "simple_syrup",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "mango shaved snow",
+    "alt": [
+     "mango snow ice",
+     "shaved snow",
+     "taiwanese shaved ice"
+    ],
+    "fallback": "shaved ice"
+   },
+   "imageKey": "dish/mango-shaved-snow",
+   "blurb": "Milky shaved snow piled with fresh mango and a condensed milk drizzle",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

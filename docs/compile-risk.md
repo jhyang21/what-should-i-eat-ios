@@ -58,7 +58,25 @@ on iOS 27.2, no Swift warnings). No open entries there.
    `x86_64-darwin` added (fastlane 2.242.0, bundler 4.0.6). Every locked gem
    allows Ruby 3.3, but no macOS `bundle install` has used it yet.
 
-## 2. WSIEData (phase 5, branch `data-layer`; not built by CI yet)
+## 2. Dish engine (branch `engine`)
+
+The engine targets, their tests and both CLIs compile and pass on Windows
+and on Linux (`swift:6.2` in Docker). These parts have not been compiled on
+macOS or iOS:
+
+1. `Packages/WSIEKit/Package.swift:31` — the gate changed from
+   `#if !os(Linux)` to `#if os(macOS)`, so Windows skips the Apple-only
+   targets. xcodebuild evaluates the manifest on macOS, so the full graph
+   should still appear there.
+2. `Packages/WSIEKit/Package.swift:23` — `resources: [.copy("Resources/catalogue.json")]`
+   and `Bundle.module` in `Sources/DishCatalogue/Catalogue.swift:20`. They
+   work in the SwiftPM build on Windows and Linux; not yet checked inside
+   the app bundle that XcodeGen builds.
+3. `Packages/WSIEKit/Sources/DishEngine/Simulation.swift:5` — `@_spi(Simulation)`
+   on a public struct and method, used by `wsie-sim`. Compiles with
+   SwiftPM 6.2; not yet checked with library evolution or in an Xcode build.
+
+## 3. WSIEData (phase 5, branch `data-layer`, stacked on `engine`; not built by CI yet)
 
 GRDB does not build on Windows. Every GRDB signature below was checked
 against the GRDB v7.11.1 source, and the target plus its tests type-checked
@@ -67,13 +85,6 @@ the same signatures over real SQLite 3.50.4. The stand-in is not GRDB, so
 each call still needs one CI run. Paths are under
 `Packages/WSIEKit/Sources/WSIEData/` unless they start with `Tests/`.
 
-0. **Needs the engine.** `HistoryEvent` (with `Kind: CaseIterable`),
-   `SessionContext`, `SessionMode`, `EngineConfig` (`historyMax`,
-   `historyDays`, `signals`), `RestrictionSettings`, `Region`, and in the
-   tests `Engine` and `Catalogue.bundled()`, exist only on `engine`.
-   This branch builds once `engine` is in its base. `engine` also adds
-   `resources: [.copy("Resources/catalogue.json")]` to `DishCatalogue` in
-   `Package.swift`; expect a one-line conflict beside the `WSIEData` target.
 1. `AppDatabase.swift:34` — `DatabasePool(path:configuration:)`; `:39` —
    `DatabaseQueue(configuration:)` (in memory);
    `Tests/WSIEDataTests/MigrationTests.swift:95` — the same, for upgrade

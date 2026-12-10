@@ -1,0 +1,1684 @@
+{
+ "cuisine": "korean",
+ "dishes": [
+  {
+   "id": "galbi",
+   "name": "Galbi (Korean BBQ short ribs)",
+   "aliases": [
+    "kalbi",
+    "korean short ribs",
+    "LA galbi"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 0,
+    "comfort": 2,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "juicy",
+    "sticky"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "beef_short_rib",
+    "soy_sauce",
+    "sesame_oil",
+    "sugar",
+    "garlic",
+    "onion",
+    "scallion",
+    "sesame_seed",
+    "black_pepper",
+    "lettuce",
+    "ssamjang",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "tree_nut",
+    "fish",
+    "shellfish",
+    "alcohol"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free"
+   ],
+   "search": {
+    "term": "galbi",
+    "alt": [
+     "kalbi",
+     "korean bbq short ribs"
+    ],
+    "fallback": "korean bbq"
+   },
+   "imageKey": "dish/galbi",
+   "blurb": "Soy-sesame marinated short ribs grilled and served with lettuce wraps",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "samgyeopsal",
+   "name": "Samgyeopsal (grilled pork belly)",
+   "aliases": [
+    "korean pork belly bbq",
+    "pork belly bbq"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.3,
+    "dinner": 1,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 0,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "crispy",
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.55,
+   "availability": 3,
+   "ingredients": [
+    "pork_belly",
+    "sesame_oil",
+    "salt",
+    "lettuce",
+    "ssamjang",
+    "garlic",
+    "scallion",
+    "kimchi",
+    "soy_sauce",
+    "gochugaru",
+    "rice_vinegar",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "samgyeopsal",
+    "alt": [
+     "korean pork belly",
+     "korean bbq"
+    ],
+    "fallback": "korean bbq"
+   },
+   "imageKey": "dish/samgyeopsal",
+   "blurb": "Pork belly grilled at the table, wrapped in lettuce with garlic and ssamjang",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "bulgogi",
+   "name": "Bulgogi",
+   "aliases": [
+    "beef bulgogi",
+    "korean marinated beef"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "juicy",
+    "sticky"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "beef",
+    "soy_sauce",
+    "sesame_oil",
+    "sugar",
+    "garlic",
+    "onion",
+    "scallion",
+    "mushroom",
+    "carrot",
+    "sesame_seed",
+    "black_pepper",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "fish",
+    "shellfish",
+    "alcohol"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "bulgogi",
+    "alt": [
+     "beef bulgogi",
+     "korean beef"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/bulgogi",
+   "blurb": "Thin sliced beef in a sweet soy-sesame marinade, griddled with onion",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "bibimbap",
+   "name": "Bibimbap",
+   "aliases": [
+    "dolsot bibimbap",
+    "korean rice bowl"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crunchy",
+    "saucy",
+    "chewy"
+   ],
+   "proteins": [
+    "beef",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.85,
+   "availability": 5,
+   "ingredients": [
+    "white_rice",
+    "beef",
+    "egg",
+    "gochujang",
+    "sesame_oil",
+    "carrot",
+    "zucchini",
+    "spinach",
+    "soybean_sprout",
+    "mushroom",
+    "seasoned_laver",
+    "soy_sauce",
+    "sesame_seed",
+    "garlic",
+    "sugar",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "alcohol"
+   ],
+   "crossContact": [],
+   "adaptable": [
+    {
+     "remove": "beef",
+     "note": "Most places will leave out the beef."
+    }
+   ],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "bibimbap",
+    "alt": [
+     "dolsot bibimbap",
+     "korean rice bowl"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/bibimbap",
+   "blurb": "Rice topped with seasoned vegetables, beef and a fried egg, mixed with gochujang",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "korean-fried-chicken",
+   "name": "Korean fried chicken",
+   "aliases": [
+    "KFC",
+    "yangnyeom chicken",
+    "korean chicken wings"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 0.4,
+    "dinner": 1,
+    "late": 0.7
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "crunchy",
+    "juicy",
+    "sticky"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.85,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "wheat_flour",
+    "cornstarch",
+    "potato_starch",
+    "egg",
+    "vegetable_oil",
+    "gochujang",
+    "soy_sauce",
+    "garlic",
+    "ginger",
+    "sugar",
+    "corn_syrup",
+    "rice_vinegar",
+    "sesame_seed",
+    "pickled_radish"
+   ],
+   "mayContain": [
+    "dairy",
+    "peanut",
+    "alcohol"
+   ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [],
+   "search": {
+    "term": "korean fried chicken",
+    "alt": [
+     "korean chicken wings",
+     "korean fried chicken wings"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/korean-fried-chicken",
+   "blurb": "Twice-fried crackly chicken tossed in a sweet-spicy or soy-garlic glaze",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "kimchi-jjigae",
+   "name": "Kimchi jjigae",
+   "aliases": [
+    "kimchi stew",
+    "kimchi soup"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "pork",
+    "tofu"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "kimchi",
+    "pork_belly",
+    "tofu",
+    "onion",
+    "scallion",
+    "gochugaru",
+    "gochujang",
+    "garlic",
+    "sesame_oil",
+    "anchovy_broth",
+    "vegetable_oil",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "kimchi jjigae",
+    "alt": [
+     "kimchi stew",
+     "kimchi soup"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/kimchi-jjigae",
+   "blurb": "Fermented kimchi simmered with pork and tofu in a hot red broth",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "sundubu-jjigae",
+   "name": "Sundubu jjigae (soft tofu stew)",
+   "aliases": [
+    "soon tofu",
+    "soondubu",
+    "soft tofu stew"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "tofu",
+    "egg",
+    "shellfish"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.75,
+   "availability": 4,
+   "ingredients": [
+    "silken_tofu",
+    "egg",
+    "clam",
+    "shrimp",
+    "ground_pork",
+    "gochugaru",
+    "anchovy_broth",
+    "onion",
+    "scallion",
+    "garlic",
+    "soy_sauce",
+    "sesame_oil",
+    "vegetable_oil",
+    "zucchini"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "soondubu",
+    "alt": [
+     "soft tofu stew",
+     "sundubu"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/sundubu-jjigae",
+   "blurb": "Bubbling stew of silken tofu, seafood and egg in a spicy broth",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "budae-jjigae",
+   "name": "Budae jjigae (army stew)",
+   "aliases": [
+    "army stew",
+    "korean army base stew"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.4,
+    "dinner": 1,
+    "late": 0.7
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 4,
+    "price": 3
+   },
+   "textures": [
+    "soupy",
+    "chewy",
+    "saucy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.45,
+   "availability": 3,
+   "ingredients": [
+    "spam",
+    "hot_dog",
+    "wheat_noodle",
+    "beef_bouillon",
+    "kimchi",
+    "tofu",
+    "tteok",
+    "american_cheese",
+    "onion",
+    "scallion",
+    "mushroom",
+    "gochugaru",
+    "gochujang",
+    "soy_sauce",
+    "garlic",
+    "anchovy_broth",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "budae jjigae",
+    "alt": [
+     "army stew",
+     "korean army stew"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/budae-jjigae",
+   "blurb": "Shared hot pot of Spam, sausage, kimchi, noodles and cheese in spicy broth",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "japchae",
+   "name": "Japchae",
+   "aliases": [
+    "glass noodles",
+    "korean glass noodle stir fry"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "side",
+   "format": "noodles",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "soft",
+    "sticky"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "glass_noodle",
+    "beef",
+    "spinach",
+    "carrot",
+    "onion",
+    "mushroom",
+    "bell_pepper",
+    "soy_sauce",
+    "sesame_oil",
+    "sugar",
+    "garlic",
+    "sesame_seed",
+    "vegetable_oil",
+    "egg"
+   ],
+   "mayContain": [
+    "alcohol"
+   ],
+   "crossContact": [],
+   "adaptable": [
+    {
+     "remove": "beef",
+     "note": "Most places will leave out the beef."
+    }
+   ],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "japchae",
+    "alt": [
+     "korean glass noodles"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/japchae",
+   "blurb": "Sweet potato noodles stir-fried with beef and vegetables in soy and sesame oil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "kimchi-fried-rice",
+   "name": "Kimchi fried rice",
+   "aliases": [
+    "kimchi bokkeumbap"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "sticky",
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "pork",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "white_rice",
+    "kimchi",
+    "pork",
+    "egg",
+    "gochujang",
+    "gochugaru",
+    "soy_sauce",
+    "sesame_oil",
+    "scallion",
+    "onion",
+    "vegetable_oil",
+    "seasoned_laver",
+    "sesame_seed",
+    "sugar"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "kimchi fried rice",
+    "alt": [
+     "kimchi bokkeumbap"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/kimchi-fried-rice",
+   "blurb": "Rice wok-fried with kimchi and pork, topped with a fried egg",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "naengmyeon",
+   "name": "Naengmyeon (cold noodles)",
+   "aliases": [
+    "mul naengmyeon",
+    "korean cold buckwheat noodles",
+    "cold noodle soup"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "noodle_soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 1,
+    "rich": 1,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "soupy"
+   ],
+   "proteins": [
+    "beef",
+    "egg"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.45,
+   "availability": 3,
+   "ingredients": [
+    "naengmyeon_noodle",
+    "beef_stock",
+    "beef_brisket",
+    "egg",
+    "cucumber",
+    "pickled_radish",
+    "rice_vinegar",
+    "sugar",
+    "yellow_mustard",
+    "sesame_seed",
+    "sesame_oil",
+    "soy_sauce",
+    "salt"
+   ],
+   "mayContain": [
+    "fish",
+    "alcohol"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "sesame_paste",
+    "tahini",
+    "peanut",
+    "peanut_butter",
+    "chili_oil"
+   ],
+   "claims": [
+    "shellfish_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "naengmyeon",
+    "alt": [
+     "korean cold noodles",
+     "mul naengmyeon"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/naengmyeon",
+   "blurb": "Chewy chilled noodles in icy tangy beef broth with cucumber, egg and brisket",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "ramyeon",
+   "name": "Ramyeon",
+   "aliases": [
+    "korean ramen",
+    "korean instant noodles",
+    "ramyun"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "noodle_soup",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.7,
+    "late": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soupy"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "wheat_noodle",
+    "beef_bouillon",
+    "gochugaru",
+    "egg",
+    "scallion",
+    "garlic",
+    "sesame_oil"
+   ],
+   "mayContain": [
+    "fish",
+    "shellfish"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "pork_bone_broth",
+    "chicken_stock",
+    "asian_chicken_stock",
+    "beef_bone_broth",
+    "dashi",
+    "fish_stock",
+    "seafood_stock",
+    "dashi_scratch",
+    "ramen_noodle",
+    "soy_sauce",
+    "miso",
+    "tare"
+   ],
+   "claims": [
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "korean ramen",
+    "alt": [
+     "ramyeon",
+     "korean ramyun"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/ramyeon",
+   "blurb": "Spicy instant-style wheat noodles in red broth with egg and scallion",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "tteokbokki",
+   "name": "Tteokbokki",
+   "aliases": [
+    "topokki",
+    "spicy rice cakes",
+    "ddukbokki"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.8,
+    "dinner": 0.8,
+    "late": 0.9
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "saucy",
+    "sticky"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "tteok",
+    "fish_cake",
+    "anchovy_broth",
+    "gochujang",
+    "gochugaru",
+    "sugar",
+    "corn_syrup",
+    "soy_sauce",
+    "garlic",
+    "scallion",
+    "egg",
+    "cabbage",
+    "sesame_seed"
+   ],
+   "mayContain": [
+    "shellfish"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "tteokbokki",
+    "alt": [
+     "spicy rice cakes",
+     "topokki"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/tteokbokki",
+   "blurb": "Chewy rice cakes and fish cakes in a sweet, spicy gochujang sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "kimbap",
+   "name": "Kimbap",
+   "aliases": [
+    "gimbap",
+    "korean seaweed rice roll"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 0.2,
+    "lunch": 1,
+    "afternoon": 0.5,
+    "dinner": 0.5
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "egg",
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.65,
+   "availability": 4,
+   "ingredients": [
+    "white_rice",
+    "nori",
+    "egg",
+    "ham",
+    "fish_cake",
+    "pickled_radish",
+    "carrot",
+    "spinach",
+    "cucumber",
+    "sesame_oil",
+    "sesame_seed",
+    "soy_sauce",
+    "salt"
+   ],
+   "mayContain": [
+    "shellfish"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "kimbap",
+    "alt": [
+     "gimbap",
+     "korean seaweed rice rolls"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/kimbap",
+   "blurb": "Seaweed rolls of rice, egg, ham, pickled radish and vegetables",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "haemul-pajeon",
+   "name": "Seafood scallion pancake (haemul pajeon)",
+   "aliases": [
+    "pajeon",
+    "korean seafood pancake",
+    "haemul pajun"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 0.4,
+    "dinner": 1,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "shellfish",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "wheat_flour",
+    "rice_flour",
+    "egg",
+    "scallion",
+    "shrimp",
+    "squid",
+    "clam",
+    "onion",
+    "vegetable_oil",
+    "soy_sauce",
+    "rice_vinegar",
+    "gochugaru"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "milk",
+    "buttermilk",
+    "pancake_batter",
+    "waffle_batter",
+    "butter"
+   ],
+   "claims": [
+    "dairy_free",
+    "fish_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "pajeon",
+    "alt": [
+     "seafood pancake",
+     "korean pancake"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/haemul-pajeon",
+   "blurb": "Crisp-edged pancake full of scallions, shrimp and squid with a soy dipping sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "yachaejeon",
+   "name": "Vegetable pancake (yachaejeon)",
+   "aliases": [
+    "korean vegetable pancake",
+    "yachae buchimgae"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 0.4,
+    "dinner": 0.9,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "wheat_flour",
+    "egg",
+    "zucchini",
+    "carrot",
+    "onion",
+    "scallion",
+    "vegetable_oil",
+    "soy_sauce",
+    "rice_vinegar",
+    "gochugaru"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "milk",
+    "buttermilk",
+    "pancake_batter",
+    "waffle_batter",
+    "butter"
+   ],
+   "claims": [
+    "vegetarian",
+    "dairy_free",
+    "fish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "korean vegetable pancake",
+    "alt": [
+     "yachaejeon",
+     "korean pancake"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/yachaejeon",
+   "blurb": "Pan-fried batter pancake with zucchini, carrot and onion and a soy dip",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mandu",
+   "name": "Mandu (Korean dumplings)",
+   "aliases": [
+    "korean dumplings",
+    "gun mandu",
+    "mandoo"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.7,
+    "afternoon": 0.4,
+    "dinner": 0.8,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "juicy",
+    "crispy"
+   ],
+   "proteins": [
+    "pork",
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "dumpling_wrapper",
+    "ground_pork",
+    "ground_beef",
+    "tofu",
+    "glass_noodle",
+    "napa_cabbage",
+    "chive",
+    "garlic",
+    "ginger",
+    "soy_sauce",
+    "sesame_oil",
+    "vegetable_oil",
+    "rice_vinegar",
+    "scallion"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "korean dumplings",
+    "alt": [
+     "mandu",
+     "mandoo"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/mandu",
+   "blurb": "Pork and beef dumplings with tofu and glass noodles, steamed or pan-fried",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "korean-corn-dog",
+   "name": "Korean corn dog",
+   "aliases": [
+    "hot dog korean",
+    "korean street corn dog",
+    "cheese corn dog"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 0.9,
+    "dinner": 0.4,
+    "late": 0.8,
+    "lunch": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "chewy",
+    "juicy"
+   ],
+   "proteins": [
+    "pork",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.65,
+   "availability": 3,
+   "ingredients": [
+    "hot_dog",
+    "mozzarella",
+    "wheat_flour",
+    "sweet_rice_flour",
+    "egg",
+    "milk",
+    "panko",
+    "sugar",
+    "vegetable_oil",
+    "ketchup",
+    "yellow_mustard"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "korean corn dog",
+    "alt": [
+     "korean hot dog",
+     "hotdog korean"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/korean-corn-dog",
+   "blurb": "Sausage and mozzarella on a stick, battered, breaded, fried and sugared",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "hotteok",
+   "name": "Hotteok (sweet pancake)",
+   "aliases": [
+    "korean sweet pancake",
+    "brown sugar pancake"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "breakfast": 0.2,
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "crispy",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.4,
+   "availability": 2,
+   "ingredients": [
+    "wheat_flour",
+    "sweet_rice_flour",
+    "milk",
+    "sugar",
+    "brown_sugar",
+    "cinnamon",
+    "walnut",
+    "peanut",
+    "sesame_seed",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "egg",
+    "pancake_batter",
+    "waffle_batter",
+    "butter",
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "hotteok",
+    "alt": [
+     "korean sweet pancake",
+     "korean pancake"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/hotteok",
+   "blurb": "Yeasted pancake pan-fried and filled with melting brown sugar, cinnamon and nuts",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "patbingsu",
+   "name": "Bingsu (shaved milk ice)",
+   "aliases": [
+    "bingsu",
+    "patbingsu",
+    "korean shaved ice",
+    "red bean bingsu"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "creamy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.55,
+   "availability": 3,
+   "ingredients": [
+    "shaved_snow",
+    "adzuki_bean",
+    "sugar",
+    "condensed_milk",
+    "tteok",
+    "mochi",
+    "ice_cream",
+    "strawberry",
+    "vanilla_extract"
+   ],
+   "mayContain": [
+    "tree_nut",
+    "soy"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "bingsu",
+    "alt": [
+     "patbingsu",
+     "korean shaved ice"
+    ],
+    "fallback": "bingsu"
+   },
+   "imageKey": "dish/patbingsu",
+   "blurb": "Shaved milk ice with sweet red beans, rice cakes and condensed milk",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

@@ -5,10 +5,10 @@ import PackageDescription
 //   DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
 //
 // DishCatalogue, DishEngine, their tests and the two CLIs are Foundation-only
-// and also build on Windows (the native toolchain via scripts\swiftw.cmd) and
-// Linux (the `linux` CI job). Everything else needs Apple SDKs or GRDB, so it
-// is added only when the manifest is evaluated on macOS, the host xcodebuild
-// uses for iOS builds.
+// and build everywhere: Windows (local tests), Linux (the `linux` CI job) and
+// macOS. Everything else needs Apple SDKs or GRDB, so it is added only when
+// the manifest is evaluated on macOS (xcodebuild), where the full graph is
+// present.
 
 var products: [Product] = [
     .library(name: "DishCatalogue", targets: ["DishCatalogue"]),
@@ -20,7 +20,7 @@ var products: [Product] = [
 var dependencies: [Package.Dependency] = []
 
 var targets: [Target] = [
-    .target(name: "DishCatalogue"),
+    .target(name: "DishCatalogue", resources: [.copy("Resources/catalogue.json")]),
     .target(name: "DishEngine", dependencies: ["DishCatalogue"]),
     .executableTarget(name: "catalogue-lint", dependencies: ["DishCatalogue"]),
     .executableTarget(name: "wsie-sim", dependencies: ["DishCatalogue", "DishEngine"]),

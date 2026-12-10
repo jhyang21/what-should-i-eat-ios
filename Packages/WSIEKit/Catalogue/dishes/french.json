@@ -1,0 +1,833 @@
+{
+ "cuisine": "french",
+ "dishes": [
+  {
+   "id": "croissant",
+   "name": "Butter croissant",
+   "aliases": [
+    "plain croissant",
+    "French croissant"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "snack",
+   "format": "pastry",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "afternoon": 0.6,
+    "lunch": 0.2
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "flaky",
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "croissant"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "tree_nut"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "croissant",
+    "alt": [
+     "butter croissant",
+     "croissants"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/croissant",
+   "blurb": "Flaky, buttery layered pastry baked golden",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pain-au-chocolat",
+   "name": "Pain au chocolat",
+   "aliases": [
+    "chocolate croissant",
+    "chocolatine"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "snack",
+   "format": "pastry",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "afternoon": 0.7,
+    "lunch": 0.2
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "flaky",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "croissant",
+    "dark_chocolate"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "tree_nut"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "pain au chocolat",
+    "alt": [
+     "chocolate croissant"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/pain-au-chocolat",
+   "blurb": "Flaky croissant dough wrapped around bars of dark chocolate",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "nutella-banana-crepe",
+   "name": "Nutella banana crepe",
+   "aliases": [
+    "banana Nutella crepe",
+    "chocolate hazelnut crepe"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "dessert",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.3,
+    "brunch": 0.8,
+    "afternoon": 0.6,
+    "dinner": 0.3,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "crepe",
+    "hazelnut_spread",
+    "banana",
+    "butter",
+    "sugar",
+    "whipped_cream",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "nutella crepe",
+    "alt": [
+     "banana crepe",
+     "crepes"
+    ],
+    "fallback": "crepes"
+   },
+   "imageKey": "dish/nutella-banana-crepe",
+   "blurb": "Thin crepe folded around chocolate hazelnut spread and banana",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "croque-madame",
+   "name": "Croque madame",
+   "aliases": [
+    "croque madame sandwich"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 0.3,
+    "brunch": 1,
+    "lunch": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "crispy"
+   ],
+   "proteins": [
+    "pork",
+    "egg",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "white_bread",
+    "ham",
+    "gruyere",
+    "bechamel",
+    "butter",
+    "egg",
+    "dijon_mustard"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "croque madame",
+    "alt": [
+     "croque monsieur"
+    ],
+    "fallback": "french"
+   },
+   "imageKey": "dish/croque-madame",
+   "blurb": "Grilled ham and Gruyere sandwich with bechamel and a fried egg",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "quiche-lorraine",
+   "name": "Quiche Lorraine",
+   "aliases": [
+    "bacon and cheese quiche",
+    "quiche"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.4,
+    "brunch": 1,
+    "lunch": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "flaky"
+   ],
+   "proteins": [
+    "egg",
+    "pork",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "pie_crust",
+    "butter",
+    "egg",
+    "cream",
+    "bacon",
+    "gruyere"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "quiche lorraine",
+    "alt": [
+     "quiche"
+    ],
+    "fallback": "french"
+   },
+   "imageKey": "dish/quiche-lorraine",
+   "blurb": "Egg custard with bacon and Gruyere in a buttery pastry crust",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "french-onion-soup",
+   "name": "French onion soup",
+   "aliases": [
+    "soupe a l'oignon",
+    "onion soup gratinee"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.9,
+    "afternoon": 0.3,
+    "dinner": 0.8,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "creamy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "onion",
+    "beef_stock",
+    "butter",
+    "white_wine",
+    "thyme",
+    "bay_leaf",
+    "baguette",
+    "gruyere"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "french onion soup",
+    "alt": [
+     "onion soup"
+    ],
+    "fallback": "french"
+   },
+   "imageKey": "dish/french-onion-soup",
+   "blurb": "Beef broth with sweet onions, toasted bread and melted Gruyere",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "steak-frites",
+   "name": "Steak frites",
+   "aliases": [
+    "steak and fries",
+    "bistro steak"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.4,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 1,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "juicy",
+    "crispy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "steak",
+    "french_fries",
+    "butter",
+    "parsley",
+    "garlic",
+    "shallot",
+    "black_pepper",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "egg",
+    "alcohol"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "beef_flavoring"
+   ],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "steak frites",
+    "alt": [
+     "steak and fries"
+    ],
+    "fallback": "french"
+   },
+   "imageKey": "dish/steak-frites",
+   "blurb": "Pan-seared steak with herb butter and a pile of crisp fries",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "moules-frites",
+   "name": "Moules frites",
+   "aliases": [
+    "mussels and fries",
+    "moules marinieres"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.4,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "juicy",
+    "crispy"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "mussel",
+    "french_fries",
+    "white_wine",
+    "butter",
+    "shallot",
+    "garlic",
+    "parsley",
+    "celery",
+    "bay_leaf"
+   ],
+   "mayContain": [
+    "egg",
+    "meat",
+    "beef"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "beef_flavoring"
+   ],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "moules frites",
+    "alt": [
+     "mussels and fries",
+     "mussels"
+    ],
+    "fallback": "french"
+   },
+   "imageKey": "dish/moules-frites",
+   "blurb": "Mussels steamed in white wine and garlic with a side of fries",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "ratatouille",
+   "name": "Ratatouille",
+   "aliases": [
+    "ratatouille nicoise",
+    "provencal vegetables"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.2,
+    "autumn": 1.1
+   },
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "eggplant",
+    "zucchini",
+    "tomato",
+    "bell_pepper",
+    "onion",
+    "garlic",
+    "olive_oil",
+    "thyme",
+    "basil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "ratatouille",
+    "alt": [],
+    "fallback": "french"
+   },
+   "imageKey": "dish/ratatouille",
+   "blurb": "Slow-cooked eggplant, zucchini, peppers and tomato in olive oil",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "creme-brulee",
+   "name": "Crème brûlée",
+   "aliases": [
+    "creme brulee",
+    "burnt cream"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "dessert",
+   "format": "plate",
+   "slots": {
+    "afternoon": 0.4,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "crispy"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "cream",
+    "egg",
+    "sugar",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "creme brulee",
+    "alt": [
+     "creme brulee dessert"
+    ],
+    "fallback": "french"
+   },
+   "imageKey": "dish/creme-brulee",
+   "blurb": "Chilled vanilla custard under a crackling burnt sugar top",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "macarons",
+   "name": "Macarons",
+   "aliases": [
+    "French macarons",
+    "macaron"
+   ],
+   "cuisines": [
+    "french"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "brunch": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "chewy"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "almond_flour",
+    "egg",
+    "sugar",
+    "buttercream_frosting",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "peanut",
+    "soy"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "macarons",
+    "alt": [
+     "french macarons",
+     "macaron"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/macarons",
+   "blurb": "Almond meringue shells filled with buttercream",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

@@ -1,0 +1,783 @@
+{
+ "cuisine": "cuban",
+ "dishes": [
+  {
+   "id": "cuban-sandwich",
+   "name": "Cuban sandwich",
+   "aliases": [
+    "cubano"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "afternoon": 0.4,
+    "dinner": 0.6,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.95,
+   "availability": 5,
+   "ingredients": [
+    "cuban_bread",
+    "pork_shoulder",
+    "mojo",
+    "ham",
+    "swiss_cheese",
+    "pickle",
+    "yellow_mustard",
+    "butter"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "cuban sandwich",
+    "alt": [
+     "cubano",
+     "cuban sandwiches"
+    ],
+    "fallback": "sandwiches"
+   },
+   "imageKey": "dish/cuban-sandwich",
+   "blurb": "Roast pork, ham, Swiss, pickle and mustard on pressed Cuban bread",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ]
+  },
+  {
+   "id": "ropa-vieja",
+   "name": "Ropa vieja",
+   "aliases": [
+    "shredded beef"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.9
+   },
+   "popularity": 0.8,
+   "availability": 4,
+   "ingredients": [
+    "beef",
+    "sofrito",
+    "tomato",
+    "bell_pepper",
+    "onion",
+    "garlic",
+    "cumin",
+    "oregano",
+    "bay_leaf",
+    "white_wine",
+    "beef_bouillon",
+    "olive",
+    "caper",
+    "olive_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "ropa vieja",
+    "alt": [
+     "shredded beef",
+     "cuban shredded beef"
+    ],
+    "fallback": "cuban"
+   },
+   "imageKey": "dish/ropa-vieja",
+   "blurb": "Shredded beef stewed in a tomato, pepper and wine sauce with olives",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ]
+  },
+  {
+   "id": "lechon-asado",
+   "name": "Lechón asado",
+   "aliases": [
+    "cuban roast pork",
+    "pernil"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.85,
+   "availability": 4,
+   "ingredients": [
+    "pork_shoulder",
+    "mojo",
+    "garlic",
+    "orange_juice",
+    "oregano",
+    "cumin",
+    "onion",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "lechon asado",
+    "alt": [
+     "cuban roast pork",
+     "roast pork"
+    ],
+    "fallback": "cuban"
+   },
+   "imageKey": "dish/lechon-asado",
+   "blurb": "Pork shoulder marinated in garlic and sour orange, slow roasted",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ]
+  },
+  {
+   "id": "picadillo",
+   "name": "Picadillo",
+   "aliases": [
+    "cuban picadillo"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 3,
+   "ingredients": [
+    "ground_beef",
+    "onion",
+    "bell_pepper",
+    "garlic",
+    "tomato",
+    "olive",
+    "raisin",
+    "caper",
+    "potato",
+    "cumin",
+    "oregano",
+    "bay_leaf",
+    "white_wine",
+    "olive_oil"
+   ],
+   "mayContain": [
+    "gluten",
+    "fish"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "picadillo",
+    "alt": [
+     "cuban picadillo",
+     "cuban ground beef"
+    ],
+    "fallback": "cuban"
+   },
+   "imageKey": "dish/picadillo",
+   "blurb": "Ground beef simmered with tomato, olives and raisins; sweet, salty, savory",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ]
+  },
+  {
+   "id": "maduros",
+   "name": "Maduros (sweet plantains)",
+   "aliases": [
+    "sweet plantains",
+    "platanos maduros"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.9,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "plantain",
+    "vegetable_oil",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "maduros",
+    "alt": [
+     "sweet plantains",
+     "fried plantains"
+    ],
+    "fallback": "cuban"
+   },
+   "imageKey": "dish/maduros",
+   "blurb": "Ripe plantain slices fried until caramelized and soft",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ]
+  },
+  {
+   "id": "tostones",
+   "name": "Tostones",
+   "aliases": [
+    "fried green plantains",
+    "patacones"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.9,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "plantain",
+    "vegetable_oil",
+    "salt",
+    "garlic"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "tostones",
+    "alt": [
+     "fried green plantains",
+     "patacones"
+    ],
+    "fallback": "cuban"
+   },
+   "imageKey": "dish/tostones",
+   "blurb": "Green plantain smashed and twice fried into salted, crisp rounds",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ]
+  },
+  {
+   "id": "yuca-con-mojo",
+   "name": "Yuca con mojo",
+   "aliases": [
+    "cassava with garlic sauce",
+    "yuca mojo"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.9
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.55,
+   "availability": 4,
+   "ingredients": [
+    "yuca",
+    "onion",
+    "salt",
+    "olive_oil",
+    "garlic",
+    "orange_juice",
+    "lime"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "yuca con mojo",
+    "alt": [
+     "cassava mojo",
+     "boiled yuca"
+    ],
+    "fallback": "cuban"
+   },
+   "imageKey": "dish/yuca-con-mojo",
+   "blurb": "Boiled cassava tossed in warm garlic and sour orange sauce with onion",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ]
+  },
+  {
+   "id": "pastelitos-de-guayaba",
+   "name": "Pastelitos de guayaba",
+   "aliases": [
+    "guava pastry",
+    "guava and cheese pastelito"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.7,
+    "afternoon": 1,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "flaky",
+    "soft"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "puff_pastry",
+    "guava_paste",
+    "cream_cheese",
+    "egg",
+    "sugar",
+    "vanilla_extract",
+    "lard"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "pastelitos de guayaba",
+    "alt": [
+     "guava pastry",
+     "guava and cheese pastry"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/pastelitos-de-guayaba",
+   "blurb": "Flaky puff pastry filled with sweet guava paste and cream cheese",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ]
+  },
+  {
+   "id": "cafecito",
+   "name": "Cafecito",
+   "aliases": [
+    "cuban coffee",
+    "cuban espresso"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6,
+    "lunch": 0.6,
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "espresso",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "cuban coffee",
+    "alt": [
+     "cafecito",
+     "cuban espresso"
+    ],
+    "fallback": "coffee"
+   },
+   "imageKey": "dish/cafecito",
+   "blurb": "Strong sweet espresso whipped with sugar into a foam, served in a small cup",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ]
+  },
+  {
+   "id": "mojito",
+   "name": "Mojito",
+   "aliases": [
+    "classic mojito",
+    "cuban mojito"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.8,
+    "late": 0.8
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.7
+   },
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "rum",
+    "mint",
+    "lime",
+    "simple_syrup",
+    "soda_water"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "mojito",
+    "alt": [
+     "classic mojito",
+     "mojitos"
+    ],
+    "fallback": "cocktail bars"
+   },
+   "imageKey": "dish/mojito",
+   "blurb": "Rum, muddled mint, lime and sugar topped with soda water",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ]
+  }
+ ]
+}

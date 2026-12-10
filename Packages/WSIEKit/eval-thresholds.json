@@ -1,0 +1,26 @@
+{
+  "about": "Sim gates from docs/engine-spec.md section 7. Check with: swift run -c release wsie-sim --seed 42 --dishes Tests/Fixtures/dishes --thresholds eval-thresholds.json. Starred spec gates are provisional: each min is the first baseline (2026-12-10, 40 fixture dishes, seed 42) less 2 points. Raise a provisional min when a run beats it; never lower one by more than 2 points.",
+  "gates": [
+    {"metric": "restrictions.violations", "max": 0},
+    {"metric": "guided.restrictionViolations", "max": 0},
+    {"metric": "restrictions.filterDisagreements", "max": 0, "note": "engine allowed set equals the independent oracle in every preset combination"},
+    {"metric": "restrictions.falseNoDishes", "max": 0},
+    {"metric": "questions.median", "max": 5},
+    {"metric": "questions.p90", "max": 6},
+    {"metric": "accuracy.primary.eps15", "min": 0.4673, "provisional": true, "note": "spec target 0.55*; baseline 0.4873"},
+    {"metric": "accuracy.any.eps15", "min": 0.7521, "provisional": true, "note": "spec target 0.80*; baseline 0.7721"},
+    {"metric": "instant.sameDishWithin3", "max": 0},
+    {"metric": "instant.sameFamilyWithin24h", "max": 0},
+    {"metric": "instant.meanDistinctPer20", "min": 15},
+    {"metric": "instant.slotFitShare", "min": 0.9, "note": "fails on the 40 fixtures (0.886: too few afternoon and late-night dishes); 0.983 on the 412 drafts"},
+    {"metric": "alternatives.nearDuplicatePairs", "max": 0},
+    {"metric": "alternatives.meanPairSimilarity", "max": 0.6},
+    {"metric": "learning.liftPoints", "min": 0.15, "provisional": true, "note": "spec target 10*; baseline 2.15 (grouped personal, repeat-window trials left out); 0.91 on the 412 drafts"},
+    {"metric": "learning.offTop3Share", "min": 0.2},
+    {"metric": "refine.strictlyBetterWhenPossible", "min": 1},
+    {"metric": "refine.notThisReshown", "max": 0},
+    {"metric": "reasons.citationsWithStrongMatch", "min": 1},
+    {"metric": "reasons.repeatedPhrase", "max": 0, "note": "a reason never cites the same phrase twice"},
+    {"metric": "timing.stepMeanMs", "max": 5, "note": "1,000 dishes; release build"}
+  ]
+}

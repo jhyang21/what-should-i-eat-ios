@@ -1,0 +1,327 @@
+import Foundation
+
+/// A parsed JSON document that keeps what the lint needs and `JSONDecoder`
+/// hides: object key order, the raw number text (so 3 and 3.0 differ), and
+/// the exact shape of malformed input. The lint reads dish files through this
+/// type so a bad field becomes an error line, never a crash.
+public enum JSONValue: Sendable, Hashable {
+    case null
+    case bool(Bool)
+    case number(String)
+    case string(String)
+    case array([JSONValue])
+    case object([(String, JSONValue)])
+
+    public static func == (a: JSONValue, b: JSONValue) -> Bool {
+        switch (a, b) {
+        case (.null, .null): return true
+        case let (.bool(x), .bool(y)): return x == y
+        case let (.number(x), .number(y)): return x == y
+        case let (.string(x), .string(y)): return x == y
+        case let (.array(x), .array(y)): return x == y
+        case let (.object(x), .object(y)):
+            return x.count == y.count && zip(x, y).allSatisfy { $0.0 == $1.0 && $0.1 == $1.1 }
+        default: return false
+        }
+    }
+
+    public func hash(into h: inout Hasher) {
+        switch self {
+        case .null: h.combine(0)
+        case let .bool(x): h.combine(x)
+        case let .number(x): h.combine(x)
+        case let .string(x): h.combine(x)
+        case let .array(x): h.combine(x)
+        case let .object(x):
+            for (k, v) in x { h.combine(k); h.combine(v) }
+        }
+    }
+
+    // MARK: Access
+
+    public subscript(key: String) -> JSONValue? {
+        if case let .object(pairs) = self {
+            return pairs.first(where: { $0.0 == key })?.1
+        }
+        return nil
+    }
+
+    public var objectKeys: [String]? {
+        if case let .object(pairs) = self { return pairs.map(\.0) }
+        return nil
+    }
+
+    public var string: String? {
+        if case let .string(s) = self { return s }
+        return nil
+    }
+
+    public var array: [JSONValue]? {
+        if case let .array(a) = self { return a }
+        return nil
+    }
+
+    public var isObject: Bool {
+        if case .object = self { return true }
+        return false
+    }
+
+    /// Any number; nil for booleans and everything else.
+    public var number: Double? {
+        if case let .number(raw) = self { return Double(raw) }
+        return nil
+    }
+
+    /// A whole number written without a fraction or exponent.
+    public var int: Int? {
+        if case let .number(raw) = self, !raw.contains(where: { $0 == "." || $0 == "e" || $0 == "E" }) {
+            return Int(raw)
+        }
+        return nil
+    }
+
+    /// A list made only of strings, else nil.
+    public var stringList: [String]? {
+        guard let a = array else { return nil }
+        var out: [String] = []
+        for v in a {
+            guard let s = v.string else { return nil }
+            out.append(s)
+        }
+        return out
+    }
+
+    // MARK: Parse
+
+    public struct ParseError: Error, CustomStringConvertible {
+        public let offset: Int
+        public let reason: String
+        public var description: String { "JSON error at byte \(offset): \(reason)" }
+    }
+
+    public static func parse(_ data: Data) throws -> JSONValue {
+        var p = Parser(bytes: Array(data))
+        p.skipSpace()
+        if p.bytes.starts(with: [0xEF, 0xBB, 0xBF]) { p.i = 3 }
+        let v = try p.value(depth: 0)
+        p.skipSpace()
+        guard p.i == p.bytes.count else { throw ParseError(offset: p.i, reason: "trailing text") }
+        return v
+    }
+
+    public static func parse(_ text: String) throws -> JSONValue {
+        try parse(Data(text.utf8))
+    }
+
+    private struct Parser {
+        let bytes: [UInt8]
+        var i = 0
+
+        init(bytes: [UInt8]) { self.bytes = bytes }
+
+        mutating func skipSpace() {
+            while i < bytes.count, [0x20, 0x09, 0x0A, 0x0D].contains(bytes[i]) { i += 1 }
+        }
+
+        func fail(_ reason: String) -> ParseError { ParseError(offset: i, reason: reason) }
+
+        mutating func value(depth: Int) throws -> JSONValue {
+            guard depth < 64 else { throw fail("nested too deep") }
+            skipSpace()
+            guard i < bytes.count else { throw fail("unexpected end") }
+            switch bytes[i] {
+            case UInt8(ascii: "{"):
+                i += 1
+                var pairs: [(String, JSONValue)] = []
+                skipSpace()
+                if i < bytes.count, bytes[i] == UInt8(ascii: "}") { i += 1; return .object(pairs) }
+                while true {
+                    skipSpace()
+                    guard i < bytes.count, bytes[i] == UInt8(ascii: "\"") else { throw fail("expected a key") }
+                    let k = try string()
+                    skipSpace()
+                    guard i < bytes.count, bytes[i] == UInt8(ascii: ":") else { throw fail("expected ':'") }
+                    i += 1
+                    let v = try value(depth: depth + 1)
+                    if pairs.contains(where: { $0.0 == k }) { throw fail("duplicate key \"\(k)\"") }
+                    pairs.append((k, v))
+                    skipSpace()
+                    guard i < bytes.count else { throw fail("unexpected end") }
+                    if bytes[i] == UInt8(ascii: ",") { i += 1; continue }
+                    if bytes[i] == UInt8(ascii: "}") { i += 1; return .object(pairs) }
+                    throw fail("expected ',' or '}'")
+                }
+            case UInt8(ascii: "["):
+                i += 1
+                var items: [JSONValue] = []
+                skipSpace()
+                if i < bytes.count, bytes[i] == UInt8(ascii: "]") { i += 1; return .array(items) }
+                while true {
+                    items.append(try value(depth: depth + 1))
+                    skipSpace()
+                    guard i < bytes.count else { throw fail("unexpected end") }
+                    if bytes[i] == UInt8(ascii: ",") { i += 1; continue }
+                    if bytes[i] == UInt8(ascii: "]") { i += 1; return .array(items) }
+                    throw fail("expected ',' or ']'")
+                }
+            case UInt8(ascii: "\""):
+                return .string(try string())
+            case UInt8(ascii: "t"):
+                try literal("true"); return .bool(true)
+            case UInt8(ascii: "f"):
+                try literal("false"); return .bool(false)
+            case UInt8(ascii: "n"):
+                try literal("null"); return .null
+            default:
+                return .number(try number())
+            }
+        }
+
+        mutating func literal(_ word: String) throws {
+            let w = Array(word.utf8)
+            guard i + w.count <= bytes.count, Array(bytes[i..<(i + w.count)]) == w else { throw fail("bad literal") }
+            i += w.count
+        }
+
+        mutating func number() throws -> String {
+            let start = i
+            func digits() -> Int {
+                let s = i
+                while i < bytes.count, bytes[i] >= 0x30, bytes[i] <= 0x39 { i += 1 }
+                return i - s
+            }
+            if i < bytes.count, bytes[i] == UInt8(ascii: "-") { i += 1 }
+            let lead = i
+            guard digits() > 0 else { throw fail("bad number") }
+            if bytes[lead] == 0x30, i - lead > 1 { throw fail("leading zero") }
+            if i < bytes.count, bytes[i] == UInt8(ascii: ".") {
+                i += 1
+                guard digits() > 0 else { throw fail("bad fraction") }
+            }
+            if i < bytes.count, bytes[i] == UInt8(ascii: "e") || bytes[i] == UInt8(ascii: "E") {
+                i += 1
+                if i < bytes.count, bytes[i] == UInt8(ascii: "+") || bytes[i] == UInt8(ascii: "-") { i += 1 }
+                guard digits() > 0 else { throw fail("bad exponent") }
+            }
+            return String(decoding: bytes[start..<i], as: UTF8.self)
+        }
+
+        mutating func hex4() throws -> UInt32 {
+            guard i + 4 <= bytes.count else { throw fail("bad \\u escape") }
+            var v: UInt32 = 0
+            for _ in 0..<4 {
+                let c = bytes[i]
+                let d: UInt32
+                switch c {
+                case 0x30...0x39: d = UInt32(c - 0x30)
+                case 0x41...0x46: d = UInt32(c - 0x41 + 10)
+                case 0x61...0x66: d = UInt32(c - 0x61 + 10)
+                default: throw fail("bad \\u escape")
+                }
+                v = v * 16 + d
+                i += 1
+            }
+            return v
+        }
+
+        mutating func string() throws -> String {
+            i += 1  // opening quote
+            var out: [UInt8] = []
+            while true {
+                guard i < bytes.count else { throw fail("unterminated string") }
+                let c = bytes[i]
+                if c == UInt8(ascii: "\"") { i += 1; break }
+                if c < 0x20 { throw fail("control character in string") }
+                if c != UInt8(ascii: "\\") { out.append(c); i += 1; continue }
+                i += 1
+                guard i < bytes.count else { throw fail("unterminated escape") }
+                let e = bytes[i]
+                i += 1
+                switch e {
+                case UInt8(ascii: "\""): out.append(0x22)
+                case UInt8(ascii: "\\"): out.append(0x5C)
+                case UInt8(ascii: "/"): out.append(0x2F)
+                case UInt8(ascii: "b"): out.append(0x08)
+                case UInt8(ascii: "f"): out.append(0x0C)
+                case UInt8(ascii: "n"): out.append(0x0A)
+                case UInt8(ascii: "r"): out.append(0x0D)
+                case UInt8(ascii: "t"): out.append(0x09)
+                case UInt8(ascii: "u"):
+                    var code = try hex4()
+                    if (0xD800..<0xDC00).contains(code) {
+                        guard i + 6 <= bytes.count, bytes[i] == UInt8(ascii: "\\"), bytes[i + 1] == UInt8(ascii: "u") else {
+                            throw fail("lone surrogate")
+                        }
+                        i += 2
+                        let low = try hex4()
+                        guard (0xDC00..<0xE000).contains(low) else { throw fail("bad surrogate pair") }
+                        code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00)
+                    }
+                    guard let scalar = Unicode.Scalar(code) else { throw fail("bad code point") }
+                    out.append(contentsOf: Array(String(Character(scalar)).utf8))
+                default:
+                    throw fail("bad escape")
+                }
+            }
+            guard let s = String(bytes: out, encoding: .utf8) else { throw fail("invalid UTF-8") }
+            return s
+        }
+    }
+
+    // MARK: Write
+
+    /// Compact JSON with object keys in their stored order and numbers as
+    /// written. Output depends only on the value, so it is the same on every
+    /// platform.
+    public func serialized() -> String {
+        var out = ""
+        write(to: &out)
+        return out
+    }
+
+    private func write(to out: inout String) {
+        switch self {
+        case .null: out += "null"
+        case let .bool(b): out += b ? "true" : "false"
+        case let .number(raw): out += raw
+        case let .string(s): JSONValue.writeString(s, to: &out)
+        case let .array(a):
+            out += "["
+            for (n, v) in a.enumerated() {
+                if n > 0 { out += "," }
+                v.write(to: &out)
+            }
+            out += "]"
+        case let .object(pairs):
+            out += "{"
+            for (n, (k, v)) in pairs.enumerated() {
+                if n > 0 { out += "," }
+                JSONValue.writeString(k, to: &out)
+                out += ":"
+                v.write(to: &out)
+            }
+            out += "}"
+        }
+    }
+
+    static func writeString(_ s: String, to out: inout String) {
+        out += "\""
+        for u in s.unicodeScalars {
+            switch u {
+            case "\"": out += "\\\""
+            case "\\": out += "\\\\"
+            case "\n": out += "\\n"
+            case "\r": out += "\\r"
+            case "\t": out += "\\t"
+            default:
+                if u.value < 0x20 {
+                    let h = String(u.value, radix: 16)
+                    out += "\\u" + String(repeating: "0", count: 4 - h.count) + h
+                } else {
+                    out.unicodeScalars.append(u)
+                }
+            }
+        }
+        out += "\""
+    }
+}

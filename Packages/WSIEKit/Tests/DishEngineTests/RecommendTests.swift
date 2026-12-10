@@ -1,0 +1,170 @@
+import Foundation
+import Testing
+@testable import DishCatalogue
+@testable import DishEngine
+
+func recommendation(_ s: Session) -> Recommendation? {
+    if case let .recommend(r) = s.nextStep { return r }
+    return nil
+}
+
+/// Random preset sets, plus a custom entry now and then.
+func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> RestrictionSettings {
+    var chosen: [String] = []
+    for p in presets where rng.nextDouble() < 0.12 { chosen.append(p) }
+    let customs = ["coriander", "peanut allergy", "mushroom", "no pork", "kosher", ""]
+    let custom = rng.nextDouble() < 0.3 ? [customs[rng.nextInt(below: customs.count)]] : []
+    return RestrictionSettings(presets: chosen, custom: custom, adaptableOptIn: rng.nextDouble() < 0.5)
+}
+
+@Suite struct RecommendTests {
+    let engine = Engine(catalogue: Fixture.catalogue)
+    var idx: CatalogueIndex { engine.core }
+
+    @Test func alternativesAreDiverseAndPassTheFilter() {
+        var rng = SplitMix64(seed: 11)
+        let presets = idx.vocabulary.restrictions.map(\.id)
+        var checked = 0
+        for seed in UInt64(0)..<300 {
+            let r = randomRestrictions(&rng, presets: presets)
+            let ctx = context(hour: Int(seed % 24), day: 6 + Int(seed % 7), seed: seed, restrictions: r)
+            let (s, _) = run(engine, ctx, pick: randomPick(seed))
+            let filter = HardFilter(r, core: idx, customDisclosure: idx.config.customDisclosure)
+            switch s.nextStep {
+            case .ask: Issue.record("still asking")
+            case .noDishes: #expect(idx.dishes.indices.allSatisfy { !filter.allows($0, idx) })
+            case let .recommend(rec):
+                checked += 1
+                let picks = [rec.primary] + rec.alternatives
+                let ids = picks.map { idx.indexById[$0.dish.id]! }
+                #expect(Set(ids).count == ids.count)
+                for i in ids { #expect(filter.allows(i, idx), "restriction violated by \(idx.dishes[i].id)") }
+                for a in ids.indices {
+                    for b in ids.indices where a < b {
+                        #expect(idx.similarity(ids[a], ids[b]) <= idx.config.maxAltSimilarity)
+                    }
+                }
+                for alt in rec.alternatives {
+                    #expect(alt.dish.family != rec.primary.dish.family)
+                    #expect(alt.contrast != nil)
+                }
+                #expect(rec.primary.contrast == nil)
+                #expect(rec.alternatives.filter(\.isWildcard).count <= 1)
+                #expect(rec.disclosures == filter.disclosures)
+                #expect(filter.isActive == !rec.disclosures.isEmpty)
+                for p in picks {
+                    #expect(p.citations.count <= idx.config.citeMax)
+                    for c in p.citations { #expect(c.match >= idx.config.citeMinMatch) }
+                    let suffix = filter.qualifiers.map { " " + $0 }.joined()
+                    #expect(p.search.term == p.dish.search.term + suffix)
+                    #expect(p.search.qualifiers == filter.qualifiers)
+                }
+            }
+        }
+        #expect(checked > 250)
+    }
+
+    @Test func disclosuresAndNoticesWhenRestrictionsAreActive() {
+        let r = RestrictionSettings(presets: ["vegetarian", "halal"], custom: ["dragonfruit"])
+        let s = run(engine, context(restrictions: r), pick: randomPick(2)).0
+        guard let rec = recommendation(s) else { Issue.record("no recommendation"); return }
+        let byId = Dictionary(uniqueKeysWithValues: idx.vocabulary.restrictions.map { ($0.id, $0) })
+        #expect(rec.disclosures.first == byId["vegetarian"]!.disclosure)
+        #expect(rec.disclosures.contains(byId["halal"]!.disclosure))
+        #expect(rec.disclosures.contains(idx.config.customDisclosure))
+        #expect(Set(rec.disclosures).count == rec.disclosures.count)
+        #expect(rec.notices.last == "We can't check 'dragonfruit'. Confirm with the restaurant.")
+        if let q = byId["halal"]!.searchQualifier {
+            #expect(rec.primary.search.term.hasSuffix(q))
+            #expect(rec.primary.search.fallback.hasSuffix(q))
+        }
+        // No restriction, no disclosure.
+        let plain = recommendation(run(engine, context(), pick: randomPick(2)).0)!
+        #expect(plain.disclosures.isEmpty && plain.notices.isEmpty)
+    }
+
+    @Test func rennetNoticeFollowsThePrimary() {
+        let base = SessionBase(context(restrictions: .init(presets: ["vegetarian"])), core: idx)
+        let parm = idx.dishes.indices.first { i in
+            base.allowed[i] && !base.filter.notices(i, idx).isEmpty
+        }
+        guard let i = parm else { Issue.record("fixture has no vegetarian dish with a notice"); return }
+        var s = SessionState.start(base)
+        s.finished = true
+        s.logw[i] += 50
+        s.advance(base)
+        guard case let .recommend(rec) = s.step else { Issue.record("no recommendation"); return }
+        #expect(rec.primary.dish.id == idx.dishes[i].id)
+        #expect(rec.notices == base.filter.notices(i, idx))
+        #expect(rec.primary.notices == rec.notices)
+    }
+
+    @Test func reasonsCiteStrongAnswersAndUseTemplates() {
+        var sawCitation = false
+        for seed in UInt64(0)..<80 {
+            let (s, _) = run(engine, context(seed: seed), pick: randomPick(seed + 1000))
+            guard let rec = recommendation(s) else { continue }
+            let r = rec.primary.reason
+            #expect(r.hasSuffix(".") && r.first!.isUppercase, "\(r)")
+            if !rec.primary.citations.isEmpty { sawCitation = true }
+            var phrases: Set<String> = []
+            for c in rec.primary.citations {
+                let q = idx.questions[idx.questionById[c.questionId]!]
+                let phrase = q.question.options.first { $0.id == c.optionId }!.reasonPhrase!
+                #expect(r.lowercased().contains(phrase.lowercased()))
+                #expect(phrases.insert(phrase.lowercased()).inserted, "\(r)")
+            }
+        }
+        #expect(sawCitation)
+    }
+
+    @Test func reasonNeverRepeatsAPhrase() {
+        // Two answers share "from the sea"; the third answer takes the
+        // second slot instead of repeating it.
+        let base = SessionBase(context(), core: idx)
+        let i = idx.indexById["pad-thai"]!
+        let row = idx.dishes.indices.map { $0 == i ? 1.0 : 0.1 }
+        let match = idx.dishes.indices.map { _ in 1.0 }
+        let answers = [("from the sea", "a"), ("From the sea", "b"), ("warm", "c")].enumerated().map { n, x in
+            AnswerRecord(question: n, chosen: 0, axis: x.1, row: row, predictive: 0.2, match: match, phrase: x.0)
+        }
+        let input = Recommender.Input(
+            post: SessionState.start(base).posterior(base), base: base, answers: answers, indifferent: [],
+            mode: .guided, allowed: { _ in true }, primaryReason: nil, primaryPosition: nil)
+        let (text, cites) = Recommender.reason(i, input)
+        #expect(text.hasPrefix("From the sea and warm"), "\(text)")
+        #expect(cites.map(\.questionId) == [idx.questions[0].id, idx.questions[2].id])
+    }
+
+    @Test func contrastNamesTheLargestGapAndCuisine() {
+        let d = Fixture.dish("pho-bo")
+        let light = d.with(id: "pho-light", cuisines: ["korean"], attr: attrs(d, rich: 0))
+        let heavy = d.with(id: "pho-heavy", attr: attrs(d, rich: 4))
+        let i2 = toyIndex([light, heavy])
+        let a = i2.indexById["pho-light"]!
+        let b = i2.indexById["pho-heavy"]!
+        #expect(Recommender.contrast(a, to: b, core: i2) == "Lighter, " + i2.cuisineLabel["korean"]!)
+        #expect(Recommender.contrast(b, to: a, core: i2).hasPrefix("Richer"))
+        let twin = toyIndex([d, d.with(id: "pho-twin")])
+        #expect(Recommender.contrast(0, to: 1, core: twin) == "Same feel")
+    }
+
+    @Test func wildcardComesFromAnUntakenCuisine() {
+        let now = instant(hour: 12)
+        var flagged = 0
+        for seed in UInt64(0)..<120 {
+            // Recent meals in two cuisines: neither may be the wildcard.
+            let history = [
+                HistoryEvent(dishId: "pad-thai", type: .confirmedEaten, timestamp: now.addingTimeInterval(-5 * 86_400)),
+                HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: now.addingTimeInterval(-9 * 86_400)),
+            ]
+            let (s, _) = run(engine, context(seed: seed, history: history), pick: randomPick(seed))
+            guard let rec = recommendation(s) else { continue }
+            for w in rec.alternatives where w.isWildcard {
+                flagged += 1
+                #expect(!w.dish.cuisines.contains("thai") && !w.dish.cuisines.contains("vietnamese"))
+            }
+        }
+        #expect(flagged > 0)
+    }
+}
