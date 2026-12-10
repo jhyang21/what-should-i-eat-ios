@@ -5,6 +5,8 @@
 #     batch run_all.sh ran at bc46d73 with a working tree whose engine behaviour equals ea25d10; users 0-19 of fam_default (5 engines) and fam_population (2 engines) reproduced byte-identical at ea25d10
 #   personal: code ea25d10, python 3.14.0: python -I -B exp_life.py fam_variety 200 150 'staples=[0,0],routine_slots={},sat_dish=[2.0,3.0],sat_cuisine=[0.5,1.5]' baseline personal oracle
 #     batch run_all.sh ran at bc46d73 with a working tree whose engine behaviour equals ea25d10; users 0-19 of fam_default (5 engines) and fam_population (2 engines) reproduced byte-identical at ea25d10
+#   personal:mix=true: code 7822406f990e, python 3.14.0: python -I -B exp_life.py fam_variety 200 150 'staples=[0,0],routine_slots={},sat_dish=[2.0,3.0],sat_cuisine=[0.5,1.5]' personal:mix=true 'personal:mix=true,wildcard="baseline"'
+#   personal:mix=true,wildcard="baseline": code 7822406f990e, python 3.14.0: python -I -B exp_life.py fam_variety 200 150 'staples=[0,0],routine_slots={},sat_dish=[2.0,3.0],sat_cuisine=[0.5,1.5]' personal:mix=true 'personal:mix=true,wildcard="baseline"'
 # then: python -I -B analyse.py fam_variety baseline
 
 Slate hit, all sessions (%)
@@ -12,70 +14,102 @@ slate                                           1-5             6-10            
 baseline                                 27.9 ± 2.7       28.3 ± 3.0       27.9 ± 2.2       28.0 ± 1.6       27.3 ± 1.2
 personal                                 27.2 ± 2.8       29.0 ± 3.2       27.4 ± 2.1       29.8 ± 1.4       30.0 ± 1.1
 oracle                                   51.3 ± 3.2       48.5 ± 3.1       47.8 ± 2.5       47.6 ± 1.3       47.1 ± 1.1
+personal:mix=true                        27.5 ± 2.9       28.6 ± 3.3       27.5 ± 2.2       29.6 ± 1.5       29.7 ± 1.1
+personal:mix=true,wildcard="baseline"       28.7 ± 2.9       29.0 ± 3.2       28.8 ± 2.2       30.4 ± 1.5       30.6 ± 1.2
 paired difference against baseline:
   personal                               -0.7 ± 1.7       +0.7 ± 2.1       -0.6 ± 1.6       +1.9 ± 1.1       +2.7 ± 0.7
   oracle                                +23.4 ± 3.4      +20.2 ± 3.7      +19.9 ± 2.6      +19.6 ± 1.4      +19.8 ± 0.9
+  personal:mix=true                      -0.4 ± 1.6       +0.3 ± 2.0       -0.5 ± 1.6       +1.6 ± 1.1       +2.4 ± 0.6
+  personal:mix=true,wildcard="baseline"       +0.8 ± 1.1       +0.7 ± 1.8       +0.8 ± 1.5       +2.4 ± 1.1       +3.3 ± 0.7
 
 Slate hit, instant sessions (%)
 slate                                           1-5             6-10            11-20            21-50           51-200
 baseline                                  7.9 ± 2.8       11.5 ± 3.3       10.2 ± 2.3        9.9 ± 1.2       10.2 ± 0.8
 personal                                  9.0 ± 3.1       10.9 ± 3.0        9.1 ± 2.2       13.1 ± 1.4       15.8 ± 1.0
 oracle                                   39.5 ± 5.0       36.8 ± 4.8       34.0 ± 3.7       34.4 ± 1.9       33.6 ± 1.1
+personal:mix=true                         9.0 ± 3.1       11.5 ± 3.4        8.4 ± 2.2       13.0 ± 1.4       15.4 ± 0.9
+personal:mix=true,wildcard="baseline"        9.0 ± 3.1       11.7 ± 3.5        9.7 ± 2.5       13.0 ± 1.4       16.2 ± 1.0
 paired difference against baseline:
   personal                               +1.1 ± 3.1       -0.6 ± 3.4       -1.1 ± 2.9       +3.2 ± 1.6       +5.6 ± 1.1
   oracle                                +31.6 ± 5.4      +25.3 ± 5.6      +23.8 ± 4.2      +24.6 ± 2.0      +23.4 ± 1.2
+  personal:mix=true                      +1.1 ± 3.0       -0.1 ± 2.9       -1.7 ± 2.7       +3.1 ± 1.6       +5.2 ± 1.0
+  personal:mix=true,wildcard="baseline"       +1.2 ± 2.1       +0.1 ± 2.7       -0.5 ± 2.8       +3.2 ± 1.6       +6.0 ± 1.1
 
 Slate hit, guided sessions (%)
 slate                                           1-5             6-10            11-20            21-50           51-200
 baseline                                 45.6 ± 4.4       44.5 ± 5.2       44.5 ± 3.3       45.0 ± 2.1       43.7 ± 1.2
 personal                                 43.0 ± 4.5       46.7 ± 5.3       44.2 ± 3.3       45.6 ± 2.0       43.7 ± 1.2
 oracle                                   62.0 ± 4.5       62.0 ± 4.8       61.7 ± 3.3       60.2 ± 1.8       60.0 ± 1.2
+personal:mix=true                        43.8 ± 4.5       46.5 ± 5.3       45.1 ± 3.3       45.2 ± 1.9       43.6 ± 1.2
+personal:mix=true,wildcard="baseline"       46.0 ± 4.5       46.7 ± 5.3       47.0 ± 3.3       46.5 ± 2.1       44.7 ± 1.2
 paired difference against baseline:
   personal                               -2.6 ± 2.6       +2.2 ± 3.5       -0.3 ± 2.6       +0.6 ± 1.7       +0.1 ± 1.1
   oracle                                +16.4 ± 5.8      +17.5 ± 6.4      +17.2 ± 3.9      +15.2 ± 2.6      +16.3 ± 1.5
+  personal:mix=true                      -1.9 ± 2.5       +2.0 ± 3.1       +0.6 ± 2.8       +0.3 ± 1.5       -0.1 ± 1.0
+  personal:mix=true,wildcard="baseline"       +0.3 ± 1.7       +2.2 ± 2.9       +2.4 ± 2.4       +1.5 ± 1.4       +1.0 ± 1.1
 
 Primary hit, instant sessions (%)
 primary                                         1-5             6-10            11-20            21-50           51-200
 baseline                                  1.9 ± 1.1        2.9 ± 1.7        2.2 ± 1.0        1.9 ± 0.5        2.2 ± 0.3
 personal                                  1.9 ± 1.2        5.0 ± 2.5        2.4 ± 1.0        3.2 ± 0.7        4.5 ± 0.6
 oracle                                   14.1 ± 3.6       11.6 ± 3.5       10.4 ± 2.2        9.1 ± 1.3        9.3 ± 0.8
+personal:mix=true                         2.5 ± 1.6        4.4 ± 2.3        2.4 ± 1.1        3.0 ± 0.7        4.2 ± 0.5
+personal:mix=true,wildcard="baseline"        2.6 ± 1.6        3.8 ± 2.0        1.8 ± 0.9        2.7 ± 0.6        4.4 ± 0.6
 paired difference against baseline:
   personal                               +0.0 ± 1.1       +2.1 ± 2.7       +0.2 ± 1.4       +1.3 ± 0.9       +2.3 ± 0.7
   oracle                                +12.2 ± 3.7       +8.7 ± 3.5       +8.3 ± 2.4       +7.3 ± 1.4       +7.1 ± 0.8
+  personal:mix=true                      +0.5 ± 1.3       +1.5 ± 2.3       +0.2 ± 1.5       +1.2 ± 0.8       +2.0 ± 0.7
+  personal:mix=true,wildcard="baseline"       +0.7 ± 1.3       +1.0 ± 1.9       -0.4 ± 1.3       +0.8 ± 0.8       +2.2 ± 0.7
 
 Prior mass on the acceptable set (%)
 mass                                            1-5             6-10            11-20            21-50           51-200
 baseline                                  1.5 ± 0.1        1.5 ± 0.1        1.4 ± 0.1        1.5 ± 0.0        1.4 ± 0.0
 personal                                  1.5 ± 0.1        1.5 ± 0.1        1.5 ± 0.1        1.7 ± 0.1        2.3 ± 0.1
 oracle                                    6.3 ± 0.5        5.7 ± 0.4        5.1 ± 0.3        5.2 ± 0.2        5.1 ± 0.1
+personal:mix=true                         1.5 ± 0.1        1.5 ± 0.1        1.5 ± 0.1        1.7 ± 0.1        2.2 ± 0.1
+personal:mix=true,wildcard="baseline"        1.5 ± 0.1        1.5 ± 0.1        1.5 ± 0.1        1.7 ± 0.1        2.2 ± 0.1
 paired difference against baseline:
   personal                               +0.0 ± 0.0       +0.0 ± 0.0       +0.1 ± 0.0       +0.3 ± 0.1       +0.9 ± 0.1
   oracle                                 +4.9 ± 0.4       +4.2 ± 0.4       +3.7 ± 0.2       +3.7 ± 0.2       +3.7 ± 0.1
+  personal:mix=true                      +0.0 ± 0.0       +0.0 ± 0.0       +0.1 ± 0.0       +0.2 ± 0.0       +0.7 ± 0.1
+  personal:mix=true,wildcard="baseline"       +0.0 ± 0.0       +0.0 ± 0.0       +0.1 ± 0.0       +0.2 ± 0.1       +0.8 ± 0.1
 
 Seconds of questions, guided sessions
 seconds                                         1-5             6-10            11-20            21-50           51-200
 baseline                                 14.7 ± 0.1       14.7 ± 0.1       14.8 ± 0.1       14.7 ± 0.1       14.7 ± 0.0
 personal                                 14.7 ± 0.1       14.7 ± 0.1       14.7 ± 0.1       14.6 ± 0.1       14.2 ± 0.1
 oracle                                   13.4 ± 0.3       13.6 ± 0.3       13.8 ± 0.2       13.8 ± 0.1       13.7 ± 0.1
+personal:mix=true                        14.7 ± 0.1       14.7 ± 0.1       14.7 ± 0.1       14.7 ± 0.1       14.3 ± 0.1
+personal:mix=true,wildcard="baseline"       14.7 ± 0.1       14.7 ± 0.1       14.8 ± 0.1       14.6 ± 0.1       14.3 ± 0.1
 paired difference against baseline:
   personal                               -0.0 ± 0.0       -0.0 ± 0.1       -0.1 ± 0.1       -0.2 ± 0.1       -0.5 ± 0.1
   oracle                                 -1.3 ± 0.3       -1.1 ± 0.2       -1.0 ± 0.2       -0.9 ± 0.1       -0.9 ± 0.1
+  personal:mix=true                      -0.0 ± 0.0       -0.0 ± 0.1       -0.1 ± 0.1       -0.1 ± 0.1       -0.4 ± 0.1
+  personal:mix=true,wildcard="baseline"       +0.0 ± 0.0       -0.0 ± 0.1       -0.0 ± 0.1       -0.1 ± 0.1       -0.4 ± 0.1
 
 Wildcard hit when shown (%)
   baseline                         3.4% of 23184
   personal                         3.3% of 23759
   oracle                           6.3% of 23732
+  personal:mix=true                3.3% of 23642
+  personal:mix=true,wildcard="baseline" 4.4% of 23598
 
 do-no-harm, slate, sessions 21-200 (share of people worse than baseline; 10th percentile difference):
   personal                         worse   24%  better   70%  p10 -3.6  p50 +2.8
   oracle                           worse    0%  better  100%  p10 +12.6  p50 +19.4
+  personal:mix=true                worse   28%  better   63%  p10 -2.6  p50 +2.0
+  personal:mix=true,wildcard="baseline" worse   26%  better   70%  p10 -3.0  p50 +3.5
 
 do-no-harm, slate, sessions 1-10 (share of people worse than baseline; 10th percentile difference):
   personal                         worse   28%  better   24%  p10 -10.0  p50 +0.0
   oracle                           worse    6%  better   83%  p10 +0.0  p50 +20.0
+  personal:mix=true                worse   25%  better   20%  p10 -10.0  p50 +0.0
+  personal:mix=true,wildcard="baseline" worse   14%  better   20%  p10 -10.0  p50 +0.0
 
 Step time (ms, Python; median of per-person medians / worst):
   baseline                         25.0 / 385.2
   personal                         25.9 / 417.7
   oracle                           23.0 / 345.1
+  personal:mix=true                23.0 / 97.0
+  personal:mix=true,wildcard="baseline" 24.2 / 74.2
 Sessions per person: median 132, min 111, max 158

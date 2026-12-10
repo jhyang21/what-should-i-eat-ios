@@ -59,8 +59,12 @@ def main():
         inst = ms(lambda: e.instant(now, hist, allowed, 1))
         base = ms(lambda: BaselineEngine(cat).prior(now, hist))
         bi = ms(lambda: BaselineEngine(cat).instant(now, hist, allowed, 1))
+        m = PersonalEngine(cat).with_config(mix=True, wildcard="baseline")
+        m.prior(now - 1, hist[:-6])
+        mixed = ms(lambda: m.prior(now, hist))
         lines.append("%3d sessions: personal rebuild %.1f, prior (state cached) %.1f, instant %.1f | "
-                     "baseline prior %.1f, instant %.1f" % (n, rebuild, inc, inst, base, bi))
+                     "baseline prior %.1f, instant %.1f | mix prior (state cached) %.1f"
+                     % (n, rebuild, inc, inst, base, bi, mixed))
     F = PersonalEngine(cat).F
     nnz = sum(len(x) for x in F.x) + 4 * cat.n
     lines.append("Operation count: one scoring pass = %d multiply-adds (%d dishes x %.1f features); "
