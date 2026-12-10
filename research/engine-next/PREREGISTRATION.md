@@ -192,3 +192,17 @@ without the catalogue's attributes.
   The definitions in section L replace them, with a stricter precision floor
   (0.95 instead of 0.8). The haiku control output was a keyword script; it is
   rejected on method, whatever its scores.
+- 2026-12-10, hidden repeats (amendment 2). Seen first: batch 01 (opus and
+  sonnet) and the haiku control rerun. All three scored self-consistency
+  kappa 1.0 on aliased repeats. Two of the judges said they had found each
+  twin by its identical blurb and copied its grade. The prompt also told them
+  that some items appear twice. So an aliased repeat with its blurb measures
+  memory, not judgement. From batch 02 on:
+  - the second showing has the alias as its name, no other aliases, and no
+    blurb;
+  - the prompt no longer mentions repeats; it says that some items have no
+    blurb.
+
+  The self-consistency of batch 01 and of the control runs is reported as
+  "not informative". The floors are unchanged. The haiku control rerun passed
+  the method audit and the controls, so haiku stays as the third-vote judge.
