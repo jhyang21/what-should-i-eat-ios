@@ -1,0 +1,14 @@
+*.xcodeproj/
+DerivedData/
+.DS_Store
+Config/Secrets.xcconfig
+.build/
+.swiftpm/
+node_modules/
+supabase/.temp/
+.claude/worktrees/
+.env
+*.p8
+
+# No Gemfile.lock is committed: a lock made on Windows breaks macOS runners.
+Gemfile.lock

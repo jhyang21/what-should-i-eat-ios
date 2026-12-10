@@ -1,0 +1,67 @@
+# CLAUDE.md — what-should-i-eat-ios
+
+## What this is
+
+"What Should I Eat?": a native SwiftUI iPhone app that picks a dish on the
+phone (works offline), then finds a nearby place to eat it. It replaces the
+Expo prototype `jhyang21/what-should-i-eat`, which is a functional
+reference only. This repo is **public** so macOS CI minutes are free.
+Never commit anything private.
+
+Bundle ID `com.immform.whatshouldieat`, team `SUFCW5V2QV`, iOS 26+,
+Swift 6 strict concurrency.
+
+Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
+(phase state; update it when a phase moves), `docs/engine-spec.md`.
+
+## Layout
+
+- `App/` — thin shell and composition root (`AppEnvironment.swift`).
+- `Packages/WSIEKit/` — all real code, layered:
+  `DishCatalogue`, `DishEngine` (Foundation only; also build on Linux) ←
+  `WSIEData` (GRDB) ← `WSIEServices` ← `WSIEDesign` ← `WSIEFeatures`.
+- `UITests/` — the screenshot tour.
+- `supabase/functions/wsie_*` — edge functions on the shared `relora-prod`
+  project. Every object carries the `wsie_` prefix.
+- `design/` — tokens and mockups. `scripts/` — generators and checks.
+
+## Invariants
+
+- **Never commit an `.xcodeproj` or secrets.** XcodeGen builds the project
+  from `project.yml`. CI writes `Config/Secrets.xcconfig`.
+- **No local Xcode.** Authored on Windows. The engine targets test in WSL
+  (`swift test`); everything else is checked by GitHub Actions. One push
+  per layer or feature; fix every error from a run in one commit.
+- **Engine purity.** `DishCatalogue` and `DishEngine` import Foundation
+  only, never read the system clock or system RNG, and sort dictionary
+  keys before iterating. Same seed → same trace.
+- **Diet safety.** Diet and allergen facts are derived from ingredients,
+  never hand-set. No API returns a "safe" boolean. Copy always says
+  "typical recipe; confirm with the restaurant".
+- **Yelp terms.** Yelp is called only from the edge function. Store no
+  Yelp content past 24 hours except business IDs. Show the Yelp logo, Yelp
+  star images, review count and a link. Never mix Yelp ratings with other
+  ratings. Never pass Yelp content to a generative model.
+- **Design.** No literal colors, sizes or durations in views; use
+  `WSIEDesign` tokens. Only `WSIEDesign` reads Reduce Motion. Every new
+  screen state gets a tour entry and passes the accessibility audit.
+- **Kit tests never touch the network.** HTTP goes through an injected
+  `Transport`.
+- **Edge functions:** modules stay import-safe; deploy only `wsie_*`.
+- Build number = `github.run_number`. Bump `MARKETING_VERSION` in
+  `project.yml` before a TestFlight run that ships new work.
+- match does not create App IDs. Never `match nuke`; the certificates repo
+  is shared with Relora and TidyNote.
+- `docs/compile-risk.md`: add an entry (file:line) for every SDK call
+  written from memory; delete it once it compiles in CI.
+
+## Definition of done for a PR
+
+1. Local tests green (WSL `swift test`, `deno test`).
+2. `/simplify` pass by an agent that did not write the code.
+3. Blind review by a fresh agent (diff and description only).
+4. CI green; screenshot workflow green for UI changes.
+5. Screenshots inspected; the PR body lists each state viewed.
+6. `docs/compile-risk.md` updated.
+
+One writer per branch. No attribution lines in commits or PRs.
