@@ -1,8 +1,9 @@
-"""Load the dish catalogue from a folder or from a git ref.
+"""Load the dish catalogue.
 
-The research branch does not carry the catalogue; it lives on
-`catalogue-foundations`. `load()` reads it straight from git so any clone can
-run the experiments without copying data.
+Default: the shared bench's snapshot (`research/engine-next/data/catalogue`),
+so the prototype and the harness read the same 419 dishes. A folder or a git
+ref can be named instead (env `WSIE_CATALOGUE`). `from_bench` wraps a
+catalogue the harness hands to `make_engine`.
 """
 import json
 import os
@@ -10,6 +11,7 @@ import subprocess
 
 CATALOGUE_PATH = "Packages/WSIEKit/Catalogue"
 DEFAULT_REF = "origin/catalogue-foundations"
+BENCH_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "catalogue")
 
 
 def _repo_root():
@@ -46,6 +48,11 @@ class Catalogue:
         return len(self.dishes)
 
 
+def from_bench(bench_catalogue):
+    """The harness catalogue (bench.catalogue.Catalogue) as this module's type."""
+    return Catalogue(bench_catalogue.dishes, bench_catalogue.enums, list(bench_catalogue.ingredients.values()))
+
+
 def _dish_list(text):
     d = json.loads(text)
     return d if isinstance(d, list) else d.get("dishes", [])
@@ -54,7 +61,7 @@ def _dish_list(text):
 def load(source=None):
     """`source` is a folder holding `enums.json` and `dishes/`, or a git ref.
     Default: env `WSIE_CATALOGUE`, else the `catalogue-foundations` branch."""
-    source = source or os.environ.get("WSIE_CATALOGUE") or DEFAULT_REF
+    source = source or os.environ.get("WSIE_CATALOGUE") or (BENCH_DIR if os.path.isdir(BENCH_DIR) else DEFAULT_REF)
     if os.path.isdir(source):
         def read(rel):
             with open(os.path.join(source, rel), encoding="utf-8") as f:
