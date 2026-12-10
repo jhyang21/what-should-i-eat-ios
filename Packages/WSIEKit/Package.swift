@@ -20,7 +20,7 @@ var products: [Product] = [
 var dependencies: [Package.Dependency] = []
 
 var targets: [Target] = [
-    .target(name: "DishCatalogue"),
+    .target(name: "DishCatalogue", resources: [.copy("Resources/catalogue.json")]),
     .target(name: "DishEngine", dependencies: ["DishCatalogue"]),
     .executableTarget(name: "catalogue-lint", dependencies: ["DishCatalogue"]),
     .executableTarget(name: "wsie-sim", dependencies: ["DishCatalogue", "DishEngine"]),
