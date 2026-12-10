@@ -40,3 +40,14 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 - 2026-12-10: edge functions cap Yelp at 150 calls a day by default
   (`WSIE_YELP_DAILY_CAP`), fail closed, and store install IDs only as a
   keyed hash.
+- 2026-12-10: allergen audit applied to the vocabulary (branch
+  `catalogue-foundations`, a3f2226): 18 classes, 12 presets (adds
+  fish-free, sesame-free), restrictions are data in `enums.json`,
+  `base` flag on ingredients, kosher blocks meat with fish and
+  non-kosher fish, vegetarian shows a rennet notice. Halal does not
+  count fermentation alcohol (soy sauce, miso). Spec updated (fe1fc93).
+- 2026-12-10: design system for Plateful on branch `design-directions`
+  (b414079): tokens, generator, glyph set, DesignDoc. Haptics player
+  lives in `WSIEDesign`. Swift not compiled yet.
+- 2026-12-10: edge functions at b01581b, 122 tests pass; PR waits on the
+  scaffold merge (CI job goes into `ci.yml`).
