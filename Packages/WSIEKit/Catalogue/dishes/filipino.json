@@ -135,7 +135,7 @@
     "garlic",
     "soy_sauce",
     "fish_sauce",
-    "chicken_stock",
+    "asian_chicken_stock",
     "calamansi",
     "vegetable_oil"
    ],
@@ -144,7 +144,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "sesame_free",
     "nut_free"
    ],

@@ -611,7 +611,7 @@
     "egg_noodle",
     "chicken",
     "coconut_milk",
-    "chicken_stock",
+    "asian_chicken_stock",
     "red_curry_paste",
     "curry_powder",
     "turmeric",
@@ -687,7 +687,7 @@
    "popularity": 0.6,
    "availability": 5,
    "ingredients": [
-    "chicken_stock",
+    "asian_chicken_stock",
     "shrimp",
     "mushroom",
     "lemongrass",
@@ -706,7 +706,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -767,7 +766,7 @@
    "popularity": 0.6,
    "availability": 5,
    "ingredients": [
-    "chicken_stock",
+    "asian_chicken_stock",
     "coconut_milk",
     "chicken",
     "mushroom",
@@ -786,7 +785,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "sesame_free",
     "halal"
    ],

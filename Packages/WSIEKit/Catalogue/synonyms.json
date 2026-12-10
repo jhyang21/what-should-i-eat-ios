@@ -115,7 +115,7 @@
     {"term": "chestnuts", "ingredients": ["chestnut"], "classes": []},
     {
       "term": "chicken",
-      "ingredients": ["chicken", "chicken_bouillon", "chicken_liver", "chicken_nugget", "chicken_stock", "enchilada_sauce", "hot_dog", "mole_sauce", "pate", "schmaltz", "tamale_dough", "tomato_bouillon"],
+      "ingredients": ["asian_chicken_stock", "chicken", "chicken_bouillon", "chicken_liver", "chicken_nugget", "chicken_stock", "enchilada_sauce", "hot_dog", "mole_sauce", "pate", "schmaltz", "tamale_dough", "tomato_bouillon"],
       "classes": ["poultry"]
     },
     {"term": "chickpea", "ingredients": ["chickpea", "chickpea_flour", "hummus"], "classes": []},

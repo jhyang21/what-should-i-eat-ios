@@ -140,7 +140,7 @@
     "dried_chile",
     "scallion",
     "broccoli",
-    "chicken_stock",
+    "asian_chicken_stock",
     "sesame_oil"
    ],
    "mayContain": [],
@@ -222,11 +222,9 @@
     "celery",
     "vegetable_oil",
     "sesame_oil",
-    "chicken_stock"
+    "asian_chicken_stock"
    ],
-   "mayContain": [
-    "egg"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -296,11 +294,9 @@
     "ginger",
     "sesame_oil",
     "vegetable_oil",
-    "chicken_stock"
+    "asian_chicken_stock"
    ],
-   "mayContain": [
-    "egg"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -369,7 +365,7 @@
     "chili_oil",
     "soy_sauce",
     "shaoxing_wine",
-    "chicken_stock",
+    "asian_chicken_stock",
     "cornstarch",
     "garlic",
     "ginger",
@@ -383,7 +379,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "fish_free"
    ],
    "search": {
@@ -451,7 +446,7 @@
     "sesame_oil",
     "vegetable_oil",
     "garlic",
-    "chicken_stock"
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -744,12 +739,10 @@
     "peanut",
     "sugar",
     "shaoxing_wine",
-    "chicken_stock",
+    "asian_chicken_stock",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "egg"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
@@ -816,7 +809,7 @@
    "availability": 5,
    "ingredients": [
     "pork_bone_broth",
-    "chicken_stock",
+    "asian_chicken_stock",
     "pork",
     "egg",
     "tofu",
@@ -890,7 +883,7 @@
    "availability": 5,
    "ingredients": [
     "pork_bone_broth",
-    "chicken_stock",
+    "asian_chicken_stock",
     "wonton_wrapper",
     "ground_pork",
     "shrimp",
@@ -1433,12 +1426,13 @@
     "cornstarch",
     "chicken_bouillon"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "fish_free"
    ],
    "search": {
@@ -1651,7 +1645,7 @@
    "availability": 3,
    "ingredients": [
     "beef_tallow",
-    "chicken_stock",
+    "asian_chicken_stock",
     "chili_oil",
     "doubanjiang",
     "sichuan_peppercorn",

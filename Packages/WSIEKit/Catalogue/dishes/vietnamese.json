@@ -138,7 +138,7 @@
    "popularity": 0.6,
    "availability": 5,
    "ingredients": [
-    "chicken_stock",
+    "asian_chicken_stock",
     "rice_noodle",
     "chicken",
     "onion",
@@ -162,7 +162,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "shellfish_free",
     "sesame_free",
     "halal"
@@ -257,7 +256,8 @@
     "nuoc_cham",
     "shrimp_paste",
     "beef_bone_broth",
-    "chicken_stock"
+    "chicken_stock",
+    "asian_chicken_stock"
    ],
    "claims": [
     "egg_free",

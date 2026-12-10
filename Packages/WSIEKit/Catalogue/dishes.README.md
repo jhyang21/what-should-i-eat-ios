@@ -183,7 +183,7 @@ Do not repeat a class the dish already gets another way; the checker rejects it.
 - A listed ingredient contains them.
 - A listed ingredient carries its own `mayContain` (see below).
 
-Some ingredients in `ingredients.json` carry their own `mayContain`: classes that many kitchens' version holds and others' does not. Restaurant stock is often made from a base, so `chicken_stock`, `beef_stock`, `vegetable_stock`, `fish_stock` and `seafood_stock` carry `gluten`, `soy` and `dairy`, and so does `tamale_dough`, which is beaten with stock. `pie_crust` and `cornbread` carry `pork` and `meat` for lard or bacon fat. The checker folds these into the dish's `mayContain`. A dish that lists a Western stock therefore never claims `gluten_free`, `soy_free` or `dairy_free`. If a kitchen is known to make its stock from scratch, you still list the stock; the fold stays.
+Some ingredients in `ingredients.json` carry their own `mayContain`: classes that many kitchens' version holds and others' does not. Restaurant stock is often made from a base, so `chicken_stock`, `beef_stock`, `vegetable_stock`, `fish_stock` and `seafood_stock` carry `gluten`, `soy` and `dairy`, and so does `tamale_dough`, which is beaten with stock. Asian restaurant dishes use `asian_chicken_stock` instead of `chicken_stock`: it is made with chicken powder, so it also carries `egg`. `pie_crust` and `cornbread` carry `pork` and `meat` for lard or bacon fat. The checker folds these into the dish's `mayContain`. A dish that lists a Western stock therefore never claims `gluten_free`, `soy_free` or `dairy_free`. If a kitchen is known to make its stock from scratch, you still list the stock; the fold stays.
 
 ### `crossContact`
 

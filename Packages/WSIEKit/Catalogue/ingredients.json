@@ -76,6 +76,14 @@
     {"id": "artichoke", "name": "Artichoke", "classes": []},
     {"id": "arugula", "name": "Arugula", "classes": []},
     {"id": "asafoetida", "name": "Asafoetida", "classes": ["gluten"], "notes": "Hing powder is usually cut with wheat flour."},
+    {
+      "id": "asian_chicken_stock",
+      "name": "Asian chicken stock",
+      "classes": ["poultry", "animal_product"],
+      "base": true,
+      "mayContain": ["gluten", "dairy", "egg", "soy"],
+      "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
     {"id": "asparagus", "name": "Asparagus", "classes": []},
     {"id": "avocado", "name": "Avocado", "classes": []},
     {
