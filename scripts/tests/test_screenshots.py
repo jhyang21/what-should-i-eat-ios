@@ -68,6 +68,16 @@ class PickSimulator(unittest.TestCase):
             pick_simulator.choose(self.listing(), {"big": PROFILES["big"]}, "large")
         self.assertIn("iPhone Mid", str(caught.exception))
 
+    def test_nested_capability_keys_are_read(self):
+        plists = {"capabilities.plist": {"capabilities": {"ScreenDimensionsCapability": {
+            "main-screen-width": 1206, "main-screen-height": 2622, "main-screen-scale": 3}}}}
+        self.assertEqual(pick_simulator.screen_points(plists), (402.0, 874.0))
+
+    def test_missing_size_names_the_keys_it_saw(self):
+        with self.assertRaises(pick_simulator.PickError) as caught:
+            pick_simulator.choose(self.listing(), {**PROFILES, "mid": {"profile.plist": {"modelIdentifier": "x"}}}, "large")
+        self.assertIn("profile.plist.modelIdentifier", str(caught.exception))
+
     def test_runtime_versions_parse(self):
         self.assertEqual(pick_simulator.ios_version(RT26), (26, 2, 0))
         self.assertEqual(pick_simulator.ios_version(RT26 + "-1"), (26, 2, 1))

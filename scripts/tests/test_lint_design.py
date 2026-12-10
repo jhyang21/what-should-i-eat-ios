@@ -129,7 +129,7 @@ class Exemptions(unittest.TestCase):
 
 
 class GalleryWrap(unittest.TestCase):
-    """Gallery files must be wrapped whole in #if DEBUG."""
+    """Every line of gallery code must sit inside a #if DEBUG block."""
 
     def lint_gallery(self, source):
         with tempfile.TemporaryDirectory() as tmp:

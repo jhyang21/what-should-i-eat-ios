@@ -176,11 +176,12 @@ can use them. For generated files, fix `scripts/gen_tokens.py` or
     UICTContentSizeCategoryAccessibilityXL` as a launch argument sets AX3
     for the app under test.
 27. `scripts/screenshots/pick_simulator.py:25` — reads screen size from each
-    device type's `Contents/Resources/profile.plist` keys
-    `mainScreenWidth`, `mainScreenHeight`, `mainScreenScale`, and joins
-    devices to types by `deviceTypeIdentifier` in `simctl list -j`. Not
-    confirmed against current Xcode; the script stops and names the device
-    if a key is missing.
+    device type's `Contents/Resources/profile.plist` or
+    `capabilities.plist`, searching at any depth for main screen width,
+    height and scale keys in any spelling, and joins devices to types by
+    `deviceTypeIdentifier` in `simctl list -j`. The first CI run showed
+    `profile.plist` on the current Xcode has no `mainScreen*` keys. If no
+    key is found, the script stops and prints the keys it did see.
 28. `.github/workflows/screenshots.yml` — `simctl bootstatus -b`,
     `simctl status_bar <udid> override ...`; `run_tour.sh` —
     `simctl ui <udid> appearance`.

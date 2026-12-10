@@ -15,7 +15,7 @@ Fails (exit 1) when a view file:
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
   - has copy (a string literal) that makes a diet claim: "safe", "free
     from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety),
-  - is a gallery file with code outside `#if DEBUG` (wrap it whole), or
+  - is a gallery file with a line of code outside a `#if DEBUG` block, or
     names a gallery symbol outside a `#if DEBUG` block, so no gallery code
     reaches Release,
 
@@ -193,7 +193,7 @@ def check_debug_wrap(code):
     a `#if DEBUG`. Reports the first line that does not."""
     for line_no, (line, in_debug) in enumerate(zip(code.split("\n"), debug_flags(code)), start=1):
         if line.strip() and not in_debug:
-            return [(line_no, "gallery code outside #if DEBUG; wrap the whole file in #if DEBUG ... #endif")]
+            return [(line_no, "gallery code outside #if DEBUG; put it inside a #if DEBUG block")]
     return []
 
 

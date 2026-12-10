@@ -104,6 +104,7 @@ jobs:
           echo "Tour on ${{ steps.sim.outputs.name }}, ${{ steps.sim.outputs.runtime }}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build app and UI tests (unsigned)
+        id: build
         run: |
           set -euo pipefail
           mkdir -p build/logs build/results
@@ -127,9 +128,9 @@ jobs:
           ONLY: ${{ inputs.only }}
 
       # Runs even if the first configuration failed, so one run shows every
-      # problem.
+      # problem; not when there is nothing built to run.
       - name: Tour ${{ matrix.second.config }}
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: bash scripts/screenshots/run_tour.sh
         env:
           UDID: ${{ steps.sim.outputs.udid }}

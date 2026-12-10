@@ -439,7 +439,7 @@ These rules are enforced by checks, not by review.
   - `withAnimation`, named animation curves and any Reduce Motion read
     outside `Motion.swift`;
   - diet claim words in copy (section 2, Diet note);
-  - gallery code outside `#if DEBUG` (each gallery file is wrapped whole),
+  - a line of gallery code outside a `#if DEBUG` block (one block or several per file),
     or a gallery name outside a `#if DEBUG` block.
 
   A real exception takes `// design-lint: allow <reason>` on its line; a
