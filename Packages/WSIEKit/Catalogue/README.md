@@ -4,15 +4,42 @@ These files are the shared vocabulary for every dish file. `docs/engine-spec.md`
 
 ## Files
 
-**`enums.json`** holds every closed list a dish may use: 24 cuisines (each with a tier, A or B, and a family), the 8 cuisine families, courses, formats, slots, textures, proteins, seasons, the 8 attributes with their ranges, the 16 allergen classes, and the 10 restriction presets. Each preset lists the classes it excludes, whether `adaptable` may pass it, whether it is an allergy, and its search qualifier. Kosher adds two fields beyond the class list: `excludesTogether` (a dish fails if it contains meat or poultry together with dairy) and `excludesIngredients` (catfish, eel, gelatin, marshmallow; finned fish without scales and gelatin of unknown source). Halal and kosher never claim certification. `cuisineMayContain` gives the classes that every dish of a cuisine gets in `mayContain` by default.
+**`enums.json`** holds every closed list a dish may use: 24 cuisines (each with a tier, A or B, and a family), the 8 cuisine families, courses, formats, slots, textures, proteins, seasons, the 8 attributes with their ranges, the 18 allergen classes, and the 12 restriction presets. `cuisineMayContain` gives the classes that every dish of a cuisine gets in `mayContain` by default.
 
-**`ingredients.json`** is the only place classes come from. Each entry has a snake_case `id`, a display `name`, its `classes`, and `notes` where a class is not obvious. Classes describe the ingredient as a typical US restaurant buys or makes it, not the purest form. Two conventions hold everywhere: any `pork` or `beef` ingredient also carries `meat` (`meat` means mammal meat; `poultry` is separate), and every animal-derived ingredient carries `animal_product`. `shellfish` covers crustaceans and molluscs. Composite items (sauces, pastes, doughs, breads, stocks) carry the classes of their usual recipe, so listing the composite is safe by default.
+Each preset lists the classes it `excludes`, whether `adaptable` may pass it, whether it is an `allergy`, its search qualifier, and a `disclosure`: the line the app shows with every result for that preset. Some presets add fields:
 
-**`synonyms.json`** maps words a user types in the custom-restriction box to ingredient ids and classes. Each entry is one lower-case `term`; plurals and common misspellings are separate entries. An entry may name ingredients, classes, or both. A term that maps to nothing here produces the "we could not match this" notice.
+- `note` explains a limit of the preset to authors and reviewers.
+- `notices` is a list of `{class, text}`. When a dish contains that class, the app shows the text next to the dish. It never filters on a notice. Vegetarian uses it for `animal_rennet`: "Often made with animal rennet."
+- `excludesTogether` (kosher only) lists class pairs that may not meet in one dish: meat with dairy, poultry with dairy, and meat with fish.
 
-**`hidden-ingredients.json`** holds lint rules for ingredients that a dish name hides (Thai curry has fish sauce; refried beans have lard). A rule's `match` uses the fields `cuisines`, `formats`, `courses`, `nameKeywords` and `ingredientsAny`; fields combine with AND, values inside a field with OR. `nameKeywords` match case-insensitively as whole words or phrases against the dish name and aliases. `require` is a list of groups. A group passes when the dish lists any id in the group as an ingredient, or when every id in the group is in `absentChecked`. Every group must pass, or the dish fails lint.
+Halal and kosher never claim certification; their disclosures say so.
 
-**`sentinels.json`** holds words that, when found in a dish name or alias, demand a class. Matching is case-insensitive and whole-word, with an optional plural `s` or `es`. `require` is a list of class groups; each group passes when the dish contains (derives from its ingredients) any class in it. A hit inside one of the `exceptions` phrases is skipped ("cauliflower wings", "wine vinegar"). A sentinel failure means the ingredient list is wrong, not that the sentinel is.
+**`ingredients.json`** is the only place classes come from. Each entry has a snake_case `id`, a display `name`, its `classes`, `base: true` where it applies (see rule 8), and `notes` where a class is not obvious. Classes describe the ingredient as a typical US restaurant buys or makes it, not the purest form. These conventions hold everywhere:
+
+- Any `pork` or `beef` ingredient also carries `meat`. `meat` is the flesh or fat of any land animal other than poultry, including reptiles, amphibians and insects (alligator, frog, snails, grasshoppers). `poultry` is separate.
+- Every animal-derived ingredient carries `animal_product`.
+- `shellfish` covers crustaceans and molluscs. Sea urchin, sea cucumber, snails and insects also carry it, to be safe; insects cross-react with crustacean allergy.
+- `nonkosher_fish` marks fish without both fins and scales (catfish, eel, sturgeon caviar, swordfish, shark, monkfish) and products made from them. It always comes with `fish`.
+- `animal_rennet` marks cheese made with animal rennet by rule or custom (parmesan, pecorino, gruyère, grana padano, gorgonzola, manchego) and products made with it. It always comes with `dairy`. No preset excludes it.
+- Composite items (sauces, pastes, doughs, breads, stocks) carry the classes of their usual recipe, so listing the composite is safe by default.
+
+Some things are deliberately not counted:
+
+- Ethanol from fermentation or added as a preservative in naturally fermented sauces (soy sauce, miso, vinegar) is not `alcohol`. Extracts, wines, mirin and sake in a recipe are.
+- Highly refined soybean oil is not `soy`.
+- Bone-char sugar and wine or beer fining agents (gelatin, isinglass, egg white, casein) are out of scope for vegan and vegetarian.
+
+**`synonyms.json`** maps words a user types in the custom-restriction box to ingredient ids and classes. Each entry is one lower-case `term` with accents folded; plurals and common misspellings are separate entries. An entry may name ingredients, classes, or both. Before lookup the engine normalizes the typed text: lower-case it, fold accents (é → e), and collapse spaces. It looks the result up as is. If that fails, it strips a leading "no " and a trailing " allergy", " intolerance", "-free" or " free", then looks up again. A term that still maps to nothing produces the "we could not match this" notice.
+
+**`hidden-ingredients.json`** holds lint rules for ingredients that a dish name hides (Thai curry has fish sauce; refried beans have lard). A rule's `match` uses the fields `cuisines`, `formats`, `courses`, `nameKeywords` and `ingredientsAny`; fields combine with AND, values inside a field with OR. `nameKeywords` use the name matcher below against the dish name and aliases. `require` is a list of groups. A group passes when the dish lists any id in the group as an ingredient, or when every id in the group is in `absentChecked`. Every group must pass, or the dish fails lint.
+
+**`sentinels.json`** holds words that, when found in a dish name or alias, demand a class. `require` is a list of class groups; each group passes when the dish contains (derives from its ingredients) any class in it. A hit that lies inside one of the `exceptions` phrases is skipped ("cauliflower wings", "wine vinegar"). A sentinel failure means the ingredient list is wrong, not that the sentinel is.
+
+**The name matcher** (sentinels, their exceptions, and `nameKeywords`):
+
+1. Normalize the text: lower-case, fold accents (flambé → flambe, jamón → jamon), turn every character other than a–z, 0–9 and the apostrophe into a space, and collapse spaces. Hyphens become spaces, so "chicken-fried" reads "chicken fried". Words, exceptions and keywords in these files are stored already normalized.
+2. A word or phrase `w` matches when one of its forms appears with no letter, digit or apostrophe on either side. The forms are `w`, `w` + s, `w` + es, `w` + ed and `w` + d; when `w` ends in y, also `w` minus y + ies and + ied (anchovy → anchovies, curry → curries). For a phrase the forms apply to its last word.
+3. Exceptions match with the same forms. A word hit is skipped only when it lies wholly inside an exception hit.
 
 **`questions.json`** is the question bank. `questions.README.md` states the match grammar, the option roles and the price-table rule.
 
@@ -22,13 +49,13 @@ These files are the shared vocabulary for every dish file. `docs/engine-spec.md`
 2. **Use the composite when one exists.** Write `soy_sauce`, `chicken_stock`, `red_curry_paste`, `flour_tortilla`, not their parts. The composite already carries its hidden classes.
 3. **Never set diet facts by hand.** No `vegan`, `contains` or class field on a dish. Classes come only from ingredients. `claims` must match what the ingredients derive.
 4. **`absentChecked` is a promise.** Put an id there only when you have confirmed the typical recipe does not use it (vegetable stock instead of chicken stock, oil instead of lard). It satisfies a hidden-ingredient group only if every id in that group is listed. Never use it to silence lint.
-5. **Stock and bouillon.** Soups, braises, rice and sauces made "with stock" use a named stock. If the typical kitchen uses a base or cube, list `chicken_bouillon` or `beef_bouillon`, which carry gluten, soy and dairy. Use `vegetable_stock` only when the dish is known to use it.
-6. **Shared fryers and woks.** Deep-fried dishes from places that also fry breaded items add `gluten` to `mayContain`. Wok dishes from kitchens that use soy sauce add `soy` and `gluten` to `mayContain`. Use the same rule for other shared equipment you know of.
-7. **Cuisine defaults are automatic.** Do not repeat `cuisineMayContain` classes by hand; the engine adds them. Add other `mayContain` classes the dish itself needs.
-8. **`adaptable` is for vegetarian and vegan only.** Use it when a typical restaurant will drop the item on request ("hold the bacon"). It never helps an allergy.
+5. **Stock and bouillon.** Soups, braises, rice and sauces made "with stock" use a named stock. If the typical kitchen uses a base or cube, list `chicken_bouillon` or `beef_bouillon`, which carry gluten, soy and dairy. Use `vegetable_stock` only when the dish is known to use it. Mexican and Salvadoran rice, beans, salsa-led dishes and soups must list `chicken_bouillon` or name it in `absentChecked`. Use `dashi` (instant, carries dairy) unless the kitchen is known to make dashi from kombu and bonito; then use `dashi_scratch`.
+6. **Shared fryers and woks.** Deep-fried dishes from places that also fry breaded items add `gluten` to `mayContain`. Wok dishes from kitchens that use soy sauce add `soy` and `gluten` to `mayContain`. Use the same rule for other shared equipment you know of. (A later lint may warn when a fried, crispy, tempura or katsu dish from such a kitchen lacks `gluten` in `mayContain`.)
+7. **Cuisine defaults are automatic.** Do not repeat `cuisineMayContain` classes by hand; the engine adds them. Add other `mayContain` classes the dish itself needs. Peanut is not a cuisine default for Peruvian or Mexican food; rules such as `ocopa` and `salvadoran_horchata` catch the dishes that use it.
+8. **`adaptable` is for vegetarian and vegan only.** Use it when a typical restaurant will drop the item on request ("hold the bacon"). It never helps an allergy. `adaptable.remove` may name only ingredients without `base: true`. Stocks, broths, sauces, pastes, fats, doughs and batters are `base`: they are cooked into the dish and cannot be held. Lint fails a dish whose `adaptable.remove` names a `base` ingredient.
 9. **Unknown ingredient means stop.** If an ingredient is not in `ingredients.json`, add it there first, with classes and a note, in its own change. Do not pick a near match.
-10. **Copy.** Any text shown to the user about diet says "typical recipe; confirm with the restaurant". Never write "safe", "free of" or "certified".
+10. **Copy.** Any text shown to the user about diet says "typical recipe; confirm with the restaurant". Never write "safe", "free of" or "certified". Each preset's `disclosure` is the approved wording.
 
 ## Changing these files
 
-The ids are referenced by every dish file, so never rename or delete an id without updating every reference. Adding a class to an ingredient is always allowed. Removing one needs a note on why the typical recipe does not use it.
+The ids are referenced by every dish file, so never rename or delete an id without updating every reference. Adding a class to an ingredient is always allowed. Removing one needs a note on why the typical recipe does not use it. A new ingredient that is a stock, broth, sauce, paste, fat, dough or batter gets `base: true`.

@@ -37,12 +37,14 @@
     {"id": "african", "label": "Ethiopian"}
   ],
   "cuisineMayContain": {
-    "chinese": ["peanut", "tree_nut"],
+    "chinese": ["peanut", "tree_nut", "sesame"],
     "indian": ["peanut", "tree_nut"],
     "thai": ["peanut", "tree_nut"],
     "vietnamese": ["peanut", "tree_nut"],
-    "taiwanese": ["peanut", "tree_nut"],
-    "middle_eastern": ["tree_nut"]
+    "taiwanese": ["peanut", "tree_nut", "sesame"],
+    "middle_eastern": ["tree_nut", "sesame"],
+    "korean": ["sesame"],
+    "japanese": ["sesame"]
   },
   "courses": ["main", "side", "snack", "dessert", "drink"],
   "formats": ["bowl", "noodles", "noodle_soup", "soup", "rice", "handheld", "plate", "salad", "bread", "shareable", "pastry"],
@@ -79,17 +81,17 @@
       "label": "Soy",
       "covers": "Soybeans and soy products: tofu, soy sauce, miso, edamame, soy lecithin. Highly refined soybean oil is not included."
     },
-    {"id": "fish", "label": "Fish", "covers": "Finfish and fish products: fish sauce, anchovy, dashi, bonito, Worcestershire."},
+    {"id": "fish", "label": "Fish", "covers": "Finfish and fish products: fish sauce, anchovy, dashi, bonito, roe, Worcestershire."},
     {
       "id": "shellfish",
       "label": "Shellfish",
-      "covers": "Crustaceans (shrimp, crab, lobster, crawfish) and molluscs (clams, mussels, oysters, scallops, squid, octopus), and their products such as shrimp paste and oyster sauce."
+      "covers": "Crustaceans (shrimp, crab, lobster, crawfish) and molluscs (clams, mussels, oysters, scallops, squid, octopus, snails), and their products such as shrimp paste and oyster sauce. Sea urchin, sea cucumber and insects are included to be safe; insects cross-react with crustacean allergy."
     },
     {"id": "sesame", "label": "Sesame", "covers": "Sesame seeds, sesame oil, tahini, za'atar."},
     {
       "id": "meat",
       "label": "Meat",
-      "covers": "Flesh or fat of mammals: beef, veal, pork, lamb, goat. Every beef or pork ingredient also carries meat. Gelatin counts."
+      "covers": "Flesh or fat of any land animal other than poultry, including reptiles, amphibians and insects: beef, veal, pork, lamb, goat, game, alligator, frog, turtle, snails, insects. Every beef or pork ingredient also carries meat. Gelatin counts."
     },
     {"id": "poultry", "label": "Poultry", "covers": "Chicken, turkey, duck and their stocks and fats."},
     {"id": "pork", "label": "Pork", "covers": "Pork and pork products: bacon, ham, lard, most sausages, most gelatin."},
@@ -104,7 +106,17 @@
       "label": "Animal product",
       "covers": "Anything taken from an animal. Every ingredient with an animal class also carries this; on its own it marks honey."
     },
-    {"id": "blood", "label": "Blood", "covers": "Animal blood and blood products: blood sausage, pork blood, duck blood."}
+    {"id": "blood", "label": "Blood", "covers": "Animal blood and blood products: blood sausage, pork blood, duck blood."},
+    {
+      "id": "nonkosher_fish",
+      "label": "Non-kosher fish",
+      "covers": "Fish without both fins and scales under Jewish law (catfish, eel, sturgeon and its caviar, swordfish, shark, monkfish) and products made from them. Always carried together with fish."
+    },
+    {
+      "id": "animal_rennet",
+      "label": "Animal rennet",
+      "covers": "Cheese made with calf, lamb or kid rennet by rule or custom (Parmigiano Reggiano, Pecorino Romano, Gruyère, Grana Padano, Gorgonzola, Manchego) and products made with it. Always carried together with dairy. No preset excludes it; vegetarian shows a notice."
+    }
   ],
   "restrictions": [
     {
@@ -113,7 +125,9 @@
       "excludes": ["meat", "poultry", "pork", "beef", "fish", "shellfish", "blood"],
       "adaptableAllowed": true,
       "allergy": false,
-      "searchQualifier": null
+      "searchQualifier": null,
+      "disclosure": "Typical recipe; confirm with the restaurant.",
+      "notices": [{"class": "animal_rennet", "text": "Often made with animal rennet."}]
     },
     {
       "id": "vegan",
@@ -121,7 +135,9 @@
       "excludes": ["meat", "poultry", "pork", "beef", "fish", "shellfish", "blood", "dairy", "egg", "animal_product"],
       "adaptableAllowed": true,
       "allergy": false,
-      "searchQualifier": null
+      "searchQualifier": null,
+      "disclosure": "Typical recipe; confirm with the restaurant.",
+      "note": "Bone-char sugar and wine or beer fining agents are not tracked."
     },
     {
       "id": "gluten_free",
@@ -129,18 +145,62 @@
       "excludes": ["gluten"],
       "adaptableAllowed": false,
       "allergy": true,
-      "searchQualifier": null
+      "searchQualifier": null,
+      "disclosure": "Typical recipe; confirm with the restaurant."
     },
-    {"id": "dairy_free", "label": "Dairy-free", "excludes": ["dairy"], "adaptableAllowed": false, "allergy": true, "searchQualifier": null},
-    {"id": "egg_free", "label": "Egg-free", "excludes": ["egg"], "adaptableAllowed": false, "allergy": true, "searchQualifier": null},
-    {"id": "soy_free", "label": "Soy-free", "excludes": ["soy"], "adaptableAllowed": false, "allergy": true, "searchQualifier": null},
+    {
+      "id": "dairy_free",
+      "label": "Dairy-free",
+      "excludes": ["dairy"],
+      "adaptableAllowed": false,
+      "allergy": true,
+      "searchQualifier": null,
+      "disclosure": "Typical recipe; confirm with the restaurant."
+    },
+    {
+      "id": "egg_free",
+      "label": "Egg-free",
+      "excludes": ["egg"],
+      "adaptableAllowed": false,
+      "allergy": true,
+      "searchQualifier": null,
+      "disclosure": "Typical recipe; confirm with the restaurant."
+    },
+    {
+      "id": "soy_free",
+      "label": "Soy-free",
+      "excludes": ["soy"],
+      "adaptableAllowed": false,
+      "allergy": true,
+      "searchQualifier": null,
+      "disclosure": "Typical recipe; highly refined soybean oil is not counted. Confirm with the restaurant."
+    },
+    {
+      "id": "fish_free",
+      "label": "Fish-free",
+      "excludes": ["fish"],
+      "adaptableAllowed": false,
+      "allergy": true,
+      "searchQualifier": null,
+      "disclosure": "Typical recipe; confirm with the restaurant."
+    },
     {
       "id": "shellfish_free",
       "label": "Shellfish-free",
       "excludes": ["shellfish"],
       "adaptableAllowed": false,
       "allergy": true,
-      "searchQualifier": null
+      "searchQualifier": null,
+      "disclosure": "Typical recipe; confirm with the restaurant."
+    },
+    {
+      "id": "sesame_free",
+      "label": "Sesame-free",
+      "excludes": ["sesame"],
+      "adaptableAllowed": false,
+      "allergy": true,
+      "searchQualifier": null,
+      "disclosure": "Typical recipe; confirm with the restaurant."
     },
     {
       "id": "nut_free",
@@ -148,7 +208,8 @@
       "excludes": ["peanut", "tree_nut"],
       "adaptableAllowed": false,
       "allergy": true,
-      "searchQualifier": null
+      "searchQualifier": null,
+      "disclosure": "Typical recipe; confirm with the restaurant."
     },
     {
       "id": "halal",
@@ -156,17 +217,19 @@
       "excludes": ["pork", "alcohol", "blood"],
       "adaptableAllowed": false,
       "allergy": false,
-      "searchQualifier": "halal"
+      "searchQualifier": "halal",
+      "disclosure": "No pork, alcohol or blood in the typical recipe. Meat is halal only if the restaurant says so; confirm with the restaurant.",
+      "note": "Naturally fermented sauces (soy sauce, miso, vinegar) are not counted as alcohol."
     },
     {
       "id": "kosher",
       "label": "Kosher",
-      "excludes": ["pork", "shellfish", "blood"],
+      "excludes": ["pork", "shellfish", "blood", "nonkosher_fish"],
       "adaptableAllowed": false,
       "allergy": false,
       "searchQualifier": "kosher",
-      "excludesTogether": [["meat", "dairy"], ["poultry", "dairy"]],
-      "excludesIngredients": ["catfish", "eel", "gelatin", "marshmallow"]
+      "disclosure": "Kosher-style: no pork, shellfish, blood or meat with dairy in the typical recipe. Not certified; confirm with the restaurant.",
+      "excludesTogether": [["meat", "dairy"], ["poultry", "dairy"], ["meat", "fish"]]
     }
   ]
 }

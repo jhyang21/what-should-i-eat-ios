@@ -43,7 +43,7 @@
     {
       "id": "milk_tea",
       "why": "Thai tea, boba and milk teas use milk, condensed milk or creamer (casein).",
-      "match": {"nameKeywords": ["thai tea", "thai iced tea", "milk tea", "bubble tea", "boba"]},
+      "match": {"nameKeywords": ["thai tea", "thai iced tea", "milk tea", "bubble tea", "boba", "chai", "masala chai", "chai latte"]},
       "require": [["milk", "condensed_milk", "evaporated_milk", "non_dairy_creamer"]]
     },
     {
@@ -89,14 +89,23 @@
       "id": "japanese_broth",
       "why": "Japanese soups and noodle broths are built on dashi (bonito).",
       "match": {"cuisines": ["japanese"], "formats": ["soup", "noodle_soup"]},
-      "require": [["dashi"]]
+      "require": [["dashi", "dashi_scratch"]]
     },
-    {"id": "miso_soup", "why": "Miso soup: dashi and miso.", "match": {"nameKeywords": ["miso soup"]}, "require": [["dashi"], ["miso"]]},
+    {
+      "id": "miso_soup",
+      "why": "Miso soup: dashi and miso.",
+      "match": {"nameKeywords": ["miso soup"]},
+      "require": [["dashi", "dashi_scratch"], ["miso"]]
+    },
     {
       "id": "ramen",
-      "why": "Ramen broth is pork, chicken or fish based; noodles are wheat, often with egg.",
+      "why": "Ramen broth is pork, chicken or fish based; noodles are wheat, often with egg; tare is soy sauce or miso.",
       "match": {"nameKeywords": ["ramen", "tonkotsu", "shoyu ramen", "tsukemen"]},
-      "require": [["pork_bone_broth", "chicken_stock", "beef_bone_broth", "dashi", "fish_stock", "seafood_stock"], ["ramen_noodle"]]
+      "require": [
+        ["pork_bone_broth", "chicken_stock", "beef_bone_broth", "dashi", "fish_stock", "seafood_stock", "dashi_scratch"],
+        ["ramen_noodle"],
+        ["soy_sauce", "miso", "tare"]
+      ]
     },
     {
       "id": "teriyaki",
@@ -142,9 +151,9 @@
     },
     {
       "id": "okonomiyaki",
-      "why": "Okonomiyaki and takoyaki: okonomi sauce, Kewpie, bonito.",
+      "why": "Okonomiyaki and takoyaki: wheat batter, egg, okonomi sauce, Kewpie, bonito.",
       "match": {"nameKeywords": ["okonomiyaki", "takoyaki"]},
-      "require": [["okonomiyaki_sauce"], ["kewpie_mayo", "mayonnaise"], ["bonito_flakes"]]
+      "require": [["okonomiyaki_sauce"], ["kewpie_mayo", "mayonnaise"], ["bonito_flakes"], ["egg"], ["wheat_flour"]]
     },
     {
       "id": "poke",
@@ -162,7 +171,7 @@
       "id": "tteokbokki",
       "why": "Tteokbokki: fish cakes, anchovy broth, gochujang.",
       "match": {"cuisines": ["korean"], "nameKeywords": ["tteokbokki", "topokki", "ddukbokki", "rice cake"]},
-      "require": [["fish_cake"], ["anchovy_broth", "dashi"], ["gochujang"]]
+      "require": [["fish_cake"], ["anchovy_broth", "dashi", "dashi_scratch"], ["gochujang"]]
     },
     {
       "id": "korean_marinade",
@@ -190,9 +199,9 @@
     },
     {
       "id": "chinese_wok",
-      "why": "Chinese and Taiwanese wok and braised dishes use soy sauce and rice wine.",
+      "why": "Chinese and Taiwanese wok and braised dishes use soy sauce and rice wine. Brown-sauce stir-fries use oyster sauce; state it or confirm it is absent.",
       "match": {"cuisines": ["chinese", "taiwanese"], "courses": ["main"], "formats": ["noodles", "rice", "plate", "bowl"]},
-      "require": [["soy_sauce", "oyster_sauce", "dark_soy_sauce"], ["shaoxing_wine", "rice_wine", "cooking_wine"]]
+      "require": [["soy_sauce", "oyster_sauce", "dark_soy_sauce"], ["shaoxing_wine", "rice_wine", "cooking_wine"], ["oyster_sauce"]]
     },
     {
       "id": "lo_mein",
@@ -228,11 +237,11 @@
     },
     {
       "id": "dumplings",
-      "why": "Dumpling wrappers are wheat.",
+      "why": "Dumpling wrappers are wheat flour or wheat starch.",
       "match": {
-        "nameKeywords": ["dumpling", "dumplings", "potsticker", "potstickers", "gyoza", "wonton", "wontons", "jiaozi", "mandu", "momo", "momos", "xiao long bao", "siu mai", "shumai"]
+        "nameKeywords": ["dumpling", "dumplings", "potsticker", "potstickers", "gyoza", "wonton", "wontons", "jiaozi", "mandu", "momo", "momos", "xiao long bao", "siu mai", "shumai", "har gow", "ha gow", "crystal dumpling"]
       },
-      "require": [["dumpling_wrapper", "wonton_wrapper", "wheat_flour"]]
+      "require": [["dumpling_wrapper", "wonton_wrapper", "wheat_flour", "wheat_starch"]]
     },
     {
       "id": "soup_dumplings",
@@ -272,8 +281,8 @@
     },
     {
       "id": "indian_main_dairy",
-      "why": "Indian curries and mains are usually cooked in ghee or finished with butter, cream or yogurt.",
-      "match": {"cuisines": ["indian"], "courses": ["main"]},
+      "why": "Indian curries, dals and starters are usually cooked in ghee or finished with butter, cream or yogurt.",
+      "match": {"cuisines": ["indian"], "courses": ["main", "side", "snack"]},
       "require": [["ghee", "butter", "cream", "yogurt", "milk"]]
     },
     {
@@ -318,7 +327,7 @@
     {
       "id": "refried_beans",
       "why": "Refried beans are usually cooked with lard.",
-      "match": {"nameKeywords": ["refried", "frijoles refritos", "bean burrito", "bean and cheese", "bean & cheese", "pupusa", "pupusas"]},
+      "match": {"nameKeywords": ["refried", "frijoles refritos", "bean burrito", "bean and cheese", "bean cheese", "pupusa", "pupusas"]},
       "require": [["lard", "refried_beans"]]
     },
     {
@@ -378,14 +387,14 @@
     },
     {
       "id": "huancaina",
-      "why": "Huancaína and ocopa sauces: cheese, evaporated milk, crackers.",
-      "match": {"nameKeywords": ["huancaina", "huancaína", "ocopa"]},
+      "why": "Huancaína sauce: cheese, evaporated milk, crackers.",
+      "match": {"nameKeywords": ["huancaina"]},
       "require": [["huancaina_sauce"]]
     },
     {
       "id": "aji_de_gallina",
       "why": "Ají de gallina: bread, evaporated milk, cheese and pecans or walnuts.",
-      "match": {"nameKeywords": ["aji de gallina", "ají de gallina"]},
+      "match": {"nameKeywords": ["aji de gallina"]},
       "require": [["white_bread", "saltine_cracker"], ["evaporated_milk", "milk"], ["pecan", "walnut", "peanut"]]
     },
     {
@@ -436,7 +445,7 @@
       "id": "braises_wine",
       "why": "Stews, ragù and braises are often cooked with wine or beer.",
       "match": {
-        "nameKeywords": ["stew", "braised", "ragu", "ragù", "bolognese", "short rib", "short ribs", "pot roast", "osso buco", "ropa vieja", "carbonnade"]
+        "nameKeywords": ["stew", "braised", "ragu", "bolognese", "short rib", "short ribs", "pot roast", "osso buco", "ropa vieja", "carbonnade"]
       },
       "require": [["white_wine", "red_wine", "cooking_wine", "marsala", "sherry", "brandy", "beer", "shaoxing_wine", "rice_wine", "bolognese"]]
     },
@@ -449,7 +458,7 @@
     {
       "id": "french_onion",
       "why": "French onion soup: beef stock, wine or sherry, gruyère, bread.",
-      "match": {"nameKeywords": ["french onion", "onion soup", "soupe à l'oignon"]},
+      "match": {"nameKeywords": ["french onion", "onion soup", "soupe a l'oignon"]},
       "require": [
         ["beef_stock", "beef_bone_broth"],
         ["white_wine", "red_wine", "sherry", "brandy"],
@@ -460,7 +469,7 @@
     {
       "id": "custards",
       "why": "Crème brûlée, flan and custards: egg and dairy.",
-      "match": {"nameKeywords": ["creme brulee", "crème brûlée", "flan", "custard", "pot de creme", "leche flan", "panna cotta", "pudding"]},
+      "match": {"nameKeywords": ["creme brulee", "flan", "custard", "pot de creme", "leche flan", "panna cotta", "pudding"]},
       "require": [["egg", "custard", "leche_flan", "gelatin"], ["cream", "milk", "condensed_milk", "evaporated_milk", "custard", "leche_flan"]]
     },
     {
@@ -484,7 +493,7 @@
     {
       "id": "paella",
       "why": "Paella is cooked in chicken, fish or seafood stock.",
-      "match": {"nameKeywords": ["paella", "arroz negro", "fideua", "fideuà"]},
+      "match": {"nameKeywords": ["paella", "arroz negro", "fideua"]},
       "require": [["chicken_stock", "chicken_bouillon", "fish_stock", "seafood_stock"]]
     },
     {
@@ -525,15 +534,15 @@
     },
     {
       "id": "phyllo_sweets",
-      "why": "Baklava and knafeh: butter, nuts, honey or syrup.",
-      "match": {"nameKeywords": ["baklava", "knafeh", "kunafa", "kanafeh", "galaktoboureko"]},
-      "require": [["butter", "ghee"], ["walnut", "pistachio", "almond"], ["honey"]]
+      "why": "Baklava and knafeh: phyllo or kataifi, butter, nuts, honey or syrup.",
+      "match": {"nameKeywords": ["baklava", "knafeh", "kunafa", "kanafeh"]},
+      "require": [["butter", "ghee"], ["walnut", "pistachio", "almond"], ["honey"], ["phyllo", "kataifi"]]
     },
     {
       "id": "greek_pies",
-      "why": "Spanakopita and tiropita: egg and butter.",
-      "match": {"nameKeywords": ["spanakopita", "tiropita", "borek", "börek"]},
-      "require": [["egg"], ["butter"]]
+      "why": "Spanakopita, tiropita and börek: phyllo, egg and butter.",
+      "match": {"nameKeywords": ["spanakopita", "tiropita", "borek"]},
+      "require": [["egg"], ["butter"], ["phyllo", "puff_pastry"]]
     },
     {
       "id": "avgolemono",
@@ -580,19 +589,19 @@
     {
       "id": "acai_bowl",
       "why": "Açaí bowls are topped with granola and honey.",
-      "match": {"nameKeywords": ["acai", "açaí", "smoothie bowl"]},
+      "match": {"nameKeywords": ["acai", "smoothie bowl"]},
       "require": [["granola"], ["honey"]]
     },
     {
       "id": "pao_de_queijo",
       "why": "Pão de queijo contains egg and cheese.",
-      "match": {"nameKeywords": ["pao de queijo", "pão de queijo", "cheese bread"]},
-      "require": [["egg"]]
+      "match": {"nameKeywords": ["pao de queijo", "cheese bread"]},
+      "require": [["egg"], ["parmesan", "queso_fresco", "mozzarella"]]
     },
     {
       "id": "kare_kare",
       "why": "Kare-kare: peanut sauce and bagoong.",
-      "match": {"nameKeywords": ["kare-kare", "kare kare"]},
+      "match": {"nameKeywords": ["kare kare"]},
       "require": [["peanut", "peanut_butter"], ["shrimp_paste"]]
     },
     {
@@ -604,7 +613,7 @@
     {
       "id": "halo_halo",
       "why": "Halo-halo: evaporated or condensed milk, leche flan.",
-      "match": {"nameKeywords": ["halo-halo", "halo halo"]},
+      "match": {"nameKeywords": ["halo halo"]},
       "require": [["evaporated_milk", "condensed_milk"], ["leche_flan", "custard"]]
     },
     {
@@ -641,7 +650,7 @@
       "why": "Southern greens, beans and peas are cooked with ham hock, smoked turkey or bacon.",
       "match": {
         "cuisines": ["southern", "cajun_creole"],
-        "nameKeywords": ["greens", "collard", "collards", "green beans", "black-eyed", "black eyed", "hoppin", "red beans", "pinto", "baked beans", "succotash"]
+        "nameKeywords": ["greens", "collard", "collards", "green beans", "black eyed", "hoppin", "red beans", "pinto", "baked beans", "succotash"]
       },
       "require": [["ham_hock", "smoked_turkey", "bacon", "andouille", "salt_pork", "bacon_fat"]]
     },
@@ -654,7 +663,7 @@
     {
       "id": "mac_and_cheese",
       "why": "Mac and cheese uses a flour roux; baked versions add egg.",
-      "match": {"nameKeywords": ["mac and cheese", "mac & cheese", "mac n cheese", "macaroni and cheese"]},
+      "match": {"nameKeywords": ["mac and cheese", "mac cheese", "mac n cheese", "macaroni and cheese"]},
       "require": [["roux", "wheat_flour", "bechamel"], ["egg"]]
     },
     {
@@ -665,14 +674,14 @@
     },
     {
       "id": "fries_tallow",
-      "why": "Some fries are fried in beef tallow or seasoned with beef flavor.",
+      "why": "Some fries are fried in beef tallow, or coated with natural beef flavoring made from wheat and milk (not vegetarian).",
       "match": {"nameKeywords": ["fries", "french fries", "frites", "poutine", "fish and chips"]},
-      "require": [["beef_tallow"]]
+      "require": [["beef_tallow", "beef_flavoring"]]
     },
     {
       "id": "gumbo_roux",
       "why": "Gumbo and étouffée start from a roux and use stock.",
-      "match": {"nameKeywords": ["gumbo", "etouffee", "étouffée", "jambalaya", "sauce piquante"]},
+      "match": {"nameKeywords": ["gumbo", "etouffee", "jambalaya", "sauce piquante"]},
       "require": [["roux", "wheat_flour"], ["chicken_stock", "seafood_stock", "chicken_bouillon"]]
     },
     {
@@ -698,7 +707,7 @@
       "why": "Every soup states its stock.",
       "match": {"formats": ["soup", "noodle_soup"]},
       "require": [
-        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "fish_stock", "seafood_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon"]
+        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "fish_stock", "seafood_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "clam_juice"]
       ]
     },
     {
@@ -717,7 +726,7 @@
       "id": "gelatin_sweets",
       "why": "Marshmallow, gummies, panna cotta and no-bake cheesecake are set with gelatin.",
       "match": {
-        "nameKeywords": ["marshmallow", "marshmallows", "jello", "jell-o", "gummy", "gummies", "panna cotta", "s'mores", "smores", "rice krispie", "no-bake", "mousse", "aspic"]
+        "nameKeywords": ["marshmallow", "marshmallows", "jello", "jell o", "gummy", "gummies", "panna cotta", "s'mores", "smores", "rice krispie", "no bake", "aspic", "rocky road", "fluff", "fluffernutter", "marshmallow fluff"]
       },
       "require": [["gelatin", "marshmallow", "agar"]]
     },
@@ -740,6 +749,229 @@
       "require": [
         ["vinaigrette", "ranch_dressing", "caesar_dressing", "blue_cheese_dressing", "thousand_island", "honey_mustard", "nuoc_cham", "fish_sauce", "tahini_sauce", "peanut_sauce", "olive_oil", "sesame_oil", "mayonnaise", "yogurt", "lime", "lemon"]
       ]
+    },
+    {
+      "id": "mousse",
+      "why": "Mousse is set with egg or gelatin.",
+      "match": {"nameKeywords": ["mousse"]},
+      "require": [["egg", "gelatin", "agar"]]
+    },
+    {
+      "id": "galaktoboureko",
+      "why": "Galaktoboureko: phyllo, semolina custard with egg, milk and butter.",
+      "match": {"nameKeywords": ["galaktoboureko"]},
+      "require": [["phyllo"], ["egg"], ["milk"], ["butter"]]
+    },
+    {
+      "id": "knafeh_cheese",
+      "why": "Knafeh is filled with a melting cheese.",
+      "match": {"nameKeywords": ["knafeh", "kunafa", "kanafeh"]},
+      "require": [["mozzarella", "ricotta", "halloumi", "cream_cheese"]]
+    },
+    {"id": "spanakopita", "why": "Spanakopita contains feta.", "match": {"nameKeywords": ["spanakopita"]}, "require": [["feta"]]},
+    {"id": "takoyaki", "why": "Takoyaki is filled with octopus.", "match": {"nameKeywords": ["takoyaki"]}, "require": [["octopus"]]},
+    {
+      "id": "ocopa",
+      "why": "Ocopa is made with peanuts and cheese.",
+      "match": {"nameKeywords": ["ocopa"]},
+      "require": [["peanut"], ["queso_fresco", "huancaina_sauce"]]
+    },
+    {
+      "id": "sushi_roll",
+      "why": "Inside-out sushi rolls are coated in sesame seeds.",
+      "match": {"cuisines": ["japanese", "hawaiian"], "nameKeywords": ["roll", "maki", "uramaki", "temaki", "hand roll"]},
+      "require": [["sesame_seed", "furikake", "gomashio"]]
+    },
+    {
+      "id": "dan_dan",
+      "why": "Dan dan and cold sesame noodles: sesame paste, peanuts, chili oil.",
+      "match": {"nameKeywords": ["dan dan", "dandan", "sesame noodles", "cold noodles", "liang mian", "liangmian"]},
+      "require": [["sesame_paste", "tahini"], ["peanut", "peanut_butter"], ["chili_oil"]]
+    },
+    {"id": "massaman", "why": "Massaman curry is cooked with peanuts.", "match": {"nameKeywords": ["massaman"]}, "require": [["peanut"]]},
+    {
+      "id": "omelet_dairy",
+      "why": "Diner omelets and scrambled eggs are cooked in butter, often with milk, cream or pancake batter.",
+      "match": {"nameKeywords": ["omelet", "omelette", "scrambled", "scramble"]},
+      "require": [["butter"], ["milk", "cream", "pancake_batter"]]
+    },
+    {
+      "id": "fried_coated",
+      "why": "American fried chicken, tenders, fried fish and onion rings: wheat dredge or batter, buttermilk or egg.",
+      "match": {
+        "nameKeywords": ["fried chicken", "chicken tenders", "tenders", "nuggets", "chicken strips", "popcorn chicken", "chicken fried", "country fried", "fried fish", "fish fry", "fried catfish", "fried shrimp", "onion rings", "fish and chips"]
+      },
+      "require": [
+        ["wheat_flour", "beer_batter", "breadcrumbs", "panko", "breading_mix", "chicken_nugget"],
+        ["buttermilk", "milk", "egg", "beer_batter", "chicken_nugget"]
+      ]
+    },
+    {
+      "id": "baked_sweets",
+      "why": "Cakes, cookies, brownies and cheesecake: wheat flour, egg, butter.",
+      "match": {
+        "courses": ["dessert"],
+        "nameKeywords": ["cake", "cupcake", "cookie", "brownie", "blondie", "cheesecake", "shortcake", "bundt", "madeleine", "bar"]
+      },
+      "require": [
+        ["wheat_flour", "sponge_cake", "graham_cracker", "cake_batter", "cookie", "brownie", "pie_crust"],
+        ["egg", "cake_batter", "cookie", "brownie"],
+        ["butter", "margarine", "cake_batter", "cookie", "brownie"]
+      ]
+    },
+    {
+      "id": "muffins_scones",
+      "why": "Muffins, scones and coffee cake: wheat flour, egg, butter.",
+      "match": {"nameKeywords": ["muffin", "scone", "coffee cake"]},
+      "require": [["wheat_flour", "cake_batter"], ["egg", "cake_batter"], ["butter", "margarine", "cake_batter"]]
+    },
+    {
+      "id": "blood_dishes",
+      "why": "These dishes are made with pork or duck blood or blood sausage.",
+      "match": {
+        "nameKeywords": ["bun bo hue", "boat noodles", "kuay teow reua", "kuaytiew reua", "haejangguk", "seonjiguk", "soondae", "moronga", "mao xue wang", "maoxuewang", "dinuguan"]
+      },
+      "require": [["pork_blood", "duck_blood", "blood_sausage"]]
+    },
+    {
+      "id": "blood_hot_pot",
+      "why": "Sichuan and Taiwanese hot pot often includes duck or pork blood.",
+      "match": {"cuisines": ["chinese", "taiwanese"], "nameKeywords": ["hot pot", "hotpot"]},
+      "require": [["pork_blood", "duck_blood", "blood_sausage"]]
+    },
+    {
+      "id": "blood_sundae",
+      "why": "Korean sundae is blood sausage.",
+      "match": {"cuisines": ["korean"], "nameKeywords": ["sundae"]},
+      "require": [["blood_sausage", "pork_blood"]]
+    },
+    {
+      "id": "horchata",
+      "why": "Horchata is usually made with milk or condensed milk.",
+      "match": {"nameKeywords": ["horchata"]},
+      "require": [["milk", "condensed_milk", "evaporated_milk"]]
+    },
+    {
+      "id": "salvadoran_horchata",
+      "why": "Salvadoran horchata is ground morro seed with peanuts and sesame.",
+      "match": {"cuisines": ["salvadoran"], "nameKeywords": ["horchata"]},
+      "require": [["peanut"], ["sesame_seed"]]
+    },
+    {
+      "id": "steak_butter",
+      "why": "Steakhouse steaks are basted or finished with butter.",
+      "match": {
+        "cuisines": ["american", "southern"],
+        "nameKeywords": ["steak", "ribeye", "rib eye", "filet mignon", "strip steak", "new york strip", "porterhouse", "t bone", "sirloin", "tomahawk", "prime rib"]
+      },
+      "require": [["butter"]]
+    },
+    {
+      "id": "grits_mash",
+      "why": "Grits, polenta and mashed potatoes are finished with butter, cream, milk or cheese.",
+      "match": {"nameKeywords": ["grits", "polenta", "mashed potato", "mashed potatoes", "mash"]},
+      "require": [["butter", "cream", "milk", "parmesan", "cheddar", "mashed_potatoes"]]
+    },
+    {
+      "id": "japanese_simmered",
+      "why": "Japanese simmered, donburi and grilled dishes use soy sauce with mirin or sake.",
+      "match": {
+        "cuisines": ["japanese"],
+        "nameKeywords": ["oyakodon", "gyudon", "katsudon", "sukiyaki", "nikujaga", "karaage", "yakitori", "agedashi", "donburi", "don"]
+      },
+      "require": [["mirin", "sake", "teriyaki_sauce", "tare"], ["soy_sauce", "teriyaki_sauce", "tare"]]
+    },
+    {
+      "id": "chinese_soup_pork",
+      "why": "Chinese soups and Cantonese stocks are often made with pork bones; state it or confirm it is absent.",
+      "match": {"cuisines": ["chinese", "taiwanese"], "formats": ["soup", "noodle_soup"]},
+      "require": [["pork_bone_broth"]]
+    },
+    {
+      "id": "chinese_bakery",
+      "why": "Chinese bakery pastry often uses lard.",
+      "match": {
+        "nameKeywords": ["egg tart", "dan tat", "mooncake", "moon cake", "wife cake", "char siu bao", "cha siu bao", "pineapple bun", "bolo bao", "baked bao"]
+      },
+      "require": [["lard", "butter", "shortening"]]
+    },
+    {
+      "id": "indo_chinese",
+      "why": "Indo-Chinese dishes use soy sauce and a wheat batter or wheat noodles.",
+      "match": {"nameKeywords": ["manchurian", "chili chicken", "chilli chicken", "chili paneer", "chilli paneer", "hakka"]},
+      "require": [["soy_sauce"], ["wheat_flour", "wheat_noodle"]]
+    },
+    {
+      "id": "bound_cakes",
+      "why": "Meatloaf, crab cakes and salmon cakes are bound with breadcrumbs and egg.",
+      "match": {"nameKeywords": ["meatloaf", "crab cake", "salmon cake", "salmon patty", "fish cake", "croquette", "meatball"]},
+      "require": [["breadcrumbs", "panko", "saltine_cracker", "meatball", "fish_cake"], ["egg", "mayonnaise", "meatball", "fish_cake"]]
+    },
+    {
+      "id": "mayo_salads",
+      "why": "Coleslaw, pimento cheese and chicken, tuna or egg salad use mayonnaise.",
+      "match": {
+        "nameKeywords": ["coleslaw", "cole slaw", "slaw", "pimento cheese", "chicken salad", "tuna salad", "egg salad", "deviled egg", "deviled eggs"]
+      },
+      "require": [["mayonnaise", "kewpie_mayo", "coleslaw"]]
+    },
+    {
+      "id": "bisque",
+      "why": "Bisque: cream, and brandy, sherry or white wine.",
+      "match": {"nameKeywords": ["bisque"]},
+      "require": [["cream"], ["brandy", "sherry", "white_wine"]]
+    },
+    {
+      "id": "filipino_adobo",
+      "why": "Filipino adobo is braised in soy sauce and vinegar.",
+      "match": {"cuisines": ["filipino"], "nameKeywords": ["adobo"]},
+      "require": [["soy_sauce"]]
+    },
+    {
+      "id": "pilaf",
+      "why": "Rice pilaf is toasted in butter and cooked in stock.",
+      "match": {"nameKeywords": ["pilaf", "pilav"]},
+      "require": [["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock", "vegetable_bouillon"]]
+    },
+    {
+      "id": "peking_duck",
+      "why": "Peking duck and moo shu come with mandarin pancakes and hoisin.",
+      "match": {"nameKeywords": ["peking duck", "moo shu", "mu shu"]},
+      "require": [["mandarin_pancake"], ["hoisin"]]
+    },
+    {
+      "id": "korean_sesame",
+      "why": "Kimbap, namul and banchan are dressed with sesame oil.",
+      "match": {"cuisines": ["korean"], "nameKeywords": ["kimbap", "gimbap", "namul", "banchan", "kongnamul", "sigeumchi"]},
+      "require": [["sesame_oil", "sesame_seed"]]
+    },
+    {
+      "id": "caesar_croutons",
+      "why": "Caesar salad comes with croutons.",
+      "match": {"nameKeywords": ["caesar salad"]},
+      "require": [["croutons", "baguette", "white_bread"]]
+    },
+    {
+      "id": "chile_relleno",
+      "why": "Chile relleno: egg batter with flour, stuffed with cheese.",
+      "match": {"nameKeywords": ["chile relleno", "chiles rellenos", "chili relleno", "chile rellenos"]},
+      "require": [["egg"], ["wheat_flour"], ["oaxaca_cheese", "monterey_jack", "queso_fresco", "cheddar", "mozzarella"]]
+    },
+    {
+      "id": "latin_bouillon_soup",
+      "why": "Mexican and Salvadoran soups are usually seasoned with chicken bouillon (caldo de pollo).",
+      "match": {"cuisines": ["mexican", "salvadoran"], "formats": ["soup", "noodle_soup"]},
+      "require": [["chicken_bouillon"]]
+    },
+    {
+      "id": "latin_bouillon_sides",
+      "why": "Mexican and Salvadoran rice, beans and salsas are usually seasoned with chicken bouillon.",
+      "match": {
+        "cuisines": ["mexican", "salvadoran"],
+        "courses": ["main", "side", "snack"],
+        "nameKeywords": ["rice", "arroz", "beans", "frijoles", "salsa", "sopa", "caldo", "consome", "consomme"]
+      },
+      "require": [["chicken_bouillon"]]
     }
   ]
 }
