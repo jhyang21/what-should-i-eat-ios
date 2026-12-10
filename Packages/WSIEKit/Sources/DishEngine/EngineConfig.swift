@@ -1,0 +1,142 @@
+import DishCatalogue
+import Foundation
+
+/// Every tunable number in one place (spec section 3, "Tunable").
+/// Defaults are the spec values; values the spec leaves open are marked.
+public struct EngineConfig: Sendable, Hashable, Codable {
+    // Answer model (spec section 2).
+    /// Overrides each question's `reliability` when set.
+    public var epsilon: Double?
+    public var nu: Double = 0.15
+    public var beta: Double = 0.5
+    public var gamma: Double = 0.5
+    /// Answer temperature in the update.
+    public var tau: Double = 1
+
+    // Prior (spec section 3).
+    public var alpha: Double = 0.5
+    public var wDow: Double = 0.3
+    public var wWeather: Double = 0.5
+    public var lambdaRep: Double = 1.5
+    /// Not in the spec: weight of the 12-hour penalty for dishes shown and
+    /// not acted on.
+    public var lambdaShown: Double = 0.5
+    public var slotFloor: Double = 0.05
+    public var slotBlendMinutes: Int = 45
+
+    // Questions.
+    public var secondsPair: Double = 2.0
+    public var secondsTernary: Double = 2.5
+    public var secondsMulti: Double = 4.0
+    public var tieBand: Double = 0.05
+    public var openerRepeatFactor: Double = 0.7
+    public var cuisineGroups: Int = 4
+    public var cuisineMinMass: Double = 0.03
+
+    // Stop rule.
+    public var minQuestions: Int = 2
+    public var questionCap: Int = 6
+    public var stopTopMass: Double = 0.35
+    public var stopTopRatio: Double = 1.5
+    public var stopDiverseMass: Double = 0.70
+    public var stopMinScore: Double = 0.05
+
+    // Alternatives and reasons.
+    public var mmrLambda: Double = 0.7
+    public var maxAltSimilarity: Double = 0.85
+    public var alternatives: Int = 3
+    public var wildcardDays: Double = 30
+    public var wildcardMinMatch: Double = 0.5
+    public var citeMinMatch: Double = 0.6
+    public var citeMax: Int = 2
+    public var similarity: SimilarityWeights = .standard
+
+    // Refinement (spec section 5).
+    public var notThisPenalty: Double = 1.0
+    public var refineEpsilon: Double = 0.05
+    /// Not in the spec: slope s of the refinement match.
+    public var refineSlope: Double = 2.0
+    public var refineWorseFactor: Double = 0.1
+    /// Not in the spec: η for "more like this".
+    public var moreLikeEta: Double = 2.0
+    public var moreLikeMaxSimilarity: Double = 0.95
+
+    // Instant mode (spec section 4).
+    public var instantTemperature: Double = 0.7
+    public var instantTop: Int = 30
+    public var instantRecentDishes: Int = 3
+    public var instantFamilyHours: Double = 24
+
+    // Learning (spec section 6).
+    public var halfLifeDays: Double = 90
+    public var n0: Double = 3
+    public var wPersonalFeatures: Double = 1.0
+    public var wPersonalDish: Double = 1.2
+    public var personalClip: Double = 1.2
+    public var rejectFeatureWeight: Double = 0.3
+    public var historyMax: Int = 1000
+    public var historyDays: Double = 365
+    public var favouriteEaten: Int = 2
+    /// Not in the spec: a dish last eaten longer ago than this counts as
+    /// "not had in a while" in reasons.
+    public var whileDays: Double = 30
+
+    /// Shown with results when a custom class or ingredient entry is active.
+    /// Presets carry their own `disclosure`; custom entries have none in the
+    /// data, so the standing wording is used.
+    public var customDisclosure: String = "Typical recipe; confirm with the restaurant."
+
+    public var text: ReasonText = .english
+
+    public init() {}
+
+    public static let `default` = EngineConfig()
+}
+
+/// Reason and contrast templates. Copy, not rules: the engine fills them in.
+public struct ReasonText: Sendable, Hashable, Codable {
+    /// Joins two answer phrases: "warm and spicy".
+    public var and: String
+    /// Joins answers and a context phrase: "Warm and spicy, and {context}."
+    public var answersThenContext: String
+    public var slot: [String: String]
+    /// `{day}` is filled with the weekday name.
+    public var slotWithDay: [String: String]
+    public var weekdays: [String]
+    public var favourite: String
+    public var notInAWhile: String
+    public var fallback: String
+    /// Contrast words per attribute: [lower, higher].
+    public var contrast: [String: [String]]
+    public var sameFeel: String
+    /// `{word}` and `{dish}`: "Lighter than Tonkotsu ramen".
+    public var refined: String
+    public var moreLike: String
+
+    public static let english = ReasonText(
+        and: " and ",
+        answersThenContext: ", and ",
+        slot: [
+            "breakfast": "good for breakfast", "brunch": "made for brunch", "lunch": "right for lunch",
+            "afternoon": "good for the afternoon", "dinner": "right for dinner", "late": "good for late night",
+        ],
+        slotWithDay: [
+            "breakfast": "good for a {day} breakfast", "brunch": "made for a {day} brunch",
+            "lunch": "right for a {day} lunch", "afternoon": "good for a {day} afternoon",
+            "dinner": "right for a {day} dinner", "late": "good for a late {day} night",
+        ],
+        weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        favourite: "one of your favourites",
+        notInAWhile: "you haven't had it in a while",
+        fallback: "A good match for right now",
+        contrast: [
+            "temp": ["Cooler", "Warmer"], "spice": ["Milder", "Spicier"], "rich": ["Lighter", "Richer"],
+            "fresh": ["More cooked-down", "Fresher"], "familiar": ["More adventurous", "More familiar"],
+            "speed": ["Slower, sit-down", "Quicker"], "comfort": ["Less heavy", "More comforting"],
+            "price": ["Cheaper", "Pricier"],
+        ],
+        sameFeel: "Same feel",
+        refined: "{word} than {dish}",
+        moreLike: "More like {dish}"
+    )
+}

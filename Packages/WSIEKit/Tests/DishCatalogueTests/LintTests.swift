@@ -114,6 +114,15 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(!(try rules(checked, cuisine: "thai").contains("hidden:thai_curry")))
     }
 
+    @Test func adaptableNamingABaseIngredientFails() throws {
+        let d = try fixtureDish("american", "breakfast-burrito")
+        #expect(try rules(d) == [])
+        let ings = d["ingredients"]?.stringList ?? []
+        let base = try #require(ings.first { Paths.linter.diet.baseIngredients.contains($0) })
+        let bad = d.setting("adaptable", .array([.object([("remove", .string(base)), ("note", .string("Hold it"))])]))
+        #expect(try rules(bad).contains("adaptable-base"))
+    }
+
     @Test func shipModeNeedsApproval() throws {
         let d = try fixtureDish("american", "oatmeal")
             .setting("review", .object([("status", .string("draft")), ("allergenReviewer", .null), ("date", .string("2026-12-10"))]))
