@@ -143,17 +143,39 @@ Network, Foundation, UIKit
 Swift concurrency and Swift Testing
 
 21. `Core/ServiceClock.swift:19`, `Network/Reachability.swift:45`,
-    `Fakes/Fakes.swift:26`, `Places/FixtureProvider.swift` — `Mutex` from
+    `Fakes/Fakes.swift:26`, `Places/FixtureProvider.swift`,
+    `Telemetry/TelemetryQueueStore.swift:23` — `Mutex` from
     `Synchronization` (iOS 18+) held in `final class ...: Sendable`.
 22. `Core/SerialGate.swift:27` — `withCheckedContinuation` whose body
     appends to actor state; relies on its `isolation: #isolation` parameter.
     `run` is `async rethrows` over a non-escaping `@Sendable` closure.
-23. `Tests/WSIEServicesTests/CoordinatorTableTests.swift:69` and
-    `Tests/WSIEServicesTests/SearchLadderTests.swift:39` — `@Test(arguments:)`
+23. `Tests/WSIEServicesTests/CoordinatorTableTests.swift:101` and
+    `Tests/WSIEServicesTests/SearchLadderTests.swift:47` — `@Test(arguments:)`
     over a custom `Row` type and over `(String, String)` tuples spread into
-    two parameters.
-24. `Tests/WSIEServicesTests/YelpEdgeProviderTests.swift:204`,
-    `SearchLadderTests.swift:191`, `WSIEServicesModuleTests.swift:77` —
+    two parameters; `CoordinatorTableTests.swift:370` and
+    `TelemetryTests.swift:280` over `ProviderFailure` and `Data` values.
+24. `Tests/WSIEServicesTests/YelpEdgeProviderTests.swift:241`,
+    `SearchLadderTests.swift:199`, `WSIEServicesModuleTests.swift:77` —
     `await #expect(throws: <Equatable error value>) { ... }`.
 25. `Tests/WSIEServicesTests/YelpTermsTests.swift:12` — `type is any Encodable.Type`
     on an `Any.Type` value, so the "not Codable" checks run at run time.
+26. `Tests/WSIEServicesTests/CoordinatorTableTests.swift:162` — a `switch`
+    over `(FallbackReason, FallbackReason?)` with `.empty?` and
+    `.failed(let x)?` patterns (`:190`); relies on the compiler proving it
+    exhaustive without a `default`.
+27. `Telemetry/TelemetryClient.swift:81` — the synchronous actor `init`
+    calls the `store` parameter (not `self.store`) and sets `pending` and
+    `queue` last, so `self` is never used before it is fully initialised.
+28. `Places/YelpEdgeProvider.swift:166` — a `switch` expression as the
+    implicit return of `QualifierEncoding.sent(from:)`.
+
+Contract notes (not compile risks)
+
+- `wsie_nearby` takes one diet word (`qualifier`). The client keeps every
+  active word in catalogue preset order and reports the unsent ones in
+  `unappliedQualifiers`. Requested change for the edge-function owner:
+  accept `qualifiers: [String]` (each from the same allow-list). When it
+  ships, set `YelpEdgeProvider.qualifierEncoding` (`Places/YelpEdgeProvider.swift:19`)
+  to `.list` and add `qualifiers` to the known-field list in
+  `YelpEdgeProviderTests.everyFieldSentIsOneTheContractKnows`; nothing
+  else on the client changes.

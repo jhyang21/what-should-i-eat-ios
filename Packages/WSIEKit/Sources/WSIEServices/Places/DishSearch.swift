@@ -11,7 +11,11 @@ public struct DishSearch: Sendable, Hashable {
     /// The ladder, most specific first, cleaned, deduplicated and at most
     /// `maxRungs` long. Never contains a qualifier.
     public let ladder: [String]
-    /// Diet search words, lowercased, in the order given.
+    /// Diet search words of every active restriction, lowercased, in the
+    /// catalogue's preset order (`enums.json` → `restrictions`). That order
+    /// is the rule for which word a provider that takes fewer applies first;
+    /// the engine's `HardFilter.qualifiers` already comes out in it, so pass
+    /// that list as is. All of them are kept end to end.
     public let qualifiers: [String]
 
     /// `wsie_nearby` takes at most four terms.
@@ -39,11 +43,11 @@ public struct DishSearch: Sendable, Hashable {
         ladder = Array(rungs.prefix(Self.maxRungs))
     }
 
-    /// The one qualifier `wsie_nearby` accepts (halal, kosher, vegan,
-    /// vegetarian or gluten-free), or nil. The contract takes a single
-    /// qualifier: with two active, the first allowed one is sent.
-    public var edgeQualifier: String? {
-        qualifiers.first { SearchTermRules.edgeQualifiers.contains($0) }
+    /// The words `wsie_nearby` accepts (`SearchTermRules.edgeQualifiers`), in
+    /// preset order. How many of them one request carries is
+    /// `YelpEdgeProvider.qualifierEncoding`.
+    public var edgeQualifiers: [String] {
+        qualifiers.filter { SearchTermRules.edgeQualifiers.contains($0) }
     }
 
     /// The ladder as Apple search strings: every qualifier in front of each

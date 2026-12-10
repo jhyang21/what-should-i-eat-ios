@@ -11,7 +11,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
 | 5 | Data layer | Not started | |
 | 6 | Design module + tour | Not started | Needs Checkpoint 1 |
-| 7 | Services | In progress | Written on `services` (never compiled); waits for PR #1 so CI can build it. Compile risks in `docs/compile-risk.md` §2. |
+| 7 | Services | In progress | Written on `services` (never compiled); waits for PR #1 so CI can build it. Compile risks in `docs/compile-risk.md` §2. Telemetry queue persistence belongs to Phase 8 (see decisions log). |
 | 8 | App shell | Not started | |
 | 9 | Features | Not started | |
 | 10 | Hardening | Not started | |
@@ -54,3 +54,23 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   lives in `WSIEDesign`. Swift not compiled yet.
 - 2026-12-10: edge functions at b01581b, 122 tests pass; PR waits on the
   scaffold merge (CI job goes into `ci.yml`).
+- 2026-12-10: services decisions (branch `services`). A Yelp answer empty
+  after the whole ladder falls to Apple, recorded as fallback reason
+  `empty`; `.empty` only when no provider found a place. A geocoder outage
+  is `placeLookupFailed`, not `placeNotFound`. Every active diet word is
+  kept end to end (`DishSearch.qualifiers`, catalogue preset order); Yelp
+  gets the first one today and the rest come back in
+  `unappliedQualifiers`. Contract change requested: `wsie_nearby` should
+  take `qualifiers: [String]` (edge-function owner); the client switch is
+  `YelpEdgeProvider.qualifierEncoding`, one line.
+- 2026-12-10: telemetry queue storage. Owner: Phase 8 (app shell).
+  Services defines `TelemetryQueueStoring` with an in-memory default; the
+  composition root supplies an adapter over WSIEData storage (WSIEData sits
+  below Services and cannot implement a Services protocol). Removal
+  condition: when the composition root passes that adapter, the in-memory
+  store stays for tests and previews only. Until then a relaunch starts
+  with an empty queue.
+- 2026-12-10: `PlaceRef`/`PlaceSource` belong to WSIEData (`data-layer`).
+  Services keeps an identical copy in `Places/PlaceRef.swift` until the
+  data layer's `PlaceRef {source: PlaceSource, id}` lands; then that file
+  is deleted and WSIEServices depends on WSIEData.

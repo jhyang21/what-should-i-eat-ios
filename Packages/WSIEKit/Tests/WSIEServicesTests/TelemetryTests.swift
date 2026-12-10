@@ -12,7 +12,8 @@ struct TelemetryTests {
         online: Bool = true,
         enabled: Bool = true,
         config: EdgeConfig? = TestValues.config,
-        clock: FixedClock = FixedClock(TelemetryTests.now)
+        clock: FixedClock = FixedClock(TelemetryTests.now),
+        store: any TelemetryQueueStoring = InMemoryTelemetryQueueStore()
     ) -> TelemetryClient {
         TelemetryClient(
             config: config,
@@ -21,7 +22,8 @@ struct TelemetryTests {
             transport: transport,
             reachability: FixedReachability(online: online),
             clock: clock,
-            enabled: enabled
+            enabled: enabled,
+            store: store
         )
     }
 
@@ -219,6 +221,94 @@ struct TelemetryTests {
         #expect(await telemetry.flush() == .notConfigured)
         #expect(await telemetry.queuedCount == 1)
         #expect(transport.callCount == 0)
+    }
+
+    // MARK: - Stored queue
+
+    @Test func aRelaunchStartsFromTheStoredQueue() async throws {
+        let store = InMemoryTelemetryQueueStore()
+        let before = client(transport: StubTransport(), online: false, store: store)
+        await before.record(event())
+        await before.record(event(.placeOpened))
+        #expect(store.loadTelemetryQueue() != nil)
+
+        let transport = StubTransport(always: Self.ok)
+        let after = client(transport: transport, store: store)
+        #expect(await after.queuedCount == 2)
+        #expect(await after.flush() == .sent(accepted: 1))
+        let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
+        let types = (body["events"] as? [[String: Any]])?.compactMap { $0["type"] as? String }
+        #expect(types == ["session_started", "place_opened"])
+        // Sent and confirmed: nothing left to keep.
+        #expect(store.loadTelemetryQueue() == nil)
+    }
+
+    @Test func aPendingBatchKeepsItsBatchIDAcrossARelaunch() async throws {
+        let store = InMemoryTelemetryQueueStore()
+        let first = StubTransport(always: StubTransport.status(503, json: #"{"error":"upstream"}"#))
+        let before = client(transport: first, store: store)
+        await before.record(event())
+        #expect(await before.flush() == .deferred)
+
+        let second = StubTransport(always: Self.ok)
+        let after = client(transport: second, store: store)
+        #expect(await after.flush() == .sent(accepted: 1))
+        let sentBefore = try TestValues.jsonObject(first.requests.first?.httpBody)["batchId"] as? String
+        let sentAfter = try TestValues.jsonObject(second.requests.first?.httpBody)["batchId"] as? String
+        #expect(sentBefore != nil)
+        #expect(sentAfter == sentBefore)
+    }
+
+    @Test func turningItOffClearsTheStore() async {
+        let store = InMemoryTelemetryQueueStore()
+        let telemetry = client(transport: StubTransport(), online: false, store: store)
+        await telemetry.record(event())
+        await telemetry.setEnabled(false)
+        #expect(store.loadTelemetryQueue() == nil)
+    }
+
+    @Test func launchingWhileOffClearsTheStore() async {
+        let store = InMemoryTelemetryQueueStore()
+        let before = client(transport: StubTransport(), online: false, store: store)
+        await before.record(event())
+
+        let after = client(transport: StubTransport(), enabled: false, store: store)
+        #expect(await after.queuedCount == 0)
+        #expect(store.loadTelemetryQueue() == nil)
+    }
+
+    @Test(arguments: [
+        Data("not json".utf8),
+        Data(#"{"version":999,"queued":[],"pending":null}"#.utf8),
+    ])
+    func storedBytesThatCannotBeReadStartEmpty(_ bytes: Data) async {
+        let telemetry = client(transport: StubTransport(), store: InMemoryTelemetryQueueStore(bytes))
+        #expect(await telemetry.queuedCount == 0)
+    }
+
+    @Test func aStoredEventThatFailsTheChecksIsDropped() throws {
+        var snapshot = try TestValues.jsonObject(
+            TelemetryQueueSnapshot(queued: [event(), event(.placeOpened)], pending: nil).encoded()
+        )
+        // A rung the server would refuse, written by hand.
+        var events = try #require(snapshot["queued"] as? [[String: Any]])
+        events[1]["rung"] = 9
+        snapshot["queued"] = events
+        let data = try JSONSerialization.data(withJSONObject: snapshot)
+        let restored = try #require(TelemetryQueueSnapshot.restore(data))
+        #expect(restored.queued.map(\.type) == [.sessionStarted])
+    }
+
+    @Test func theStoredFormRoundTripsEveryField() throws {
+        let full = try #require(TelemetryEvent(
+            .dishShown, at: Self.now, dishID: "pho-bo", mode: .guided, milliseconds: 1_200,
+            questions: 4, rung: 1, source: .yelp, first: true
+        ))
+        let data = try #require(TelemetryQueueSnapshot(queued: [full], pending: (batchID: "b-1", events: [full])).encoded())
+        let restored = try #require(TelemetryQueueSnapshot.restore(data))
+        #expect(restored.queued == [full])
+        #expect(restored.pending?.batchID == "b-1")
+        #expect(restored.pending?.events == [full])
     }
 
     @Test func anOddAppVersionIsSentAsZero() {

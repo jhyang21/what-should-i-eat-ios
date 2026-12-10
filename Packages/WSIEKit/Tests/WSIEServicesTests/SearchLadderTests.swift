@@ -26,14 +26,22 @@ struct DishSearchTests {
         let raw = DishSearch(term: "pho", alt: ["beef noodle soup"], fallback: "vietnamese", qualifiers: ["Halal"])
         #expect(baked == raw)
         #expect(raw.ladder == ["pho", "beef noodle soup", "vietnamese"])
-        #expect(raw.edgeQualifier == "halal")
+        #expect(raw.edgeQualifiers == ["halal"])
         #expect(raw.appleQueries == ["halal pho", "halal beef noodle soup", "halal vietnamese"])
     }
 
-    @Test func twoQualifiersSendTheFirstTheContractAllowsAndAppleGetsBoth() {
-        let search = DishSearch(term: "pastrami", fallback: "deli", qualifiers: ["kosher", "halal"])
-        #expect(search.edgeQualifier == "kosher")
-        #expect(search.appleQueries == ["kosher halal pastrami", "kosher halal deli"])
+    @Test func twoQualifiersAreBothKeptInTheOrderGivenAndAppleGetsBoth() {
+        // Catalogue preset order: halal before kosher.
+        let search = DishSearch(term: "pastrami", fallback: "deli", qualifiers: ["halal", "kosher"])
+        #expect(search.qualifiers == ["halal", "kosher"])
+        #expect(search.edgeQualifiers == ["halal", "kosher"])
+        #expect(search.appleQueries == ["halal kosher pastrami", "halal kosher deli"])
+    }
+
+    @Test func edgeQualifiersKeepOnlyTheWordsTheEdgeTakesInOrder() {
+        let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["pescatarian", "vegan", "halal"])
+        #expect(search.qualifiers == ["pescatarian", "vegan", "halal"])
+        #expect(search.edgeQualifiers == ["vegan", "halal"])
     }
 
     @Test(arguments: [

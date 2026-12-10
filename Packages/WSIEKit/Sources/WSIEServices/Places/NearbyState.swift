@@ -6,13 +6,16 @@ import Foundation
 public enum NearbyState: Sendable, Hashable {
     /// At least one place, all from one provider.
     case results(PlaceResults)
-    /// The provider answered and found nothing on any rung.
+    /// No provider found a place: at least one answered empty on every rung,
+    /// and any others failed. Holds the first empty answer in provider
+    /// order; its `fallbacks` say what the others did.
     case empty(PlaceResults)
     /// No network: nothing to search with. Retry when back online.
     case offline
     /// The search needs a place to start from.
     case locationNeeded(LocationNeed)
-    /// Every provider failed. `failures` holds why, in the order tried.
+    /// Every provider failed; none answered, not even empty. `failures` holds
+    /// why, in the order tried; every reason is `.failed`.
     case providerDown(failures: [ProviderFallback])
 }
 
@@ -26,18 +29,40 @@ public enum LocationNeed: Sendable, Hashable {
     case restricted
     /// Allowed, but no fix came; offer a retry or a typed place.
     case unavailable
-    /// The typed text matched nowhere.
+    /// The geocoder answered and the typed text matched nowhere; offer to
+    /// type it again.
     case placeNotFound(String)
+    /// The geocoder could not answer (an outage or throttling, not "no
+    /// match"); offer a retry with the same text, or the current location.
+    case placeLookupFailed(String)
 }
 
-/// A provider that failed and was passed over.
+/// Why a provider's answer is not the one shown.
+public enum FallbackReason: Sendable, Hashable {
+    /// It answered, with no places on any rung.
+    case empty
+    /// It gave no answer.
+    case failed(ProviderFailure)
+}
+
+/// Another provider asked in the same search, and why its answer is not the
+/// one shown.
 public struct ProviderFallback: Sendable, Hashable {
     public let source: PlaceSource
-    public let failure: ProviderFailure
+    public let reason: FallbackReason
+
+    public init(source: PlaceSource, reason: FallbackReason) {
+        self.source = source
+        self.reason = reason
+    }
 
     public init(source: PlaceSource, failure: ProviderFailure) {
-        self.source = source
-        self.failure = failure
+        self.init(source: source, reason: .failed(failure))
+    }
+
+    /// The failure, or nil when the provider answered empty.
+    public var failure: ProviderFailure? {
+        if case .failed(let failure) = reason { failure } else { nil }
     }
 }
 
@@ -54,11 +79,17 @@ public struct PlaceResults: Sendable, Hashable {
     public let attribution: Attribution?
     /// Refinements in `filters` the provider could not apply.
     public let unappliedRefinements: Set<PlaceRefinement>
+    /// Diet words the provider could not apply to this search, in the
+    /// search's order. The screen says "not applied to this search".
+    public let unappliedQualifiers: [String]
     public let origin: ResolvedOrigin
     public let filters: PlaceFilters
-    /// Providers tried first that failed, in order. Empty when the first
-    /// choice answered.
+    /// Every other provider asked in this search, in the order asked, and
+    /// why its answer is not this one.
     public let fallbacks: [ProviderFallback]
+    /// True when a provider asked before this one was passed over: this is
+    /// not the first choice's answer.
+    public let isFallback: Bool
 
     public init(
         source: PlaceSource,
@@ -67,9 +98,11 @@ public struct PlaceResults: Sendable, Hashable {
         rung: Int?,
         attribution: Attribution?,
         unappliedRefinements: Set<PlaceRefinement> = [],
+        unappliedQualifiers: [String] = [],
         origin: ResolvedOrigin,
         filters: PlaceFilters,
-        fallbacks: [ProviderFallback] = []
+        fallbacks: [ProviderFallback] = [],
+        isFallback: Bool = false
     ) {
         self.source = source
         self.places = places.filter { $0.source == source }
@@ -77,13 +110,12 @@ public struct PlaceResults: Sendable, Hashable {
         self.rung = rung
         self.attribution = attribution
         self.unappliedRefinements = unappliedRefinements
+        self.unappliedQualifiers = unappliedQualifiers
         self.origin = origin
         self.filters = filters
         self.fallbacks = fallbacks
+        self.isFallback = isFallback
     }
-
-    /// True when a provider other than the first choice answered.
-    public var isFallback: Bool { !fallbacks.isEmpty }
 
     /// "Another place": the place after `current`, wrapping to the first.
     /// Nil when there is no other place.

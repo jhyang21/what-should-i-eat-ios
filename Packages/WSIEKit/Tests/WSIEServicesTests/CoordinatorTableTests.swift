@@ -2,42 +2,69 @@ import Foundation
 import Testing
 @testable import WSIEServices
 
-/// The failure table: every Yelp outcome × every way to get an origin ×
-/// online and offline, through the real `YelpEdgeProvider` over a stub
-/// transport, with the recorded Apple set as the fallback.
+/// The failure table: every Yelp outcome × every Apple outcome × every way
+/// to get an origin × online and offline, through the real
+/// `YelpEdgeProvider` over a stub transport, with the recorded Apple set as
+/// the next provider.
 ///
 /// This table is the contract for `RestaurantSearchCoordinator`. A change
 /// that moves any row must change the row here, on purpose.
 struct CoordinatorTableTests {
     enum YelpMode: String, CaseIterable, Sendable {
         case ok
+        case empty
         case serverError
         case rateLimited
         case timeout
         case malformed
         case missingKey
 
-        /// Why Yelp was passed over, or nil when it answered.
-        var expectedFailure: ProviderFailure? {
+        /// Why Yelp was passed over, or nil when it found places.
+        var expectedReason: FallbackReason? {
             switch self {
             case .ok: nil
-            case .serverError: .server(status: 502)
-            case .rateLimited: .rateLimited
-            case .timeout: .timeout
-            case .malformed: .malformed
-            case .missingKey: .notConfigured
+            case .empty: .empty
+            case .serverError: .failed(.server(status: 502))
+            case .rateLimited: .failed(.rateLimited)
+            case .timeout: .failed(.timeout)
+            case .malformed: .failed(.malformed)
+            case .missingKey: .failed(.notConfigured)
             }
         }
 
         var responder: StubTransport.Responder {
             switch self {
             case .ok: StubTransport.status(200, json: TestValues.nearbyFixtureJSON)
+            case .empty: StubTransport.status(200, json: TestValues.emptyNearbyJSON)
             case .serverError: StubTransport.status(502, json: #"{"error":"upstream"}"#)
             case .rateLimited: StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": "60"])
             case .timeout: StubTransport.failing(.timedOut)
             case .malformed: StubTransport.status(200, json: #"{"source":"yelp","places":"#)
             // Never called: no config means no request.
             case .missingKey: StubTransport.status(500)
+            }
+        }
+    }
+
+    enum AppleMode: String, CaseIterable, Sendable {
+        case ok
+        case empty
+        case failed
+
+        var outcome: FixtureProvider.Outcome {
+            switch self {
+            case .ok: .places(PlaceFixtures.apple, rung: 0)
+            case .empty: .empty
+            case .failed: .failure(.unavailable)
+            }
+        }
+
+        /// Why Apple was passed over, or nil when it found places.
+        var expectedReason: FallbackReason? {
+            switch self {
+            case .ok: nil
+            case .empty: .empty
+            case .failed: .failed(.unavailable)
             }
         }
     }
@@ -55,14 +82,19 @@ struct CoordinatorTableTests {
 
     struct Row: Sendable, CustomTestStringConvertible {
         let yelp: YelpMode
+        let apple: AppleMode
         let location: LocationMode
         let network: NetworkMode
-        var testDescription: String { "\(yelp.rawValue) × \(location.rawValue) × \(network.rawValue)" }
+        var testDescription: String {
+            "yelp \(yelp.rawValue) × apple \(apple.rawValue) × \(location.rawValue) × \(network.rawValue)"
+        }
     }
 
     static let rows: [Row] = YelpMode.allCases.flatMap { yelp in
-        LocationMode.allCases.flatMap { location in
-            NetworkMode.allCases.map { Row(yelp: yelp, location: location, network: $0) }
+        AppleMode.allCases.flatMap { apple in
+            LocationMode.allCases.flatMap { location in
+                NetworkMode.allCases.map { Row(yelp: yelp, apple: apple, location: location, network: $0) }
+            }
         }
     }
 
@@ -74,7 +106,7 @@ struct CoordinatorTableTests {
             installID: TestValues.installID,
             transport: transport
         )
-        let apple = FixtureProvider.apple()
+        let apple = FixtureProvider.apple(row.apple.outcome)
         let location = FixedLocationService(authorization: row.location == .authorized ? .authorized : .denied)
         let origin: OriginRequest = row.location == .typedPlace ? .typed("San Francisco") : .currentLocation
         let coordinator = RestaurantSearchCoordinator(
@@ -103,30 +135,97 @@ struct CoordinatorTableTests {
             return
         }
 
-        guard case .results(let results) = state else {
-            Issue.record("expected results, got \(state)")
-            return
-        }
         #expect(transport.callCount == (row.yelp == .missingKey ? 0 : 1))
-        #expect(results.origin.kind == (row.location == .typedPlace ? .typed : .device))
-        // One source per list, whichever answered.
-        #expect(results.places.allSatisfy { $0.source == results.source })
-        #expect(results.places.allSatisfy { $0.rating == nil || $0.rating?.source == results.source })
 
-        if let failure = row.yelp.expectedFailure {
-            #expect(results.source == .apple)
-            #expect(results.fallbacks == [ProviderFallback(source: .yelp, failure: failure)])
-            #expect(results.places.allSatisfy { $0.rating == nil })
-            #expect(results.attribution == nil)
-            #expect(apple.queries.count == 1)
-        } else {
+        // Yelp found places: it wins and Apple is never asked.
+        guard let yelpReason = row.yelp.expectedReason else {
+            guard case .results(let results) = state else {
+                Issue.record("expected Yelp results, got \(state)")
+                return
+            }
             #expect(results.source == .yelp)
             #expect(results.fallbacks.isEmpty)
+            #expect(!results.isFallback)
             #expect(results.places.map(\.ref.id) == PlaceFixtures.yelp.map(\.ref.id))
             #expect(results.matchedTerm == "pho")
             #expect(results.attribution == .yelpDefault)
+            #expect(results.origin.kind == (row.location == .typedPlace ? .typed : .device))
+            Self.expectOneSource(results)
             #expect(apple.queries.isEmpty)
+            return
         }
+
+        // Yelp was passed over, so Apple is asked once.
+        #expect(apple.queries.count == 1)
+        let yelpFallback = ProviderFallback(source: .yelp, reason: yelpReason)
+
+        switch (yelpReason, row.apple.expectedReason) {
+        case (_, nil):
+            // Apple found places.
+            guard case .results(let results) = state else {
+                Issue.record("expected Apple results, got \(state)")
+                return
+            }
+            #expect(results.source == .apple)
+            #expect(results.fallbacks == [yelpFallback])
+            #expect(results.isFallback)
+            #expect(results.places.allSatisfy { $0.rating == nil })
+            #expect(results.attribution == nil)
+            #expect(results.origin.kind == (row.location == .typedPlace ? .typed : .device))
+            Self.expectOneSource(results)
+
+        case (.empty, let appleReason?):
+            // Yelp answered empty and Apple found nothing: the first empty
+            // answer stands, even when Apple failed.
+            guard case .empty(let results) = state else {
+                Issue.record("expected Yelp's empty answer, got \(state)")
+                return
+            }
+            #expect(results.source == .yelp)
+            #expect(results.places.isEmpty)
+            #expect(results.attribution == .yelpDefault)
+            #expect(results.fallbacks == [ProviderFallback(source: .apple, reason: appleReason)])
+            #expect(!results.isFallback)
+
+        case (.failed, .empty?):
+            // Yelp failed and Apple answered empty.
+            guard case .empty(let results) = state else {
+                Issue.record("expected Apple's empty answer, got \(state)")
+                return
+            }
+            #expect(results.source == .apple)
+            #expect(results.places.isEmpty)
+            #expect(results.fallbacks == [yelpFallback])
+            #expect(results.isFallback)
+
+        case (.failed, .failed(let appleFailure)?):
+            // Nobody answered.
+            #expect(state == .providerDown(failures: [
+                yelpFallback,
+                ProviderFallback(source: .apple, failure: appleFailure),
+            ]))
+        }
+    }
+
+    /// One source per list, ratings included.
+    private static func expectOneSource(_ results: PlaceResults) {
+        #expect(results.places.allSatisfy { $0.source == results.source })
+        #expect(results.places.allSatisfy { $0.rating == nil || $0.rating?.source == results.source })
+    }
+
+    /// The rows the empty-fallback rule added stay in the table.
+    @Test func theTableCoversEveryYelpAndAppleOutcome() {
+        #expect(Self.rows.count == YelpMode.allCases.count * AppleMode.allCases.count * 3 * 2)
+        for apple in AppleMode.allCases {
+            #expect(Self.rows.contains { $0.yelp == .empty && $0.apple == apple && $0.network == .online })
+        }
+    }
+}
+
+/// A geocoder that fails with an error outside `ProviderFailure`.
+private struct ThrowingGeocoder: PlaceGeocoding {
+    func resolve(_ text: String) async throws -> [ResolvedOrigin] {
+        throw URLError(.badServerResponse)
     }
 }
 
@@ -159,16 +258,67 @@ struct CoordinatorEdgeTests {
         ]))
     }
 
-    @Test func anEmptyYelpAnswerIsAnswerAndAppleIsNotAsked() async throws {
+    @Test func anEmptyAnswerPassesToTheNextProviderAndIsRecordedAsEmpty() async throws {
         let apple = FixtureProvider.apple()
         let state = try await coordinator(providers: [FixtureProvider.yelp(.empty), apple])
             .search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
+        guard case .results(let results) = state else {
+            Issue.record("expected Apple results, got \(state)")
+            return
+        }
+        #expect(results.source == .apple)
+        #expect(results.fallbacks == [ProviderFallback(source: .yelp, reason: .empty)])
+        #expect(results.fallbacks.first?.failure == nil)
+        #expect(results.isFallback)
+        #expect(apple.queries.count == 1)
+    }
+
+    @Test func emptyIsTheFirstEmptyAnswerWithEveryOtherProviderRecorded() async throws {
+        // Fails, then empty, then empty: the first empty answer stands.
+        let first = PlaceSource("first")
+        let state = try await coordinator(providers: [
+            FixtureProvider(source: first, outcome: .failure(.timeout)),
+            FixtureProvider.yelp(.empty),
+            FixtureProvider.apple(.empty),
+        ]).search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
         guard case .empty(let results) = state else {
             Issue.record("expected empty, got \(state)")
             return
         }
         #expect(results.source == .yelp)
-        #expect(apple.queries.isEmpty)
+        #expect(results.isFallback)
+        #expect(results.fallbacks == [
+            ProviderFallback(source: first, failure: .timeout),
+            ProviderFallback(source: .apple, reason: .empty),
+        ])
+    }
+
+    @Test func anEmptyAnswerIsCachedLikeAnyOther() async throws {
+        let cache = PlaceCache(lifetime: 600, clock: FixedClock(Date(timeIntervalSince1970: 1_800_000_000)))
+        let yelp = FixtureProvider.yelp(.empty)
+        let apple = FixtureProvider.apple(.empty)
+        let search = coordinator(providers: [yelp, apple], cache: cache)
+        let request = NearbyRequest(search: TestValues.pho, origin: .currentLocation)
+
+        let first = try await search.search(request)
+        let second = try await search.search(request)
+        #expect(first == second)
+        #expect(yelp.queries.count == 1)
+        #expect(apple.queries.count == 1)
+    }
+
+    @Test func everyDietWordTheProviderLeftOutReachesTheScreen() async throws {
+        // halal and kosher both active; the edge takes one today.
+        let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
+        let yelp = YelpEdgeProvider(config: TestValues.config, installID: TestValues.installID, transport: transport)
+        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "kosher"])
+        let state = try await coordinator(providers: [yelp])
+            .search(NearbyRequest(search: search, origin: .currentLocation))
+        guard case .results(let results) = state else {
+            Issue.record("expected results, got \(state)")
+            return
+        }
+        #expect(results.unappliedQualifiers == ["kosher"])
     }
 
     @Test func aTransportOfflineFailureEndsTheSearchAsOffline() async throws {
@@ -215,6 +365,26 @@ struct CoordinatorEdgeTests {
         let state = try await coordinator(providers: [FixtureProvider.yelp()], geocoder: FixedGeocoder(failure: .offline))
             .search(NearbyRequest(search: TestValues.pho, origin: .typed("94102")))
         #expect(state == .offline)
+    }
+
+    @Test(arguments: [
+        ProviderFailure.unavailable,
+        .rateLimited,
+        .timeout,
+        .server(status: 503),
+    ])
+    func aGeocoderOutageIsALookupFailureNotNoMatch(_ failure: ProviderFailure) async throws {
+        let yelp = FixtureProvider.yelp()
+        let state = try await coordinator(providers: [yelp], geocoder: FixedGeocoder(failure: failure))
+            .search(NearbyRequest(search: TestValues.pho, origin: .typed(" 94102 ")))
+        #expect(state == .locationNeeded(.placeLookupFailed("94102")))
+        #expect(yelp.queries.isEmpty)
+    }
+
+    @Test func aNonProviderGeocoderErrorIsALookupFailure() async throws {
+        let state = try await coordinator(providers: [FixtureProvider.yelp()], geocoder: ThrowingGeocoder())
+            .search(NearbyRequest(search: TestValues.pho, origin: .typed("94102")))
+        #expect(state == .locationNeeded(.placeLookupFailed("94102")))
     }
 
     @Test func aTypedPlaceSearchesFromTheGeocodedPoint() async throws {

@@ -26,7 +26,10 @@ public enum TelemetryFlushOutcome: Sendable, Hashable {
 ///   events too old for the server are dropped before sending.
 /// - A batch keeps its `batchId` across retries, so a retry after a lost
 ///   answer is not stored twice.
-/// - The queue lives in memory only: a relaunch starts empty.
+/// - Every change to the queue is saved to `store`, and a new client starts
+///   from what it holds, pending batch and `batchId` included. The default
+///   store is memory only; the app shell supplies a lasting one (see
+///   `TelemetryQueueStoring` for the owner and removal condition).
 public actor TelemetryClient: TelemetryRecording {
     static let functionName = "wsie_event"
     /// The server's `MAX_EVENTS` per request.
@@ -44,16 +47,18 @@ public actor TelemetryClient: TelemetryRecording {
     private let transport: any Transport
     private let reachability: any ReachabilityProviding
     private let clock: any ServiceClock
+    private let store: any TelemetryQueueStoring
 
     private var enabled: Bool
-    private var queue: [TelemetryEvent] = []
+    private var queue: [TelemetryEvent]
     private var pending: (batchID: String, events: [TelemetryEvent])?
     private var isFlushing = false
 
     /// - Parameters:
     ///   - appVersion: as `AppVersion.current()` gives it; anything the
     ///     server would refuse is sent as "0".
-    ///   - enabled: the person's setting at launch.
+    ///   - enabled: the person's setting at launch. Off clears `store`.
+    ///   - store: where the queue is kept between launches.
     public init(
         config: EdgeConfig?,
         installID: InstallID,
@@ -61,7 +66,8 @@ public actor TelemetryClient: TelemetryRecording {
         transport: any Transport,
         reachability: any ReachabilityProviding,
         clock: any ServiceClock = SystemClock(),
-        enabled: Bool
+        enabled: Bool,
+        store: any TelemetryQueueStoring = InMemoryTelemetryQueueStore()
     ) {
         self.config = config
         self.installID = installID
@@ -69,7 +75,16 @@ public actor TelemetryClient: TelemetryRecording {
         self.transport = transport
         self.reachability = reachability
         self.clock = clock
+        self.store = store
         self.enabled = enabled
+
+        let restored = enabled ? TelemetryQueueSnapshot.restore(store.loadTelemetryQueue()) : nil
+        if !enabled { store.saveTelemetryQueue(nil) }
+        var queue = restored?.queued ?? []
+        let overflow = queue.count + (restored?.pending?.events.count ?? 0) - Self.queueCapacity
+        if overflow > 0 { queue.removeFirst(min(overflow, queue.count)) }
+        self.pending = restored?.pending
+        self.queue = queue
     }
 
     public var isEnabled: Bool { enabled }
@@ -77,13 +92,14 @@ public actor TelemetryClient: TelemetryRecording {
     /// Events waiting, including a batch sent but not yet confirmed.
     public var queuedCount: Int { queue.count + (pending?.events.count ?? 0) }
 
-    /// Turning it off drops every queued event at once.
+    /// Turning it off drops every queued event at once, stored ones too.
     public func setEnabled(_ on: Bool) {
         enabled = on
         if !on {
             queue.removeAll()
             pending = nil
         }
+        save()
     }
 
     public func record(_ event: TelemetryEvent) {
@@ -91,6 +107,17 @@ public actor TelemetryClient: TelemetryRecording {
         queue.append(event)
         let overflow = queuedCount - Self.queueCapacity
         if overflow > 0 { queue.removeFirst(min(overflow, queue.count)) }
+        save()
+    }
+
+    /// Writes the queue and pending batch to `store`; nil when both are
+    /// empty or the switch is off.
+    private func save() {
+        guard enabled, !queue.isEmpty || pending != nil else {
+            store.saveTelemetryQueue(nil)
+            return
+        }
+        store.saveTelemetryQueue(TelemetryQueueSnapshot(queued: queue, pending: pending).encoded())
     }
 
     /// Sends what is queued, batch by batch, until the queue is empty or a
@@ -116,9 +143,11 @@ public actor TelemetryClient: TelemetryRecording {
                 accepted += count
                 sentAny = true
                 pending = nil
+                save()
             case .refused:
                 // A batch the server refuses will be refused on every retry.
                 pending = nil
+                save()
             case .retryLater:
                 return sentAny ? .sent(accepted: accepted) : .deferred
             case .offline:
@@ -140,11 +169,16 @@ public actor TelemetryClient: TelemetryRecording {
             pending = nil
         }
         queue.removeAll { $0.timestamp < oldest }
-        guard !queue.isEmpty else { return nil }
+        guard !queue.isEmpty else {
+            save()
+            return nil
+        }
         let events = Array(queue.prefix(Self.batchSize))
         queue.removeFirst(events.count)
         let batch = (batchID: UUID().uuidString.lowercased(), events: events)
         pending = batch
+        // Saved before it goes out, so a relaunch resends it under this ID.
+        save()
         return batch
     }
 

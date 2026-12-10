@@ -19,7 +19,7 @@ public struct NearbyRequest: Sendable, Hashable {
 }
 
 /// Finds places for a dish: resolves where to search from, then asks each
-/// provider in order until one answers.
+/// provider in order until one finds a place.
 ///
 /// Provider-neutral: it knows providers only through `RestaurantProvider`
 /// and `ProviderFailure`. Adding one is a new entry in `providers`.
@@ -27,12 +27,16 @@ public struct NearbyRequest: Sendable, Hashable {
 /// Rules, in order:
 /// 1. Offline (by `reachability`) → `.offline`; nothing is asked.
 /// 2. No origin → `.locationNeeded`. It never prompts and never makes up a
-///    location.
+///    location. A typed place the geocoder could not look up is
+///    `.placeLookupFailed`, kept apart from `.placeNotFound` (no match).
 /// 3. A cached answer from a provider, while fresh, stands in for asking it.
-/// 4. The first provider that answers wins, even with no places: an empty
-///    answer is an answer. A provider that fails is passed over, except
-///    `.offline`, which ends the search as `.offline`.
-/// 5. All failed → `.providerDown`.
+///    Every answer is cached per provider, empty ones too.
+/// 4. The first provider that finds a place wins. One that answers empty
+///    (after its whole ladder) or fails is passed over and recorded in
+///    `fallbacks` with its reason, except a `.offline` failure, which ends
+///    the search as `.offline`. Results always hold one provider's places.
+/// 5. None found a place but at least one answered → `.empty`, holding the
+///    first empty answer. All failed → `.providerDown`.
 public struct RestaurantSearchCoordinator: Sendable {
     private let providers: [any RestaurantProvider]
     private let location: any LocationProviding
@@ -70,6 +74,8 @@ public struct RestaurantSearchCoordinator: Sendable {
 
         let query = ProviderQuery(search: request.search, origin: origin.point, filters: request.filters)
         var fallbacks: [ProviderFallback] = []
+        // The first empty answer, and where its own entry sits in `fallbacks`.
+        var firstEmpty: (source: PlaceSource, result: ProviderResult, index: Int)?
         for provider in providers {
             try Task.checkCancellation()
             let key = PlaceCache.Key(query: query, source: provider.source)
@@ -91,20 +97,40 @@ public struct RestaurantSearchCoordinator: Sendable {
                 }
                 await cache?.store(result, for: key)
             }
-            let results = PlaceResults(
-                source: provider.source,
-                places: result.places,
-                matchedTerm: result.matchedTerm,
-                rung: result.rung,
-                attribution: result.attribution,
-                unappliedRefinements: result.unappliedRefinements,
-                origin: origin,
-                filters: request.filters,
-                fallbacks: fallbacks
-            )
-            return results.places.isEmpty ? .empty(results) : .results(results)
+            let results = Self.results(provider.source, result, origin: origin, request: request,
+                                       fallbacks: fallbacks, isFallback: !fallbacks.isEmpty)
+            if !results.places.isEmpty { return .results(results) }
+            if firstEmpty == nil { firstEmpty = (source: provider.source, result: result, index: fallbacks.count) }
+            fallbacks.append(ProviderFallback(source: provider.source, reason: .empty))
         }
-        return .providerDown(failures: fallbacks)
+        guard let firstEmpty else { return .providerDown(failures: fallbacks) }
+        var others = fallbacks
+        others.remove(at: firstEmpty.index)
+        return .empty(Self.results(firstEmpty.source, firstEmpty.result, origin: origin, request: request,
+                                   fallbacks: others, isFallback: firstEmpty.index > 0))
+    }
+
+    private static func results(
+        _ source: PlaceSource,
+        _ result: ProviderResult,
+        origin: ResolvedOrigin,
+        request: NearbyRequest,
+        fallbacks: [ProviderFallback],
+        isFallback: Bool
+    ) -> PlaceResults {
+        PlaceResults(
+            source: source,
+            places: result.places,
+            matchedTerm: result.matchedTerm,
+            rung: result.rung,
+            attribution: result.attribution,
+            unappliedRefinements: result.unappliedRefinements,
+            unappliedQualifiers: result.unappliedQualifiers,
+            origin: origin,
+            filters: request.filters,
+            fallbacks: fallbacks,
+            isFallback: isFallback
+        )
     }
 
     enum OriginFailure: Error, Hashable {
@@ -154,7 +180,8 @@ public struct RestaurantSearchCoordinator: Sendable {
             } catch ProviderFailure.offline {
                 return .failure(.offline)
             } catch {
-                return .failure(.need(.placeNotFound(trimmed)))
+                // The geocoder gave no answer: an outage is not "no match".
+                return .failure(.need(.placeLookupFailed(trimmed)))
             }
         }
     }

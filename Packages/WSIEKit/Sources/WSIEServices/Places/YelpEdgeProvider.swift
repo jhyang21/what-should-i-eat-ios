@@ -12,6 +12,11 @@ public struct YelpEdgeProvider: RestaurantProvider {
     static let functionName = "wsie_nearby"
     /// The server gives the whole ladder 8 s; this leaves room for the trip.
     static let timeout: TimeInterval = 12
+    /// How many diet words one request carries. `wsie_nearby` takes one
+    /// (`qualifier`) today. Owner: the edge-function owner. When the function
+    /// takes `qualifiers: [String]`, change this line to `.list`; nothing
+    /// else on the client changes.
+    static let qualifierEncoding = QualifierEncoding.single
 
     private let config: EdgeConfig?
     private let installID: InstallID
@@ -39,7 +44,9 @@ public struct YelpEdgeProvider: RestaurantProvider {
         guard !query.search.ladder.isEmpty else {
             return ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: .yelpDefault)
         }
-        let body = try Self.encode(NearbyRequestBody(query: query, installID: installID))
+        let request = NearbyRequestBody(query: query, installID: installID)
+        let body = try Self.encode(request)
+        let unapplied = query.search.qualifiers.filter { !request.sentQualifiers.contains($0) }
         let (transport, attestor, installID) = (self.transport, self.attestor, self.installID)
 
         return try await gate.run {
@@ -51,7 +58,12 @@ public struct YelpEdgeProvider: RestaurantProvider {
                 await attestor.invalidate()
                 (data, response) = try await Self.post(body, headers: [:], config: config, transport: transport)
             }
-            return try Self.result(data: data, response: response, ladder: query.search.ladder)
+            return try Self.result(
+                data: data,
+                response: response,
+                ladder: query.search.ladder,
+                unappliedQualifiers: unapplied
+            )
         }
     }
 
@@ -92,10 +104,15 @@ public struct YelpEdgeProvider: RestaurantProvider {
 
     // MARK: - Response
 
-    static func result(data: Data, response: HTTPURLResponse, ladder: [String]) throws -> ProviderResult {
+    static func result(
+        data: Data,
+        response: HTTPURLResponse,
+        ladder: [String],
+        unappliedQualifiers: [String]
+    ) throws -> ProviderResult {
         switch response.statusCode {
         case 200:
-            return try decode(data, ladder: ladder)
+            return try decode(data, ladder: ladder, unappliedQualifiers: unappliedQualifiers)
         case 400:
             throw ProviderFailure.badRequest
         case 401:
@@ -114,7 +131,7 @@ public struct YelpEdgeProvider: RestaurantProvider {
         }
     }
 
-    static func decode(_ data: Data, ladder: [String]) throws -> ProviderResult {
+    static func decode(_ data: Data, ladder: [String], unappliedQualifiers: [String]) throws -> ProviderResult {
         guard let body = try? JSONDecoder().decode(NearbyResponseBody.self, from: data),
               body.source == "yelp"
         else { throw ProviderFailure.malformed }
@@ -131,8 +148,24 @@ public struct YelpEdgeProvider: RestaurantProvider {
             places: places,
             matchedTerm: rung.map { ladder[$0] },
             rung: rung,
-            attribution: body.attribution?.attribution ?? .yelpDefault
+            attribution: body.attribution?.attribution ?? .yelpDefault,
+            unappliedQualifiers: unappliedQualifiers
         )
+    }
+}
+
+/// How `NearbyRequestBody` carries the search's edge qualifiers.
+enum QualifierEncoding: Sendable {
+    /// The first one, in preset order, as `qualifier`; the rest go unsent.
+    case single
+    /// All of them, in preset order, as `qualifiers`.
+    case list
+
+    func sent(from edgeQualifiers: [String]) -> [String] {
+        switch self {
+        case .single: Array(edgeQualifiers.prefix(1))
+        case .list: edgeQualifiers
+        }
     }
 }
 
@@ -146,13 +179,21 @@ struct NearbyRequestBody: Encodable, Equatable {
     let lng: Double
     let terms: [String]
     let qualifier: String?
+    let qualifiers: [String]?
     let radiusM: Int?
     let priceMax: Int?
     let openNow: Bool?
     let sort: String?
     let limit: Int?
 
-    init(query: ProviderQuery, installID: InstallID) {
+    /// The diet words this request carries, in preset order.
+    var sentQualifiers: [String] { qualifiers ?? qualifier.map { [$0] } ?? [] }
+
+    init(
+        query: ProviderQuery,
+        installID: InstallID,
+        encoding: QualifierEncoding = YelpEdgeProvider.qualifierEncoding
+    ) {
         // About 11 m: no more precise than a restaurant search needs.
         let origin = query.origin.rounded(toPlaces: 4)
         let filters = query.filters
@@ -160,7 +201,15 @@ struct NearbyRequestBody: Encodable, Equatable {
         lat = origin.latitude
         lng = origin.longitude
         terms = query.search.ladder
-        qualifier = query.search.edgeQualifier
+        let sent = encoding.sent(from: query.search.edgeQualifiers)
+        switch encoding {
+        case .single:
+            qualifier = sent.first
+            qualifiers = nil
+        case .list:
+            qualifier = nil
+            qualifiers = sent.isEmpty ? nil : sent
+        }
         radiusM = filters.radiusMeters
         priceMax = filters.priceMax
         openNow = filters.openNow ? true : nil

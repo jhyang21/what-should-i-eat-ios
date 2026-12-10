@@ -39,19 +39,24 @@ public struct ProviderResult: Sendable, Hashable {
     /// Filters this provider cannot apply (Apple Maps has no price or
     /// opening-hours filter). The UI says so rather than pretending.
     public let unappliedRefinements: Set<PlaceRefinement>
+    /// Diet words from `query.search.qualifiers` this provider did not apply,
+    /// in the search's order. Empty when it applied all of them.
+    public let unappliedQualifiers: [String]
 
     public init(
         places: [Place],
         matchedTerm: String?,
         rung: Int?,
         attribution: Attribution?,
-        unappliedRefinements: Set<PlaceRefinement> = []
+        unappliedRefinements: Set<PlaceRefinement> = [],
+        unappliedQualifiers: [String] = []
     ) {
         self.places = places
         self.matchedTerm = matchedTerm
         self.rung = rung
         self.attribution = attribution
         self.unappliedRefinements = unappliedRefinements
+        self.unappliedQualifiers = unappliedQualifiers
     }
 }
 
