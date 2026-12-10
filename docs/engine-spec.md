@@ -30,7 +30,8 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
 | `popularity` | 0…1 |
 | `availability` | 1–5, how easy to find nearby in the US |
 | `ingredients[]` | ids from `ingredients.json`; the typical restaurant recipe |
-| `mayContain[]` | allergen classes |
+| `mayContain[]` | classes the recipe sometimes carries (some kitchens add it) |
+| `crossContact[]` | classes reached through shared equipment (fryer, grill, wok, tandoor, scoop, tray) |
 | `adaptable[]` | `{remove, note}` |
 | `absentChecked[]` | ingredient ids the author confirms are not in the typical recipe |
 | `claims[]` | double entry: exactly the preset ids the dish passes, no more and no fewer; lint fails on any difference |
@@ -60,20 +61,22 @@ Authors never set diet flags. Each vocabulary ingredient carries classes, e.g. `
 
 Classes (18, from `enums.json`): `gluten, dairy, egg, peanut, tree_nut, soy, fish, shellfish, sesame, meat, poultry, pork, beef, alcohol, animal_product, blood, nonkosher_fish, animal_rennet`. `meat` = flesh of any land animal other than poultry, including reptiles, amphibians and insects. Alcohol from natural fermentation (soy sauce, miso, vinegar) is not counted.
 
-Per dish and class the status is the first that applies: **contains** (derived from ingredients) → **mayContain** (authored, plus `cuisineMayContain` in `enums.json`) → **adaptable** → **absent** (only when `review.status == approved`) → **unknown**.
+Per dish and class the status is the first that applies: **contains** (derived from ingredients) → **mayContain** (authored, plus `cuisineMayContain` in `enums.json`, plus any `mayContain` an ingredient carries) → **crossContact** (authored) → **adaptable** → **absent** (only when `review.status == approved`) → **unknown**.
+
+**mayContain** fails every restriction that excludes the class. **crossContact** fails only restrictions with `allergy: true`; the others pass, and the result carries the `crossContactNotice` from `enums.json` with the class filled in. A class may not sit in both fields of one dish.
 
 Restrictions are data (`enums.json` → `restrictions`), 12 presets. The engine hard-codes none of them. Fields:
 
 | Field | Meaning |
 |---|---|
 | `excludes[]` | classes; the dish passes only when each is **absent** |
-| `excludesTogether[][]` | class pairs; the dish fails when both classes of a pair are anything but **absent** (kosher: meat+dairy, poultry+dairy, meat+fish) |
+| `excludesTogether[][]` | class pairs; the dish fails when both classes of a pair are anything but **absent** (kosher: meat+dairy, poultry+dairy, meat+fish, poultry+fish) |
 | `allergy` | true → `adaptable` never passes |
 | `adaptableAllowed` | true (vegetarian, vegan) → `adaptable` passes when the user opts in |
 | `searchQualifier` | word added to the place search |
 | `disclosure` | text shown with every result while the restriction is active |
 | `note` | settings-screen text on what is not counted |
-| `notices[]` | `{class, text}`; shown when the picked dish contains that class; never filters (vegetarian + `animal_rennet`) |
+| `notices[]` | `{class, text}`; shown when the picked dish contains that class; never filters (vegetarian, halal and kosher + `animal_rennet`; kosher + `alcohol`) |
 
 Presets: vegetarian, vegan, gluten_free, dairy_free, egg_free, soy_free, fish_free, shellfish_free, sesame_free, nut_free, halal, kosher. Halal and kosher never claim certification; no string says "halal" or "kosher" about a dish.
 
@@ -83,7 +86,7 @@ Custom free-text entries (`synonyms.json`):
 
 1. Normalize: lower-case, fold accents, collapse spaces.
 2. Look up as typed. On a miss, strip a leading "no " and a trailing " allergy", " intolerance", "-free" or " free", then look up again.
-3. A hit yields any of: `ingredients` (ids; exclude dishes that list them), `classes` (exclude like a preset, with allergy rules: mayContain and unknown fail), `preset` (apply that preset whole, so "kosher" gets `excludesTogether`).
+3. A hit yields any of: `ingredients` (ids; exclude dishes that list them), `classes` (exclude like a preset, with allergy rules: mayContain, crossContact and unknown fail), `preset` (apply that preset whole, so "kosher" gets `excludesTogether`).
 4. A miss becomes a case-insensitive substring exclusion on name, aliases and ingredient names, and returns a standing notice: "We can't check 'X'. Confirm with the restaurant."
 
 Name matching for sentinels and hidden-ingredient `nameKeywords` (lint): fold accents; whole words; plurals `s`, `es`, `y → ies`; past forms `ed`, `d`, `y → ied`; exception phrases win.
@@ -211,7 +214,7 @@ Gates live in `eval-thresholds.json`. Starred values are set from the first base
 
 0. **Skeleton:** RNG, injected clock. *Same seed → same stream.*
 1. **Catalogue + lint** with a 40-dish test catalogue. *Vegan + fish sauce fails; "shrimp" in a name without shellfish fails; unknown ingredient fails; duplicate id fails; Thai curry without `absentChecked` fails.*
-2. **Hard filter.** *Property test over all restriction combinations; mayContain and unknown excluded for allergies; "coriander" → cilantro; unmapped custom entry yields the notice; halal excludes pork and alcohol; kosher fails beef with cheese and beef with Worcestershire; "kosher" typed as custom equals the preset; "peanut allergy" → class `peanut`; vegetarian + parmesan passes with the rennet notice; `adaptable` naming a `base` ingredient fails lint.*
+2. **Hard filter.** *Property test over all restriction combinations; mayContain excluded for every restriction that excludes the class; crossContact and unknown excluded for allergies only, and crossContact yields the notice for the others; kosher fails chicken with fish sauce; "coriander" → cilantro; unmapped custom entry yields the notice; halal excludes pork and alcohol; kosher fails beef with cheese and beef with Worcestershire; "kosher" typed as custom equals the preset; "peanut allergy" → class `peanut`; vegetarian + parmesan passes with the rennet notice; `adaptable` naming a `base` ingredient fails lint.*
 3. **Prior.** *07:30 Tuesday → ≥ 7 breakfast dishes in the top 10; the same instant in Tokyo and New York gives different slots; weekend brunch boost; recent-meal penalty; smaller penalty for favourites.*
 4. **Likelihoods, update, EIG, stop, pacing.** *Two-dish toy case has EIG = 1 bit; identical likelihoods → 0; β = 0 "not sure" leaves the posterior unchanged; no axis repeats; stops at the cap.*
 5. **Alternatives + reasons.** *No near-duplicates; disclosures present when a restriction is active.*
