@@ -99,6 +99,10 @@ struct Simulator {
         return nil
     }
 
+    func citedPhrase(_ c: Citation) -> String? {
+        questions[c.questionId]?.options.first { $0.id == c.optionId }?.reasonPhrase
+    }
+
     // MARK: Guided accuracy, alternatives, reasons, refinement
 
     struct RefineTally {
@@ -173,6 +177,7 @@ struct Simulator {
         var pairSims: [Double] = []
         var cites = 0
         var badCites = 0
+        var repeatedPhrases = 0
         var tally = RefineTally()
         let noRestrictions = RestrictionSettings()
         for u in 0..<users {
@@ -201,6 +206,8 @@ struct Simulator {
                 }
             }
             for p in [rec.primary] + rec.alternatives {
+                let phrases = p.citations.compactMap { citedPhrase($0)?.lowercased() }
+                if Set(phrases).count < phrases.count { repeatedPhrases += 1 }
                 for c in p.citations {
                     cites += 1
                     if (citedMatch(c, p.dish) ?? 0) < engine.config.citeMinMatch { badCites += 1 }
@@ -220,6 +227,7 @@ struct Simulator {
         metrics["alternatives.nearDuplicatePairs"] = Double(nearDup)
         metrics["alternatives.meanPairSimilarity"] = pairSims.isEmpty ? 0 : pairSims.reduce(0, +) / Double(pairSims.count)
         metrics["reasons.citationsWithStrongMatch"] = cites == 0 ? 1 : Double(cites - badCites) / Double(cites)
+        metrics["reasons.repeatedPhrase"] = Double(repeatedPhrases)
         metrics["refine.strictlyBetterWhenPossible"] = tally.possible == 0 ? 1 : Double(tally.strict) / Double(tally.possible)
         metrics["refine.notThisReshown"] = Double(tally.notThisReshown)
         metrics["guided.restrictionViolations"] = Double(tally.violations)
@@ -311,11 +319,19 @@ struct Simulator {
 
     // MARK: Learning
 
+    /// Lift leaves out trials whose target, or a dish of its family, was
+    /// taken within this many days: there the repeat penalty (time constant
+    /// 10 days) pushes it down on purpose. At 30 days it is under 5%.
+    static let repeatWindowDays = 30.0
+
     mutating func runLearning(users: Int, sessions: Int = 10, trials: Int = 5) {
         let cuisines = vocabulary.cuisines.map(\.id)
         var withHits = 0
         var coldHits = 0
         var trialsRun = 0
+        var allWith = 0
+        var allCold = 0
+        var allTrials = 0
         var offTop3 = 0
         var laterSessions = 0
         var priorLift = 0.0
@@ -374,17 +390,30 @@ struct Simulator {
                 let (sw, _) = guided(ctx, &a)
                 let (sc, _) = guided(cold, &b)
                 guard case let .recommend(rw) = sw.nextStep, case let .recommend(rc) = sc.nextStep else { continue }
+                let hitW = sim(rw.primary.dish.id, t.id) >= 0.8
+                let hitC = sim(rc.primary.dish.id, t.id) >= 0.8
+                allTrials += 1
+                if hitW { allWith += 1 }
+                if hitC { allCold += 1 }
+                let repeated = history.contains { e in
+                    (e.type == .accepted || e.type == .confirmedEaten || e.type == .directions)
+                        && byId[e.dishId]!.family == t.family
+                        && ctx.now.timeIntervalSince(e.timestamp) < Self.repeatWindowDays * 86_400
+                }
+                trace.append("l \(u) t=\(t.id) with=\(rw.primary.dish.id) cold=\(rc.primary.dish.id)\(repeated ? " repeat" : "")")
+                if repeated { continue }
                 trialsRun += 1
                 let pw = engine.priorView(context: ctx).probability[t.id] ?? 1e-9
                 let pc = engine.priorView(context: cold).probability[t.id] ?? 1e-9
                 priorLift += DMath.log(pw) - DMath.log(pc)
                 if history.contains(where: { $0.dishId == t.id && $0.type == .confirmedEaten }) { eatenTargets += 1 }
-                if sim(rw.primary.dish.id, t.id) >= 0.8 { withHits += 1 }
-                if sim(rc.primary.dish.id, t.id) >= 0.8 { coldHits += 1 }
-                trace.append("l \(u) t=\(t.id) with=\(rw.primary.dish.id) cold=\(rc.primary.dish.id)")
+                if hitW { withHits += 1 }
+                if hitC { coldHits += 1 }
             }
         }
         metrics["learning.liftPoints"] = trialsRun == 0 ? 0 : 100 * Double(withHits - coldHits) / Double(trialsRun)
+        metrics["learning.liftTrials"] = Double(trialsRun)
+        metrics["learning.liftPointsAllTrials"] = allTrials == 0 ? 0 : 100 * Double(allWith - allCold) / Double(allTrials)
         metrics["learning.priorLogLift"] = trialsRun == 0 ? 0 : priorLift / Double(trialsRun)
         metrics["learning.targetEatenBefore"] = trialsRun == 0 ? 0 : Double(eatenTargets) / Double(trialsRun)
         metrics["learning.offTop3Share"] = laterSessions == 0 ? 0 : Double(offTop3) / Double(laterSessions)

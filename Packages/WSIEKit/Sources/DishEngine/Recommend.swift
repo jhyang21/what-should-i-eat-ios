@@ -176,7 +176,8 @@ enum Recommender {
     }
 
     /// Up to `citeMax` answers with c > 0 and m ≥ `citeMinMatch`, plus the
-    /// strongest context factor, in a fixed template.
+    /// strongest context factor, in a fixed template. Two answers can share
+    /// a phrase ("from the sea"); the weaker one gives way to the next.
     static func reason(_ i: Int, _ input: Input) -> (String, [Citation]) {
         let core = input.base.core
         let c = core.config
@@ -190,7 +191,9 @@ enum Recommender {
             }
         }
         scored.sort { $0.c != $1.c ? $0.c > $1.c : $0.order < $1.order }
-        let cited = scored.prefix(c.citeMax).sorted { $0.order < $1.order }
+        var said: Set<String> = []
+        let cited = scored.filter { said.insert($0.rec.phrase!.lowercased()).inserted }
+            .prefix(c.citeMax).sorted { $0.order < $1.order }
         let phrases = cited.compactMap(\.rec.phrase)
         let context = contextPhrases(i, input, max: input.mode == .instant ? 2 : 1)
         var text: String

@@ -107,13 +107,33 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
             let r = rec.primary.reason
             #expect(r.hasSuffix(".") && r.first!.isUppercase, "\(r)")
             if !rec.primary.citations.isEmpty { sawCitation = true }
+            var phrases: Set<String> = []
             for c in rec.primary.citations {
                 let q = idx.questions[idx.questionById[c.questionId]!]
                 let phrase = q.question.options.first { $0.id == c.optionId }!.reasonPhrase!
                 #expect(r.lowercased().contains(phrase.lowercased()))
+                #expect(phrases.insert(phrase.lowercased()).inserted, "\(r)")
             }
         }
         #expect(sawCitation)
+    }
+
+    @Test func reasonNeverRepeatsAPhrase() {
+        // Two answers share "from the sea"; the third answer takes the
+        // second slot instead of repeating it.
+        let base = SessionBase(context(), core: idx)
+        let i = idx.indexById["pad-thai"]!
+        let row = idx.dishes.indices.map { $0 == i ? 1.0 : 0.1 }
+        let match = idx.dishes.indices.map { _ in 1.0 }
+        let answers = [("from the sea", "a"), ("From the sea", "b"), ("warm", "c")].enumerated().map { n, x in
+            AnswerRecord(question: n, chosen: 0, axis: x.1, row: row, predictive: 0.2, match: match, phrase: x.0)
+        }
+        let input = Recommender.Input(
+            post: SessionState.start(base).posterior(base), base: base, answers: answers, indifferent: [],
+            mode: .guided, allowed: { _ in true }, primaryReason: nil, primaryPosition: nil)
+        let (text, cites) = Recommender.reason(i, input)
+        #expect(text.hasPrefix("From the sea and warm"), "\(text)")
+        #expect(cites.map(\.questionId) == [idx.questions[0].id, idx.questions[2].id])
     }
 
     @Test func contrastNamesTheLargestGapAndCuisine() {

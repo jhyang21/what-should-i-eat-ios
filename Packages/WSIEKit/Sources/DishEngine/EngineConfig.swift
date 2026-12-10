@@ -85,6 +85,11 @@ public struct EngineConfig: Sendable, Hashable, Codable {
         "confirmedEaten": 1.0, "saved": 0.8, "directions": 0.7, "accepted": 0.5, "rejected": -0.6, "impression": 0,
     ]
     public var n0: Double = 3
+    /// Weight of an impression in the θ̂ denominators; other events count 1.
+    public var impressionWeight: Double = 0.1
+    /// personal(d) takes the mean θ̂ within each feature group, then the
+    /// weighted mean of those group means over the groups the dish has.
+    public var personalGroupWeights: [String: Double] = ["cuisine": 0.4, "format": 0.2, "protein": 0.15, "attr": 0.25]
     public var wPersonalFeatures: Double = 1.0
     public var wPersonalDish: Double = 1.2
     public var personalClip: Double = 1.2

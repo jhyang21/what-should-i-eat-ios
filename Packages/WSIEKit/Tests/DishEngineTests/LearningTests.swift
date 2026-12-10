@@ -20,12 +20,21 @@ func taste(_ events: [HistoryEvent], now: Date, index: CatalogueIndex = Fixture.
         let theta = 1.0 / (3 + 1)
         for k in idx.featureKeys[i("pad-thai")] { #expect(abs(t.feature[k]! - theta) < 1e-12) }
         #expect(abs(t.personal(i("pad-thai")) - (1.0 * theta + 1.2 * theta)) < 1e-12)
-        // A dish sharing k of n keys gets 1.0 · θ̂ · k / n and no dish term.
+        // Another dish gets 1.0 · (weighted mean over groups of the share of
+        // its keys it has in common with pad thai) · θ̂, and no dish term.
         let other = i("thai-green-curry")
-        let keys = idx.featureKeys[other]
-        let shared = Set(keys).intersection(idx.featureKeys[i("pad-thai")]).count
-        #expect(shared > 0)
-        #expect(abs(t.personal(other) - theta * Double(shared) / Double(keys.count)) < 1e-12)
+        let mine = Set(idx.featureKeys[i("pad-thai")])
+        let weights = EngineConfig.default.personalGroupWeights
+        var num = 0.0
+        var den = 0.0
+        for g in weights.keys.sorted() {
+            let keys = idx.featureKeys[other].filter { CatalogueIndex.featureGroup($0) == g }
+            guard !keys.isEmpty else { continue }
+            num += weights[g]! * theta * Double(keys.filter(mine.contains).count) / Double(keys.count)
+            den += weights[g]!
+        }
+        #expect(num > 0)
+        #expect(abs(t.personal(other) - num / den) < 1e-12)
     }
 
     @Test func resetEqualsColdStart() throws {
@@ -93,6 +102,13 @@ func taste(_ events: [HistoryEvent], now: Date, index: CatalogueIndex = Fixture.
     @Test func impressionsAloneTeachNothingPositive() {
         let shown = idx.dishes.map { HistoryEvent(dishId: $0.id, type: .impression, timestamp: ago(2)) }
         #expect(taste(shown, now: now).personalByDish.allSatisfy { $0 == 0 })
+    }
+
+    @Test func impressionsWeighATenthInTheDenominator() {
+        // One acceptance and five impressions today: θ̂_d = 0.5 / (n₀ + 1 + 5 · 0.1).
+        var events = [HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: now)]
+        events += (0..<5).map { _ in HistoryEvent(dishId: "pho-bo", type: .impression, timestamp: now) }
+        #expect(abs(taste(events, now: now).dish[i("pho-bo")]! - 0.5 / 4.5) < 1e-12)
     }
 
     @Test func personalIsClipped() {

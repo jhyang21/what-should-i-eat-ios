@@ -15,11 +15,12 @@
     {"metric": "instant.slotFitShare", "min": 0.9, "note": "fails on the 40 fixtures (0.886: too few afternoon and late-night dishes); 0.983 on the 412 drafts"},
     {"metric": "alternatives.nearDuplicatePairs", "max": 0},
     {"metric": "alternatives.meanPairSimilarity", "max": 0.6},
-    {"metric": "learning.liftPoints", "min": -3.3, "provisional": true, "note": "spec target 10*; baseline -1.3; open question to team-lead"},
+    {"metric": "learning.liftPoints", "min": 0.15, "provisional": true, "note": "spec target 10*; baseline 2.15 (grouped personal, repeat-window trials left out); 0.91 on the 412 drafts"},
     {"metric": "learning.offTop3Share", "min": 0.2},
     {"metric": "refine.strictlyBetterWhenPossible", "min": 1},
     {"metric": "refine.notThisReshown", "max": 0},
     {"metric": "reasons.citationsWithStrongMatch", "min": 1},
+    {"metric": "reasons.repeatedPhrase", "max": 0, "note": "a reason never cites the same phrase twice"},
     {"metric": "timing.stepMeanMs", "max": 5, "note": "1,000 dishes; release build"}
   ]
 }

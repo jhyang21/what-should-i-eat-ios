@@ -20,13 +20,14 @@ struct TasteModel: Sendable {
         for (e, i) in nowEvents {
             let r = c.signals[e.type.rawValue] ?? 0
             let decay = DMath.exp(-h.ageDays(of: e) / c.decayDays)
+            let count = e.type == .impression ? c.impressionWeight : 1
             let fw = e.type == .rejected ? c.rejectFeatureWeight : 1
             for f in core.featureKeys[i] {
                 fNum[f, default: 0] += r * fw * decay
-                fDen[f, default: 0] += fw * decay
+                fDen[f, default: 0] += fw * count * decay
             }
             dNum[i, default: 0] += r * decay
-            dDen[i, default: 0] += decay
+            dDen[i, default: 0] += count * decay
         }
         var theta: [String: Double] = [:]
         for k in fNum.keys.sorted() { theta[k] = fNum[k]! / (c.n0 + fDen[k]!) }
@@ -38,11 +39,23 @@ struct TasteModel: Sendable {
             personalByDish = Array(repeating: 0, count: core.dishes.count)
             return
         }
+        let groups = c.personalGroupWeights.sorted { $0.key < $1.key }
         personalByDish = core.dishes.indices.map { i in
-            let keys = core.featureKeys[i]
-            var s = 0.0
-            for k in keys { s += theta[k] ?? 0 }
-            let meanF = keys.isEmpty ? 0 : s / Double(keys.count)
+            var sum: [String: Double] = [:]
+            var n: [String: Double] = [:]
+            for k in core.featureKeys[i] {
+                let g = CatalogueIndex.featureGroup(k)
+                sum[g, default: 0] += theta[k] ?? 0
+                n[g, default: 0] += 1
+            }
+            var num = 0.0
+            var den = 0.0
+            for (g, w) in groups {
+                guard let count = n[g] else { continue }
+                num += w * sum[g]! / count
+                den += w
+            }
+            let meanF = den > 0 ? num / den : 0
             let x = c.wPersonalFeatures * meanF + c.wPersonalDish * (thetaD[i] ?? 0)
             return Swift.min(c.personalClip, Swift.max(-c.personalClip, x))
         }
@@ -58,6 +71,11 @@ extension HistorySummary {
 }
 
 extension CatalogueIndex {
+    /// The group of a feature key: the text before the first colon.
+    static func featureGroup(_ key: String) -> String {
+        String(key.prefix { $0 != ":" })
+    }
+
     /// Learning features of a dish: cuisines, format, proteins and a
     /// low/mid/high bucket per attribute.
     static func featureKeys(_ d: Dish, attributes: [AttributeInfo]) -> [String] {

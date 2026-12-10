@@ -6,16 +6,20 @@ import Foundation
 //
 //   wsie-sim [--seed N] [--users N] [--catalogue DIR] [--dishes PATH...]
 //            [--trace FILE] [--thresholds FILE] [--quick] [--as-approved]
+//            [--config FILE]
 //
 // Without --dishes it runs on the bundled catalogue.json. --as-approved
 // treats draft dishes as reviewed, so the restriction sweep can judge them
 // by their ingredients; it changes nothing that ships. The trace holds
 // every simulated choice; its FNV-1a hash must match across platforms for
-// the same seed. Timing is printed but kept out of the trace.
+// the same seed. Timing is printed but kept out of the trace. --config
+// reads a JSON object of EngineConfig fields that replace the defaults,
+// for tuning sweeps; the gates always judge the defaults.
 
 let usage = """
     usage: wsie-sim [--seed N] [--users N] [--catalogue DIR] [--dishes PATH...]
                     [--trace FILE] [--thresholds FILE] [--quick] [--as-approved]
+                    [--config FILE]
     """
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -27,6 +31,7 @@ var tracePath: String?
 var thresholdsPath: String?
 var quick = false
 var asApproved = false
+var configPath: String?
 
 func value(_ i: inout Int) -> String {
     i += 1
@@ -52,6 +57,7 @@ while i < args.count {
     case "--thresholds": thresholdsPath = value(&i)
     case "--quick": quick = true
     case "--as-approved": asApproved = true
+    case "--config": configPath = value(&i)
     case "-h", "--help":
         print(usage)
         exit(0)
@@ -60,6 +66,11 @@ while i < args.count {
         exit(2)
     }
     i += 1
+}
+
+if thresholdsPath != nil && configPath != nil {
+    print("wsie-sim: --thresholds judges the default config; drop --config")
+    exit(2)
 }
 
 var catalogue: Catalogue
@@ -79,7 +90,35 @@ if asApproved {
     catalogue = Catalogue(vocabulary: catalogue.vocabulary, dishes: catalogue.dishes.map { $0.approvedForSim() })
 }
 
-var sim = Simulator(catalogue: catalogue, config: EngineConfig(), seed: seed)
+/// The defaults with the fields in `path` replaced.
+func loadConfig(_ path: String) throws -> EngineConfig {
+    let base = try JSONSerialization.jsonObject(with: JSONEncoder().encode(EngineConfig.default))
+    let patch = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path)))
+    guard var merged = base as? [String: Any], let changes = patch as? [String: Any] else {
+        throw CocoaError(.coderReadCorrupt)
+    }
+    for k in changes.keys.sorted() {
+        // `epsilon` is nil by default, so the encoder leaves it out.
+        guard merged[k] != nil || k == "epsilon" else {
+            print("wsie-sim: unknown config field \(k)")
+            exit(2)
+        }
+        merged[k] = changes[k]
+    }
+    return try JSONDecoder().decode(EngineConfig.self, from: JSONSerialization.data(withJSONObject: merged))
+}
+
+var config = EngineConfig.default
+if let p = configPath {
+    do {
+        config = try loadConfig(p)
+    } catch {
+        print("wsie-sim: cannot read config: \(error)")
+        exit(2)
+    }
+}
+
+var sim = Simulator(catalogue: catalogue, config: config, seed: seed)
 let started = Date()
 sim.runGuided(users: quick ? users / 10 : users)
 sim.runSweep(every: quick ? 16 : 1)
