@@ -22,6 +22,9 @@ from . import model as M
 from .catalogue import Catalogue, log_prior, normalise
 from .slate import Kernel, coverage_slate, coverage_value_fast, mmr_slate
 
+REFINE_SECONDS = 1.5   # bench/costs.py REFINE_SECONDS
+FLAT_PRICE = 2.5       # "flat" time model: every screen costs the same
+
 
 @dataclass
 class EngineConfig:
@@ -42,6 +45,10 @@ class EngineConfig:
     voi_pool: int = 25
     policy: object = None          # PolicyTable when selector == policy
     questions: list | None = None  # override the bank (ablations, generated questions)
+    # What a question costs the engine when it ranks questions: "bench" =
+    # seconds from the bench's time table; "flat" = one unit per screen, so
+    # the choice does not lean on time constants nobody has measured yet.
+    time_model: str = "bench"
     name: str = "baseline"
 
 
@@ -72,6 +79,7 @@ class Session:
         self.spent: set = set()
         self.path: list = []       # (question id, option id) for the policy table
         self.seconds = 0.0
+        self.shapes: list = []     # (kind, described options shown) per screen, for other time models
         self.pending = None
         self.excluded: set = set()
 
@@ -108,11 +116,14 @@ class Session:
             out.append(pl)
         return out
 
+    def price(self, pl) -> float:
+        return pl.seconds if self.e.cfg.time_model == "bench" else FLAT_PRICE
+
     def score_eig(self, plans: list, p: list) -> None:
         sup = self.live()
         for pl in plans:
             pl.eig = M.eig(p, sup, pl.rows, pl.ent)
-            pl.score = pl.eig / pl.cq.seconds
+            pl.score = pl.eig / self.price(pl)
 
     def value(self, p: list, sup: list) -> float:
         return coverage_value_fast(p, sup, self.e.kernel, pool=self.e.cfg.voi_pool)
@@ -170,20 +181,20 @@ class Session:
             base = self.value(p, sup)
             for pl in plans:
                 pl.eig = self.voi(pl, p, sup, base)
-                pl.score = pl.eig / pl.cq.seconds
+                pl.score = pl.eig / self.price(pl)
         best = self.choose(plans)
         if cfg.stop == "budget" or nq < cfg.min_questions:
             return best
         if cfg.stop == "cost":
             # Ask while some question's VOI beats its time cost.
-            if max(pl.eig - cfg.cost_per_second * pl.cq.seconds for pl in plans) <= 0:
+            if max(pl.eig - cfg.cost_per_second * self.price(pl) for pl in plans) <= 0:
                 return None
             return best
         return None if self.spec_stop(p, sup, best) else best
 
     def spec_stop(self, p: list, sup: list, best) -> bool:
         cfg = self.e.cfg
-        sc = best.score if self.e.cfg.selector == "eig" else M.eig(p, sup, best.rows, best.ent) / best.cq.seconds
+        sc = best.score if self.e.cfg.selector == "eig" else M.eig(p, sup, best.rows, best.ent) / self.price(best)
         if sc < cfg.stop_min_score:
             return True
         r = sorted(sup, key=lambda i: (-p[i], i))
@@ -204,7 +215,8 @@ class Session:
         self.asked.append((pl, k))
         self.spent.add(pl.cq.axis)
         self.path.append((pl.cq.id, pl.cq.q.options[pl.options[k]].id))
-        self.seconds += pl.cq.seconds
+        self.seconds += pl.seconds
+        self.shapes.append((pl.cq.kind, sum(1 for o in pl.options if pl.cq.roles[o] not in M.NEUTRAL_ROLES)))
         self.pending = None
 
     def answered_matches(self) -> list:
@@ -240,4 +252,4 @@ class Session:
             if self.logw[t] > -math.inf:
                 self.logw[t] += math.log(max(f, 1e-9))
         self.excluded.update(slate)
-        self.seconds += 3.0
+        self.seconds += REFINE_SECONDS

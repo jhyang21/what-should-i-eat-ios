@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from .catalogue import Catalogue, Question, evaluate
+from .catalogue import NEUTRAL_ROLES, Catalogue, Question, evaluate, question_seconds
 
 NU, BETA, GAMMA = 0.15, 0.5, 0.5
 
@@ -97,11 +97,12 @@ def eig(p: list, support: list, rows: list, ent: list) -> float:
 
 class Plan:
     """The options shown for one question and P(option | d) for each."""
-    __slots__ = ("cq", "options", "rows", "ent", "score", "eig")
+    __slots__ = ("cq", "options", "rows", "ent", "score", "eig", "seconds")
 
     def __init__(self, cq: Compiled, options: list, rows: list, ent: list):
         self.cq = cq
         self.options = options
+        self.seconds = question_seconds(cq.kind, [cq.roles[k] for k in options])
         self.rows = rows
         self.ent = ent
         self.score = 0.0
@@ -112,10 +113,12 @@ def static_plan(cq: Compiled) -> Plan:
     return Plan(cq, cq.all_options, cq.rows, cq.ent)
 
 
-def dynamic_plan(cq: Compiled, p: list, support: list, n: int, groups: int = 4,
+def dynamic_plan(cq: Compiled, p: list, support: list, n: int, groups: int | None = None,
                  min_mass: float = 0.03) -> Plan | None:
     """Spec: greedily keep up to 4 cuisine groups by information gain, each
-    with posterior mass >= 3%, plus "surprise me"."""
+    with posterior mass >= 3%, plus "surprise me". Long lists (`pick_by ==
+    "mass"`) keep the `groups` options with the most posterior mass."""
+    groups = groups or cq.q.groups
     opts = cq.q.options
     constant = [k for k, o in enumerate(opts) if o.role == "surprise"]
     pool = []
@@ -128,6 +131,10 @@ def dynamic_plan(cq: Compiled, p: list, support: list, n: int, groups: int = 4,
     if len(pool) < 2:
         return None
     chosen: list = []
+    if cq.q.pick_by == "mass":
+        mass = {k: sum(p[i] * cq.match[k][i] for i in support) for k in pool}
+        chosen = sorted(pool, key=lambda k: (-mass[k], k))[:groups]
+        pool = []
     while len(chosen) < groups and pool:
         best = None
         for k in pool:

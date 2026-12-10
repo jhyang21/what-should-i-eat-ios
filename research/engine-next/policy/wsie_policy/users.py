@@ -24,13 +24,14 @@ class UserParams:
     not_sure_hi: float = 0.20
     perceive_flip: float = 0.2
     accept_sim: float = 0.8
+    in_flip: float = 0.1       # chance a field option ("in" leaf: cuisine, protein, ingredient) is misread
 
 
 TRAIN = UserParams()
 TEST = [
     UserParams("spec-e05", eps=0.05),
     UserParams("spec-e25", eps=0.25),
-    UserParams("noisy", eps=0.25, not_sure_lo=0.25, not_sure_hi=0.35, perceive_flip=0.4),
+    UserParams("noisy", eps=0.25, not_sure_lo=0.25, not_sure_hi=0.35, perceive_flip=0.4, in_flip=0.2),
     UserParams("strict-accept", accept_sim=0.85),
     UserParams("loose-accept", accept_sim=0.75),
 ]
@@ -55,7 +56,12 @@ class SpecUser:
         self.rng = random.Random(rng.getrandbits(64))
 
     def m(self, opt) -> float:
-        return evaluate(opt.match, self.perceived) if opt.match is not None else 0.0
+        if opt.match is None:
+            return 0.0
+        v = evaluate(opt.match, self.perceived)
+        if self.params.in_flip and _has_in(opt.match) and self.rng.random() < self.params.in_flip:
+            return 1.0 - v
+        return v
 
     def answer(self, q, options: list) -> int:
         """Index into `options` (indices into q.options) of the answer."""
@@ -112,6 +118,15 @@ class SpecUser:
             if self.accepts(d):
                 return d
         return None
+
+
+def _has_in(expr: dict) -> bool:
+    if "in" in expr:
+        return True
+    for k in ("mean", "min", "max"):
+        if k in expr and any(_has_in(x) for x in expr[k]):
+            return True
+    return "not" in expr and _has_in(expr["not"])
 
 
 def draw(p: list, rng: random.Random) -> int:

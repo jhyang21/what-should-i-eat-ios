@@ -12,7 +12,18 @@ import math
 import os
 from dataclasses import dataclass, field
 
-ATTR_SECONDS = {"pair": 2.0, "ternary": 2.5, "multi": 4.0}
+# Seconds per question kind: (fixed, per described option shown). A copy of the
+# shared bench's bench/costs.py; tests/test_policy.py fails if they drift apart.
+COSTS = {
+    "pair": (2.0, 0.0), "ternary": (2.5, 0.0), "multi": (2.0, 0.5),
+    "dish_pick": (1.0, 0.8), "rank": (1.0, 1.5), "free_choice": (2.0, 0.4),
+}
+NEUTRAL_ROLES = ("either", "not_sure", "none", "surprise")
+
+
+def question_seconds(kind: str, roles: list) -> float:
+    fixed, per = COSTS[kind]
+    return fixed + per * sum(1 for r in roles if r not in NEUTRAL_ROLES)
 # The shared bench's snapshot of Packages/WSIEKit/Catalogue (see data/SOURCE.json).
 DEFAULT_ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                             "data", "catalogue")
@@ -102,10 +113,12 @@ class Question:
     reliability: float = 0.12
     dynamic: bool = False
     generated: bool = False
+    groups: int = 4               # dynamic questions: most described options shown
+    pick_by: str = "eig"          # dynamic questions: "eig" (spec) or "mass" (cheap, for long lists)
 
     @property
     def seconds(self) -> float:
-        return ATTR_SECONDS[self.kind]
+        return question_seconds(self.kind, [o.role for o in self.options])
 
 
 def question_from_json(x: dict, generated: bool = False) -> Question:
@@ -134,6 +147,7 @@ class Catalogue:
                 with open(path, encoding="utf-8") as f:
                     data = json.load(f)
                 dishes.extend(data["dishes"] if isinstance(data, dict) else data)
+        self.raw = dishes
         self.dishes = sorted((self._dish(x) for x in dishes), key=lambda d: d.id)
         self.index = {d.id: i for i, d in enumerate(self.dishes)}
         with open(os.path.join(root, "questions.json"), encoding="utf-8") as f:
@@ -200,10 +214,18 @@ class Catalogue:
 
     # --- diet filter --------------------------------------------------
     def allowed(self, presets: tuple = ()) -> list:
-        """Dish indices that pass every preset. Uses the double-entry
-        `claims` field (lint keeps it equal to the derived status), a stand-in
-        until the shared harness's fixed filter is wired in."""
-        return [i for i, d in enumerate(self.dishes) if all(p in d.claims for p in presets)]
+        """Dish indices that pass every preset, from the shared bench's fixed
+        diet filter (bench/diet.py), so the quick sim and the harness agree."""
+        if not presets:
+            return list(range(len(self.dishes)))
+        import sys
+        bench_root = os.path.dirname(os.path.dirname(DEFAULT_ROOT))
+        if bench_root not in sys.path:
+            sys.path.insert(0, bench_root)
+        from bench.catalogue import load_catalogue
+        from bench.diet import allowed_ids
+        ids = allowed_ids(load_catalogue(self.root, dishes=self.raw), tuple(presets))
+        return [i for i, d in enumerate(self.dishes) if d.id in ids]
 
 
 # --- context prior (Prior.swift, without history and weather) ----------
