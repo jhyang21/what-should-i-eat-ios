@@ -54,8 +54,12 @@
     "dried_chile",
     "scallion"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -63,8 +67,6 @@
    ],
    "claims": [
     "dairy_free",
-    "fish_free",
-    "shellfish_free",
     "kosher"
    ],
    "search": {
@@ -141,15 +143,15 @@
     "chicken_stock",
     "sesame_oil"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "meat",
+    "pork"
    ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "general tso's chicken",
     "alt": [
@@ -222,12 +224,13 @@
     "sesame_oil",
     "chicken_stock"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "fish_free"
    ],
    "search": {
@@ -295,12 +298,13 @@
     "vegetable_oil",
     "chicken_stock"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "fish_free"
    ],
    "search": {
@@ -373,12 +377,12 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
    ],
    "claims": [
-    "dairy_free",
     "egg_free",
     "fish_free",
     "shellfish_free"
@@ -451,10 +455,10 @@
     "chicken_stock"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "fish_free"
    ],
    "search": {
@@ -524,9 +528,8 @@
     "vegetable_oil",
     "garlic"
    ],
-   "mayContain": [
-    "shellfish"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -599,6 +602,7 @@
     "garlic"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -667,9 +671,8 @@
     "vegetable_oil",
     "garlic"
    ],
-   "mayContain": [
-    "shellfish"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -745,14 +748,15 @@
     "chicken_stock",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
    ],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "fish_free",
     "shellfish_free"
    ],
@@ -827,10 +831,10 @@
     "scallion"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "fish_free",
     "shellfish_free"
    ],
@@ -900,10 +904,10 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "fish_free"
    ],
    "search": {
@@ -974,11 +978,13 @@
    "mayContain": [
     "shellfish"
    ],
+   "crossContact": [
+    "fish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "fish_free"
+    "dairy_free"
    ],
    "search": {
     "term": "egg rolls",
@@ -1043,15 +1049,21 @@
     "vegetable_oil"
    ],
    "mayContain": [
-    "egg",
-    "shellfish"
+    "egg"
+   ],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
     "dairy_free",
-    "fish_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "spring rolls",
@@ -1117,14 +1129,14 @@
     "sugar",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "meat",
+    "pork"
    ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "halal"
-   ],
+   "claims": [],
    "search": {
     "term": "crab rangoon",
     "alt": [
@@ -1191,14 +1203,16 @@
     "cornstarch",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "shellfish"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
     "egg_free",
-    "fish_free",
-    "shellfish_free"
+    "fish_free"
    ],
    "search": {
     "term": "potstickers",
@@ -1269,6 +1283,7 @@
     "egg",
     "shellfish"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1343,6 +1358,7 @@
     "black_vinegar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1415,15 +1431,15 @@
     "ginger",
     "sesame_oil",
     "sugar",
-    "cornstarch"
+    "cornstarch",
+    "chicken_bouillon"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free"
    ],
    "search": {
@@ -1495,6 +1511,7 @@
     "egg"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1563,6 +1580,7 @@
     "shaoxing_wine"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
@@ -1658,11 +1676,10 @@
     "scallion"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free"
-   ],
+   "claims": [],
    "search": {
     "term": "hot pot",
     "alt": [
@@ -1736,13 +1753,15 @@
     "sesame_oil",
     "black_pepper"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "fish",
+    "shellfish"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "fish_free",
-    "shellfish_free"
+    "dairy_free"
    ],
    "search": {
     "term": "congee",
@@ -1808,18 +1827,18 @@
     "sesame_seed"
    ],
    "mayContain": [
-    "egg"
+    "egg",
+    "meat",
+    "pork"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "dairy_free",
     "soy_free",
     "fish_free",
-    "shellfish_free",
-    "halal",
-    "kosher"
+    "shellfish_free"
    ],
    "search": {
     "term": "scallion pancake",
@@ -1894,9 +1913,8 @@
     "sesame_oil",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "shellfish"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1972,6 +1990,7 @@
     "sesame_seed"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2049,6 +2068,7 @@
    "mayContain": [
     "gluten"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -2126,6 +2146,7 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

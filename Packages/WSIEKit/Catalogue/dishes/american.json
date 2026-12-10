@@ -47,18 +47,19 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "dairy",
+    "sesame"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "nut_free",
     "halal",
     "kosher"
@@ -124,7 +125,10 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "butter",
@@ -135,7 +139,6 @@
    "claims": [
     "vegetarian",
     "vegan",
-    "gluten_free",
     "dairy_free",
     "egg_free",
     "fish_free",
@@ -208,6 +211,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -283,11 +287,11 @@
     "sugar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -357,10 +361,10 @@
     "chive"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -430,6 +434,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [
     {
      "remove": "bacon",
@@ -505,6 +510,7 @@
     "butter"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [
     {
      "remove": "bacon",
@@ -581,12 +587,14 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -657,23 +665,25 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "crossContact": [
+    "gluten"
+   ],
    "adaptable": [],
    "absentChecked": [
     "beef_tallow",
     "beef_flavoring"
    ],
    "claims": [
-    "vegetarian",
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "home fries",
@@ -732,20 +742,22 @@
     "butter",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten",
+    "meat",
+    "beef"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "hash browns",
@@ -804,6 +816,7 @@
     "cream_cheese"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -883,13 +896,15 @@
     "coconut",
     "peanut_butter"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -962,6 +977,7 @@
    "mayContain": [
     "tree_nut"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -993,9 +1009,7 @@
   {
    "id": "quinoa-grain-bowl",
    "name": "Quinoa grain bowl",
-   "aliases": [
-    "harvest bowl"
-   ],
+   "aliases": [],
    "cuisines": [
     "american"
    ],
@@ -1038,20 +1052,21 @@
     "lemon",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "dairy",
+    "tree_nut",
+    "sesame"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -1128,10 +1143,10 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "shellfish_free",
     "nut_free",
     "halal"
@@ -1200,7 +1215,10 @@
     "vegetable_oil",
     "butter"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "tree_nut"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "worcestershire",
@@ -1210,7 +1228,6 @@
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -1284,12 +1301,14 @@
    "mayContain": [
     "gluten"
    ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -1365,11 +1384,11 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1438,6 +1457,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1520,6 +1540,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1599,10 +1620,10 @@
    "mayContain": [
     "sesame"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "nut_free",
     "halal"
@@ -1669,6 +1690,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1747,11 +1769,11 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "nut_free",
@@ -1816,24 +1838,23 @@
     "vegetable_oil",
     "salt"
    ],
-   "mayContain": [],
-   "adaptable": [],
-   "absentChecked": [
-    "beef_tallow",
-    "beef_flavoring"
+   "mayContain": [
+    "dairy",
+    "meat",
+    "beef"
    ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "french fries",
@@ -1898,16 +1919,19 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "peanut",
+    "tree_nut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -1970,6 +1994,7 @@
     "simple_syrup"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2045,6 +2070,7 @@
     "coffee"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2117,6 +2143,7 @@
     "orange_juice"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2201,16 +2228,15 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "apple pie",
@@ -2277,11 +2303,11 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -2347,8 +2373,11 @@
     "vegetable_oil",
     "salt"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -2358,8 +2387,6 @@
     "dairy_free",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -2428,24 +2455,23 @@
     "salt",
     "vegetable_oil"
    ],
-   "mayContain": [],
-   "adaptable": [],
-   "absentChecked": [
-    "beef_tallow",
-    "beef_flavoring"
+   "mayContain": [
+    "dairy",
+    "meat",
+    "beef"
    ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "curly fries",
@@ -2456,6 +2482,175 @@
    },
    "imageKey": "dish/curly-fries",
    "blurb": "Spiral-cut potatoes in a seasoned coating, fried crisp",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chia-pudding",
+   "name": "Chia pudding",
+   "aliases": [
+    "chia seed pudding",
+    "coconut chia pudding"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "afternoon": 0.4
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "chia_seed",
+    "coconut_milk",
+    "maple_syrup",
+    "strawberry",
+    "blueberry",
+    "banana"
+   ],
+   "mayContain": [
+    "tree_nut"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "egg",
+    "milk",
+    "cream",
+    "condensed_milk",
+    "evaporated_milk",
+    "custard",
+    "leche_flan",
+    "gelatin"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "chia pudding",
+    "alt": [
+     "chia seed pudding",
+     "chia bowl"
+    ],
+    "fallback": "cafes"
+   },
+   "imageKey": "dish/chia-pudding",
+   "blurb": "Chia seeds set overnight in coconut milk, topped with berries and banana",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "green-smoothie",
+   "name": "Green smoothie",
+   "aliases": [
+    "kale smoothie",
+    "spinach smoothie"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.3,
+    "afternoon": 0.6
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "spinach",
+    "kale",
+    "banana",
+    "pineapple",
+    "mango",
+    "ginger",
+    "orange_juice"
+   ],
+   "mayContain": [
+    "tree_nut"
+   ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "green smoothie",
+    "alt": [
+     "kale smoothie",
+     "smoothie"
+    ],
+    "fallback": "juice bars"
+   },
+   "imageKey": "dish/green-smoothie",
+   "blurb": "Spinach and kale blended with banana, pineapple, mango and ginger",
    "review": {
     "status": "draft",
     "allergenReviewer": null,

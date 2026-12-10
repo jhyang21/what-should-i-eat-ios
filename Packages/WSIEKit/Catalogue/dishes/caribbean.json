@@ -50,6 +50,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -135,6 +136,7 @@
     "brown_sugar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -211,7 +213,12 @@
     "potato",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten",
+    "dairy",
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -230,16 +237,12 @@
     "date": "2026-12-10"
    },
    "claims": [
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ]
   },
   {
@@ -291,8 +294,9 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -315,7 +319,6 @@
     "dairy_free",
     "egg_free",
     "soy_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -373,6 +376,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -456,7 +460,10 @@
     "garlic",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -475,7 +482,6 @@
     "date": "2026-12-10"
    },
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -538,6 +544,7 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -616,13 +623,15 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [],
-   "adaptable": [],
-   "absentChecked": [
-    "chicken_stock",
-    "chicken_bouillon",
-    "tomato_bouillon"
+   "mayContain": [
+    "gluten",
+    "dairy",
+    "soy",
+    "poultry"
    ],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
    "search": {
     "term": "rice and peas",
     "alt": [
@@ -639,18 +648,12 @@
     "date": "2026-12-10"
    },
    "claims": [
-    "vegetarian",
-    "vegan",
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ]
   },
   {
@@ -703,6 +706,10 @@
    "mayContain": [
     "egg"
    ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -723,12 +730,92 @@
    "claims": [
     "vegetarian",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "kosher"
    ]
+  },
+  {
+   "id": "steamed-callaloo",
+   "name": "Steamed callaloo",
+   "aliases": [
+    "jamaican callaloo",
+    "callaloo"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.5,
+    "dinner": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 2,
+   "ingredients": [
+    "callaloo",
+    "onion",
+    "tomato",
+    "garlic",
+    "scallion",
+    "scotch_bonnet",
+    "thyme",
+    "vegetable_oil",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "callaloo",
+    "alt": [
+     "jamaican callaloo",
+     "steamed callaloo"
+    ],
+    "fallback": "caribbean"
+   },
+   "imageKey": "dish/steamed-callaloo",
+   "blurb": "Jamaican greens steamed with onion, tomato, thyme and Scotch bonnet",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
   }
  ]
 }

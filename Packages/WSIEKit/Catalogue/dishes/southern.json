@@ -51,12 +51,14 @@
     "hot_sauce"
    ],
    "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -124,6 +126,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -201,12 +204,14 @@
     "hot_sauce"
    ],
    "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -282,13 +287,14 @@
     "hot_sauce",
     "black_pepper"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "fish"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -353,11 +359,13 @@
     "milk",
     "black_pepper"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "poultry"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "gluten_free",
     "egg_free",
     "soy_free",
@@ -365,8 +373,7 @@
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "cheese grits",
@@ -432,6 +439,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -510,13 +518,11 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -580,17 +586,15 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "cornbread",
@@ -659,10 +663,10 @@
     "yellow_mustard"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "shellfish_free",
     "nut_free"
    ],
@@ -731,11 +735,11 @@
     "onion"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
@@ -808,6 +812,7 @@
     "yellow_mustard"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -885,11 +890,13 @@
     "tartar_sauce"
    ],
    "mayContain": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -956,14 +963,16 @@
     "vegetable_oil",
     "salt"
    ],
-   "mayContain": [
-    "fish"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
     "soy_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -1034,11 +1043,13 @@
     "remoulade"
    ],
    "mayContain": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -1108,13 +1119,15 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -1187,16 +1200,19 @@
     "white_bread",
     "pickle"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "nashville hot chicken",
@@ -1264,13 +1280,16 @@
     "black_pepper",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1335,6 +1354,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1413,6 +1433,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1486,6 +1507,7 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1562,6 +1584,7 @@
     "lemon"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1639,11 +1662,11 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1715,18 +1738,18 @@
     "vanilla_extract",
     "cornstarch"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "peach cobbler",
@@ -1795,15 +1818,14 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "pecan pie",

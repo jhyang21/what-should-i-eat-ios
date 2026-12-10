@@ -50,6 +50,7 @@
     "onion"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "fish_sauce",
@@ -139,10 +140,10 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
     "sesame_free",
     "nut_free"
@@ -211,8 +212,10 @@
     "white_vinegar",
     "sugar"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -222,9 +225,6 @@
    "claims": [
     "dairy_free",
     "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -300,6 +300,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -381,6 +382,7 @@
     "white_rice"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -463,12 +465,14 @@
     "vegetable_bouillon",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "shellfish"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -541,6 +545,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "fish_sauce",
@@ -623,7 +628,10 @@
     "sweet_chili_sauce"
    ],
    "mayContain": [
-    "gluten"
+    "shellfish"
+   ],
+   "crossContact": [
+    "fish"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -632,8 +640,6 @@
    ],
    "claims": [
     "dairy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -698,6 +704,12 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork"
+   ],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -706,8 +718,6 @@
     "vegetarian",
     "dairy_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -787,18 +797,21 @@
     "vanilla_extract"
    ],
    "mayContain": [
-    "gluten"
+    "gluten",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "crossContact": [
+    "tree_nut"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "halo halo",

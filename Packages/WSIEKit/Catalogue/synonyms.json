@@ -450,6 +450,7 @@
     {"term": "pignoli", "ingredients": ["pesto", "pine_nut"], "classes": []},
     {"term": "pine nut", "ingredients": ["pesto", "pine_nut"], "classes": []},
     {"term": "pine nuts", "ingredients": ["pesto", "pine_nut"], "classes": []},
+    {"term": "pisco", "ingredients": ["pisco"], "classes": []},
     {"term": "pistachio", "ingredients": ["halva", "mortadella", "pistachio"], "classes": []},
     {"term": "pistachios", "ingredients": ["halva", "mortadella", "pistachio"], "classes": []},
     {"term": "plant based", "ingredients": [], "classes": [], "preset": "vegan"},
@@ -484,6 +485,7 @@
     {"term": "raisins", "ingredients": ["raisin"], "classes": []},
     {"term": "red meat", "ingredients": [], "classes": ["meat"]},
     {"term": "red pepper", "ingredients": ["bell_pepper"], "classes": []},
+    {"term": "relajo", "ingredients": ["relajo"], "classes": []},
     {"term": "rennet", "ingredients": [], "classes": ["animal_rennet"]},
     {
       "term": "rice",

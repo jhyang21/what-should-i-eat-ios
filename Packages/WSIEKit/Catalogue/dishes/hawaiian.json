@@ -52,14 +52,17 @@
     "seaweed_salad",
     "spicy_mayo"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "tree_nut",
+    "alcohol"
+   ],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "shellfish_free",
-    "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -135,14 +138,15 @@
     "milk",
     "apple_cider_vinegar",
     "salt",
-    "black_pepper"
+    "black_pepper",
+    "soy_sauce",
+    "worcestershire"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
@@ -212,6 +216,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -288,6 +293,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -372,15 +378,16 @@
     "black_pepper"
    ],
    "mayContain": [
-    "fish"
+    "fish",
+    "sesame",
+    "alcohol"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "huli huli chicken",
@@ -455,6 +462,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -527,6 +535,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -605,7 +614,8 @@
     "salt",
     "vanilla_extract"
    ],
-   "mayContain": [
+   "mayContain": [],
+   "crossContact": [
     "tree_nut"
    ],
    "adaptable": [],
@@ -679,6 +689,7 @@
     "condensed_milk"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"

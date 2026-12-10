@@ -45,7 +45,7 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
 | `slots`, `attr`, `seasons`, `popularity`, `availability` | see below |
 | `textures` | 1–3 from `enums.json` that a diner would name first |
 | `proteins` | the main protein(s); `none` alone for dishes without one. Each protein must come from a listed ingredient. |
-| `ingredients`, `mayContain`, `adaptable`, `absentChecked`, `claims` | see "Ingredients and allergens" |
+| `ingredients`, `mayContain`, `crossContact`, `adaptable`, `absentChecked`, `claims` | see "Ingredients and allergens" |
 | `search` | see "Search terms" |
 | `imageKey` | `dish/<id>` |
 | `blurb` | one plain line, 80 characters at most, about what is in it and how it eats. No diet words, no "safe", "free of", "-free", "certified", "halal" or "kosher". |
@@ -175,11 +175,31 @@ The engine derives every diet and allergen fact from these fields. Read rules 1�
 
 ### `mayContain`
 
-Allergen classes (not ingredients) that are likely through the kitchen rather than the recipe: shared fryers (`gluten` for fries from a fryer that also cooks breaded items), woks seasoned with soy sauce (`soy`, `gluten`), nut garnish some places add. Do not repeat a class that `enums.json` → `cuisineMayContain` already adds for your cuisine; the checker rejects it.
+Allergen classes (not ingredients) that some kitchens put in the recipe and others do not: bouillon in the rice, a nut garnish some places add, beef tallow at the chains that fry in it. Any of the 18 classes. It fails every preset that excludes the class, allergy or not.
+
+Do not repeat a class the dish already gets another way; the checker rejects it. Classes come in three other ways:
+
+- `enums.json` → `cuisineMayContain` adds them for your cuisine.
+- A listed ingredient contains them.
+- A listed ingredient carries its own `mayContain` (see below).
+
+Some ingredients in `ingredients.json` carry their own `mayContain`: classes that many kitchens' version holds and others' does not. Restaurant stock is often made from a base, so `chicken_stock`, `beef_stock`, `vegetable_stock`, `fish_stock` and `seafood_stock` carry `gluten`, `soy` and `dairy`, and so does `tamale_dough`, which is beaten with stock. `pie_crust` and `cornbread` carry `pork` and `meat` for lard or bacon fat. The checker folds these into the dish's `mayContain`. A dish that lists a Western stock therefore never claims `gluten_free`, `soy_free` or `dairy_free`. If a kitchen is known to make its stock from scratch, you still list the stock; the fold stays.
+
+### `crossContact`
+
+Allergen classes that reach the dish through shared equipment, not the recipe: a fryer, grill, wok, tandoor, scoop or tray. Any of the 18 classes. It fails the allergy presets (`allergy: true` in `enums.json`); the other presets pass, and the app shows `crossContactNotice` ("May share a fryer, grill or other equipment with {class}."). A class may not be in both `mayContain` and `crossContact` on one dish, and a class the dish contains or already gets in `mayContain` may not be in `crossContact`.
+
+The fryer rule (README rule 6): a deep-fried dish shares its fryer with whatever else that kind of kitchen fries.
+
+- The kitchen also fries seafood (fish fry, seafood shack, Cajun, Southern, Mexican, Japanese tempura, Chinese-American): `crossContact` `fish`, `shellfish`.
+- The kitchen also fries breaded or battered items: `crossContact` `gluten`.
+- The kitchen also fries pork (egg rolls, katsu, lumpia, Chinese-American): `crossContact` `pork`, `meat`.
+
+Woks seasoned with soy sauce add `soy` and `gluten` the same way. Use the rule for other shared equipment you know of. A pure-vegetarian kitchen (many South Indian places) does not get `pork` or `fish`. Pan-fried dishes are not deep-fried.
 
 ### `absentChecked`
 
-Ingredient ids you have checked are **not** in the typical recipe, written so the checker stops asking. The checker asks through hidden-ingredient rules: "Thai curry: list fish sauce or shrimp paste, or put both in absentChecked". A group is satisfied only when the dish lists one of its ids or `absentChecked` holds every id in it. It is a promise to the allergen reviewer: never use it only to quiet the checker. If you are not sure, list the ingredient instead.
+Ingredient ids you have checked are **not** in the typical recipe, written so the checker stops asking. The checker asks through hidden-ingredient rules: "Thai curry: list fish sauce or shrimp paste, or put both in absentChecked". A group is satisfied when the dish lists one of its ids, or when every id in the group is accounted for. An id is accounted for when it is in `absentChecked`, or when every class it carries (leaving out `animal_product`) is already in the dish, from its ingredients or its `mayContain`. Fries with `mayContain` `meat`, `beef`, `gluten`, `dairy` account for beef tallow and beef flavoring. Steak frites accounts for beef tallow with its steak and puts `beef_flavoring` in `absentChecked`. An id with no classes, such as `vegetable_oil`, is accounted for only in `absentChecked`. `absentChecked` is a promise to the allergen reviewer: never use it only to quiet the checker. If you are not sure, list the ingredient instead.
 
 ### `adaptable`
 
@@ -230,6 +250,7 @@ The checker validates this file too: the id must be new and snake_case, the clas
  "popularity": 0.7, "availability": 5,
  "ingredients": ["flour_tortilla", "egg", "bacon", "potato", "cheddar", "salsa", "vegetable_oil"],
  "mayContain": [],
+ "crossContact": [],
  "adaptable": [{"remove": "bacon", "note": "Most places will leave out the bacon."}],
  "absentChecked": [],
  "claims": ["soy_free", "fish_free", "shellfish_free", "sesame_free", "nut_free"],

@@ -59,10 +59,12 @@
     "chili_powder"
    ],
    "mayContain": [],
+   "crossContact": [
+    "gluten"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -141,10 +143,12 @@
     "chili_powder"
    ],
    "mayContain": [],
+   "crossContact": [
+    "gluten"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -228,12 +232,14 @@
     "garam_masala",
     "chili_powder"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten",
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -315,6 +321,7 @@
     "chili_powder"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -394,10 +401,12 @@
     "chili_powder"
    ],
    "mayContain": [],
+   "crossContact": [
+    "gluten"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -473,12 +482,14 @@
     "garam_masala",
     "chili_powder"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -557,6 +568,7 @@
     "chili_powder"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -638,6 +650,7 @@
     "chili_powder"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -717,12 +730,14 @@
     "garam_masala",
     "chili_powder"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -798,12 +813,14 @@
     "garam_masala",
     "chili_powder"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -889,6 +906,7 @@
     "chili_powder"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -976,6 +994,7 @@
     "chili_powder"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1058,6 +1077,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1138,10 +1158,13 @@
     "cilantro",
     "vegetable_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "dairy",
+    "sesame"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "ghee",
     "butter",
     "cream",
     "yogurt",
@@ -1149,13 +1172,10 @@
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -1228,11 +1248,12 @@
     "cilantro"
    ],
    "mayContain": [
-    "gluten"
+    "dairy",
+    "sesame"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "ghee",
     "butter",
     "cream",
     "yogurt",
@@ -1240,13 +1261,10 @@
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -1322,14 +1340,16 @@
     "chili_powder"
    ],
    "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1401,6 +1421,7 @@
     "cilantro"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1483,14 +1504,16 @@
     "cilantro"
    ],
    "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1566,8 +1589,10 @@
     "cilantro",
     "tamarind"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -1583,8 +1608,6 @@
     "dairy_free",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1657,9 +1680,8 @@
     "ginger",
     "black_pepper"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "ghee",
@@ -1739,6 +1761,7 @@
     "cilantro"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1807,6 +1830,7 @@
     "cilantro"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1884,6 +1908,7 @@
     "almond"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -1959,6 +1984,7 @@
     "cardamom"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2038,6 +2064,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

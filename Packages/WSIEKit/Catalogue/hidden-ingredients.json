@@ -685,15 +685,15 @@
     },
     {
       "id": "fries_tallow",
-      "why": "Some fries are fried in beef tallow, or coated with natural beef flavoring made from wheat and milk (not vegetarian).",
-      "match": {"nameKeywords": ["fries", "french fries", "frites", "poutine", "fish and chips"]},
+      "why": "Some fries and hash browns are fried in beef tallow, or coated with natural beef flavoring made from wheat and milk (not vegetarian).",
+      "match": {"nameKeywords": ["fries", "french fries", "frites", "poutine", "fish and chips", "hash brown", "hash browns", "hashbrowns"]},
       "require": [["beef_tallow", "beef_flavoring"]]
     },
     {
       "id": "gumbo_roux",
       "why": "Gumbo and étouffée start from a roux and use stock.",
       "match": {"nameKeywords": ["gumbo", "etouffee", "jambalaya", "sauce piquante"]},
-      "require": [["roux", "wheat_flour"], ["chicken_stock", "seafood_stock", "chicken_bouillon"]]
+      "require": [["roux", "wheat_flour", "cajun_roux"], ["chicken_stock", "seafood_stock", "chicken_bouillon"]]
     },
     {
       "id": "cornbread",
@@ -732,12 +732,6 @@
         "exceptions": ["pizza pie", "pepperoni pie"]
       },
       "require": [["butter", "lard", "shortening", "pie_crust", "puff_pastry"]]
-    },
-    {
-      "id": "pie_crust_lard",
-      "why": "When pie crust is listed, the author confirms lard is or is not used.",
-      "match": {"ingredientsAny": ["pie_crust"]},
-      "require": [["lard", "butter", "shortening"]]
     },
     {
       "id": "gelatin_sweets",
@@ -1000,6 +994,12 @@
         "nameKeywords": ["stew", "braised", "short rib", "short ribs"]
       },
       "require": [["white_wine", "red_wine", "cooking_wine", "marsala", "sherry", "brandy", "beer", "shaoxing_wine", "rice_wine"]]
+    },
+    {
+      "id": "salvadoran_salsa",
+      "why": "Salvadoran salsa de tomate for pupusas and yuca is cooked and seasoned with chicken bouillon.",
+      "match": {"cuisines": ["salvadoran"], "ingredientsAny": ["salsa"]},
+      "require": [["chicken_bouillon"]]
     }
   ]
 }

@@ -9,6 +9,10 @@ Usage:
 Reads the vocabulary from the Catalogue folder above this file. Standard library only.
 Each error prints as one line: file: dish id: rule id: message. Warnings start with "warning".
 Rules follow docs/engine-spec.md section 1 and Catalogue/README.md; dishes.README.md explains them to authors.
+
+Allergen model: mayContain (the recipe varies; an ingredient's own mayContain folds in) fails every preset that
+excludes the class; crossContact (shared fryer, grill, wok) fails only allergy presets. Claims must equal exactly
+the presets the dish passes.
 """
 import copy
 import json
@@ -41,12 +45,14 @@ MAYC = E["cuisineMayContain"]
 ADAPT_CLASSES = {c for p in PRESETS.values() if p["adaptableAllowed"] and not p["allergy"] for c in p["excludes"]}
 
 KEYS = {"id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures", "proteins", "seasons",
-        "popularity", "availability", "ingredients", "mayContain", "adaptable", "absentChecked", "claims", "search",
+        "popularity", "availability", "ingredients", "mayContain", "crossContact", "adaptable", "absentChecked", "claims", "search",
         "imageKey", "blurb", "review"}
 OPTIONAL = {"seasons"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SLOT_MIN = 0.5  # a dish counts for a slot at this weight or more
+IMPLIES = {"pork": "meat", "beef": "meat", "nonkosher_fish": "fish", "animal_rennet": "dairy"}  # as in ingredients.json
+RANK = {"contains": 4, "mayContain": 3, "adaptable": 2, "crossContact": 1, "absent": 0, "unknown": 0}
 
 # ---------------------------------------------------------------- name matcher (README "The name matcher")
 
@@ -89,15 +95,28 @@ def classes_of(ids):
     return out
 
 
+def may_of(ids):
+    """Ingredient-level mayContain: classes some kitchens' version of the ingredient carries (stocks, pie crust)."""
+    out = set()
+    for i in ids:
+        if i in INGS:
+            out |= set(INGS[i].get("mayContain", []))
+    return out
+
+
 def statuses(d, approved):
-    """Status per class: contains > mayContain > adaptable > absent (approved only) > unknown."""
+    """Status per class: contains > mayContain > adaptable > crossContact > absent (approved only) > unknown.
+    An ingredient's own mayContain counts as the dish's mayContain, or as adaptable when the ingredient is removable."""
     ings = [i for i in d.get("ingredients", []) if isinstance(i, str)]
     removable = {a.get("remove") for a in d.get("adaptable", []) if isinstance(a, dict)}
-    contains = classes_of(i for i in ings if i not in removable)
-    adapt = classes_of(i for i in ings if i in removable)
-    may = set(d.get("mayContain", []))
+    fixed = [i for i in ings if i not in removable]
+    held = [i for i in ings if i in removable]
+    contains = classes_of(fixed)
+    adapt = classes_of(held) | may_of(held)
+    may = set(d.get("mayContain", [])) | may_of(fixed)
     for c in d.get("cuisines", []):
         may |= set(MAYC.get(c, []))
+    cross = set(d.get("crossContact", []))
     st = {}
     for c in CLASSES:
         if c in contains:
@@ -106,13 +125,26 @@ def statuses(d, approved):
             st[c] = "mayContain"
         elif c in adapt:
             st[c] = "adaptable"
+        elif c in cross:
+            st[c] = "crossContact"
         else:
             st[c] = "absent" if approved else "unknown"
     return st
 
 
+def ok_statuses(preset, opt_in=False):
+    """Statuses a preset accepts. crossContact (shared fryer, grill, wok) fails only allergy presets; the app shows
+    enums.json crossContactNotice for it. adaptable needs the user's opt-in and never helps an allergy."""
+    ok = {"absent"}
+    if not preset["allergy"]:
+        ok.add("crossContact")
+        if opt_in and preset["adaptableAllowed"]:
+            ok.add("adaptable")
+    return ok
+
+
 def passes(preset, st, opt_in=False):
-    ok = {"absent"} | ({"adaptable"} if opt_in and preset["adaptableAllowed"] and not preset["allergy"] else set())
+    ok = ok_statuses(preset, opt_in)
     if any(st[c] not in ok for c in preset["excludes"]):
         return False
     return not any(st[a] not in ok and st[b] not in ok for a, b in preset.get("excludesTogether", []))
@@ -250,18 +282,6 @@ def check_dish(d, cuisine, ship, err):
             err("absent-checked", f"{i!r} is not in ingredients.json")
         if i in ings:
             err("absent-checked", f"{i!r} is both listed and marked absent")
-    mc = d.get("mayContain", [])
-    if not str_list(mc) or len(set(mc)) != len(mc):
-        err("may-contain", "mayContain must be a list of classes without repeats")
-        mc = []
-    defaults = set()
-    for c in cu_list:
-        defaults |= set(MAYC.get(c, []))
-    for c in mc:
-        if c not in CLASSES:
-            err("enum", f"unknown class {c!r} in mayContain")
-        elif c in defaults:
-            err("may-contain", f"{c!r} is a cuisine default; the engine adds it")
     ad = d.get("adaptable", [])
     if not isinstance(ad, list):
         err("adaptable", "adaptable must be a list")
@@ -282,11 +302,41 @@ def check_dish(d, cuisine, ship, err):
             err("adaptable-diet-only", f"removing {r!r} does not help vegetarian or vegan; adaptable never helps an allergy")
     if len(set(removed)) != len(removed):
         err("adaptable", "an ingredient is removed twice")
+    # mayContain: some kitchens' recipe has the class. crossContact: shared equipment. Neither repeats a derived class.
+    fixed = [i for i in ings if i not in removed]
+    derived = {}  # class -> why the dish already has it
+    for c in may_of(fixed):
+        derived[c] = "an ingredient's own mayContain"
+    for c in cu_list:
+        for k in MAYC.get(c, []):
+            derived[k] = "a cuisine default; the engine adds it"
+    for c in classes_of(fixed):
+        derived[c] = "already contained by the ingredients"
+    allergen = {}
+    for f, rule in (("mayContain", "may-contain"), ("crossContact", "cross-contact")):
+        v = d.get(f, [])
+        if not str_list(v) or len(set(v)) != len(v):
+            err(rule, f"{f} must be a list of classes without repeats")
+            v = []
+        for c in v:
+            if c not in CLASSES:
+                err("enum", f"unknown class {c!r} in {f}")
+            elif c in derived:
+                err(rule, f"{c!r} is {derived[c]}")
+        allergen[f] = [c for c in v if c in CLASSES]
+    mc, cc = allergen["mayContain"], allergen["crossContact"]
+    for c in sorted(set(mc) & set(cc)):
+        err("cross-contact", f"{c!r} is in both mayContain and crossContact; keep it in mayContain only")
     # statuses read only fields checked above, so a malformed dish reports errors instead of crashing
-    clean = {"ingredients": ings, "cuisines": cu_list, "mayContain": [c for c in mc if c in CLASSES],
+    clean = {"ingredients": ings, "cuisines": cu_list, "mayContain": mc, "crossContact": cc,
              "adaptable": [{"remove": r} for r in removed]}
+    st_full = statuses(clean, True)
+    for c in CLASSES:
+        need = IMPLIES.get(c)
+        if need and RANK[st_full[need]] < RANK[st_full[c]]:
+            err("implied-class", f"{c!r} is {st_full[c]} but {need!r} is {st_full[need]}; every {c} is also {need}")
     if removed and all(r in ings for r in removed):
-        rest = dict(clean, ingredients=[i for i in ings if i not in removed], adaptable=[])
+        rest = dict(clean, ingredients=fixed, adaptable=[])
         st = statuses(rest, True)
         veg_only = any(not classes_of([r]) & set(PRESETS["vegetarian"]["excludes"]) for r in removed)
         target = "vegan" if veg_only else "vegetarian"
@@ -296,13 +346,13 @@ def check_dish(d, cuisine, ship, err):
     if not str_list(cl) or len(set(cl)) != len(cl):
         err("claims", "claims must be a list of preset ids without repeats")
         cl = []
-    st_full = statuses(clean, True)
     for c in cl:
         if c not in PRESETS:
             err("enum", f"claim {c!r} is not a preset id")
         elif not passes(PRESETS[c], st_full):
-            bad = [k for k in PRESETS[c]["excludes"] if st_full[k] != "absent"]
-            bad += ["+".join(p) for p in PRESETS[c].get("excludesTogether", []) if all(st_full[k] != "absent" for k in p)]
+            ok = ok_statuses(PRESETS[c])
+            bad = [k for k in PRESETS[c]["excludes"] if st_full[k] not in ok]
+            bad += ["+".join(p) for p in PRESETS[c].get("excludesTogether", []) if all(st_full[k] not in ok for k in p)]
             err("claims", f"claims {c} but the dish has {', '.join(bad)} ({', '.join(st_full[k] for k in bad if k in st_full)})")
     unclaimed = [p for p in PRESETS if p not in cl and passes(PRESETS[p], st_full)]
     if unclaimed and all(c in PRESETS for c in cl):
@@ -352,8 +402,17 @@ def check_dish(d, cuisine, ship, err):
                 if not set(g) & have:
                     err(f"sentinel:{s['word']}", f"{found[0]} says {s['word']!r}; ingredients must give {' or '.join(g)}")
 
-    # hidden-ingredient rules
+    # hidden-ingredient rules. A group passes when the dish lists one of its ids, or when each id is either in
+    # absentChecked or already accounted for: every class it carries (animal_product aside) is in the fixed
+    # ingredients or the dish's mayContain. An id with no classes (vegetable_oil) is covered only by listing it or
+    # checking it absent.
     names = [x for w, x in texts if w != "blurb"]
+    covered = classes_of(fixed) | set(mc)
+
+    def accounted(i):
+        k = set(INGS.get(i, {}).get("classes", []))
+        k = k - {"animal_product"} or k
+        return i in ab or (k and k <= covered)
     for r in RULES:
         m = r["match"]
         if "cuisines" in m and not set(m["cuisines"]) & set(cu_list):
@@ -367,8 +426,11 @@ def check_dish(d, cuisine, ship, err):
         if "nameKeywords" in m and not any(hits(n, k, m.get("exceptions", [])) for n in names for k in m["nameKeywords"]):
             continue
         for g in r["require"]:
-            if not set(g) & set(ings) and not set(g) <= set(ab):
-                err(f"hidden:{r['id']}", f"list one of {', '.join(g)} or put all of them in absentChecked ({r['why']})")
+            if set(g) & set(ings) or all(accounted(i) for i in g):
+                continue
+            open_ids = ", ".join(i for i in g if not accounted(i))
+            err(f"hidden:{r['id']}", f"list one of {', '.join(g)}; otherwise put each of {open_ids} in absentChecked or "
+                f"carry mayContain for its classes ({r['why']})")
 
     # proteins agree with ingredients
     pr = d.get("proteins", []) if str_list(d.get("proteins")) else []
@@ -649,7 +711,7 @@ GOOD = {
     "textures": ["tender"], "proteins": ["legumes"], "seasons": {"winter": 1.2},
     "popularity": 0.5, "availability": 3,
     "ingredients": ["brown_rice", "black_bean", "avocado", "olive_oil", "lime", "cheddar"],
-    "mayContain": [], "adaptable": [], "absentChecked": [],
+    "mayContain": [], "crossContact": [], "adaptable": [], "absentChecked": [],
     "claims": ["vegetarian", "gluten_free", "egg_free", "soy_free", "fish_free", "shellfish_free", "sesame_free", "nut_free",
                "halal", "kosher"],
     "search": {"term": "grain bowl", "alt": ["rice bowl"], "fallback": "american"},
@@ -697,6 +759,18 @@ BAD = [
     ("ingredients", _set(["ingredients"], ["brown_rice", "brown_rice"])),
     ("absent-checked", _set(["absentChecked"], ["cheddar"])),
     ("may-contain", _many(_set(["cuisines"], ["american", "thai"]), _set(["mayContain"], ["peanut"]))),
+    ("may-contain", _set(["mayContain"], ["dairy"])),  # cheddar already contains it
+    ("may-contain", _many(_set(["ingredients"], ["brown_rice", "black_bean", "chicken_stock"]),
+                          _set(["mayContain"], ["gluten"]))),  # chicken_stock's own mayContain already gives it
+    ("enum", _set(["crossContact"], ["gravel"])),
+    ("cross-contact", _set(["crossContact"], ["shellfish", "shellfish"])),
+    ("cross-contact", _many(_set(["mayContain"], ["shellfish"]), _set(["crossContact"], ["shellfish"]))),
+    ("cross-contact", _many(_set(["cuisines"], ["american", "thai"]), _set(["crossContact"], ["peanut"]))),
+    ("cross-contact", _set(["crossContact"], ["dairy"])),
+    ("implied-class", _set(["mayContain"], ["pork"])),
+    ("implied-class", _many(_set(["mayContain"], ["beef"]), _set(["crossContact"], ["meat"]))),
+    ("implied-class", _set(["crossContact"], ["nonkosher_fish"])),
+    ("claims", _set(["crossContact"], ["gluten"])),  # a shared fryer fails gluten_free, an allergy preset
     ("claims", _set(["claims"], ["vegan"])),
     ("claims-unclaimed", lambda d: d["claims"].remove("kosher")),
     ("claims", _set(["claims"], ["dairy_free"])),
@@ -729,6 +803,10 @@ BAD = [
                                 _set(["absentChecked"], SOUP_IDS[1:]))),
     ("hidden:caesar", _set(["aliases"], ["caesar bowl"])),
     ("hidden:pancakes", _set(["aliases"], ["pancake bowl"])),
+    # beef flavoring also brings gluten; mayContain meat and beef alone do not cover the group
+    ("hidden:fries_tallow", _many(_set(["name"], "Veggie fries bowl"), _set(["mayContain"], ["meat", "beef"]))),
+    # beef flavoring checked absent leaves beef tallow, which nothing covers
+    ("hidden:fries_tallow", _many(_set(["name"], "Veggie fries bowl"), _set(["absentChecked"], ["beef_flavoring"]))),
     ("proteins", _set(["proteins"], ["chicken"])),
     ("proteins", _set(["proteins"], ["none", "legumes"])),
     ("soup-temp", _many(_set(["format"], "soup"), _set(["attr", "temp"], 1), _set(["absentChecked"],
@@ -757,7 +835,22 @@ GOOD_EXTRA = [
     # a hot dessert served over ice cream is not judged frozen
     _many(_set(["course"], "dessert"), _set(["name"], "Veggie bowl a la mode"), _set(["absentChecked"], ["vanilla_extract"]),
           lambda d: d["ingredients"].append("ice_cream")),
+    # a shared fryer: crossContact keeps the non-allergy presets
+    _set(["crossContact"], ["shellfish", "pork", "meat"]),
+    # fries: mayContain for every class beef tallow and beef flavoring carry satisfies the fries_tallow rule
+    _many(_set(["name"], "Fries test bowl"), lambda d: d["ingredients"].append("french_fries"),
+          _set(["mayContain"], ["meat", "beef"])),
+    # a stock's own mayContain folds into the dish
+    _many(_set(["name"], "Stock test bowl"), _set(["ingredients"], ["brown_rice", "black_bean", "chicken_stock"]),
+          _set(["proteins"], ["chicken"])),
+    # steak frites: the steak covers beef tallow and beef flavoring is checked absent
+    _many(_set(["name"], "Steak frites test plate"), _set(["ingredients"], ["steak", "french_fries", "cheddar"]),
+          _set(["proteins"], ["beef"]), _set(["absentChecked"], ["beef_flavoring"])),
 ]
+# (fixture index, preset, expected eligibility)
+GOOD_EXTRA_DIETS = [(6, "vegetarian", True), (6, "halal", True), (6, "kosher", True), (6, "shellfish_free", False),
+                    (6, "fish_free", True), (7, "vegetarian", False), (7, "gluten_free", False),
+                    (8, "gluten_free", False), (8, "soy_free", False), (8, "dairy_free", False), (8, "egg_free", True)]
 
 
 def self_test():
@@ -775,13 +868,25 @@ def self_test():
     rules = run_one(copy.deepcopy(GOOD))
     if rules:
         failures.append(f"GOOD fails: {rules}")
+    extras = []
     for i, f in enumerate(GOOD_EXTRA):
         d = copy.deepcopy(GOOD)
         f(d)
         d["claims"] = [p for p in PRESETS if eligible(d, p)]  # claims must list exactly the presets the dish passes
+        extras.append(d)
         r = run_one(d)
         if r:
             failures.append(f"GOOD_EXTRA[{i}] fails: {r}")
+    for i, p, want in GOOD_EXTRA_DIETS:
+        if eligible(extras[i], p) != want:
+            failures.append(f"GOOD_EXTRA[{i}] {p}: expected {want}")
+    # vocabulary the model depends on
+    if "{class}" not in E.get("crossContactNotice", ""):
+        failures.append("enums.json crossContactNotice must hold {class}")
+    for i in INGS.values():
+        m = i.get("mayContain", [])
+        if set(m) - set(CLASSES) or set(m) & set(i["classes"]):
+            failures.append(f"ingredient {i['id']}: mayContain must be new classes")
     for want, f in BAD:
         d = copy.deepcopy(GOOD)
         f(d)

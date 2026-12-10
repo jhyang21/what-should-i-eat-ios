@@ -47,6 +47,7 @@
     "olive_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -124,6 +125,7 @@
     "olive_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -195,11 +197,13 @@
     "basil",
     "olive_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -265,6 +269,7 @@
     "black_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -343,6 +348,7 @@
     "basil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -419,6 +425,7 @@
     "basil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -500,6 +507,7 @@
     "basil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -574,6 +582,7 @@
     "olive_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -641,12 +650,14 @@
     "butter",
     "black_pepper"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -713,18 +724,20 @@
     "basil",
     "olive_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "penne alla vodka",
@@ -787,6 +800,7 @@
     "parmesan"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [
     {
      "remove": "parmesan",
@@ -871,6 +885,7 @@
     "parsley"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -944,12 +959,11 @@
     "parsley"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1028,11 +1042,11 @@
     "parmesan"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1101,12 +1115,13 @@
     "caper",
     "parsley"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1175,7 +1190,10 @@
     "balsamic_vinegar",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "tree_nut"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1186,7 +1204,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -1252,13 +1269,14 @@
     "balsamic_vinegar",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "dairy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -1337,17 +1355,19 @@
     "olive_oil",
     "parmesan"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "minestrone",
@@ -1412,6 +1432,7 @@
     "marinara"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1494,12 +1515,13 @@
     "marinara"
    ],
    "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1567,6 +1589,7 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1640,10 +1663,10 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "sesame_free"
@@ -1708,15 +1731,17 @@
     "vanilla_extract"
    ],
    "mayContain": [
-    "tree_nut",
-    "peanut"
+    "soy"
+   ],
+   "crossContact": [
+    "gluten",
+    "peanut",
+    "tree_nut"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1783,6 +1808,7 @@
     "strawberry"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1851,6 +1877,7 @@
     "milk"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1925,6 +1952,7 @@
     "orange"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

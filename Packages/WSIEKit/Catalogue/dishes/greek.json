@@ -48,6 +48,7 @@
     "tzatziki"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -124,12 +125,14 @@
     "tomato",
     "onion"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -204,6 +207,7 @@
     "red_wine_vinegar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [
     {
      "remove": "feta",
@@ -297,6 +301,7 @@
     "breadcrumbs"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -375,6 +380,7 @@
     "butter"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -445,19 +451,16 @@
     "chicken_stock"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "lamb chops",
@@ -521,6 +524,7 @@
     "parsley"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -597,6 +601,7 @@
     "parsley"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -677,17 +682,15 @@
     "dill"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "avgolemono soup",
@@ -754,6 +757,7 @@
     "feta"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [
     {
      "remove": "feta",
@@ -839,6 +843,7 @@
     "olive_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -916,16 +921,17 @@
     "lemon"
    ],
    "mayContain": [
-    "tree_nut"
+    "egg",
+    "tree_nut",
+    "meat",
+    "beef"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
     "gluten_free",
     "dairy_free",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -993,6 +999,7 @@
     "olive_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1070,6 +1077,7 @@
    "mayContain": [
     "egg"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1150,9 +1158,8 @@
     "olive_oil",
     "tzatziki"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1225,19 +1232,16 @@
     "chicken_stock"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "greek potatoes",
@@ -1300,6 +1304,7 @@
     "cinnamon"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -1383,6 +1388,7 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1460,18 +1466,19 @@
     "vanilla_extract"
    ],
    "mayContain": [
-    "egg",
     "dairy",
-    "gluten"
+    "egg",
+    "sesame"
+   ],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -1537,6 +1544,7 @@
     "milk"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

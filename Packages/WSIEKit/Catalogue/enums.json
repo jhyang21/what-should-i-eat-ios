@@ -46,6 +46,7 @@
     "korean": ["sesame"],
     "japanese": ["sesame"]
   },
+  "crossContactNotice": "May share a fryer, grill or other equipment with {class}.",
   "courses": ["main", "side", "snack", "dessert", "drink"],
   "formats": ["bowl", "noodles", "noodle_soup", "soup", "rice", "handheld", "plate", "salad", "bread", "shareable", "pastry", "drink"],
   "slots": ["breakfast", "brunch", "lunch", "afternoon", "dinner", "late"],
@@ -219,7 +220,8 @@
       "allergy": false,
       "searchQualifier": "halal",
       "disclosure": "No pork, alcohol or blood in the typical recipe. Meat is halal only if the restaurant says so; confirm with the restaurant.",
-      "note": "Naturally fermented sauces (soy sauce, miso, vinegar) are not counted as alcohol."
+      "note": "Naturally fermented sauces (soy sauce, miso, vinegar) are not counted as alcohol.",
+      "notices": [{"class": "animal_rennet", "text": "Often made with animal rennet."}]
     },
     {
       "id": "kosher",
@@ -228,8 +230,12 @@
       "adaptableAllowed": false,
       "allergy": false,
       "searchQualifier": "kosher",
-      "disclosure": "Kosher-style: no pork, shellfish, blood or meat with dairy in the typical recipe. Not certified; confirm with the restaurant.",
-      "excludesTogether": [["meat", "dairy"], ["poultry", "dairy"], ["meat", "fish"]]
+      "disclosure": "Kosher-style: no pork, shellfish, blood, meat or poultry with dairy, or fish with meat or poultry in the typical recipe. Meat, wine and cheese are kosher only if certified; confirm with the restaurant.",
+      "excludesTogether": [["meat", "dairy"], ["poultry", "dairy"], ["meat", "fish"], ["poultry", "fish"]],
+      "notices": [
+        {"class": "alcohol", "text": "Wine and grape products need kosher certification."},
+        {"class": "animal_rennet", "text": "Often made with animal rennet."}
+      ]
     }
   ]
 }

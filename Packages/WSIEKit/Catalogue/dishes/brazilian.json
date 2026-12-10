@@ -48,6 +48,7 @@
     "onion"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -132,12 +133,14 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "gluten_free",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -213,6 +216,7 @@
     "chili_pepper"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -286,6 +290,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -351,7 +356,7 @@
    "availability": 3,
    "ingredients": [
     "wheat_flour",
-    "chicken_stock",
+    "chicken_bouillon",
     "chicken",
     "cream_cheese",
     "butter",
@@ -360,18 +365,17 @@
     "egg",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "halal",
-    "nut_free",
     "sesame_free",
-    "shellfish_free",
-    "soy_free"
+    "nut_free",
+    "halal"
    ],
    "search": {
     "term": "coxinha",
@@ -435,16 +439,18 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [
+    "dairy",
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "fish_free",
-    "kosher",
-    "nut_free",
+    "soy_free",
     "sesame_free",
-    "shellfish_free",
-    "soy_free"
+    "nut_free",
+    "kosher"
    ],
    "search": {
     "term": "pastel",
@@ -506,18 +512,20 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
+    "gluten_free",
     "egg_free",
     "fish_free",
-    "gluten_free",
-    "kosher",
-    "nut_free",
-    "sesame_free",
     "shellfish_free",
-    "soy_free",
-    "vegetarian"
+    "sesame_free",
+    "kosher"
    ],
    "search": {
     "term": "brigadeiros",
@@ -580,6 +588,7 @@
     "sugar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -651,6 +660,7 @@
     "sugar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

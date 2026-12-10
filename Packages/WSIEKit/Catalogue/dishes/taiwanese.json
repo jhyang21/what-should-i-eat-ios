@@ -63,6 +63,7 @@
     "five_spice"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "pork_bone_broth"
@@ -146,6 +147,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
@@ -220,6 +222,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
@@ -302,6 +305,7 @@
     "sugar"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -378,15 +382,17 @@
     "thai_basil",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "fish_free",
-    "shellfish_free",
     "kosher"
    ],
    "search": {
@@ -452,8 +458,10 @@
    ],
    "mayContain": [
     "dairy",
+    "meat",
     "pork"
    ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "rice_wine",
@@ -529,6 +537,7 @@
     "vegetable_oil"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "soy_sauce",
@@ -608,14 +617,16 @@
     "brown_sugar",
     "simple_syrup"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -692,6 +703,7 @@
     "fruit_ice"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "milk",
@@ -777,6 +789,7 @@
     "vanilla_extract"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

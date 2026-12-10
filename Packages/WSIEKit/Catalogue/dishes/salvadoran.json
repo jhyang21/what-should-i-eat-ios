@@ -50,9 +50,11 @@
     "cabbage",
     "carrot",
     "white_vinegar",
-    "salsa"
+    "salsa",
+    "chicken_bouillon"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -72,9 +74,7 @@
     "date": "2026-12-10"
    },
    "claims": [
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -128,9 +128,11 @@
     "cabbage",
     "carrot",
     "white_vinegar",
-    "salsa"
+    "salsa",
+    "chicken_bouillon"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -150,9 +152,7 @@
     "date": "2026-12-10"
    },
    "claims": [
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -211,9 +211,11 @@
     "lettuce",
     "radish",
     "cucumber",
-    "vegetable_oil"
+    "vegetable_oil",
+    "relajo"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -233,8 +235,6 @@
    },
    "claims": [
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
     "halal"
    ]
   },
@@ -285,10 +285,13 @@
     "white_vinegar",
     "salsa",
     "lime",
-    "salt"
+    "salt",
+    "chicken_bouillon"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -308,11 +311,7 @@
     "date": "2026-12-10"
    },
    "claims": [
-    "dairy_free",
     "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ]
@@ -364,8 +363,10 @@
     "vegetable_oil",
     "salt"
    ],
-   "mayContain": [
-    "gluten"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -386,8 +387,6 @@
    },
    "claims": [
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ]
@@ -441,6 +440,7 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -514,6 +514,7 @@
     "salt"
    ],
    "mayContain": [],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -594,7 +595,10 @@
     "queso_fresco",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -617,7 +621,6 @@
     "vegetarian",
     "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -676,7 +679,10 @@
     "sesame_seed",
     "vanilla_extract"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -696,7 +702,6 @@
    },
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "nut_free",
