@@ -18,6 +18,17 @@ CI uploads a `diagnostics` artifact on every macOS run
 (`gh run download <id> -n diagnostics`): xcresult build and test summaries
 plus the raw xcodebuild logs.
 
+## Runner and Xcode
+
+CI and TestFlight run on `runs-on: xcode-27` with Xcode 27.2 selected
+exactly (`scripts/ci/select-xcode.sh`, `XCODE_VERSION`); the deployment
+target stays iOS 26.0.
+
+**Fallback:** if `xcode-27` stops being free for this public repo or loses
+capacity, switch both workflows to `runs-on: macos-26` and give the Select
+Xcode step `XCODE_SERIES: "26"` and `MIN_XCODE: "26.4"` in place of
+`XCODE_VERSION`. That path ran green in run 48609165407 (Xcode 26.6).
+
 ## Proven by CI
 
 The scaffold's manifest (`.iOS(.v26)`, `.defaultIsolation(MainActor.self)`,
@@ -26,6 +37,9 @@ The scaffold's manifest (`.iOS(.v26)`, `.defaultIsolation(MainActor.self)`,
 the UI launch test, the privacy-manifest check, Xcode selection, simulator
 discovery and `xcresulttool` all ran green in CI run 48609165407 (Xcode
 26.6, iPhone 17 on iOS 26.5; Linux Swift 6.2.4). No open entries there.
+
+1. Xcode 27.2 on `xcode-27`: the whole macOS job must pass again on the new
+   SDK (stricter checks may surface). Delete this entry once it does.
 
 ## 1. TestFlight path (not run yet; signing secrets are not set)
 

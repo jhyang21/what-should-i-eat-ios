@@ -16,14 +16,18 @@ permissions:
 
 jobs:
   beta:
-    runs-on: macos-26
+    # Same runner and Xcode as ci.yml; see its macos job for the macos-26
+    # fallback.
+    runs-on: xcode-27
     timeout-minutes: 90
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Select Xcode (newest 26.x, at least 26.4)
+      - name: Select Xcode 27.2
+        env:
+          XCODE_VERSION: "27.2"
         run: bash scripts/ci/select-xcode.sh
 
       - name: Install XcodeGen

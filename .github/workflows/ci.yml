@@ -36,8 +36,13 @@ jobs:
       - name: Test
         run: swift test
 
+  # xcode-27 is free for this public repo and gets a runner at once;
+  # macos-26 often waited 15 minutes and was cancelled (2026-12-10).
+  # Fallback if xcode-27 stops being free or loses capacity:
+  #   runs-on: macos-26, and in the Select Xcode step replace XCODE_VERSION
+  #   with XCODE_SERIES: "26" and MIN_XCODE: "26.4".
   macos:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
       DERIVED_DATA: build/DerivedData
@@ -45,7 +50,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Select Xcode (newest 26.x, at least 26.4)
+      - name: Select Xcode 27.2
+        env:
+          XCODE_VERSION: "27.2"
         run: bash scripts/ci/select-xcode.sh
 
       - name: Install XcodeGen
