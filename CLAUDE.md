@@ -29,8 +29,10 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 
 - **Never commit an `.xcodeproj` or secrets.** XcodeGen builds the project
   from `project.yml`. CI writes `Config/Secrets.xcconfig`.
-- **No local Xcode.** Authored on Windows. The engine targets test in WSL
-  (`swift test`); everything else is checked by GitHub Actions. One push
+- **No local Xcode.** Authored on Windows. The engine targets test with the native Windows
+  Swift toolchain (`scripts\swiftw.cmd test` from `Packages/WSIEKit`; WSL has
+  no outbound network on this PC). They also run on Linux in CI
+  ; everything else is checked by GitHub Actions. One push
   per layer or feature; fix every error from a run in one commit.
 - **Engine purity.** `DishCatalogue` and `DishEngine` import Foundation
   only, never read the system clock or system RNG, and sort dictionary
@@ -57,7 +59,7 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 
 ## Definition of done for a PR
 
-1. Local tests green (WSL `swift test`, `deno test`).
+1. Local tests green (`scripts\swiftw.cmd test`, `deno test`).
 2. `/simplify` pass by an agent that did not write the code.
 3. Blind review by a fresh agent (diff and description only).
 4. CI green; screenshot workflow green for UI changes.

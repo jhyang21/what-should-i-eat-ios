@@ -5,10 +5,10 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | # | Phase | State | Notes |
 |---|---|---|---|
 | 0 | Repo + Andrew's batch | In progress | Repo created 2026-12-10. Andrew's batch not done (see below). |
-| 1 | Scaffold | Not started | |
-| 2 | Visual directions | Not started | Checkpoint 1 |
-| 3 | Engine + catalogue | Not started | |
-| 4 | Edge functions | Not started | Needs Supabase login + Yelp key |
+| 1 | Scaffold | In progress | PR #1 open; CI on `xcode-27` + Xcode 27.2. Engine spec written. Blank TestFlight upload waits on Andrew's batch. |
+| 2 | Visual directions | Checkpoint 1 done | Andrew picked **A, Plateful** (2026-12-10). Tokens, generator, design doc, glyph spec in progress on `design-directions`. |
+| 3 | Engine + catalogue | In progress | Vocabulary files on `catalogue-foundations`; allergen audit running. Engine code starts after PR #1 merges. |
+| 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
 | 5 | Data layer | Not started | |
 | 6 | Design module + tour | Not started | Needs Checkpoint 1 |
 | 7 | Services | Not started | |
@@ -31,3 +31,23 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 
 - 2026-12-10: plan approved. Engine rebuilt from scratch; scope = all P0;
   old Yelp key only; checkpoints = design pick + TestFlight pass.
+- 2026-12-10: visual direction A, Plateful (drawn dish glyphs, warm paper,
+  saffron button, Bricolage Grotesque).
+- 2026-12-10: local engine tests run on the native Windows Swift 6.2.4
+  toolchain (`scripts/swiftw.cmd`); WSL has no outbound network.
+- 2026-12-10: CI uses the `xcode-27` runner (free for this public repo);
+  fallback is `macos-26` + newest Xcode 26.x.
+- 2026-12-10: edge functions cap Yelp at 150 calls a day by default
+  (`WSIE_YELP_DAILY_CAP`), fail closed, and store install IDs only as a
+  keyed hash.
+- 2026-12-10: allergen audit applied to the vocabulary (branch
+  `catalogue-foundations`, a3f2226): 18 classes, 12 presets (adds
+  fish-free, sesame-free), restrictions are data in `enums.json`,
+  `base` flag on ingredients, kosher blocks meat with fish and
+  non-kosher fish, vegetarian shows a rennet notice. Halal does not
+  count fermentation alcohol (soy sauce, miso). Spec updated (fe1fc93).
+- 2026-12-10: design system for Plateful on branch `design-directions`
+  (b414079): tokens, generator, glyph set, DesignDoc. Haptics player
+  lives in `WSIEDesign`. Swift not compiled yet.
+- 2026-12-10: edge functions at b01581b, 122 tests pass; PR waits on the
+  scaffold merge (CI job goes into `ci.yml`).

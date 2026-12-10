@@ -39,8 +39,8 @@ Failure modes: **location denied** → type a place (city, ZIP, address); never 
 |---|---|---|
 | `DishCatalogue`, `DishEngine` | Models, loader, validator; prior, Bayesian update, question choice, stopping, alternatives, reasons, refinement, learning. Foundation only, seeded RNG, injected clock. Plus CLIs `catalogue-lint`, `wsie-sim`. | WSL locally + Linux CI + macOS CI |
 | `WSIEData` | GRDB/SQLite: restrictions, event log, saved meals, history | macOS CI |
-| `WSIEServices` | `RestaurantProvider` protocol (`YelpEdgeProvider`, `AppleSearchProvider`, `FixtureProvider`), `RestaurantSearchCoordinator`, location, telemetry, haptics, App Attest | macOS CI |
-| `WSIEDesign` | Generated tokens, motion (Reduce Motion handled once), components | macOS CI |
+| `WSIEServices` | `RestaurantProvider` protocol (`YelpEdgeProvider`, `AppleSearchProvider`, `FixtureProvider`), `RestaurantSearchCoordinator`, location, telemetry, App Attest | macOS CI |
+| `WSIEDesign` | Generated tokens, motion (Reduce Motion handled once), haptics player, components | macOS CI |
 | `WSIEFeatures` | Screens and view models | macOS CI + screenshot tour |
 
 - **Dish engine** (full spec goes to `docs/engine-spec.md` in Phase 1): log-space posterior over dishes that pass the hard filter; next question = most expected information per second; stop at confidence, or at 6 questions. Catalogue ≈ 400 dishes / 24 cuisines as JSON per cuisine, US launch market. Each dish carries ingredients, attributes (temp, spice, richness, price, …), meal-slot weights, and `search {term, alt[], fallback}`.
