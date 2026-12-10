@@ -36,10 +36,9 @@ The scaffold's manifest (`.iOS(.v26)`, `.defaultIsolation(MainActor.self)`,
 `WSIEKit-Package` scheme), GRDB 7.11.1, the app-hosted Swift Testing bundle,
 the UI launch test, the privacy-manifest check, Xcode selection, simulator
 discovery and `xcresulttool` all ran green in CI run 48609165407 (Xcode
-26.6, iPhone 17 on iOS 26.5; Linux Swift 6.2.4). No open entries there.
-
-1. Xcode 27.2 on `xcode-27`: the whole macOS job must pass again on the new
-   SDK (stricter checks may surface). Delete this entry once it does.
+26.6, iPhone 17 on iOS 26.5; Linux Swift 6.2.4) and again on `xcode-27` in
+run 48617825932 (Xcode 27.2 build 27B52, iPhone 18 Pro on iOS 27.2, no
+Swift warnings). No open entries there.
 
 ## 1. TestFlight path (not run yet; signing secrets are not set)
 
