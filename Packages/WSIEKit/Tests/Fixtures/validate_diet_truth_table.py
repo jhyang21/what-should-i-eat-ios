@@ -8,8 +8,10 @@ enums.json and ingredients.json. The script checks shape and vocabulary only;
 recompute_diet_truth_table.py checks the expected results.
 
 Rows tagged needsField depend on vocabulary fields the catalogue owner adds
-(allergenClasses[].sentenceLabel, top-level customDisclosure). A missing field
-is an error; --allow-missing-fields turns it into a warning until they land.
+(allergenClasses[].sentenceLabel, allergenClasses[].parents, top-level
+customDisclosure). A missing field is an error; --allow-missing-fields turns it
+into a warning. The flag belongs to the catalogue merge: the PR that lands
+these fields removes the flag and its use in CI.
 """
 
 import json
@@ -28,7 +30,8 @@ LINT_CODES = {"unknown-ingredient", "claims", "may-and-cross", "field-repeats-de
               "remove-not-listed", "remove-base", "adaptable-pointless"}
 SENTENCE_LABEL = "allergenClasses[].sentenceLabel"
 CUSTOM_DISCLOSURE = "customDisclosure"
-FIELDS = {SENTENCE_LABEL, CUSTOM_DISCLOSURE}
+PARENTS = "allergenClasses[].parents"
+FIELDS = {SENTENCE_LABEL, PARENTS, CUSTOM_DISCLOSURE}
 DISCLOSURE_ORDER = ["disclosure.typical", "disclosure.soy_free", "disclosure.halal",
                     "disclosure.kosher", CUSTOM_DISCLOSURE]
 NOTICE_GROUP = {"notice.animal_rennet": 0, "notice.kosher_alcohol": 0, "crossContact": 1,
@@ -211,6 +214,9 @@ def main(argv):
     present = {
         SENTENCE_LABEL: all(isinstance(c.get("sentenceLabel"), str) and c["sentenceLabel"]
                             for c in enums["allergenClasses"]),
+        PARENTS: all(isinstance(c.get("parents"), list)
+                     and all(p in vocab["classes"] and p != c["id"] for p in c["parents"])
+                     for c in enums["allergenClasses"]),
         CUSTOM_DISCLOSURE: isinstance(enums.get("customDisclosure"), str)
         and bool(enums["customDisclosure"]),
     }
@@ -247,6 +253,8 @@ def main(argv):
         where = f"synonymsFixture[{word}]"
         if word != " ".join(word.lower().split()):
             err(where, "key is not normalized")
+        if len(word) < 2:
+            err(where, "key is shorter than the 2-character lookup floor, so it can never match")
         for ing in entry.get("ingredients", []):
             if ing not in vocab["ingredients"]:
                 err(where, f"ingredient {ing!r} not in vocabulary")

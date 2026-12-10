@@ -13,12 +13,21 @@ Lint rules it can compute: unknown ingredient ids, claims (only when the dish
 carries a claims key) and item 11. Other lint items (sentinels, hidden
 ingredients, search terms) need files the table does not use.
 
+Class parents come from enums.json allergenClasses[].parents. While that
+field is absent, rows tagged needsField allergenClasses[].parents are skipped
+with a printed count, and every other row is computed without parents (those
+rows must not depend on the relation). The catalogue merge that lands the
+field removes this skip, together with the validator's --allow-missing-fields
+flag.
+
 Exit status 0 when every row agrees, 1 otherwise.
 """
 
 import json
 import sys
 import unicodedata
+
+PARENTS = "allergenClasses[].parents"
 
 def load(path):
     with open(path, encoding="utf-8") as f:
@@ -50,10 +59,22 @@ class Vocab:
         self.cuisine_may = enums["cuisineMayContain"]
         self.ing = {i["id"]: i for i in ingredients["ingredients"]}
         self.adapt_presets = [r for r in enums["restrictions"] if r.get("adaptableAllowed")]
+        self.has_parents = any("parents" in c for c in enums["allergenClasses"])
+        self.parents = {c["id"]: c.get("parents", []) for c in enums["allergenClasses"]}
+
+    def close(self, classes):
+        """The classes plus their parents, transitively."""
+        out, todo = set(), list(classes)
+        while todo:
+            c = todo.pop()
+            if c not in out:
+                out.add(c)
+                todo.extend(self.parents.get(c, []))
+        return out
 
     def brings(self, ing_id):
         rec = self.ing[ing_id]
-        return set(rec.get("classes", [])) | set(rec.get("mayContain", []))
+        return self.close(rec.get("classes", [])) | self.close(rec.get("mayContain", []))
 
 
 def full_dish(defaults, dish):
@@ -66,17 +87,17 @@ def statuses(v, dish):
     removable = {a["remove"] for a in dish["adaptable"]}
     kept = [i for i in dish["ingredients"] if i not in removable and i in v.ing]
     contains = set()
-    may = set(dish["mayContain"])
+    may = v.close(dish["mayContain"])
     for i in kept:
-        contains |= set(v.ing[i].get("classes", []))
-        may |= set(v.ing[i].get("mayContain", []))
+        contains |= v.close(v.ing[i].get("classes", []))
+        may |= v.close(v.ing[i].get("mayContain", []))
     for c in dish["cuisines"]:
-        may |= set(v.cuisine_may.get(c, []))
+        may |= v.close(v.cuisine_may.get(c, []))
     adapt = set()
     for i in dish["ingredients"]:
         if i in removable and i in v.ing:
             adapt |= v.brings(i)
-    cross = set(dish["crossContact"])
+    cross = v.close(dish["crossContact"])
     approved = dish["review"] == "approved"
     out = {}
     for c in v.classes:
@@ -145,7 +166,7 @@ def evaluate(v, table, dish, session):
         if hit is None:
             stripped = strip_entry(norm)
             hit = synonyms.get(stripped)
-        if hit is None and len(stripped) < 2:
+        if hit is None and len(stripped) < 3:
             rejected.append(typed)
             continue
         if hit is None:
@@ -254,7 +275,7 @@ def lint(v, dish):
     for i in known:
         derived |= v.brings(i)
     for c in dish["cuisines"]:
-        derived |= set(v.cuisine_may.get(c, []))
+        derived |= v.close(v.cuisine_may.get(c, []))
     if (may | cross) & derived:
         codes.add("field-repeats-derived")
     # Lint reads a draft dish's classes as if it were approved.
@@ -311,8 +332,12 @@ def main(argv):
     v = Vocab(enums, ingredients)
     problems = []
     checked = 0
+    skipped = 0
     for row in table["rows"]:
         rid = row["id"]
+        if PARENTS in row.get("needsField", []) and not v.has_parents:
+            skipped += 1
+            continue
         dish = full_dish(table["dishDefaults"], row["dish"])
         want = row["expect"]
         codes = lint(v, dish)
@@ -340,6 +365,9 @@ def main(argv):
         checked += 1
     for p in problems:
         print("MISMATCH", p)
+    if skipped:
+        print(f"NOTE {skipped} row(s) skipped: enums.json lacks {PARENTS}; the catalogue merge "
+              "that adds it removes this skip")
     print(f"{checked} rows recomputed, {len(problems)} mismatch(es)")
     return 1 if problems else 0
 

@@ -34,7 +34,7 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
 | `crossContact[]` | classes reached through shared equipment (fryer, grill, wok, tandoor, scoop, tray) |
 | `adaptable[]` | `{remove, note}` |
 | `absentChecked[]` | ingredient ids the author confirms are not in the typical recipe |
-| `claims[]` | double entry: exactly the preset ids the dish passes, no more and no fewer; lint fails on any difference |
+| `claims[]` | double entry: exactly the preset ids the dish passes with the adaptable opt-in off, no more and no fewer; lint fails on any difference |
 | `search` | `{term, alt[], fallback}`; `term` ≤ 4 words and specific; `fallback` a cuisine or category |
 | `imageKey` | `dish/<id>` |
 | `blurb` | ≤ 80 characters |
@@ -60,6 +60,8 @@ The vocabulary files under `Packages/WSIEKit/Catalogue/` are the source of truth
 Authors never set diet flags. Each vocabulary ingredient carries classes, e.g. `fish_sauce → [fish]`, `ghee → [dairy]`, `worcestershire → [fish, gluten]`, `honey → [animal_product]`. An ingredient may also carry `base: true` (stocks, broths, sauces, pastes, fats, doughs, batters): a kitchen cannot leave it out.
 
 Classes (18, from `enums.json`): `gluten, dairy, egg, peanut, tree_nut, soy, fish, shellfish, sesame, meat, poultry, pork, beef, alcohol, animal_product, blood, nonkosher_fish, animal_rennet`. `meat` = flesh of any land animal other than poultry, including reptiles, amphibians and insects. Alcohol from natural fermentation (soy sauce, miso, vinegar) is not counted.
+
+A class implies its parents, taken from the vocabulary's parent relation (`enums.json`, `allergenClasses[].parents`), and their parents in turn. Wherever a dish fact names a class (an ingredient's classes or `mayContain`, a dish's `mayContain` or `crossContact`, a cuisine default), it names the parents there too, with the same source, so they get the same status unless an earlier status applies. The relation runs one way: it widens what a dish is known to hold, never what a restriction or custom entry excludes.
 
 An ingredient named in a dish's `adaptable[].remove` is **removable**; every other listed ingredient is **kept**. Per dish and class the status is the first that applies:
 
@@ -99,9 +101,9 @@ Custom free-text entries (`synonyms.json`):
 
 1. Normalize: lower-case, fold accents, trim, collapse inner spaces.
 2. Look up. On a miss, strip a leading "no " and one trailing " allergy", " intolerance", "-free" or " free", then look up again.
-3. On a second miss, an entry with fewer than 2 characters left is rejected at input. It never becomes an exclusion, shows no notice and counts as not active.
+3. Two length floors, in characters. A lookup runs only on text of at least 2. A miss becomes a substring exclusion only with at least 3 left after stripping. So a known entry of 2 or more characters resolves at either lookup ("gf" can name a preset), while "no", "ox" and "no ox" miss and are rejected. A rejected entry never becomes an exclusion, shows no notice and counts as not active.
 4. A hit yields any of: `ingredients` (ids; exclude dishes that list any of them, removable or not), `classes` (one or more; exclude like an allergy preset, so mayContain, adaptable, crossContact and unknown fail), `preset` (apply that preset whole, so "kosher" gets `excludesTogether`; it then counts as that preset everywhere, notices and disclosures included).
-5. Any other miss becomes a substring exclusion with the stripped text on name, aliases and ingredient names, with case and accents folded on both sides.
+5. Any other miss (3 characters or more after stripping) becomes a substring exclusion with the stripped text on name, aliases and ingredient names, with case and accents folded on both sides.
 
 A passing dish carries `notices`, in this order:
 
@@ -128,7 +130,7 @@ Name matching for sentinels and hidden-ingredient `nameKeywords` (lint): fold ac
 8. Sanity: soups `temp ≥ 3`; frozen desserts `temp == 0`.
 9. Warnings: near-duplicates (similarity > 0.95 in a cuisine); questions with P(yes) < 5% over the catalogue.
 10. Coverage tests above.
-11. Diet fields. A class may not sit in both `mayContain` and `crossContact` of one dish. Neither field may name a class the dish already gets from any listed ingredient (removable or kept), an ingredient's `mayContain` or a cuisine default. `adaptable[].remove` names an ingredient the dish lists that has no `base`. Each `adaptable` entry must matter: some preset with `adaptableAllowed: true` must pass the dish with the opt-in on, and fail it if that ingredient were kept. Otherwise the entry is pointless and fails (bacon next to pork belly; parmesan in a risotto whose stock may carry dairy; egg next to honey; any removal that brings no class those presets exclude). Items 3 and 11 read a draft dish's classes as if it were approved.
+11. Diet fields. A class may not sit in both `mayContain` and `crossContact` of one dish. Neither field may name a class the dish already gets (implied parents included) from any listed ingredient (removable or kept), an ingredient's `mayContain` or a cuisine default. `adaptable[].remove` names an ingredient the dish lists that has no `base`. Each `adaptable` entry must matter: some preset with `adaptableAllowed: true` must pass the dish with the opt-in on, and fail it if that ingredient were kept. Otherwise the entry is pointless and fails (bacon next to pork belly; parmesan in a risotto whose stock may carry dairy; egg next to honey; any removal that brings no class those presets exclude). Items 3 and 11 read a draft dish's classes as if it were approved.
 
 Authoring: a drafter writes one cuisine; lint runs; a second, adversarial reviewer checks every allergen field and writes a diff; the owner spot-checks a sheet at the TestFlight checkpoint.
 
@@ -266,8 +268,8 @@ public struct Session {                       // value type; every step returns 
 public struct Recommendation {
     public let primary: DishPick              // dish, reason, searchTerms (with diet qualifier)
     public let alternatives: [DishPick]       // contrast line each; one flagged wildcard
-    public let disclosures: [String]          // one per distinct active-restriction disclosure, preset order
-    public let notices: [String]              // restriction notices for the primary dish, then unmapped custom exclusions
+    public let disclosures: [String]          // one per distinct active-preset disclosure, preset order, then customDisclosure (see Diet and allergen model)
+    public let notices: [String]              // for the primary dish: restriction notices, cross-contact notices, adaptable notes, custom miss notices (see Diet and allergen model)
 }
 ```
 

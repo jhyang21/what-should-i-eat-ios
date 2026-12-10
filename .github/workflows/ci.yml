@@ -30,6 +30,25 @@ jobs:
       - name: Swift version
         run: swift --version
 
+      # Diet truth table: shape check, then a second derivation of every row,
+      # against the catalogue vocabulary checked out with this commit.
+      # Owner of the skip and of --allow-missing-fields: the catalogue merge.
+      # The skip goes when Catalogue/enums.json and ingredients.json reach
+      # main; the flag goes in the PR that adds sentenceLabel, parents and
+      # customDisclosure to enums.json.
+      - name: Diet truth table
+        run: |
+          fixtures=Tests/Fixtures
+          enums=Catalogue/enums.json
+          ingredients=Catalogue/ingredients.json
+          if [ ! -f "$enums" ] || [ ! -f "$ingredients" ]; then
+            echo "::notice title=Diet truth table skipped::$enums or $ingredients is not in this commit yet. The catalogue merge removes this skip."
+            exit 0
+          fi
+          command -v python3 >/dev/null || { apt-get update -qq && apt-get install -y -qq python3 >/dev/null; }
+          python3 -I -B "$fixtures/validate_diet_truth_table.py" "$fixtures/diet-truth-table.json" "$enums" "$ingredients" --allow-missing-fields
+          python3 -I -B "$fixtures/recompute_diet_truth_table.py" "$fixtures/diet-truth-table.json" "$enums" "$ingredients"
+
       - name: Build
         run: swift build
 

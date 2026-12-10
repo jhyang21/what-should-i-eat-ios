@@ -18,7 +18,9 @@ runs the filter, and compares:
   and then the custom entries (`custom:<text as typed>`, in entry order) that
   reject the dish.
 - `statuses`: every class not listed has the status in `otherClasses`
-  (`absent`, or `unknown` for draft dishes).
+  (`absent`, or `unknown` for draft dishes). Implied parent classes are
+  listed too (crossContact `pork` also gives crossContact `meat` and
+  `animal_product`).
 - `notices`: `null` when the dish fails; otherwise the full list, in order.
   A `crossContact` item gives the class; its text is `crossContactNotice`
   with `{class}` filled by that class's `sentenceLabel`. An `adaptableNote`
@@ -42,12 +44,11 @@ Custom-entry rows use `synonymsFixture` as the synonyms table (reading R4).
 
 ## Decisions and open questions
 
-`decisions` lists each point the first version found open (A01 to A22), the
-decision now in the spec, and the rows that test it. Entries C1 to C3 are
-choices made where the decisions were silent; each says what the other
-reading would change. `openQuestions` lists what is still open, with no row
-asserting an answer (A18, A23, A24), or with a row that asserts the literal
-reading while the question is raised (A26, BD04).
+`decisions` lists each point the first version found open (A01 to A24), the
+decision now in the spec, and the rows that test it. C1 to C3 began as
+choices made where the decisions were silent; the coordinator accepted them.
+`openQuestions` lists what is still open: A26, where BD04 asserts the literal
+reading while the question is raised.
 
 ## Checking the file
 
@@ -61,9 +62,17 @@ python -I -B recompute_diet_truth_table.py diet-truth-table.json enums.json ingr
 The validator checks shape, id order, that every ingredient, class, preset
 and cuisine exists, that texts match `enums.json`, notice order, and that the
 vocabulary has every field a `needsField` names. Until the catalogue owner
-adds `allergenClasses[].sentenceLabel` and `customDisclosure`, pass
-`--allow-missing-fields` to turn those errors into warnings.
+adds `allergenClasses[].sentenceLabel`, `allergenClasses[].parents` and
+`customDisclosure`, pass `--allow-missing-fields` to turn those errors into
+warnings. The flag belongs to the catalogue merge: the PR that lands the
+fields deletes the flag, here and in CI.
 
 The recompute script is a second derivation: it applies the spec rules to
 each row's dish and session and compares every expected value. It reads only
-the vocabulary and the table's inputs.
+the vocabulary and the table's inputs. While `enums.json` has no `parents`,
+it skips the rows tagged with that field and prints how many; the same
+catalogue merge removes that skip.
+
+CI runs both scripts in the `linux` job against the vocabulary checked out
+with the branch, and prints a note and skips while that vocabulary is not on
+`main` yet.
