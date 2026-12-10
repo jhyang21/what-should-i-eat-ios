@@ -196,6 +196,120 @@ Time (`bench/costs.py`; middle model, with fast and slow in brackets):
 Question time counts against patience; slate and refinement time are
 reported (`seconds_total`), and enter the time-to-decision metric.
 
+## 8. Learning: a second family of metrics (amendment 4)
+
+The primary metric (section 2) scores one cold guided session per user, so
+an engine that learns from history can at best tie on it. This section adds
+a separate family of metrics for learning. It does not change the section 4
+verdict, and section 4 does not decide it. It is fixed before the test set
+is drawn and before any engine runs a life.
+
+### 8.1 Lives
+
+A life is one persona over `LIFE_SESSIONS` = 60 sessions with the same truth
+(10 sessions past 50, so the 51+ bucket has data).
+- Mode: each session is guided with probability 0.75 and instant otherwise
+  (3 to 1), a keyed draw per (life, session). Assumption, owner: harness
+  owner; removed when beta events (VALIDITY.md) give the real share.
+- Gap: 1, 2 or 3 days between sessions (keyed, equal odds); the clock,
+  weekday and month move with it; the time of day stays the persona's.
+  Assumption, same owner and removal condition.
+- History and `user_state` carry over, as the app would keep them.
+- Every draw a user makes (answer noise, skip, refine, accept) is fresh each
+  session: keyed by session number. Before this amendment the accept draw
+  had no session key, so a long-lived user who took a dish once took it every
+  later day; that gave repeat-first engines staples the truth never stated.
+  Session 0 keeps its old keys, so no primary result moves.
+
+### 8.2 Life families
+
+Personas of kind craving, mood and open (dev truth for the dev runs).
+1. **stable**: the persona's grades, unchanged.
+2. **unexplained**: taste the catalogue fields do not explain. A keyed half
+   of the dishes (per life) swap grades among themselves by a keyed
+   permutation; the other half keep theirs. The grade spread is the
+   persona's, but the fields predict at most half of it, so only history can
+   find the rest. The half is an assumption (owner: harness owner; removed
+   when the human audit in VALIDITY.md measures how much of real taste the
+   fields explain).
+3. **unsteady**: no stable taste. Each session is a fresh persona of the
+   pool (keyed per life and session). Learning cannot help here; it can only
+   do harm.
+4. **shift**: the persona changes once, at a keyed session from 21 to 40,
+   to another persona of the pool. Buckets are also reported by sessions
+   since the shift.
+5. **habit** and 6. **variety**: defined from the repeat truth (8.3), not
+   from any engine's assumptions. Until that truth exists these two families
+   do not run, and no learning result is called final.
+
+### 8.3 Repeat behaviour comes from persona truth
+
+The bench assumes no staples, routines or boredom of its own. Without
+repeat truth the acceptance draw is memoryless (a fresh draw each session
+from the grade). With it, each persona gets, from opus and sonnet
+separately (same panel rules and method audit as section L; prompt in
+`truth/tools/repeat_prompt.md`, written before the runs):
+- staples: up to 5 dishes from the persona's own grade 2+ list that it
+  would take at least once a week when offered;
+- routines: up to 2 (weekday, dish) pairs it keeps, or none;
+- repeat tolerance: for a liked dish that is not a staple, eaten D days ago
+  (D = 1, 3, 7, 14), would it take it again: no, probably not, probably,
+  yes (0, 1/3, 2/3, 1).
+
+Pooling: a staple or routine counts when both judges name it; tolerance is
+the mean of the two. In a life, the accept chance of a dish is its grade's
+chance times the tolerance for the time since this user last accepted it
+(the largest D not above that time; 1 if never accepted or under D = 1;
+staples always 1). A routine dish on its weekday is treated as grade 3.
+Family membership, fixed from the ratings before any life runs: habit =
+2 or more pooled staples or a pooled routine; variety = tolerance at
+D = 7 of 1/3 or less. A family with fewer than 8 personas is reported as
+too small and not tested.
+
+### 8.4 Measures
+
+Per life family and pooled (families weighted equally), for every arm:
+- slate hit (section 2's success) in guided sessions, by session bucket
+  1-5, 6-10, 11-20, 21-50, 51+;
+- the same for instant sessions, reported on its own and never pooled with
+  guided;
+- paired difference against the baseline port on the same lives, contexts
+  and draws; bootstrap over whole lives, stratified by family, 2,000
+  resamples;
+- step time p95 in sessions 51+ (history is longest there), as a ratio to
+  the baseline port's in the same sessions; the section 3 gate (at most 10)
+  applies to every Python arm here too, as amendment 3 states.
+
+Arms: the baseline, a second baseline with another engine seed salt (A/A,
+for the harm null), prior-only, a repeat-last floor (shows the user's last
+accepted dish first, then the prior; it shows what plain repetition earns
+under the repeat truth), clairvoyant, and the prototypes.
+
+### 8.5 Do-no-harm guardrails (proposed; need the coordinator's approval before any life run)
+
+- **H1, late harm.** A life is harmed when its guided slate hit over
+  sessions 21+ is lower than the baseline's on the same life by 0.10 or more
+  (3 of about 30 guided sessions). The harmed share is compared with the A/A
+  harmed share (baseline against its reseeded copy), which measures how
+  often noise alone harms a life. Pass: in every life family, the upper 95%
+  bound of (harmed share minus A/A harmed share) is at most 0.05.
+- **H2, no early loss.** In sessions 1-5 (guided), the pooled paired
+  difference has a one-sided lower 95% bound above -0.01, and no family has
+  a point difference below -0.02.
+- Holm over the 4 prototypes for each guardrail, as in section 3.
+
+### 8.6 What can be said
+
+"Learns better than the baseline" needs: a positive pooled paired difference
+in buckets 21-50 and 51+, Holm-adjusted one-sided p below 0.05 in each; H1
+and H2 pass; under both answer-noise rates; with habit and variety in the
+run. Anything less is described, not claimed. Tiers: fast, 20 lives per
+family in 3 worlds; full, 300 lives per family in 10 worlds (60 sessions
+each; an estimated 1 to 2 hours per arm on 15 cores at the baseline port's
+measured 50 ms a session).
+The `long_lived` family in section 2 still counts its first session only; its
+learning-lift columns are replaced by this section.
+
 ## L. Label set (frozen before the remaining judge runs)
 
 The judge view comes from a panel of language-model judges. They grade
@@ -301,3 +415,18 @@ without the catalogue's attributes.
     them; the absolute gate moves to a later Swift port;
   - the harness now applies the diet gate to dish pictures in questions,
     not only to slates.
+- 2026-12-10, learning metrics (amendment 4; the commit that adds this entry
+  is its timestamp). Seen first: the coordinator's relay of a fourth
+  prototype (`engine-next-personal` at 03dd496), which reports from its own
+  simulator +19 points for "creatures of habit" and a 3-point cost of the
+  current repeat penalty; and, in this harness, the finding that the accept
+  draw had no session key (a long-lived user who took a dish once took it
+  every later day). No prototype has run on the bench and no life has run.
+  Changes:
+  - section 8 is new: lives, life families (stable, unexplained, unsteady,
+    shift, habit, variety), repeat behaviour from persona truth only,
+    measures by session bucket, instant on its own, the do-no-harm
+    guardrails H1 and H2 (pass lines proposed, pending approval), and the
+    latency ratio gate for Python arms in late sessions;
+  - every user draw is now keyed by session number after session 0 (accept,
+    answer noise, refine); session 0 keys are unchanged.
