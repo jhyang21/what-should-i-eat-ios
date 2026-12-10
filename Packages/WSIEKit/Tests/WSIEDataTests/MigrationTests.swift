@@ -13,8 +13,9 @@ struct MigrationTests {
     /// that has shipped never changes: write a new one instead. When you add
     /// a migration, the failure message prints the value to add here.
     static let frozen: [String: UInt64] = [
-        // Changed once before v1 shipped, to add settings.taste_reset_at.
-        "v1": 0x40ab_efe9_8a04_21f8,
+        // Changed twice before v1 shipped: settings.taste_reset_at, then
+        // the forgotten_dish table. From the first release on, never again.
+        "v1": 0xa491_71eb_fbb3_1f1d,
     ]
 
     /// Rows written in each version's own shape, before the later
@@ -32,6 +33,12 @@ struct MigrationTests {
                     VALUES ('seed-v1-event', 'seed-v1-dish', 'accepted', ?, 'seed-v1-session', 'guided', 'lunch')
                     """,
                 arguments: [time])
+            try db.execute(
+                sql: """
+                    INSERT INTO forgotten_dish (uid, dish_id, forgotten_at, updated_at)
+                    VALUES ('seed-v1-forgotten', 'seed-v1-forgotten-dish', ?, ?)
+                    """,
+                arguments: [time - 60, time - 60])
             try db.execute(
                 sql: """
                     INSERT INTO saved_meal (uid, dish_id, place_provider, place_id, note, saved_at, updated_at)

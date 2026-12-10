@@ -62,14 +62,42 @@ public struct TasteEventRepository: Sendable {
         }
     }
 
-    /// "Forget this dish": deletes every event for it.
+    /// "Forget this dish": deletes every event for it and keeps the time,
+    /// so a meal of the dish chosen before now teaches nothing when
+    /// confirmed later (`mayLearn`).
     public func forgetDish(_ dishId: String) throws {
+        let time = clock.now().timeIntervalSince1970
         try database.erase { db in
             try db.execute(sql: "DELETE FROM taste_event WHERE dish_id = ?", arguments: [dishId])
+            try db.execute(
+                sql: """
+                    INSERT INTO forgotten_dish (uid, dish_id, forgotten_at, updated_at) VALUES (?, ?, ?, ?)
+                    ON CONFLICT (dish_id) DO UPDATE SET forgotten_at = excluded.forgotten_at,
+                      updated_at = excluded.updated_at
+                    """,
+                arguments: [Columns.newUid(), dishId, time, time])
         }
     }
 
     // MARK: Inside a transaction
+
+    /// The one rule for an event about a meal chosen earlier (today only
+    /// `confirmedEaten`): log it only when the meal was chosen after the
+    /// last "Reset taste" and after the last "Forget this dish" for its
+    /// dish. Otherwise the answer would bring back taste the user removed.
+    static func mayLearn(_ db: Database, dishId: String, chosenAt: Date) throws -> Bool {
+        let erasedAt = try Double.fetchOne(
+            db,
+            sql: """
+                SELECT MAX(erased_at) FROM (
+                  SELECT taste_reset_at AS erased_at FROM settings WHERE id = 1
+                  UNION ALL
+                  SELECT forgotten_at FROM forgotten_dish WHERE dish_id = ?
+                )
+                """,
+            arguments: [dishId])
+        return erasedAt.map { chosenAt.timeIntervalSince1970 > $0 } ?? true
+    }
 
     /// Appends one event stamped `at`, then applies the count cap.
     func insert(_ db: Database, kind: HistoryEvent.Kind, dishId: String, sessionId: String?,

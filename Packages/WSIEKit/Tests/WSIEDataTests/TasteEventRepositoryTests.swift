@@ -194,14 +194,29 @@ struct TasteEventRepositoryTests {
         #expect(try events.engineHistory().map(\.dishId) == ["b"])
     }
 
-    @Test("retention comes from the engine's config")
-    func retentionFromConfig() {
-        let retention = EventRetention(config: .default)
-        #expect(retention.maxEvents == EngineConfig.default.historyMax)
-        #expect(retention.maxAgeDays == EngineConfig.default.historyDays)
-        #expect(retention.zeroSignalKinds == ["impression"])
+    @Test("the kinds dropped first are those the engine's signals weigh at zero")
+    func zeroSignalKindsFromConfig() {
+        #expect(EventRetention(config: .default).zeroSignalKinds == ["impression"])
         var config = EngineConfig.default
         config.signals["directions"] = 0
         #expect(EventRetention(config: config).zeroSignalKinds == ["directions", "impression"])
+    }
+
+    @Test("a store on disk keeps and reads what a non-default engine config says")
+    func onDiskStoreUsesConfig() throws {
+        let file = try TemporaryDatabaseFile()
+        let clock = TestClock()
+        let config = Fixture.config(maxEvents: 2, maxAgeDays: 10)
+        let store = try DataStore.onDisk(url: file.url, clock: clock.wall, config: config)
+        for dish in ["a", "b", "c"] {
+            try store.events.record(.accepted, dishId: dish, sessionId: nil, mode: .guided)
+            clock.advance(days: 4)
+        }
+        #expect(try store.events.count() == 2)
+        // Now 12 days after "a", 8 after "b", 4 after "c": "b" is in the
+        // 10-day window, "a" would not be.
+        #expect(try store.events.engineHistory().map(\.dishId) == ["b", "c"])
+        clock.advance(days: 3)
+        #expect(try store.events.engineHistory().map(\.dishId) == ["c"])
     }
 }

@@ -15,6 +15,7 @@ struct ResetTests {
                                   mode: .guided)
         let meal = try store.history.record(dishId: "pho-bo", sessionId: "s1", mode: .guided)
         try store.history.confirm(meal.id, ate: true)
+        try store.events.forgetDish("tacos")
         try store.settings.setPreviousOpener("light-hearty")
         try store.settings.setTelemetryEnabled(false)
         _ = try store.settings.installId()
@@ -67,14 +68,16 @@ struct ResetTests {
 @Suite("Erased data leaves the disk")
 struct EraseTests {
     /// Opens a store on disk with the marker in a note, a custom
-    /// restriction and an event, then runs `erase` and scans the files.
+    /// restriction and an event's session id, then runs `erase` and scans
+    /// the files. The marker is never a dish id: "Forget this dish" keeps
+    /// the forgotten dish's catalogue id on purpose (`forgotten_dish`).
     static func filesContainingMarker(after erase: (DataStore, String) throws -> Void) throws -> [String] {
         let file = try TemporaryDatabaseFile()
         let marker = "marker-\(UUID().uuidString)"
         let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
         try store.restrictions.save(RestrictionSettings(custom: [marker]))
         try store.savedMeals.save(dishId: "pho-bo", note: marker, sessionId: nil, mode: .guided)
-        try store.events.record(.rejected, dishId: marker, sessionId: nil, mode: .guided)
+        try store.events.record(.rejected, dishId: "ramen", sessionId: marker, mode: .guided)
         // The write must reach the files first, or the scan proves nothing.
         #expect(!file.filesContaining(marker).isEmpty, "the marker never reached the disk")
         try erase(store, marker)
@@ -95,7 +98,7 @@ struct EraseTests {
         // files come clean only if the path under test empties the log.
         let paths: [(String, Copy, (DataStore, String) throws -> Void)] = [
             ("reset taste", .event, { store, _ in try store.resetTaste() }),
-            ("forget dish", .event, { store, marker in try store.events.forgetDish(marker) }),
+            ("forget dish", .event, { store, _ in try store.events.forgetDish("ramen") }),
             ("remove saved meal", .note, { store, _ in
                 try store.savedMeals.remove(dishId: "pho-bo", place: nil)
             }),
@@ -121,8 +124,8 @@ struct EraseTests {
         let file = try TemporaryDatabaseFile()
         let marker = "marker-\(UUID().uuidString)"
         let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
-        let entry = try store.history.record(dishId: marker, sessionId: nil, mode: .guided)
-        try store.events.forgetDish(marker)
+        let entry = try store.history.record(dishId: "pho-bo", sessionId: marker, mode: .guided)
+        try store.events.forgetDish("pho-bo")
         #expect(!file.filesContaining(marker).isEmpty)
         try store.history.remove(entry.id)
         #expect(file.filesContaining(marker) == [])
@@ -133,7 +136,7 @@ struct EraseTests {
     static func clearCopies(_ store: DataStore, marker: String, except kept: Copy) throws {
         try store.database.write { db in
             if kept != .event {
-                try db.execute(sql: "DELETE FROM taste_event WHERE dish_id = ?", arguments: [marker])
+                try db.execute(sql: "DELETE FROM taste_event WHERE session_id = ?", arguments: [marker])
             }
             if kept != .restriction {
                 try db.execute(sql: "DELETE FROM restriction_custom WHERE entry = ?", arguments: [marker])

@@ -16,6 +16,9 @@ struct YelpColumnGuardTests {
         "restriction_preset": ["position", "preset_id"],
         "restriction_custom": ["position", "entry"],
         "taste_event": ["id", "uid", "dish_id", "kind", "occurred_at", "session_id", "mode", "slot"],
+        "forgotten_dish": ["id", "uid", "dish_id", "forgotten_at", "updated_at"],
+        // A saved meal keeps the place id, provider, dish id and note; the
+        // rest are the row's own ids and timestamps.
         "saved_meal": ["id", "uid", "dish_id", "place_provider", "place_id", "note", "saved_at", "updated_at"],
         "meal_history": [
             "id", "uid", "dish_id", "chosen_at", "session_id", "mode", "slot", "place_provider", "place_id",
@@ -52,14 +55,6 @@ struct YelpColumnGuardTests {
                 #expect(hits.isEmpty, "\(table).\(column) looks like provider content: \(hits.sorted())")
             }
         }
-    }
-
-    @Test("a saved meal keeps the place id, provider, dish id and note, nothing else")
-    func savedMealColumns() throws {
-        let database = try Fixture.store().database
-        // Besides those four: the row's own ids and timestamps.
-        #expect(try Set(database.columnNames("saved_meal")) ==
-            ["id", "uid", "dish_id", "place_provider", "place_id", "note", "saved_at", "updated_at"])
     }
 
     @Test("a place needs both its provider and its id")

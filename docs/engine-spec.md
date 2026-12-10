@@ -177,7 +177,7 @@ Stored by the app (the engine takes the log as input): append-only events `{dish
 - **Count cap**, on every write: past `historyMax`, events whose signal is 0 (impressions) go first, then the oldest by recording order. So a heavy user's eaten and saved events outlive hundreds of sessions of impressions. Recording order, not the timestamp, so a clock set ahead cannot keep an event alive.
 - **Age window**, on read: the engine gets only events from the last `historyDays` and none stamped after now.
 - **Age prune**, once a launch, apart from writes: deletes events past the window, but does nothing when now is more than 7 days past the newest event (the clock is likely wrong). A wrong clock never costs the user the log.
-- `confirmedEaten` carries the time the meal was chosen, not the time of the answer. An answer for a meal chosen before the last Reset taste is kept as history but logs no event.
+- `confirmedEaten` carries the time the meal was chosen, not the time of the answer. The answer logs it only when the meal was chosen after the last Reset taste and after the last Forget dish for that dish; otherwise the answer is kept as history and logs no event, so a reset or forget holds. The app keeps the time of each forget for this.
 
 Signals: confirmedEaten +1.0 · saved +0.8 · directions +0.7 · accepted +0.5 · rejected −0.6 · impression 0. Impressions count only after the dish is on screen; accepted = explicit tap.
 

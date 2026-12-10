@@ -119,6 +119,65 @@ struct MealHistoryRepositoryTests {
         #expect(try store.events.engineHistory().map(\.type) == [.accepted, .confirmedEaten])
     }
 
+    @Test("a meal chosen before Forget this dish and eaten after teaches nothing")
+    func forgetHoldsForPendingMeals() throws {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock)
+        let meal = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        clock.advance(hours: 1)
+        try store.events.forgetDish("pho-bo")
+        clock.advance(hours: 1)
+        #expect(try store.history.confirm(meal.id, ate: true))
+        #expect(try store.history.entry(meal.id)?.confirmation == .eaten)
+        #expect(try store.events.count() == 0)
+    }
+
+    @Test("a meal chosen at the same instant as an erase teaches nothing")
+    func erasedAtTheSameInstant() throws {
+        let store = try Fixture.store()
+        let forgotten = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        try store.events.forgetDish("pho-bo")
+        let reset = try store.history.record(dishId: "ramen", sessionId: nil, mode: .guided)
+        try store.resetTaste()
+        #expect(try store.history.confirm(forgotten.id, ate: true))
+        #expect(try store.history.confirm(reset.id, ate: true))
+        #expect(try store.events.count() == 0)
+    }
+
+    @Test("forgetting one dish does not stop another dish's meal from teaching")
+    func forgetCoversOnlyItsDish() throws {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock)
+        let ramen = try store.history.record(dishId: "ramen", sessionId: nil, mode: .guided)
+        clock.advance(hours: 1)
+        try store.events.forgetDish("pho-bo")
+        clock.advance(hours: 1)
+        #expect(try store.history.confirm(ramen.id, ate: true))
+        #expect(try store.events.engineHistory().map(\.type) == [.accepted, .confirmedEaten])
+    }
+
+    @Test("a dish chosen again after Forget this dish teaches again")
+    func choosingAgainAfterForget() throws {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock)
+        try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        clock.advance(hours: 1)
+        try store.events.forgetDish("pho-bo")
+        clock.advance(hours: 1)
+        let again = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        clock.advance(hours: 1)
+        #expect(try store.history.confirm(again.id, ate: true))
+        #expect(try store.events.engineHistory().map(\.type) == [.accepted, .confirmedEaten])
+
+        // Forgetting it again moves the time forward.
+        clock.advance(hours: 1)
+        let third = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        clock.advance(hours: 1)
+        try store.events.forgetDish("pho-bo")
+        #expect(try store.history.confirm(third.id, ate: true))
+        #expect(try store.events.count() == 0)
+    }
+
     @Test("all lists newest first; remove keeps the taste events")
     func listAndRemove() throws {
         let clock = TestClock()

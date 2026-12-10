@@ -9,7 +9,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc, glyph spec in progress on `design-directions`. |
 | 3 | Engine + catalogue | In progress | Vocabulary files on `catalogue-foundations`; allergen audit running. Engine code starts after PR #1 merges. |
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
-| 5 | Data layer | In progress | `WSIEData` written on `data-layer`; 69 tests pass locally against a GRDB stand-in over SQLite. Builds in CI once `engine` is in its base. Open questions in the decisions log. |
+| 5 | Data layer | In progress | `WSIEData` written on `data-layer`; 73 tests pass locally against a GRDB stand-in over SQLite. Builds in CI once `engine` is in its base. Open questions in the decisions log. |
 | 6 | Design module + tour | Not started | Needs Checkpoint 1 |
 | 7 | Services | Not started | |
 | 8 | App shell | Not started | |
@@ -95,6 +95,12 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   7 days past the newest event. Owner of wiring it once a launch: the app
   shell phase. Owner of the 7-day tolerance: the data layer; revisit if a
   sync brings a trusted server time.
+- 2026-12-10: a late "Yes, I ate it" logs `confirmedEaten` only when the
+  meal was chosen after every erase that covers it: the last Reset taste
+  (`settings.taste_reset_at`) and the last Forget dish for that dish
+  (`forgotten_dish`, kept per dish, cleared by Delete everything). One
+  function decides (`TasteEventRepository.mayLearn`). The column and the
+  table went into v1 before it shipped.
 - 2026-12-10: sync must merge `saved_meal` on its natural key (dish id +
   place) as well as on `uid`: the same meal saved on two devices gets two
   uids, and the table allows one row per dish and place. Owner: the sync

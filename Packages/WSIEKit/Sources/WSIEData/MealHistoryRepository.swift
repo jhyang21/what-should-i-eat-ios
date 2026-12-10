@@ -66,8 +66,9 @@ public struct MealHistoryRepository: Sendable {
     ///
     /// The event is stamped with the meal's `chosen_at` (when the user ate,
     /// near enough), not with the answer time; `confirmed_at` keeps that.
-    /// A meal chosen before the last "Reset taste" logs no event, so a
-    /// reset holds; the entry is still marked eaten.
+    /// A meal chosen before the last "Reset taste" or the last "Forget this
+    /// dish" for its dish logs no event (`TasteEventRepository.mayLearn`),
+    /// so the erase holds; the entry is still marked eaten.
     @discardableResult
     public func confirm(_ id: MealHistoryEntry.ID, ate: Bool) throws -> Bool {
         let time = clock.now().timeIntervalSince1970
@@ -77,8 +78,7 @@ public struct MealHistoryRepository: Sendable {
             try db.execute(
                 sql: "UPDATE meal_history SET confirmation = ?, confirmed_at = ?, updated_at = ? WHERE uid = ?",
                 arguments: [answer.rawValue, time, time, id])
-            let resetAt = try SettingsRepository.tasteResetAt(db)
-            if ate, resetAt.map({ entry.chosenAt >= $0 }) ?? true {
+            if ate, try TasteEventRepository.mayLearn(db, dishId: entry.dishId, chosenAt: entry.chosenAt) {
                 try events.insert(db, kind: .confirmedEaten, dishId: entry.dishId, sessionId: entry.sessionId,
                                   mode: entry.mode, slot: entry.slot, at: entry.chosenAt)
             }

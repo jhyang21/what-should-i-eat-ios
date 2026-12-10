@@ -54,7 +54,9 @@ enum Schema {
 
     /// Tables that hold the user's data, in the order `deleteEverything`
     /// clears them. `settings` is reset, not cleared.
-    static let userTables = ["taste_event", "meal_history", "saved_meal", "restriction_preset", "restriction_custom"]
+    static let userTables = [
+        "taste_event", "forgotten_dish", "meal_history", "saved_meal", "restriction_preset", "restriction_custom",
+    ]
 
     // MARK: v1
 
@@ -113,6 +115,19 @@ enum Schema {
         BEGIN
           SELECT RAISE(ABORT, 'taste_event is append-only');
         END
+        """,
+
+        // "Forget this dish": the last time the user forgot each dish. With
+        // `settings.taste_reset_at` it decides whether a late "Yes, I ate
+        // it" may teach (`TasteEventRepository.mayLearn`).
+        """
+        CREATE TABLE forgotten_dish (
+          id INTEGER PRIMARY KEY NOT NULL,
+          uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
+          dish_id TEXT NOT NULL UNIQUE CHECK (dish_id <> ''),
+          forgotten_at REAL NOT NULL,
+          updated_at REAL NOT NULL
+        )
         """,
 
         // Saved meals: our dish id, an optional place reference and the
