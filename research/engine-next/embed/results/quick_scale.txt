@@ -1,0 +1,17 @@
+PROVISIONAL (stand-in personas, not the bench). part=scale, users per family=120
+
+== time model middle, patience 20 s ==
+hit@4 by family (95% bootstrap CI over users); last column: mean over the five independent families
+engine                                    ingredient      cuisine_form      derived_feel             words              attr     idiosyncratic        spec_world   indep. mean    top  med q   secs
+cards, six views                    0.80 [0.72,0.87]  0.82 [0.75,0.89]  0.81 [0.73,0.88]  0.75 [0.68,0.82]  0.83 [0.76,0.89]  0.82 [0.76,0.89]  0.81 [0.73,0.88]         0.802   0.58      2   13.0
+cards, random choice of cards       0.82 [0.75,0.89]  0.82 [0.74,0.88]  0.79 [0.72,0.87]  0.85 [0.78,0.91]  0.83 [0.77,0.90]  0.86 [0.79,0.92]  0.83 [0.77,0.90]         0.828   0.55      2   14.7
+cards, top 15% ranks only           0.78 [0.71,0.86]  0.78 [0.71,0.85]  0.77 [0.69,0.84]  0.78 [0.71,0.85]  0.83 [0.77,0.90]  0.81 [0.73,0.88]  0.86 [0.79,0.92]         0.785   0.59      2   12.2
+cards, small search (12/64)         0.78 [0.71,0.85]  0.75 [0.68,0.82]  0.78 [0.70,0.85]  0.73 [0.66,0.81]  0.78 [0.70,0.84]  0.83 [0.77,0.90]  0.78 [0.71,0.85]         0.775   0.62      1    9.9
+cards = best slate (no EIG search)  0.80 [0.73,0.87]  0.79 [0.72,0.87]  0.78 [0.70,0.85]  0.76 [0.68,0.83]  0.77 [0.69,0.84]  0.85 [0.78,0.91]  0.79 [0.72,0.86]         0.795   0.58      2   12.1
+
+paired difference in hit@4 against 'cards, six views', independent families pooled
+  cards, random choice of cards      +0.027 [-0.013, +0.065]
+  cards, top 15% ranks only          -0.017 [-0.055, +0.020]
+  cards, small search (12/64)        -0.027 [-0.067, +0.012]
+  cards = best slate (no EIG search) -0.007 [-0.047, +0.033]
+
