@@ -12,7 +12,7 @@ Grading. For every diner and every item, decide yourself, reading the item:
 - 2 = glad to have it;
 - 1 = would eat it if nothing better came up;
 - 0 = would not want it now.
-A dish the diner's diet rules out is 0. Judge by the typical US restaurant version of the dish. Weigh the time of day, the weekday, the month and the story. Some items appear twice under another name; grade each item on its own.
+A dish the diner's diet rules out is 0. Judge by the typical US restaurant version of the dish. Weigh the time of day, the weekday, the month and the story. Grade each item on its own; some have no blurb.
 
 You must judge each item by reading it. Do not write code that assigns grades from words in names, blurbs, cuisines or courses (no keyword lists, no regular expressions, no defaults by course). Code may only write out the key lists you chose by hand. A run whose tool log shows rule-based grading is rejected.
 

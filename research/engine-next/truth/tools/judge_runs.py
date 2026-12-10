@@ -97,8 +97,9 @@ def make(private, personas_path):
                 key = f"k{k}"
                 item = dict(key=key, **view[i])
                 if i in seen and item["aliases"]:
-                    # the second showing goes under an alias, so the repeat is not plain to see
-                    item["name"], item["aliases"] = item["aliases"][0], [view[i]["name"]] + item["aliases"][1:]
+                    # The second showing goes under an alias with no other aliases and no
+                    # blurb, so it cannot be matched to its twin by text (amendment 2).
+                    item["name"], item["aliases"], item["blurb"] = item["aliases"][0], [], ""
                 seen.add(i)
                 items.append(item)
                 keymap[key] = ids[i]
