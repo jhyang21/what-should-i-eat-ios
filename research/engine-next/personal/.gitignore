@@ -1,0 +1,6 @@
+.cache/
+__pycache__/
+results/*.tmp
+# Raw per-session records are large; run_all.sh regenerates them. The .txt
+# summaries next to them are committed.
+results/*.json
