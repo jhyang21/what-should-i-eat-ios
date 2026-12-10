@@ -20,14 +20,17 @@ plus the raw xcodebuild logs.
 
 ## Runner and Xcode
 
-CI and TestFlight run on `runs-on: xcode-27` with Xcode 27.2 selected
-exactly (`scripts/ci/select-xcode.sh`, `XCODE_VERSION`); the deployment
-target stays iOS 26.0.
+`.github/macos.env` is the one place that picks the macOS runner and Xcode
+for every workflow: `MACOS_RUNNER=xcode-27`, `XCODE_VERSION=27.2` (exact).
+`macos-target.yml` reads the runner label for `ci.yml` and `testflight.yml`;
+`scripts/ci/select-xcode.sh` reads the Xcode values on the runner. The
+deployment target stays iOS 26.0.
 
-**Fallback:** if `xcode-27` stops being free for this public repo or loses
-capacity, switch both workflows to `runs-on: macos-26` and give the Select
-Xcode step `XCODE_SERIES: "26"` and `MIN_XCODE: "26.4"` in place of
-`XCODE_VERSION`. That path ran green in run 48609165407 (Xcode 26.6).
+The fallback (`macos-26` + newest Xcode 26.x, at least 26.4), its owner and
+the condition for switching are written in `.github/macos.env`. That path
+ran green in run 48609165407 (Xcode 26.6). A queued `xcode-27` job that gets
+no runner is cancelled by GitHub after 15 minutes ("not acquired by Runner
+of type hosted"); rerun the failed job once before switching.
 
 ## Proven by CI
 
@@ -47,9 +50,9 @@ on iOS 27.2, no Swift warnings). No open entries there.
 2. `Fastfile:42` — `build_app` export mapping via
    `ENV["sigh_<bundle id>_appstore_profile-name"]`.
 3. `Fastfile:24` — match is read-only unless `MATCH_CREATE_PROFILE` is
-   `"true"` (`testflight.yml:81`, from the `create_profile` input). The
+   `"true"` (`testflight.yml:82`, from the `create_profile` input). The
    first run needs `create_profile=true`.
-4. `testflight.yml:59` — the `://` → `:/$()/` escape; confirm the value
+4. `testflight.yml:60` — the `://` → `:/$()/` escape; confirm the value
    that lands in `Bundle.main` under `SupabaseURL` (`Info.plist:36`).
 5. `Gemfile.lock` — locked on Windows with `arm64-darwin` and
    `x86_64-darwin` added (fastlane 2.242.0, bundler 4.0.6). Every locked gem
