@@ -51,6 +51,9 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public var wildcardMinMatch: Double = 0.5
     public var citeMinMatch: Double = 0.6
     public var citeMax: Int = 2
+    /// Not in the spec: the smallest attribute gap a contrast line names;
+    /// smaller gaps read "Same feel".
+    public var contrastMinDelta: Int = 2
     public var similarity: SimilarityWeights = .standard
 
     // Refinement (spec section 5).
@@ -62,6 +65,12 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     /// Not in the spec: η for "more like this".
     public var moreLikeEta: Double = 2.0
     public var moreLikeMaxSimilarity: Double = 0.95
+    /// The attribute and direction of each directional refinement, keyed by
+    /// `Refinement.Kind` raw value.
+    public var refineAxes: [String: RefineAxis] = [
+        "lighter": RefineAxis("rich", lower: true), "cheaper": RefineAxis("price", lower: true),
+        "lessSpicy": RefineAxis("spice", lower: true), "warmer": RefineAxis("temp", lower: false),
+    ]
 
     // Instant mode (spec section 4).
     public var instantTemperature: Double = 0.7
@@ -97,6 +106,17 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public init() {}
 
     public static let `default` = EngineConfig()
+}
+
+public struct RefineAxis: Sendable, Hashable, Codable {
+    public var attribute: String
+    /// True when "better" means a lower value.
+    public var lower: Bool
+
+    public init(_ attribute: String, lower: Bool) {
+        self.attribute = attribute
+        self.lower = lower
+    }
 }
 
 /// Reason and contrast templates. Copy, not rules: the engine fills them in.

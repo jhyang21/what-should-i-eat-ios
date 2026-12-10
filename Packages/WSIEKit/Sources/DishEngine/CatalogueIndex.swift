@@ -91,6 +91,11 @@ struct CompiledQuestion: Sendable {
     let answerEntropy: [Double]
     let seconds: Double
     let epsilon: Double
+    /// Run-time questions only: dishes grouped by their match vector.
+    let signatureOf: [Int]
+    /// m per option and signature.
+    let signatureMatch: [[Double]]
+    var signatureCount: Int { signatureMatch.first?.count ?? 0 }
 
     var id: String { question.id }
     var kind: QuestionKind { question.kind }
@@ -111,8 +116,25 @@ struct CompiledQuestion: Sendable {
         if q.dynamicOptions {
             likelihood = []
             answerEntropy = []
+            var sigId: [[Double]: Int] = [:]
+            var of: [Int] = []
+            var sigs: [[Double]] = []
+            for d in dishes.indices {
+                let key = match.map { $0.isEmpty ? 1 : $0[d] }
+                if let s = sigId[key] {
+                    of.append(s)
+                } else {
+                    sigId[key] = sigs.count
+                    of.append(sigs.count)
+                    sigs.append(key)
+                }
+            }
+            signatureOf = of
+            signatureMatch = q.options.indices.map { o in sigs.map { $0[o] } }
             return
         }
+        signatureOf = []
+        signatureMatch = []
         var lik = Array(repeating: Array(repeating: 0.0, count: dishes.count), count: q.options.count)
         var ent = Array(repeating: 0.0, count: dishes.count)
         let roles = q.options.map(\.role)
