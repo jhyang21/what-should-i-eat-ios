@@ -1,0 +1,239 @@
+# Drafting dishes
+
+This guide is for the person or agent who drafts one cuisine file. Read it all once. The vocabulary rules behind it live in `README.md`; you only need the parts this guide points to.
+
+## Your job
+
+1. Open `dishes/_allocation.json`. Your cuisine's list gives the id and name of every dish you draft. Draft those and no others. To add, drop or move a dish, ask; do not edit the allocation yourself.
+2. Write `dishes/<cuisine>.json`:
+
+   ```json
+   {"cuisine": "thai", "dishes": [ {...}, {...} ]}
+   ```
+
+   The file name and `"cuisine"` are the cuisine id from `enums.json`. Every dish has `"review": {"status": "draft", "allergenReviewer": null, "date": "<today, YYYY-MM-DD>"}`. Only the allergen reviewer sets `approved`.
+3. Run the checker until it prints no errors:
+
+   ```
+   python -I Packages/WSIEKit/Catalogue/tools/dish_check.py Packages/WSIEKit/Catalogue/dishes/<cuisine>.json
+   ```
+
+   Each error is one line: file, dish id, rule id, message. Fix the dish, not the rule. Lines that start with `warning` do not fail the run, but read each one (see "claims" below).
+4. If a dish needs an ingredient that `ingredients.json` lacks, leave that dish out and report it (see "Missing ingredients").
+
+## The one rule above the rest
+
+**Write the typical US restaurant recipe.** Describe what a mid-range restaurant in a mid-size US city serves under that name, not the home version, the authentic version or the healthiest version. If half the places use lard, list lard. If most serve it with a side of rice, the rice is not part of the dish unless the menu price includes it on the same plate.
+
+**When in doubt, list the ingredient.** A missing ingredient can hurt someone with an allergy. An extra one only hides a dish from a few users. Over-blocking is the safe direction.
+
+## Fields
+
+| Field | What to write |
+|---|---|
+| `id` | from the allocation, unchanged |
+| `name` | from the allocation; the name a US menu prints |
+| `aliases` | other names people use, 0–4 (e.g. "beef pho"). No diet words. |
+| `cuisines` | your cuisine first; add a second only for a real fusion or shared dish |
+| `course` | `main`, `side`, `snack`, `dessert`, `drink` |
+| `format` | `bowl`, `noodles`, `noodle_soup`, `soup`, `rice`, `handheld`, `plate`, `salad`, `bread`, `shareable`, `pastry` |
+| `slots`, `attr`, `seasons`, `popularity`, `availability` | see below |
+| `textures` | 1–3 from `enums.json` that a diner would name first |
+| `proteins` | the main protein(s); `none` alone for dishes without one. Each protein must come from a listed ingredient. |
+| `ingredients`, `mayContain`, `adaptable`, `absentChecked`, `claims` | see "Ingredients and allergens" |
+| `search` | see "Search terms" |
+| `imageKey` | `dish/<id>` |
+| `blurb` | one plain line, 80 characters at most, about what is in it and how it eats. No diet words, no "safe", "free of", "-free", "certified", "halal" or "kosher". |
+
+Unknown fields are errors. There is no `vegan`, `contains` or similar field: diet facts come only from ingredients.
+
+## Attributes (`attr`)
+
+Whole numbers. Score the typical restaurant plate against these anchors, then compare with dishes already in your file so the scale stays the same across the file.
+
+**temp** (0 frozen or iced, 4 piping hot)
+
+| | Anchors |
+|---|---|
+| 0 | gelato, shave ice, iced coffee |
+| 1 | sushi roll, Caesar salad, ceviche |
+| 2 | bánh mì, croissant, hummus with pita |
+| 3 | cheeseburger, pad thai, chicken tikka masala |
+| 4 | pho, French onion soup, sizzling fajitas |
+
+Soups need 3 or more unless the name says cold or chilled (gazpacho, naengmyeon). Frozen desserts and drinks are 0.
+
+**spice** (0 no heat, 4 very hot), at the heat the kitchen serves by default
+
+| | Anchors |
+|---|---|
+| 0 | mac and cheese, pancakes, fettuccine Alfredo |
+| 1 | butter chicken, pho, carne asada tacos |
+| 2 | kung pao chicken, tteokbokki, spicy tuna roll |
+| 3 | Thai green curry, jerk chicken, mapo tofu |
+| 4 | lamb vindaloo, Sichuan mala hot pot, Nashville hot chicken (hot) |
+
+**rich** (0 very light, 4 very rich or heavy)
+
+| | Anchors |
+|---|---|
+| 0 | sashimi, green papaya salad, gazpacho |
+| 1 | fresh spring rolls, pho, chicken souvlaki |
+| 2 | pad thai, bibimbap, margherita pizza |
+| 3 | cheeseburger, chicken tikka masala, tonkotsu ramen |
+| 4 | fettuccine Alfredo, biscuits and gravy, mac and cheese |
+
+**fresh** (0 cooked down and dense, 4 raw, crisp, bright)
+
+| | Anchors |
+|---|---|
+| 0 | lasagna, chili con carne, dal makhani |
+| 1 | fried chicken, pepperoni pizza, chicken tikka masala |
+| 2 | pad thai, carne asada burrito, chicken teriyaki |
+| 3 | pho, bánh mì, poke bowl |
+| 4 | ceviche, green papaya salad, Greek salad |
+
+**familiar** (0 unfamiliar to most US diners, 4 an everyday staple)
+
+| | Anchors |
+|---|---|
+| 0 | kitfo, bún riêu, kare-kare |
+| 1 | khao soi, doro wat, ackee and saltfish |
+| 2 | bibimbap, pupusas, shakshuka |
+| 3 | pho, pad thai, chicken tikka masala |
+| 4 | cheeseburger, pepperoni pizza, tacos |
+
+**speed** (0 slow to make or eat, sit-down; 4 grab and go)
+
+| | Anchors |
+|---|---|
+| 0 | Korean BBQ, hot pot, Peking duck |
+| 1 | paella, ribeye steak, moules frites |
+| 2 | pad thai, chicken parmesan, bibimbap |
+| 3 | pho, burrito, poke bowl |
+| 4 | bánh mì, breakfast burrito, Jamaican beef patty |
+
+**comfort** (0 not a comfort food, 4 classic comfort food)
+
+| | Anchors |
+|---|---|
+| 0 | sashimi, ceviche, green papaya salad |
+| 1 | Caesar salad, poke bowl, fresh spring rolls |
+| 2 | pad thai, tacos al pastor, gyro |
+| 3 | pho, butter chicken, fried rice |
+| 4 | mac and cheese, biscuits and gravy, grilled cheese and tomato soup |
+
+**price** (per person for the dish itself, US 2026)
+
+| | Range | Anchors |
+|---|---|---|
+| 1 | under $12 | tacos al pastor, bánh mì, pupusas |
+| 2 | $12–20 | pho, pad thai, chicken tikka masala |
+| 3 | $20–35 | steak frites, paella, galbi |
+| 4 | over $35 | ribeye steak, sashimi platter, churrascaria picanha |
+
+## Slots
+
+A weight from 0 to 1 for each time of day: how natural it is for a US diner to order this dish then. 1 = a first choice at that time; 0.5 = a normal choice; 0.2 = possible but odd. Leave out a slot or write 0 when it would be strange. At least one slot must be 0.5 or more.
+
+The engine's hours: breakfast 05–10, brunch 10–12 on weekends, lunch 11–14:30, afternoon 14:30–17 (snacks, coffee, dessert, boba), dinner 17–21:30, late 21:30–05 (after bars, night shifts, late-night spots).
+
+Example: pho is `{"breakfast": 0.6, "lunch": 1, "dinner": 0.8, "late": 0.4}`. Pancakes are `{"breakfast": 1, "brunch": 1, "lunch": 0.3}`. Churros are `{"afternoon": 0.8, "dinner": 0.4, "late": 0.6}`.
+
+Score how US diners eat the dish, not its home country: congee is breakfast in Guangzhou, and also in US Cantonese cafés, so it gets breakfast; pho is breakfast in Hanoi but mostly lunch here, so breakfast stays at 0.6.
+
+## Popularity, availability, seasons
+
+- `popularity` (0–1): how often US diners pick this dish when they eat this cuisine. 0.9 = the cuisine's best seller (pad thai, chicken tikka masala); 0.5 = a common order; 0.2 = a specialty a few people seek out.
+- `availability` (1–5): how easy it is to find nearby in a mid-size US city. 5 = almost any restaurant of the cuisine, or many kinds of places, serve it (cheeseburger, pad thai); 4 = most restaurants of the cuisine; 3 = about half of them; 2 = only some, or only in larger cities; 1 = rare, a specialty shop.
+- `seasons`: multipliers 0.5–1.5 for `spring`, `summer`, `autumn`, `winter`; leave a season out for 1. Use them only when the pull clearly changes: hot soups and stews `{"winter": 1.3, "summer": 0.8}`; frozen desserts and cold noodles `{"summer": 1.4, "winter": 0.6}`; pumpkin and apple desserts `{"autumn": 1.3}`. Most dishes need `{}`.
+
+## Search terms
+
+`search` decides what we send to Yelp to find a place.
+
+- `term`: what a person would type into Yelp to find this dish, 1–4 words, specific to the dish: `"pho"`, `"breakfast burrito"`, `"xiao long bao"`, `"chicken tikka masala"`. Not the cuisine (`"thai"` is wrong for pad thai). Prefer the name on US menus; drop words like "authentic" or "the best".
+- `alt`: 0–3 other terms people type (`"vietnamese noodle soup"`, a plural, a common spelling).
+- `fallback`: a lower-case cuisine or category to search when the dish finds nothing nearby: `"vietnamese"`, `"breakfast"`, `"bakery"`, `"bubble tea"`, `"dim sum"`.
+
+## Ingredients and allergens
+
+The engine derives every diet and allergen fact from these fields. Read rules 1–10 in `README.md` ("Rules for dish authors") before you start; the points below are the ones drafters miss most.
+
+### `ingredients`
+
+- Ids from `ingredients.json`, the typical recipe, including the cooking fat, the stock, the sauce, the wrapper and the garnish that comes on the plate.
+- Use the composite when it exists (`soy_sauce`, `chicken_stock`, `red_curry_paste`, `flour_tortilla`), not its parts. The composite carries hidden classes, such as the wheat in soy sauce.
+- Leave out condiments served on the side unless most diners add them (lime wedge, yes; table hot sauce, no).
+
+### `mayContain`
+
+Allergen classes (not ingredients) that are likely through the kitchen rather than the recipe: shared fryers (`gluten` for fries from a fryer that also cooks breaded items), woks seasoned with soy sauce (`soy`, `gluten`), nut garnish some places add. Do not repeat a class that `enums.json` → `cuisineMayContain` already adds for your cuisine; the checker rejects it.
+
+### `absentChecked`
+
+Ingredient ids you have checked are **not** in the typical recipe, written so the checker stops asking. The checker asks through hidden-ingredient rules: "Thai curry: list fish sauce or shrimp paste, or put both in absentChecked". A group is satisfied only when the dish lists one of its ids or `absentChecked` holds every id in it. It is a promise to the allergen reviewer: never use it only to quiet the checker. If you are not sure, list the ingredient instead.
+
+### `adaptable`
+
+For vegetarian and vegan only. Use it when a typical restaurant will leave an item off on request: `{"remove": "bacon", "note": "Most places will leave out the bacon."}`. Rules the checker enforces:
+
+- `remove` must be listed in `ingredients`.
+- It cannot be a `base` ingredient (stocks, broths, sauces, pastes, fats, doughs, batters): those are cooked in and cannot be held.
+- Removing it must matter to vegetarian or vegan. It never helps an allergy: "hold the peanuts" is not adaptable, because the kitchen still handles peanuts.
+- After every removal, the rest of the dish must pass vegetarian (or vegan, when what you remove is egg, dairy or honey).
+
+### `claims`
+
+Double entry. Write the preset ids from `enums.json` → `restrictions` that you believe the typical recipe meets, from your own knowledge of the dish, then let the checker compare:
+
+- A claim the ingredients do not support is an **error** (`claims`): "vegan" with `fish_sauce` listed. Either the claim or the ingredient list is wrong; find out which.
+- A preset the ingredients pass that you did not claim is a **warning** (`claims-unclaimed`). Read it as a question: "the ingredients say this dish has no egg; is that true?" If the typical recipe has egg, you forgot to list it: add it. If it truly has none, add the claim.
+
+The twelve presets: `vegetarian`, `vegan`, `gluten_free`, `dairy_free`, `egg_free`, `soy_free`, `fish_free`, `shellfish_free`, `sesame_free`, `nut_free`, `halal`, `kosher`. The checker judges claims as if the dish were approved and counts `adaptable` items as present (a burrito with removable bacon does not claim vegetarian). Claims are data only; never write a diet word in `name`, `aliases` or `blurb` unless the dish claims it.
+
+## Missing ingredients
+
+If the typical recipe needs an ingredient that `ingredients.json` lacks:
+
+1. Do not invent an id, and do not pick a near match.
+2. Leave the dish out of your cuisine file.
+3. Add it to `dishes/<cuisine>.missing.json`:
+
+   ```json
+   {"cuisine": "indian", "missing": [
+     {"id": "idli_batter", "name": "Idli batter", "classes": [],
+      "note": "Fermented rice and urad dal; a batter, so base. Some places add semolina (gluten).",
+      "neededBy": ["idli-sambar"]}
+   ]}
+   ```
+
+   `classes` is your best reading of the allergen classes; when unsure, include the class and say why in `note`. The vocabulary owner adds the ingredient in its own change, and then you draft the dish.
+
+The checker validates this file too: the id must be new and snake_case, the classes must exist, and each `neededBy` must be in your allocation.
+
+## A finished dish
+
+```json
+{"id": "breakfast-burrito", "name": "Breakfast burrito", "aliases": ["bacon breakfast burrito"],
+ "cuisines": ["american", "mexican"], "course": "main", "format": "handheld",
+ "slots": {"breakfast": 1, "brunch": 0.8, "lunch": 0.4, "late": 0.3},
+ "attr": {"temp": 3, "spice": 1, "rich": 3, "fresh": 1, "familiar": 4, "speed": 4, "comfort": 3, "price": 1},
+ "textures": ["soft", "fluffy"], "proteins": ["egg", "pork"], "seasons": {},
+ "popularity": 0.7, "availability": 5,
+ "ingredients": ["flour_tortilla", "egg", "bacon", "potato", "cheddar", "salsa", "vegetable_oil"],
+ "mayContain": [],
+ "adaptable": [{"remove": "bacon", "note": "Most places will leave out the bacon."}],
+ "absentChecked": [],
+ "claims": ["soy_free", "fish_free", "shellfish_free", "sesame_free", "nut_free"],
+ "search": {"term": "breakfast burrito", "alt": ["breakfast burritos"], "fallback": "breakfast"},
+ "imageKey": "dish/breakfast-burrito",
+ "blurb": "Eggs, bacon, potato and cheese rolled in a flour tortilla",
+ "review": {"status": "draft", "allergenReviewer": null, "date": "2026-12-10"}}
+```
+
+## Before you hand in
+
+- The checker prints `0 errors` for your file, and you have read every warning.
+- Every dish in your allocation is either in your file or named in `neededBy` in your missing file.
+- Run `--coverage` over the whole `dishes/` folder and note any failing line that your cuisine could help with; do not add dishes to fix it, report it.
