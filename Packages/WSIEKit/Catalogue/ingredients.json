@@ -309,6 +309,12 @@
     {"id": "capicola", "name": "Capicola", "classes": ["meat", "pork", "animal_product"]},
     {"id": "caramel", "name": "Caramel", "classes": ["dairy", "animal_product"], "notes": "Restaurant caramel uses butter and cream."},
     {"id": "cardamom", "name": "Cardamom", "classes": []},
+    {
+      "id": "carne_seca",
+      "name": "Carne seca (dried salted beef)",
+      "classes": ["meat", "beef", "animal_product"],
+      "notes": "Salt-cured, sun-dried beef used in feijoada; not beef jerky (soy and wheat)."
+    },
     {"id": "carrot", "name": "Carrot", "classes": []},
     {"id": "cashew", "name": "Cashew", "classes": ["tree_nut"]},
     {"id": "cassava_flour", "name": "Cassava flour", "classes": []},
@@ -937,6 +943,12 @@
     {"id": "lentil", "name": "Lentil", "classes": []},
     {"id": "lettuce", "name": "Lettuce", "classes": []},
     {"id": "lime", "name": "Lime", "classes": []},
+    {
+      "id": "linguica",
+      "name": "Linguiça",
+      "classes": ["meat", "pork", "animal_product"],
+      "notes": "Smoked Portuguese-Brazilian pork sausage, used in feijoada. Chorizo is a different sausage."
+    },
     {"id": "liquid_aminos", "name": "Liquid aminos", "classes": ["soy"], "base": true},
     {"id": "lo_mein_noodle", "name": "Lo mein noodle", "classes": ["gluten", "egg", "animal_product"]},
     {"id": "lobster", "name": "Lobster", "classes": ["shellfish", "animal_product"]},
@@ -1340,6 +1352,13 @@
     },
     {"id": "ranch_dressing", "name": "Ranch dressing", "classes": ["dairy", "egg", "animal_product"], "notes": "Buttermilk and mayonnaise."},
     {
+      "id": "rayu",
+      "name": "Rayu (Japanese chili oil)",
+      "classes": ["soy", "sesame"],
+      "base": true,
+      "notes": "Japanese chili oil (la-yu): sesame oil with chili; the crunchy kind adds soy. No peanut."
+    },
+    {
       "id": "red_bean_paste",
       "name": "Red bean paste",
       "classes": ["meat", "pork", "animal_product"],
@@ -1553,6 +1572,12 @@
       "notes": "Sushi-bar spicy mayo: mayonnaise, sriracha, sesame oil; many bars mix in masago (fish roe)."
     },
     {"id": "spinach", "name": "Spinach", "classes": []},
+    {
+      "id": "split_top_bun",
+      "name": "Split-top bun",
+      "classes": ["gluten", "dairy", "animal_product"],
+      "notes": "New England top-sliced bun for lobster rolls: wheat dough with milk, no seed topping. Some brands put sesame in the dough or share lines with sesame breads, so dishes list mayContain sesame."
+    },
     {"id": "sponge_cake", "name": "Sponge cake", "classes": ["gluten", "dairy", "egg", "animal_product"]},
     {
       "id": "spring_roll_wrapper",

@@ -128,6 +128,7 @@ def eligible(d, preset_id, opt_in=False):
 FROZEN_WORDS = ["ice cream", "gelato", "sorbet", "sherbet", "shave ice", "shaved ice", "halo halo", "bingsu", "kakigori",
                 "paleta", "popsicle", "granita", "frozen", "affogato", "mochi ice cream", "raspado", "slushie", "frappe"]
 FROZEN_INGS = {"ice_cream", "sorbet", "gelato", "fruit_ice", "shaved_ice", "shaved_snow"}
+HOT_WITH_ICE_CREAM = ["bananas foster", "a la mode", "cherries jubilee"]  # hot dessert served over ice cream
 COLD_WORDS = ["cold", "chilled", "iced", "gazpacho", "naengmyeon", "salmorejo", "vichyssoise"]
 COPY_BANNED = ["safe", "certified", "free of", "halal", "kosher"]
 DIET_WORDS = [("vegan", "vegan"), ("plant based", "vegan"), ("vegetarian", "vegetarian"), ("veggie", "vegetarian"),
@@ -363,7 +364,7 @@ def check_dish(d, cuisine, ship, err):
             continue
         if "ingredientsAny" in m and not set(m["ingredientsAny"]) & set(ings):
             continue
-        if "nameKeywords" in m and not any(hits(n, k) for n in names for k in m["nameKeywords"]):
+        if "nameKeywords" in m and not any(hits(n, k, m.get("exceptions", [])) for n in names for k in m["nameKeywords"]):
             continue
         for g in r["require"]:
             if not set(g) & set(ings) and not set(g) <= set(ab):
@@ -383,7 +384,8 @@ def check_dish(d, cuisine, ship, err):
     if is_int(temp):
         if d.get("format") in ("soup", "noodle_soup") and temp < 3 and not any(hits(n, w) for n in names for w in COLD_WORDS):
             err("soup-temp", "soups need temp 3 or more; a cold soup must say cold or chilled in its name or aliases")
-        frozen = bool(FROZEN_INGS & set(ings)) or any(hits(n, w) for n in names for w in FROZEN_WORDS)
+        frozen = (bool(FROZEN_INGS & set(ings)) or any(hits(n, w) for n in names for w in FROZEN_WORDS)) and not any(
+            hits(n, w) for n in names for w in HOT_WITH_ICE_CREAM)
         if d.get("course") in ("dessert", "drink") and frozen and temp != 0:
             err("frozen-temp", "frozen desserts and drinks need temp 0")
 
@@ -726,6 +728,7 @@ BAD = [
     ("hidden:soup_stock", _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]),
                                 _set(["absentChecked"], SOUP_IDS[1:]))),
     ("hidden:caesar", _set(["aliases"], ["caesar bowl"])),
+    ("hidden:pancakes", _set(["aliases"], ["pancake bowl"])),
     ("proteins", _set(["proteins"], ["chicken"])),
     ("proteins", _set(["proteins"], ["none", "legumes"])),
     ("soup-temp", _many(_set(["format"], "soup"), _set(["attr", "temp"], 1), _set(["absentChecked"],
@@ -749,6 +752,11 @@ GOOD_EXTRA = [
     # cold soup may sit below temp 3 when its name says so
     _many(_set(["format"], "soup"), _set(["name"], "Chilled veggie soup"), _set(["attr", "temp"], 0),
           _set(["absentChecked"], SOUP_IDS)),
+    # hidden-rule exception: "pancake" inside "scallion pancake" does not trigger the pancakes rule
+    _set(["aliases"], ["scallion pancake bowl"]),
+    # a hot dessert served over ice cream is not judged frozen
+    _many(_set(["course"], "dessert"), _set(["name"], "Veggie bowl a la mode"), _set(["absentChecked"], ["vanilla_extract"]),
+          lambda d: d["ingredients"].append("ice_cream")),
 ]
 
 

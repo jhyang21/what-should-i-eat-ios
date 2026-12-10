@@ -1,0 +1,2308 @@
+{
+ "cuisine": "american",
+ "dishes": [
+  {
+   "id": "avocado-toast",
+   "name": "Avocado toast",
+   "aliases": [
+    "smashed avocado toast"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 1,
+    "lunch": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "crunchy",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "sourdough",
+    "avocado",
+    "olive_oil",
+    "lemon",
+    "chili_pepper",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "avocado toast",
+    "alt": [
+     "avocado toast brunch"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/avocado-toast",
+   "blurb": "Mashed avocado on toasted sourdough with lemon and chili flakes",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "tofu-scramble",
+   "name": "Tofu scramble",
+   "aliases": [],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 1,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "tofu",
+    "vegetable_oil",
+    "onion",
+    "bell_pepper",
+    "spinach",
+    "mushroom",
+    "turmeric",
+    "nutritional_yeast",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "butter",
+    "milk",
+    "cream",
+    "pancake_batter"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "tofu scramble",
+    "alt": [
+     "vegan breakfast"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/tofu-scramble",
+   "blurb": "Crumbled tofu cooked with peppers, spinach and mushrooms",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "buttermilk-pancakes",
+   "name": "Buttermilk pancakes",
+   "aliases": [
+    "pancake stack",
+    "short stack"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 1,
+    "lunch": 0.3,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "fluffy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.1
+   },
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "pancake_batter",
+    "buttermilk",
+    "butter",
+    "maple_syrup",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "pancakes",
+    "alt": [
+     "buttermilk pancakes",
+     "breakfast pancakes"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/buttermilk-pancakes",
+   "blurb": "Stack of fluffy griddle pancakes with butter and maple syrup",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "french-toast",
+   "name": "French toast",
+   "aliases": [
+    "pain perdu"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 1,
+    "lunch": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "fluffy"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "brioche",
+    "egg",
+    "milk",
+    "butter",
+    "maple_syrup",
+    "cinnamon",
+    "vanilla_extract",
+    "sugar"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "french toast",
+    "alt": [
+     "brioche french toast"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/french-toast",
+   "blurb": "Egg-soaked thick bread griddled and served with butter and syrup",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "eggs-benedict",
+   "name": "Eggs Benedict",
+   "aliases": [
+    "eggs benny"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.6,
+    "brunch": 1,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "egg",
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "english_muffin",
+    "egg",
+    "ham",
+    "hollandaise",
+    "butter",
+    "white_vinegar",
+    "paprika",
+    "chive"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "eggs benedict",
+    "alt": [
+     "benedict brunch"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/eggs-benedict",
+   "blurb": "Poached eggs and ham on an English muffin under hollandaise",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "breakfast-burrito",
+   "name": "Breakfast burrito",
+   "aliases": [
+    "bacon breakfast burrito"
+   ],
+   "cuisines": [
+    "american",
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.4,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "fluffy"
+   ],
+   "proteins": [
+    "egg",
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "flour_tortilla",
+    "egg",
+    "bacon",
+    "potato",
+    "cheddar",
+    "salsa",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [
+    {
+     "remove": "bacon",
+     "note": "Most places will leave out the bacon."
+    }
+   ],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "breakfast burrito",
+    "alt": [
+     "breakfast burritos"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/breakfast-burrito",
+   "blurb": "Eggs, bacon, potato and cheese rolled in a flour tortilla",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "bacon-egg-and-cheese",
+   "name": "Bacon, egg and cheese sandwich",
+   "aliases": [
+    "BEC",
+    "breakfast sandwich"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "juicy"
+   ],
+   "proteins": [
+    "egg",
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "bagel",
+    "bacon",
+    "egg",
+    "american_cheese",
+    "butter"
+   ],
+   "mayContain": [],
+   "adaptable": [
+    {
+     "remove": "bacon",
+     "note": "Most places will leave out the bacon."
+    }
+   ],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "bacon egg and cheese",
+    "alt": [
+     "breakfast sandwich",
+     "bacon egg cheese sandwich"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/bacon-egg-and-cheese",
+   "blurb": "Fried egg, bacon and melted American cheese on a bagel",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "spinach-cheese-omelette",
+   "name": "Spinach and cheese omelette",
+   "aliases": [
+    "spinach omelet"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 1,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "fluffy"
+   ],
+   "proteins": [
+    "egg",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 5,
+   "ingredients": [
+    "egg",
+    "spinach",
+    "cheddar",
+    "butter",
+    "milk",
+    "onion",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "omelette",
+    "alt": [
+     "spinach omelette",
+     "cheese omelette"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/spinach-cheese-omelette",
+   "blurb": "Folded three-egg omelette with spinach and melted cheddar",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "home-fries",
+   "name": "Home fries",
+   "aliases": [
+    "breakfast potatoes"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.9,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "potato",
+    "onion",
+    "bell_pepper",
+    "vegetable_oil",
+    "butter",
+    "paprika",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "beef_tallow",
+    "beef_flavoring"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "home fries",
+    "alt": [
+     "breakfast potatoes"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/home-fries",
+   "blurb": "Diced potatoes pan-fried with onion and peppers until browned",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "hash-browns",
+   "name": "Hash browns",
+   "aliases": [
+    "hashbrowns"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 5,
+   "ingredients": [
+    "potato",
+    "vegetable_oil",
+    "butter",
+    "salt"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "hash browns",
+    "alt": [
+     "hashbrowns",
+     "shredded hash browns"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/hash-browns",
+   "blurb": "Shredded potato griddled until crisp outside and soft inside",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "bagel-cream-cheese",
+   "name": "Bagel with cream cheese",
+   "aliases": [
+    "bagel and schmear"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bread",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "creamy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "bagel",
+    "cream_cheese"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "bagel and cream cheese",
+    "alt": [
+     "bagels",
+     "bagel shop"
+    ],
+    "fallback": "bagels"
+   },
+   "imageKey": "dish/bagel-cream-cheese",
+   "blurb": "Toasted chewy bagel spread with cream cheese",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "acai-bowl",
+   "name": "Açaí bowl",
+   "aliases": [
+    "acai bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.8,
+    "lunch": 0.7,
+    "afternoon": 0.7
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.7
+   },
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "acai",
+    "banana",
+    "almond_milk",
+    "strawberry",
+    "blueberry",
+    "granola",
+    "honey",
+    "coconut",
+    "peanut_butter"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "acai bowl",
+    "alt": [
+     "acai bowls",
+     "smoothie bowl"
+    ],
+    "fallback": "juice bar"
+   },
+   "imageKey": "dish/acai-bowl",
+   "blurb": "Blended açaí topped with granola, banana, berries and honey",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "oatmeal",
+   "name": "Oatmeal with fruit",
+   "aliases": [
+    "oatmeal bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.4,
+   "availability": 5,
+   "ingredients": [
+    "oats",
+    "milk",
+    "brown_sugar",
+    "banana",
+    "blueberry",
+    "cinnamon",
+    "salt"
+   ],
+   "mayContain": [
+    "tree_nut"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "oatmeal",
+    "alt": [
+     "oatmeal breakfast",
+     "porridge"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/oatmeal",
+   "blurb": "Hot rolled oats cooked with milk and topped with banana and berries",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "quinoa-grain-bowl",
+   "name": "Quinoa grain bowl",
+   "aliases": [
+    "harvest bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7,
+    "brunch": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "crunchy",
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "quinoa",
+    "kale",
+    "sweet_potato",
+    "chickpea",
+    "avocado",
+    "pumpkin_seed",
+    "vinaigrette",
+    "olive_oil",
+    "lemon",
+    "salt"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "quinoa bowl",
+     "healthy bowl"
+    ],
+    "fallback": "salad"
+   },
+   "imageKey": "dish/quinoa-grain-bowl",
+   "blurb": "Quinoa with roasted sweet potato, chickpeas, kale and avocado",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "cheeseburger",
+   "name": "Cheeseburger",
+   "aliases": [
+    "hamburger with cheese",
+    "cheese burger"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "soft"
+   ],
+   "proteins": [
+    "beef",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.95,
+   "availability": 5,
+   "ingredients": [
+    "burger_bun",
+    "ground_beef",
+    "american_cheese",
+    "lettuce",
+    "tomato",
+    "onion",
+    "pickle",
+    "ketchup",
+    "yellow_mustard",
+    "burger_sauce",
+    "worcestershire",
+    "butter",
+    "vegetable_oil",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "shellfish_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "cheeseburger",
+    "alt": [
+     "burger",
+     "hamburger",
+     "burgers"
+    ],
+    "fallback": "burgers"
+   },
+   "imageKey": "dish/cheeseburger",
+   "blurb": "Griddled beef patty with melted cheese, pickles and lettuce on a bun",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "veggie-burger",
+   "name": "Veggie burger",
+   "aliases": [
+    "veggie burgers"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "juicy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 5,
+   "ingredients": [
+    "burger_bun",
+    "plant_based_burger",
+    "lettuce",
+    "tomato",
+    "onion",
+    "pickle",
+    "mayonnaise",
+    "vegetable_oil",
+    "butter"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "worcestershire",
+    "bbq_sauce"
+   ],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "veggie burger",
+    "alt": [
+     "veggie burgers",
+     "meatless burger"
+    ],
+    "fallback": "burgers"
+   },
+   "imageKey": "dish/veggie-burger",
+   "blurb": "Veggie patty with lettuce, tomato and mayo on a bun",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "buffalo-wings",
+   "name": "Buffalo wings",
+   "aliases": [
+    "hot wings",
+    "chicken wings"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "snack",
+   "format": "plate",
+   "slots": {
+    "dinner": 0.8,
+    "late": 0.7,
+    "lunch": 0.5,
+    "afternoon": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "juicy",
+    "saucy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {
+    "autumn": 1.2
+   },
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "vegetable_oil",
+    "buffalo_sauce",
+    "butter",
+    "celery",
+    "carrot",
+    "blue_cheese_dressing",
+    "ranch_dressing"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "buffalo wings",
+    "alt": [
+     "chicken wings",
+     "hot wings"
+    ],
+    "fallback": "chicken wings"
+   },
+   "imageKey": "dish/buffalo-wings",
+   "blurb": "Fried chicken wings tossed in hot sauce with celery and dip",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "grilled-cheese-tomato-soup",
+   "name": "Grilled cheese and tomato soup",
+   "aliases": [
+    "grilled cheese sandwich"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "creamy",
+    "soupy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "white_bread",
+    "american_cheese",
+    "cheddar",
+    "butter",
+    "tomato",
+    "onion",
+    "cream",
+    "chicken_stock",
+    "roux",
+    "basil",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "grilled cheese",
+    "alt": [
+     "grilled cheese sandwich",
+     "tomato soup"
+    ],
+    "fallback": "sandwiches"
+   },
+   "imageKey": "dish/grilled-cheese-tomato-soup",
+   "blurb": "Griddled cheese sandwich with a bowl of creamy tomato soup",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chicken-caesar-salad",
+   "name": "Chicken Caesar salad",
+   "aliases": [
+    "Caesar salad with chicken"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "salad",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 4,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "crunchy",
+    "crispy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "romaine",
+    "chicken",
+    "caesar_dressing",
+    "parmesan",
+    "croutons",
+    "olive_oil",
+    "lemon",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "chicken caesar salad",
+    "alt": [
+     "caesar salad"
+    ],
+    "fallback": "salad"
+   },
+   "imageKey": "dish/chicken-caesar-salad",
+   "blurb": "Grilled chicken on romaine with Caesar dressing, parmesan and croutons",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "clam-chowder",
+   "name": "New England clam chowder",
+   "aliases": [
+    "chowder",
+    "clam chowda"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7,
+    "afternoon": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "soupy"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "clam",
+    "clam_juice",
+    "bacon",
+    "potato",
+    "onion",
+    "celery",
+    "cream",
+    "milk",
+    "roux",
+    "butter",
+    "thyme",
+    "bay_leaf",
+    "saltine_cracker",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "clam chowder",
+    "alt": [
+     "new england clam chowder",
+     "chowder"
+    ],
+    "fallback": "seafood"
+   },
+   "imageKey": "dish/clam-chowder",
+   "blurb": "Creamy soup of clams, potato and bacon served with oyster crackers",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "lobster-roll",
+   "name": "Lobster roll",
+   "aliases": [
+    "Maine lobster roll",
+    "Connecticut lobster roll"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 4
+   },
+   "textures": [
+    "tender",
+    "soft"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.7
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "lobster",
+    "mayonnaise",
+    "butter",
+    "split_top_bun",
+    "celery",
+    "lemon",
+    "chive",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "lobster roll",
+    "alt": [
+     "lobster rolls",
+     "maine lobster roll"
+    ],
+    "fallback": "seafood"
+   },
+   "imageKey": "dish/lobster-roll",
+   "blurb": "Chilled lobster meat with mayo in a buttered split-top bun",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "ribeye-steak",
+   "name": "Ribeye steak",
+   "aliases": [
+    "rib eye steak",
+    "grilled ribeye"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 1,
+    "comfort": 3,
+    "price": 4
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "steak",
+    "butter",
+    "vegetable_oil",
+    "garlic",
+    "thyme",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "ribeye steak",
+    "alt": [
+     "steakhouse",
+     "ribeye"
+    ],
+    "fallback": "steakhouses"
+   },
+   "imageKey": "dish/ribeye-steak",
+   "blurb": "Grilled bone-in or boneless ribeye finished with garlic butter",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "philly-cheesesteak",
+   "name": "Philly cheesesteak",
+   "aliases": [
+    "cheesesteak",
+    "Philly cheese steak"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "soft"
+   ],
+   "proteins": [
+    "beef",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "hoagie_roll",
+    "steak",
+    "onion",
+    "provolone",
+    "american_cheese",
+    "vegetable_oil",
+    "butter",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "philly cheesesteak",
+    "alt": [
+     "cheesesteak",
+     "cheese steak sandwich"
+    ],
+    "fallback": "sandwiches"
+   },
+   "imageKey": "dish/philly-cheesesteak",
+   "blurb": "Thin-sliced griddled beef and onions with melted cheese on a long roll",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "french-fries",
+   "name": "French fries",
+   "aliases": [
+    "fries"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.9,
+    "afternoon": 0.6,
+    "late": 0.8,
+    "breakfast": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "french_fries",
+    "vegetable_oil",
+    "salt"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "beef_tallow",
+    "beef_flavoring"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "french fries",
+    "alt": [
+     "fries",
+     "burger and fries"
+    ],
+    "fallback": "burgers"
+   },
+   "imageKey": "dish/french-fries",
+   "blurb": "Deep-fried potato strips, crisp outside and soft inside",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chocolate-milkshake",
+   "name": "Chocolate milkshake",
+   "aliases": [
+    "chocolate shake"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "afternoon": 0.9,
+    "dinner": 0.5,
+    "late": 0.6,
+    "lunch": 0.4
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "ice_cream",
+    "milk",
+    "chocolate_syrup",
+    "whipped_cream",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "milkshake",
+    "alt": [
+     "chocolate milkshake",
+     "milkshakes",
+     "shakes"
+    ],
+    "fallback": "burgers"
+   },
+   "imageKey": "dish/chocolate-milkshake",
+   "blurb": "Ice cream blended with milk and chocolate, topped with whipped cream",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "lemonade",
+   "name": "Fresh lemonade",
+   "aliases": [
+    "fresh squeezed lemonade"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 0.7,
+    "afternoon": 1,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.5,
+    "winter": 0.5
+   },
+   "popularity": 0.5,
+   "availability": 5,
+   "ingredients": [
+    "lemon",
+    "simple_syrup"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "lemonade",
+    "alt": [
+     "fresh lemonade",
+     "fresh squeezed lemonade"
+    ],
+    "fallback": "juice bar"
+   },
+   "imageKey": "dish/lemonade",
+   "blurb": "Squeezed lemon juice, sugar syrup and ice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "cold-brew",
+   "name": "Cold brew coffee",
+   "aliases": [
+    "iced cold brew"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.7,
+    "afternoon": 1,
+    "lunch": 0.5
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.7
+   },
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "coffee"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "cold brew coffee",
+    "alt": [
+     "cold brew",
+     "iced coffee"
+    ],
+    "fallback": "coffee"
+   },
+   "imageKey": "dish/cold-brew",
+   "blurb": "Coffee steeped in cold water for hours and served over ice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mimosa",
+   "name": "Mimosa",
+   "aliases": [
+    "champagne and orange juice"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "brunch": 1,
+    "breakfast": 0.4,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "sparkling_wine",
+    "orange_juice"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "mimosa",
+    "alt": [
+     "bottomless mimosa",
+     "brunch mimosa"
+    ],
+    "fallback": "brunch"
+   },
+   "imageKey": "dish/mimosa",
+   "blurb": "Sparkling wine and orange juice in a flute",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "apple-pie",
+   "name": "Apple pie",
+   "aliases": [
+    "slice of apple pie"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "dinner": 0.7,
+    "afternoon": 0.8,
+    "lunch": 0.3,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "flaky",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "autumn": 1.4,
+    "summer": 0.8
+   },
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "pie_crust",
+    "apple",
+    "sugar",
+    "brown_sugar",
+    "butter",
+    "cinnamon",
+    "cornstarch",
+    "lemon",
+    "egg",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "apple pie",
+    "alt": [
+     "slice of apple pie",
+     "apple pie slice"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/apple-pie",
+   "blurb": "Spiced baked apples in a flaky double crust",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "new-york-cheesecake",
+   "name": "New York cheesecake",
+   "aliases": [
+    "NY cheesecake"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "dinner": 0.7,
+    "afternoon": 0.7,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "cream_cheese",
+    "sour_cream",
+    "egg",
+    "sugar",
+    "graham_cracker",
+    "butter",
+    "wheat_flour",
+    "cream",
+    "lemon",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "cheesecake",
+    "alt": [
+     "new york cheesecake",
+     "cheesecake slice"
+    ],
+    "fallback": "desserts"
+   },
+   "imageKey": "dish/new-york-cheesecake",
+   "blurb": "Dense creamy baked cheesecake on a graham cracker crust",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

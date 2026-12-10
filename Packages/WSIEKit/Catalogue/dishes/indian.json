@@ -1,0 +1,2071 @@
+{
+ "cuisine": "indian",
+ "dishes": [
+  {
+   "id": "chicken-tikka-masala",
+   "name": "Chicken tikka masala",
+   "aliases": [
+    "tikka masala"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "saucy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "yogurt",
+    "tomato",
+    "onion",
+    "cream",
+    "butter",
+    "cashew",
+    "paprika",
+    "lemon",
+    "cilantro",
+    "vegetable_oil",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "chicken tikka masala",
+    "alt": [
+     "tikka masala"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/chicken-tikka-masala",
+   "blurb": "Grilled chicken in a creamy spiced tomato sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "butter-chicken",
+   "name": "Butter chicken",
+   "aliases": [
+    "murgh makhani"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "saucy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "yogurt",
+    "tomato",
+    "onion",
+    "butter",
+    "cream",
+    "cashew",
+    "sugar",
+    "vegetable_oil",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "butter chicken",
+    "alt": [
+     "murgh makhani"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/butter-chicken",
+   "blurb": "Tandoori chicken in a mild, buttery tomato cream sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chicken-biryani",
+   "name": "Chicken biryani",
+   "aliases": [
+    "chicken dum biryani"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "rice",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "fluffy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "basmati_rice",
+    "chicken",
+    "yogurt",
+    "ghee",
+    "onion",
+    "cashew",
+    "raisin",
+    "saffron",
+    "mint",
+    "cilantro",
+    "cardamom",
+    "clove",
+    "cinnamon",
+    "bay_leaf",
+    "lemon",
+    "vegetable_oil",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "chicken biryani",
+    "alt": [
+     "biryani"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/chicken-biryani",
+   "blurb": "Spiced basmati rice layered with marinated chicken and fried onions",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "lamb-rogan-josh",
+   "name": "Lamb rogan josh",
+   "aliases": [
+    "rogan josh"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "lamb"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "lamb",
+    "yogurt",
+    "ghee",
+    "onion",
+    "tomato",
+    "paprika",
+    "fennel",
+    "cardamom",
+    "clove",
+    "cinnamon",
+    "bay_leaf",
+    "black_pepper",
+    "cilantro",
+    "vegetable_oil",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "lamb rogan josh",
+    "alt": [
+     "rogan josh"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/lamb-rogan-josh",
+   "blurb": "Slow-cooked lamb in a spiced yogurt and tomato gravy",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "tandoori-chicken",
+   "name": "Tandoori chicken",
+   "aliases": [
+    "chicken tandoori"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "yogurt",
+    "lemon",
+    "paprika",
+    "butter",
+    "onion",
+    "vegetable_oil",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "tandoori chicken",
+    "alt": [
+     "tandoori"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/tandoori-chicken",
+   "blurb": "Yogurt-marinated chicken roasted in a clay oven with onion and lemon",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "palak-paneer",
+   "name": "Palak paneer",
+   "aliases": [
+    "saag paneer"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "saucy",
+    "soft"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "paneer",
+    "spinach",
+    "onion",
+    "tomato",
+    "cream",
+    "ghee",
+    "vegetable_oil",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "palak paneer",
+    "alt": [
+     "saag paneer"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/palak-paneer",
+   "blurb": "Cubes of fresh cheese in a creamy spiced spinach sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chana-masala",
+   "name": "Chana masala",
+   "aliases": [
+    "chole",
+    "chickpea curry"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "soft"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 5,
+   "ingredients": [
+    "chickpea",
+    "onion",
+    "tomato",
+    "ghee",
+    "vegetable_oil",
+    "asafoetida",
+    "cilantro",
+    "lemon",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "chana masala",
+    "alt": [
+     "chickpea curry"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/chana-masala",
+   "blurb": "Chickpeas simmered in a tangy spiced tomato and onion gravy",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "dal-makhani",
+   "name": "Dal makhani",
+   "aliases": [
+    "black lentil dal"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "saucy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "urad_dal",
+    "kidney_bean",
+    "butter",
+    "cream",
+    "onion",
+    "tomato",
+    "asafoetida",
+    "vegetable_oil",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "dal makhani",
+    "alt": [
+     "black dal"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/dal-makhani",
+   "blurb": "Black lentils and kidney beans slow-cooked with butter and cream",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "aloo-gobi",
+   "name": "Aloo gobi",
+   "aliases": [
+    "potato cauliflower curry"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "potato",
+    "cauliflower",
+    "onion",
+    "tomato",
+    "ghee",
+    "vegetable_oil",
+    "cilantro",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "aloo gobi",
+    "alt": [
+     "potato cauliflower curry"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/aloo-gobi",
+   "blurb": "Potato and cauliflower cooked dry with onion, tomato and spices",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "baingan-bharta",
+   "name": "Baingan bharta",
+   "aliases": [
+    "eggplant bharta"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 4,
+   "ingredients": [
+    "eggplant",
+    "onion",
+    "tomato",
+    "pea",
+    "ghee",
+    "vegetable_oil",
+    "cilantro",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "baingan bharta",
+    "alt": [
+     "eggplant bharta",
+     "baingan bartha"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/baingan-bharta",
+   "blurb": "Fire-roasted mashed eggplant cooked with onion, tomato and spices",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "vegetable-korma",
+   "name": "Vegetable korma",
+   "aliases": [
+    "veg korma"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "carrot",
+    "pea",
+    "green_bean",
+    "potato",
+    "cauliflower",
+    "onion",
+    "cream",
+    "yogurt",
+    "cashew",
+    "raisin",
+    "ghee",
+    "cardamom",
+    "clove",
+    "cinnamon",
+    "vegetable_oil",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "vegetable korma",
+    "alt": [
+     "veg korma"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/vegetable-korma",
+   "blurb": "Mixed vegetables in a mild, creamy cashew sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "malai-kofta",
+   "name": "Malai kofta",
+   "aliases": [
+    "malai kofta curry",
+    "veg kofta curry"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "soft",
+    "saucy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "paneer",
+    "potato",
+    "wheat_flour",
+    "cashew",
+    "raisin",
+    "onion",
+    "tomato",
+    "cream",
+    "butter",
+    "vegetable_oil",
+    "cilantro",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "malai kofta",
+    "alt": [
+     "kofta curry"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/malai-kofta",
+   "blurb": "Fried potato and cheese dumplings in a rich cashew cream sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "masala-dosa",
+   "name": "Masala dosa",
+   "aliases": [
+    "dosa"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.5,
+    "brunch": 0.4,
+    "lunch": 1,
+    "afternoon": 0.3,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "dosa_batter",
+    "potato",
+    "onion",
+    "ghee",
+    "curry_leaf",
+    "chili_pepper",
+    "turmeric",
+    "ginger",
+    "toor_dal",
+    "tamarind",
+    "asafoetida",
+    "coconut",
+    "cilantro",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "masala dosa",
+    "alt": [
+     "dosa"
+    ],
+    "fallback": "south indian"
+   },
+   "imageKey": "dish/masala-dosa",
+   "blurb": "Crisp rice-and-lentil crepe filled with spiced potato, with sambar and chutney",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "idli-sambar",
+   "name": "Idli sambar",
+   "aliases": [
+    "idli"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.7,
+    "lunch": 0.8,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "fluffy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 3,
+   "ingredients": [
+    "idli_batter",
+    "toor_dal",
+    "tamarind",
+    "asafoetida",
+    "carrot",
+    "onion",
+    "tomato",
+    "curry_leaf",
+    "coriander_seed",
+    "chili_pepper",
+    "turmeric",
+    "coconut",
+    "cilantro",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "ghee",
+    "butter",
+    "cream",
+    "yogurt",
+    "milk"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "idli sambar",
+    "alt": [
+     "idli"
+    ],
+    "fallback": "south indian"
+   },
+   "imageKey": "dish/idli-sambar",
+   "blurb": "Steamed rice-and-lentil cakes with a tangy lentil vegetable stew and chutney",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "medu-vada",
+   "name": "Medu vada",
+   "aliases": [
+    "vada",
+    "medhu vada"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 0.5,
+    "lunch": 0.5,
+    "afternoon": 0.6,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "fluffy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "urad_dal",
+    "rice_flour",
+    "onion",
+    "chili_pepper",
+    "curry_leaf",
+    "black_pepper",
+    "ginger",
+    "asafoetida",
+    "vegetable_oil",
+    "toor_dal",
+    "tamarind",
+    "coconut",
+    "cilantro"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "ghee",
+    "butter",
+    "cream",
+    "yogurt",
+    "milk"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "medu vada",
+    "alt": [
+     "vada",
+     "south indian snack"
+    ],
+    "fallback": "south indian"
+   },
+   "imageKey": "dish/medu-vada",
+   "blurb": "Fried lentil doughnuts, crisp outside and fluffy inside, with sambar and chutney",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chole-bhature",
+   "name": "Chole bhature",
+   "aliases": [
+    "chhole bhature",
+    "chana bhatura"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "brunch": 0.5,
+    "lunch": 1,
+    "dinner": 0.6,
+    "breakfast": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "fluffy",
+    "saucy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "chickpea",
+    "bhatura",
+    "onion",
+    "tomato",
+    "ghee",
+    "asafoetida",
+    "vegetable_oil",
+    "cilantro",
+    "garlic",
+    "ginger",
+    "cumin",
+    "coriander_seed",
+    "turmeric",
+    "garam_masala",
+    "chili_powder"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "chole bhature",
+    "alt": [
+     "chana bhatura",
+     "chana bhatura"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/chole-bhature",
+   "blurb": "Spiced chickpea curry with puffy fried bread",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "aloo-paratha",
+   "name": "Aloo paratha",
+   "aliases": [
+    "potato paratha",
+    "stuffed paratha"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "side",
+   "format": "bread",
+   "slots": {
+    "breakfast": 0.6,
+    "brunch": 0.5,
+    "lunch": 0.7,
+    "dinner": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "flaky",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "paratha",
+    "potato",
+    "onion",
+    "ghee",
+    "butter",
+    "cumin",
+    "coriander_seed",
+    "garam_masala",
+    "chili_powder",
+    "cilantro"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "aloo paratha",
+    "alt": [
+     "stuffed paratha"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/aloo-paratha",
+   "blurb": "Whole-wheat flatbread stuffed with spiced potato and griddled in ghee",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "vegetable-samosa",
+   "name": "Vegetable samosa",
+   "aliases": [
+    "samosa",
+    "samosas"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 1,
+    "dinner": 0.5,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "flaky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "wheat_flour",
+    "potato",
+    "pea",
+    "ghee",
+    "onion",
+    "ginger",
+    "chili_pepper",
+    "cumin",
+    "coriander_seed",
+    "garam_masala",
+    "vegetable_oil",
+    "tamarind",
+    "mint",
+    "cilantro"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "vegetable samosa",
+    "alt": [
+     "samosa",
+     "samosas"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/vegetable-samosa",
+   "blurb": "Crisp fried pastry filled with spiced potato and peas, with chutney",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "vegetable-pakora",
+   "name": "Vegetable pakora",
+   "aliases": [
+    "pakora",
+    "bhaji"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 1,
+    "dinner": 0.5,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "onion",
+    "potato",
+    "spinach",
+    "cauliflower",
+    "chickpea_flour",
+    "rice_flour",
+    "cumin",
+    "turmeric",
+    "chili_powder",
+    "coriander_seed",
+    "asafoetida",
+    "vegetable_oil",
+    "mint",
+    "cilantro",
+    "tamarind"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "ghee",
+    "butter",
+    "cream",
+    "yogurt",
+    "milk"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "vegetable pakora",
+    "alt": [
+     "pakora",
+     "pakoras"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/vegetable-pakora",
+   "blurb": "Mixed vegetables dipped in spiced chickpea batter and fried crisp",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pani-puri",
+   "name": "Pani puri",
+   "aliases": [
+    "golgappa",
+    "puchka"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 3,
+   "ingredients": [
+    "puri",
+    "potato",
+    "chickpea",
+    "onion",
+    "tamarind",
+    "date",
+    "mint",
+    "cilantro",
+    "cumin",
+    "chili_powder",
+    "ginger",
+    "black_pepper"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "ghee",
+    "butter",
+    "cream",
+    "yogurt",
+    "milk"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "pani puri",
+    "alt": [
+     "golgappa",
+     "chaat"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/pani-puri",
+   "blurb": "Hollow crisp shells filled with potato, chickpeas and tangy spiced water",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "garlic-naan",
+   "name": "Garlic naan",
+   "aliases": [
+    "naan"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "side",
+   "format": "bread",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "naan",
+    "garlic",
+    "butter",
+    "cilantro"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "garlic naan",
+    "alt": [
+     "naan"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/garlic-naan",
+   "blurb": "Soft tandoor-baked flatbread brushed with garlic butter",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "jeera-rice",
+   "name": "Jeera rice",
+   "aliases": [
+    "cumin rice"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "side",
+   "format": "rice",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.9
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "fluffy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "basmati_rice",
+    "cumin",
+    "ghee",
+    "bay_leaf",
+    "cilantro"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "jeera rice",
+    "alt": [
+     "cumin rice"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/jeera-rice",
+   "blurb": "Fluffy basmati rice tossed with toasted cumin seeds and ghee",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "gulab-jamun",
+   "name": "Gulab jamun",
+   "aliases": [
+    "gulab jamuns"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.5,
+    "dinner": 0.7,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "milk_powder",
+    "milk",
+    "wheat_flour",
+    "ghee",
+    "sugar",
+    "cardamom",
+    "rose_water",
+    "saffron",
+    "pistachio",
+    "almond"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "gulab jamun",
+    "alt": [
+     "gulab jamuns"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/gulab-jamun",
+   "blurb": "Fried milk dumplings soaked in warm cardamom and rose syrup",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mango-lassi",
+   "name": "Mango lassi",
+   "aliases": [
+    "lassi"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 0.7,
+    "afternoon": 0.7,
+    "dinner": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "yogurt",
+    "mango",
+    "milk",
+    "sugar",
+    "cardamom"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "mango lassi",
+    "alt": [
+     "lassi"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/mango-lassi",
+   "blurb": "Chilled yogurt drink blended with sweet mango and cardamom",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "masala-chai",
+   "name": "Masala chai",
+   "aliases": [
+    "chai",
+    "chai tea"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 0.6,
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "black_tea",
+    "milk",
+    "sugar",
+    "ginger",
+    "cardamom",
+    "cinnamon",
+    "clove",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "masala chai",
+    "alt": [
+     "chai",
+     "chai tea"
+    ],
+    "fallback": "tea"
+   },
+   "imageKey": "dish/masala-chai",
+   "blurb": "Black tea simmered with milk, sugar and warming spices",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1824 @@
+{
+ "cuisine": "southern",
+ "dishes": [
+  {
+   "id": "southern-fried-chicken",
+   "name": "Southern fried chicken",
+   "aliases": [
+    "fried chicken",
+    "buttermilk fried chicken"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "brunch": 0.4,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "wheat_flour",
+    "buttermilk",
+    "egg",
+    "vegetable_oil",
+    "paprika",
+    "black_pepper",
+    "garlic",
+    "hot_sauce"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "fried chicken",
+    "alt": [
+     "southern fried chicken",
+     "buttermilk fried chicken"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/southern-fried-chicken",
+   "blurb": "Buttermilk-soaked chicken in a seasoned flour crust, fried until crisp",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "biscuits-and-gravy",
+   "name": "Biscuits and gravy",
+   "aliases": [
+    "country gravy biscuits",
+    "sausage gravy and biscuits"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 1,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.9
+   },
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "biscuit",
+    "butter",
+    "sausage_gravy",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "biscuits and gravy",
+    "alt": [
+     "biscuits and sausage gravy"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/biscuits-and-gravy",
+   "blurb": "Split buttermilk biscuits under peppery sausage gravy",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chicken-and-waffles",
+   "name": "Chicken and waffles",
+   "aliases": [
+    "fried chicken and waffles"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.5,
+    "brunch": 1,
+    "lunch": 0.6,
+    "dinner": 0.7,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "fluffy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "wheat_flour",
+    "buttermilk",
+    "egg",
+    "vegetable_oil",
+    "waffle_batter",
+    "butter",
+    "maple_syrup",
+    "paprika",
+    "black_pepper",
+    "hot_sauce"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "chicken and waffles",
+    "alt": [
+     "chicken waffles"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/chicken-and-waffles",
+   "blurb": "Crisp fried chicken on a buttery waffle with maple syrup",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "shrimp-and-grits",
+   "name": "Shrimp and grits",
+   "aliases": [
+    "low country shrimp and grits"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "brunch": 0.9,
+    "lunch": 0.6,
+    "dinner": 0.9,
+    "breakfast": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 3
+   },
+   "textures": [
+    "creamy",
+    "tender"
+   ],
+   "proteins": [
+    "shellfish",
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "shrimp",
+    "grits",
+    "bacon",
+    "butter",
+    "cream",
+    "cheddar",
+    "chicken_stock",
+    "garlic",
+    "onion",
+    "bell_pepper",
+    "scallion",
+    "lemon",
+    "wheat_flour",
+    "white_wine",
+    "hot_sauce",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "shrimp and grits",
+    "alt": [
+     "shrimp grits"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/shrimp-and-grits",
+   "blurb": "Sauteed shrimp and bacon in a savory pan sauce over creamy cheese grits",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "cheese-grits",
+   "name": "Cheese grits",
+   "aliases": [
+    "cheesy grits",
+    "creamy grits"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.8,
+    "lunch": 0.5,
+    "dinner": 0.6
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "grits",
+    "butter",
+    "cheddar",
+    "cream",
+    "milk",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "cheese grits",
+    "alt": [
+     "grits"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/cheese-grits",
+   "blurb": "Stone-ground corn grits cooked soft with butter, cream and cheddar",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "mac-and-cheese",
+   "name": "Mac and cheese",
+   "aliases": [
+    "macaroni and cheese",
+    "baked mac and cheese"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.8,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "pasta",
+    "roux",
+    "milk",
+    "cheddar",
+    "butter",
+    "egg",
+    "breadcrumbs",
+    "paprika",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "mac and cheese",
+    "alt": [
+     "macaroni and cheese"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/mac-and-cheese",
+   "blurb": "Elbow pasta baked in a creamy cheddar sauce with a crumb top",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "collard-greens",
+   "name": "Collard greens",
+   "aliases": [
+    "collards"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "soft"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {
+    "autumn": 1.2,
+    "winter": 1.2,
+    "summer": 0.8
+   },
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "collard_greens",
+    "ham_hock",
+    "chicken_stock",
+    "onion",
+    "garlic",
+    "apple_cider_vinegar",
+    "sugar",
+    "chili_pepper",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "collard greens",
+    "alt": [
+     "collards"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/collard-greens",
+   "blurb": "Collards simmered long with smoked ham hock until silky",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "cornbread",
+   "name": "Cornbread",
+   "aliases": [
+    "skillet cornbread",
+    "corn bread"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "side",
+   "format": "bread",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 0.7,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "fluffy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "cornbread",
+    "butter",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "cornbread",
+    "alt": [
+     "skillet cornbread"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/cornbread",
+   "blurb": "Lightly sweet corn bread baked in a skillet and served with butter",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pulled-pork-sandwich",
+   "name": "Pulled pork sandwich",
+   "aliases": [
+    "pulled pork",
+    "BBQ pork sandwich"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "juicy",
+    "saucy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "pork_shoulder",
+    "bbq_sauce",
+    "burger_bun",
+    "coleslaw",
+    "pickle",
+    "brown_sugar",
+    "paprika",
+    "black_pepper",
+    "salt",
+    "apple_cider_vinegar",
+    "yellow_mustard"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "shellfish_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "pulled pork sandwich",
+    "alt": [
+     "pulled pork",
+     "bbq sandwich"
+    ],
+    "fallback": "barbecue"
+   },
+   "imageKey": "dish/pulled-pork-sandwich",
+   "blurb": "Smoked pork shoulder pulled and sauced on a soft bun, usually with slaw",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "smoked-brisket",
+   "name": "Smoked brisket",
+   "aliases": [
+    "Texas brisket",
+    "sliced brisket"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 4,
+   "ingredients": [
+    "beef_brisket",
+    "worcestershire",
+    "black_pepper",
+    "salt",
+    "garlic",
+    "paprika",
+    "white_bread",
+    "pickle",
+    "onion"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "smoked brisket",
+    "alt": [
+     "brisket",
+     "texas bbq"
+    ],
+    "fallback": "barbecue"
+   },
+   "imageKey": "dish/smoked-brisket",
+   "blurb": "Salt-and-pepper beef brisket smoked low and slow, sliced thick",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "bbq-ribs",
+   "name": "BBQ pork ribs",
+   "aliases": [
+    "barbecue ribs",
+    "smoked pork ribs",
+    "baby back ribs"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 1,
+    "comfort": 4,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "juicy",
+    "sticky"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "pork_ribs",
+    "bbq_sauce",
+    "brown_sugar",
+    "paprika",
+    "black_pepper",
+    "garlic",
+    "salt",
+    "apple_cider_vinegar",
+    "yellow_mustard"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "bbq ribs",
+    "alt": [
+     "barbecue ribs",
+     "pork ribs"
+    ],
+    "fallback": "barbecue"
+   },
+   "imageKey": "dish/bbq-ribs",
+   "blurb": "Smoked pork ribs with a spice rub and sticky barbecue glaze",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "fried-catfish",
+   "name": "Fried catfish",
+   "aliases": [
+    "southern fried catfish",
+    "catfish fillets"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "tender"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "catfish",
+    "cornmeal",
+    "wheat_flour",
+    "buttermilk",
+    "egg",
+    "vegetable_oil",
+    "hot_sauce",
+    "salt",
+    "black_pepper",
+    "lemon",
+    "tartar_sauce"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "fried catfish",
+    "alt": [
+     "catfish"
+    ],
+    "fallback": "seafood"
+   },
+   "imageKey": "dish/fried-catfish",
+   "blurb": "Cornmeal-crusted catfish fillets fried crisp with lemon and tartar sauce",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "hush-puppies",
+   "name": "Hush puppies",
+   "aliases": [
+    "hushpuppies",
+    "fried cornmeal balls"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.8,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "cornmeal",
+    "wheat_flour",
+    "buttermilk",
+    "egg",
+    "onion",
+    "sugar",
+    "vegetable_oil",
+    "salt"
+   ],
+   "mayContain": [
+    "fish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "hush puppies",
+    "alt": [
+     "hushpuppies"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/hush-puppies",
+   "blurb": "Deep-fried cornmeal and onion dumplings, crisp outside and soft inside",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "fried-green-tomatoes",
+   "name": "Fried green tomatoes",
+   "aliases": [
+    "southern fried green tomatoes"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.2
+   },
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "tomato",
+    "cornmeal",
+    "wheat_flour",
+    "buttermilk",
+    "egg",
+    "vegetable_oil",
+    "salt",
+    "black_pepper",
+    "remoulade"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fried green tomatoes",
+    "alt": [
+     "green tomatoes"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/fried-green-tomatoes",
+   "blurb": "Sliced green tomatoes in a cornmeal crust, fried and served with remoulade",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "fried-okra",
+   "name": "Fried okra",
+   "aliases": [
+    "southern fried okra"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.7,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.2
+   },
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "okra",
+    "cornmeal",
+    "wheat_flour",
+    "buttermilk",
+    "egg",
+    "vegetable_oil",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fried okra",
+    "alt": [
+     "okra"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/fried-okra",
+   "blurb": "Okra pieces tossed in seasoned cornmeal and fried crisp",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "nashville-hot-chicken",
+   "name": "Nashville hot chicken",
+   "aliases": [
+    "hot chicken",
+    "Nashville hot"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 4,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "wheat_flour",
+    "buttermilk",
+    "egg",
+    "vegetable_oil",
+    "chili_pepper",
+    "chili_powder",
+    "paprika",
+    "brown_sugar",
+    "garlic",
+    "hot_sauce",
+    "white_bread",
+    "pickle"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "nashville hot chicken",
+    "alt": [
+     "hot chicken"
+    ],
+    "fallback": "chicken"
+   },
+   "imageKey": "dish/nashville-hot-chicken",
+   "blurb": "Fried chicken coated in a cayenne paste, served on white bread with pickles",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "chicken-fried-steak",
+   "name": "Chicken fried steak",
+   "aliases": [
+    "country fried steak",
+    "CFS"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "brunch": 0.4,
+    "breakfast": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "beef",
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "steak",
+    "wheat_flour",
+    "buttermilk",
+    "egg",
+    "vegetable_oil",
+    "sausage_gravy",
+    "butter",
+    "black_pepper",
+    "salt"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "chicken fried steak",
+    "alt": [
+     "country fried steak"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/chicken-fried-steak",
+   "blurb": "Breaded, fried beef cutlet smothered in peppery cream gravy",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "deviled-eggs",
+   "name": "Deviled eggs",
+   "aliases": [
+    "stuffed eggs"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.6,
+    "dinner": 0.5,
+    "brunch": 0.6
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "egg",
+    "mayonnaise",
+    "yellow_mustard",
+    "paprika",
+    "pickle",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "dairy_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "deviled eggs",
+    "alt": [
+     "stuffed eggs"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/deviled-eggs",
+   "blurb": "Halved hard-boiled eggs filled with a creamy yolk and mustard mix",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "coleslaw",
+   "name": "Coleslaw",
+   "aliases": [
+    "slaw",
+    "creamy coleslaw"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "side",
+   "format": "salad",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.6
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.2,
+    "winter": 0.8
+   },
+   "popularity": 0.5,
+   "availability": 5,
+   "ingredients": [
+    "cabbage",
+    "carrot",
+    "mayonnaise",
+    "buttermilk",
+    "sugar",
+    "apple_cider_vinegar",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "coleslaw",
+    "alt": [
+     "cole slaw"
+    ],
+    "fallback": "barbecue"
+   },
+   "imageKey": "dish/coleslaw",
+   "blurb": "Shredded cabbage and carrot in a tangy-sweet creamy dressing",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "boiled-peanuts",
+   "name": "Boiled peanuts",
+   "aliases": [
+    "Cajun boiled peanuts",
+    "southern boiled peanuts"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "snack",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.8,
+    "late": 0.4,
+    "dinner": 0.3,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "juicy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "summer": 1.2
+   },
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "peanut",
+    "salt"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "boiled peanuts",
+    "alt": [
+     "cajun boiled peanuts"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/boiled-peanuts",
+   "blurb": "Raw peanuts boiled in brine until soft and salty",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "sweet-tea",
+   "name": "Sweet tea",
+   "aliases": [
+    "southern sweet tea",
+    "iced sweet tea"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 0.8,
+    "afternoon": 1,
+    "dinner": 0.7,
+    "breakfast": 0.2
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "black_tea",
+    "sugar",
+    "lemon"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "sweet tea",
+    "alt": [
+     "iced tea",
+     "southern tea"
+    ],
+    "fallback": "southern"
+   },
+   "imageKey": "dish/sweet-tea",
+   "blurb": "Strong black tea sweetened while hot and served over ice",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "banana-pudding",
+   "name": "Banana pudding",
+   "aliases": [
+    "southern banana pudding"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.8,
+    "lunch": 0.4,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "banana",
+    "vanilla_wafer",
+    "custard",
+    "whipped_cream",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "banana pudding",
+    "alt": [
+     "nana pudding"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/banana-pudding",
+   "blurb": "Vanilla custard layered with banana slices and soft vanilla wafers",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "peach-cobbler",
+   "name": "Peach cobbler",
+   "aliases": [
+    "southern peach cobbler"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.8,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "flaky",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.2,
+    "autumn": 1.1
+   },
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "peach",
+    "pie_crust",
+    "butter",
+    "sugar",
+    "brown_sugar",
+    "cinnamon",
+    "vanilla_extract",
+    "cornstarch"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "peach cobbler",
+    "alt": [
+     "cobbler"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/peach-cobbler",
+   "blurb": "Baked spiced peaches under a buttery crust",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "pecan-pie",
+   "name": "Pecan pie",
+   "aliases": [
+    "southern pecan pie"
+   ],
+   "cuisines": [
+    "southern"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.7,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "sticky",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "autumn": 1.4,
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "pecan",
+    "pie_crust",
+    "egg",
+    "corn_syrup",
+    "brown_sugar",
+    "butter",
+    "sugar",
+    "vanilla_extract",
+    "salt"
+   ],
+   "mayContain": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "pecan pie",
+    "alt": [
+     "pecan pie slice"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/pecan-pie",
+   "blurb": "Sweet custard of eggs, brown sugar and syrup full of pecans in a pastry shell",
+   "review": {
+    "status": "draft",
+    "allergenReviewer": null,
+    "date": "2026-12-10"
+   }
+  }
+ ]
+}

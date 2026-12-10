@@ -68,7 +68,7 @@ Whole numbers. Score the typical restaurant plate against these anchors, then co
 
 Soups need 3 or more unless the name or an alias says cold, chilled or iced, or names a cold soup (gazpacho, naengmyeon, salmorejo, vichyssoise).
 
-A dessert or drink is frozen, and needs temp 0, when it lists `ice_cream`, `sorbet`, `gelato`, `fruit_ice`, `shaved_ice` or `shaved_snow`, or its name or an alias contains one of: ice cream, gelato, sorbet, sherbet, shave ice, shaved ice, halo halo, bingsu, kakigori, paleta, popsicle, granita, frozen, affogato, mochi ice cream, raspado, slushie, frappe. Mains and sides are never judged frozen.
+A dessert or drink is frozen, and needs temp 0, when it lists `ice_cream`, `sorbet`, `gelato`, `fruit_ice`, `shaved_ice` or `shaved_snow`, or its name or an alias contains one of: ice cream, gelato, sorbet, sherbet, shave ice, shaved ice, halo halo, bingsu, kakigori, paleta, popsicle, granita, frozen, affogato, mochi ice cream, raspado, slushie, frappe. Mains and sides are never judged frozen. A hot dessert served over ice cream is not frozen either: a name or alias with bananas foster, a la mode or cherries jubilee takes the temp of the hot part.
 
 **spice** (0 no heat, 4 very hot), at the heat the kitchen serves by default
 
