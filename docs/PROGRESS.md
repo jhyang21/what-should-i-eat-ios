@@ -6,11 +6,11 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 |---|---|---|---|
 | 0 | Repo + the owner's batch | In progress | Repo created 2026-12-10. the owner's batch not done (see below). |
 | 1 | Scaffold | Merged, upload pending | PR #1 merged 2026-12-10 (CI green: linux, hygiene, macos). Runner and Xcode are set in `.github/macos.env`. Blank TestFlight upload waits on the owner's batch; the first run needs `create_profile=true` once. |
-| 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc, glyph spec in progress on `design-directions`. |
-| 3 | Engine + catalogue | In progress | Catalogue: 419 draft dishes on `catalogue-foundations`, allergen review done, checker follow-up (equipment rules, name lints) in progress; no dish is approved yet. Engine: stages 0–9 on `engine`; its simulator and gates are under a senior eval review before the PR. A research track for the next engine runs under `research/engine-next/` on `engine-next-*` branches and ships nothing in this version. |
+| 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc and glyph spec feed Phase 6. |
+| 3 | Engine + catalogue | In progress | Catalogue (`catalogue-foundations`): 419 draft dishes; allergen round a1 done (443 findings, fixed by rule group with lints, in progress); then a vegan and gluten-free expansion, round a2 and the judge panel. No dish is approved yet. Diet rules: truth table and custom-entry rules on PR #4 (`diet-truth-table`). Engine (`engine`): ported to the 20-class vocabulary, 0 safety violations in the sims; custom-entry port and the food-only pick rule in progress; no PR yet. Merge order: catalogue, PR #4, engine, PR #5. The next-engine research track is stopped (2026-12-10); its state is in `research/engine-next/STATUS.md` on `engine-next-harness` and it ships nothing. |
 | 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
-| 5 | Data layer | Not started | |
-| 6 | Design module + tour | Not started | Needs Checkpoint 1 |
+| 5 | Data layer | Draft PR #5 | Stacked on `engine`; retarget after the engine merges. |
+| 6 | Design module + tour | Draft PR #3 | CI green. Screenshot tour red on audit findings and one timeout; fixes in progress. |
 | 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type follows PR #5. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
 | 8 | App shell | Not started | |
 | 9 | Features | Not started | |
@@ -80,3 +80,21 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   Services keeps an identical copy in `Places/PlaceRef.swift` until the
   data layer's `PlaceRef {source: PlaceSource, id}` lands; then that file
   is deleted and WSIEServices depends on WSIEData.
+- 2026-12-10: the vocabulary now has 20 classes (the 18 above plus
+  later additions; `enums.json` is the source).
+- 2026-12-10: allergen round a1 rulings. Evidence standard is the typical
+  US restaurant version. Every dish states its `equipment`; ingredients
+  may carry it. The fryer shares soy. Flour tortillas carry a lard
+  warning; a kitchen-made dough or frying fat gets one only where a US
+  source shows the practice. Wine and beer carry an animal-product
+  warning (fining). Halal and kosher certification is outside the
+  catalogue (`certification_outside_catalogue`).
+- 2026-12-10: coverage floors count food only (course is not `drink`).
+  A cell that cannot reach 12 gets a lower floor in data with an owner
+  and a removal condition. The pick and the instant pick are always
+  food; a drink may appear only as one alternative after "Just a bite".
+- 2026-12-10: text folding for typed diet entries uses the engine's own
+  Unicode 16.0 tables, not platform ones.
+- 2026-12-10: tour audit policy. Contrast is gated by token math over
+  declared pairs; the XCUITest contrast audit is report-only (owner and
+  removal condition in `DesignDoc.md`). Other audit types fail the run.
