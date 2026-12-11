@@ -123,7 +123,7 @@ Authoring: a drafter writes one cuisine; lint runs; a second, adversarial review
 
 ## 2. Questions
 
-About 40 in `questions.json`: `id`, `kind`, `axis`, `stage` (broad · mid · specific), `prompt`, `options[]` each with a match table, `imageKey`, `reasonPhrase` per answer, `reliability` ε (default 0.12).
+About 40 in `questions.json`: `id`, `kind`, `axis`, `stage` (broad · mid · specific), `prompt`, `options[]` each with a match table, `imageKey`, `reasonPhrase` per answer, `reliability` ε (default 0.12). The file's `heldBack` [course] lists the courses the pick leaves out until the diner chooses an option whose `admits` [course] names them: today `drink`, admitted only by `meal_or_bite` "Just a bite". The lint rules for both are in the Catalogue `questions.README.md`.
 
 Each option has a match m(d) ∈ [0,1], usually a lookup on an ordinal attribute (spicy: `[0, .1, .5, .9, 1]`).
 

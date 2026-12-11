@@ -189,8 +189,9 @@ The single statement of the shape the app reads: the runtime files above, field 
 
 #### `questions.json`
 - `version` Int.
+- `heldBack` [Course].
 - `questions` [{`id`, `kind`, `axis`, `stage`, `prompt`, `imageKey` String, `reliability` Double, `dynamicOptions`? Bool, `options` [Option]}].
-- `options` of a question: [{`id`, `role`, `label` String, `match` Match or null, `reasonPhrase` String or null, `imageKey`? String}]; Match is one of {`attr`, `table`}, {`in`, `values`, `hit`, `miss`}, {`mean` [Match]}, {`min` [Match]}, {`max` [Match]}, {`not` Match}, {`const` Double} (`questions.README.md`).
+- `options` of a question: [{`id`, `role`, `label` String, `match` Match or null, `reasonPhrase` String or null, `imageKey`? String, `admits`? [Course]}]; Match is one of {`attr`, `table`}, {`in`, `values`, `hit`, `miss`}, {`mean` [Match]}, {`min` [Match]}, {`max` [Match]}, {`not` Match}, {`const` Double} (`questions.README.md`).
 <!-- /record-shape -->
 
 ## Rules for dish authors

@@ -29,6 +29,7 @@ import os
 import re
 import sys
 import unicodedata
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAT = os.path.dirname(HERE)
@@ -95,10 +96,11 @@ VOCAB_SHAPES = {
     "synonyms.json": {"version": int, "wrappers": {"prefixes": [str, ...], "suffixes": [str, ...]},
                       "separators": [str, ...],
                       "synonyms": [{"term": str, "ingredients": [str], "classes": [str], "?preset": str}, ...]},
-    "questions.json": {"version": int, "questions": [{
+    "questions.json": {"version": int, "heldBack": [str, ...], "questions": [{
         "id": str, "kind": str, "axis": str, "stage": str, "prompt": str, "imageKey": str, "reliability": float,
         "?dynamicOptions": bool, "options": [{"id": str, "role": str, "label": str, "match": MATCH + (None,),
-                                              "reasonPhrase": (str, None), "?imageKey": str}, ...]}, ...]},
+                                              "reasonPhrase": (str, None), "?imageKey": str, "?admits": [str, ...]},
+                                             ...]}, ...]},
 }
 TYPE_NAMES = {str: "a string", int: "a whole number", float: "a number", bool: "true or false"}
 
@@ -2785,9 +2787,13 @@ def enum_errors(e, syn_file):
     return out
 
 
-def question_errors(questions):
-    """Question matches name known attributes and dish fields, and an attribute table covers the whole scale."""
-    out = []
+def question_errors(qfile):
+    """Question matches name known attributes and dish fields, and an attribute table covers the whole scale.
+    `heldBack` names known courses, each once, and each admitted by some option; an option's `admits` names held-back
+    courses, each once, that its own match scores as a hit (`{"in": "course"}` naming it, hit above miss)."""
+    out, held = [], qfile["heldBack"]
+    out += [f"heldBack: unknown course {c}" for c in held if c not in E["courses"]]
+    out += [f"heldBack {c!r} listed twice" for c, n in Counter(held).items() if n > 1]
 
     def walk(m, where):
         if "attr" in m:
@@ -2812,10 +2818,20 @@ def question_errors(questions):
                 walk(x, where)
         if "not" in m:
             walk(m["not"], where)
-    for q in questions:
+    admitted = set()
+    for q in qfile["questions"]:
         for o in q["options"]:
-            if o["match"] is not None:
-                walk(o["match"], f"{q['id']}.{o['id']}")
+            where, m = f"{q['id']}.{o['id']}", o["match"]
+            if m is not None:
+                walk(m, where)
+            adm = o.get("admits", [])
+            admitted |= set(adm)
+            hits = set(m["values"]) if m and m.get("in") == "course" and m["hit"] > m["miss"] else set()
+            out += [f"question {where}: admits {c!r} listed twice" for c, n in Counter(adm).items() if n > 1]
+            out += [f"question {where}: admits {c}, which heldBack does not hold" for c in adm if c not in held]
+            out += [f"question {where}: admits {c}, which its match does not score as a course hit"
+                    for c in adm if c in held and c not in hits]
+    out += [f"heldBack {c}: no option admits it, so it is never offered" for c in held if c not in admitted]
     return out
 
 
@@ -2931,8 +2947,15 @@ def vocab_file_bad():
     ING0, RULE0, Q0 = next(iter(INGS)), RULES[0]["id"], QUESTIONS[0]["id"]
     OPT0, CLASS0, CUISINE0 = QUESTIONS[0]["options"][0]["id"], CLASSES[0], E["cuisines"][0]["id"]
 
+    def opt0(**kw):
+        return lambda v: _first(v, "questions.json", "questions")["options"][0].update(**kw)
+
     def match0(m):
-        return lambda v: _first(v, "questions.json", "questions")["options"][0].update(match=m)
+        return opt0(match=m)
+
+    def held(*cs):
+        return lambda v: v["questions.json"].update(heldBack=list(cs))
+    drink = {"in": "course", "values": ["drink"], "hit": 1, "miss": 0}
     return [
     ("enums.json: classImplies.pork: must be a list, not a number",
      lambda v: v["enums.json"]["classImplies"].update(pork=5)),
@@ -2975,6 +2998,21 @@ def vocab_file_bad():
     (f"question {Q0}.{OPT0}: table for temp needs", match0({"attr": "temp", "table": [0]})),
     (f"question {Q0}.{OPT0}: cannot match on 'colour'", match0({"in": "colour", "values": ["x"], "hit": 1, "miss": 0})),
     *[(f"question {Q0}.{OPT0}: {k} needs at least one match", match0({k: []})) for k in ("mean", "min", "max")],
+    # admits: held-back courses, each once, that the option's own course match scores as a hit
+    (f"question {Q0}.{OPT0}: admits 'drink' listed twice", opt0(match=drink, admits=["drink", "drink"])),
+    (f"question {Q0}.{OPT0}: admits snack, which heldBack does not hold",
+     opt0(match=dict(drink, values=["snack"]), admits=["snack"])),
+    (f"question {Q0}.{OPT0}: admits drink, which its match does not score as a course hit",
+     opt0(match={"const": 1}, admits=["drink"])),
+    (f"question {Q0}.{OPT0}: admits drink, which its match does not score as a course hit",
+     opt0(match=dict(drink, values=["snack"]), admits=["drink"])),
+    (f"question {Q0}.{OPT0}: admits drink, which its match does not score as a course hit",
+     opt0(match=dict(drink, hit=0, miss=1), admits=["drink"])),
+    (f"questions.json: questions[{Q0}].options[{OPT0}].admits: must not be empty", opt0(admits=[])),
+    ("heldBack: unknown course brunch", held("drink", "brunch")),
+    ("heldBack 'drink' listed twice", held("drink", "drink")),
+    ("heldBack snack: no option admits it, so it is never offered", held("drink", "snack")),
+    ("questions.json: heldBack: missing", lambda v: v["questions.json"].pop("heldBack")),
     (f"question {Q0}.{OPT0}: unknown proteins value rabbit",
      match0({"in": "proteins", "values": ["rabbit"], "hit": 1, "miss": 0})),
     (f"question {Q0}.{OPT0}: a meat group lists every land-animal protein; add other_meat",
@@ -3901,7 +3939,7 @@ def main(argv):
     planned = {x.get("id") for v in al["cuisines"].values() for x in v} if al else None
     bad = (enum_errors(E, VOCAB["synonyms.json"]) + coverage_vocab_errors(COV, E)
            + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
-           + question_errors(QUESTIONS) + counter_errors(COUNTER) + cuisine_id_errors(CUISINE_IDS)
+           + question_errors(VOCAB["questions.json"]) + counter_errors(COUNTER) + cuisine_id_errors(CUISINE_IDS)
            + accounting_exception_errors(VOCAB["hidden-ingredients.json"]["accountingExceptions"], planned)
            + other_dish_name_errors(OTHER_DISH_LIST) + sentinel_errors(SENTINELS))
     if "--no-spec" not in argv:
