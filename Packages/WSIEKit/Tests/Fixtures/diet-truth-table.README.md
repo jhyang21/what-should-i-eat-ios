@@ -39,8 +39,8 @@ step 3 cuts it into parts, and each part also peels the separator words
 ("peanuts and/or tree nuts" gives both terms). Consecutive parts too short to
 act join back into one part ("PB&J, durian" gives "PB&J" and "durian").
 Each result acts under the entry's own label, and a missing result gives a
-`customMiss` notice that quotes it; a text that two results share gets one
-notice. Step 0 removes format characters (U+200B and the like) before any
+`customMiss` notice that quotes it; a text that two results share, scalar for
+scalar, gets one notice. Step 0 removes format characters (U+200B and the like) before any
 other step.
 
 Rows with an `entry` and no dish (ids `EC`) test `Engine.checkEntry`, which the
