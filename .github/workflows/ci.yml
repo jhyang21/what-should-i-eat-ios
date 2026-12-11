@@ -50,6 +50,49 @@ jobs:
           python3 scripts/ci/check-hygiene.py --self-test
           python3 scripts/ci/check-hygiene.py
 
+  # The wsie_ edge functions (supabase/). Tests inject every dependency, so
+  # the job needs no secrets and the tests get no network permission; Deno
+  # itself downloads the locked modules before they run.
+  deno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.5
+
+      # esm.sh rebuilds modules, so the hash in deno.lock goes stale and a
+      # frozen run fails at random. npm: and jsr: content never changes. The
+      # pattern matches any quoted esm.sh URL, so static, dynamic
+      # (`import('...')`) and re-export imports are all caught; the lock file
+      # catches one pulled in by a dependency.
+      - name: No esm.sh imports
+        run: |
+          if grep -rnE "['\"\`]https?://esm\.sh/" supabase/ || grep -n "esm\.sh" deno.lock; then
+            echo "Import with npm: or jsr:, not esm.sh (see supabase/functions/_shared_wsie/db.ts)."
+            exit 1
+          fi
+
+      - name: Format
+        run: deno fmt --check
+
+      - name: Lint
+        run: deno lint
+
+      - name: Type-check
+        run: >-
+          deno check --frozen
+          supabase/functions/wsie_nearby/index.ts
+          supabase/functions/wsie_event/index.ts
+          supabase/functions/wsie_nearby/smoke/smoke.ts
+
+      - name: Test
+        run: deno test --frozen --allow-env --allow-read=supabase/migrations_reference supabase/functions/
+
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).
   target:
