@@ -60,8 +60,8 @@ comment on table public.wsie_rate is
 -- Input is checked first, and a bad call raises rather than charging: the
 -- arrays must be non-empty and of one length, every cost at least 1, every
 -- limit present and not negative (a null limit would never count as full,
--- so it would switch that limit off), and no (key, window) twice (the upsert
--- could not add to one row twice).
+-- so it would switch that limit off), and no (key, window) twice (each rule
+-- names its own counter; a repeat would charge one counter twice).
 create or replace function public.wsie_consume_rates(
   p_keys text[],
   p_windows text[],
