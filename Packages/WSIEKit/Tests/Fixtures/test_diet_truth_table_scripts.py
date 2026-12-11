@@ -47,6 +47,11 @@ def row(t, rid):
     return next(r for r in t["rows"] if r["id"] == rid)
 
 
+def part(t, rid):
+    """The first part an entry-check row expects."""
+    return row(t, rid)["expect"]["parts"][0]
+
+
 def first(t, test):
     return next(r for r in t["rows"] if test(r))
 
@@ -141,14 +146,32 @@ FAULTS = [
      "'pork' is also a synonym term"),
     ("wrappers_read_from_fixture", "recompute",
      lambda t: t["wrappersFixture"]["prefixes"].remove("allergic to")),
-    ("entry_term", "validate", lambda t: row(t, "EC01")["expect"].update(term="peanut")),
-    ("entry_term", "recompute", lambda t: row(t, "EC01")["expect"].update(term="peanut")),
-    ("entry_kind", "recompute", lambda t: row(t, "EC14").update(expect={"entryCheck": "notRecognised",
-                                                                        "notice": "x"})),
-    ("entry_notice_peeled", "validate", lambda t: row(t, "EC13")["expect"].update(
+    ("entry_term", "validate", lambda t: part(t, "EC01").update(term="peanut")),
+    ("entry_term", "recompute", lambda t: part(t, "EC01").update(term="peanut")),
+    ("entry_kind", "recompute", lambda t: row(t, "EC14").update(expect={"parts": [
+        {"part": "no x", "entryCheck": "notRecognised", "notice": "x"}]})),
+    ("entry_notice_peeled", "validate", lambda t: part(t, "EC13").update(
         notice=t["texts"]["customMiss"].replace("{entry}", "durian"))),
     ("entry_row_with_dish", "validate", lambda t: row(t, "EC01").update(dish={})),
-    ("entry_expect_shape", "validate", lambda t: row(t, "EC10")["expect"].pop("notice")),
+    ("entry_expect_shape", "validate", lambda t: part(t, "EC10").pop("notice")),
+    ("entry_expect_flat", "validate", lambda t: row(t, "EC01").update(expect=part(t, "EC01")),
+     "entry expect is {parts"),
+    # Lists and separators (custom entries step 3).
+    ("separator_drift", "validate", lambda t: t["separatorsFixture"].remove(","),
+     "separatorsFixture: differs from the shipped"),
+    ("separator_shape", "validate", lambda t: t["separatorsFixture"].append("~"), "'~' is neither"),
+    ("separators_read_from_fixture", "recompute", lambda t: t["separatorsFixture"].remove(","),
+     "CU85: passes"),
+    ("part_order", "validate", lambda t: row(t, "EC20")["expect"]["parts"].reverse(), "row EC20: entry check"),
+    ("part_order", "recompute", lambda t: row(t, "EC20")["expect"]["parts"].reverse(), "EC20: parts"),
+    ("part_notice_quotes_entry", "validate", lambda t: row(t, "CU86")["expect"]["notices"][0].update(
+        entry="peanuts, durian", text=t["texts"]["customMiss"].replace("{entry}", "peanuts, durian")),
+     "customMiss entry is not a missing part"),
+    ("part_notice_quotes_entry", "recompute", lambda t: row(t, "CU86")["expect"]["notices"][0].update(
+        entry="peanuts, durian", text=t["texts"]["customMiss"].replace("{entry}", "peanuts, durian")),
+     "CU86: notices"),
+    ("rejected_part_rejects_entry", "recompute",
+     lambda t: row(t, "CU91")["expect"].update(customRejected=["peanuts, ox"]), "CU91: customRejected"),
 ]
 
 
@@ -177,6 +200,15 @@ SYNONYM_CASES = [
      lambda s: add_prefix_allergic(s["wrappers"]), 1, "MISMATCH CU78", "EC01"),
     ("longest_prefix_first", "validate", lambda t: add_prefix_allergic(t["wrappersFixture"]),
      lambda s: add_prefix_allergic(s["wrappers"]), 1, "'allergic' overlaps 'allergic to'", "row EC01"),
+    ("shipped_without_separators", "validate", None, lambda s: s.pop("separators", None), 1,
+     "no separators", None),
+    ("shipped_without_separators", "recompute", None, lambda s: s.pop("separators", None), 1,
+     "no separators", None),
+    ("shipped_separators_read", "recompute", None, lambda s: s["separators"].remove(","), 1,
+     "CU85: with shipped synonyms.json", None),
+    ("separator_in_term", "validate", None, lambda s: s["synonyms"].append(
+        {"term": "mac and cheese", "ingredients": [], "classes": ["dairy", "gluten"]}), 1,
+     "'mac and cheese' holds the separator ' and '", None),
 ]
 
 # (name, script, change): the script must exit 0.

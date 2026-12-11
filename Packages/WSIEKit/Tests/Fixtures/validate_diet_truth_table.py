@@ -12,9 +12,10 @@ checks the expected results and lint_diet_truth_table.py the lint rules.
 ingredientsFixture and synonymsFixture must equal the shipped records. Each
 difference is an error unless deliberateDifferences lists the id or term with
 a reason; a listed entry that equals the shipped record is an error too.
-wrappersFixture must equal the shipped synonyms.json wrappers, with no listed
-differences. Entry-check rows (an entry, no dish) are derived again here from
-the custom-entry steps, as the app's checkEntry must answer them.
+wrappersFixture and separatorsFixture must equal the shipped synonyms.json
+wrappers and separators, with no listed differences. Entry-check rows (an
+entry, no dish) are derived again here from the custom-entry steps, as the
+app's checkEntry must answer them.
 
 The script never raises: a missing file, broken JSON or a malformed row or
 entry prints as ERROR and the run exits 1.
@@ -36,7 +37,7 @@ STATUSES = {"contains", "mayContain", "adaptable", "crossContact", "absent", "un
 TOP_KEYS = {"version": int, "derivedFrom": dict, "statusValues": list, "dishDefaults": dict,
             "sessionDefaults": dict, "texts": dict, "textsFromVocabulary": dict,
             "specSections": dict, "readings": list, "synonymsFixture": dict,
-            "wrappersFixture": dict, "ingredientsFixture": dict, "deliberateDifferences": dict, "rows": list,
+            "wrappersFixture": dict, "separatorsFixture": list, "ingredientsFixture": dict, "deliberateDifferences": dict, "rows": list,
             "decisions": list, "openQuestions": list}
 STR, STRS, BOOL, DICT, LIST = "a string", "a list of strings", "a boolean", "an object", "a list"
 ROW_KEYS = {"id": STR, "area": STR, "spec": STRS, "about": STR, "dish": DICT, "session": DICT,
@@ -44,11 +45,13 @@ ROW_KEYS = {"id": STR, "area": STR, "spec": STRS, "about": STR, "dish": DICT, "s
             "unknownIdOnPurpose": STRS, "entry": STR}
 CASE_KEYS = {"dish": DICT, "session": DICT, "unknownIdOnPurpose": STRS}
 ROW_REQUIRED = {"id", "area", "spec", "about", "dish", "expect"}
-# An entry-check row (spec custom entries step 6) has an entry instead of a dish.
+# An entry-check row (spec custom entries step 7) has an entry instead of a dish.
 ENTRY_ROW_KEYS = {"id", "area", "spec", "about", "entry", "expect", "assumes"}
 ENTRY_ROW_REQUIRED = ENTRY_ROW_KEYS - {"assumes"}
-ENTRY_EXPECT = {"recognised": {"entryCheck", "term"}, "notRecognised": {"entryCheck", "notice"},
-                "rejected": {"entryCheck"}}
+# Its expect is {"parts": [...]}, one item per part, each one of these shapes.
+ENTRY_EXPECT = {"recognised": {"part", "entryCheck", "term"},
+                "notRecognised": {"part", "entryCheck", "notice"},
+                "rejected": {"part", "entryCheck"}}
 WRAPPER_LISTS = ("prefixes", "suffixes")
 DISH_KEYS = {"name": STR, "aliases": STRS, "cuisines": STRS, "ingredients": STRS,
              "sometimes": STRS, "mayContain": STRS, "crossContact": STRS,
@@ -95,8 +98,12 @@ WS_RUN = re.compile("[\t\n\v\f\r \x85\xa0  -     　]+")
 
 
 def trim(text):
-    """Spec step 1's trim: White_Space off both ends, each inner run one space."""
-    return WS_RUN.sub(" ", text).strip(" ")
+    """Spec step 1's trim: White_Space and punctuation (category P) off both ends, each inner run one space."""
+    chars = list(WS_RUN.sub(" ", text))
+    for end in (-1, 0):
+        while chars and (chars[end] == " " or unicodedata.category(chars[end]).startswith("P")):
+            chars.pop(end)
+    return "".join(chars)
 
 
 def trim_ends(text):
@@ -127,7 +134,7 @@ def peel_once(text, wrappers):
 
 
 def lookup(synonyms, wrappers, typed):
-    """Spec steps 2 and 3: (entry, text). entry is the synonym hit or None; text is the term hit
+    """Spec steps 1, 2 and 4 on one entry or part: (entry, text). entry is the synonym hit or None; text is the term hit
     or, on a miss, where the lookups stopped."""
     text = fold(typed)
     while True:
@@ -137,6 +144,25 @@ def lookup(synonyms, wrappers, typed):
         if peeled is None:
             return None, text
         text = peeled
+
+
+def entry_parts(synonyms, wrappers, separators, typed):
+    """Spec steps 1 to 3: [(part, entry, text)], part as the notice quotes it, entry and text as lookup gives them.
+
+    The whole entry is looked up first; only on a miss is it cut at the
+    separators (ASCII case ignored, a space matching any White_Space run).
+    Parts that fold to nothing or to a bare wrapper word are dropped; with
+    none left the entry stays whole."""
+    entry, text = lookup(synonyms, wrappers, typed)
+    if entry is None:
+        alternatives = [re.escape(s).replace(r"\ ", WS_RUN.pattern)
+                        for s in sorted(separators, key=len, reverse=True)]
+        bare = set(wrappers["prefixes"]) | {w[1:] if w[:1] == "-" else w for w in wrappers["suffixes"]}
+        pieces = re.split("|".join(alternatives), typed, flags=re.ASCII | re.IGNORECASE) if alternatives else [typed]
+        kept = [p for p in pieces if fold(p) not in bare | {""}]
+        if kept:
+            return [(trim_ends(p), *lookup(synonyms, wrappers, p)) for p in kept]
+    return [(trim_ends(typed), entry, text)]
 
 
 def shipped_synonym_entries(data):
@@ -389,7 +415,9 @@ def check_wrappers_fixture(table, vocab, shipped_data):
             if count > 1:
                 err(where, f"{w!r} listed twice")
         for w in words:
-            if w != fold(w) or len(w) < 2 or w.endswith("-") or (w.startswith("-") and name == "prefixes"):
+            # The fold trims punctuation, so a suffix's leading "-" is judged apart.
+            core = w[1:] if name == "suffixes" and w.startswith("-") else w
+            if core != fold(core) or len(w) < 2 or w.endswith("-") or core.startswith("-"):
                 err(where, f"{w!r} must be folded and 2 or more characters; it may not end in a "
                            "hyphen, and only a suffix may start with one")
                 ok = False
@@ -417,6 +445,41 @@ def check_wrappers_fixture(table, vocab, shipped_data):
     return ok
 
 
+def check_separators_fixture(table, shipped_data):
+    """separatorsFixture: well formed, kept out of every shipped term and wrapper, equal to the shipped list.
+
+    Returns True when the separators are safe for lookups."""
+    fixture, where = table["separatorsFixture"], "separatorsFixture"
+    if not kind_ok(fixture, STRS) or not fixture:
+        err(where, "must be a non-empty list of strings")
+        return False
+    if fixture != sorted(fixture) or len(set(fixture)) != len(fixture):
+        err(where, "must be sorted, with no separator twice")
+    for s in fixture:
+        word = re.fullmatch(" [a-z]+ ", s)
+        mark = len(s) == 1 and s.isascii() and unicodedata.category(s).startswith("P")
+        if not (word or mark):
+            err(where, f"{s!r} is neither one ASCII punctuation character nor a lower-case word "
+                       "with one space each side")
+    shipped = shipped_data.get("separators")
+    if not kind_ok(shipped, STRS):
+        err(where, "the shipped synonyms.json has no separators list")
+        return False
+    if sorted(fixture) != sorted(shipped):
+        err(where, f"differs from the shipped {sorted(shipped)}; refresh the fixture")
+    # Spec step 3 cuts only after the whole text misses, so a term holding a
+    # separator would still resolve whole; but each part of a longer list
+    # would cut it apart. The catalogue lint keeps separators out; so does this.
+    wrappers = shipped_data.get("wrappers") if isinstance(shipped_data.get("wrappers"), dict) else {}
+    held = [e["term"] for e in shipped_data["synonyms"]]
+    held += [w for k in WRAPPER_LISTS if kind_ok(wrappers.get(k), STRS) for w in wrappers[k]]
+    for text in held:
+        for s in fixture:
+            if s in text:
+                err("synonyms.json", f"{text!r} holds the separator {s!r}")
+    return True
+
+
 def check_peeled_terms(shipped, wrappers):
     """A shipped term with a wrapper word must mean what its peeled form means.
 
@@ -438,22 +501,24 @@ def check_peeled_terms(shipped, wrappers):
 def check_entry_row(where, row, texts, words):
     """An entry-check row: what checkEntry returns for the entry, derived again here."""
     expect, typed = row["expect"], row["entry"]
-    kind = expect.get("entryCheck")
-    if kind not in ENTRY_EXPECT or set(expect) != ENTRY_EXPECT[kind] \
-            or not all(isinstance(v, str) for v in expect.values()):
-        err(where, "entry expect is {entryCheck: recognised, term} | {entryCheck: notRecognised, "
-                   "notice} | {entryCheck: rejected}")
+    parts = expect.get("parts") if set(expect) == {"parts"} else None
+    if not (isinstance(parts, list) and parts and all(
+            isinstance(p, dict) and set(p) == ENTRY_EXPECT.get(p.get("entryCheck"))
+            and all(isinstance(v, str) for v in p.values()) for p in parts)):
+        err(where, "entry expect is {parts: [...]}, each part {part, entryCheck: recognised, term} | "
+                   "{part, entryCheck: notRecognised, notice} | {part, entryCheck: rejected}")
         return
-    hit, text = lookup(*words, typed)
-    if hit is not None:
-        want = {"entryCheck": "recognised", "term": text}
-    elif len(text) < 3:
-        want = {"entryCheck": "rejected"}
-    else:
-        want = {"entryCheck": "notRecognised",
-                "notice": texts["customMiss"].replace("{entry}", trim_ends(typed))}
-    if expect != want:
-        err(where, f"entry check {json.dumps(expect)}, the spec steps give {json.dumps(want)}")
+    want = []
+    for part, hit, text in entry_parts(*words, typed):
+        if hit is not None:
+            want.append({"part": part, "entryCheck": "recognised", "term": text})
+        elif len(text) < 3:
+            want.append({"part": part, "entryCheck": "rejected"})
+        else:
+            want.append({"part": part, "entryCheck": "notRecognised",
+                         "notice": texts["customMiss"].replace("{entry}", part)})
+    if parts != want:
+        err(where, f"entry check {json.dumps(parts)}, the spec steps give {json.dumps(want)}")
 
 
 def check_dish(where, dish, vocab, on_purpose, lint_row):
@@ -514,11 +579,13 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
     if not expect["passes"]:
         err(where, "a failing row asserts no notices (use null)")
     notes = {a["remove"]: a["note"] for a in dish["adaptable"]}
-    reachable = set(session["presets"])
+    reachable, missing_parts = set(session["presets"]), []
     for typed in session["custom"]:
-        hit, _ = lookup(*words, typed)
-        if hit and "preset" in hit:
-            reachable.add(hit["preset"])
+        for part, hit, text in entry_parts(*words, typed):
+            if hit and "preset" in hit:
+                reachable.add(hit["preset"])
+            if hit is None and len(text) >= 3:
+                missing_parts.append(part)
     reachable &= set(vocab.presets)
     named = set().union(*(vocab.named(p) for p in reachable))
     cross = vocab.close(dish["crossContact"])
@@ -552,8 +619,8 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
             order_keys.append((group, 0))
         elif key == "customMiss":
             entry = n.get("entry")
-            if set(n) != {"key", "entry", "text"} or entry not in [trim_ends(c) for c in session["custom"]]:
-                err(where, "customMiss entry is not a trimmed session entry")
+            if set(n) != {"key", "entry", "text"} or entry not in missing_parts:
+                err(where, "customMiss entry is not a missing part of a session entry, trimmed")
             elif n.get("text") != texts["customMiss"].replace("{entry}", entry):
                 err(where, "customMiss text is wrong")
             order_keys.append((group, 0))
@@ -808,8 +875,10 @@ def validate(argv):
     shipped_synonyms = shipped_synonym_entries(synonyms_data)
     check_synonyms_fixture(table, vocab, shipped_synonyms, listed["synonyms"])
     words = None
-    if check_wrappers_fixture(table, vocab, synonyms_data):
-        words = (table["synonymsFixture"], table["wrappersFixture"])
+    wrappers_ok = check_wrappers_fixture(table, vocab, synonyms_data)
+    if check_separators_fixture(table, synonyms_data) and wrappers_ok:
+        words = (table["synonymsFixture"], table["wrappersFixture"], table["separatorsFixture"])
+    if wrappers_ok:
         check_peeled_terms(shipped_synonyms, synonyms_data["wrappers"])
     order = check_rows(table, vocab, rules, words)
     check_entries(table, vocab, set(order))

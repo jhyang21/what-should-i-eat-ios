@@ -11,10 +11,11 @@ ingredientsFixture; the validator holds that fixture to the shipped
 ingredients.json. It reads a row's expect block only to compare, and it reads
 no engine or checker code.
 
-SYNONYMS is the shipped synonyms.json; its terms and its wrapper words
-(`wrappers`) drive the custom-entry lookup, so no wrapper word lives in this
-file. Every row with custom entries is computed twice, once with
-synonymsFixture and wrappersFixture and once with the shipped file. The two
+SYNONYMS is the shipped synonyms.json; its terms, its wrapper words
+(`wrappers`) and its list separators (`separators`) drive the custom-entry
+lookup, so no wrapper word or separator lives in this file. Every row with
+custom entries is computed twice, once with synonymsFixture, wrappersFixture
+and separatorsFixture and once with the shipped file. The two
 must agree, except for rows listed in deliberateDifferences.synonymRows, which
 must differ. An entry-check row (an entry, no dish) states what
 Engine.checkEntry returns; it is computed both ways too and never listed.
@@ -31,7 +32,8 @@ import sys
 import unicodedata
 
 TABLE_SHAPE = {"rows": list, "texts": dict, "dishDefaults": dict, "sessionDefaults": dict,
-               "synonymsFixture": dict, "wrappersFixture": dict, "ingredientsFixture": dict,
+               "synonymsFixture": dict, "wrappersFixture": dict, "separatorsFixture": list,
+               "ingredientsFixture": dict,
                "deliberateDifferences": dict}
 
 
@@ -63,11 +65,24 @@ def squeeze(text):
     return " ".join(words)
 
 
+def trim(text):
+    """Step 1's trim: White_Space and punctuation (general category P) off both ends, then squeeze."""
+    def edge(ch):
+        return ch in WHITE_SPACE or unicodedata.category(ch) in ("Pc", "Pd", "Ps", "Pe", "Pi", "Pf", "Po")
+
+    start, end = 0, len(text)
+    while start < end and edge(text[start]):
+        start += 1
+    while end > start and edge(text[end - 1]):
+        end -= 1
+    return squeeze(text[start:end])
+
+
 def fold(text):
-    """Case-fold, NFKD, drop nonspacing marks, trim and collapse White_Space."""
+    """Case-fold, NFKD, drop nonspacing marks, trim (White_Space and punctuation) and collapse."""
     decomposed = unicodedata.normalize("NFKD", text.casefold())
     plain = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
-    return squeeze(plain)
+    return trim(plain)
 
 
 def peel(text, wrappers):
@@ -75,19 +90,51 @@ def peel(text, wrappers):
     for p in sorted(wrappers["prefixes"], key=len, reverse=True):
         rest = text.partition(p + " ")[2] if text.startswith(p + " ") else ""
         if rest:
-            return squeeze(rest)
+            return trim(rest)
     for s in sorted(wrappers["suffixes"], key=len, reverse=True):
         tail = s if s.startswith("-") else " " + s
         if text.endswith(tail) and len(text) > len(tail):
-            return squeeze(text[: -len(tail)])
+            return trim(text[: -len(tail)])
     return None
 
 
-def wrappers_ok(data):
-    """synonyms.json wrappers: {prefixes, suffixes}, each a list of strings."""
+def separator_end(typed, at, sep):
+    """Where sep, matched in typed from index at, ends; -1 when it does not match there.
+
+    ASCII case is ignored; a space in sep matches a run of White_Space."""
+    i = at
+    for c in sep:
+        if c == " ":
+            j = i
+            while j < len(typed) and typed[j] in WHITE_SPACE:
+                j += 1
+            if j == i:
+                return -1
+            i = j
+        elif i < len(typed) and (typed[i].lower() if "A" <= typed[i] <= "Z" else typed[i]) == c:
+            i += 1
+        else:
+            return -1
+    return i
+
+
+def split_parts(typed, separators):
+    """Custom entries step 3: the entry as typed, cut at every separator, left to right."""
+    parts, start, i = [], 0, 0
+    while i < len(typed):
+        end = max([separator_end(typed, i, s) for s in separators] + [-1])
+        if end > i:
+            parts.append(typed[start:i])
+            start = i = end
+        else:
+            i += 1
+    return parts + [typed[start:]]
+
+
+def string_lists_ok(data, keys):
+    """data is an object whose keys each hold a list of strings."""
     return isinstance(data, dict) and all(
-        isinstance(data.get(k), list) and all(isinstance(w, str) for w in data[k])
-        for k in ("prefixes", "suffixes"))
+        isinstance(data.get(k), list) and all(isinstance(w, str) for w in data[k]) for k in keys)
 
 
 def shipped_synonyms(data):
@@ -182,7 +229,7 @@ def claims(v, dish):
 
 def resolve(words, typed):
     """Return (hit, text) for one custom entry: hit is None on a miss; text is the term or the peeled text."""
-    synonyms, wrappers = words
+    synonyms, wrappers, _ = words
     text = fold(typed)
     while text is not None:
         hit = synonyms.get(text) if len(text) >= 2 else None
@@ -193,18 +240,37 @@ def resolve(words, typed):
 
 
 def shown(typed):
-    """The entry as typed, White_Space trimmed at both ends: what the miss notice quotes."""
+    """The entry or part as typed, White_Space trimmed at both ends: what the miss notice quotes."""
     return typed.strip("".join(WHITE_SPACE))
 
 
-def check_entry(texts, words, typed):
-    """What Engine.checkEntry returns (custom entries step 6), as an entry-check row states it."""
+def resolve_entry(words, typed):
+    """Steps 1 and 2, then step 3 on a miss: [(shown, hit, text)], one item per part.
+
+    A part that folds to nothing or to a lone wrapper word is dropped; with no
+    part left the entry stays whole."""
+    _, wrappers, separators = words
     hit, text = resolve(words, typed)
-    if hit is not None:
-        return {"entryCheck": "recognised", "term": text}
-    if len(text) < 3:
-        return {"entryCheck": "rejected"}
-    return {"entryCheck": "notRecognised", "notice": texts["customMiss"].replace("{entry}", shown(typed))}
+    if hit is None:
+        lone = set(wrappers["prefixes"]) | {s.removeprefix("-") for s in wrappers["suffixes"]}
+        parts = [p for p in split_parts(typed, separators) if fold(p) and fold(p) not in lone]
+        if parts:
+            return [(shown(p), *resolve(words, p)) for p in parts]
+    return [(shown(typed), hit, text)]
+
+
+def check_entry(texts, words, typed):
+    """What Engine.checkEntry returns (custom entries step 7), as an entry-check row states it."""
+    out = []
+    for part, hit, text in resolve_entry(words, typed):
+        if hit is not None:
+            out.append({"part": part, "entryCheck": "recognised", "term": text})
+        elif len(text) < 3:
+            out.append({"part": part, "entryCheck": "rejected"})
+        else:
+            out.append({"part": part, "entryCheck": "notRecognised",
+                        "notice": texts["customMiss"].replace("{entry}", part)})
+    return {"parts": out}
 
 
 def evaluate(v, texts, words, dish, session):
@@ -220,23 +286,26 @@ def evaluate(v, texts, words, dish, session):
     for pid in session["presets"]:
         active.append({"label": pid, "kind": "preset", "preset": pid, "rule": preset_rule(v, pid)})
     for typed in session["custom"]:
-        label = f"custom:{typed}"
-        hit, text = resolve(words, typed)
-        if hit is None:
-            if len(text) < 3:
-                rejected.append(typed)
-            else:
-                active.append({"label": label, "kind": "miss", "needle": text, "shown": shown(typed)})
-            continue
-        if "preset" in hit:
-            active.append({"label": label, "kind": "preset", "preset": hit["preset"],
-                           "rule": preset_rule(v, hit["preset"])})
-        if hit.get("classes"):
-            active.append({"label": label, "kind": "classes",
-                           "rule": {"excludes": hit["classes"], "pairs": [], "allergy": True,
-                                    "adapt_ok": False}})
-        if hit.get("ingredients"):
-            active.append({"label": label, "kind": "ingredients", "ids": hit["ingredients"]})
+        # Every part of an entry acts under the entry's own label.
+        label, any_active = f"custom:{typed}", False
+        for part, hit, text in resolve_entry(words, typed):
+            if hit is None:
+                if len(text) >= 3:
+                    any_active = True
+                    active.append({"label": label, "kind": "miss", "needle": text, "shown": part})
+                continue
+            any_active = True
+            if "preset" in hit:
+                active.append({"label": label, "kind": "preset", "preset": hit["preset"],
+                               "rule": preset_rule(v, hit["preset"])})
+            if hit.get("classes"):
+                active.append({"label": label, "kind": "classes",
+                               "rule": {"excludes": hit["classes"], "pairs": [], "allergy": True,
+                                        "adapt_ok": False}})
+            if hit.get("ingredients"):
+                active.append({"label": label, "kind": "ingredients", "ids": hit["ingredients"]})
+        if not any_active:
+            rejected.append(typed)
 
     carried = dish["ingredients"] + dish["sometimes"]
     failed = []
@@ -348,17 +417,22 @@ def main(argv):
             faults.append("enums.json lacks classImplies")
         if not isinstance(shipped, dict) or not isinstance(shipped.get("synonyms"), list):
             faults.append("synonyms.json has no synonyms list")
-        elif not wrappers_ok(shipped.get("wrappers")):
-            faults.append("synonyms.json has no wrappers {prefixes, suffixes} as lists of strings")
-        if not faults and not wrappers_ok(table["wrappersFixture"]):
+        else:
+            if not string_lists_ok(shipped.get("wrappers"), ("prefixes", "suffixes")):
+                faults.append("synonyms.json has no wrappers {prefixes, suffixes} as lists of strings")
+            if not string_lists_ok(shipped, ("separators",)):
+                faults.append("synonyms.json has no separators list of strings")
+        if not faults and not string_lists_ok(table["wrappersFixture"], ("prefixes", "suffixes")):
             faults.append("wrappersFixture is not {prefixes, suffixes} as lists of strings")
+        if not faults and not string_lists_ok(table, ("separatorsFixture",)):
+            faults.append("separatorsFixture is not a list of strings")
     if faults:
         for f in faults:
             print("ERROR", f)
         return 1
     v = Vocab(enums, table["ingredientsFixture"])
-    fixture_words = (table["synonymsFixture"], table["wrappersFixture"])
-    shipped_words = (shipped_synonyms(shipped), shipped["wrappers"])
+    fixture_words = (table["synonymsFixture"], table["wrappersFixture"], table["separatorsFixture"])
+    shipped_words = (shipped_synonyms(shipped), shipped["wrappers"], shipped["separators"])
     expected_to_differ = {d.get("row") for d in table["deliberateDifferences"].get("synonymRows", [])}
     problems, checked, both = [], 0, 0
     for n, row in enumerate(table["rows"]):

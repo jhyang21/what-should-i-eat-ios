@@ -31,17 +31,22 @@ runs the filter, and compares:
   item gives the removed ingredient and its note.
 - `disclosures`: keys into `texts`, plus `customDisclosure` (from
   `enums.json`), in the order shown.
-- `customRejected` (when present): entries rejected at input. They are not
-  active.
+- `customRejected` (when present): entries rejected at input, because every
+  part is rejected. They are not active.
+
+An entry that misses whole may be a list ("dairy, eggs"); custom entries
+step 3 cuts it into parts. Each part acts under the entry's own label, and a
+missing part gives a `customMiss` notice that quotes that part.
 
 Rows with an `entry` and no dish (ids `EC`) test `Engine.checkEntry`, which the
 restrictions screen calls when the user enters an entry (custom entries
-step 6). A test
-calls it on the entry, with no session, and compares `expect`:
+step 7). A test calls it on the entry, with no session, and compares
+`expect.parts`, one item per part in order, each with `part` (the part as
+typed, trimmed; the whole entry unless it was cut) and one of
 `{entryCheck: recognised, term}` (the `synonyms.json` term matched),
-`{entryCheck: notRecognised, notice}` (the custom miss text, quoting the entry
-as typed, trimmed) or `{entryCheck: rejected}`. The filter must resolve each
-custom entry in the dish rows the same way.
+`{entryCheck: notRecognised, notice}` (the custom miss text, quoting the part)
+or `{entryCheck: rejected}`. The filter must resolve each custom entry in the
+dish rows the same way.
 
 A dish's `review` is `{status}`: the engine reads only `review.status`
 (`approved` or `draft`). `sometimes` lists ingredients some kitchens add;
@@ -57,16 +62,20 @@ is meant to be missing.
 
 Every row reads ingredient data (`name`, `classes`, `mayContain`, `base`)
 from `ingredientsFixture`, and custom entries resolve through
-`synonymsFixture` and `wrappersFixture` (readings R4 and R5), copied from the
-shipped files at the commit named in `derivedFrom`. The first two hold exactly
-what the rows use. `wrappersFixture` is the whole `wrappers` object of
-`synonyms.json`: the prefix and suffix words peeled from an entry that misses.
-No script holds a wrapper word; both derivations read them from the data.
+`synonymsFixture`, `wrappersFixture` and `separatorsFixture` (readings R4
+and R5), copied from the shipped files at the commit named in `derivedFrom`.
+The first two hold exactly what the rows use. `wrappersFixture` is the whole
+`wrappers` object of `synonyms.json`: the prefix and suffix words peeled from
+an entry that misses. `separatorsFixture` is its whole `separators` list: the
+marks and words that cut a list. No script holds a wrapper word or a
+separator; both derivations read them from the data.
 
 The fixtures must equal the shipped records. Any difference fails the
 validator, unless `deliberateDifferences` lists the ingredient id or synonym
 term with a reason; a listed entry that equals the shipped record fails too.
-`wrappersFixture` can list no differences.
+`wrappersFixture` and `separatorsFixture` can list no differences. A
+separator must be one ASCII punctuation character or a lower-case word with
+one space each side, and no shipped term or wrapper may hold one.
 The validator also fails when a shipped term that carries a wrapper word
 ("nut allergy") means something other than the term it would peel to ("nut"),
 and when one wrapper overlaps another ("allergic" and "allergic to"): no row
@@ -80,7 +89,8 @@ whose results move, in the same commit.
 
 - `ingredients`: fixture-only records (today `fixture_beef_child`, which lists
   only child classes so PR10 and PR11 test the engine's own closure).
-- `synonyms`: fixture-only terms (today "wheat free", for the first lookup).
+- `synonyms`: fixture-only terms (today "wheat free", for the first lookup,
+  and "surf and turf", for the whole-text lookup before any cut).
 - `synonymRows`: rows whose result differs when computed with the shipped
   `synonyms.json`; every other custom row must agree with it.
 - `checkerRows`: rows the catalogue checker rejects on purpose (child-only
