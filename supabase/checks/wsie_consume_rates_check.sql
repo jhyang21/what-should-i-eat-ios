@@ -28,14 +28,14 @@ begin
       r := public.wsie_consume_rates(k, w, array[5, null], array[1, 1]);
       raise exception 'null limit accepted';
     exception when raise_exception then
-      if sqlerrm = 'null limit accepted' then raise; end if;
+      if sqlerrm not like 'wsie_consume_rates: bad charges%' then raise; end if;
     end;
     -- One counter named twice is refused.
     begin
       r := public.wsie_consume_rates(array['wsie-check:a', 'wsie-check:a'], w, array[5, 5], array[1, 1]);
       raise exception 'repeated key accepted';
     exception when raise_exception then
-      if sqlerrm = 'repeated key accepted' then raise; end if;
+      if sqlerrm not like 'wsie_consume_rates: bad charges%' then raise; end if;
     end;
     raise exception using errcode = 'WR002';
   exception when sqlstate 'WR002' then

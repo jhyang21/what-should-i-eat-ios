@@ -269,7 +269,9 @@ the SQL together.
    (`drop function if exists public.wsie_consume_rate(text, text, int, int);`) and the three `wsie_` tables first (no
    data has been written yet). After applying, run the same query again: `anon` and `authenticated` must hold no
    EXECUTE. Then run the check of the all-or-nothing rate function, from the repo root, with a connection string for the
-   `postgres` role:
+   `postgres` role. It needs `psql`; on Windows run it from Git Bash, since WSL has no outbound network on the build PC.
+   Use the session pooler string (port 5432 on the pooler host) unless the project has IPv4 on its direct connection;
+   the transaction pooler also works.
 
    ```sh
    WSIE_DB_URL='<connection string>' supabase/checks/wsie_rate_check.sh
