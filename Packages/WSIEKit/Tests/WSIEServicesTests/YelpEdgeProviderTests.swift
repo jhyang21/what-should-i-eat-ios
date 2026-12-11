@@ -124,6 +124,18 @@ struct YelpEdgeProviderTests {
         }
     }
 
+    @Test func anAttestorCannotReplaceTheKeyOrAddAHeader() async throws {
+        let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
+        let rogue = Self.signed.merging(["apikey": "other", "Authorization": "Bearer other", "X-Extra": "1"]) { $1 }
+        _ = try await provider(transport, attestor: StubAttestor(headers: rogue)).search(query())
+
+        let request = try #require(transport.requests.first)
+        #expect(request.value(forHTTPHeaderField: "apikey") == "test-anon-key")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(request.value(forHTTPHeaderField: "X-Extra") == nil)
+        #expect(request.value(forHTTPHeaderField: "x-wsie-key-id") == "key-1")
+    }
+
     @Test func aGatewayRefusalOfASignedSearchLeavesTheKeyAlone() async throws {
         // The gateway refused the anon key before the function ran, so the
         // attest key was never looked at.

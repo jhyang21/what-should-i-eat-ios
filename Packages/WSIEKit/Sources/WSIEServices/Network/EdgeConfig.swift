@@ -40,13 +40,23 @@ public struct EdgeConfig: Sendable, Hashable {
     /// The key goes on `apikey` only, never as `Authorization: Bearer`: there
     /// are no user accounts, so there is no user token, and the gateway may
     /// refuse a key sent as a bearer token (supabase/README.md, "Contract").
-    func request(function name: String, body: Data, timeout: TimeInterval) -> URLRequest {
+    /// Of `attestHeaders`, only the two App Attest names are set, so nothing
+    /// passed in can replace the key or add another header.
+    func request(
+        function name: String,
+        body: Data,
+        timeout: TimeInterval,
+        attestHeaders: [String: String] = [:]
+    ) -> URLRequest {
         var request = URLRequest(url: functionURL(name), timeoutInterval: timeout)
         request.httpMethod = "POST"
         request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        for name in [AttestHeaders.keyID, AttestHeaders.assertion] {
+            if let value = attestHeaders[name] { request.setValue(value, forHTTPHeaderField: name) }
+        }
         return request
     }
 

@@ -141,9 +141,9 @@ struct ContractTests {
 
     // MARK: - One request builder
 
-    @Test func onlyEdgeConfigBuildsARequest() throws {
+    @Test func onlyEdgeConfigBuildsARequestOrSetsAHeader() throws {
         // `EdgeConfig.request` puts the key on `apikey` alone; a request
-        // built anywhere else could carry it some other way.
+        // built, or a header set, anywhere else could carry it some other way.
         let sources = Self.packageRoot.appending(path: "Sources/WSIEServices")
         let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
             .compactMap { $0 as? URL }
@@ -151,7 +151,9 @@ struct ContractTests {
         #expect(files.count > 10, "the scan found the sources")
         for file in files where file.lastPathComponent != "EdgeConfig.swift" {
             let text = try String(contentsOf: file, encoding: .utf8)
-            #expect(!text.contains("URLRequest(") && !text.contains("URLRequest.init"), "\(file.lastPathComponent)")
+            for banned in ["URLRequest(", "URLRequest.init", "setValue(", "addValue(", "allHTTPHeaderFields"] {
+                #expect(!text.contains(banned), "\(file.lastPathComponent): \(banned)")
+            }
         }
     }
 }

@@ -297,6 +297,18 @@ struct TelemetryTests {
         #expect(TelemetryClient.defaultRetryAfter == 60)
     }
 
+    @Test(arguments: ["-5", "Fri, 15 Jan 2027 07:00:00 GMT"])
+    func aRetryAfterInThePastDoesNotWait(_ retryAfter: String) async {
+        // A negative count, or a date an hour before `now`: no wait, no trap.
+        let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": retryAfter])
+        let transport = StubTransport([limited], fallback: Self.ok)
+        let telemetry = client(transport: transport)
+        await telemetry.record(event())
+        #expect(await telemetry.flush() == .deferred)
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        #expect(transport.callCount == 2)
+    }
+
     @Test func aClockMovedBackWithinTheDayEndsAShortWait() async {
         // A minute window's 429, then the clock goes back an hour: the wait
         // was a minute from the 429, so it is over, not an hour longer.

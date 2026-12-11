@@ -211,7 +211,8 @@ public actor TelemetryClient: TelemetryRecording {
                 return finish(.deferred)
             case .rateLimited(let wait):
                 let now = clock.now()
-                rateLimit = now..<now.addingTimeInterval(min(wait, longestWait(at: now)))
+                // Clamped here so no `Retry-After` can make the range trap.
+                rateLimit = now..<now.addingTimeInterval(max(0, min(wait, longestWait(at: now))))
                 return finish(.deferred)
             case .keyRefused:
                 // About the build's key, not this batch: keep it, uncounted.

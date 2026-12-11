@@ -165,8 +165,13 @@ Contract notes (not compile risks)
   anon key: search throws `notConfigured` (Apple Maps), registration keeps
   the key with no back-off, and telemetry keeps the batch without counting
   an attempt (while the gateway refuses, each flush sends one request).
-  `wsie_event` has no App Attest, so every 401 it sends is the gateway's. No build with search reaches testers before the smoke run's
-  gateway check passes (supabase/README.md, setup step 5).
+  `wsie_event` has no App Attest, so every 401 it sends is the gateway's.
+  Reading a gateway 401 as "no key" hides its cause in the app: a gateway
+  that refuses `apikey` alone looks the same as a build without a key.
+  Owner: the edge-function owner. Settled when the smoke run's gateway
+  check passes (supabase/README.md, setup step 5); from then a gateway 401
+  can only mean a wrong key in the build. No build with search reaches
+  testers before that check passes.
 - `wsie_nearby` takes every diet word as `qualifiers: [String]`. The client
   sends each active word the function accepts, in catalogue preset order,
   and reports the rest in `unappliedQualifiers`. The function no longer

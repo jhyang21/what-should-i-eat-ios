@@ -95,10 +95,7 @@ public struct YelpEdgeProvider: RestaurantProvider {
         headers: [String: String],
         config: EdgeConfig
     ) async throws -> (Data, HTTPURLResponse) {
-        var request = config.request(function: Self.functionName, body: body, timeout: Self.timeout)
-        for (name, value) in headers.sorted(by: { $0.key < $1.key }) {
-            request.setValue(value, forHTTPHeaderField: name)
-        }
+        let request = config.request(function: Self.functionName, body: body, timeout: Self.timeout, attestHeaders: headers)
         do {
             return try await transport.send(request)
         } catch {
