@@ -481,7 +481,9 @@ These rules are enforced by checks, not by review.
 - **Tour.** `UITests/TourRegistry.swift` lists one line per state. The tour
   launches each state, saves a PNG and the accessibility tree, and runs
   `performAccessibilityAudit()` against the waiver list (section 9). It
-  scrolls each page until a drag leaves the `tour.end` line in place, then
+  scrolls each page until a drag leaves the `tour.end` line in place,
+  measuring each step from where the screen was shown (the audit can
+  scroll the page and leave it moved), then
   checks that line is on screen and clear of the pinned action bar
   (`pinned.action.bar`). The `coveredEnd` gallery page lays the bar over
   its end line on purpose, and the tour fails unless the check reports it.

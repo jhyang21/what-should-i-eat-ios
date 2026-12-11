@@ -21,8 +21,9 @@ final class ScreenshotTour: XCTestCase {
     /// Stops a page that never reaches its bottom from looping. A guard,
     /// not a budget: the longest page at AX3 is well under it.
     private static let maxScreensPerState = 40
-    /// Points the end line may move between screens and still count as
-    /// "the page did not move". Under one point: rounding, not a scroll.
+    /// Points the end line may move across a drag, or between two screens,
+    /// and still count as "the page did not move". Under one point:
+    /// rounding, not a scroll.
     private static let stillTolerance: CGFloat = 1
     /// Points the end line may overlap the pinned bar and still count as
     /// clear of it: rounding, not a covered line.
@@ -41,6 +42,11 @@ final class ScreenshotTour: XCTestCase {
     /// instead of skipping content.
     private static let dragHold: TimeInterval = 0.4
     private static let dragPress: TimeInterval = 0.05
+    /// Drags allowed for one step. The audit can scroll the page back to the
+    /// same point on every screen, as far as the top (screenshots run
+    /// 48702113627, gallery-dish), so getting back takes one drag per screen
+    /// already shown, and one more steps down. A guard.
+    private static let maxDragsPerStep = maxScreensPerState + 1
 
     @MainActor
     func testTour() throws {
@@ -95,22 +101,8 @@ final class ScreenshotTour: XCTestCase {
         // Kept apart from auditLog: contact_sheet.py counts every line of
         // <state>.audit.txt as an audit issue.
         var scrollLog: [String] = []
-        var previousEndY: CGFloat?
         var reachedBottom = false
         for screen in 1...Self.maxScreensPerState {
-            // The page is at its bottom when a drag leaves the end line where
-            // it was. Pixels cannot tell: the scroll bar is still fading at
-            // the bottom, so two screens there differ (screenshots run
-            // 48675867887, gallery-colors ran to the screen limit).
-            let endY = end.exists ? end.frame.minY : nil
-            // No end line: one screen is enough to show the page; the
-            // failure is reported below.
-            if endY == nil && screen > 1 { break }
-            if let endY, let previousEndY, abs(endY - previousEndY) < Self.stillTolerance {
-                reachedBottom = true
-                break
-            }
-            previousEndY = endY
             let shot = XCUIScreen.main.screenshot()
             let png = shot.pngRepresentation
             let stem = "\(state.name)-\(String(format: "%02d", screen))"
@@ -120,18 +112,24 @@ final class ScreenshotTour: XCTestCase {
             attachment.lifetime = .keepAlways
             add(attachment)
 
+            let shownY = end.exists ? end.frame.minY : nil
             auditLog += audit(app, state: state.name, screen: stem, ledger: ledger)
-            // At AX3 drags stopped short of the bottom with the end line off
-            // screen (screenshots run 48685613226, eight states). Logs whether
-            // the audit leaves the layout moved when the drag starts.
-            if let endY {
-                let afterAudit = end.exists ? end.frame.minY : nil
-                scrollLog.append("\(stem): end line y \(endY) before the audit, \(afterAudit.map { "\($0)" } ?? "gone") after")
+            // No end line: one screen is enough to show the page; the
+            // failure is reported below.
+            guard let shownY else { break }
+            // The audit can scroll the page and leave it moved (screenshots
+            // run 48702113627: 21 of 46 AX3 screens, each page back to one
+            // fixed point), so the step is measured from where this screen
+            // was shown, not from where the audit left the page.
+            scrollLog.append("\(stem): end line y \(shownY) when shown, \(end.frame.minY) after the audit")
+            guard let nextY = stepDown(app, end: end, from: shownY) else {
+                XCTFail("\(stem): \(Self.maxDragsPerStep) drags did not move the page a step down")
+                break
             }
-
-            let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
-            let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
-            start.press(forDuration: Self.dragPress, thenDragTo: stop, withVelocity: .slow, thenHoldForDuration: Self.dragHold)
+            if abs(nextY - shownY) < Self.stillTolerance {
+                reachedBottom = true
+                break
+            }
         }
 
         if !end.exists {
@@ -152,6 +150,28 @@ final class ScreenshotTour: XCTestCase {
         let summary = auditLog.isEmpty ? ["no issues"] : auditLog
         save(summary.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).audit.txt"))
         save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
+    }
+
+    /// Drags until the end line sits above `shownY` (the next screen) or a
+    /// drag leaves it in place (the bottom). Stopping at the first drag past
+    /// `shownY` keeps a step to one drag at most, so screens still overlap.
+    /// Pixels cannot tell the bottom: the scroll bar is still fading there,
+    /// so two screens differ (screenshots run 48675867887). Returns where the
+    /// end line stopped, or nil if neither happened in `maxDragsPerStep` drags.
+    @MainActor
+    private func stepDown(_ app: XCUIApplication, end: XCUIElement, from shownY: CGFloat) -> CGFloat? {
+        var y = end.frame.minY
+        for _ in 1...Self.maxDragsPerStep {
+            let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
+            let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
+            start.press(forDuration: Self.dragPress, thenDragTo: stop, withVelocity: .slow, thenHoldForDuration: Self.dragHold)
+            let after = end.frame.minY
+            if abs(after - y) < Self.stillTolerance || after < shownY - Self.stillTolerance {
+                return after
+            }
+            y = after
+        }
+        return nil
     }
 
     enum EndLineProblem: String {
