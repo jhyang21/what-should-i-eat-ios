@@ -278,6 +278,22 @@
    },
    "sometimes": [
     "mirchi_ka_salan"
+   ],
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "mirchi_ka_salan"
+     ],
+     "source": "Bawarchi Biryanis, Edison, NJ: https://www.bawarchiedison.com/Our_Menu: Chicken Dum Biryani; all biryani dishes are served with Raitha (Yogurt Dip) and Mirchi Ka salan alongside"
+    },
+    {
+     "kind": "us_menu",
+     "for": [
+      "mirchi_ka_salan"
+     ],
+     "source": "Mayuri, Seattle, WA: https://mayuriseattle.com/menu/: Chicken Dum Biryani; dum-cooked over sealed pots, every order comes with raita and mirchi ka salan"
+    }
    ]
   },
   {

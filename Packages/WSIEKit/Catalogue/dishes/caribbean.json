@@ -83,6 +83,15 @@
    ],
    "sometimes": [
     "rice_and_peas"
+   ],
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "rice_and_peas"
+     ],
+     "source": "Likkle More Jerk, Brooklyn, NY: https://www.dekalbmarkethall.com/likkle-more-jerk: Jerk Chicken, served with choice of rice & peas, white rice or waffle and cold slaw"
+    }
    ]
   },
   {
@@ -229,6 +238,15 @@
     "chicken_bouillon",
     "rice_and_peas"
    ],
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "rice_and_peas"
+     ],
+     "source": "Likkle More Jerk, Brooklyn, NY: https://www.dekalbmarkethall.com/likkle-more-jerk: Curry Goat, served with choice of rice & peas or white rice & cold slaw"
+    }
+   ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
@@ -311,13 +329,17 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
+    "egg",
+    "dairy",
     "soy",
     "meat",
     "poultry",
     "pork",
     "beef"
    ],
-   "equipment": [],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -340,10 +362,8 @@
    "claims": [
     "sesame_free",
     "nut_free",
+    "halal",
     "kosher"
-   ],
-   "sometimes": [
-    "festival"
    ]
   },
   {
@@ -397,13 +417,7 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [
-    "egg",
-    "soy",
-    "shellfish",
-    "poultry",
-    "beef"
-   ],
+   "crossContact": [],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
@@ -425,12 +439,16 @@
     "panel": null
    },
    "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
    "sometimes": [
-    "salt_pork",
-    "fried_dumpling"
+    "salt_pork"
    ]
   },
   {

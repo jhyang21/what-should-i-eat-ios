@@ -46,7 +46,7 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
 | `slots`, `attr`, `seasons`, `popularity`, `availability` | see below |
 | `textures` | 1–3 from `enums.json` that a diner would name first |
 | `proteins` | the main protein(s); `none` alone for dishes without one. Each protein must come from a listed ingredient. `other_meat` is any land-animal meat that is not beef, pork, lamb or goat (rabbit, venison, bison, camel); it needs an ingredient with `meat`. |
-| `ingredients`, `sometimes`, `mayContain`, `crossContact`, `equipment`, `crossContactChecked`, `adaptable`, `absentChecked`, `claims` | see "Ingredients and allergens". `sometimes` and `crossContactChecked` are optional and default to empty. `equipment` is required, even when empty. |
+| `ingredients`, `sometimes`, `sources`, `mayContain`, `crossContact`, `equipment`, `crossContactChecked`, `adaptable`, `absentChecked`, `claims` | see "Ingredients and allergens". `sometimes`, `sources` and `crossContactChecked` are optional and default to empty. `equipment` is required, even when empty. |
 | `search` | see "Search terms" |
 | `imageKey` | `dish/<id>` |
 | `blurb` | one plain line, 80 characters at most, about what is in it and how it eats. No diet words, no "safe", "free of", "-free", "certified", "halal" or "kosher". |
@@ -186,6 +186,21 @@ Ingredient ids that some kitchens add and others do not: lard in the tortillas, 
 Use `sometimes` before a bare class in `mayContain` whenever one ingredient explains the variation.
 
 A variant ordered under another name ("chicken alfredo") or an add-on the diner must ask for (extra bacon, soy milk) is not a `sometimes` ingredient; what some kitchens plate unasked is (README rule 11, base order).
+
+### `sources`
+
+A side some kitchens plate with the dish (cornbread with red beans, salan with biryani, a cookie on the crème brûlée) goes in `sometimes` only when a US restaurant's own menu, opened and read, shows the pair. A recipe, an encyclopedia, an article, a listing or review site, or a search snippet does not count: those say what cooks can serve, not what restaurants plate. Record each menu read:
+
+```json
+"sources": [{"kind": "us_menu", "for": ["rice_and_peas"],
+             "source": "<US restaurant, city, ST: the address read: the menu line>"}]
+```
+
+- `kind` comes from `enums.json` `sourceKinds`; each kind says what counts and whether it proves a side (`provesSide`). `us_menu` is the only kind.
+- `for` names ids the dish lists or has in `sometimes`.
+- `source` names the page read and carries its URL, for every kind.
+- The checker requires an entry only for a side that is a dish of its own (its record names the dish in `dish`: rice and peas, cornbread, festival), since that is the side most easily added from a recipe (`side-source`). The rule binds every side; the reviewer checks the rest.
+- A side with no menu read stays out of the dish. When a review asked for it, its finding in `reviews/findings.json` stays open until a menu turns up.
 
 ### `mayContain`
 

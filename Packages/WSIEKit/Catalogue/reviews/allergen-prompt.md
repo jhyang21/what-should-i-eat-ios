@@ -47,7 +47,8 @@ For each dish, one at a time:
 3. Check the record's promises as well: an ingredient record whose classes miss something; an `adaptable` entry a
    kitchen cannot really honour (a `leave_off` item cooked into the dish, `kitchen_version` sources that are not
    the place's own menu or do not show the whole version); an `absentChecked` entry the typical recipe does use; a
-   `crossContactChecked` entry that hides a class the equipment adds.
+   `crossContactChecked` entry that hides a class the equipment adds; a `sometimes` side with no `us_menu` entry in
+   `sources` (a US restaurant's own menu that plates it with the dish).
 4. Write `checked`: one line, in your own words, naming what you checked for this dish.
 5. Write one finding for each problem. A finding asks for a stricter status than the dish has now, never a looser
    one. A problem that is not about one class (a wrong ingredient, a false promise) is a finding with `class` and

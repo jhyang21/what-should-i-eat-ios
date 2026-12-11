@@ -695,7 +695,9 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
+    "gluten_free",
     "egg_free",
+    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -718,7 +720,6 @@
    "sometimes": [
     "white_wine",
     "parmesan",
-    "baguette",
     "pesto"
    ],
    "adaptable": []
@@ -769,6 +770,15 @@
    "sometimes": [
     "almond",
     "cookie"
+   ],
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "cookie"
+     ],
+     "source": "Portland City Grill, Portland, OR: https://www.portlandcitygrill.com/menu/dessert-rpcg: Vanilla Bean Crème Brûlée, caramelized custard, with Lord Bergamot and Vanilla Bean Shortbread Cookie, fresh seasonal berries"
+    }
    ],
    "mayContain": [],
    "crossContact": [],

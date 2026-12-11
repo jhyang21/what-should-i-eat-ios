@@ -133,6 +133,8 @@
    ],
    "mayContain": [],
    "crossContact": [
+    "gluten",
+    "soy",
     "fish",
     "shellfish",
     "meat",
@@ -181,7 +183,6 @@
     ]
    },
    "sometimes": [
-    "baguette",
     "milk"
    ]
   },
@@ -581,30 +582,25 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
+    "dairy",
+    "egg",
+    "soy",
     "fish",
     "shellfish",
-    "dairy",
-    "soy",
     "meat",
     "poultry",
     "pork",
-    "beef"
+    "beef",
+    "animal_product"
    ],
    "equipment": [
     "fryer"
    ],
-   "adaptable": [
-    {
-     "remove": [
-      "aioli"
-     ],
-     "ask": "leave_off",
-     "note": "Aioli comes in a bowl on the side for dipping (Kitchen Confidante's recipe); ask for the peppers without it."
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
+    "vegan",
     "sesame_free",
     "nut_free",
     "halal",
@@ -625,10 +621,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "sometimes": [
-    "aioli"
-   ]
+   }
   },
   {
    "id": "gazpacho",

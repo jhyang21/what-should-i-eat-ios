@@ -792,7 +792,7 @@
       "mayContain": ["egg"],
       "equipment": ["fryer"],
       "dish": {"id": "festival"},
-      "notes": "Jamaican fried sweet cornmeal dumpling, the usual side for fried and escovitch fish (Wikipedia, Festival (food); Jamaicans.com escovitch fish). The dish festival holds its recipe."
+      "notes": "Jamaican fried sweet cornmeal dumpling. The dish festival holds its recipe. No dish names it as a side: no US menu read shows it beside escovitch fish."
     },
     {"id": "feta", "name": "Feta", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Greek feta is traditionally set with lamb or kid rennet; brands vary (Président uses animal lipase, Dodoni is vegetarian)."},
     {"id": "file_powder", "name": "Filé powder", "classes": []},
@@ -851,7 +851,7 @@
       "classes": ["gluten"],
       "mayContain": ["dairy", "animal_product"],
       "equipment": ["fryer"],
-      "notes": "Jamaican fried dumpling (johnny cake), served with ackee and saltfish: flour, baking powder, salt and water, deep-fried. Many cooks rub in butter (Jessica in the Kitchen; Jamaican Foods and Recipes), so dairy is a may-contain. Festival is the sweet cornmeal kind."
+      "notes": "Jamaican fried dumpling (johnny cake). No dish names it as a side: no US menu read shows it beside ackee and saltfish. Flour, baking powder, salt and water, deep-fried. Many cooks rub in butter (Jessica in the Kitchen; Jamaican Foods and Recipes), so dairy is a may-contain. Festival is the sweet cornmeal kind."
     },
     {"id": "fried_pita", "name": "Fried pita", "classes": ["gluten"], "equipment": ["fryer"], "notes": "Pita pieces deep-fried crisp, as in fattoush; cooks prefer frying to baking (The Mediterranean Dish, Feasting at Home)."},
     {
@@ -1335,7 +1335,7 @@
       "id": "mirchi_ka_salan",
       "name": "Mirchi ka salan",
       "classes": ["peanut", "sesame"],
-      "notes": "Hyderabadi chili curry served with dum biryani (Paradise Biryani Pointe, Bawarchi). Its gravy is ground from peanuts, sesame seeds and dried coconut (Indian Healthy Recipes; Veg Recipes of India)."
+      "notes": "Hyderabadi chili curry served with dum biryani on US menus (Bawarchi Biryanis, Edison NJ; Mayuri, Seattle WA; the dishes' sources). Its gravy is ground from peanuts, sesame seeds and dried coconut (The Delicious Crescent, a US recipe blog; Manjula's Kitchen)."
     },
     {"id": "mirin", "name": "Mirin", "classes": ["alcohol"], "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."},
     {
@@ -1367,7 +1367,7 @@
       "name": "Mojo dip",
       "classes": [],
       "mayContain": ["meat", "pork", "animal_product"],
-      "notes": "Mojo served in a cup on the side for dipping, as with tostones (Mojo Cuban Kitchen, Tucson; Soul de Cuba Cafe, New Haven). The same sauce as mojo, so lard is a may-contain; it is not cooked in, so a diner can leave it off."
+      "notes": "Mojo served in a cup on the side for dipping. The same sauce as mojo, so lard is a may-contain; it is not cooked in, so a diner can leave it off. No dish names it yet: no US menu read shows it beside tostones."
     },
     {"id": "molasses", "name": "Molasses", "classes": []},
     {
@@ -1387,7 +1387,14 @@
     },
     {"id": "mozzarella", "name": "Mozzarella", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Imported Italian and buffalo mozzarella may be set with calf rennet; most US mozzarella uses microbial or fermentation-made chymosin."},
     {"id": "msg", "name": "MSG", "classes": []},
-    {"id": "muhammara", "name": "Muhammara", "classes": ["gluten", "tree_nut"], "mayContain": ["dairy", "egg", "soy", "sesame", "animal_product", "animal_rennet"], "base": true, "dish": {"id": "muhammara", "without": ["pita"]}, "notes": "Walnuts and breadcrumbs (plain_breadcrumbs carries the may-contains)."},
+    {
+      "id": "muhammara",
+      "name": "Muhammara",
+      "classes": ["tree_nut"],
+      "base": true,
+      "dish": {"id": "muhammara", "without": ["pita"]},
+      "notes": "Walnuts and red peppers. Many recipes thicken it with breadcrumbs (Wikipedia, Muhammara; Love and Lemons); whether US restaurants do waits on the allergen reviewer, so the dish does not list them and this record, its twin, carries no gluten."
+    },
     {"id": "mung_bean", "name": "Mung bean", "classes": []},
     {"id": "mushroom", "name": "Mushroom", "classes": []},
     {"id": "mussel", "name": "Mussel", "classes": ["shellfish", "animal_product"]},

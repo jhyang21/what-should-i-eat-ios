@@ -1280,7 +1280,9 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
+    "gluten_free",
     "egg_free",
+    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1302,10 +1304,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "sometimes": [
-    "baguette"
-   ]
+   }
   },
   {
    "id": "bruschetta",
@@ -1929,6 +1928,9 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free"
@@ -1950,7 +1952,6 @@
     "panel": null
    },
    "sometimes": [
-    "cookie",
     "pistachio",
     "almond"
    ]

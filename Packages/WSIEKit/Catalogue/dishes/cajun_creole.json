@@ -343,6 +343,15 @@
     "worcestershire",
     "cornbread"
    ],
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "cornbread"
+     ],
+     "source": "Flying Mango, Des Moines, IA: https://places.singleplatform.com/flying-mango/menu: Red Beans & Rice, a meaty version of a Louisiana staple, served with cornbread"
+    }
+   ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
@@ -728,6 +737,22 @@
    "sometimes": [
     "saltine_cracker",
     "chicken_liver"
+   ],
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "saltine_cracker"
+     ],
+     "source": "BB's Tex-Orleans, Beaumont, TX: https://bbstexorleans.com/locations/beaumont/: Smoked Boudin Link, fresh from The Best Stop, with Creole mustard, queso, and saltines"
+    },
+    {
+     "kind": "us_menu",
+     "for": [
+      "saltine_cracker"
+     ],
+     "source": "The Cajun Cafe, Jonesboro, AR: https://places.singleplatform.com/the-cajun-cafe-1/menu: Boudin, homemade Cajun boudin served with crackers and homemade remoulade"
+    }
    ]
   },
   {

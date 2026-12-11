@@ -62,6 +62,7 @@ VOCAB_SHAPES = {
         "attributes": [{"id": str, "min": int, "max": int, "scale": str}, ...],
         "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}, ...],
         "asks": [{"id": str, "means": str, "allowsBase": bool, "minSources": int, "manyItems": bool}, ...],
+        "sourceKinds": [{"id": str, "means": str, "provesSide": bool}, ...],
         "coverage": {"floor": int, "floorPresets": [str, ...], "counts": [str, ...], "slotCounts": {str: [str, ...]},
                      "cuisinesPerSlot": int, "tierAFormats": int,
                      "exceptions": [{"slot": str, "preset": str, "floor": int, "owner": str, "condition": str,
@@ -201,11 +202,13 @@ MAYC = E["cuisineMayContain"]
 ADAPT_CLASSES = {c for p in PRESETS.values() if p["adaptableAllowed"] for c in p["excludes"]}
 ASKS = {a["id"]: a for a in E["asks"]}  # each ask's rules: allowsBase, minSources, manyItems
 BASE_ASKS = " or ".join(k for k, v in ASKS.items() if v["allowsBase"]) or "no ask"
+SOURCE_KINDS = {k["id"]: k for k in E["sourceKinds"]}  # what each kind of dish source is, and whether it proves a side
+SIDE_KINDS = " or ".join(k for k, v in SOURCE_KINDS.items() if v["provesSide"]) or "no kind"
 
 KEYS = {"id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures", "proteins", "seasons",
         "popularity", "availability", "ingredients", "mayContain", "crossContact", "adaptable", "absentChecked", "claims", "search",
-        "imageKey", "blurb", "review", "sometimes", "crossContactChecked", "equipment", "alcoholic"}
-OPTIONAL = {"seasons", "sometimes", "crossContactChecked", "alcoholic"}  # alcoholic: on drinks only (rule drink)
+        "imageKey", "blurb", "review", "sometimes", "crossContactChecked", "equipment", "alcoholic", "sources"}
+OPTIONAL = {"seasons", "sometimes", "crossContactChecked", "alcoholic", "sources"}  # alcoholic: on drinks only (rule drink)
 # recipe variation in these classes must name the ingredient (sometimes), never a bare mayContain class
 NAMED_ONLY = {"meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal", "nonkosher_fish", "nonkosher_meat"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -700,6 +703,32 @@ def check_dish(d, cuisine, ship, err, ledger):
         elif i in ab:
             err("sometimes", f"{i!r} is in both sometimes and absentChecked")
     so = [i for i in so if i in INGS and i not in ings]
+    # sources: pages an editor read for a side plated with the dish. A side that is a dish of its own (rice and peas
+    # beside jerk chicken) is easy to add from a recipe or a search snippet, so in sometimes it needs an entry of a kind
+    # that proves a side (enums.json sourceKinds): a US restaurant's own menu showing the pair (side-source).
+    srcs, proven = d.get("sources", []), set()
+    if not isinstance(srcs, list):
+        err("side-source", "sources must be a list")
+        srcs = []
+    for s in srcs:
+        if (not isinstance(s, dict) or set(s) != {"kind", "for", "source"} or not str_list(s["for"]) or not s["for"]
+                or len(set(s["for"])) != len(s["for"]) or not isinstance(s["source"], str)):
+            err("side-source", "each sources entry is {kind, for: [ids], source}; for holds no repeats")
+            continue
+        kind = SOURCE_KINDS.get(s["kind"])
+        if kind is None:
+            err("side-source", f"source kind {s['kind']!r} is not in enums.json sourceKinds")
+        elif not re.search(r"https?://\S", s["source"]):
+            err("side-source", f"a {s['kind']} source names the place, its city and state, and the address of the page read")
+        elif kind["provesSide"]:
+            proven |= set(s["for"])
+        for i in s["for"]:
+            if i not in ings and i not in so:
+                err("side-source", f"sources names {i!r}, which the dish neither lists nor has in sometimes")
+    for i in so:
+        if isinstance(INGS[i].get("dish"), dict) and i not in proven:
+            err("side-source", f"{i!r} is the dish {INGS[i]['dish']['id']} served beside this one; name it in a sources "
+                f"entry of a kind that proves a side ({SIDE_KINDS})")
     ad = d.get("adaptable", [])
     if not isinstance(ad, list):
         err("adaptable", "adaptable must be a list")
@@ -1931,6 +1960,17 @@ BAD = [
     ("composite", _set(["name"], "Biscuits and sausage gravies")),  # the -ies form of a base name still says it
     # twin: the cornbread record must carry what the dish cornbread derives; brown_rice must state its dish
     ("twin", _set(["id"], "cornbread")),
+    # side-source: a twin side in sometimes needs a source of a kind that proves a side, naming it
+    ("side-source", _set(["sometimes"], ["cornbread"])),
+    ("side-source", _many(_set(["sometimes"], ["cornbread"]),
+                          _set(["sources"], [{"kind": "us_recipe", "for": ["cornbread"], "source": ONE_SOURCE[0]}]))),
+    ("side-source", _many(_set(["sometimes"], ["cornbread"]),
+                          _set(["sources"], [{"kind": "us_menu", "for": ["cornbread"], "source": "A Place, Austin, TX"}]))),
+    ("side-source", _set(["sources"], [{"kind": "us_menu", "for": ["cornbread"], "source": ONE_SOURCE[0]}])),
+    ("side-source", _set(["sources"], [{"kind": "us_menu", "for": "cornbread", "source": ONE_SOURCE[0]}])),
+    ("side-source", _set(["sources"], {})),
+    ("side-source", _many(_set(["sometimes"], ["cornbread"]),
+                          _set(["sources"], [{"kind": "us_menu", "for": ["cornbread", "cornbread"], "source": ONE_SOURCE[0]}]))),
     ("twin", _set(["id"], "brown-rice")),
     ("may-contain", _many(_set(["id"], "hummus"), _set(["mayContain"], 5))),  # a twin dish's bad field reports, not crashes
     ("claims", _set(["crossContact"], ["gluten"])),  # a shared fryer fails gluten_free, an allergy preset
@@ -2232,6 +2272,9 @@ BY_CUISINE_BASE = [c for c in BY_CUISINE["shares"] if c not in classes_of(GOOD["
 BAD += [(f"equipment:{BY_CUISINE['id']}", _many(_set(["cuisines"], [next(iter(BY_CUISINE["sharesByCuisine"]))]),
                                                 _set(["equipment"], [BY_CUISINE["id"]]),
                                                 _set(["crossContact"], BY_CUISINE_BASE)))]
+# a twin side in sometimes, with the US menu read that shows it on the plate
+GOOD_EXTRA["side_source"] = _many(_set(["name"], "Bean test bowl"), _set(["sometimes"], ["cornbread"]),
+                                  _set(["sources"], [{"kind": "us_menu", "for": ["cornbread"], "source": ONE_SOURCE[0]}]))
 # a sometimes id may carry the marker: kitchens that add the bacon leave it off on request
 GOOD_EXTRA["sometimes_ask"] = _many(_set(["name"], "Bean test bowl"), _set(["sometimes"], ["bacon"]),
                                     _set(["adaptable"], [{"remove": ["bacon"], "ask": "leave_off", "note": "no bacon"}]))

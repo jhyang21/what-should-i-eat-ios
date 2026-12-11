@@ -2072,8 +2072,7 @@
     "chili_pepper",
     "lemon",
     "salt",
-    "pita",
-    "plain_breadcrumbs"
+    "pita"
    ],
    "sometimes": [],
    "mayContain": [],
@@ -2083,6 +2082,9 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
     "fish_free",
     "shellfish_free",
     "halal",
