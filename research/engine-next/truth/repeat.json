@@ -1,0 +1,635 @@
+{
+"personas": {
+"p02": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p03": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p04": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p06": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p07": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p10": {
+"habit": true,
+"routines": [
+[
+"Mon",
+"red-beans-and-rice"
+]
+],
+"staples": [
+"sweet-tea"
+],
+"tolerance": {
+"1": 0.16666666666666666,
+"14": 1.0,
+"3": 0.5,
+"7": 0.8333333333333334
+},
+"variety": false
+},
+"p11": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p13": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p14": {
+"habit": true,
+"routines": [
+[
+"Sun",
+"rice-and-peas"
+]
+],
+"staples": [
+"rice-and-peas"
+],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p15": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p17": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p18": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p19": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p20": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p21": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p23": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p26": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p28": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p29": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p30": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.16666666666666666,
+"14": 1.0,
+"3": 0.5,
+"7": 0.8333333333333334
+},
+"variety": false
+},
+"p33": {
+"habit": true,
+"routines": [],
+"staples": [
+"chana-masala",
+"hummus"
+],
+"tolerance": {
+"1": 0.5,
+"14": 1.0,
+"3": 0.6666666666666666,
+"7": 1.0
+},
+"variety": false
+},
+"p34": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.16666666666666666,
+"14": 1.0,
+"3": 0.5,
+"7": 1.0
+},
+"variety": false
+},
+"p35": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p37": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.3333333333333333,
+"14": 1.0,
+"3": 0.6666666666666666,
+"7": 1.0
+},
+"variety": false
+},
+"p38": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p40": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p41": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p42": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p43": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p46": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p48": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p49": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p50": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p51": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p52": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.16666666666666666,
+"14": 1.0,
+"3": 0.5,
+"7": 0.8333333333333334
+},
+"variety": false
+},
+"p54": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p55": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p56": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p57": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p59": {
+"habit": true,
+"routines": [
+[
+"Fri",
+"chicken-lo-mein"
+]
+],
+"staples": [
+"chicken-lo-mein",
+"general-tsos-chicken"
+],
+"tolerance": {
+"1": 0.3333333333333333,
+"14": 1.0,
+"3": 0.6666666666666666,
+"7": 1.0
+},
+"variety": false
+},
+"p60": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 1.0,
+"3": 0.3333333333333333,
+"7": 0.6666666666666666
+},
+"variety": false
+},
+"p63": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 0.6666666666666666,
+"3": 0.0,
+"7": 0.3333333333333333
+},
+"variety": true
+},
+"p65": {
+"habit": true,
+"routines": [],
+"staples": [
+"platanos-fritos",
+"quesadilla-salvadorena"
+],
+"tolerance": {
+"1": 0.3333333333333333,
+"14": 1.0,
+"3": 0.6666666666666666,
+"7": 1.0
+},
+"variety": false
+},
+"p67": {
+"habit": true,
+"routines": [],
+"staples": [
+"avocado-toast",
+"cold-brew"
+],
+"tolerance": {
+"1": 0.6666666666666666,
+"14": 1.0,
+"3": 0.8333333333333334,
+"7": 1.0
+},
+"variety": false
+},
+"p68": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.3333333333333333,
+"14": 1.0,
+"3": 0.6666666666666666,
+"7": 1.0
+},
+"variety": false
+},
+"p69": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p70": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p71": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+},
+"p72": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 0.0,
+"14": 0.6666666666666666,
+"3": 0.16666666666666666,
+"7": 0.3333333333333333
+},
+"variety": true
+},
+"p74": {
+"habit": false,
+"routines": [],
+"staples": [],
+"tolerance": {
+"1": 1.0,
+"14": 1.0,
+"3": 1.0,
+"7": 1.0
+},
+"variety": false
+}
+}
+}

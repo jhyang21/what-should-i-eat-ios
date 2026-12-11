@@ -1,0 +1,392 @@
+{
+ "agreement": {
+  "habit": 6,
+  "low_agreement_share": 0.5102040816326531,
+  "mean_routines_jaccard": 0.8469387755102041,
+  "mean_staples_jaccard": 0.5224489795918368,
+  "personas_rated_by_both": 49,
+  "tolerance_within_one_step": 1.0,
+  "variety": 2
+ },
+ "personas": {
+  "p02": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 0
+  },
+  "p03": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 0
+  },
+  "p04": {
+   "low_agreement": true,
+   "routines_jaccard": 0.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p06": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 0
+  },
+  "p07": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 0
+  },
+  "p10": {
+   "low_agreement": false,
+   "routines_jaccard": 0.5,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 1
+  },
+  "p11": {
+   "low_agreement": true,
+   "routines_jaccard": 0.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 0
+  },
+  "p13": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p14": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p15": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p17": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p18": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p19": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p20": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p21": {
+   "low_agreement": true,
+   "routines_jaccard": 0.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p23": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p26": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p28": {
+   "low_agreement": true,
+   "routines_jaccard": 0.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 0
+  },
+  "p29": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.2,
+   "tolerance_gap": 1
+  },
+  "p30": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 1
+  },
+  "p33": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.4,
+   "tolerance_gap": 1
+  },
+  "p34": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 1
+  },
+  "p35": {
+   "low_agreement": true,
+   "routines_jaccard": 0.0,
+   "staples_jaccard": 0.5,
+   "tolerance_gap": 1
+  },
+  "p37": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p38": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p40": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p41": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p42": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p43": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p46": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p48": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p49": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 0
+  },
+  "p50": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p51": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p52": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 1
+  },
+  "p54": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p55": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p56": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p57": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p59": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.5,
+   "tolerance_gap": 0
+  },
+  "p60": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p63": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p65": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p67": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 1
+  },
+  "p68": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 0
+  },
+  "p69": {
+   "low_agreement": true,
+   "routines_jaccard": 0.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 0
+  },
+  "p70": {
+   "low_agreement": true,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p71": {
+   "low_agreement": true,
+   "routines_jaccard": 0.0,
+   "staples_jaccard": 0.0,
+   "tolerance_gap": 1
+  },
+  "p72": {
+   "low_agreement": false,
+   "routines_jaccard": 1.0,
+   "staples_jaccard": 1.0,
+   "tolerance_gap": 1
+  },
+  "p74": {
+   "missing_judge": true
+  }
+ },
+ "runs": {
+  "opus_00": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "opus_01": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "opus_02": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "opus_03": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "opus_04": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "opus_05": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "opus_06": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "opus_07": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "sonnet_00": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "sonnet_01": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "sonnet_02": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "sonnet_03": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "sonnet_04": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "sonnet_05": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "sonnet_06": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  },
+  "sonnet_07": {
+   "accepted": true,
+   "audit_pass": true,
+   "format_ok": true
+  }
+ }
+}

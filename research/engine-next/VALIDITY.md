@@ -143,9 +143,29 @@ sonnet only, and the haiku grading route is blocked (section 2). Repeat
 judges only read their run file and return their answer in their final
 report; they write nothing and run no code. A staple or routine counts only when both judges name it, and a
 persona whose judges disagree (Jaccard below 1/3 on staples or routines, or
-tolerance more than one step apart) has no repeat behaviour. The rating
-report gives the two-judge agreement rates; until the ratings run, the
-habit and variety families do not exist and no learning result is final.
+tolerance more than one step apart) has no repeat behaviour.
+
+**Repeat ratings, frozen 2026-12-10.** 16 runs (8 batches of 9 graded
+personas, opus and sonnet), files as hashed in amendment 4. Every run used
+only the Read tool, passed the method audit and gave a well-formed answer;
+the largest used about 199k tokens, under the 200k stop. Two-judge
+agreement (`truth/repeat_report.json`; the test set's report is private):
+
+| | dev (49 rated) | test (23 rated) |
+|---|---|---|
+| mean staples Jaccard | 0.52 | 0.50 |
+| mean routines Jaccard | 0.85 | 0.78 |
+| tolerance within one step | 1.00 | 1.00 |
+| low agreement (no repeat behaviour) | 51% | 52% |
+| habit / variety personas | 6 / 2 | 1 / 0 |
+
+Low agreement comes almost all from staples: opus named staples for most
+personas, sonnet for few (two sonnet runs named none in a batch). Where both
+named none, they agree, and the persona keeps its pooled tolerance curve
+with no staples. So repeat truth is thin: 6 habit personas in dev and 1 in
+test. A learning gain under repeat truth on the test set rests on very few
+people and is reported with that count. p73 and p74 have no grades and no
+repeat ratings.
 
 Simplifications: answers to questions do not reflect boredom, only
 acceptance does; the 3:1 guided-to-instant mix and the 1 to 3 day gaps are
