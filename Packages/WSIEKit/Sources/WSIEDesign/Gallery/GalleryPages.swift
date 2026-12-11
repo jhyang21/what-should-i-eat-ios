@@ -50,19 +50,17 @@ struct WSIEGalleryTypePage: View {
 // MARK: - Colors
 
 struct WSIEGalleryColorsPage: View {
-    private let columns = [GridItem(.adaptive(minimum: WSIESize.glyphHero), spacing: WSIESpace.s3, alignment: .leading)]
-
     var body: some View {
         WSIEGalleryPageFrame(page: .colors) {
             WSIEGallerySection(title: "Roles") {
-                LazyVGrid(columns: columns, alignment: .leading, spacing: WSIESpace.s3) {
+                WSIEFlowLayout(spacing: WSIESpace.s4, lineSpacing: WSIESpace.s3) {
                     ForEach(WSIEColor.all, id: \.name) { role in
                         swatch(role.color, name: role.name)
                     }
                 }
             }
             WSIEGallerySection(title: "Placemats") {
-                LazyVGrid(columns: columns, alignment: .leading, spacing: WSIESpace.s3) {
+                WSIEFlowLayout(spacing: WSIESpace.s4, lineSpacing: WSIESpace.s3) {
                     swatch(WSIEPlacemat.neutral, name: "neutral")
                     ForEach(WSIEPlacemat.cuisineIDs, id: \.self) { id in
                         swatch(WSIEPlacemat.color(forCuisine: id), name: id)
@@ -127,14 +125,20 @@ struct WSIEGalleryButtonsPage: View {
                     .environment(\.wsieForcePressed, true)
                     .accessibilityHint("Shown pressed")
                 WSIEPrimaryButton("Finding places", isLoading: true) {}
-                WSIEPrimaryButton("Directions", systemImage: WSIEIcon.directions, size: .compact) {}
+                WSIEPrimaryButton("Type a place", systemImage: WSIEIcon.forward, size: .compact) {}
             }
             WSIEGallerySection(title: "Secondary") {
                 WSIESecondaryButton("Help me choose") {}
                 WSIESecondaryButton("Help me choose") {}
                     .environment(\.wsieForcePressed, true)
                     .accessibilityHint("Shown pressed")
-                WSIESecondaryButton("Directions", systemImage: WSIEIcon.directions, size: .compact) {}
+                WSIESecondaryButton("Try again", systemImage: WSIEIcon.forward, size: .compact) {}
+            }
+            WSIEGallerySection(title: "Icon only") {
+                HStack(spacing: WSIESpace.s3) {
+                    WSIEIconButton(systemImage: WSIEIcon.directions, accessibilityLabel: "Directions to Thai Basil Kitchen", isPrimary: true) {}
+                    WSIEIconButton(systemImage: WSIEIcon.directions, accessibilityLabel: "Directions to Lotus Thai", isPrimary: false) {}
+                }
             }
             WSIEGallerySection(title: "Text") {
                 WSIETextButton("Undo", systemImage: WSIEIcon.undo) {}
@@ -359,11 +363,16 @@ struct WSIEGalleryPlacesPage: View {
                 WSIESourceHeader("From Apple Maps")
                 WSIEPlaceRow(
                     number: 1, name: "Corner Noodle House", meta: "0.5 mi · 10 min walk",
-                    isNearest: true, directionsTitle: "Directions", onDirections: {}
+                    isNearest: true, directionsLabel: "Directions to Corner Noodle House", onDirections: {}
                 ) { EmptyView() }
             }
             WSIEGallerySection(title: "Loading") {
                 WSIEPlaceRowSkeleton(accessibilityLabel: "Finding places")
+            }
+            WSIEGallerySection(title: "Loading on a card") {
+                WSIEPlaceRowSkeleton(accessibilityLabel: "Finding places on a card")
+                    .padding(.horizontal, WSIESpace.s3)
+                    .background(WSIEColor.surface, in: RoundedRectangle(cornerRadius: WSIERadius.tile, style: .continuous))
             }
             WSIEGallerySection(title: "Pins") {
                 HStack(spacing: WSIESpace.s3) {
@@ -385,20 +394,20 @@ struct WSIEGalleryPlaceRows: View {
             WSIEPlaceRow(
                 number: 1, name: "Thai Basil Kitchen", meta: "0.3 mi · 6 min walk · $$",
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
-                isNearest: true, directionsTitle: "Directions", onDirections: {}
+                isNearest: true, directionsLabel: "Directions to Thai Basil Kitchen", onDirections: {}
             ) { rating("128 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8 mi · 4 min drive · $",
                 metaAccessibilityLabel: "0.8 miles, 4 minute drive, inexpensive",
-                isNearest: false, directionsTitle: "Directions", onDirections: {},
+                isNearest: false, directionsLabel: "Directions to Siam Street Food and Noodle Bar on the Corner", onDirections: {},
                 save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
             ) { rating("42 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 3, name: "Lotus Thai", meta: "1.1 mi · 5 min drive · $$$",
                 closedLabel: "Closed now",
-                isNearest: false, directionsTitle: "Directions", onDirections: {}
+                isNearest: false, directionsLabel: "Directions to Lotus Thai", onDirections: {}
             ) { rating("9 reviews") }
         }
     }
@@ -503,6 +512,38 @@ struct WSIEGalleryMapPage: View {
                     .wsieText(WSIEType.headline)
                 WSIEGalleryPlaceRows(saved: $saved)
                 WSIEGalleryEnd()
+            }
+        }
+    }
+}
+
+// MARK: - Covered end (fixture)
+
+/// Breaks the pinned-bar rule on purpose: the bar is laid over the page
+/// instead of inset, and the page is at least one screen tall, so at the
+/// bottom the bar covers the end line. The tour passes only if its
+/// end-line check reports that (DesignDoc.md, section 10).
+struct WSIEGalleryCoveredEndPage: View {
+    @State private var screenHeight: CGFloat = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: WSIESpace.s6) {
+                WSIEGalleryHeading(page: .coveredEnd)
+                Text("A test page. The bar below covers the end line, and the screenshot tour must report it.")
+                    .wsieText(WSIEType.body)
+                Spacer(minLength: 0)
+                WSIEGalleryEnd()
+            }
+            .padding(.horizontal, WSIESize.screenMargin)
+            .padding(.vertical, WSIESpace.s4)
+            .frame(maxWidth: .infinity, minHeight: screenHeight, alignment: .topLeading)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { screenHeight = $0 }
+        .background(WSIEColor.background)
+        .overlay(alignment: .bottom) {
+            WSIEPinnedActionBar {
+                WSIEPrimaryButton("I'm having this") {}
             }
         }
     }

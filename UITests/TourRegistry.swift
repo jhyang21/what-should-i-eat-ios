@@ -9,22 +9,30 @@ struct TourState {
     /// The accessibility identifier that says the state is on screen.
     let readyIdentifier: String
     let check: (@MainActor (XCUIApplication) -> Void)?
+    /// True only for a fixture whose end line sits under the pinned bar on
+    /// purpose: the tour then requires the end-line check to report it.
+    var endLineIsCovered = false
 
     /// A component gallery page. `page` is a `WSIEGalleryPage` raw value;
     /// `scripts/lint_design.py` fails CI unless every page has one line here.
-    static func gallery(_ page: String, check: (@MainActor (XCUIApplication) -> Void)? = nil) -> TourState {
+    static func gallery(
+        _ page: String,
+        check: (@MainActor (XCUIApplication) -> Void)? = nil,
+        endLineIsCovered: Bool = false
+    ) -> TourState {
         TourState(
             name: "gallery-\(page)",
             launchArguments: [TourID.fixtureArgument, TourID.galleryFixture, TourID.galleryPageArgument, page],
             readyIdentifier: "gallery.\(page)",
-            check: check
+            check: check,
+            endLineIsCovered: endLineIsCovered
         )
     }
 }
 
 /// Strings shared with the app. The UI test target cannot import
-/// WSIEDesign; these mirror `WSIEGalleryRoute` and `WSIEGalleryID`, and
-/// `scripts/lint_design.py` checks they match.
+/// WSIEDesign; these mirror `WSIEGalleryRoute`, `WSIEGalleryID` and
+/// `WSIETourID`, and `scripts/lint_design.py` checks they match.
 enum TourID {
     static let fixtureArgument = "-uitest-fixture"
     static let galleryFixture = "gallery"
@@ -32,6 +40,7 @@ enum TourID {
     static let galleryIndex = "gallery.index"
     static let end = "tour.end"
     static let fonts = "gallery.fonts"
+    static let pinnedActionBar = "pinned.action.bar"
 }
 
 /// Every state the tour visits, one line each. A new screen state is one
@@ -58,6 +67,7 @@ enum TourRegistry {
         .gallery("places"),
         .gallery("states"),
         .gallery("map"),
+        .gallery("coveredEnd", endLineIsCovered: true),
     ]
 }
 

@@ -58,6 +58,40 @@ class ContrastReport(unittest.TestCase):
         with self.assertRaises(gen_tokens.TokenError):
             gen_tokens.contrast_report(tokens)
 
+    def test_edge_is_checked_against_its_fill(self):
+        # The pair that shipped at 2.6:1: an edge must meet 3:1 against the
+        # fill it outlines, not only against the page.
+        tokens = load_tokens()
+        tokens["color"]["light"]["accentEdge"] = "#9A6A12"
+        _, failures = gen_tokens.contrast_report(tokens)
+        self.assertTrue(any(f.startswith("light: accentEdge on accentFill ") for f in failures), failures)
+
+    def test_every_edge_is_paired_with_each_fill_as_ui(self):
+        tokens = load_tokens()
+        pairs = gen_tokens.edge_pairs(tokens)
+        made = {(p["fg"], p["bg"]) for p in pairs}
+        for edge in tokens["contrastEdges"]["edges"]:
+            for fill in edge["fills"]:
+                self.assertIn((edge["edge"], fill), made)
+        self.assertTrue(all(p["kind"] == "ui" for p in pairs))
+
+    def test_transparent_edge_is_not_drawn(self):
+        tokens = load_tokens()
+        report, failures = gen_tokens.contrast_report(tokens)
+        self.assertEqual(tokens["color"]["dark"]["accentEdge"][-2:], "00")
+        self.assertIn("| accentEdge on accentFill | ui 3.0:1 | 3.82 ok | not drawn |", report)
+        # An opaque edge that matches its fill is drawn and fails.
+        tokens["color"]["dark"]["accentEdge"] = tokens["color"]["dark"]["accentFill"]
+        _, failures = gen_tokens.contrast_report(tokens)
+        self.assertTrue(any(f.startswith("dark: accentEdge on accentFill ") for f in failures), failures)
+
+    def test_skeleton_must_be_seen_in_both_modes(self):
+        tokens = load_tokens()
+        tokens["color"]["dark"]["skeleton"] = tokens["color"]["dark"]["surfaceSunken"]
+        _, failures = gen_tokens.contrast_report(tokens)
+        self.assertTrue(any(f.startswith("dark: skeleton on ") for f in failures), failures)
+        self.assertGreaterEqual(gen_tokens.MIN_RATIO["shape"], 1.25)
+
     def test_unknown_role_is_rejected(self):
         tokens = load_tokens()
         tokens["contrastPairs"][0] = dict(tokens["contrastPairs"][0], fg="noSuchRole")

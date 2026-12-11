@@ -202,8 +202,28 @@ proves or disproves each one.
 1. `UITests/ScreenshotTour.swift:53` — `-UIPreferredContentSizeCategoryName
    UICTContentSizeCategoryAccessibilityXL` as a launch argument sets AX3
    for the app under test.
-2. `UITests/ScreenshotTour.swift:124` — `window.frame.contains(end.frame)`
+2. `UITests/ScreenshotTour.swift:155` — `window.frame.contains(end.frame)`
    is true when `tour.end` is on screen at the bottom of a page.
+3. `UITests/ScreenshotTour.swift:156` and `Components/States.swift:207` —
+   the pinned bar, made one element with `.accessibilityElement(children:
+   .contain)` and an identifier, shows in the tree with the bar's frame.
+   The `gallery-coveredEnd` state proves it: the tour fails unless the
+   end-line check reports the covered line there.
+4. `UITests/AuditWaivers.swift:31` — the seven `XCUIAccessibilityAuditType`
+   names (`.contrast` ... `.trait`), equality against `issue.auditType`,
+   and `rawValue`. A finding of another type logs as `unknown(<raw>)`.
+5. `UITests/AuditWaivers.swift:52` — `AuditWaivers.json` reaches the UI
+   test bundle as a resource (XcodeGen copies non-source files under
+   `UITests/`), found with `Bundle(for: ScreenshotTour.self)`.
+
+### Layout
+
+12. `Components/States.swift:106-109` — `onGeometryChange(for:of:action:)`
+    inside the map card's `ScrollView` reports the card's full height even
+    while the scroll view's frame is 0 high, so `.frame(maxHeight:)` grows
+    the card to fit and caps it at the screen. If the map page shows no
+    card, this is why. `Gallery/GalleryPages.swift:542` uses the same call
+    for the covered-end fixture.
 
 ### Views
 

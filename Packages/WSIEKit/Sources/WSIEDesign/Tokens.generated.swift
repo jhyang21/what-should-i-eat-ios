@@ -28,8 +28,8 @@ public nonisolated enum WSIEColor {
     public static var accentFill: Color { dynamicColor(light: 0xF4B63FFF, dark: 0xF4B63FFF) }
     /// light `#E5A52C` · dark `#E5A52C`
     public static var accentFillPressed: Color { dynamicColor(light: 0xE5A52CFF, dark: 0xE5A52CFF) }
-    /// light `#9A6A12` · dark `#F4B63F`
-    public static var accentEdge: Color { dynamicColor(light: 0x9A6A12FF, dark: 0xF4B63FFF) }
+    /// light `#7A520A` · dark `#F4B63F00`
+    public static var accentEdge: Color { dynamicColor(light: 0x7A520AFF, dark: 0xF4B63F00) }
     /// light `#241B12` · dark `#241B12`
     public static var onAccent: Color { dynamicColor(light: 0x241B12FF, dark: 0x241B12FF) }
     /// light `#855300` · dark `#F7C766`
@@ -56,6 +56,8 @@ public nonisolated enum WSIEColor {
     public static var onMapPin: Color { dynamicColor(light: 0xFFFCF6FF, dark: 0x1C1611FF) }
     /// light `#241B1266` · dark `#0000008C`
     public static var scrim: Color { dynamicColor(light: 0x241B1266, dark: 0x0000008C) }
+    /// light `#E3D7C2` · dark `#42372C`
+    public static var skeleton: Color { dynamicColor(light: 0xE3D7C2FF, dark: 0x42372CFF) }
 
     /// Every role by token name, in token order. For the component gallery.
     public static var all: [(name: String, color: Color)] {
@@ -81,6 +83,7 @@ public nonisolated enum WSIEColor {
             ("mapPin", mapPin),
             ("onMapPin", onMapPin),
             ("scrim", scrim),
+            ("skeleton", skeleton),
         ]
     }
 }

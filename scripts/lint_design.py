@@ -19,8 +19,10 @@ Fails (exit 1) when a view file:
     names a gallery symbol outside a `#if DEBUG` block, so no gallery code
     reaches Release,
 
-and when the screenshot tour misses a gallery page, or its copied
-identifiers drift from the app's.
+and when the screenshot tour misses a gallery page, its copied identifiers
+drift from the app's, or an audit waiver (UITests/AuditWaivers.json) lacks
+a field, names an unknown audit type, state or configuration, or the list
+grows past MAX_WAIVERS.
 
 Scanned: Swift files in WSIEDesign (not *.generated.swift), WSIEFeatures and
 App/. String literals and comments are blanked for the code rules, so copy
@@ -32,6 +34,7 @@ is required and shows in review.
 Standard library only.
 """
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -44,6 +47,14 @@ TYPOGRAPHY_FILE = SOURCES / "WSIEDesign" / "Typography.swift"
 GALLERY_DIR = SOURCES / "WSIEDesign" / "Gallery"
 GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
+STATES_FILE = SOURCES / "WSIEDesign" / "Components" / "States.swift"
+AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
+AUDIT_WAIVERS_SWIFT = ROOT / "UITests" / "AuditWaivers.swift"
+SCREENSHOTS_WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
+WAIVER_FIELDS = ("audit", "states", "element", "reason", "owner", "removeWhen")
+# The design owner reviews the list once it passes this many entries
+# (DesignDoc.md, section 9). Raise it only with that review on record.
+MAX_WAIVERS = 10
 
 ALLOW = re.compile(r"//\s*design-lint:\s*allow\b(.*)$")
 
@@ -286,26 +297,71 @@ def check_tour():
     if len(toured) != len(set(toured)):
         problems.append("TourRegistry.swift: a gallery page is listed twice")
 
+    route_file = (GALLERY_ROUTE.name, route)
+    states_file = (STATES_FILE.name, STATES_FILE.read_text(encoding="utf-8"))
     pairs = [
-        ("fixtureArgument", "fixtureArgument"),
-        ("fixtureName", "galleryFixture"),
-        ("pageArgument", "galleryPageArgument"),
-        ("index", "galleryIndex"),
-        ("end", "end"),
-        ("fonts", "fonts"),
+        ("fixtureArgument", "fixtureArgument", route_file),
+        ("fixtureName", "galleryFixture", route_file),
+        ("pageArgument", "galleryPageArgument", route_file),
+        ("index", "galleryIndex", route_file),
+        ("end", "end", route_file),
+        ("fonts", "fonts", route_file),
+        ("pinnedActionBar", "pinnedActionBar", states_file),
     ]
-    for app_name, tour_name in pairs:
-        app_value = string_constant(route, app_name)
+    for app_name, tour_name, (app_file, app_text) in pairs:
+        app_value = string_constant(app_text, app_name)
         tour_value = string_constant(registry, tour_name)
         if app_value is None or tour_value is None or app_value != tour_value:
             problems.append(
                 f"TourRegistry.swift: TourID.{tour_name} ({tour_value!r}) must equal "
-                f"GalleryRoute.swift {app_name} ({app_value!r})"
+                f"{app_file} {app_name} ({app_value!r})"
             )
     page_id = re.search(r"func page\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
     tour_page_id = re.search(r"readyIdentifier:\s*\"([^\"\\]*)\\\(page\)", registry)
     if not page_id or not tour_page_id or page_id.group(1) != tour_page_id.group(1):
         problems.append("TourRegistry.swift: gallery readyIdentifier prefix must match WSIEGalleryID.page")
+    return problems
+
+
+def tour_state_names(registry):
+    names = re.findall(r"\bname:\s*\"([\w-]+)\"", registry)
+    return set(names) | {f"gallery-{page}" for page in re.findall(r"\.gallery\(\s*\"(\w+)\"", registry)}
+
+
+def check_waivers(waivers=None):
+    """Every audit waiver has the fields DesignDoc.md section 9 asks for and
+    names only audit types, tour states and configurations that exist."""
+    if waivers is None:
+        waivers = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["waivers"]
+    audits = set(re.findall(r"\(\"(\w+)\",\s*\.\w+\)", AUDIT_WAIVERS_SWIFT.read_text(encoding="utf-8")))
+    states = tour_state_names(TOUR_REGISTRY.read_text(encoding="utf-8"))
+    configs = set(re.findall(r"\bconfig:\s*([\w-]+)", SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8")))
+    where = "AuditWaivers.json"
+    problems = []
+    if len(waivers) > MAX_WAIVERS:
+        problems.append(f"{where}: {len(waivers)} waivers, more than {MAX_WAIVERS}; send the list for design review")
+    seen = set()
+    for number, waiver in enumerate(waivers, 1):
+        missing = [field for field in WAIVER_FIELDS if not waiver.get(field)]
+        if missing:
+            problems.append(f"{where}: waiver {number} has no {', '.join(missing)}")
+            continue
+        if waiver["audit"] not in audits:
+            problems.append(f"{where}: waiver {number} names audit '{waiver['audit']}'; use one of {sorted(audits)}")
+        if waiver["states"] != ["*"]:
+            for state in waiver["states"]:
+                if state not in states:
+                    problems.append(f"{where}: waiver {number} names tour state '{state}', which TourRegistry.swift lacks")
+        if waiver.get("configs") == []:
+            # The tour would apply it nowhere and never report it unused.
+            problems.append(f"{where}: waiver {number} has an empty configs list; leave configs out for every configuration")
+        for config in waiver.get("configs") or []:
+            if config not in configs:
+                problems.append(f"{where}: waiver {number} names configuration '{config}', which screenshots.yml lacks")
+        key = (waiver["audit"], waiver["element"], tuple(waiver["states"]), tuple(waiver.get("configs") or []))
+        if key in seen:
+            problems.append(f"{where}: waiver {number} repeats an earlier entry")
+        seen.add(key)
     return problems
 
 
@@ -316,13 +372,13 @@ def main():
         for line_no, message in lint_file(path):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in check_tour():
+    for message in [*check_tour(), *check_waivers()]:
         print(message)
         failures += 1
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every gallery page is on the tour")
+    print(f"design lint: {len(files)} files clean; every gallery page is on the tour; audit waivers well formed")
     return 0
 
 

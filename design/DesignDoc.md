@@ -3,7 +3,9 @@
 Direction A, "Plateful", picked by the owner on 2026-12-10. This file holds the
 rules an engineer needs to build any screen without asking. The mockup it
 came from is `design/directions/a/` (open `design/directions/index.html`);
-where the two disagree, this file wins.
+where the two disagree, this file wins. Known departures: the place row's
+Directions is an icon-only button at the trailing edge, not a labelled
+button (section 2, Place row).
 
 Source of truth: `design/tokens.json`. Generated Swift:
 `Packages/WSIEKit/Sources/WSIEDesign/Tokens.generated.swift`.
@@ -20,7 +22,7 @@ Views use tokens only. No literal colors, sizes, durations or font names.
 
 | Swift | What |
 |---|---|
-| `WSIEColor.*` | 21 color roles; each has a light and a dark value. |
+| `WSIEColor.*` | 22 color roles; each has a light and a dark value. |
 | `WSIEPlacemat.color(forCuisine:)` | 24 cuisine colors plus `neutral` (fallback for unknown IDs). |
 | `WSIEType.*` | 8 text styles (below). |
 | `WSIESpace.*` | s1 4, s2 8, s3 12, s4 16, s5 20, s6 24, s8 32, s10 40, s12 48. `s6` is the screen margin. |
@@ -89,18 +91,23 @@ Use one `ButtonStyle` for this; never animate press by hand in a feature.
 ### Primary button
 
 The one "go" on a screen: "Just tell me" (the plate, below), "I'm having
-this", "Directions" on the nearest place. Never two on one screen.
+this", Directions on the nearest place (icon only). Never two on one screen.
 
 | State | Look |
 |---|---|
-| Rest | `accentFill`, `onAccent` label in `button` style, height `buttonHeight` (minimum, grows with text), radius `button`, `WSIEShadow.button`. Light mode adds a 2 pt `accentEdge` stroke inside the edge. |
+| Rest | `accentFill`, `onAccent` label in `button` style, height `buttonHeight` (minimum, grows with text), radius `button`, `WSIEShadow.button`. Light mode adds a 2 pt `accentEdge` stroke inside the edge; the edge meets 3:1 against the page and against both fills, rest and pressed (`contrastEdges` in `tokens.json`). |
 | Pressed | `accentFillPressed`, sinks 2 pt, `pressed` shadow. |
 | Disabled | Not used. If an action cannot run, hide it or say why in text. |
 | Loading | Label stays; a small `ProgressView` tinted `onAccent` replaces the trailing icon. The button stays tappable only if a second tap is safe. |
 
 **Secondary button.** `surface` fill, 1.5 pt `control` outline,
 `textPrimary` label. Same sizes and press feedback. Quiet actions:
-"Directions" on the 2nd and 3rd place, "Try again", "Type a place".
+Directions on the 2nd and 3rd place, "Try again", "Type a place".
+
+**Icon button.** A primary or secondary button that shows only a symbol,
+44 pt minimum, with an accessibility label that names the target
+("Directions to Thai Basil Kitchen"). Used where a row repeats one action
+for each item: place rows.
 
 **Text button.** `accentText` label, no fill. "Undo", "Not now".
 
@@ -179,15 +186,23 @@ reveal, haptic `dishRevealed`). VoiceOver: "Beef pho, Vietnamese. Swap."
 
 Map on top, places in a sheet below; up to 3 rows, numbered to match their
 map pins. Each row: number badge, place name (`headline`), one meta line
-(`footnote`: distance · walk or drive time · price), the rating line, and a
-Directions button. The nearest row's Directions is primary; others are
-secondary.
+(`footnote`: distance · walk or drive time · price), the rating line, and
+at the trailing edge the bookmark (when the place can be saved) and an
+icon-only Directions button (the standard directions symbol, 44 pt
+minimum, labelled "Directions to <place name>"). The nearest row's
+Directions is primary; others are secondary.
+
+Every row in a list has this one layout at every size, so the name column
+keeps its width; at accessibility sizes the bookmark and Directions stack
+in the trailing column. The name wraps to two lines at most, never breaking
+inside a word, then ends in an ellipsis; VoiceOver reads it whole. The meta
+line wraps to a second line rather than cut a figure in half.
 
 | State | Look |
 |---|---|
 | Rest | As above. |
 | Open now / closed | "Closed now" in `caution` text with an icon, never red alone. |
-| Loading | Three skeleton rows in `surfaceSunken`, no shimmer (static). |
+| Loading | Three skeleton rows in `skeleton`, no shimmer (static). `skeleton` is checked at 1.25:1 against the page and the card in both modes, so the rows show in dark mode. |
 | Saved | Save toggles a bookmark icon; haptic `save`. |
 
 **Rating line, Yelp source** (Yelp display rules):
@@ -354,9 +369,10 @@ Haptics setting turns them all off; there is no in-app switch.
   between targets is at least `s2` (8 pt).
 - All text uses `WSIEType`, so it scales with Dynamic Type. Never set a fixed
   frame height on anything with text; use `minHeight`.
-- Never truncate a dish name, place name or diet note. Let them wrap.
-  Truncate only the meta line of a place row, with the full text in the
-  accessibility label.
+- Never truncate a dish name or diet note. Let them wrap. A place name
+  wraps to two lines, then ends in an ellipsis (section 2, Place row); its
+  full text stays the accessibility label. The meta line of a place row
+  wraps to two lines, with the words in full in the accessibility label.
 - Support every size through AX3 with a real layout, not just bigger text.
   When `dynamicTypeSize.isAccessibilitySize` is true:
   - Answer card pairs stack vertically; their glyphs drop to `glyphInline`.
@@ -364,7 +380,7 @@ Haptics setting turns them all off; there is no in-app switch.
   - The reveal glyph drops from `glyphHero` to `glyphTile`, so the name
     and reason come first.
   - Alternative tiles become a vertical list of rows.
-  - Place rows put the Directions button on its own line under the text.
+  - Place rows stack the bookmark and Directions in their trailing column.
   - The pinned primary button scrolls with the content instead of pinning.
   Put this switch in WSIEDesign (one `AnyLayout` helper) so each screen does
   not invent its own.
@@ -378,7 +394,7 @@ Haptics setting turns them all off; there is no in-app switch.
 - Shadows use near-black at higher opacity in dark mode; they read as
   depth, not glow.
 - In dark mode saffron is 9.9:1 on the page, so the primary button needs no
-  edge (`accentEdge` equals the fill).
+  edge (`accentEdge` is transparent, and the contrast check skips it).
 - `accentText` (links, Undo) changes from deep amber to pale gold in dark.
 - Test every state in both modes; the tour runs both on the large phone.
 
@@ -406,9 +422,21 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
 
 ## 9. Accessibility checklist per state
 
-- Passes `performAccessibilityAudit()` in the tour with no waivers.
+- Passes `performAccessibilityAudit()` in the tour. Fix in a component
+  every finding that names an element: contrast, clipped text, text that
+  does not scale (only fixed-size art may be exempt), "potentially
+  inaccessible text". What cannot be fixed there goes in one data file,
+  `UITests/AuditWaivers.json`, never in code comments. Each entry gives the
+  audit type, the tour states, the element's label (or "none named"), the
+  configurations if not all, the reason, the owner, and the condition that
+  removes it. The tour fails on a finding no entry names and on an entry
+  that matched nothing in its run. The lint checks the fields and fails
+  past 10 entries; a longer list goes to the design owner first.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
-  checked pair, and `gen_tokens.py --check` fails if one drops below.
+  checked pair, and `gen_tokens.py --check` fails if one drops below. Each
+  edge in `contrastEdges` is checked against the fill it outlines and the
+  colors around it, not only the page. Skeleton rows (`shape`) need
+  1.25:1: they carry no information, but must be seen.
   Placemats are decorative (1.7-3.2:1 against the page); never put text on
   a placemat.
 - Glyphs are hidden from VoiceOver; the dish or cuisine name is always
@@ -428,7 +456,7 @@ These rules are enforced by checks, not by review.
 
 - **Tokens.** `python scripts/gen_tokens.py --check` fails if the generated
   Swift or `design/contrast.md` is stale, or a text pair is under 4.5:1 (UI
-  parts 3:1). `python scripts/gen_glyph_assets.py --check` does the same
+  parts and edges 3:1, skeleton shapes 1.25:1). `python scripts/gen_glyph_assets.py --check` does the same
   for the glyph catalog.
 - **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
   generated files), WSIEFeatures and `App/`. It fails on:
@@ -452,10 +480,13 @@ These rules are enforced by checks, not by review.
   if a gallery name is in the app.
 - **Tour.** `UITests/TourRegistry.swift` lists one line per state. The tour
   launches each state, saves a PNG and the accessibility tree, and runs
-  `performAccessibilityAudit()` with no waivers. It scrolls each page
-  until a drag leaves the `tour.end` line in place, then checks that line
-  is on screen. The lint fails if a
-  gallery page has no tour line. New screen states add one line there.
+  `performAccessibilityAudit()` against the waiver list (section 9). It
+  scrolls each page until a drag leaves the `tour.end` line in place, then
+  checks that line is on screen and clear of the pinned action bar
+  (`pinned.action.bar`). The `coveredEnd` gallery page lays the bar over
+  its end line on purpose, and the tour fails unless the check reports it.
+  The lint fails if a gallery page has no tour line. New screen states add
+  one line there.
 - **Workflow.** `.github/workflows/screenshots.yml` runs the tour on the
   largest iPhone (light, dark) and the smallest (default, AX3), one job
   per configuration, and uploads the PNGs and one contact sheet per state. It runs on every pull request

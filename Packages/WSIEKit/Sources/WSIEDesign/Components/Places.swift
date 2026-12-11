@@ -1,26 +1,33 @@
 import SwiftUI
 
 /// One place on the nearby sheet: number badge (matching its map pin), name,
-/// one meta line, "Closed now" when closed, the provider's rating line, and
-/// Directions (primary on the nearest place only). At accessibility sizes
-/// Directions moves to its own line under the text.
+/// meta line, "Closed now" when closed, the provider's rating line, then the
+/// bookmark and an icon-only Directions button at the trailing edge (primary
+/// on the nearest place only). Every row in a list has this one layout at
+/// every size, so the name column keeps its width; at accessibility sizes the
+/// two buttons stack in that trailing column.
 public struct WSIEPlaceRow<Rating: View>: View {
+    /// Name and meta wrap to at most this many lines (DesignDoc.md, Place
+    /// row): the name then ends in an ellipsis, and VoiceOver still reads it whole.
+    private static var maxTextLines: Int { 2 }
+
     private let number: Int
     private let name: String
     private let meta: String
     private let metaAccessibilityLabel: String?
     private let closedLabel: String?
     private let isNearest: Bool
-    private let directionsTitle: String
+    private let directionsLabel: String
     private let onDirections: () -> Void
     private let save: WSIESaveAction?
     private let rating: Rating
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
-    ///   - meta: "0.3 mi · 6 min walk · $$". One line; truncates at normal
-    ///     sizes, so pass the full words in `metaAccessibilityLabel`.
+    ///   - meta: "0.3 mi · 6 min walk · $$". Wraps to a second line rather
+    ///     than cut a figure; pass the full words in `metaAccessibilityLabel`.
     ///   - closedLabel: "Closed now", or nil when open.
+    ///   - directionsLabel: what VoiceOver reads for the Directions button,
+    ///     "Directions to Thai Basil Kitchen".
     ///   - rating: the provider's rating line, built in a `WSIEProviderAttribution`.
     public init(
         number: Int,
@@ -29,7 +36,7 @@ public struct WSIEPlaceRow<Rating: View>: View {
         metaAccessibilityLabel: String? = nil,
         closedLabel: String? = nil,
         isNearest: Bool,
-        directionsTitle: String,
+        directionsLabel: String,
         onDirections: @escaping () -> Void,
         save: WSIESaveAction? = nil,
         @ViewBuilder rating: () -> Rating
@@ -40,45 +47,47 @@ public struct WSIEPlaceRow<Rating: View>: View {
         self.metaAccessibilityLabel = metaAccessibilityLabel
         self.closedLabel = closedLabel
         self.isNearest = isNearest
-        self.directionsTitle = directionsTitle
+        self.directionsLabel = directionsLabel
         self.onDirections = onDirections
         self.save = save
         self.rating = rating()
     }
 
     public var body: some View {
-        let accessibilityLayout = WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize)
-        WSIEAdaptiveStack(horizontalAlignment: .leading, verticalAlignment: .top, spacing: WSIESpace.s3) {
-            HStack(alignment: .top, spacing: WSIESpace.s3) {
-                WSIENumberBadge(number: number)
-                VStack(alignment: .leading, spacing: WSIESpace.s1) {
-                    Text(name)
-                        .wsieText(WSIEType.headline)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(meta)
-                        .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                        .lineLimit(accessibilityLayout ? nil : 1)
-                        .accessibilityLabel(metaAccessibilityLabel ?? meta)
-                    if let closedLabel {
-                        HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
-                            WSIESymbol(WSIEIcon.closed, style: WSIEType.footnote, color: WSIEColor.caution)
-                            Text(closedLabel)
-                                .wsieText(WSIEType.footnote, color: WSIEColor.caution)
-                        }
-                        .accessibilityElement(children: .combine)
+        HStack(alignment: .top, spacing: WSIESpace.s3) {
+            WSIENumberBadge(number: number)
+            VStack(alignment: .leading, spacing: WSIESpace.s1) {
+                Text(name)
+                    .wsieText(WSIEType.headline)
+                    .lineLimit(Self.maxTextLines)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(meta)
+                    .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                    .lineLimit(Self.maxTextLines)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(metaAccessibilityLabel ?? meta)
+                if let closedLabel {
+                    HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
+                        WSIESymbol(WSIEIcon.closed, style: WSIEType.footnote, color: WSIEColor.caution)
+                        Text(closedLabel)
+                            .wsieText(WSIEType.footnote, color: WSIEColor.caution)
                     }
-                    rating
+                    .accessibilityElement(children: .combine)
                 }
-                Spacer(minLength: 0)
+                rating
+            }
+            Spacer(minLength: 0)
+            WSIEAdaptiveStack(horizontalAlignment: .trailing, verticalAlignment: .top, spacing: WSIESpace.s2) {
                 if let save {
                     WSIESaveToggle(save)
                 }
-            }
-            if isNearest {
-                WSIEPrimaryButton(directionsTitle, systemImage: WSIEIcon.directions, size: .compact, action: onDirections)
-            } else {
-                WSIESecondaryButton(directionsTitle, systemImage: WSIEIcon.directions, size: .compact, action: onDirections)
+                WSIEIconButton(
+                    systemImage: WSIEIcon.directions,
+                    accessibilityLabel: directionsLabel,
+                    isPrimary: isNearest,
+                    action: onDirections
+                )
             }
         }
         .padding(.vertical, WSIESpace.s3)
@@ -152,7 +161,7 @@ public struct WSIEMapPin: View {
     }
 }
 
-/// Still rows in `surfaceSunken` while places load. No shimmer.
+/// Still rows in `skeleton` while places load. No shimmer.
 public struct WSIEPlaceRowSkeleton: View {
     /// One per place the sheet will show (DesignDoc.md: three places).
     public static let rowCount = 3
@@ -187,7 +196,7 @@ public struct WSIEPlaceRowSkeleton: View {
         Text(verbatim: words)
             .wsieText(style)
             .hidden()
-            .background(WSIEColor.surfaceSunken, in: Capsule())
+            .background(WSIEColor.skeleton, in: Capsule())
     }
 }
 

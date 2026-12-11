@@ -2,8 +2,10 @@ import XCTest
 
 /// Visits every `TourRegistry` state. For each it saves a PNG per screen
 /// (scrolling until a drag leaves `tour.end` in place, then checking that it
-/// is on screen), the accessibility tree, and the result of
-/// `performAccessibilityAudit()` with no waivers.
+/// is on screen and clear of the pinned action bar), the accessibility tree,
+/// and the result of `performAccessibilityAudit()`. A finding fails the tour
+/// unless an entry in `AuditWaivers.json` names it; an entry that matched
+/// nothing in the run fails it too (DesignDoc.md, section 9).
 ///
 /// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
 /// `TEST_RUNNER_WSIE_TOUR_OUT` through), so the plain CI test run skips it.
@@ -22,6 +24,9 @@ final class ScreenshotTour: XCTestCase {
     /// Points the end line may move between screens and still count as
     /// "the page did not move". Under one point: rounding, not a scroll.
     private static let stillTolerance: CGFloat = 1
+    /// Points the end line may overlap the pinned bar and still count as
+    /// clear of it: rounding, not a covered line.
+    private static let coverTolerance: CGFloat = 1
     /// XCTest's code for "Audit failed to complete in time". On the 3-core
     /// CI simulator two of 36 audits hit XCTest's own time limit (screenshots
     /// run 48669187392); the tour runs such an audit once more.
@@ -59,15 +64,19 @@ final class ScreenshotTour: XCTestCase {
         XCTAssertFalse(states.isEmpty, "WSIE_TOUR_ONLY matched no state")
         XCTAssertEqual(Set(TourRegistry.states.map(\.name)).count, TourRegistry.states.count, "state names must be unique")
 
+        let ledger = AuditLedger(waivers: try AuditWaivers.load(), config: config)
         for state in states {
             XCTContext.runActivity(named: state.name) { _ in
-                visit(state, config: config, extraArguments: extraArguments, folder: folder)
+                visit(state, config: config, extraArguments: extraArguments, folder: folder, ledger: ledger)
             }
+        }
+        for waiver in ledger.unused(visited: states.map(\.name)) {
+            XCTFail("AuditWaivers.json: the \(waiver.audit) waiver for '\(waiver.element)' in \(waiver.states) matched nothing in \(config); remove or narrow it")
         }
     }
 
     @MainActor
-    private func visit(_ state: TourState, config: String, extraArguments: [String], folder: URL) {
+    private func visit(_ state: TourState, config: String, extraArguments: [String], folder: URL, ledger: AuditLedger) {
         let app = XCUIApplication()
         app.launchArguments = state.launchArguments + extraArguments
         app.launch()
@@ -108,7 +117,7 @@ final class ScreenshotTour: XCTestCase {
             attachment.lifetime = .keepAlways
             add(attachment)
 
-            auditLog += audit(app, screen: stem)
+            auditLog += audit(app, state: state.name, screen: stem, ledger: ledger)
 
             let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
             let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
@@ -118,11 +127,12 @@ final class ScreenshotTour: XCTestCase {
         if !end.exists {
             XCTFail("\(state.name): the page has no \(TourID.end) line")
         } else if reachedBottom {
-            // Frame, not isHittable: SwiftUI static text on screen can read
-            // as not hittable (screenshots run 48669187392, gallery-glyphs).
-            let window = app.windows.firstMatch
-            if !(end.exists && window.frame.contains(end.frame)) {
-                XCTFail("\(state.name): at the bottom of the page, but \(TourID.end) is not on screen")
+            let problem = endLineProblem(app, end: end)
+            if state.endLineIsCovered {
+                // The fixture proves the check can fail.
+                XCTAssertEqual(problem, .coveredByPinnedBar, "\(state.name): the end-line check did not report the covered end line")
+            } else if let problem {
+                XCTFail("\(state.name): at the bottom of the page, \(TourID.end) \(problem.rawValue)")
             }
         } else {
             XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")
@@ -133,21 +143,41 @@ final class ScreenshotTour: XCTestCase {
         save(summary.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).audit.txt"))
     }
 
-    /// Runs the full audit on what is on screen. Every issue fails the test;
-    /// there are no waivers. Returns the issues for the audit log.
+    enum EndLineProblem: String {
+        case offScreen = "is not on screen"
+        case coveredByPinnedBar = "is under the pinned action bar"
+    }
+
+    /// Frame, not isHittable: SwiftUI static text on screen can read as not
+    /// hittable (screenshots run 48669187392, gallery-glyphs).
     @MainActor
-    private func audit(_ app: XCUIApplication, screen: String, isRetry: Bool = false) -> [String] {
+    private func endLineProblem(_ app: XCUIApplication, end: XCUIElement) -> EndLineProblem? {
+        guard app.windows.firstMatch.frame.contains(end.frame) else { return .offScreen }
+        let bar = app.descendants(matching: .any)[TourID.pinnedActionBar]
+        // A null intersection (no overlap) has zero height.
+        if bar.exists, end.frame.intersection(bar.frame).height >= Self.coverTolerance {
+            return .coveredByPinnedBar
+        }
+        return nil
+    }
+
+    /// Runs the full audit on what is on screen. A finding that a waiver
+    /// names is logged as waived; any other fails the test. Returns the
+    /// findings for the audit log.
+    @MainActor
+    private func audit(_ app: XCUIApplication, state: String, screen: String, ledger: AuditLedger, isRetry: Bool = false) -> [String] {
         var found: [String] = []
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
                 let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier) frame=\($0.frame)" } ?? "no element"
-                found.append("\(screen): \(issue.compactDescription) | \(element) | \(issue.detailedDescription)")
-                return false
+                let waived = ledger.waive(audit: issue.auditType, element: issue.element?.label, state: state)
+                found.append("\(screen): \(waived ? "waived: " : "")[\(AuditWaivers.name(of: issue.auditType))] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)")
+                return waived
             }
         } catch {
             let nsError = error as NSError
             if !isRetry, nsError.domain == Self.auditErrorDomain, nsError.code == Self.auditTimedOutCode {
-                return audit(app, screen: screen, isRetry: true)
+                return audit(app, state: state, screen: screen, ledger: ledger, isRetry: true)
             }
             found.append("\(screen): audit did not run: \(error)")
             XCTFail("\(screen): audit did not run: \(error)")

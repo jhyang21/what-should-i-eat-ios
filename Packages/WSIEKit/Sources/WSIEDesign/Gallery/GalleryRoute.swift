@@ -17,6 +17,9 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
     case places
     case states
     case map
+    /// A fixture that breaks a rule on purpose: its end line sits under the
+    /// pinned bar, and the tour must report that (DesignDoc.md, section 10).
+    case coveredEnd
 
     public var id: String { rawValue }
 
@@ -35,6 +38,7 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
         case .places: return "Places"
         case .states: return "Empty and error states"
         case .map: return "Map card"
+        case .coveredEnd: return "Fixture: end line under the bar"
         }
     }
 }

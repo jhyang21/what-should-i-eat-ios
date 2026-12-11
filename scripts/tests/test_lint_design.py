@@ -192,6 +192,55 @@ class Repository(unittest.TestCase):
                 problems = lint_design.check_tour()
         self.assertTrue(any("TourID.end" in p for p in problems), problems)
 
+    def test_drifted_pinned_bar_identifier_is_caught(self):
+        registry = lint_design.TOUR_REGISTRY.read_text(encoding="utf-8")
+        self.assertIn('"pinned.action.bar"', registry)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "TourRegistry.swift"
+            path.write_text(registry.replace('"pinned.action.bar"', '"pinned.bar"'), encoding="utf-8")
+            with mock.patch.object(lint_design, "TOUR_REGISTRY", path):
+                problems = lint_design.check_tour()
+        self.assertTrue(any("TourID.pinnedActionBar" in p for p in problems), problems)
+
+
+class Waivers(unittest.TestCase):
+    GOOD = {
+        "audit": "contrast", "states": ["gallery-map"], "element": "none named", "configs": ["large-dark"],
+        "reason": "r", "owner": "o", "removeWhen": "w",
+    }
+
+    def test_shipped_waivers_are_well_formed(self):
+        self.assertEqual(lint_design.check_waivers(), [])
+
+    def test_good_waiver_passes(self):
+        self.assertEqual(lint_design.check_waivers([dict(self.GOOD)]), [])
+        self.assertEqual(lint_design.check_waivers([dict(self.GOOD, states=["*"])]), [])
+
+    def test_missing_field_is_caught(self):
+        for field in lint_design.WAIVER_FIELDS:
+            waiver = dict(self.GOOD)
+            del waiver[field]
+            problems = lint_design.check_waivers([waiver])
+            self.assertTrue(any(field in p for p in problems), (field, problems))
+
+    def test_unknown_names_are_caught(self):
+        for key, value in (("audit", "colour"), ("states", ["gallery-nowhere"]), ("configs", ["huge-light"])):
+            problems = lint_design.check_waivers([dict(self.GOOD, **{key: value})])
+            self.assertEqual(len(problems), 1, (key, problems))
+
+    def test_empty_configs_is_caught(self):
+        problems = lint_design.check_waivers([dict(self.GOOD, configs=[])])
+        self.assertTrue(any("empty configs" in p for p in problems), problems)
+
+    def test_repeat_is_caught(self):
+        problems = lint_design.check_waivers([dict(self.GOOD), dict(self.GOOD)])
+        self.assertTrue(any("repeats" in p for p in problems), problems)
+
+    def test_long_list_goes_to_review(self):
+        waivers = [dict(self.GOOD, element=f"e{n}") for n in range(lint_design.MAX_WAIVERS + 1)]
+        problems = lint_design.check_waivers(waivers)
+        self.assertTrue(any("design review" in p for p in problems), problems)
+
 
 if __name__ == "__main__":
     unittest.main()

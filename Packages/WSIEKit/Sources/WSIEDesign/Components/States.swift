@@ -81,9 +81,15 @@ public struct WSIEStateView: View {
 /// the nearby screen's frame. A container only; the feature passes the map
 /// (MapKit) and the card's content. The card hugs its content and scrolls
 /// once it would pass the top of the screen (accessibility sizes).
+///
+/// One scroll view, held to the measured height of its content, rather
+/// than a ViewThatFits that swaps a plain card for a scrolling copy: the
+/// swap built the card twice, and the accessibility audit flagged the map
+/// page for Dynamic Type at every size (screenshots run 48685613226).
 public struct WSIEMapCardShell<MapContent: View, Card: View>: View {
     private let map: MapContent
     private let card: Card
+    @State private var cardHeight: CGFloat = 0
 
     public init(@ViewBuilder map: () -> MapContent, @ViewBuilder card: () -> Card) {
         self.map = map()
@@ -95,11 +101,12 @@ public struct WSIEMapCardShell<MapContent: View, Card: View>: View {
             map
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .ignoresSafeArea()
-            ViewThatFits(in: .vertical) {
+            ScrollView {
                 cardBody
-                ScrollView { cardBody }
-                    .scrollBounceBehavior(.basedOnSize)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
             }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: cardHeight)
             .background(
                 WSIEColor.surface,
                 in: UnevenRoundedRectangle(
@@ -162,18 +169,42 @@ public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
             }
             .background(WSIEColor.background)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    Rectangle()
-                        .fill(WSIEColor.hairline)
-                        .frame(height: WSIESize.hairlineWidth)
-                        .accessibilityHidden(true)
-                    action
-                        .padding(.horizontal, WSIESize.screenMargin)
-                        .padding(.vertical, WSIESpace.s3)
-                }
-                // Opaque, so Reduce Transparency needs nothing more.
-                .background(WSIEColor.background)
+                WSIEPinnedActionBar { action }
             }
         }
+    }
+}
+
+/// Accessibility identifiers that production components carry for the
+/// screenshot tour. `UITests/TourRegistry.swift` spells the same strings;
+/// `scripts/lint_design.py` checks they match.
+public nonisolated enum WSIETourID {
+    /// The pinned action bar. At the bottom of a page the tour fails if the
+    /// page's end line overlaps it (DesignDoc.md, section 10).
+    public static let pinnedActionBar = "pinned.action.bar"
+}
+
+/// The bar `WSIEPinnedActionLayout` pins: a hairline, then the action on an
+/// opaque `background`, so Reduce Transparency needs nothing more.
+struct WSIEPinnedActionBar<Action: View>: View {
+    private let action: Action
+
+    init(@ViewBuilder action: () -> Action) {
+        self.action = action()
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(WSIEColor.hairline)
+                .frame(height: WSIESize.hairlineWidth)
+                .accessibilityHidden(true)
+            action
+                .padding(.horizontal, WSIESize.screenMargin)
+                .padding(.vertical, WSIESpace.s3)
+        }
+        .background(WSIEColor.background)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(WSIETourID.pinnedActionBar)
     }
 }

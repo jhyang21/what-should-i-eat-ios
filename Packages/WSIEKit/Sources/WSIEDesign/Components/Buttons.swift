@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Button sizes. `large` fills the width at `buttonHeight`; `compact` hugs
-/// its label at the 44 pt tap target (Directions on a place row).
+/// its label at the 44 pt tap target.
 public nonisolated enum WSIEButtonSize: Sendable, Hashable {
     case large, compact
 }
@@ -39,7 +39,7 @@ public struct WSIEPrimaryButton: View {
     }
 }
 
-/// Quiet actions: "Directions" on the second and third place, "Try again".
+/// Quiet actions: "Try again", "Type a place".
 public struct WSIESecondaryButton: View {
     private let title: String
     private let systemImage: String?
@@ -58,6 +58,33 @@ public struct WSIESecondaryButton: View {
             WSIEButtonLabel(title: title, systemImage: systemImage, size: size, color: WSIEColor.textPrimary, isLoading: false)
         }
         .buttonStyle(WSIEPressStyle(.secondary))
+    }
+}
+
+/// A symbol-only button at the 44 pt tap target: Directions on a place row.
+/// The symbol has no words, so `accessibilityLabel` is required and says the
+/// whole action ("Directions to Thai Basil Kitchen"). `isPrimary` draws it as
+/// the screen's one primary action; otherwise it is secondary.
+public struct WSIEIconButton: View {
+    private let systemImage: String
+    private let accessibilityLabel: String
+    private let isPrimary: Bool
+    private let action: () -> Void
+
+    public init(systemImage: String, accessibilityLabel: String, isPrimary: Bool, action: @escaping () -> Void) {
+        self.systemImage = systemImage
+        self.accessibilityLabel = accessibilityLabel
+        self.isPrimary = isPrimary
+        self.action = action
+    }
+
+    public var body: some View {
+        Button(action: action) {
+            WSIESymbol(systemImage, style: WSIEType.button, color: isPrimary ? WSIEColor.onAccent : WSIEColor.textPrimary)
+                .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
+        }
+        .buttonStyle(WSIEPressStyle(isPrimary ? .primary : .secondary))
+        .accessibilityLabel(accessibilityLabel)
     }
 }
 

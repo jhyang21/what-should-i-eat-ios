@@ -66,7 +66,7 @@ private struct WSIEPressBody<Label: View>: View {
         case .primary:
             shape
                 .fill(pressed ? WSIEColor.accentFillPressed : WSIEColor.accentFill)
-                // Light mode shows the edge; in dark mode accentEdge equals the fill.
+                // Light mode shows the edge; in dark mode accentEdge is transparent.
                 .overlay { shape.strokeBorder(WSIEColor.accentEdge, lineWidth: WSIESize.accentEdgeWidth) }
                 .wsieShadow(pressed ? WSIEShadow.pressed : WSIEShadow.button)
         case .secondary:

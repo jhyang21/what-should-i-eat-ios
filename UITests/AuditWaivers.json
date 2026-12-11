@@ -1,0 +1,4 @@
+{
+  "_rule": "Accessibility audit findings the screenshot tour accepts (DesignDoc.md, section 9). Fix in a component anything that names an element; list here only what cannot be fixed there. Each entry: audit (a type name from UITests/AuditWaivers.swift), states (tour state names, or [\"*\"]), element (its label, or \"none named\"), optional configs, reason, owner, removeWhen. The tour fails on a finding no entry names and on an entry that matched nothing in its run. scripts/lint_design.py checks the fields.",
+  "waivers": []
+}
