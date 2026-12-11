@@ -86,15 +86,15 @@ def fold(text):
 
 
 def peel(text, wrappers):
-    """Remove one wrapper word (longest prefix first, else longest suffix); None when none applies."""
+    """Remove one wrapper word (longest prefix first, else longest suffix): (rest, word), or None when none applies."""
     for p in sorted(wrappers["prefixes"], key=len, reverse=True):
         rest = text.partition(p + " ")[2] if text.startswith(p + " ") else ""
         if rest:
-            return trim(rest)
+            return trim(rest), p
     for s in sorted(wrappers["suffixes"], key=len, reverse=True):
         tail = s if s.startswith("-") else " " + s
         if text.endswith(tail) and len(text) > len(tail):
-            return trim(text[: -len(tail)])
+            return trim(text[: -len(tail)]), s
     return None
 
 
@@ -228,17 +228,21 @@ def claims(v, dish):
 
 
 def resolve(words, typed):
-    """Return (hit, text) for one custom entry: hit is None on a miss; text is the term or the peeled text.
+    """Return (hit, text, peeled) for one custom entry: hit is None on a miss; text is the term or the peeled text;
+    peeled lists the words peeled off, in order.
 
     A term that carries a preset is a hit only on the text before any peel."""
     synonyms, wrappers, _ = words
-    text, peeled = fold(typed), False
-    while text is not None:
+    text, peeled = fold(typed), []
+    while True:
         hit = synonyms.get(text) if len(text) >= 2 else None
         if hit is not None and not (peeled and "preset" in hit):
-            return hit, text
-        last, text, peeled = text, peel(text, wrappers), True
-    return None, last
+            return hit, text, peeled
+        step = peel(text, wrappers)
+        if step is None:
+            return None, text, peeled
+        text = step[0]
+        peeled.append(step[1])
 
 
 def without_format(typed):
@@ -259,19 +263,26 @@ def resolve_entry(words, typed):
     with no part left the entry stays whole. A part is short when it misses
     with a peeled text under 3 scalars; each run of consecutive short parts
     is joined into one result, from its first part's start to its last
-    part's end, and checked again without a cut."""
+    part's end, and checked again without a cut. If any of these lookups
+    peeled a wrapper word, or a dropped part was a lone wrapper word, no
+    result hits a preset term: each such result is a miss on that term."""
     typed = without_format(typed)
     synonyms, wrappers, separators = words
-    hit, text = resolve(words, typed)
+    hit, text, _ = resolve(words, typed)
     if hit is None:
         seps = [s.strip(" ") for s in separators if s.startswith(" ")]
         peels = {"prefixes": wrappers["prefixes"] + seps, "suffixes": wrappers["suffixes"] + seps}
         lone = set(peels["prefixes"]) | {s.removeprefix("-") for s in peels["suffixes"]}
-        spans = [(a, b) for a, b in split_parts(typed, separators)
-                 if (f := fold(typed[a:b])) and f not in lone]
+        wrapper_words = set(wrappers["prefixes"]) | set(wrappers["suffixes"])
+        folds = [(a, b, fold(typed[a:b])) for a, b in split_parts(typed, separators)]
+        spans = [(a, b) for a, b, f in folds if f and f not in lone]
+        negated = any(f in {w.removeprefix("-") for w in wrapper_words} for _, _, f in folds)
         if spans:
             def check(a, b):
-                return (shown(typed[a:b]), *resolve((synonyms, peels, separators), typed[a:b]))
+                nonlocal negated
+                hit, text, peeled = resolve((synonyms, peels, separators), typed[a:b])
+                negated = negated or not wrapper_words.isdisjoint(peeled)
+                return shown(typed[a:b]), hit, text
 
             results = [check(a, b) for a, b in spans]
             short = [h is None and len(t) < 3 for _, h, t in results] + [False]
@@ -285,6 +296,8 @@ def resolve_entry(words, typed):
                 if not short[n + 1]:
                     out.append(check(run_start, b))
                     run_start = None
+            if negated:
+                out = [(s, None, t) if h is not None and "preset" in h else (s, h, t) for s, h, t in out]
             return out
     return [(shown(typed), hit, text)]
 

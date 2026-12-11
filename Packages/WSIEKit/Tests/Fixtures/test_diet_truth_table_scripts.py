@@ -213,6 +213,14 @@ FAULTS = [
     ("preset_after_peel", "recompute", lambda t: row(t, "CU125")["expect"].update(
         passes=False, failedBy=["custom:no veg"], notices=None, disclosures=["disclosure.typical"]),
      "CU125: passes"),
+    # A38: a wrapper peeled or dropped anywhere in a cut entry stops every preset part.
+    ("preset_beside_dropped_wrapper", "validate", lambda t: row(t, "EC59").update(expect={"parts": [
+        {"part": "vegan", "entryCheck": "recognised", "term": "vegan"}]}), "row EC59: entry check"),
+    ("preset_beside_peeled_wrapper", "recompute", lambda t: row(t, "CU136")["expect"].update(
+        passes=False, failedBy=["custom:no halal or kosher"], notices=None,
+        disclosures=["disclosure.kosher", "customDisclosure"]), "CU136: passes"),
+    ("preset_with_classes_fixture", "validate", lambda t: t["synonymsFixture"]["vegan"].update(classes=["dairy"]),
+     "term 'vegan' carries both preset and classes"),
 ]
 
 
@@ -239,6 +247,8 @@ def add_prefix_allergic(words):
 SYNONYM_CASES = [
     ("peel_changes_meaning", "validate", None, peel_changes_meaning, 1, "must not change the meaning", None),
     ("peel_to_preset_term", "validate", None, peel_to_preset_term, 0, "OK", "must not change the meaning"),
+    ("preset_with_classes", "validate", None, lambda s: next(e for e in s["synonyms"] if e["term"] == "vegan").update(
+        classes=["dairy"]), 1, "term 'vegan' carries both preset and classes", None),
     ("shipped_without_wrappers", "validate", None, lambda s: s.pop("wrappers", None), 1, "no wrappers", None),
     ("shipped_without_wrappers", "recompute", None, lambda s: s.pop("wrappers", None), 1, "no wrappers", None),
     ("shipped_wrappers_read", "recompute", None, lambda s: s["wrappers"]["prefixes"].remove("allergic to"),
