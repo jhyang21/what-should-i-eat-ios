@@ -194,54 +194,22 @@ from the device-type plists), `simctl bootstatus`, `status_bar` and
 `ui appearance`, and that `TEST_RUNNER_WSIE_TOUR_*` variables reach the
 tour. Run 48669187392 proved the audit handler (issues reach the log and
 fail the state), the slow drag (screens overlap) and PNG writes to a host
-path. The entries left are behavior the compiler cannot check; the tour
-proves or disproves each one.
-
-### Screenshot tour
-
-1. `UITests/ScreenshotTour.swift:53` — `-UIPreferredContentSizeCategoryName
-   UICTContentSizeCategoryAccessibilityXL` as a launch argument sets AX3
-   for the app under test.
-2. `UITests/ScreenshotTour.swift:155` — `window.frame.contains(end.frame)`
-   is true when `tour.end` is on screen at the bottom of a page.
-3. `UITests/ScreenshotTour.swift:156` and `Components/States.swift:207` —
-   the pinned bar, made one element with `.accessibilityElement(children:
-   .contain)` and an identifier, shows in the tree with the bar's frame.
-   The `gallery-coveredEnd` state proves it: the tour fails unless the
-   end-line check reports the covered line there.
-4. `UITests/AuditWaivers.swift:31` — the seven `XCUIAccessibilityAuditType`
-   names (`.contrast` ... `.trait`), equality against `issue.auditType`,
-   and `rawValue`. A finding of another type logs as `unknown(<raw>)`.
-5. `UITests/AuditWaivers.swift:52` — `AuditWaivers.json` reaches the UI
-   test bundle as a resource (XcodeGen copies non-source files under
-   `UITests/`), found with `Bundle(for: ScreenshotTour.self)`.
-
-### Layout
-
-12. `Components/States.swift:106-109` — `onGeometryChange(for:of:action:)`
-    inside the map card's `ScrollView` reports the card's full height even
-    while the scroll view's frame is 0 high, so `.frame(maxHeight:)` grows
-    the card to fit and caps it at the screen. If the map page shows no
-    card, this is why. `Gallery/GalleryPages.swift:542` uses the same call
-    for the covered-end fixture.
+path. Run 48708700729 proved the AX3 launch argument, the end-line
+frame check, the pinned bar's frame (the `gallery-coveredEnd` fixture
+reported its covered line in all four configurations), the audit type
+names, the waiver file as a bundle resource, the map card's height,
+glyph images from the package bundle and the four font names. The
+entries left are behavior the tour shows but does not test.
 
 ### Views
 
 5. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a
-   `DynamicProperty`; if it reads a stale value, the Reduce Motion screens
-   show it.
-6. `DishGlyph.swift:122` — `Image(_:bundle: .module)`. If glyphs are blank
-   in the tour, check that the package bundle has `Assets.car`.
+   `DynamicProperty`. The reveal page draws both timelines from data, so
+   the tour does not prove that the wrapper reads a live value; a run
+   with Reduce Motion on would.
 
 ### Runtime checks the compiler will not make
 
-7. **Font names.** `Font.custom` falls back to the system font silently.
-   The four PostScript names (`WSIEFontFace.all`) were read with fontTools
-   from `design/fonts/`. `App/Info.plist:25-31` lists the files under
-   `UIAppFonts`; `project.yml` copies them as resources. The gallery type
-   page reports whether `UIFont(name:size:)` finds each face, and the tour
-   fails otherwise (`UITests/TourRegistry.swift:49`,
-   `TourChecks.fontsLoaded`).
 8. **Line height.** `lineSpacing` comes from each font's `hhea` metrics.
    If text looks too loose or tight in the tour, compare one paragraph
    against `design/directions/a/`.
