@@ -177,7 +177,7 @@ KEYS = {"id", "name", "aliases", "cuisines", "course", "format", "slots", "attr"
         "imageKey", "blurb", "review", "sometimes", "crossContactChecked"}
 OPTIONAL = {"seasons", "sometimes", "crossContactChecked"}
 # recipe variation in these classes must name the ingredient (sometimes), never a bare mayContain class
-NAMED_ONLY = {"meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal"}
+NAMED_ONLY = {"meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal", "nonkosher_fish", "nonkosher_meat"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
@@ -372,7 +372,7 @@ DIET_WORDS = [("vegan", "vegan"), ("plant based", "vegan"), ("vegetarian", "vege
               ("gluten free", "gluten_free"), ("dairy free", "dairy_free"), ("egg free", "egg_free"),
               ("nut free", "nut_free"), ("soy free", "soy_free")]
 PROTEIN_CLASS = {"beef": "beef", "pork": "pork", "chicken": "poultry", "duck": "poultry", "turkey": "poultry",
-                 "lamb": "meat", "goat": "meat", "fish": "fish", "shellfish": "shellfish", "egg": "egg",
+                 "lamb": "meat", "goat": "meat", "other_meat": "meat", "fish": "fish", "shellfish": "shellfish", "egg": "egg",
                  "cheese": "dairy", "tofu": "soy"}
 
 
@@ -764,6 +764,9 @@ def approval_errors(d, rv, ledger):
     if not res or res["result"] != "pass" or res["fingerprint"] != fp:
         out.append(("review-panel", f"panel run {rv['panel']!r} has no pass for this dish's current facts in "
                     "reviews/panel.json"))
+    elif ledger["runs"][rv["panel"]]["prompt"] != prompt_sha():
+        out.append(("review-panel", f"panel run {rv['panel']!r} judged the dish with another judge prompt; the "
+                    "current prompt (reviews/judge-prompt.md and the class list) has not judged it"))
     return out
 
 
@@ -774,7 +777,8 @@ def approval_record(d, ledger):
     reviews = sorted((r["date"], r["id"]) for r in ledger["reviews"].values()
                      if r["kind"] == "allergen" and did in r["dishes"])
     runs = sorted((ledger["runs"][run]["date"], run) for (x, run), res in ledger["results"].items()
-                  if x == did and run in ledger["runs"] and res["result"] == "pass" and res["fingerprint"] == fp)
+                  if x == did and run in ledger["runs"] and res["result"] == "pass" and res["fingerprint"] == fp
+                  and ledger["runs"][run]["prompt"] == prompt_sha())
     rv = {"status": "approved", "commit": None, "fingerprint": fp,
           "allergenReview": reviews[-1][1] if reviews else None, "panel": runs[-1][1] if runs else None}
     return rv, [m for _, m in approval_errors(d, rv, ledger)]
@@ -783,14 +787,33 @@ def approval_record(d, ledger):
 
 
 REVIEWS = os.path.join(CAT, "reviews")
+JUDGE_PROMPT = os.path.join(REVIEWS, "judge-prompt.md")
+
+
+def render_prompt():
+    """The judge prompt as judges read it: reviews/judge-prompt.md with {classes} filled from enums.json."""
+    with open(JUDGE_PROMPT, encoding="utf-8") as f:
+        text = f.read()
+    classes = "\n".join(f"- `{c['id']}` ({c['label']}): {c['covers']}" for c in E["allergenClasses"])
+    return text.replace("{classes}", classes)
+
+
+@functools.lru_cache(maxsize=None)
+def prompt_sha():
+    """sha256 of the rendered judge prompt. A panel run approves a dish only under the prompt it recorded, so a change
+    to the prompt or to the class list sends every dish back to the judges (review-panel)."""
+    return hashlib.sha256(render_prompt().encode("utf-8")).hexdigest()
+
+
 REVIEW_KINDS = ("allergen", "editor")
 FINDING_STATES = ("open", "held", "closed")
+PINS = tuple(k for k, r in sorted(RANK.items(), key=lambda kv: -kv[1]) if r > 0)  # statuses a held finding may pin
 LEDGER_SHAPES = {
     "findings.json": {
         "version": int,
         "reviews": [{"id": str, "kind": str, "date": str, "by": str, "dishes": [str], "note": str}],
         "findings": [{"id": str, "dish": str, "class": (str, None), "source": str, "status": str, "note": str,
-                      "resolution": (str, None), "commit": (str, None), "?holds": [str]}]},
+                      "resolution": (str, None), "commit": (str, None), "?pin": str}]},
     "panel.json": {
         "version": int,
         "runs": [{"id": str, "date": str, "judges": [{"model": str, "vendor": str}], "prompt": str, "scorer": str,
@@ -833,7 +856,8 @@ def load_ledger(folder, emit):
 
 def check_ledger(led, folder, known, clean, emit):
     """Ledger rules that need the dishes: known is every dish id the ledger may name, clean the loaded dishes without
-    errors by id. A held finding's presets must stay failed: an open question never loosens a verdict."""
+    errors by id. A held finding pins its class at a status; the dish's status for the class may not rank below it:
+    an open question never loosens a verdict."""
     fpath, ppath = (os.path.join(folder or "reviews", n) for n in LEDGER_SHAPES)
 
     def err(path, who, rule, msg):
@@ -847,7 +871,7 @@ def check_ledger(led, folder, known, clean, emit):
             err(fpath, r["id"], "review-ledger", f"unknown dish {x!r}")
     sources = set(led["reviews"]) | set(led["runs"])
     for f in led["findings"]:
-        who, st, holds = f["id"], f["status"], f.get("holds")
+        who, st, pin = f["id"], f["status"], f.get("pin")
         if f["dish"] not in known:
             err(fpath, who, "review-ledger", f"unknown dish {f['dish']!r}")
         if f["class"] is not None and f["class"] not in CLASSES:
@@ -860,14 +884,15 @@ def check_ledger(led, folder, known, clean, emit):
             err(fpath, who, "review-ledger", "a closed finding records its resolution and the commit that made it")
         elif st != "closed" and (f["resolution"] is not None or f["commit"] is not None):
             err(fpath, who, "review-ledger", "only a closed finding has a resolution and commit")
-        if (st == "held") != (holds is not None) or holds == []:
-            err(fpath, who, "review-ledger", "a held finding, and only a held finding, lists the presets it holds back")
-        for p in holds or []:
-            if p not in PRESETS:
-                err(fpath, who, "review-ledger", f"holds unknown preset {p!r}")
-            elif st == "held" and f["dish"] in clean and eligible(clean[f["dish"]], p):
-                err(fpath, who, "review-held", f"{f['dish']} passes {p}, which this open question holds back; an open "
-                    "question never loosens a verdict")
+        if (st == "held") != (pin is not None):
+            err(fpath, who, "review-ledger", "a held finding, and only a held finding, has a pin")
+        elif pin is not None and (pin not in PINS or f["class"] is None):
+            err(fpath, who, "review-ledger", f"a pin is one of {', '.join(PINS)} on the finding's class")
+        elif st == "held" and f["class"] in CLASSES and f["dish"] in clean:
+            now = statuses(clean[f["dish"]], True)[f["class"]]
+            if RANK[now] < RANK[pin]:
+                err(fpath, who, "review-held", f"{f['dish']} has {f['class']} {now}, below the {pin} this open question "
+                    "pins; an open question never loosens a verdict")
     for r in led["runs"].values():
         if not DATE.match(r["date"]):
             err(ppath, r["id"], "review-ledger", "date must be YYYY-MM-DD")
@@ -1081,6 +1106,16 @@ def lint_main(text, emit=print):
 
 # dish fields a question match may test with "in"; cuisineFamily comes from the dish's cuisines
 MATCH_FIELDS = {"format", "course", "cuisineFamily", "cuisines", "ingredients", "textures", "proteins"}
+# Proteins from land animals. A question value list that holds beef and pork is a meat group and must hold them all,
+# so other_meat (rabbit, venison, camel) never scores as veggie.
+LAND_PROTEINS = {p for p, c in PROTEIN_CLASS.items() if c in ("meat", "beef", "pork", "poultry")}
+
+
+def match_values(field):
+    """The values a question match on field may name (questions.README.md "Fields for in")."""
+    return set({"format": E["formats"], "course": E["courses"], "proteins": E["proteins"], "textures": E["textures"],
+                "cuisines": CUISINES, "cuisineFamily": [f["id"] for f in E["cuisineFamilies"]],
+                "ingredients": INGS}[field])
 
 
 def m_eval(m, d):
@@ -1224,8 +1259,8 @@ def git(*args):
 
 
 def uncommitted(path, d):
-    """The HEAD commit and what differs from it: the commit an approval records must hold every vocabulary file and
-    the dish's facts as reviewed."""
+    """The HEAD commit and what differs from it: the commit an approval records must hold every vocabulary file, the
+    judge prompt and the dish's facts as reviewed."""
     head = git("rev-parse", "HEAD")
     if head is None:
         return None, ["not in a git checkout; an approval records the commit it reviewed"]
@@ -1236,6 +1271,9 @@ def uncommitted(path, d):
         except ValueError:
             return None
     out = [f"{name} differs from HEAD; commit it first" for name in VOCAB_SHAPES if at_head(name) != VOCAB[name]]
+    with open(JUDGE_PROMPT, encoding="utf-8") as f:
+        if git("show", "HEAD:./reviews/judge-prompt.md") != f.read():  # both read with universal newlines
+            out.append("reviews/judge-prompt.md differs from HEAD; commit it first")
     rel = os.path.relpath(path, CAT).replace(os.sep, "/")
     old = at_head(rel)
     olds = [x for x in old["dishes"] if isinstance(x, dict) and x.get("id") == d["id"]] if isinstance(old, dict) else []
@@ -1448,6 +1486,11 @@ GOOD_EXTRA = {
     # frog legs fail every preset that excludes other_animal, halal and kosher included
     "frog_legs": _many(_set(["name"], "Bean test bowl"), _set(["ingredients"], ["brown_rice", "black_bean", "frog_legs"]),
                        _set(["proteins"], ["legumes"])),
+    # rabbit and camel: Jewish law forbids them (nonkosher_meat), halal permits them
+    "rabbit": _many(_set(["name"], "Bean test bowl"), _set(["ingredients"], ["brown_rice", "black_bean", "rabbit"]),
+                    _set(["proteins"], ["other_meat"])),
+    "camel": _many(_set(["name"], "Bean test bowl"), _set(["ingredients"], ["brown_rice", "black_bean", "camel"]),
+                   _set(["proteins"], ["other_meat"])),
     # adaptable bacon makes it vegetarian with opt-in
     "adaptable_bacon": _many(_set(["name"], "Bean test bowl"),
                              _set(["ingredients"], ["brown_rice", "black_bean", "bacon", "cheddar"]),
@@ -1498,6 +1541,8 @@ GOOD_EXTRA = {
 # fixture name -> {preset: expected eligibility}
 GOOD_EXTRA_DIETS = {
     "frog_legs": {"vegetarian": False, "vegan": False, "halal": False, "kosher": False, "gluten_free": True},
+    "rabbit": {"vegetarian": False, "halal": True, "kosher": False, "gluten_free": True},
+    "camel": {"vegetarian": False, "halal": True, "kosher": False},
     "shared_fryer": {"vegetarian": True, "halal": True, "kosher": True, "shellfish_free": False, "fish_free": True},
     "fries": {"vegetarian": False, "gluten_free": False},
     "sometimes_fold": {"vegetarian": False, "halal": True, "gluten_free": False, "soy_free": False, "egg_free": True},
@@ -1518,6 +1563,9 @@ NAME_CLASSES = [
     (r"(^|_)(bun|roll|brioche|english_muffin|wafer)$", {"gluten", "soy"},
      "US commercial buns, rolls, brioche, English muffins and wafers list soy flour or lecithin"),
     (r"(bread|cracker|crackers|cookie|biscuit)$", {"gluten"}, "a wheat dough"),
+    (r"(^|_)(rabbit|hare|camel|horse|kangaroo|ostrich|emu)(_|$)", {"nonkosher_meat"},
+     "Jewish law forbids these animals (Leviticus 11)"),
+    (r"(^|_)boar(_|$)", {"pork"}, "a boar is a pig"),
 ]
 # Hidden-rule twins: wherever a rule accepts the first id, it accepts the second.
 TWINS = [("chicken_stock", "asian_chicken_stock"), ("dashi", "dashi_scratch")]
@@ -1570,11 +1618,14 @@ GENERIC_TERMS = {
     **dict.fromkeys(["alcohol", "booze"], {"alcohol"}),
 }
 TYPICAL = ("typical recipe", "confirm with the restaurant")
-# Presets that exclude other_animal by name, never through meat; "pescatarian" does the same in GENERIC_TERMS.
-OTHER_ANIMAL_PRESETS = ("vegetarian", "vegan", "halal", "kosher")
+# Classes a preset must exclude by name, never through a class they imply (meat, fish): other_animal for the four
+# presets that forbid frogs, reptiles, snails and insects ("pescatarian" does the same in GENERIC_TERMS), and every
+# class of animal Jewish law forbids for kosher.
+BY_NAME = {"vegetarian": {"other_animal"}, "vegan": {"other_animal"}, "halal": {"other_animal"},
+           "kosher": {"other_animal", "pork", "shellfish", "blood", "nonkosher_fish", "nonkosher_meat"}}
 # Names the checker reads by literal: the adaptable checks read vegetarian and vegan; the coverage tests read
 # vegetarian, vegan, gluten_free and the price attribute (a scale reaching 3); the temperature checks read temp.
-NEEDED_PRESETS = OTHER_ANIMAL_PRESETS + ("gluten_free",)
+NEEDED_PRESETS = tuple(BY_NAME) + ("gluten_free",)
 NEEDED_ATTRS = {"temp": 0, "price": 3}  # attribute -> the highest value the checker compares against
 
 
@@ -1595,8 +1646,9 @@ def enum_errors(e, synonyms):
     for pid in NEEDED_PRESETS:
         if pid not in presets:
             out.append(f"restriction {pid}: missing")
-        elif pid in OTHER_ANIMAL_PRESETS and "other_animal" not in presets[pid]["excludes"]:
-            out.append(f"restriction {pid}: must exclude other_animal by name")
+        elif BY_NAME.get(pid, set()) - set(presets[pid]["excludes"]):
+            out.append(f"restriction {pid}: must exclude {', '.join(sorted(BY_NAME[pid] - set(presets[pid]['excludes'])))} "
+                       "by name")
     attrs = {a["id"]: a for a in e["attributes"]}
     for a, top in NEEDED_ATTRS.items():
         if a not in attrs:
@@ -1640,6 +1692,13 @@ def question_errors(questions):
                 out.append(f"question {where}: table for {m['attr']} needs {a['max'] + 1} values (0 to {a['max']})")
         elif "in" in m and m["in"] not in MATCH_FIELDS:
             out.append(f"question {where}: cannot match on {m['in']!r}")
+        elif "in" in m:
+            vals = set(m["values"])
+            if vals - match_values(m["in"]):
+                out.append(f"question {where}: unknown {m['in']} value {', '.join(sorted(vals - match_values(m['in'])))}")
+            if m["in"] == "proteins" and {"beef", "pork"} <= vals and LAND_PROTEINS - vals:
+                out.append(f"question {where}: a meat group lists every land-animal protein; add "
+                           + ", ".join(sorted(LAND_PROTEINS - vals)))
         for k in ("mean", "min", "max"):
             if k in m and not m[k]:
                 out.append(f"question {where}: {k} needs at least one match")
@@ -1668,6 +1727,9 @@ VOCAB_BAD = [
      "rule pilaf: a group with chicken_stock must also list asian_chicken_stock"),
     ({}, [], [{"id": "fryer", "ingredientsAny": ["unicorn_batter"]}], "equipment rule fryer: unknown ingredient"),
     ({"tofu_x": {"id": "tofu_x", "classes": ["soy", "red_meat"]}}, [], [], "ingredient tofu_x: unknown class red_meat"),
+    ({"rabbit_ragu": {"id": "rabbit_ragu", "classes": ["meat", "animal_product"]}}, [], [],
+     "ingredient rabbit_ragu: needs nonkosher_meat"),
+    ({"nk": {"id": "nk", "classes": ["nonkosher_meat", "animal_product"]}}, [], [], "ingredient nk: classes imply meat"),
 ]
 
 
@@ -1742,6 +1804,11 @@ def vocab_file_bad():
     (f"question {Q0}.{OPT0}: table for temp needs", match0({"attr": "temp", "table": [0]})),
     (f"question {Q0}.{OPT0}: cannot match on 'colour'", match0({"in": "colour", "values": ["x"], "hit": 1, "miss": 0})),
     *[(f"question {Q0}.{OPT0}: {k} needs at least one match", match0({k: []})) for k in ("mean", "min", "max")],
+    (f"question {Q0}.{OPT0}: unknown proteins value rabbit",
+     match0({"in": "proteins", "values": ["rabbit"], "hit": 1, "miss": 0})),
+    (f"question {Q0}.{OPT0}: a meat group lists every land-animal protein; add other_meat",
+     match0({"in": "proteins", "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat"], "hit": 1,
+             "miss": 0})),
     ("cuisineMayContain american: unknown class", lambda v: v["enums.json"]["cuisineMayContain"].update(american=["x"])),
     ("crossContactNotice must hold {class}", lambda v: v["enums.json"].update(crossContactNotice="Shared fryer.")),
     ("restriction gluten_free: missing", lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "gluten_free"))),
@@ -1788,18 +1855,18 @@ def ledger_files(fp, reviews=None, findings=(), results=None):
     """A review ledger for the GOOD dish: one allergen review and one panel run that passed fingerprint fp."""
     did = GOOD["id"]
     run_rec = {"id": "panel-1", "date": "2026-12-10", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}],
-               "prompt": "0" * 64, "scorer": "0" * 64, "note": "test"}
+               "prompt": prompt_sha(), "scorer": "0" * 64, "note": "test"}
     return ({"version": 1, "findings": list(findings), "reviews": reviews if reviews is not None else [
                 {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "test", "dishes": [did], "note": "t"}]},
             {"version": 1, "runs": [run_rec], "results": results if results is not None else [
                 {"dish": did, "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "result": "pass"}]})
 
 
-def finding(status, holds=None, **kw):
+def finding(status, pin=None, **kw):
     f = {"id": "F-1", "dish": GOOD["id"], "class": "dairy", "source": "allergen-1", "status": status, "note": "t",
          "resolution": "fixed" if status == "closed" else None, "commit": "abcdef1" if status == "closed" else None}
-    if holds is not None:
-        f["holds"] = holds
+    if pin is not None:
+        f["pin"] = pin
     f.update(kw)
     return f
 
@@ -1831,11 +1898,14 @@ def review_test():
         d = copy.deepcopy(approved)
         d["review"].update(kw)
         return d
-    held_vegan = finding("held", ["vegan"])  # GOOD has cheddar, so it fails vegan: the hold is kept
+    old_prompt = ledger_files(fp)
+    old_prompt[1]["runs"][0]["prompt"] = "1" * 64
+    held_dairy = finding("held", "mayContain")  # GOOD has cheddar: dairy contains ranks above the pin
     cases = [  # (wanted rules, dish, ledger files); [] means the dish passes
         ([], approved, ledger_files(fp)),
         ([], approved, ledger_files(fp, findings=[finding("closed")])),
-        ([], approved, ledger_files(fp, findings=[held_vegan])),
+        ([], approved, ledger_files(fp, findings=[held_dairy])),
+        ([], approved, ledger_files(fp, findings=[finding("held", "contains")])),
         (["review-stale"], with_review(fingerprint="f" * 64), ledger_files("f" * 64)),
         (["review-stale"], dict(approved, blurb="Rice and black beans"), ledger_files(fp)),
         (["review-findings"], approved, ledger_files(fp, findings=[finding("open")])),
@@ -1843,16 +1913,19 @@ def review_test():
         (["review-findings"], approved, ledger_files(fp, reviews=[
             {"id": "allergen-1", "kind": "editor", "date": "2026-12-10", "by": "t", "dishes": [GOOD["id"]], "note": "t"}])),
         (["review-panel"], approved, ledger_files(fp, results=[])),
+        (["review-panel"], approved, old_prompt),
         (["review-panel"], approved, ledger_files("e" * 64)),
         (["review-panel"], approved, ledger_files(fp, results=[
             {"dish": GOOD["id"], "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "result": "findings"}])),
         (["review"], with_review(commit=None), ledger_files(fp)),
-        (["review-held"], approved, ledger_files(fp, findings=[finding("held", ["vegetarian"])])),
+        (["review-held"], approved, ledger_files(fp, findings=[finding("held", "crossContact", **{"class": "egg"})])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("closed", commit=None)])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", source="nowhere")])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", dish="no-such-dish")])),
-        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", ["vegan"])])),
-        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("held", [])])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", "mayContain")])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("held")])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("held", "absent")])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("held", "mayContain", **{"class": None})])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", **{"class": "red_meat"})])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[{k: v for k, v in finding("open").items() if k != "note"}])),
         (["review-findings", "review-ledger", "review-panel"], approved, ("{not json", "[]")),
@@ -1934,6 +2007,7 @@ def review_test():
         for sub in ("tools", "dishes", "reviews"):
             os.mkdir(os.path.join(tmp, sub))
         shutil.copy(os.path.abspath(__file__), os.path.join(tmp, "tools"))
+        shutil.copy(JUDGE_PROMPT, os.path.join(tmp, "reviews"))
         dish_file = os.path.join(tmp, "dishes", "american.json")
         with open(dish_file, "w", encoding="utf-8") as f:
             f.write(json.dumps({"cuisine": "american", "dishes": [GOOD]}, indent=1, ensure_ascii=False) + "\n")
@@ -1975,6 +2049,16 @@ def review_test():
             failures.append(f"approve with uncommitted facts: exit {rc}: {out[-300:]}")
         with open(dish_file, "w", encoding="utf-8") as f:
             f.write(text)
+        tmp_prompt = os.path.join(tmp, "reviews", "judge-prompt.md")
+        with open(tmp_prompt, encoding="utf-8") as f:
+            prompt_text = f.read()
+        with open(tmp_prompt, "a", encoding="utf-8") as f:
+            f.write("One more line.\n")
+        rc, out = cli("--approve", GOOD["id"])
+        if rc != 1 or "judge-prompt.md differs from HEAD" not in out:
+            failures.append(f"approve with an uncommitted judge prompt: exit {rc}: {out[-300:]}")
+        with open(tmp_prompt, "w", encoding="utf-8", newline="") as f:
+            f.write(prompt_text)
         rc, out = cli("--approve", GOOD["id"])
         rv = review_of()
         if rc != 0 or rv != dict(approved["review"], commit=head):
@@ -1982,6 +2066,13 @@ def review_test():
         rc, out = cli(os.path.join(tmp, "dishes"))
         if rc != 0:
             failures.append(f"approved dish fails the checker: {out[-300:]}")
+        with open(tmp_prompt, "a", encoding="utf-8") as f:
+            f.write("One more line.\n")
+        rc, out = cli(os.path.join(tmp, "dishes"))
+        if rc != 1 or ": review-panel: " not in out:
+            failures.append(f"a judge prompt edit keeps the approval: exit {rc}: {out[-300:]}")
+        with open(tmp_prompt, "w", encoding="utf-8", newline="") as f:
+            f.write(prompt_text)
         with open(os.path.join(tmp, "ingredients.json"), encoding="utf-8") as f:
             ings = json.load(f)
         next(i for i in ings["ingredients"] if i["id"] == "cheddar")["notes"] = "changed"
@@ -2067,6 +2158,8 @@ def self_test():
     enum_case("class fish: sentenceLabel", lambda e: e["allergenClasses"][CLASSES.index("fish")].update(sentenceLabel="Fish"))
     enum_case("customDisclosure", lambda e: e.update(customDisclosure="Custom items are matched by name."))
     enum_case("classImplies meat: implies itself", lambda e: e["classImplies"].update(animal_product=["meat"]))
+    enum_case("restriction kosher: must exclude nonkosher_meat",
+              lambda e: next(p for p in e["restrictions"] if p["id"] == "kosher")["excludes"].remove("nonkosher_meat"))
     enum_case("restriction halal: must exclude other_animal",
               lambda e: next(p for p in e["restrictions"] if p["id"] == "halal")["excludes"].remove("other_animal"))
     enum_case("synonym 'pescatarian': must map to other_animal",

@@ -8,18 +8,22 @@ only an approved dish may show a class as absent.
 - `findings.json`: the review ledger. `reviews` lists each review round: `{id, kind, date, by, dishes, note}`, where
   `kind` is `allergen` (a full allergen review of the listed dishes) or `editor` (a narrower editor's audit) and `by`
   names a role, never a person. `findings` lists what the rounds and the panel found:
-  `{id, dish, class, source, status, note, resolution, commit}` plus `holds` for a held finding.
+  `{id, dish, class, source, status, note, resolution, commit}` plus `pin` for a held finding.
   - `source` names a review round or a panel run.
   - `status` is `open` (blocks approval), `held` or `closed`.
   - A closed finding records its `resolution` and the `commit` that made it. Only a closed finding has them.
-  - A held finding is an open question that does not block approval. It lists in `holds` the presets the dish must
-    keep failing until the question is settled. The checker fails (`review-held`) if the dish passes any of them: an
-    open question never loosens a verdict.
+  - A held finding is an open question that does not block approval. It names a `class` and pins it at the stricter
+    status the dish keeps until the question is settled: `"pin": "mayContain"` (or `contains`, `adaptable`,
+    `crossContact`). The checker fails (`review-held`) when the dish's status for that class ranks below the pin
+    (contains > mayContain > adaptable > crossContact > absent): an open question never loosens a verdict. A pin on the
+    class, not on presets, also covers a preset added later.
 - `panel.json`: `runs` lists each panel run `{id, date, judges: [{model, vendor}], prompt, scorer, note}`, with the
   sha256 of the rendered judge prompt and of the scoring code. `results` holds one record per dish and run:
   `{dish, run, input, fingerprint, result}`, where `result` is `pass` or `findings`.
-- `judge-prompt.md`: the fixed judge prompt. `{classes}` is filled from `enums.json`. A changed prompt starts a new
-  run.
+- `judge-prompt.md`: the fixed judge prompt. `{classes}` is filled from `enums.json` (`render_prompt()` in
+  `tools/dish_check.py`). A changed prompt or class list starts a new run: a run approves a dish only while its
+  `prompt` equals the sha256 of the current rendered prompt (`review-panel`), and `--approve` refuses while
+  `judge-prompt.md` differs from `HEAD`.
 - `panel/<run>/`: the rendered prompt, the batches, each judge's answers and `score.json`.
 - `samples/`: the human sample sheets.
 
@@ -34,7 +38,7 @@ A dish's `review` is `{status, commit, fingerprint, allergenReview, panel}`. A d
 2. an `allergen` review round lists it and none of its findings is open;
 3. a panel run passed it at its current facts.
 
-`python -I tools/dish_check.py --approve <id>` refuses unless all three hold and every vocabulary file and the dish's
+`python -I tools/dish_check.py --approve <id>` refuses unless all three hold and every vocabulary file, the judge prompt and the dish's
 record (its review aside) equal `HEAD`. It then writes `approved`, the `HEAD` commit, the fingerprint and the round
 and run it rests on. It approves one dish per call; there is no bulk approval.
 
@@ -52,8 +56,8 @@ On every run, an approved dish must still meet all three conditions:
 | `review` | the record has the wrong keys or value shapes, or an approved dish has no commit or fingerprint |
 | `review-stale` | the fingerprint no longer matches: the dish, an ingredient it names, a rule it matches or a cuisine default changed |
 | `review-findings` | the dish has an open finding, or `allergenReview` is not an allergen round that lists it |
-| `review-panel` | the `panel` run has no pass for the dish at its current fingerprint |
-| `review-held` | a dish passes a preset that one of its held findings holds back |
+| `review-panel` | the `panel` run has no pass for the dish at its current fingerprint, or ran under another judge prompt |
+| `review-held` | a dish's status for a held finding's class ranks below the finding's `pin` |
 | `review-approved` | `--ship` only: a dish is not approved |
 
 `python -I tools/dish_check.py --demote-stale` sets every approved dish whose fingerprint changed back to draft and
