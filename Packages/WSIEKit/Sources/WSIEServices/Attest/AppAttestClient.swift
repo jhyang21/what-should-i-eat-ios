@@ -28,9 +28,11 @@ public actor AppAttestClient: AppAttesting {
     /// Owner: services. Provisional: under grace an unattested search costs
     /// nothing, so a day only stops a refused device from minting a key on
     /// every launch (the server allows five registrations an hour).
-    /// Removal condition: when `WSIE_ATTEST_MODE` moves to `enforce`, the
-    /// edge-function owner sets the final value, because under enforce a
-    /// device in back-off gets no Yelp results.
+    /// Removal condition: in the release before `WSIE_ATTEST_MODE` moves to
+    /// `enforce`, set this to one hour (supabase/README.md, setup step 2).
+    /// Under enforce a device in back-off gets no Yelp results, so a day is
+    /// too long; an hour is one registration try an hour per device, inside
+    /// the server's five.
     static let rejectionBackoff: TimeInterval = 24 * 60 * 60
 
     private let config: EdgeConfig?
@@ -159,14 +161,17 @@ public actor AppAttestClient: AppAttesting {
         )
         guard let body = try? EdgeJSON.encode(payload) else { return .retryLater }
         let request = config.request(function: YelpEdgeProvider.functionName, body: body, timeout: Self.registrationTimeout)
-        // A 204 with no body: only the status matters.
-        guard let response = try? await transport.send(request).1 else { return .retryLater }
+        guard let (data, response) = try? await transport.send(request) else { return .retryLater }
 
         switch response.statusCode {
         case 204:
             return .registered
-        case 429:
+        case EdgeError.rateLimited.status:
             // Minting another key would spend another registration.
+            return .retryLater
+        case EdgeError.attestFailed.status where EdgeError.code(in: data) != .attestFailed:
+            // The gateway refused the anon key; the attest key was never
+            // looked at.
             return .retryLater
         case 400..<500:
             return .rejected
