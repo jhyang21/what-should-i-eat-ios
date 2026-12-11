@@ -46,8 +46,15 @@ personas in 18 of 19 batches.
   0.70 and with sonnet at 0.34 on its 4 personas). Batch 16's run failed the
   method audit (a search tool on its own input file); the other four wrote
   no output, because the judge folders sit outside the agents' writable
-  area. Until those land, batch 19 rests on one sonnet vote and batches 16,
-  4, 9 and 6 on two votes.
+  area.
+- **Missing, and staying missing for this label set (amendment 6):** haiku
+  third votes for batches 04, 06, 09 and 16, and the sonnet_19 rerun. The
+  only open route, a read-only judge that returns its answer in its report,
+  would need a change to the frozen grading prompt (PREREGISTRATION.md
+  section L), and the new votes would move the dev numbers while the eval
+  reviewer works. So batches 04, 06, 09 and 16 rest on two votes (opus and
+  sonnet), and batch 19's two personas (one dev, one test) have no grades
+  and stay unused: 49 dev and 23 test personas are in use.
 - Self-consistency on aliased repeats only (amendment 2): reported per run
   in the private label report; batch 01 and the control runs are "not
   informative".
@@ -159,13 +166,17 @@ agreement (`truth/repeat_report.json`; the test set's report is private):
 | low agreement (no repeat behaviour) | 51% | 52% |
 | habit / variety personas | 6 / 2 | 1 / 0 |
 
-Low agreement comes almost all from staples: opus named staples for most
-personas, sonnet for few (two sonnet runs named none in a batch). Where both
-named none, they agree, and the persona keeps its pooled tolerance curve
-with no staples. So repeat truth is thin: 6 habit personas in dev and 1 in
-test. A learning gain under repeat truth on the test set rests on very few
-people and is reported with that count. p73 and p74 have no grades and no
-repeat ratings.
+**The two judges split on staples.** opus names staples for most personas;
+sonnet names them for few, and two sonnet batches (04 and 05) named none at
+all. Low agreement comes almost all from this. Where both named none, they
+agree, and the persona keeps its pooled tolerance curve with no staples.
+
+So repeat truth is thin: 6 habit personas in dev and 1 in test. It cannot
+carry a pass line. Under amendment 6 it is a veto only: failing H1 or H2
+under repeat truth blocks the learning claim, but no gain under it counts.
+The claim rests on memoryless truth, and every repeat-truth figure prints
+its persona count. p73 and p74 have no
+grades and no repeat ratings.
 
 Simplifications: answers to questions do not reflect boredom, only
 acceptance does; the 3:1 guided-to-instant mix and the 1 to 3 day gaps are

@@ -327,8 +327,8 @@ learning table), clairvoyant, and the prototypes.
 
 "Learns better than the baseline" needs: a positive pooled paired difference
 in buckets 21-50 and 51+, Holm-adjusted one-sided p below 0.05 in each; H1
-and H2 pass; under both truths (memoryless and repeat), with habit and
-variety in the repeat run; at answer noise `flip`. `flip_low` runs at the
+and H2 pass; under memoryless truth, with repeat truth as a veto only
+(amendment 6); at answer noise `flip`. `flip_low` runs at the
 fast tier as a sensitivity row, not as a condition (a second full run per
 prototype would double the cost below). Anything less is described, not
 claimed. Tiers: fast, 10 lives per family in 3 worlds (direction only);
@@ -528,3 +528,18 @@ without the catalogue's attributes.
     had run. The leaderboard records the seed's SHA-256.
   - Engines are now also blocked from the whole private folder (labels,
     key maps, the seed), not only the test truth inside it.
+- 2026-12-10, amendment 6, made after the repeat ratings were frozen
+  (f606656) and before any prototype ran on the bench:
+  - Repeat truth is too thin to carry a pass line: 6 habit personas in dev
+    and 1 in test (VALIDITY.md section 5a). Section 8.6 changes: "learns
+    better than the baseline" now rests on memoryless truth alone (the
+    bucket test, H1 and H2, at `flip`). Repeat truth is a veto only: a
+    prototype that fails H1 or H2 under repeat truth cannot make the claim,
+    but no gain under repeat truth counts toward it. Every repeat-truth
+    figure prints the number of personas behind it.
+  - The label set stays as amendment 5 left it. The haiku third votes for
+    batches 04, 06, 09 and 16 and the sonnet_19 rerun are not run: the only
+    route open (read-only judges returning their answer) would need a change
+    to the frozen grading prompt (section L) and would move the dev numbers
+    while the eval reviewer works on 48a399e. Batch 19's two personas stay
+    unused.
