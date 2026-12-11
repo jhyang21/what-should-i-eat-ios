@@ -126,6 +126,31 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     #expect(failed(audit.judge(new, state: "gallery-places")))
 }
 
+@Test func findingCutByTheScreenEdgeIsReportedAndNotObserved() {
+    let audit = ledger()
+    let cut = AuditFinding(type: "contrast", identifier: "", label: "Colors and placemats", cutByScreenEdge: true)
+    #expect(!failed(audit.judge(cut, state: "gallery-index")))
+    #expect(audit.observed.isEmpty)
+    // Capped text still needs its waiver, cut or not.
+    let capped = AuditFinding(type: "textClipped", identifier: "place.row.meta", label: "x", cutByScreenEdge: true)
+    #expect(failed(audit.judge(capped, state: "gallery-places")))
+    // Failing types fail whether cut or not.
+    let trait = AuditFinding(type: "trait", identifier: "", label: "x", cutByScreenEdge: true)
+    #expect(failed(audit.judge(trait, state: "gallery-places")))
+}
+
+@Test func cutMeansPartlyOutsideAWindowTheElementFits() {
+    let window = CGRect(x: 0, y: 0, width: 390, height: 844)
+    #expect(!AuditFinding.isCut(CGRect(x: 24, y: 0, width: 342, height: 100), window: window))
+    #expect(!AuditFinding.isCut(CGRect(x: 24, y: 744, width: 342, height: 100), window: window))
+    #expect(AuditFinding.isCut(CGRect(x: 24, y: -78, width: 342, height: 100), window: window))
+    #expect(AuditFinding.isCut(CGRect(x: 24, y: 777, width: 342, height: 128), window: window))
+    #expect(AuditFinding.isCut(CGRect(x: -1, y: 10, width: 342, height: 100), window: window))
+    #expect(AuditFinding.isCut(CGRect(x: 49, y: 10, width: 342, height: 100), window: window))
+    // Taller than the window: never whole on any screen, so judged.
+    #expect(!AuditFinding.isCut(CGRect(x: 24, y: -10, width: 342, height: 900), window: window))
+}
+
 @Test func baselineIsKeyedByStateTypeAndConfig() {
     let audit = ledger(baseline: [entry(key: "finding places")])
     let finding = AuditFinding(type: "contrast", identifier: "", label: "Finding places")

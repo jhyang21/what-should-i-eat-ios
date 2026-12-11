@@ -238,6 +238,7 @@ final class ScreenshotTour: XCTestCase {
     @MainActor
     private func audit(_ app: XCUIApplication, state: String, screen: String, ledger: AuditLedger,
                        failed: inout [String], reported: inout [String], calls: inout [String]) {
+        let window = app.windows.firstMatch.frame
         for policy in AuditPolicy.types {
             let name = policy.name
             guard let type = AuditTypes.byName[name] else { continue }
@@ -249,8 +250,10 @@ final class ScreenshotTour: XCTestCase {
                 try app.performAccessibilityAudit(for: type) { issue in
                     let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier) frame=\($0.frame)" } ?? "no element"
                     let line = "\(screen): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
-                    let finding = issue.element.map { AuditFinding(type: name, identifier: $0.identifier, label: $0.label) }
-                        ?? AuditFinding(type: name)
+                    let finding = issue.element.map {
+                        AuditFinding(type: name, identifier: $0.identifier, label: $0.label,
+                                     cutByScreenEdge: AuditFinding.isCut($0.frame, window: window))
+                    } ?? AuditFinding(type: name)
                     switch ledger.judge(finding, state: state) {
                     case .fails(let why):
                         fails.append("\(line) | \(why)")

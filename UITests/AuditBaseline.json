@@ -4,22 +4,6 @@
     {
       "state": "gallery-buttons",
       "type": "contrast",
-      "key": "finding places",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-buttons",
-      "type": "contrast",
-      "key": "help me choose",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-buttons",
-      "type": "contrast",
       "key": "i'm having this",
       "configs": [
         "large-light",
@@ -84,14 +68,6 @@
     {
       "state": "gallery-colors",
       "type": "contrast",
-      "key": "italian",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
       "key": "mappin",
       "configs": [
         "small-default"
@@ -100,18 +76,9 @@
     {
       "state": "gallery-colors",
       "type": "contrast",
-      "key": "mexican",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
       "key": "onaccent",
       "configs": [
-        "small-default",
-        "small-ax3"
+        "small-default"
       ]
     },
     {
@@ -133,31 +100,7 @@
     {
       "state": "gallery-colors",
       "type": "contrast",
-      "key": "positivefill",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
       "key": "surfacesunken",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
-      "key": "thai",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
-      "key": "vietnamese",
       "configs": [
         "small-ax3"
       ]
@@ -211,8 +154,7 @@
       "key": "i'm having this",
       "configs": [
         "large-light",
-        "small-default",
-        "small-ax3"
+        "small-default"
       ]
     },
     {
@@ -245,14 +187,6 @@
       "key": "vietnamese",
       "configs": [
         "small-default"
-      ]
-    },
-    {
-      "state": "gallery-dish",
-      "type": "contrast",
-      "key": "warm and spicy, and quick enough for a tuesday lunch.",
-      "configs": [
-        "small-ax3"
       ]
     },
     {
@@ -303,14 +237,6 @@
     {
       "state": "gallery-glyphs",
       "type": "contrast",
-      "key": "spaghetti and meatballs",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-glyphs",
-      "type": "contrast",
       "key": "tonkotsu ramen",
       "configs": [
         "large-dark"
@@ -333,30 +259,6 @@
       "key": "colors and placemats",
       "configs": [
         "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-index",
-      "type": "contrast",
-      "key": "dish card",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-index",
-      "type": "contrast",
-      "key": "dish glyphs",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-index",
-      "type": "contrast",
-      "key": "questions",
-      "configs": [
-        "small-ax3"
       ]
     },
     {
@@ -390,22 +292,13 @@
       "type": "contrast",
       "key": "13 reviews",
       "configs": [
-        "small-default",
-        "small-ax3"
+        "small-default"
       ]
     },
     {
       "state": "gallery-longPlaces",
       "type": "contrast",
       "key": "16 reviews",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "19 reviews",
       "configs": [
         "small-ax3"
       ]
@@ -432,14 +325,6 @@
       "key": "6 reviews",
       "configs": [
         "small-default"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "7",
-      "configs": [
-        "small-ax3"
       ]
     },
     {
@@ -474,10 +359,7 @@
       "type": "contrast",
       "key": "place.row.name",
       "configs": [
-        "large-light",
-        "large-dark",
-        "small-default",
-        "small-ax3"
+        "small-default"
       ]
     },
     {
@@ -557,16 +439,7 @@
       "key": "place.row.name",
       "configs": [
         "large-light",
-        "large-dark",
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-map",
-      "type": "textClipped",
-      "key": "place.row.name",
-      "configs": [
-        "small-ax3"
+        "large-dark"
       ]
     },
     {
@@ -589,23 +462,6 @@
     {
       "state": "gallery-places",
       "type": "contrast",
-      "key": "closed now",
-      "configs": [
-        "large-light",
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-places",
-      "type": "contrast",
-      "key": "loading on a card",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-places",
-      "type": "contrast",
       "key": "logo",
       "configs": [
         "large-light",
@@ -617,8 +473,7 @@
       "type": "contrast",
       "key": "place.row.name",
       "configs": [
-        "small-default",
-        "small-ax3"
+        "small-default"
       ]
     },
     {
@@ -627,8 +482,7 @@
       "key": "rating art",
       "configs": [
         "large-light",
-        "large-dark",
-        "small-ax3"
+        "large-dark"
       ]
     },
     {
@@ -664,8 +518,7 @@
       "configs": [
         "large-light",
         "large-dark",
-        "small-default",
-        "small-ax3"
+        "small-default"
       ]
     },
     {
@@ -684,8 +537,7 @@
       "key": "mexican",
       "configs": [
         "large-light",
-        "small-default",
-        "small-ax3"
+        "small-default"
       ]
     },
     {
@@ -708,35 +560,11 @@
     {
       "state": "gallery-questions",
       "type": "contrast",
-      "key": "noodles or rice?",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "key": "slurp",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
       "key": "thai",
       "configs": [
         "large-light",
         "large-dark",
         "small-default",
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "key": "yes, no, not sure",
-      "configs": [
         "small-ax3"
       ]
     },
@@ -762,77 +590,11 @@
     },
     {
       "state": "gallery-reveal",
-      "type": "contrast",
-      "key": "pad kra pao",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-reveal",
-      "type": "contrast",
-      "key": "sample pass subject in the typical recipe; confirm with the restaurant.",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-reveal",
-      "type": "contrast",
-      "key": "thai basil chicken",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-reveal",
-      "type": "textClipped",
-      "key": "platelanded at 0.10 s foodlayer at 0.20 s foodlayer at 0.27 s foodlayer at 0.34 s dishrevealed at 0.68 s",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-reveal",
       "type": "textClipped",
       "key": "sample pass subject in the typical recipe; confirm with the restaurant.",
       "configs": [
         "small-default",
         "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-states",
-      "type": "contrast",
-      "key": "drop one answer and i'll look again.",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-states",
-      "type": "contrast",
-      "key": "no thai basil chicken nearby.",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-states",
-      "type": "contrast",
-      "key": "not spicy",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-states",
-      "type": "contrast",
-      "key": "peanuts okay",
-      "configs": [
-        "large-dark"
       ]
     },
     {
@@ -849,8 +611,7 @@
       "type": "contrast",
       "key": "try again",
       "configs": [
-        "large-light",
-        "small-ax3"
+        "large-light"
       ]
     },
     {
@@ -860,22 +621,6 @@
       "configs": [
         "large-light",
         "small-default"
-      ]
-    },
-    {
-      "state": "gallery-states",
-      "type": "contrast",
-      "key": "your dish is ready. i'll find places when you're back online.",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-type",
-      "type": "contrast",
-      "key": "hungry? let's settle it.",
-      "configs": [
-        "small-ax3"
       ]
     }
   ]

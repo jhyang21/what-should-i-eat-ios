@@ -487,9 +487,15 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     in lower case with runs of white space joined) and the configurations
     it shows in. A new finding fails the tour. A baseline entry that no
     finding matched in a configuration it lists fails as stale, so the file
-    only shrinks unless someone adds to it in a reviewed commit. Runs
-    48758382196 and 48764898174 found the same 107 contrast and 34 clipped
-    text findings, so the ratchet does not flap.
+    only shrinks unless someone adds to it in a reviewed commit. The ledger
+    judges a finding only on a screen that shows its element whole: an
+    element that fits the window but is cut by its edge is reported, not
+    judged (`AuditFinding.isCut`). Screens overlap, so every element that
+    fits is whole on some screen. Where a drag stops varies by a few
+    points, and a cut element's findings came and went with it (about a
+    third of all findings, and 40 keys seen only when cut, in runs
+    48856966432 and 48884890327; gallery-index-02 at AX3 flapped between
+    runs 48884890327 and 48893677803).
   - Each exemption records its reason, the gate that replaces the audit,
     its owner (design module), when it goes back to failing, and the Xcode
     it was probed on. The lint fails when `.github/macos.env` names another

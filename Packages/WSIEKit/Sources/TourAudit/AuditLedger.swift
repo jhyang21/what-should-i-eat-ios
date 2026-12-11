@@ -7,16 +7,33 @@ public struct AuditFinding: Sendable, Equatable {
     /// The element's accessibility identifier and label; nil when the
     /// finding names no element.
     public let element: (identifier: String, label: String)?
+    /// The element fits the window but part of it lies outside: see
+    /// `isCut(_:window:)`.
+    public let cutByScreenEdge: Bool
 
-    public init(type: String, identifier: String, label: String) {
+    public init(type: String, identifier: String, label: String, cutByScreenEdge: Bool = false) {
         self.type = type
         self.element = (identifier, label)
+        self.cutByScreenEdge = cutByScreenEdge
     }
 
     /// A finding that names no element.
     public init(type: String) {
         self.type = type
         self.element = nil
+        self.cutByScreenEdge = false
+    }
+
+    /// True when `frame` would fit inside `window` but part of it lies
+    /// outside. Where the drag stops decides how much shows, so the audit
+    /// flags such an element on one run and not the next (gallery-index-02
+    /// at AX3: stopped 11 pt apart, runs 48884890327 and 48893677803). Screens
+    /// overlap, so an element that fits is whole on some screen and judged
+    /// there; one larger than the window is never cut.
+    public static func isCut(_ frame: CGRect, window: CGRect) -> Bool {
+        guard frame.width <= window.width, frame.height <= window.height else { return false }
+        return frame.minX < window.minX || frame.maxX > window.maxX
+            || frame.minY < window.minY || frame.maxY > window.maxY
     }
 
     public static func == (lhs: AuditFinding, rhs: AuditFinding) -> Bool {
@@ -95,6 +112,9 @@ public final class AuditLedger {
                 }
                 waiverHits[index] += 1
                 return .reported("waived")
+            }
+            if finding.cutByScreenEdge {
+                return .reported("cut by the screen edge; judged on the screen that shows it whole")
             }
             let pair = Pair(state: state, type: finding.type)
             let key = AuditBaseline.key(identifier: element.identifier, label: element.label)
