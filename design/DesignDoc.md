@@ -461,7 +461,7 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     after two consecutive tour runs whose contrast findings match each
     other and name no pair above its threshold.
   - **Clipped text fails only on capped text.** A finding fails when it
-    names no element (one recorded exception below), or an element `.wsieLineLimit` caps in that
+    names no element (except under a `noElement` entry, below), or an element `.wsieLineLimit` caps in that
     configuration (an id in `WSIELineLimitID`, at default text sizes).
     Findings on other text are reported. The audit predicts clipping; the
     tour measures it. It flagged uncapped text that wraps in full at AX3
@@ -493,11 +493,7 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     has more findings than `count`, none at all (stale), or no element
     carrying the text. The lint checks the fields, that the state and
     configuration exist, that the Xcode matches `.github/macos.env`, and
-    fails past 3 entries. The one entry: the diet note on `gallery-dish` at
-    small-default. Probe run 48752992540 put the same note in
-    `WSIEPinnedActionLayout` (finding with no element), on a plain page and
-    on the dish page without the bar (finding names the note, reported as
-    uncapped text). The note is never under the bar at any scroll position.
+    fails past 3 entries. Each entry's `reason` records its probe.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the
@@ -538,11 +534,12 @@ These rules are enforced by checks, not by review.
     `.github/macos.env` names, or a tour copy of the line-limited ids that
     differs from `WSIELineLimitID` (section 9);
   - a malformed entry in `UITests/AuditWaivers.json`: a waiver that lacks a
-    field, names an id outside `WSIELineLimitID` or an AX configuration, or
-    a `noElement` entry that lacks a field, names an unknown state or
-    configuration, has a count below 1 or a probe run that is not a run id,
-    or records another Xcode than `.github/macos.env`; and either list past
-    its cap (section 9);
+    field or has an unknown one, names an id outside `WSIELineLimitID` or
+    an AX configuration, or repeats; a `noElement` entry that lacks a field
+    or has an unknown one, names an unknown state or configuration, has a
+    count below 1 or a probe run that is not a run id, repeats a state and
+    configuration, or records another Xcode than `.github/macos.env`; and
+    either list past its cap (section 9);
   - a color pair `tokens.json` does not declare: text in a color on the
     page grounds (`contrastGrounds.page`) or on a fill around it, a
     `.background` or `.fill` a pair does not name the view in (`views`), or

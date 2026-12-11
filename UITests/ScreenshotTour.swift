@@ -80,9 +80,6 @@ final class ScreenshotTour: XCTestCase {
                 visit(state, config: config, extraArguments: extraArguments, accessibilitySize: accessibilitySize,
                       folder: folder, ledger: ledger)
             }
-            if ledger.noElementUnused(state: state.name) {
-                XCTFail("AuditWaivers.json: the noElement entry for \(state.name) in \(config) matched no finding; remove it")
-            }
         }
         // A part run may skip the page a waiver is for, so only a full run
         // can call a waiver unused.
@@ -163,6 +160,10 @@ final class ScreenshotTour: XCTestCase {
             }
         } else {
             XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")
+        }
+        // Here, not in testTour: only a state whose audit ran can call its entry unused.
+        if ledger.noElementUnused(state: state.name) {
+            XCTFail("AuditWaivers.json: the noElement entry for \(state.name) in \(config) matched no finding; remove it")
         }
 
         save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))

@@ -223,8 +223,10 @@ class Repository(unittest.TestCase):
 class Waivers(unittest.TestCase):
     GOOD = {"identifier": "place.row.name", "configs": ["large-dark"], "reason": "r"}
 
+    CONFIGS = {"large-light": False, "large-dark": False, "small-default": False, "small-ax3": True}
+
     def check(self, waivers):
-        return lint_design.check_waivers(waivers, identifiers={"place.row.name"})
+        return lint_design.check_waivers(waivers, identifiers={"place.row.name"}, configs=self.CONFIGS)
 
     def test_shipped_waivers_are_well_formed(self):
         self.assertEqual(lint_design.check_waivers(), [])
@@ -277,8 +279,10 @@ class NoElement(unittest.TestCase):
         "probeRun": "48752992540", "owner": "design module", "probedOnXcode": "27.2", "reason": "r",
     }
 
-    def check(self, entries, xcode="27.2"):
-        return lint_design.check_no_element(entries, states={"gallery-dish", "gallery-index"}, xcode=xcode)
+    CONFIGS = {"small-default": False, "small-ax3": True}
+
+    def check(self, entries, xcode="27.2", states=frozenset({"gallery-dish", "gallery-index"})):
+        return lint_design.check_no_element(entries, states=states, xcode=xcode, configs=self.CONFIGS)
 
     def test_shipped_entries_are_well_formed(self):
         self.assertEqual(lint_design.check_no_element(), [])
@@ -317,8 +321,9 @@ class NoElement(unittest.TestCase):
         self.assertTrue(any("must be text" in p for p in problems), problems)
 
     def test_new_xcode_needs_a_new_probe(self):
-        for xcode in ("27.3", None):
-            problems = lint_design.check_no_element([dict(self.GOOD)], states={"gallery-dish"}, xcode=xcode or "")
+        # "" stands for a macos.env with no XCODE_VERSION (None reads the file).
+        for xcode in ("27.3", ""):
+            problems = self.check([dict(self.GOOD)], xcode=xcode)
             self.assertTrue(any("rerun the probe" in p for p in problems), (xcode, problems))
 
     def test_repeat_is_caught(self):
@@ -328,8 +333,15 @@ class NoElement(unittest.TestCase):
     def test_long_list_goes_to_review(self):
         states = [f"gallery-{n}" for n in range(lint_design.MAX_NO_ELEMENT + 1)]
         entries = [dict(self.GOOD, state=state) for state in states]
-        problems = lint_design.check_no_element(entries, states=set(states), xcode="27.2")
+        problems = self.check(entries, states=set(states))
         self.assertTrue(any("design review" in p for p in problems), problems)
+
+    def test_missing_key_is_caught(self):
+        # The tour's decoder needs the key even when the list is empty.
+        with mock.patch.object(lint_design, "AUDIT_WAIVERS") as path:
+            path.read_text.return_value = '{"waivers": []}'
+            with self.assertRaises(KeyError):
+                lint_design.check_no_element()
 
     def test_state_names_are_read_from_the_registry(self):
         registry = 'TourState(\n    name: "gallery-index",\n)\n.gallery("dish"),\n.gallery("coveredEnd", endLineIsCovered: true),\n'

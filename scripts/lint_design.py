@@ -30,13 +30,14 @@ and when a view draws a color pair that design/tokens.json does not declare
 (so gen_tokens.py's contrast math covers every pair that ships; see
 check_color_pairs), when the screenshot tour misses a gallery page or its
 copied identifiers drift from the app's, or when a clipped-text waiver
-(UITests/AuditWaivers.json) lacks a field, names an identifier no view sets,
-names an unknown configuration or one at an accessibility text size, or the
-list grows past MAX_WAIVERS; when a noElement entry in the same file lacks
-a field, names a state the tour lacks or a configuration screenshots.yml
-lacks, has a count below 1 or a probe run that is not a run id, repeats a
-state and configuration, records another Xcode than .github/macos.env, or
-the list grows past MAX_NO_ELEMENT; and when the audit policy
+(UITests/AuditWaivers.json) lacks a field or has an unknown one, names an
+identifier no view sets, names an unknown configuration or one at an
+accessibility text size, repeats, or the list grows past MAX_WAIVERS; when
+a noElement entry in the same file lacks a field or has an unknown one,
+names a state the tour lacks or a configuration screenshots.yml lacks, has
+a count below 1 or a probe run that is not a run id, repeats a state and
+configuration, records another Xcode than .github/macos.env, or the list
+grows past MAX_NO_ELEMENT; and when the audit policy
 (UITests/AuditPolicy.swift) records a probe on an Xcode that
 .github/macos.env no longer names, or its copy of the line-limited
 identifiers drifts from WSIELineLimitID.
@@ -350,6 +351,12 @@ def string_constant(text, name):
     return match.group(1) if match else None
 
 
+def toured_pages(registry):
+    """The gallery pages in TourRegistry.swift, one per `.gallery("<page>")`
+    line, in order (a repeat stays, so check_tour can report it)."""
+    return re.findall(r"\.gallery\(\s*\"(\w+)\"", registry)
+
+
 def check_tour():
     """Every WSIEGalleryPage case has a `.gallery("<case>")` line in the tour
     registry, and the identifiers the tour copies match the app's."""
@@ -361,7 +368,7 @@ def check_tour():
     if not enum:
         return ["GalleryRoute.swift: WSIEGalleryPage not found"]
     pages = re.findall(r"^\s*case\s+(\w+)\s*$", enum.group(1), re.M)
-    toured = re.findall(r"\.gallery\(\s*\"(\w+)\"", registry)
+    toured = toured_pages(registry)
     for page in pages:
         if page not in toured:
             problems.append(f"TourRegistry.swift: gallery page '{page}' has no .gallery(\"{page}\") line")
@@ -411,7 +418,7 @@ def line_limit_ids(typography=None):
     return set(re.findall(r"\bcase\s+\w+\s*=\s*\"([^\"]+)\"", enum.group(1))) if enum else set()
 
 
-def check_waivers(waivers=None, identifiers=None):
+def check_waivers(waivers=None, identifiers=None, configs=None):
     """Every clipped-text waiver has the fields DesignDoc.md section 9 asks
     for, names a capped element (only those can fail the tour), and lists
     only configurations that exist and run at default text sizes."""
@@ -419,7 +426,7 @@ def check_waivers(waivers=None, identifiers=None):
         waivers = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["waivers"]
     if identifiers is None:
         identifiers = line_limit_ids()
-    configs = tour_configs()
+    configs = tour_configs() if configs is None else configs
     where = "AuditWaivers.json"
     problems = []
     if len(waivers) > MAX_WAIVERS:
@@ -456,8 +463,7 @@ def tour_state_names(registry=None):
     `.gallery("<page>")` lines, which name gallery-<page>."""
     registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
     named = re.findall(r"^\s*name:\s*\"([\w-]+)\"", registry, re.M)
-    pages = re.findall(r"\.gallery\(\s*\"(\w+)\"", registry)
-    return set(named) | {f"gallery-{page}" for page in pages}
+    return set(named) | {f"gallery-{page}" for page in toured_pages(registry)}
 
 
 def xcode_version(macos_env=None):
@@ -467,17 +473,18 @@ def xcode_version(macos_env=None):
     return match.group(1) if match else None
 
 
-def check_no_element(entries=None, states=None, xcode=None):
+def check_no_element(entries=None, states=None, xcode=None, configs=None):
     """Every noElement entry (textClipped findings with no element, accepted
     on one state in one configuration) names a toured state and a tour
     configuration, has every field DesignDoc.md section 9 asks for, a
     positive count, a numeric probe run, and was probed on the Xcode that
     .github/macos.env names."""
     if entries is None:
-        entries = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8")).get("noElement", [])
+        # The key is required: the tour's decoder throws without it.
+        entries = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["noElement"]
     states = tour_state_names() if states is None else states
     xcode = xcode_version() if xcode is None else xcode
-    configs = tour_configs()
+    configs = tour_configs() if configs is None else configs
     where = "AuditWaivers.json"
     problems = []
     if len(entries) > MAX_NO_ELEMENT:

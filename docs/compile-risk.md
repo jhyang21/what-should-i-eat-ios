@@ -207,12 +207,11 @@ tour entries below.
 
 ### Tour (open)
 
-12. `UITests/ScreenshotTour.swift:112` — `XCUIElementQuery.matching(_:)`
+12. `UITests/ScreenshotTour.swift:109` — `XCUIElementQuery.matching(_:)`
     with `NSPredicate(format: "label == %@", ...)` and `.firstMatch.exists`,
-    which checks a `noElement` entry's text is on its state. Also
-    `UITests/AuditPolicy.swift:171`, `Dictionary(_:uniquingKeysWith:)`
-    over the decoded entries. Removed when a screenshots run compiles them
-    and the gallery-dish state passes in small-default.
+    which checks a `noElement` entry's text is on its state. Removed when
+    a screenshots run compiles it and the gallery-dish state passes in
+    small-default.
 
 ### Views
 

@@ -119,12 +119,9 @@ struct ClippedTextWaiver: Decodable {
 }
 
 /// One `noElement` entry of `AuditWaivers.json`: textClipped findings that
-/// name no element, accepted on one state in one configuration only. A probe
-/// traced them to `text`, which the PNGs show whole and never under the
-/// pinned bar: the pinned layout makes the audit lose the element, and the
-/// same text on a plain page is flagged with its element and reported. The
-/// file also records the probe run, owner and Xcode; `scripts/lint_design.py`
-/// checks every field. Every other no-element finding fails.
+/// name no element, accepted on one state in one configuration after a probe
+/// traced them to `text`. `scripts/lint_design.py` checks every field. Every
+/// other finding with no element fails.
 struct NoElementException: Decodable {
     /// A `TourState` name.
     let state: String
@@ -159,16 +156,14 @@ enum AuditWaivers {
 final class AuditLedger {
     private let waivers: [ClippedTextWaiver]
     private var hits: [Int]
-    private let noElement: [String: NoElementException]
+    private let noElement: [NoElementException]
     private var noElementHits: [String: Int] = [:]
 
     /// Keeps only the entries for this configuration.
     init(file: AuditWaivers.File, config: String) {
         self.waivers = file.waivers.filter { $0.configs.contains(config) }
         self.hits = Array(repeating: 0, count: self.waivers.count)
-        // The lint refuses a second entry for one state and configuration.
-        self.noElement = Dictionary(file.noElement.filter { $0.config == config }.map { ($0.state, $0) },
-                                    uniquingKeysWith: { first, _ in first })
+        self.noElement = file.noElement.filter { $0.config == config }
     }
 
     /// True when an entry names this textClipped finding: a waiver by the
@@ -177,7 +172,7 @@ final class AuditLedger {
     func waive(_ type: XCUIAccessibilityAuditType, identifier: String?, state: String) -> Bool {
         guard type == .textClipped else { return false }
         guard let identifier else {
-            guard let entry = noElement[state], noElementHits[state, default: 0] < entry.count else { return false }
+            guard let entry = noElementEntry(state: state), noElementHits[state, default: 0] < entry.count else { return false }
             noElementHits[state, default: 0] += 1
             return true
         }
@@ -188,13 +183,13 @@ final class AuditLedger {
 
     /// The `noElement` entry for a state in this configuration.
     func noElementEntry(state: String) -> NoElementException? {
-        noElement[state]
+        noElement.first { $0.state == state }
     }
 
     /// True when the state has a `noElement` entry here and no finding
     /// matched it.
     func noElementUnused(state: String) -> Bool {
-        noElement[state] != nil && noElementHits[state, default: 0] == 0
+        noElementEntry(state: state) != nil && noElementHits[state, default: 0] == 0
     }
 
     /// Waivers for this configuration that matched no finding.
