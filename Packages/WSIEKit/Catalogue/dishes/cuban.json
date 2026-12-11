@@ -475,9 +475,7 @@
     "shellfish",
     "dairy",
     "soy",
-    "meat",
     "poultry",
-    "pork",
     "beef"
    ],
    "equipment": [
@@ -486,10 +484,10 @@
    "adaptable": [
     {
      "remove": [
-      "mayonnaise"
+      "mojo_dip"
      ],
      "ask": "leave_off",
-     "note": "Mayo-ketchup is a dip served on the side (Mayo Ketchup, St. Louis); ask for it without."
+     "note": "The mojo dip comes on the side (Mojo Cuban Kitchen, Tucson; Soul de Cuba Cafe, New Haven); ask for it without. Mayo-ketchup (Mayo Ketchup, St. Louis) is a second dip; a vegan plate needs both left off, which one entry cannot ask, so mayonnaise stays a sometimes item."
     }
    ],
    "absentChecked": [],
@@ -511,14 +509,12 @@
     "panel": null
    },
    "claims": [
-    "vegetarian",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "sometimes": [
-    "mayonnaise"
+    "mayonnaise",
+    "mojo_dip"
    ]
   },
   {

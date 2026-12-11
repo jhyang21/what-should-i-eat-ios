@@ -56,7 +56,6 @@
    "crossContact": [
     "fish",
     "egg",
-    "dairy",
     "sesame",
     "poultry",
     "pork"
@@ -66,9 +65,7 @@
    ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "nut_free"
-   ],
+   "claims": [],
    "search": {
     "term": "lomo saltado",
     "alt": [
@@ -143,9 +140,7 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "meat",
-    "pork",
-    "beef"
+    "pork"
    ],
    "equipment": [
     "grill"
@@ -153,8 +148,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "peruvian chicken",
@@ -389,8 +383,6 @@
     "aji_amarillo_paste"
    ],
    "mayContain": [
-    "gluten",
-    "dairy",
     "egg",
     "soy",
     "alcohol"
@@ -407,8 +399,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "anticuchos",
@@ -425,7 +416,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "aji_de_huacatay"
+   ]
   },
   {
    "id": "papa-a-la-huancaina",

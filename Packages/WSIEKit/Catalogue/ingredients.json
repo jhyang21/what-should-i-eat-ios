@@ -10,6 +10,13 @@
     {"id": "agave", "name": "Agave", "classes": []},
     {"id": "aioli", "name": "Aioli", "classes": ["egg", "animal_product"], "notes": "US restaurant aioli is garlic mayonnaise (egg)."},
     {"id": "aji_amarillo_paste", "name": "Ají amarillo paste", "classes": [], "base": true},
+    {
+      "id": "aji_de_huacatay",
+      "name": "Ají de huacatay",
+      "classes": ["dairy", "animal_product"],
+      "mayContain": ["gluten", "peanut"],
+      "notes": "Peruvian black-mint sauce served with anticuchos (Antara Peruvian Cuisine, Medfield MA: crema de huacatay). Kvali Food's and Eat Healthy 365's recipes both blend queso fresco and evaporated milk, thickened with soda or saltine crackers (optional in one); Kvali Food's adds roasted peanuts."
+    },
     {"id": "aji_panca_paste", "name": "Aji panca paste", "classes": []},
     {
       "id": "aji_verde",
@@ -111,7 +118,8 @@
       "id": "baba_ghanoush",
       "name": "Baba ghanoush",
       "classes": ["sesame"],
-      "mayContain": ["dairy", "animal_product"],
+      "mayContain": ["dairy", "egg", "animal_product"],
+      "dish": {"id": "baba-ghanoush", "without": ["pita"]},
       "notes": "Roasted eggplant with tahini. US tubs and chain recipes list sesame and no milk (a1 review, group D); some kitchens stir in yogurt, so dairy is a may-contain."
     },
     {
@@ -278,6 +286,7 @@
       "id": "boudin",
       "name": "Boudin",
       "classes": ["meat", "pork", "animal_product"],
+      "dish": {"id": "boudin", "without": ["saltine_cracker"]},
       "notes": "Cajun boudin: pork and rice sausage, often with liver."
     },
     {"id": "bourbon", "name": "Bourbon", "classes": ["alcohol"]},
@@ -556,8 +565,8 @@
     {"id": "coffee", "name": "Coffee", "classes": []},
     {"id": "coffee_liqueur", "name": "Coffee liqueur", "classes": ["alcohol"]},
     {"id": "cola", "name": "Cola", "classes": []},
-    {"id": "coleslaw", "name": "Coleslaw", "classes": ["egg", "animal_product"], "notes": "Mayonnaise dressing."},
-    {"id": "collard_greens", "name": "Collard greens", "classes": []},
+    {"id": "coleslaw", "name": "Coleslaw", "classes": ["egg", "animal_product"], "mayContain": ["dairy"], "dish": {"id": "coleslaw"}, "notes": "Mayonnaise dressing; some add buttermilk (Taste of Home Kentucky Coleslaw), others none (KFC's allergen guide lists no milk)."},
+    {"id": "collard_greens", "name": "Collard greens", "classes": [], "dish": null, "notes": "The leaf. The Southern braise with ham hock is the dish collard-greens; feijoada and gomen cook the leaf their own way."},
     {"id": "condensed_milk", "name": "Condensed milk", "classes": ["dairy", "animal_product"]},
     {
       "id": "cookie",
@@ -582,6 +591,7 @@
       "name": "Cornbread",
       "classes": ["gluten", "dairy", "egg", "animal_product"],
       "mayContain": ["meat", "pork"],
+      "dish": {"id": "cornbread"},
       "notes": "Most recipes mix wheat flour with cornmeal, buttermilk and egg. Jiffy mix contains lard, and skillet cornbread is often baked in bacon drippings, so pork is a may-contain."
     },
     {"id": "corned_beef", "name": "Corned beef", "classes": ["meat", "beef", "animal_product"]},
@@ -605,7 +615,7 @@
     {"id": "creme_fraiche", "name": "Crème fraîche", "classes": ["dairy", "animal_product"]},
     {"id": "crepe", "name": "Crêpe", "classes": ["gluten", "dairy", "egg", "animal_product"], "equipment": ["griddle"], "notes": "Crêpe batter: flour, milk, egg."},
     {"id": "crispy_onion", "name": "Crispy onion", "classes": [], "equipment": ["fryer"], "notes": "Onion slices fried crisp in deep oil, as on mujaddara (America's Test Kitchen, Saveur). A floured coating is listed apart."},
-    {"id": "croissant", "name": "Croissant", "classes": ["gluten", "dairy", "egg", "animal_product"], "mayContain": ["soy"], "notes": "Frozen bake-off doughs (Pillsbury) list soy lecithin."},
+    {"id": "croissant", "name": "Croissant", "classes": ["gluten", "dairy", "egg", "animal_product"], "mayContain": ["soy"], "equipment": ["bakery_case"], "dish": {"id": "croissant"}, "notes": "Frozen bake-off doughs (Pillsbury) list soy lecithin."},
     {"id": "croutons", "name": "Croutons", "classes": ["gluten", "dairy", "animal_product"], "mayContain": ["soy"], "notes": "Bagged croutons often list soy: Fresh Gourmet Caesar (soy sauce solids), Fresh Gourmet Italian (hydrolyzed soy protein)."},
     {
       "id": "cuban_bread",
@@ -685,7 +695,7 @@
     {"id": "dukkah", "name": "Dukkah", "classes": ["tree_nut", "sesame"], "notes": "Hazelnuts and sesame."},
     {"id": "dulce_de_leche", "name": "Dulce de leche", "classes": ["dairy", "animal_product"]},
     {"id": "dumpling_wrapper", "name": "Dumpling wrapper", "classes": ["gluten"], "base": true},
-    {"id": "edamame", "name": "Edamame", "classes": ["soy"]},
+    {"id": "edamame", "name": "Edamame", "classes": ["soy"], "dish": {"id": "edamame"}},
     {"id": "eel", "name": "Eel (unagi)", "classes": ["fish", "animal_product", "nonkosher_fish"]},
     {
       "id": "eel_sauce",
@@ -725,7 +735,7 @@
       "classes": ["shellfish", "meat", "animal_product", "other_animal"],
       "notes": "Land snails: a mollusc (shellfish), a land animal (meat) and other_animal."
     },
-    {"id": "espresso", "name": "Espresso", "classes": []},
+    {"id": "espresso", "name": "Espresso", "classes": [], "dish": {"id": "espresso"}},
     {"id": "evaporated_milk", "name": "Evaporated milk", "classes": ["dairy", "animal_product"]},
     {"id": "farro", "name": "Farro", "classes": ["gluten"]},
     {"id": "fava_bean", "name": "Fava bean", "classes": []},
@@ -736,6 +746,15 @@
       "classes": ["soy", "alcohol"],
       "base": true,
       "notes": "Furu: tofu fermented in rice wine and brine."
+    },
+    {
+      "id": "festival",
+      "name": "Festival",
+      "classes": ["gluten", "dairy", "alcohol", "animal_product"],
+      "mayContain": ["egg"],
+      "equipment": ["fryer"],
+      "dish": {"id": "festival"},
+      "notes": "Jamaican fried sweet cornmeal dumpling, the usual side for fried and escovitch fish (Wikipedia, Festival (food); Jamaicans.com escovitch fish). The dish festival holds its recipe."
     },
     {"id": "feta", "name": "Feta", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Greek feta is traditionally set with lamb or kid rennet; brands vary (Président uses animal lipase, Dodoni is vegetarian)."},
     {"id": "file_powder", "name": "Filé powder", "classes": []},
@@ -783,10 +802,19 @@
       "name": "French fries",
       "classes": [],
       "equipment": ["fryer"],
-      "mayContain": ["gluten"],
-      "notes": "Some restaurant fries are coated with wheat batter (McCain SureCrisp Max; McDonald's US fries list wheat), while the big clear-coat lines use rice flour and starch (Lamb Weston Stealth, Simplot Conquest), so gluten is a may-contain. Some chains add beef flavor (see beef_tallow rule)."
+      "mayContain": ["gluten", "dairy", "peanut", "meat", "beef", "animal_product"],
+      "dish": {"id": "french-fries"},
+      "notes": "Some restaurant fries are coated with wheat batter (McCain SureCrisp Max; McDonald's US fries list wheat), while the big clear-coat lines use rice flour and starch (Lamb Weston Stealth, Simplot Conquest), so gluten is a may-contain. Some chains add beef flavor (wheat, milk and beef) and some fry in peanut oil; the dish french-fries lists both under sometimes, and this record carries them."
     },
     {"id": "fresh_pasta", "name": "Fresh pasta", "classes": ["gluten", "egg", "animal_product"], "notes": "Fresh pasta is made with egg."},
+    {
+      "id": "fried_dumpling",
+      "name": "Fried dumpling",
+      "classes": ["gluten"],
+      "mayContain": ["dairy", "animal_product"],
+      "equipment": ["fryer"],
+      "notes": "Jamaican fried dumpling (johnny cake), served with ackee and saltfish: flour, baking powder, salt and water, deep-fried. Many cooks rub in butter (Jessica in the Kitchen; Jamaican Foods and Recipes), so dairy is a may-contain. Festival is the sweet cornmeal kind."
+    },
     {"id": "fried_pita", "name": "Fried pita", "classes": ["gluten"], "equipment": ["fryer"], "notes": "Pita pieces deep-fried crisp, as in fattoush; cooks prefer frying to baking (The Mediterranean Dish, Feasting at Home)."},
     {
       "id": "fried_shallots",
@@ -827,8 +855,11 @@
     {
       "id": "gelato",
       "name": "Gelato",
-      "classes": ["dairy", "egg", "animal_product"],
-      "notes": "Many gelato bases use egg yolk; marked egg to be safe."
+      "classes": ["dairy", "egg", "alcohol", "animal_product"],
+      "mayContain": ["soy"],
+      "equipment": ["scoop_well"],
+      "dish": {"id": "gelato"},
+      "notes": "Many gelato bases use egg yolk; marked egg to be safe. The dish gelato (vanilla, with vanilla extract) holds its recipe."
     },
     {"id": "ghee", "name": "Ghee", "classes": ["dairy", "animal_product"], "base": true, "notes": "Clarified butter; still dairy."},
     {"id": "ginger", "name": "Ginger", "classes": []},
@@ -993,7 +1024,7 @@
       "mayContain": ["animal_rennet"],
       "notes": "Ají amarillo with fresh cheese, evaporated milk and saltine crackers. US recipes swap feta for queso fresco (a Food Network recipe; A Cozy Kitchen), and US feta and cotija labels say only \"enzymes\" (Athenos feta; Cacique cotija, whose maker said its enzymes are animal-based). So animal_rennet is a may-contain."
     },
-    {"id": "hummus", "name": "Hummus", "classes": ["sesame"], "notes": "Contains tahini."},
+    {"id": "hummus", "name": "Hummus", "classes": ["sesame"], "dish": {"id": "hummus", "without": ["pita"]}, "notes": "Contains tahini."},
     {
       "id": "ice_cream",
       "name": "Ice cream",
@@ -1243,12 +1274,20 @@
       "id": "mexican_rice",
       "name": "Mexican rice",
       "classes": ["gluten", "dairy", "soy", "poultry", "animal_product"],
-      "notes": "Restaurant Mexican rice: rice fried in oil, cooked with tomato and chicken or tomato bouillon (Knorr), which carries chicken, wheat, soy and milk. List it as a plate side."
+      "mayContain": ["meat", "pork"],
+      "dish": {"id": "mexican-rice"},
+      "notes": "Restaurant Mexican rice: rice fried in oil, cooked with tomato and chicken or tomato bouillon (Knorr), which carries chicken, wheat, soy and milk; some cook it in lard. List it as a plate side."
     },
     {"id": "milk", "name": "Milk", "classes": ["dairy", "animal_product"]},
     {"id": "milk_chocolate", "name": "Milk chocolate", "classes": ["dairy", "soy", "animal_product"], "notes": "Milk solids; soy lecithin."},
     {"id": "milk_powder", "name": "Milk powder", "classes": ["dairy", "animal_product"]},
     {"id": "mint", "name": "Mint", "classes": []},
+    {
+      "id": "mirchi_ka_salan",
+      "name": "Mirchi ka salan",
+      "classes": ["peanut", "sesame"],
+      "notes": "Hyderabadi chili curry served with dum biryani (Paradise Biryani Pointe, Bawarchi). Its gravy is ground from peanuts, sesame seeds and dried coconut (Indian Healthy Recipes; Veg Recipes of India)."
+    },
     {"id": "mirin", "name": "Mirin", "classes": ["alcohol"], "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."},
     {
       "id": "miso",
@@ -1274,6 +1313,13 @@
       "mayContain": ["meat", "pork", "animal_product"],
       "notes": "Cuban sour-orange and garlic sauce. Most restaurants make it with olive oil; some cooks use lard, so pork is a may-contain."
     },
+    {
+      "id": "mojo_dip",
+      "name": "Mojo dip",
+      "classes": [],
+      "mayContain": ["meat", "pork", "animal_product"],
+      "notes": "Mojo served in a cup on the side for dipping, as with tostones (Mojo Cuban Kitchen, Tucson; Soul de Cuba Cafe, New Haven). The same sauce as mojo, so lard is a may-contain; it is not cooked in, so a diner can leave it off."
+    },
     {"id": "molasses", "name": "Molasses", "classes": []},
     {
       "id": "mole_sauce",
@@ -1292,7 +1338,7 @@
     },
     {"id": "mozzarella", "name": "Mozzarella", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Imported Italian and buffalo mozzarella may be set with calf rennet; most US mozzarella uses microbial or fermentation-made chymosin."},
     {"id": "msg", "name": "MSG", "classes": []},
-    {"id": "muhammara", "name": "Muhammara", "classes": ["gluten", "tree_nut"], "base": true, "notes": "Walnuts and breadcrumbs."},
+    {"id": "muhammara", "name": "Muhammara", "classes": ["gluten", "tree_nut"], "mayContain": ["dairy", "egg", "soy", "sesame", "animal_product", "animal_rennet"], "base": true, "dish": {"id": "muhammara", "without": ["pita"]}, "notes": "Walnuts and breadcrumbs (plain_breadcrumbs carries the may-contains)."},
     {"id": "mung_bean", "name": "Mung bean", "classes": []},
     {"id": "mushroom", "name": "Mushroom", "classes": []},
     {"id": "mussel", "name": "Mussel", "classes": ["shellfish", "animal_product"]},
@@ -1647,7 +1693,9 @@
       "id": "refried_beans",
       "name": "Refried beans",
       "classes": ["meat", "pork", "animal_product"],
-      "notes": "Lard is traditional and common in US Mexican restaurants."
+      "mayContain": ["gluten", "dairy", "soy", "poultry"],
+      "dish": {"id": "refried-beans", "without": ["cheddar"]},
+      "notes": "Lard is traditional and common in US Mexican restaurants. Some kitchens cook the beans with chicken broth or bouillon (America's Test Kitchen; restaurant-style copycat recipes; Salvadoran frijoles for pupusas, Flourish with G)."
     },
     {
       "id": "relajo",
@@ -1662,6 +1710,14 @@
       "name": "Remoulade",
       "classes": ["egg", "fish", "animal_product"],
       "notes": "Mayonnaise based; some versions add anchovy or Worcestershire."
+    },
+    {
+      "id": "rice_and_peas",
+      "name": "Rice and peas",
+      "classes": [],
+      "mayContain": ["gluten", "dairy", "soy", "meat", "poultry", "pork", "animal_product"],
+      "dish": {"id": "rice-and-peas"},
+      "notes": "Jamaican rice with kidney beans and coconut milk, the usual side for jerk chicken and curry goat (Likkle More Jerk, Brooklyn). The dish rice-and-peas holds its recipe."
     },
     {"id": "rice_flour", "name": "Rice flour", "classes": []},
     {"id": "rice_noodle", "name": "Rice noodle", "classes": []},
@@ -1777,6 +1833,7 @@
       "name": "Seaweed salad",
       "classes": ["gluten", "soy", "sesame"],
       "mayContain": ["alcohol", "fish", "animal_product"],
+      "dish": {"id": "seaweed-salad"},
       "notes": "Wakame dressed with sesame oil and soy sauce. Some brands and house dressings add mirin (one frozen goma wakame label lists it) or bonito extract (Yutaka's frozen wakame salad and Muji's seaweed salad list it)."
     },
     {"id": "seitan", "name": "Seitan", "classes": ["gluten"]},
@@ -2004,9 +2061,10 @@
       "id": "tater_tots",
       "name": "Tater tots",
       "classes": [],
-      "mayContain": ["gluten", "dairy", "egg", "animal_product"],
+      "mayContain": ["gluten", "dairy", "egg", "peanut", "animal_product"],
       "equipment": ["fryer"],
-      "notes": "Shredded potato nuggets, fried; the common frozen brands list no wheat, but Great Value's bag says it may contain milk, eggs and wheat. A shared fryer goes in the dish's crossContact."
+      "dish": {"id": "tater-tots"},
+      "notes": "Shredded potato nuggets, fried; the common frozen brands list no wheat, but Great Value's bag says it may contain milk, eggs and wheat. Some kitchens fry in peanut oil (the dish tater-tots). A shared fryer goes in the dish's crossContact."
     },
     {"id": "teff_flour", "name": "Teff flour", "classes": []},
     {"id": "tempeh", "name": "Tempeh", "classes": ["soy"]},

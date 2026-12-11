@@ -1611,8 +1611,7 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg",
-    "poultry"
+    "egg"
    ],
    "equipment": [],
    "adaptable": [],
@@ -2519,7 +2518,6 @@
     "lard",
     "onion",
     "garlic",
-    "chicken_bouillon",
     "cumin",
     "cheddar"
    ],
@@ -2550,7 +2548,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chicken_bouillon"
+   ]
   },
   {
    "id": "chips-and-salsa",

@@ -69,6 +69,7 @@ VOCAB_SHAPES = {
                           "?notices": [{"class": str, "text": str}], "?note": str}, ...]},
     "ingredients.json": {"version": int, "ingredients": [{"id": str, "name": str, "classes": [str],
                                                           "?mayContain": [str], "?base": bool, "?equipment": [str],
+                                                          "?dish": ({"id": str, "?without": [str, ...]}, None),
                                                           "?notes": str}, ...]},
     "hidden-ingredients.json": {
         "version": int,
@@ -179,6 +180,11 @@ ING_RULES = VOCAB["hidden-ingredients.json"]["ingredientRules"]
 COUNTER = VOCAB["hidden-ingredients.json"]["counterChoice"]
 CUISINE_IDS = VOCAB["hidden-ingredients.json"]["cuisineIds"]
 BASE_IDS = sorted(i for i, x in INGS.items() if x.get("base"))
+# dish id -> the ingredient records that are that dish served on another plate (ingredients.json "dish"; twin_errors)
+SIDE_OF = {}
+for _i, _x in sorted(INGS.items()):
+    if isinstance(_x.get("dish"), dict):
+        SIDE_OF.setdefault(_x["dish"]["id"], []).append(_i)
 SENTINELS = VOCAB["sentinels.json"]["sentinels"]
 OTHER_DISH_LIST = VOCAB["sentinels.json"]["otherDishNames"]
 OTHER_DISH_NAMES = {x["name"]: x["means"] for x in OTHER_DISH_LIST}
@@ -493,6 +499,50 @@ def fingerprint(d):
     return hashlib.sha256(json.dumps(facts, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
                           .encode("utf-8")).hexdigest()
 
+def twin_errors(d):
+    """Twins: an ingredient record that is a dish served on another plate (rice_and_peas beside jerk chicken) carries
+    what that dish derives, so the side and the dish cannot drift apart. Its classes hold the dish's contains classes,
+    its classes and mayContain together are exactly the dish's contains, mayContain and adaptable classes, and its
+    equipment holds the dish's. "without" names the dish's own sides, served beside it rather than in it (hummus's
+    pita). The dish's cuisine defaults stay out: the plate the side joins brings its own. An ingredient whose id is a
+    dish's id (dashes as underscores) states its dish, or null when it names something else (the raw collard leaf).
+    d: check_dish's checked fields, since statuses would crash on a malformed one."""
+    did = d.get("id") if isinstance(d.get("id"), str) else ""
+    out = []
+    same = did.replace("-", "_")
+    if same in INGS and "dish" not in INGS[same]:
+        out.append(f'ingredient {same} has this dish\'s id; set its dish to {{"id": "{did}"}}, or to null when it '
+                   "names something else")
+    ings, some = strings(d.get("ingredients")), strings(d.get("sometimes"))
+    for i in SIDE_OF.get(did, []):
+        x = INGS[i]
+        without = x["dish"].get("without", [])
+        stray = sorted(set(without) - set(ings) - set(some))
+        if stray:
+            out.append(f"ingredient {i}: without names {', '.join(stray)}, which this dish does not list")
+        side = dict(d, cuisines=[], ingredients=[j for j in ings if j not in without],
+                    sometimes=[j for j in some if j not in without])
+        st = statuses(side, True)
+        contains = {c for c in CLASSES if st[c] == "contains"}
+        held = {c for c in CLASSES if st[c] in ("contains", "mayContain", "adaptable")}
+        k, m = set(x["classes"]), set(x.get("mayContain", []))
+        if not contains <= k or k | m != held:
+            out.append(f"ingredient {i} must carry what this dish derives: classes with "
+                       f"{', '.join(c for c in CLASSES if c in contains) or 'nothing'}, and classes with mayContain "
+                       f"exactly {', '.join(c for c in CLASSES if c in held) or 'nothing'}")
+        lack = (set(strings(d.get("equipment"))) | set(inherited_equipment(side))) - set(x.get("equipment", []))
+        if lack:
+            out.append(f"ingredient {i}: equipment lacks {', '.join(sorted(lack))}, which this dish uses")
+    return out
+
+
+def twin_dish_errors(ings, dish_ids):
+    """Each ingredient's dish names a dish of the catalogue (dish_ids: every planned dish id). A vocabulary check: main
+    runs it against the real allocation, since self-test runs use a stand-in one."""
+    return [f"ingredient {i}: dish {x['dish']['id']!r} is not a dish id" for i, x in sorted(ings.items())
+            if isinstance(x.get("dish"), dict) and x["dish"]["id"] not in dish_ids]
+
+
 # ---------------------------------------------------------------- per-dish checks
 
 
@@ -670,7 +720,7 @@ def check_dish(d, cuisine, ship, err, ledger):
             elif INGS.get(r, {}).get("base") and not (ask or {}).get("allowsBase"):
                 err("adaptable-base", f"{r!r} is a base ingredient (cooked in); a cook cannot leave it off, only a "
                     f"{BASE_ASKS} can go without it")
-            elif not classes_of([r]) & ADAPT_CLASSES:
+            elif not (classes_of([r]) | may_of([r])) & ADAPT_CLASSES:
                 err("adaptable-diet-only", f"removing {r!r} does not help vegetarian or vegan; adaptable never helps an "
                     "allergy")
             else:
@@ -892,6 +942,8 @@ def check_dish(d, cuisine, ship, err, ledger):
         k = (set(x["classes"]) | set(x.get("mayContain", []))) - {"animal_product"}
         if not k or not k <= have_st:
             err("composite", f"the name says {x['name']!r}; list {i}, whose usual recipe the parts do not carry")
+    for m in twin_errors(dict(clean, id=d.get("id"), equipment=d.get("equipment"))):
+        err("twin", m)
 
     # proteins agree with ingredients
     pr = d.get("proteins", []) if str_list(d.get("proteins")) else []
@@ -1843,6 +1895,10 @@ BAD = [
     ("composite", _set(["name"], "Veggie bowl with mojo")),
     ("composite", _set(["name"], "Veggie bowl with sofrito")),  # no classes to carry, so only listing it clears the name
     ("composite", _set(["name"], "Biscuits and sausage gravies")),  # the -ies form of a base name still says it
+    # twin: the cornbread record must carry what the dish cornbread derives; brown_rice must state its dish
+    ("twin", _set(["id"], "cornbread")),
+    ("twin", _set(["id"], "brown-rice")),
+    ("may-contain", _many(_set(["id"], "hummus"), _set(["mayContain"], 5))),  # a twin dish's bad field reports, not crashes
     ("claims", _set(["crossContact"], ["gluten"])),  # a shared fryer fails gluten_free, an allergy preset
     ("claims", _set(["claims"], ["vegan"])),
     ("claims-unclaimed", lambda d: d["claims"].remove("kosher")),
@@ -2134,6 +2190,10 @@ BAD += [(f"equipment:{BY_CUISINE['id']}", _many(_set(["cuisines"], [next(iter(BY
 # a sometimes id may carry the marker: kitchens that add the bacon leave it off on request
 GOOD_EXTRA["sometimes_ask"] = _many(_set(["name"], "Bean test bowl"), _set(["sometimes"], ["bacon"]),
                                     _set(["adaptable"], [{"remove": ["bacon"], "ask": "leave_off", "note": "no bacon"}]))
+# an item whose meat is only its own may-contain (lard in some mojo) can still be left off
+GOOD_EXTRA["sometimes_ask_may"] = _many(_set(["name"], "Bean test bowl"), _set(["sometimes"], ["mojo_dip"]),
+                                        _set(["adaptable"], [{"remove": ["mojo_dip"], "ask": "leave_off",
+                                                              "note": "no mojo"}]))
 # a base ingredient with kitchen_version and its sources
 GOOD_EXTRA["kitchen_version_base"] = _many(_set(["name"], "Bean test bowl"),
                                            _set(["ingredients"], ["brown_rice", "black_bean", "niter_kibbeh"]),
@@ -2169,6 +2229,7 @@ GOOD_EXTRA_DIETS = {
 GOOD_EXTRA_ASKS = {
     "adaptable_bacon": {"vegetarian": ["bacon"], "vegan": None, "halal": None, "kosher": None},
     "sometimes_ask": {"vegetarian": ["bacon"], "vegan": None},
+    "sometimes_ask_may": {"vegetarian": ["mojo_dip"], "vegan": None},
     "kitchen_version_base": {"vegetarian": None, "vegan": ["niter_kibbeh"]},
     "kitchen_version_many": {"vegetarian": ["fish_sauce", "butter"], "vegan": ["fish_sauce", "butter"]},
 }
@@ -2984,8 +3045,11 @@ def review_test():
         dish_file = os.path.join(tmp, "dishes", "american.json")
         with open(dish_file, "w", encoding="utf-8") as f:
             f.write(json.dumps({"cuisine": "american", "dishes": [GOOD]}, indent=1, ensure_ascii=False) + "\n")
+        # the real allocation plus GOOD: the vocabulary's twin links name real dishes (twin_dish_errors)
+        plan = load_allocation(ALLOCATION)
+        plan["cuisines"]["american"].append({"id": GOOD["id"], "name": GOOD["name"]})
         with open(os.path.join(tmp, "dishes", "_allocation.json"), "w", encoding="utf-8") as f:
-            json.dump({"cuisines": {"american": [{"id": GOOD["id"], "name": GOOD["name"]}]}}, f)
+            json.dump(plan, f)
 
         def ledger(*files):
             for name, data in zip(LEDGER_SHAPES, files):
@@ -3291,6 +3355,15 @@ def self_test():
                      ("replaced twice", [house, dict(house, id="chicken_stock")])):
         if not any(want in g for g in cuisine_id_errors(xs)):
             failures.append(f"cuisineIds fixture {want!r}: got {cuisine_id_errors(xs)}")
+    # coleslaw's record has dairy only in mayContain: a dish that always adds buttermilk must fail, though the union matches
+    for want, d in (("classes with dairy", dict(GOOD, id="coleslaw", ingredients=["cabbage", "mayonnaise", "buttermilk"],
+                                                sometimes=[], equipment=[])),
+                    ("without names pita", dict(GOOD, id="hummus")),
+                    ("equipment lacks bakery_case", dict(GOOD, id="festival", equipment=["bakery_case"]))):
+        if not any(want in g for g in twin_errors(d)):
+            failures.append(f"twin fixture {want!r}: got {twin_errors(d)}")
+    if not twin_dish_errors({"x": {"dish": {"id": "no-such-dish"}}}, {GOOD["id"]}):
+        failures.append("twin: a dish field naming no dish is not reported")
     for want, xs in (("write it as 'spanish omelet'", [{"name": "Spanish omelet", "means": "m"}]),
                      ("listed twice", [{"name": "callaloo", "means": "m"}] * 2)):
         if not any(want in g for g in other_dish_name_errors(xs)):
@@ -3460,6 +3533,9 @@ def main(argv):
     bad = (enum_errors(E, VOCAB["synonyms.json"]) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
            + question_errors(QUESTIONS) + counter_errors(COUNTER) + cuisine_id_errors(CUISINE_IDS)
            + other_dish_name_errors(OTHER_DISH_LIST))
+    al = load_allocation(ALLOCATION)  # None: run's check_allocation reports it
+    if al:
+        bad += [f"twin: {m}" for m in twin_dish_errors(INGS, {x.get("id") for v in al["cuisines"].values() for x in v})]
     if bad:
         for m in bad:
             print(f"vocabulary: {m}")

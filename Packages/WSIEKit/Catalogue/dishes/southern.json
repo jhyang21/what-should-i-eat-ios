@@ -1529,7 +1529,6 @@
     "cabbage",
     "carrot",
     "mayonnaise",
-    "buttermilk",
     "sugar",
     "apple_cider_vinegar",
     "black_pepper"
@@ -1565,7 +1564,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "buttermilk"
+   ]
   },
   {
    "id": "boiled-peanuts",

@@ -231,11 +231,8 @@
    ],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "shellfish_free",
-    "sesame_free",
     "nut_free",
     "halal",
     "kosher"
@@ -257,7 +254,8 @@
     "panel": null
    },
    "sometimes": [
-    "anchovy"
+    "anchovy",
+    "pita"
    ]
   },
   {

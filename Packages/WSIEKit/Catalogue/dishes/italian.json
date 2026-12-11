@@ -1278,9 +1278,7 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1302,7 +1300,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "baguette"
+   ]
   },
   {
    "id": "bruschetta",
@@ -1849,18 +1850,14 @@
     "gelato",
     "vanilla_extract"
    ],
-   "mayContain": [
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [
     "gluten",
     "peanut",
     "tree_nut",
     "sesame"
    ],
-   "equipment": [
-    "scoop_well"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1937,9 +1934,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1960,7 +1954,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cookie"
+   ]
   },
   {
    "id": "cappuccino",

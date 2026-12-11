@@ -1312,9 +1312,7 @@
     "parsley",
     "pita"
    ],
-   "mayContain": [
-    "egg"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
@@ -2072,7 +2070,8 @@
     "chili_pepper",
     "lemon",
     "salt",
-    "pita"
+    "pita",
+    "plain_breadcrumbs"
    ],
    "sometimes": [],
    "mayContain": [],
@@ -2082,9 +2081,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "halal",

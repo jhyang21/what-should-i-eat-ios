@@ -133,11 +133,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "gluten",
     "dairy",
     "fish",
     "shellfish",
-    "soy",
     "meat",
     "poultry",
     "pork",
@@ -183,7 +181,10 @@
     "griddle": [
      "egg"
     ]
-   }
+   },
+   "sometimes": [
+    "baguette"
+   ]
   },
   {
    "id": "patatas-bravas",
@@ -582,10 +583,8 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "egg",
     "fish",
     "shellfish",
-    "animal_product",
     "dairy",
     "soy",
     "meat",
@@ -596,11 +595,18 @@
    "equipment": [
     "fryer"
    ],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": [
+      "aioli"
+     ],
+     "ask": "leave_off",
+     "note": "Aioli comes in a bowl on the side for dipping (Kitchen Confidante's recipe); ask for the peppers without it."
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
     "sesame_free",
     "nut_free",
     "halal",
@@ -621,7 +627,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "aioli"
+   ]
   },
   {
    "id": "gazpacho",

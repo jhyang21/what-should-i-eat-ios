@@ -1314,7 +1314,8 @@
     "vegetable_oil",
     "soy_sauce",
     "rice_vinegar",
-    "gochugaru"
+    "gochugaru",
+    "sesame_seed"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -1400,7 +1401,8 @@
     "vegetable_oil",
     "soy_sauce",
     "rice_vinegar",
-    "gochugaru"
+    "gochugaru",
+    "sesame_seed"
    ],
    "mayContain": [],
    "crossContact": [],

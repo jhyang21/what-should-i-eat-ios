@@ -340,7 +340,8 @@
    ],
    "sometimes": [
     "chicken_bouillon",
-    "worcestershire"
+    "worcestershire",
+    "cornbread"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -351,7 +352,6 @@
     "red_wine"
    ],
    "claims": [
-    "egg_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
@@ -701,7 +701,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
     "soy_free",
@@ -726,7 +725,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "saltine_cracker"
+   ]
   },
   {
    "id": "beignets",

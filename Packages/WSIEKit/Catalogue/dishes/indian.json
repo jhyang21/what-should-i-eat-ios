@@ -256,7 +256,6 @@
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal"
    ],
    "search": {
@@ -274,7 +273,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "mirchi_ka_salan"
+   ]
   },
   {
    "id": "lamb-rogan-josh",
