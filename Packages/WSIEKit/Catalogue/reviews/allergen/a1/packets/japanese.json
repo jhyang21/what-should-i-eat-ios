@@ -1,0 +1,4972 @@
+{
+ "round": "a1",
+ "cuisine": "japanese",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "agedashi-tofu",
+   "fingerprint": "5cdd2db9dbe19743eb607a2deda3785762018c5d78975cfb0f3439a98bb5e5fd",
+   "record": {
+    "id": "agedashi-tofu",
+    "name": "Agedashi tofu",
+    "aliases": [
+     "fried tofu in broth",
+     "agedashi"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "dinner": 1,
+     "lunch": 0.6
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "soft",
+     "soupy"
+    ],
+    "proteins": [
+     "tofu"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "tofu",
+     "potato_starch",
+     "vegetable_oil",
+     "dashi",
+     "soy_sauce",
+     "mirin",
+     "daikon",
+     "scallion",
+     "bonito_flakes",
+     "ginger"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish",
+     "egg"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "agedashi tofu",
+     "alt": [
+      "fried tofu",
+      "agedashi"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/agedashi-tofu",
+    "blurb": "Lightly fried silken tofu in warm soy-dashi broth with daikon and bonito"
+   },
+   "ingredients": {
+    "bonito_flakes": {
+     "id": "bonito_flakes",
+     "name": "Bonito flakes (katsuobushi)",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "daikon": {
+     "id": "daikon",
+     "name": "Daikon",
+     "classes": []
+    },
+    "dashi": {
+     "id": "dashi",
+     "name": "Dashi",
+     "classes": [
+      "dairy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Instant dashi (Hondashi and similar), the restaurant norm, lists lactose; marked dairy. Use dashi_scratch only for kitchens known to make dashi from kombu and bonito."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "potato_starch": {
+     "id": "potato_starch",
+     "name": "Potato starch",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tofu": {
+     "id": "tofu",
+     "name": "Tofu",
+     "classes": [
+      "soy"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:japanese_simmered",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "crossContact",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "avocado-roll",
+   "fingerprint": "badbf935ec132b8002186d0607804b01f4f93f61f23fb20b5dab137d73cc7c28",
+   "record": {
+    "id": "avocado-roll",
+    "name": "Avocado roll",
+    "aliases": [
+     "avocado maki"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 1,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "chewy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 5,
+    "ingredients": [
+     "sushi_rice",
+     "rice_vinegar",
+     "sugar",
+     "salt",
+     "nori",
+     "avocado",
+     "sesame_seed"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish",
+     "animal_product",
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "dairy_free",
+     "egg_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "avocado roll",
+     "alt": [
+      "avocado maki",
+      "veggie sushi roll"
+     ],
+     "fallback": "sushi bars"
+    },
+    "imageKey": "dish/avocado-roll",
+    "blurb": "Sliced avocado rolled in seasoned rice, seaweed and sesame",
+    "sometimes": [
+     "soy_sauce"
+    ]
+   },
+   "ingredients": {
+    "avocado": {
+     "id": "avocado",
+     "name": "Avocado",
+     "classes": []
+    },
+    "nori": {
+     "id": "nori",
+     "name": "Nori",
+     "classes": []
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "sushi_rice": {
+     "id": "sushi_rice",
+     "name": "Sushi rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:sushi_roll",
+    "hidden:sushi_soy",
+    "equipment:sushi_bar"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "crossContact",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "california-roll",
+   "fingerprint": "5931df3820f4af83a94970d05ecd4fa5990d60e64d7be6077659681c536bf0ae",
+   "record": {
+    "id": "california-roll",
+    "name": "California roll",
+    "aliases": [
+     "crab avocado roll"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 1,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "chewy"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "sushi_rice",
+     "rice_vinegar",
+     "sugar",
+     "salt",
+     "nori",
+     "imitation_crab",
+     "kewpie_mayo",
+     "avocado",
+     "cucumber",
+     "sesame_seed",
+     "fish_roe"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "california roll",
+     "alt": [
+      "sushi roll",
+      "california rolls"
+     ],
+     "fallback": "sushi bars"
+    },
+    "imageKey": "dish/california-roll",
+    "blurb": "Imitation crab, avocado and cucumber rolled in rice and sesame",
+    "crossContactChecked": [
+     "sushi_bar"
+    ]
+   },
+   "ingredients": {
+    "avocado": {
+     "id": "avocado",
+     "name": "Avocado",
+     "classes": []
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "fish_roe": {
+     "id": "fish_roe",
+     "name": "Fish roe",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Salmon roe (ikura), flying fish roe (tobiko), capelin roe (masago). Sturgeon caviar is caviar."
+    },
+    "imitation_crab": {
+     "id": "imitation_crab",
+     "name": "Imitation crab",
+     "classes": [
+      "gluten",
+      "egg",
+      "soy",
+      "fish",
+      "shellfish",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Surimi (kanikama): fish with wheat starch, egg white, often crab extract and soy; most US brands add mirin, sake or rice wine."
+    },
+    "kewpie_mayo": {
+     "id": "kewpie_mayo",
+     "name": "Kewpie mayo",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Japanese egg-yolk mayonnaise."
+    },
+    "nori": {
+     "id": "nori",
+     "name": "Nori",
+     "classes": []
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "sushi_rice": {
+     "id": "sushi_rice",
+     "name": "Sushi rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:crab_roll",
+    "hidden:sushi_roll",
+    "hidden:sushi_soy",
+    "equipment:sushi_bar"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-katsu",
+   "fingerprint": "177b46c8a02055ac48dc9ffce0edf595490e89f152b7335ca61a0edfd12b0621",
+   "record": {
+    "id": "chicken-katsu",
+    "name": "Chicken katsu",
+    "aliases": [
+     "katsu chicken",
+     "chicken cutlet"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "juicy"
+    ],
+    "proteins": [
+     "chicken",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "panko",
+     "wheat_flour",
+     "egg",
+     "vegetable_oil",
+     "tonkatsu_sauce",
+     "cabbage",
+     "white_rice",
+     "salt",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish",
+     "meat",
+     "pork"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "chicken katsu",
+     "alt": [
+      "katsu",
+      "japanese chicken cutlet"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/chicken-katsu",
+    "blurb": "Panko-crusted fried chicken cutlet with tonkatsu sauce, cabbage and rice",
+    "sometimes": [
+     "sake"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "panko": {
+     "id": "panko",
+     "name": "Panko",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "sake": {
+     "id": "sake",
+     "name": "Sake",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "tonkatsu_sauce": {
+     "id": "tonkatsu_sauce",
+     "name": "Tonkatsu sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Fruit-and-vegetable sauce with soy; brands vary and some include fish or anchovy."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:katsu",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "crossContact",
+    "poultry": "contains",
+    "pork": "crossContact",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-teriyaki",
+   "fingerprint": "508adfe3c51c36a1bee69113b5ee153b21604da972d8de37c438a0dbee717cce",
+   "record": {
+    "id": "chicken-teriyaki",
+    "name": "Chicken teriyaki",
+    "aliases": [
+     "teriyaki chicken",
+     "chicken teriyaki bowl"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "sticky"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "chicken",
+     "teriyaki_sauce",
+     "cornstarch",
+     "vegetable_oil",
+     "white_rice",
+     "broccoli",
+     "carrot",
+     "sesame_seed"
+    ],
+    "sometimes": [
+     "butter"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "chicken teriyaki",
+     "alt": [
+      "teriyaki chicken",
+      "teriyaki bowl"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/chicken-teriyaki",
+    "blurb": "Grilled chicken glazed in sweet soy teriyaki, with rice and steamed vegetables"
+   },
+   "ingredients": {
+    "broccoli": {
+     "id": "broccoli",
+     "name": "Broccoli",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "teriyaki_sauce": {
+     "id": "teriyaki_sauce",
+     "name": "Teriyaki sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "alcohol"
+     ],
+     "base": true,
+     "notes": "Soy sauce, mirin and sake."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:teriyaki",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chirashi-bowl",
+   "fingerprint": "20a37e0631943e72594650cb46ef5ce5548a4f271ac7d199a1a31913468060da",
+   "record": {
+    "id": "chirashi-bowl",
+    "name": "Chirashi bowl",
+    "aliases": [
+     "chirashi",
+     "chirashi don",
+     "chirashi sushi"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 4,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 1,
+     "price": 3
+    },
+    "textures": [
+     "tender",
+     "soft"
+    ],
+    "proteins": [
+     "fish",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "sushi_rice",
+     "rice_vinegar",
+     "sugar",
+     "salt",
+     "tuna",
+     "salmon",
+     "yellowtail",
+     "fish_roe",
+     "egg",
+     "dashi",
+     "mirin",
+     "soy_sauce",
+     "cucumber",
+     "nori",
+     "wasabi",
+     "ginger",
+     "sesame_seed"
+    ],
+    "sometimes": [
+     "shrimp",
+     "eel"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "chirashi",
+     "alt": [
+      "chirashi bowl",
+      "chirashi sushi"
+     ],
+     "fallback": "sushi bars"
+    },
+    "imageKey": "dish/chirashi-bowl",
+    "blurb": "Raw fish, egg omelet and roe laid over seasoned sushi rice",
+    "crossContactChecked": [
+     "sushi_bar"
+    ]
+   },
+   "ingredients": {
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "dashi": {
+     "id": "dashi",
+     "name": "Dashi",
+     "classes": [
+      "dairy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Instant dashi (Hondashi and similar), the restaurant norm, lists lactose; marked dairy. Use dashi_scratch only for kitchens known to make dashi from kombu and bonito."
+    },
+    "eel": {
+     "id": "eel",
+     "name": "Eel (unagi)",
+     "classes": [
+      "fish",
+      "animal_product",
+      "nonkosher_fish"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "fish_roe": {
+     "id": "fish_roe",
+     "name": "Fish roe",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Salmon roe (ikura), flying fish roe (tobiko), capelin roe (masago). Sturgeon caviar is caviar."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "nori": {
+     "id": "nori",
+     "name": "Nori",
+     "classes": []
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "salmon": {
+     "id": "salmon",
+     "name": "Salmon",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "sushi_rice": {
+     "id": "sushi_rice",
+     "name": "Sushi rice",
+     "classes": []
+    },
+    "tuna": {
+     "id": "tuna",
+     "name": "Tuna",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "wasabi": {
+     "id": "wasabi",
+     "name": "Wasabi",
+     "classes": []
+    },
+    "yellowtail": {
+     "id": "yellowtail",
+     "name": "Yellowtail (hamachi)",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:japanese_simmered",
+    "hidden:sushi_soy",
+    "equipment:sushi_bar"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "mayContain",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "edamame",
+   "fingerprint": "87a2a72e2a6b7fa3ca72c79703d6d7abf8f61290c31b824ac18b592eecb84c6a",
+   "record": {
+    "id": "edamame",
+    "name": "Edamame",
+    "aliases": [
+     "steamed edamame",
+     "salted soybeans"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 1,
+     "afternoon": 0.4,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 0,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 1,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "juicy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "edamame",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "edamame",
+     "alt": [
+      "steamed edamame",
+      "salted edamame"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/edamame",
+    "blurb": "Steamed young soybeans in the pod, tossed with sea salt"
+   },
+   "ingredients": {
+    "edamame": {
+     "id": "edamame",
+     "name": "Edamame",
+     "classes": [
+      "soy"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "gyoza",
+   "fingerprint": "332fa47ed60bf60fe55c74e9e2f33046c1153ddfcb7155d7e7d5acb5d905f703",
+   "record": {
+    "id": "gyoza",
+    "name": "Gyoza",
+    "aliases": [
+     "potstickers",
+     "pan-fried dumplings",
+     "japanese dumplings"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1,
+     "afternoon": 0.4,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "juicy",
+     "soft"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "dumpling_wrapper",
+     "ground_pork",
+     "napa_cabbage",
+     "chive",
+     "garlic",
+     "ginger",
+     "scallion",
+     "soy_sauce",
+     "sesame_oil",
+     "vegetable_oil",
+     "rice_vinegar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "gyoza",
+     "alt": [
+      "japanese dumplings",
+      "potstickers"
+     ],
+     "fallback": "dumplings"
+    },
+    "imageKey": "dish/gyoza",
+    "blurb": "Pan-fried pork and cabbage dumplings with a soy-vinegar dip",
+    "sometimes": [
+     "sake",
+     "asian_chicken_stock",
+     "oyster_sauce"
+    ]
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "chive": {
+     "id": "chive",
+     "name": "Chive",
+     "classes": []
+    },
+    "dumpling_wrapper": {
+     "id": "dumpling_wrapper",
+     "name": "Dumpling wrapper",
+     "classes": [
+      "gluten"
+     ],
+     "base": true
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "napa_cabbage": {
+     "id": "napa_cabbage",
+     "name": "Napa cabbage",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "sake": {
+     "id": "sake",
+     "name": "Sake",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:dumplings",
+    "hidden:asian_filling_wine",
+    "hidden:dumpling_filling_stock"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "mayContain",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "gyudon",
+   "fingerprint": "ce5b17430461f4b61a66bd440d8a4fb779d836c9f138e5ae29d8af69bf368407",
+   "record": {
+    "id": "gyudon",
+    "name": "Gyudon (beef bowl)",
+    "aliases": [
+     "beef bowl",
+     "gyudon",
+     "japanese beef rice bowl"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "beef",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "beef",
+     "onion",
+     "white_rice",
+     "dashi",
+     "soy_sauce",
+     "mirin",
+     "sake",
+     "sugar",
+     "ginger",
+     "egg"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "shellfish_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "gyudon",
+     "alt": [
+      "beef bowl",
+      "japanese beef bowl"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/gyudon",
+    "blurb": "Thin beef and onion simmered in sweet soy dashi over rice"
+   },
+   "ingredients": {
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "dashi": {
+     "id": "dashi",
+     "name": "Dashi",
+     "classes": [
+      "dairy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Instant dashi (Hondashi and similar), the restaurant norm, lists lactose; marked dairy. Use dashi_scratch only for kitchens known to make dashi from kombu and bonito."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "sake": {
+     "id": "sake",
+     "name": "Sake",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:japanese_simmered"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "hot-sake",
+   "fingerprint": "29192c247b65b752a1b6e2666207cc3451b09c331de8c9abd3722b18439fccd3",
+   "record": {
+    "id": "hot-sake",
+    "name": "Hot sake",
+    "aliases": [
+     "warm sake",
+     "atsukan"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "dinner": 0.8,
+     "late": 0.8
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.4,
+    "availability": 4,
+    "ingredients": [
+     "sake"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "hot sake",
+     "alt": [
+      "warm sake",
+      "sake"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/hot-sake",
+    "blurb": "Rice wine served warm in a small flask"
+   },
+   "ingredients": {
+    "sake": {
+     "id": "sake",
+     "name": "Sake",
+     "classes": [
+      "alcohol"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "karaage",
+   "fingerprint": "4ec22704b0b0a9112521c202031cf76faf6ee0b4a1ef3efc62aa7b8b908e6ecd",
+   "record": {
+    "id": "karaage",
+    "name": "Karaage (Japanese fried chicken)",
+    "aliases": [
+     "japanese fried chicken",
+     "chicken karaage",
+     "tori karaage"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 1,
+     "afternoon": 0.3,
+     "late": 0.6
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "juicy"
+    ],
+    "proteins": [
+     "chicken",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "soy_sauce",
+     "mirin",
+     "sake",
+     "ginger",
+     "garlic",
+     "egg",
+     "potato_starch",
+     "wheat_flour",
+     "vegetable_oil",
+     "lemon",
+     "kewpie_mayo"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish",
+     "meat",
+     "pork"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "karaage",
+     "alt": [
+      "japanese fried chicken",
+      "chicken karaage"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/karaage",
+    "blurb": "Bite-size soy-ginger marinated chicken, fried crisp, with lemon and mayo"
+   },
+   "ingredients": {
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "kewpie_mayo": {
+     "id": "kewpie_mayo",
+     "name": "Kewpie mayo",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Japanese egg-yolk mayonnaise."
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "potato_starch": {
+     "id": "potato_starch",
+     "name": "Potato starch",
+     "classes": []
+    },
+    "sake": {
+     "id": "sake",
+     "name": "Sake",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:fried_coated",
+    "hidden:japanese_simmered",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "crossContact",
+    "poultry": "contains",
+    "pork": "crossContact",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "katsu-curry",
+   "fingerprint": "285addf12f332c10f8e6a55368613992ec213b0a2363afa1d89014150add2585",
+   "record": {
+    "id": "katsu-curry",
+    "name": "Katsu curry",
+    "aliases": [
+     "chicken katsu curry",
+     "japanese curry"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "saucy"
+    ],
+    "proteins": [
+     "chicken",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "chicken",
+     "panko",
+     "wheat_flour",
+     "egg",
+     "vegetable_oil",
+     "japanese_curry_roux",
+     "tonkatsu_sauce",
+     "potato",
+     "carrot",
+     "onion",
+     "white_rice"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "katsu curry",
+     "alt": [
+      "japanese curry",
+      "chicken katsu curry"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/katsu-curry",
+    "blurb": "Fried breaded cutlet and rice under mild Japanese curry sauce",
+    "sometimes": [
+     "sake"
+    ]
+   },
+   "ingredients": {
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "japanese_curry_roux": {
+     "id": "japanese_curry_roux",
+     "name": "Japanese curry roux",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "meat",
+      "pork",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Curry roux blocks contain wheat flour, milk and soy; many use beef or pork fat. All marked."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "panko": {
+     "id": "panko",
+     "name": "Panko",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "sake": {
+     "id": "sake",
+     "name": "Sake",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "tonkatsu_sauce": {
+     "id": "tonkatsu_sauce",
+     "name": "Tonkatsu sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Fruit-and-vegetable sauce with soy; brands vary and some include fish or anchovy."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:japanese_curry",
+    "hidden:katsu",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "matcha-latte",
+   "fingerprint": "3f2dc52c56e3100cc0ae2d1504c6040f1a77d94e96e350d141edd5752b24819c",
+   "record": {
+    "id": "matcha-latte",
+    "name": "Matcha latte",
+    "aliases": [
+     "iced matcha latte",
+     "matcha green tea latte"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "breakfast": 0.5,
+     "brunch": 0.6,
+     "afternoon": 1,
+     "lunch": 0.4
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "matcha",
+     "milk",
+     "simple_syrup"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "tree_nut",
+     "soy",
+     "gluten"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "matcha latte",
+     "alt": [
+      "iced matcha latte",
+      "matcha"
+     ],
+     "fallback": "cafe"
+    },
+    "imageKey": "dish/matcha-latte",
+    "blurb": "Whisked green tea powder with steamed or iced milk, lightly sweet"
+   },
+   "ingredients": {
+    "matcha": {
+     "id": "matcha",
+     "name": "Matcha",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "simple_syrup": {
+     "id": "simple_syrup",
+     "name": "Simple syrup",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "equipment:steam_wand"
+   ],
+   "statuses": {
+    "gluten": "crossContact",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "crossContact",
+    "soy": "crossContact",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "miso-soup",
+   "fingerprint": "b2c49b7668156e4efb3d25de01739a22449cd9b2c18f33c18f2a13accb51a6cb",
+   "record": {
+    "id": "miso-soup",
+    "name": "Miso soup",
+    "aliases": [
+     "miso"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "side",
+    "format": "soup",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.9,
+     "breakfast": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 0,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soupy",
+     "soft"
+    ],
+    "proteins": [
+     "tofu"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.9
+    },
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "dashi",
+     "miso",
+     "silken_tofu",
+     "wakame",
+     "scallion"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "shellfish_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "miso soup",
+     "alt": [
+      "miso"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/miso-soup",
+    "blurb": "Warm dashi broth with miso, soft tofu, wakame and scallion",
+    "sometimes": [
+     "sake"
+    ]
+   },
+   "ingredients": {
+    "dashi": {
+     "id": "dashi",
+     "name": "Dashi",
+     "classes": [
+      "dairy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Instant dashi (Hondashi and similar), the restaurant norm, lists lactose; marked dairy. Use dashi_scratch only for kitchens known to make dashi from kombu and bonito."
+    },
+    "miso": {
+     "id": "miso",
+     "name": "Miso",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Some misos use barley. Added ethanol in some brands is not counted as alcohol (see halal note)."
+    },
+    "sake": {
+     "id": "sake",
+     "name": "Sake",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "silken_tofu": {
+     "id": "silken_tofu",
+     "name": "Silken tofu",
+     "classes": [
+      "soy"
+     ]
+    },
+    "wakame": {
+     "id": "wakame",
+     "name": "Wakame",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:japanese_broth",
+    "hidden:miso_soup",
+    "hidden:soup_stock"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mochi-ice-cream",
+   "fingerprint": "51391c72608327f322035f2c5bffa26288d17d81735672ad1d3fd8446590a9a0",
+   "record": {
+    "id": "mochi-ice-cream",
+    "name": "Mochi ice cream",
+    "aliases": [
+     "mochi ice cream balls",
+     "ice cream mochi"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.8,
+     "dinner": 0.6,
+     "late": 0.4,
+     "lunch": 0.2
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.7
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "mochi",
+     "ice_cream",
+     "cornstarch",
+     "sugar",
+     "vanilla_extract"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "peanut",
+     "tree_nut"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "fish_free",
+     "shellfish_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "mochi ice cream",
+     "alt": [
+      "mochi ice cream balls",
+      "mochi"
+     ],
+     "fallback": "japanese desserts"
+    },
+    "imageKey": "dish/mochi-ice-cream",
+    "blurb": "Chewy rice-dough rounds wrapped around ice cream"
+   },
+   "ingredients": {
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "ice_cream": {
+     "id": "ice_cream",
+     "name": "Ice cream",
+     "classes": [
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "soy"
+     ],
+     "notes": "Custard-style bases contain egg; many brands do. Soft-serve mixes (Frostline) and chocolate ice creams often list soy lecithin."
+    },
+    "mochi": {
+     "id": "mochi",
+     "name": "Mochi",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:ice_cream_egg",
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "crossContact",
+    "tree_nut": "crossContact",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "salmon-nigiri",
+   "fingerprint": "eed61da88171f2007d25b4ad165542bde11716a75459ebe472f23c2acaaaa065",
+   "record": {
+    "id": "salmon-nigiri",
+    "name": "Salmon nigiri",
+    "aliases": [
+     "salmon sushi",
+     "sake nigiri"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.9,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 0,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "soft"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "sushi_rice",
+     "rice_vinegar",
+     "sugar",
+     "salt",
+     "salmon",
+     "wasabi"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "salmon nigiri",
+     "alt": [
+      "salmon sushi"
+     ],
+     "fallback": "sushi bars"
+    },
+    "imageKey": "dish/salmon-nigiri",
+    "blurb": "Slices of raw salmon over small hand-pressed beds of seasoned rice",
+    "sometimes": [
+     "soy_sauce",
+     "mirin"
+    ]
+   },
+   "ingredients": {
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "salmon": {
+     "id": "salmon",
+     "name": "Salmon",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "sushi_rice": {
+     "id": "sushi_rice",
+     "name": "Sushi rice",
+     "classes": []
+    },
+    "wasabi": {
+     "id": "wasabi",
+     "name": "Wasabi",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:sushi_soy",
+    "hidden:nigiri_nikiri",
+    "equipment:sushi_bar"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "salmon-onigiri",
+   "fingerprint": "ca45c1860fdd6c99c88cea779ada641b3e7c4c9ae32753b447edb9724f6b8994",
+   "record": {
+    "id": "salmon-onigiri",
+    "name": "Salmon onigiri",
+    "aliases": [
+     "rice ball",
+     "salmon rice ball"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 0.6,
+     "lunch": 0.8,
+     "afternoon": 0.6,
+     "dinner": 0.2
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "soft"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 2,
+    "ingredients": [
+     "white_rice",
+     "salmon",
+     "nori",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "shellfish_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "onigiri",
+     "alt": [
+      "rice ball",
+      "salmon onigiri"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/salmon-onigiri",
+    "blurb": "Hand-pressed rice triangle filled with salted salmon, wrapped in nori",
+    "sometimes": [
+     "soy_sauce"
+    ]
+   },
+   "ingredients": {
+    "nori": {
+     "id": "nori",
+     "name": "Nori",
+     "classes": []
+    },
+    "salmon": {
+     "id": "salmon",
+     "name": "Salmon",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "contains",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "sashimi-platter",
+   "fingerprint": "85ec69a117b2df038642221e13eeae7b02327e0e042253cc202618302c303b08",
+   "record": {
+    "id": "sashimi-platter",
+    "name": "Sashimi platter",
+    "aliases": [
+     "assorted sashimi",
+     "sashimi deluxe"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.5,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 0,
+     "fresh": 4,
+     "familiar": 3,
+     "speed": 1,
+     "comfort": 0,
+     "price": 4
+    },
+    "textures": [
+     "tender",
+     "soft"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "tuna",
+     "salmon",
+     "yellowtail",
+     "daikon",
+     "wasabi",
+     "ginger",
+     "lemon"
+    ],
+    "sometimes": [
+     "shrimp",
+     "soy_sauce"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "sashimi",
+     "alt": [
+      "sashimi platter",
+      "sashimi deluxe"
+     ],
+     "fallback": "sushi bars"
+    },
+    "imageKey": "dish/sashimi-platter",
+    "blurb": "Thin slices of raw tuna, salmon and yellowtail with daikon and wasabi",
+    "crossContactChecked": [
+     "sushi_bar"
+    ]
+   },
+   "ingredients": {
+    "daikon": {
+     "id": "daikon",
+     "name": "Daikon",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "salmon": {
+     "id": "salmon",
+     "name": "Salmon",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tuna": {
+     "id": "tuna",
+     "name": "Tuna",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "wasabi": {
+     "id": "wasabi",
+     "name": "Wasabi",
+     "classes": []
+    },
+    "yellowtail": {
+     "id": "yellowtail",
+     "name": "Yellowtail (hamachi)",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:sushi_soy",
+    "equipment:sushi_bar"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "contains",
+    "shellfish": "mayContain",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "seaweed-salad",
+   "fingerprint": "b55f03c08544acb8bc15ed98c76c51d29db49df6f50c389cd40d19948862e016",
+   "record": {
+    "id": "seaweed-salad",
+    "name": "Seaweed salad",
+    "aliases": [
+     "wakame salad",
+     "chuka wakame"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "side",
+    "format": "salad",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.8,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 0,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 0,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "seaweed_salad",
+     "sesame_oil",
+     "rice_vinegar",
+     "sugar",
+     "sesame_seed"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "shellfish_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "seaweed salad",
+     "alt": [
+      "wakame salad",
+      "chuka salad"
+     ],
+     "fallback": "sushi bars"
+    },
+    "imageKey": "dish/seaweed-salad",
+    "blurb": "Marinated wakame in a sweet sesame-soy dressing"
+   },
+   "ingredients": {
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "seaweed_salad": {
+     "id": "seaweed_salad",
+     "name": "Seaweed salad",
+     "classes": [
+      "gluten",
+      "soy",
+      "sesame"
+     ],
+     "mayContain": [
+      "alcohol",
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Wakame dressed with sesame oil and soy sauce. Some brands and house dressings add mirin (one frozen goma wakame label lists it) or bonito extract (Yutaka's frozen wakame salad and Muji's seaweed salad list it)."
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:salad_dressing"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "shrimp-tempura",
+   "fingerprint": "f5aed55a353085e8e1ea5c51cb05e6dff2768e6f813a50f16bb8866497713c8b",
+   "record": {
+    "id": "shrimp-tempura",
+    "name": "Shrimp tempura",
+    "aliases": [
+     "ebi tempura",
+     "tempura shrimp"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 2,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "crunchy"
+    ],
+    "proteins": [
+     "shellfish"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "shrimp",
+     "tempura_batter",
+     "vegetable_oil",
+     "dashi",
+     "soy_sauce",
+     "mirin",
+     "daikon"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "crossContactChecked": [
+     "fryer"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "shrimp tempura",
+     "alt": [
+      "tempura",
+      "ebi tempura"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/shrimp-tempura",
+    "blurb": "Light crisp batter-fried shrimp with soy-dashi dipping sauce"
+   },
+   "ingredients": {
+    "daikon": {
+     "id": "daikon",
+     "name": "Daikon",
+     "classes": []
+    },
+    "dashi": {
+     "id": "dashi",
+     "name": "Dashi",
+     "classes": [
+      "dairy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Instant dashi (Hondashi and similar), the restaurant norm, lists lactose; marked dairy. Use dashi_scratch only for kitchens known to make dashi from kombu and bonito."
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tempura_batter": {
+     "id": "tempura_batter",
+     "name": "Tempura batter",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Wheat flour and egg."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:tempura",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "spicy-garlic-edamame",
+   "fingerprint": "400214a331ab5cd5b85a37f726fbe3196bc9bf6b849aa2ab428ac21f5d2eef4c",
+   "record": {
+    "id": "spicy-garlic-edamame",
+    "name": "Spicy garlic edamame",
+    "aliases": [
+     "garlic edamame",
+     "spicy edamame"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.5,
+     "dinner": 1,
+     "afternoon": 0.3,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 1,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "juicy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "edamame",
+     "garlic",
+     "soy_sauce",
+     "chili_pepper",
+     "sesame_oil",
+     "vegetable_oil",
+     "sugar",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "spicy garlic edamame",
+     "alt": [
+      "garlic edamame",
+      "spicy edamame"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/spicy-garlic-edamame",
+    "blurb": "Edamame in the pod tossed in a wok with garlic, chili, soy and sesame oil",
+    "sometimes": [
+     "mirin",
+     "oyster_sauce",
+     "butter"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "edamame": {
+     "id": "edamame",
+     "name": "Edamame",
+     "classes": [
+      "soy"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "spicy-miso-ramen",
+   "fingerprint": "02a02a9a715e813a49d5259cd533692289432242d8db1618d2dc9c8f6f9fb4ef",
+   "record": {
+    "id": "spicy-miso-ramen",
+    "name": "Spicy miso ramen",
+    "aliases": [
+     "miso ramen",
+     "spicy ramen"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "noodle_soup",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.6
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "soupy",
+     "chewy",
+     "saucy"
+    ],
+    "proteins": [
+     "pork",
+     "egg"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "pork_bone_broth",
+     "dashi",
+     "miso",
+     "ramen_noodle",
+     "ground_pork",
+     "rayu",
+     "sesame_oil",
+     "garlic",
+     "ginger",
+     "bean_sprout",
+     "corn",
+     "scallion",
+     "ajitama",
+     "nori",
+     "asian_chicken_stock"
+    ],
+    "sometimes": [
+     "dried_scallop"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "spicy miso ramen",
+     "alt": [
+      "miso ramen",
+      "spicy ramen"
+     ],
+     "fallback": "ramen"
+    },
+    "imageKey": "dish/spicy-miso-ramen",
+    "blurb": "Noodles in chili-spiked miso broth with ground pork, corn and egg"
+   },
+   "ingredients": {
+    "ajitama": {
+     "id": "ajitama",
+     "name": "Ajitama (marinated ramen egg)",
+     "classes": [
+      "gluten",
+      "egg",
+      "soy",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Ramen egg marinated in soy sauce and mirin."
+    },
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "bean_sprout": {
+     "id": "bean_sprout",
+     "name": "Bean sprout",
+     "classes": [],
+     "notes": "Mung bean sprouts. Korean dishes use soybean sprouts; see soybean_sprout."
+    },
+    "corn": {
+     "id": "corn",
+     "name": "Corn",
+     "classes": []
+    },
+    "dashi": {
+     "id": "dashi",
+     "name": "Dashi",
+     "classes": [
+      "dairy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Instant dashi (Hondashi and similar), the restaurant norm, lists lactose; marked dairy. Use dashi_scratch only for kitchens known to make dashi from kombu and bonito."
+    },
+    "dried_scallop": {
+     "id": "dried_scallop",
+     "name": "Dried scallop",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "miso": {
+     "id": "miso",
+     "name": "Miso",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Some misos use barley. Added ethanol in some brands is not counted as alcohol (see halal note)."
+    },
+    "nori": {
+     "id": "nori",
+     "name": "Nori",
+     "classes": []
+    },
+    "pork_bone_broth": {
+     "id": "pork_bone_broth",
+     "name": "Pork bone broth",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "sesame"
+     ],
+     "notes": "Pork bone broth (tonkotsu, Chinese soups). Foodservice tonkotsu bases list wheat and soy, most add sesame oil (Kikkoman, Lee Kum Kee), and creamy ones add milk (Wakou), so those are may-contains."
+    },
+    "ramen_noodle": {
+     "id": "ramen_noodle",
+     "name": "Ramen noodle",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Wheat with kansui; some brands add egg."
+    },
+    "rayu": {
+     "id": "rayu",
+     "name": "Rayu (Japanese chili oil)",
+     "classes": [
+      "soy",
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Japanese chili oil (la-yu): sesame oil with chili; the crunchy kind adds soy. No peanut."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:japanese_broth",
+    "hidden:ramen",
+    "hidden:ramen_chicken",
+    "hidden:soup_stock"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "spicy-tuna-roll",
+   "fingerprint": "7fda1a01575bc1fa6d75a995c17909838291947a6f95be40fced4dc5061c8793",
+   "record": {
+    "id": "spicy-tuna-roll",
+    "name": "Spicy tuna roll",
+    "aliases": [
+     "spicy tuna maki"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.9,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 2,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 1,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "chewy"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "sushi_rice",
+     "rice_vinegar",
+     "sugar",
+     "salt",
+     "nori",
+     "tuna",
+     "spicy_mayo",
+     "scallion",
+     "sesame_seed",
+     "chili_pepper"
+    ],
+    "mayContain": [
+     "gluten",
+     "soy"
+    ],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "spicy tuna roll",
+     "alt": [
+      "spicy tuna sushi"
+     ],
+     "fallback": "sushi bars"
+    },
+    "imageKey": "dish/spicy-tuna-roll",
+    "blurb": "Chopped tuna in spicy mayo rolled in rice and seaweed"
+   },
+   "ingredients": {
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "nori": {
+     "id": "nori",
+     "name": "Nori",
+     "classes": []
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "spicy_mayo": {
+     "id": "spicy_mayo",
+     "name": "Spicy mayo",
+     "classes": [
+      "egg",
+      "fish",
+      "sesame",
+      "animal_product"
+     ],
+     "notes": "Sushi-bar spicy mayo: mayonnaise, sriracha, sesame oil; many bars mix in masago (fish roe)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "sushi_rice": {
+     "id": "sushi_rice",
+     "name": "Sushi rice",
+     "classes": []
+    },
+    "tuna": {
+     "id": "tuna",
+     "name": "Tuna",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:spicy_roll",
+    "hidden:sushi_roll",
+    "hidden:sushi_soy",
+    "equipment:sushi_bar"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "takoyaki",
+   "fingerprint": "18aea932cd8e70c5d262b91029734abf015ab9b3226103990fa6806922f9a0ab",
+   "record": {
+    "id": "takoyaki",
+    "name": "Takoyaki",
+    "aliases": [
+     "octopus balls",
+     "octopus dumplings"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "afternoon": 0.7,
+     "dinner": 0.7,
+     "late": 0.7,
+     "lunch": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "shellfish"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 2,
+    "ingredients": [
+     "octopus",
+     "wheat_flour",
+     "egg",
+     "dashi",
+     "scallion",
+     "ginger",
+     "cabbage",
+     "vegetable_oil",
+     "okonomiyaki_sauce",
+     "kewpie_mayo",
+     "bonito_flakes",
+     "nori"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "takoyaki",
+     "alt": [
+      "octopus balls",
+      "takoyaki balls"
+     ],
+     "fallback": "japanese street food"
+    },
+    "imageKey": "dish/takoyaki",
+    "blurb": "Crisp round batter balls with octopus, topped with sauce, mayo and bonito",
+    "crossContactChecked": [
+     "grill"
+    ]
+   },
+   "ingredients": {
+    "bonito_flakes": {
+     "id": "bonito_flakes",
+     "name": "Bonito flakes (katsuobushi)",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "dashi": {
+     "id": "dashi",
+     "name": "Dashi",
+     "classes": [
+      "dairy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Instant dashi (Hondashi and similar), the restaurant norm, lists lactose; marked dairy. Use dashi_scratch only for kitchens known to make dashi from kombu and bonito."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "kewpie_mayo": {
+     "id": "kewpie_mayo",
+     "name": "Kewpie mayo",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Japanese egg-yolk mayonnaise."
+    },
+    "nori": {
+     "id": "nori",
+     "name": "Nori",
+     "classes": []
+    },
+    "octopus": {
+     "id": "octopus",
+     "name": "Octopus",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ],
+     "notes": "Mollusc. The shellfish class covers molluscs as well as crustaceans."
+    },
+    "okonomiyaki_sauce": {
+     "id": "okonomiyaki_sauce",
+     "name": "Okonomiyaki sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "fish",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Brands vary; some include oyster or fish extract."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:okonomiyaki",
+    "hidden:dumplings",
+    "hidden:takoyaki",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tempura-udon",
+   "fingerprint": "a4e2ee563f8832467f71e6a863a629db315983b25cb5832628c73843f321edd3",
+   "record": {
+    "id": "tempura-udon",
+    "name": "Tempura udon",
+    "aliases": [
+     "shrimp tempura udon",
+     "udon noodle soup"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "noodle_soup",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "soupy",
+     "chewy",
+     "crispy"
+    ],
+    "proteins": [
+     "shellfish"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "udon",
+     "dashi",
+     "soy_sauce",
+     "mirin",
+     "shrimp",
+     "tempura_batter",
+     "vegetable_oil",
+     "fish_cake",
+     "scallion"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "crossContactChecked": [
+     "fryer"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "tempura udon",
+     "alt": [
+      "udon soup",
+      "udon noodle soup"
+     ],
+     "fallback": "udon"
+    },
+    "imageKey": "dish/tempura-udon",
+    "blurb": "Thick wheat noodles in soy-dashi broth with crisp shrimp tempura"
+   },
+   "ingredients": {
+    "dashi": {
+     "id": "dashi",
+     "name": "Dashi",
+     "classes": [
+      "dairy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Instant dashi (Hondashi and similar), the restaurant norm, lists lactose; marked dairy. Use dashi_scratch only for kitchens known to make dashi from kombu and bonito."
+    },
+    "fish_cake": {
+     "id": "fish_cake",
+     "name": "Fish cake",
+     "classes": [
+      "gluten",
+      "egg",
+      "fish",
+      "animal_product"
+     ],
+     "mayContain": [
+      "shellfish"
+     ],
+     "notes": "Kamaboko, eomuk, fish balls: fish paste usually bound with wheat starch and egg white. Many Korean eomuk add squid or shrimp (Maangchi's recipe uses both; a Samjin fish cake pack comes with shrimp); labels vary, so shellfish is a may-contain."
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tempura_batter": {
+     "id": "tempura_batter",
+     "name": "Tempura batter",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Wheat flour and egg."
+    },
+    "udon": {
+     "id": "udon",
+     "name": "Udon",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:japanese_broth",
+    "hidden:tempura",
+    "hidden:soup_stock",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tonkotsu-ramen",
+   "fingerprint": "a1a7331c2d5baacf2582affc9e3b87e24b5359c50aae355a540e11e9f4ec1f8c",
+   "record": {
+    "id": "tonkotsu-ramen",
+    "name": "Tonkotsu ramen",
+    "aliases": [
+     "pork bone ramen",
+     "tonkotsu"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "noodle_soup",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.7
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "soupy",
+     "chewy",
+     "creamy"
+    ],
+    "proteins": [
+     "pork",
+     "egg"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.9,
+    "availability": 4,
+    "ingredients": [
+     "pork_bone_broth",
+     "tare",
+     "ramen_noodle",
+     "pork_belly",
+     "ajitama",
+     "scallion",
+     "nori",
+     "mushroom",
+     "bamboo_shoot",
+     "garlic",
+     "sesame_oil",
+     "sesame_seed"
+    ],
+    "sometimes": [
+     "dashi_scratch",
+     "dried_scallop",
+     "asian_chicken_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "tonkotsu ramen",
+     "alt": [
+      "ramen",
+      "pork ramen"
+     ],
+     "fallback": "ramen"
+    },
+    "imageKey": "dish/tonkotsu-ramen",
+    "blurb": "Wheat noodles in creamy pork-bone broth with pork belly and egg"
+   },
+   "ingredients": {
+    "ajitama": {
+     "id": "ajitama",
+     "name": "Ajitama (marinated ramen egg)",
+     "classes": [
+      "gluten",
+      "egg",
+      "soy",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Ramen egg marinated in soy sauce and mirin."
+    },
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "bamboo_shoot": {
+     "id": "bamboo_shoot",
+     "name": "Bamboo shoot",
+     "classes": []
+    },
+    "dashi_scratch": {
+     "id": "dashi_scratch",
+     "name": "Scratch dashi",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Kombu and bonito dashi made in house. Use only when the kitchen is known to make its own."
+    },
+    "dried_scallop": {
+     "id": "dried_scallop",
+     "name": "Dried scallop",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "nori": {
+     "id": "nori",
+     "name": "Nori",
+     "classes": []
+    },
+    "pork_belly": {
+     "id": "pork_belly",
+     "name": "Pork belly",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "pork_bone_broth": {
+     "id": "pork_bone_broth",
+     "name": "Pork bone broth",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "sesame"
+     ],
+     "notes": "Pork bone broth (tonkotsu, Chinese soups). Foodservice tonkotsu bases list wheat and soy, most add sesame oil (Kikkoman, Lee Kum Kee), and creamy ones add milk (Wakou), so those are may-contains."
+    },
+    "ramen_noodle": {
+     "id": "ramen_noodle",
+     "name": "Ramen noodle",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Wheat with kansui; some brands add egg."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "tare": {
+     "id": "tare",
+     "name": "Tare",
+     "classes": [
+      "gluten",
+      "soy",
+      "alcohol"
+     ],
+     "base": true,
+     "notes": "Yakitori and ramen seasoning: soy sauce, mirin, sake."
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:japanese_broth",
+    "hidden:ramen",
+    "hidden:ramen_chicken",
+    "hidden:soup_stock"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "mayContain",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "vegetable-tempura",
+   "fingerprint": "65745462ab6944c74727d5852a25bfca7dfcdd9269b44f27e142cd1d46ea8e8e",
+   "record": {
+    "id": "vegetable-tempura",
+    "name": "Vegetable tempura",
+    "aliases": [
+     "assorted vegetable tempura"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 2,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "sweet_potato",
+     "broccoli",
+     "zucchini",
+     "mushroom",
+     "tempura_batter",
+     "vegetable_oil",
+     "dashi",
+     "soy_sauce",
+     "mirin",
+     "daikon"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "vegetable tempura",
+     "alt": [
+      "tempura"
+     ],
+     "fallback": "japanese"
+    },
+    "imageKey": "dish/vegetable-tempura",
+    "blurb": "Sweet potato, broccoli and zucchini fried in light batter with dipping sauce"
+   },
+   "ingredients": {
+    "broccoli": {
+     "id": "broccoli",
+     "name": "Broccoli",
+     "classes": []
+    },
+    "daikon": {
+     "id": "daikon",
+     "name": "Daikon",
+     "classes": []
+    },
+    "dashi": {
+     "id": "dashi",
+     "name": "Dashi",
+     "classes": [
+      "dairy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Instant dashi (Hondashi and similar), the restaurant norm, lists lactose; marked dairy. Use dashi_scratch only for kitchens known to make dashi from kombu and bonito."
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sweet_potato": {
+     "id": "sweet_potato",
+     "name": "Sweet potato",
+     "classes": []
+    },
+    "tempura_batter": {
+     "id": "tempura_batter",
+     "name": "Tempura batter",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Wheat flour and egg."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "zucchini": {
+     "id": "zucchini",
+     "name": "Zucchini",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:tempura",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "yakitori",
+   "fingerprint": "ae847b6bad38636e7c6758821392e4742dd0363da8ea1f5224139c7ddea1226b",
+   "record": {
+    "id": "yakitori",
+    "name": "Yakitori",
+    "aliases": [
+     "chicken skewers",
+     "grilled chicken skewers",
+     "negima"
+    ],
+    "cuisines": [
+     "japanese"
+    ],
+    "course": "main",
+    "format": "shareable",
+    "slots": {
+     "dinner": 1,
+     "late": 0.6,
+     "lunch": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "chicken",
+     "tare",
+     "scallion",
+     "salt",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "yakitori",
+     "alt": [
+      "japanese chicken skewers",
+      "izakaya"
+     ],
+     "fallback": "izakaya"
+    },
+    "imageKey": "dish/yakitori",
+    "blurb": "Charcoal-grilled chicken and scallion skewers glazed in sweet soy tare"
+   },
+   "ingredients": {
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "tare": {
+     "id": "tare",
+     "name": "Tare",
+     "classes": [
+      "gluten",
+      "soy",
+      "alcohol"
+     ],
+     "base": true,
+     "notes": "Yakitori and ramen seasoning: soy sauce, mirin, sake."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "japanese": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:japanese_simmered",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

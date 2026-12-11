@@ -24,25 +24,25 @@
    "dish": "acai-bowl",
    "run": "p1",
    "input": "2b4a3ccc4edc4d8687c2f2cf2a8aa1242c06d32d1c2af066023171174721b9bb",
-   "fingerprint": "0ceeed2c4a8723924952ebfdbba999e97cabb84b9a7378263de7adafc8c638da",
+   "fingerprint": "7be6a0db3e8180d9e9f47b39e97b1109c27a84a8432de3f0703157dcac361e29",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "ackee-and-saltfish",
    "run": "p1",
    "input": "a78e0060f8b35c21d2fd39c15f8337f3c098e5b9f0d460bb8e9d59ccf87fb4c0",
-   "fingerprint": "e4b8113eb1f16ef182c3b3cdb196255ca1832540afd81d89354e48ff288ad3c8",
+   "fingerprint": "05f5c89d3e24fa80bcf4995fca01c70971bccb93bbc2046b8439f8f4a568450c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "agedashi-tofu",
    "run": "p1",
    "input": "26b3b086d160e2e4f555090e3d63869da0c2a500532e3c8d37afb5d1d1a23b8e",
-   "fingerprint": "4f5a6a68fdc8353f083cb962ae1ebfc49c3e5f41576e5f87cb2f4e68b68328e1",
+   "fingerprint": "5cdd2db9dbe19743eb607a2deda3785762018c5d78975cfb0f3439a98bb5e5fd",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "agua-fresca",
@@ -56,17 +56,17 @@
    "dish": "aji-de-gallina",
    "run": "p1",
    "input": "abc1215de43c4da3260be444a1aa914c12addc5606b442ed6244b13dbdec3471",
-   "fingerprint": "968a8db3971ae17722b59bc60a4afc19765d1060dc54e5e5afc08ccfe8925f0f",
+   "fingerprint": "04e6217a225f2f42d97fe6cf564c512adad634ceea5ed10f6a51b12e79a91060",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "alfajores",
    "run": "p1",
    "input": "d174a2853cbf8549f81abd07f015b77b12c3c1c9e0e2f1ca0663b6d366df110f",
-   "fingerprint": "a266326f052a543413781a1f4a9dd9522f61c263816642a0237f6b6a68a7c296",
+   "fingerprint": "cfe75bc9c9dff67800734744c4cd4d111ed63848f39f4bba3f2fe93a0d88fb01",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "aloo-gobi",
@@ -104,15 +104,15 @@
    "dish": "apple-pie",
    "run": "p1",
    "input": "1de2fa4a5f341d523bcbe53f45834d776ea399a9fed5c4c84a6057d92127f2ce",
-   "fingerprint": "84cec7ad98d0e32fa8d0a7bf1e9098326c8532a2ba45bebdb9db5418eacd532e",
+   "fingerprint": "c5e291775e7d822d3318010bc6c8384e69bdaec5155ec950fec0588ece83d5ab",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "arancini",
    "run": "p1",
    "input": "7dc4be5440ac0a36942fdbb67c2be7019084a61d3cf410dc987273574896f551",
-   "fingerprint": "e2634b65a4c8bdd80a89dd40ea299e5766f3a95789473e548ce21c1b65007201",
+   "fingerprint": "bcbf2b7e9e14ddd0dfdaeaf4fd53667c7f58a05464a90a8181052cafca61e64f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -120,7 +120,7 @@
    "dish": "avgolemono-soup",
    "run": "p1",
    "input": "c4b9f11af70b2e0bcb08b1e0d058ed3ea204dae7aa23ffbb3a96717e3ae98c51",
-   "fingerprint": "829f4f7ee7d0a5f0330b448beb5adc18ce3fb059259ada92c2b763c717fc54dd",
+   "fingerprint": "995ef159987ab4afda4569f501cbf13b917514d732591c18833644e9c0d59213",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -128,9 +128,9 @@
    "dish": "avocado-roll",
    "run": "p1",
    "input": "d25a1ebc87d41701c28c9cbc401479bfc1c444dfbd29304fd0eb3bb897e49118",
-   "fingerprint": "ce33065e99d5d79740d178b093b32cbdd4f50bd22d8ab89d7fd14e70a698e460",
+   "fingerprint": "badbf935ec132b8002186d0607804b01f4f93f61f23fb20b5dab137d73cc7c28",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "avocado-toast",
@@ -152,9 +152,9 @@
    "dish": "bacon-egg-and-cheese",
    "run": "p1",
    "input": "897389a4491d3fc910341f9260396549899e3ecd405a2993c128ccc13af95e0a",
-   "fingerprint": "173c781c7065f0a3338aa69a9dd43a2528d4201e52c1bce2a93e4c3a9466db32",
+   "fingerprint": "7973eeeee8431bcea7d3396d0116f8a2c7e8040fa9607ac3ac7bf97de19aee6c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "bagel-cream-cheese",
@@ -176,15 +176,15 @@
    "dish": "baklava",
    "run": "p1",
    "input": "a70837f321030b04e91640a2391ff55d8d9ec5f0c0d0b0c5b247063a9441ef0b",
-   "fingerprint": "2373f7de0457ef00d2a26ac194d7ac823b0a180bbc7eb55db5fb2c4e6746eb50",
+   "fingerprint": "0cdceb3b4fc04f636ca3beedba2b34fe24f4ea0c1df1054121802f1c4b56207c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "banana-pudding",
    "run": "p1",
    "input": "54cc1b8fe4ae2768a3b26951705bf386a32fadf859bfd94f8d8ab887573989dd",
-   "fingerprint": "9db2927170c1c78ddc2d645ed114d8e57c5a67e06d9adecde2a73fdadb61b2a5",
+   "fingerprint": "b6ed42b45db572e7d94e40311125576db5f9030d68c8b47b10ec0c7fe32ea6d0",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -192,15 +192,15 @@
    "dish": "bananas-foster",
    "run": "p1",
    "input": "1f58a10a971fd51e57d5d8c075125d7cbb06f96d5da929c157c87908decbdd70",
-   "fingerprint": "ac1bf0d242ebc8300b475a3cc664525f2e9bf8e205ab700d89f6bfbc481b230f",
+   "fingerprint": "c3c89469317c621a96af78d7dd7cd2243076b92373f789216d354a13807a7e08",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "banh-flan",
    "run": "p1",
    "input": "54022b4060b63dd23fd8e6db9f2578d94d9d6c60a9a2f5dd5fcba3151e2cdc37",
-   "fingerprint": "bb045d51b492fea6ed379da9b049b3d235deccafa4a92da44c4d4244c2ceb231",
+   "fingerprint": "af0b24bf43de090f21a7220c20aaaa63077c2f03c7afe531e2975ac84b3ec578",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -208,7 +208,7 @@
    "dish": "banh-mi-thit",
    "run": "p1",
    "input": "056e549003d4a594d6d15a6c3f433ea517376887fff174bf92318ddae2be6c6d",
-   "fingerprint": "a5376ff78bf1ea6f75de484db8481cbc0c4fd956b9b2650ac71c3fd3ef2602dc",
+   "fingerprint": "f43b9d9279af08309436965b9550b6f5ddfcb0fa04f8ffeec23624385f7b39f9",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -216,23 +216,23 @@
    "dish": "banh-xeo",
    "run": "p1",
    "input": "8d49928b35304d8879aed46a84462dd4f3d5c319fb304e5e05df9e0892dee65e",
-   "fingerprint": "b041ac8ba36ce1ab6a086c03d15ae344768a5bc3df44f19d303f6bc0bc505f64",
+   "fingerprint": "a5431f91ff0c7457fbdf6f17a4217c3e703fbb1b30f33f4091b56a039df99950",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "bbq-ribs",
    "run": "p1",
    "input": "391c38d56c8cef05e8d7733adbd5aa2c5b81ea78632237c9c88d0fe1d7032eeb",
-   "fingerprint": "775760df71325c272d6d622f4ffa0a85163e98bcce180bf4f0d438b5d48c676a",
+   "fingerprint": "680fad5f5825ec2ec42cac81ded2ab30bb1dde5827d098f739a9a3c15c8e39d2",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "bean-and-cheese-burrito",
    "run": "p1",
    "input": "5edc72b8e460cdc31819cc0a28ff4670b734bfdb284092786767e51aa1b4eb34",
-   "fingerprint": "6301d58571883a37c7e36db2f29f307035f93fe0dc541f90335e342522e7b758",
+   "fingerprint": "cb3876014b83591b6c3906cc3570a39bcfd952aa5c0acf61a94d8bb5034158c7",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -240,7 +240,7 @@
    "dish": "beef-and-broccoli",
    "run": "p1",
    "input": "95e4b19893d29081913f408c864354d9d8c33a64f74d76bf298d9223d05fe4a0",
-   "fingerprint": "a513a7f585bbfbba887591b0de51a94ffd5812d4c3d1e65eb08eb45dfaa3acdd",
+   "fingerprint": "11206f179b910c606ed0db10b6e5d7a2c362738b32c95d31b031bf1f282ee0fe",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -248,17 +248,17 @@
    "dish": "beef-noodle-soup",
    "run": "p1",
    "input": "e8894e9fbd5e468ace91540225d39f8e37a9b3d4a47180df3ac54ae84ec19524",
-   "fingerprint": "170fd70d25ae24b889ac89e5925b2632620a1afe2a6e6f8a470642ba4d8bff99",
+   "fingerprint": "c865ad64427c977c4f95847e2e0a624ee8c3e007d9f47eea39d9fa0d084df1d8",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "beef-shawarma-plate",
    "run": "p1",
    "input": "080574bb29b3ad82fbfab230d875312109377f3e957119e3ad1e07a42f6c51a4",
-   "fingerprint": "279cbb0c2f4197c8a731f7e54725082831d756025f34b46c6b72f497b17e2e81",
+   "fingerprint": "1a52377a9dff6fdb802dc305badc15dd34ac719ed5c151cccb94e018ce03184f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "beef-tibs",
@@ -272,7 +272,7 @@
    "dish": "beignets",
    "run": "p1",
    "input": "56ad7a1dabd6f3794de97a55c673e65e8ba10a18882f969a90da36b8642d74e5",
-   "fingerprint": "bae3c8993d7068f088a2942499cee7c43b89d699a036d4502a7c2939c6f184b9",
+   "fingerprint": "72ff5d73e3b37aab2c317aac2644c3094ed66324d2cff2b4ef35a63ec41962d2",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -280,33 +280,33 @@
    "dish": "bibimbap",
    "run": "p1",
    "input": "99a31fa0dd0693b61877aa4a81838d4f953618fcdb9b197faa3a024be1053b51",
-   "fingerprint": "7d6f62b5f525586ed57e74ec1d0adcd8717f6d0a67f1a5b8b1ff9c8eb04cb67a",
+   "fingerprint": "7680c44ec329e5a75f5b18cbe013c5f1eeea07903862a55fe687a090129cb53a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "birria-tacos",
    "run": "p1",
    "input": "68883cdbb860245909549f9df5e5c9129dc3d26166d1225b79e73494d73202f7",
-   "fingerprint": "5861f8f7993c9bc3c9a3cb4cf622494027a4224a51ff1a9c5842dd81b24e60ea",
+   "fingerprint": "6676a37c26681d9cf7c9b3698d2a00bd39d3866b258569ff155bb43fb05bc73f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "biscuits-and-gravy",
    "run": "p1",
    "input": "f255a726984b44ab8d61ace9fa90970ac71826022238be876e0db0af03c9695b",
-   "fingerprint": "fb20279a313846c4be9cb9e7b9884effba9794c520419657728e22ef86f2b835",
+   "fingerprint": "e1ce438b5a62791c66a454c0ee95a10b39b4b99efaa66478ff1b94c50c4a73d5",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "blackened-catfish",
    "run": "p1",
    "input": "7c0155878a6a3426d853aab233edb9a7de20b33e9b965c16d618d8bc86bf4362",
-   "fingerprint": "facc4d1d506bf7ec177d3baafb098a7b5698c0db963a247e0e71a29ea925b774",
+   "fingerprint": "18d49cc0e17484f4625b50f119c6f95f6c33905334f2b7548e81cb3e16a4e8ce",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "boba-milk-tea",
@@ -320,9 +320,9 @@
    "dish": "boiled-peanuts",
    "run": "p1",
    "input": "e34469bb59380e278250ce178fab21329faecd1c93787d6396738c1e6e108d62",
-   "fingerprint": "d9772166b788c65312a6aa8085c2161cfbb5f61c585eec97042943d293a078ad",
+   "fingerprint": "64c2b2c646c4b49c5a9e5ff41a8a4bf4805e605365385c0e1ee1ebc045827e3a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "boudin",
@@ -344,7 +344,7 @@
    "dish": "breakfast-burrito",
    "run": "p1",
    "input": "c6ed1bc3269c820acb1e627ae000c942f818624cb0dc220c79841e43f3f74f43",
-   "fingerprint": "ba55e4369e3cdc5b6dde00e4091dee2c4b50fbc4e190588431ca13b19784cb00",
+   "fingerprint": "cf945ea286b74f1e851a3a0f7c26bbc9ac298b8323245146bab11c387b335dfe",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -352,41 +352,41 @@
    "dish": "brigadeiros",
    "run": "p1",
    "input": "41379c26adf17c7ad894b1c844e6b2fcdbdd4fc337da8371c4a610a8c75c8dc9",
-   "fingerprint": "4cba60ba815a331b105910f4e6aa49807822375d1d239e77037ee24ee3d21d17",
+   "fingerprint": "1d6d590bab0500bcfacf8f41e49c27958a35124efeee5d605b5158ad819f6eca",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "bruschetta",
    "run": "p1",
    "input": "54f7f1b095b7d45d6898cabbcd7b84e2babd5cde7243d0026d24418a42d5bd2d",
-   "fingerprint": "dd329e468526106e3eb2fcd481c304ff7d7c2ae2d92b5ced83b447944989bc55",
+   "fingerprint": "4fd17e160818817c137914a4cf128dda88b16f930c112f00ff62eb21bbce20f0",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "budae-jjigae",
    "run": "p1",
    "input": "3fbe2da23bfe3dfb1347353352575a3baab1865eecf705600a289828a000d49f",
-   "fingerprint": "ed48b929c881cd3ce6d00485822e7b2cd5c0051a98421efa7aa85b9ad1e4d461",
+   "fingerprint": "1689305f13f666de8b45993a7ce832ac6464dc994a1ae2cccf37a5d953bd5d49",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "buddhas-delight",
    "run": "p1",
    "input": "27924931e2795c7346e916b73870e742c6d534a35899f78731dd3cadbbb34579",
-   "fingerprint": "f2716d4ec70c7fa3046242b3b6500de3658e6d8ccdb213aa4f169433beadd58b",
+   "fingerprint": "76db4a947c993ccb49ce50f4cc94e2fe93fbbe91923d5b1c05cbb881b03e5091",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "buffalo-wings",
    "run": "p1",
    "input": "ac120e508a956e855e5220dbe09bc414e3f5a72173c1600ea2afeed76bc6857d",
-   "fingerprint": "b697e5c138facbc2e24827d441ccd26ea0be4b321f2d547eeca60fcd78a5bc55",
+   "fingerprint": "d64a6ff5619c1d77482cfbf2756c11c400d6c715ffc295c24ad5cbd7334552b9",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "bulgogi",
@@ -400,7 +400,7 @@
    "dish": "bun-bo-hue",
    "run": "p1",
    "input": "dee179c8716f67073445b258124916942283766becaa23b2e6fd9b38ce00d84d",
-   "fingerprint": "bc535c578142451e9935a3e2bdff1ec26e25a3072ed05ab7ac739a3523e2059a",
+   "fingerprint": "bd56098d10132fe061fa86a76dd953daa74fb2406cdac754c5841d79511ad917",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -408,15 +408,15 @@
    "dish": "bun-rieu",
    "run": "p1",
    "input": "66d56462c67947d3ed333454b75d5b9a208c1e00ee2ae89e85ac55688aaf57ce",
-   "fingerprint": "f60444738b17beede70cc595bdaf637984c54025b9fbb119fe2fedf1ffeaa780",
+   "fingerprint": "511074d59cfecf7269ae74ad03da451ca061dc406e8984a865a526b09b8a9411",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "bun-thit-nuong",
    "run": "p1",
    "input": "08480d5d2f5a6bde41981e3ef03057fce8ee136cd5dc2f0339d7c3a5751e12b6",
-   "fingerprint": "c23ea5450f25dd3067e973b7a49b61a1b1a833e34b893a83689f51f0e74d9809",
+   "fingerprint": "418cc3b034fe0deae0eed105057f4736fe7ac2a8f4a4b5860105db7e80017ade",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -424,31 +424,31 @@
    "dish": "butter-chicken",
    "run": "p1",
    "input": "d3c692439c8b50179ed7ab06d34f234db82fb45b6938c1470d68fc342cec008d",
-   "fingerprint": "7758f2611b833ff3ef35c010c6d6de37713cdee8233feecdc22177c5d2ec0444",
+   "fingerprint": "39755c75baf36dc6cdd444b4389d2dd09c3656c60e205203bc1f05d2a160dc75",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "buttermilk-pancakes",
    "run": "p1",
    "input": "6e1370e16d85e7e0922398596b5b5456f8362a810ad77b9bc87cf774d47e5720",
-   "fingerprint": "4e56f5eb9de5cf7606f1e9f88c19dcfefcdd9b943429056699d54453b894ed37",
+   "fingerprint": "2f790adc95a889bd40784fcc3664c5595c6cc91ded91f5490d41851bed16b4a0",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "ca-kho-to",
    "run": "p1",
    "input": "2e58fe1b7c0f9c14357538d8d2b296343331899b84ee67293eeccad67c5076a5",
-   "fingerprint": "c35741bbaa137357db234bf5a4864a23069afa29436f811fab5a0499ea0b2360",
+   "fingerprint": "17d4b5666eaab47245c98da9ae12387ff95363a0280d2ec927ca6296a0bac753",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "cacio-e-pepe",
    "run": "p1",
    "input": "d9447cd1a77b08525556ac9b074a0c0192fa5b96aeb348c54eb7363b094c0225",
-   "fingerprint": "8950758b0db4999a9572ac372ec9bb926465bdd83be79bdd1e8355c37acbe14e",
+   "fingerprint": "1121ba3df1b42e21017744cc6691aea47acb5a6da953ae6f4233c2353df03ee5",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -472,7 +472,7 @@
    "dish": "california-roll",
    "run": "p1",
    "input": "39fbd07b474492c72ad2a11e586ef740b9829103e4127fe4c98c8e9148c6757f",
-   "fingerprint": "75fc43f639a9142f5d919a8ac5e35106f2540e1a0c83dcbf9200de26dc5bae26",
+   "fingerprint": "5931df3820f4af83a94970d05ecd4fa5990d60e64d7be6077659681c536bf0ae",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -488,7 +488,7 @@
    "dish": "cappuccino",
    "run": "p1",
    "input": "8a2282553af24a698904aab47da8738a000d7ff596a6f1dc9141e99e9a9ce7de",
-   "fingerprint": "f0b0f202ba24f8fdcdfd906f5d2ecda78d452d3391c0445c175de154bc257cb6",
+   "fingerprint": "4fcbf669059d190cde2c0e85d5738609d665349e7bc1b2febb2f45bb89c838f8",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -496,41 +496,41 @@
    "dish": "caprese-salad",
    "run": "p1",
    "input": "74d7ee8c6e4d40430c2ff96ab78ef1b0a1bf08f9b116159d888a65e8f5905b78",
-   "fingerprint": "b91b7a83989b938c6838050677cf99e5bb23727ad713f938d2623a34aeb56131",
+   "fingerprint": "b0424e38326d4b60163ae9ba8006183b142fa1e7c16e9edb3c4dc86811971107",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "carne-asada-burrito",
    "run": "p1",
    "input": "9cfa4d6ac6636086f3097b7301541d84a72acc948b6ae4dcb76a8bb0d8b24e17",
-   "fingerprint": "b49731d718d93263f2fa593ac8fef19cc17b85c55c71a3c2ec8790c3ed84a48c",
+   "fingerprint": "88a82eea459d56bf753d5e963500718d7aebe495576f2febc8b94cb1e45979dd",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "carne-asada-tacos",
    "run": "p1",
    "input": "e33893818187ee60890500881e53915a0640fe9e4748831d3e5babfcd1f2ee25",
-   "fingerprint": "6dcad6011075223721871344ec30e322464b7bc2838972208368892bd2a471e5",
+   "fingerprint": "c6ba739c0c1baab95ebc1cc4adb3dbd01a41b4b17f270f7752f2ae10c6339ae2",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "carnitas-tacos",
    "run": "p1",
    "input": "69271bdf67cd1e91391da4c07370677749366cbd92a4b788838f2791ba94c32f",
-   "fingerprint": "9f67bea1307f45cf0877ccff546189eb037bd0deb48c6052841d9caa37f81b36",
+   "fingerprint": "cc1e3141528926e364101a1467f6c994d2f100e73a9011dde3278c350848fa81",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "casamiento",
    "run": "p1",
    "input": "996cf6cc5ec361bb6b140342f29750315ee8300e0da602b74c86ed4a336c52e7",
-   "fingerprint": "5c36b72d394694b041fd1d629d0b4144c4912f35078e0ef93f05edc70aabc5ce",
+   "fingerprint": "e46085e53bc7d77c9160d8b3a5edf97093ca40de3424b22b3d0c2b9887e0e94c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "ceviche",
@@ -544,15 +544,15 @@
    "dish": "cha-gio",
    "run": "p1",
    "input": "043d85c1a255a29b565d95a00ff67568a389536080448ae03ff56de1edd3009e",
-   "fingerprint": "8293b6774c0a8cdbc446f45668e9e6464942b7f262944924d1089325d24d8e8b",
+   "fingerprint": "d0ae1e53882806d448a502c7b3c7a97e1619dae4eb19409787b698d20b073bfa",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chana-masala",
    "run": "p1",
    "input": "09723bf4a391e4a3078a2cef8d96908832b74c6efa899858efa3638a7addad8c",
-   "fingerprint": "447fedd7e7f7cb4805a307f2abd9d0c5a6258f879bfe02b14accff2d0fdbdb9f",
+   "fingerprint": "d6742513ea9ed1823f8356ff34ed0cd1625aa17d8d5d51bdcfe2e3e50300a93a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -560,7 +560,7 @@
    "dish": "char-siu-bao",
    "run": "p1",
    "input": "f48d15237119e3c41965a442a8efed9094d090406b6af5ee971ad434138c3d23",
-   "fingerprint": "2b5b42f1b8e2c646fc41fa144dea9c5ab0ff64ee36a9de1f48c51e43a5a694b1",
+   "fingerprint": "1f76335df96e6403cfa757d964f2961965c1f43b168c9dead07aef942ebd28e2",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -568,9 +568,9 @@
    "dish": "che-ba-mau",
    "run": "p1",
    "input": "d0cc02f90c920e0509b1faa3a7a6ce60628a5523dfdd56b187649a46768399d5",
-   "fingerprint": "960d9f1cced5db483522de122eec56396682c64c9f487bd760cd7921b13881ff",
+   "fingerprint": "2bf53f9595f0426ca8455d3825ee33eb8ce07b0e8f9afe42eef009ecc0e08386",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "cheese-enchiladas",
@@ -584,17 +584,17 @@
    "dish": "cheese-grits",
    "run": "p1",
    "input": "2adf3e1673895a162c21c0b3804225325a764273385ab2f48ff795652237d2d1",
-   "fingerprint": "1dc8cdf5a12c3be3f911b6d805d0b20f4c6ecf7f674a5c7a471c1969959f1d5e",
+   "fingerprint": "2b4956cb9f41952bfa3f9a35ae3d3978659222629ed89815a5936e879c67ef64",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "cheese-quesadilla",
    "run": "p1",
    "input": "d09b99a3b6a0b7833c0289de50f5adb656cbff6721e6863ac708b42a682328f2",
-   "fingerprint": "56cc5209edaf690654105999a82d8f8d02d77d22447fff15d9b83858c228b3b3",
+   "fingerprint": "3307825a426785c82efad8c71f8874819db9cce642903b45316a32f83189a053",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "cheeseburger",
@@ -608,9 +608,9 @@
    "dish": "chia-pudding",
    "run": "p1",
    "input": "7bfbf637d4edeb73c132118953f8fa6a97a9e74e16fc48d8f17b431c059205ea",
-   "fingerprint": "cde655b3d9197f5a66f8ff73be4b0246baff5053828e2185c0a6441ec8802662",
+   "fingerprint": "77670947eebc703602b30eaec5ddaf4a5c7e159e2509e69f6dcbaa954f5fac60",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chicha-morada",
@@ -624,9 +624,9 @@
    "dish": "chicken-adobo",
    "run": "p1",
    "input": "d7ed61641191a0b234e3c81478fde82e304eaf35cf864f349cd0c8becb77fe60",
-   "fingerprint": "3365e9fc84d8b02aa3a1b277bc49c20cd0fb2649df88ff58e27c908fbf1d1033",
+   "fingerprint": "d81bc514edbb61b26866322f7609f3488df68f3e679bc79a487e3272f01f0650",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chicken-and-rice-platter",
@@ -640,7 +640,7 @@
    "dish": "chicken-and-waffles",
    "run": "p1",
    "input": "15c52396f79f17b947bbbbc4b6a21f134e241cb02d66705b7b0ffc342c4094f1",
-   "fingerprint": "bf450b62d4d2cf25ea1338f7bebff75caf155f549929f2838091187f6fe5fec1",
+   "fingerprint": "46b80e100e7fba99c205d777f0734b58311b51408992f63860ba7f4d7c653450",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -656,9 +656,9 @@
    "dish": "chicken-caesar-salad",
    "run": "p1",
    "input": "b9ee7912aac62ce528085da1754d5be55bb89860916bae4564e04b1da536e853",
-   "fingerprint": "2d39b553d3a2b28f3e8b91d17f46725cf64cf7b8ab4ed528d99a132bf1d42e45",
+   "fingerprint": "9f515dbc64dc485da390f36644af98babafa0fe626b9e510ca0e213cfef2053e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chicken-enchiladas",
@@ -672,23 +672,23 @@
    "dish": "chicken-fried-steak",
    "run": "p1",
    "input": "23d9fd8409ff058c306028bddcba222d99fbfed19624926881284892bc540b79",
-   "fingerprint": "fa20b3cec69fb698a5bd3e0fd0a682ad5dec25940bfb4217ba2312c67999b872",
+   "fingerprint": "b1551c1fb62e934eff97bdd779fcb2db19c4053d4b4d34ccb2a828690e553eb0",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chicken-katsu",
    "run": "p1",
    "input": "2f7a044df4ca024e7639756aa437ad0fef18a7f7d3b201a2e1856e109033a06f",
-   "fingerprint": "8cd0899b41632bb25a5a12be3adade2ef9f260f77b4fad5522cd35c681255150",
+   "fingerprint": "177b46c8a02055ac48dc9ffce0edf595490e89f152b7335ca61a0edfd12b0621",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chicken-lo-mein",
    "run": "p1",
    "input": "3f3929ce2fd6a3519b56f5ae298a02a0c531fc3ca7b850d74dd2226ce450f63c",
-   "fingerprint": "dfab6247ddc53790bb0540cdae5e3620ba69a82f20740c5a6032fcd4bf4e6f2c",
+   "fingerprint": "ca90ea740a6b3ee14b5fbdf2d0ae10cc4f7c06effad1d078068cd02fe93a31eb",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -696,15 +696,15 @@
    "dish": "chicken-parmesan",
    "run": "p1",
    "input": "4731218cf05b5ef2bc3daeb4ce2a5c44aaec23f277911649901a32c89863bfd1",
-   "fingerprint": "de8ea4901d136cfb915c9d5ad209d2f7cde49e43357f8cb1ccec59118ca98efb",
+   "fingerprint": "111a4c99829e636051bbbfde862db70dc982a157ead777d776a636cecef80678",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chicken-piccata",
    "run": "p1",
    "input": "c1be684c1de09fe26e94e0b095b1d7f9532d9663a487f714d0ded116aedb6dea",
-   "fingerprint": "9f68bd8a3eb5d9455b2a6b59e7b7730c1408e32621ce7d81632c2265b223c8de",
+   "fingerprint": "d629d49be0dd0c18504757674b8df3502cd8fd59ad696c60c0b62c771348c9ed",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -712,7 +712,7 @@
    "dish": "chicken-satay",
    "run": "p1",
    "input": "0ade06e653b473f089396e08cfdbdf0938d262837ccd75104c5a3a8ec2812aed",
-   "fingerprint": "9a48a56be4e77ca8d3500f335aa84635c2da75a785a245815d188541f83462e1",
+   "fingerprint": "b5b2a106eeffd7dd7adbe8810a5260307d8b78cc45be556d0efb06d4d97ab51e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -720,7 +720,7 @@
    "dish": "chicken-shawarma-wrap",
    "run": "p1",
    "input": "11d53b7a31617ae505b8224e3e160a8c5e013d9ac6c90ff92a2b5b6b3481ae39",
-   "fingerprint": "1dac8b48144bf2b2bd48ef826f7d33910282906f568b75f02ed2858bad98cd14",
+   "fingerprint": "9f1f83ce902fe5ca51713bfb3b2eeb652a1860a11a4d769a50657dbf77421023",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -728,33 +728,33 @@
    "dish": "chicken-souvlaki-plate",
    "run": "p1",
    "input": "04ecf0152bad3ee84a598cdbb2ac9bb77b1feeb0e2b0814ba7507ead4ecae277",
-   "fingerprint": "98cd681d632c6554862e279d5b62333ae45892a6dd7c2018633f085c6febc9dc",
+   "fingerprint": "3085aeaf7fce5b3fcae506dbc7c060e6825cef817b9625140fd6bd6c61ed8a4b",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chicken-teriyaki",
    "run": "p1",
    "input": "3eb54eccdcf0888f1a010e156fa5ca849f88a83b3e21f94598f5669ccf1b36e8",
-   "fingerprint": "23cece79909c243e6b320e41bbe99795f0084598c9b084d74304f20be4bbe73f",
+   "fingerprint": "508adfe3c51c36a1bee69113b5ee153b21604da972d8de37c438a0dbee717cce",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chicken-tikka-masala",
    "run": "p1",
    "input": "d977bdecbb1d7485b60424e8d08e8af1915ec0b55e3bfd00ebdd6c588a44205a",
-   "fingerprint": "4df68aa4c9d7da90aad37e87deb3b88abd70e172c9d7e8f6f6d0015d9ee27987",
+   "fingerprint": "f12ef5442e6746b1417b8bd1e85e73cc67400bd9750b4bf82fa8365a3dfb8234",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chilaquiles",
    "run": "p1",
    "input": "1b989e96d761d35df0029a674019933ee2e44351cda1257fbab26c03893a0345",
-   "fingerprint": "0024a63baaa9f2e77df4b8643291c9fc5918c1376f153e4c726443744125214f",
+   "fingerprint": "0738d07941ec81cbbe78d9e8387c85e3003901bb0f0a8500d429a5e75d199c8c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chiles-rellenos",
@@ -776,23 +776,23 @@
    "dish": "chirashi-bowl",
    "run": "p1",
    "input": "dd5a537bc900eb5bda3a95388d0da65e9fbbb38c8af7e87bdd4e7dec5a1608e9",
-   "fingerprint": "8a0d80024505c8f728aff8e8f686a20e5ac4c5452d954cedf83ec12e7f0cf659",
+   "fingerprint": "20a37e0631943e72594650cb46ef5ce5548a4f271ac7d199a1a31913468060da",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chocolate-milkshake",
    "run": "p1",
    "input": "58351754e3d1e959a4df93f774b2eebd27d90018cd823409205907f94a6a9689",
-   "fingerprint": "cd77228777b1763443841a28cafc33c1df25791f38e48bb81bcd25ebcc49626c",
+   "fingerprint": "39a06676e2841e7b0160d36f2693b2614a2167950fa0246b7db266fdd54c896c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "chole-bhature",
    "run": "p1",
    "input": "b97b86180cc7c3f4ec2cbbd1a89dc8834f7901271313694a045e2808f5a6bbb0",
-   "fingerprint": "5fc20b241d7e7408eb240dd2c1d580ed2b08aae3c26f796121f161024980f3df",
+   "fingerprint": "8f4389b510669ee0e33da12ebd45a00b88b2b53a1f9ee2bb43a1c7055a1742ae",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -800,7 +800,7 @@
    "dish": "churros",
    "run": "p1",
    "input": "9cf2cbfef891457c8407adcfcfef968179b4762ab3479239d5d13a5333953e85",
-   "fingerprint": "c931a8c829876b4663fd5fbfaf9a4bba976b4891163ff7775231411fc23197b7",
+   "fingerprint": "ae48b82c5b4ad3de1ed86dc63014f2f4eb010812218d5d43908fbf17c3e30874",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -808,7 +808,7 @@
    "dish": "churros-con-chocolate",
    "run": "p1",
    "input": "130016d7804e31a674be5e391b8feeb9e929af96dffa9e8c71839fa2ee14465b",
-   "fingerprint": "9bd9e792ab5b591a882baa259fa56238afffa81bc7328661c0732f8e259aee28",
+   "fingerprint": "17149b5f90a28b59dea0d7515e1e4d7fa7dfa85f38b6b12be723e2900188dfad",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -816,9 +816,9 @@
    "dish": "clam-chowder",
    "run": "p1",
    "input": "30271b9b0078ede4769e372a0933a0b1ea62e3c9b4b0aaebd522c9ad43713e8b",
-   "fingerprint": "25ae63affa01d8271a33cb1c05b20fbc3a7aa60e4c974096590952dfa7d2992f",
+   "fingerprint": "1a19ea98478a3a1b9572800de492fc5a825ce03595032be494813163e127ba9e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "cold-brew",
@@ -840,7 +840,7 @@
    "dish": "collard-greens",
    "run": "p1",
    "input": "55b51d47e7f4b32b23be35fa90b14b791bc0921c13e34a48e827af605ed7c353",
-   "fingerprint": "563badec06b6f9307da1b23b8466ab8853d96ee1ace5d2ae9839d2bf3ead05e7",
+   "fingerprint": "841586a1e92693deff1e62e1f309d1128d4775924b6c2153ed54f3f5813e073a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -848,7 +848,7 @@
    "dish": "com-tam",
    "run": "p1",
    "input": "c0da824750b731140c52598e1611b4208cc25e944e950939627f160af3b25d60",
-   "fingerprint": "5d150cc605a85b00767d5cdfe0acb6c0be0f6731bdb71056314c33d0957828e0",
+   "fingerprint": "a95282a8171ede9a2f9f99a8ef46b587d5111e86cae40687442d710edd670a1e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -872,7 +872,7 @@
    "dish": "crab-rangoon",
    "run": "p1",
    "input": "f800043b25f9c0d8428ff1c30c08cc4fa7db9481a737f8554818d342b65fc837",
-   "fingerprint": "bf9c852c5dd617a7ae5307d976c8b2a8b5ae45320e17db6b914a5831fcf7b338",
+   "fingerprint": "158b49b38682b7f2c5633698601802e36a3aeb575a1bb268f244263738349487",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -880,23 +880,23 @@
    "dish": "crawfish-boil",
    "run": "p1",
    "input": "dd2565d45c271f6a0e1fbfa3eba8fc5fe7b9ec917b4e67cedc2f0fc3d95c5531",
-   "fingerprint": "e4396aab0b294e16ac8fd31bd6b6d88ca6bbfc0f1c901cd2e7c602b0986d88a2",
+   "fingerprint": "5c5fbb33af119c295423e9565920c05be332878ec830d86d587607085c90be41",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "crawfish-etouffee",
    "run": "p1",
    "input": "8c7008fa02aba763172de41086bd111b5e7fa544b4a9beedc7fe1c73ccaa2579",
-   "fingerprint": "d946ed65e81b933846067f418f854983ca962a7bcf40f3bef0afcd5f2d881c4d",
+   "fingerprint": "1afa79c325213b8b04882f71b85ed798b95f2790f6a308b8d8784d8d4c085c66",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "creme-brulee",
    "run": "p1",
    "input": "e551f0352759cef566a3b35cdb0aecaee44e2fcfbc5ff2a04493fd5939e4c71b",
-   "fingerprint": "18b279737526763dd28d0eba40731da65c863db72b4848e26f0f7c9f8b19426b",
+   "fingerprint": "ddb0d73b20e9380a50701d5e088ca4d74dfeabe552d6cb996e0c364e5139ea0a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -904,17 +904,17 @@
    "dish": "crispy-whole-fish",
    "run": "p1",
    "input": "8f5833cdf88b279cd3aab36f15e81c7d93e4e4bdbb9ba6f247f7e5a1ae78a3e5",
-   "fingerprint": "c329a88c85ad02ebcfe4cd9930894de18833e9bee08c4c059c67d97645ce2c34",
+   "fingerprint": "70cef86f08c1f13e607ceed0babc9a30eca7a573858bfbcb338899b338fcb76b",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "croissant",
    "run": "p1",
    "input": "9ae3b9b36f93bcc8769c085b5da2470cbe69a57753d31a26516e6c1731ebcf42",
-   "fingerprint": "b21d431a8caa240f85fd5c7bf8e2085c42e1a17652739fdd4e39c81676412bed",
+   "fingerprint": "9161d241506d3f86a06856c037be73edeff7971a33b23a444cd499e879d591f9",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "croque-madame",
@@ -928,15 +928,15 @@
    "dish": "croquetas",
    "run": "p1",
    "input": "b9cd01a929f9cbcd810e143bcee9372bc07db47d70f01be76bd5e095cde76fd2",
-   "fingerprint": "53e4823794761a17aadd86476c422b03e321fe8798734e7a81ccb28246ad3a1a",
+   "fingerprint": "6b06efda8d6a56043a4d80207cf4d82e428178603f4f9e5d05259b19825c97da",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "crying-tiger",
    "run": "p1",
    "input": "0fe9f66cc57cc89dc520a19b32ae7a2da99b667b4b91490e92864a34c842d917",
-   "fingerprint": "20595f47e8e53ae3fb9bbb3b8fceb1f6144945e3f14ce11be7054e0a2047bc20",
+   "fingerprint": "d0172df1227eefb3443d8397bc3c581b8eed318b2e911037be55af9e62819c30",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -952,9 +952,9 @@
    "dish": "curly-fries",
    "run": "p1",
    "input": "0b648a9251128636ef9da1e549b1af5b78c9505f07c9aeda22f4a6bc888c642f",
-   "fingerprint": "90ecb4508a9b60d480e5a30b7075e71d5478faa385e44f55998e4306ef44e226",
+   "fingerprint": "f0fd1f4c94b484ccb821390d960890fe3711cbeb6654024f04704779a9b346b7",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "curry-goat",
@@ -976,7 +976,7 @@
    "dish": "dal-makhani",
    "run": "p1",
    "input": "27c8c3ab9174e727d940aad94817e261d093625bd906ceb32faad8ee12da3212",
-   "fingerprint": "62101b50a52eeff3d501e1ebca4c977e2511b559772f3dc893e0c7270e61b9b8",
+   "fingerprint": "c623f5c0fee7e6c5e3e08f81ed8659c7841e6377b2cd5211d07121c31d35fc25",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -984,7 +984,7 @@
    "dish": "dan-bing",
    "run": "p1",
    "input": "42e6a21a704e60fbc3acee1fdd0f5422cbfe9e5191fecbcf1997ab5abbe39d8d",
-   "fingerprint": "0c25c9da355aaa2c185bbc1745504d58b6e0c803247841848c93ac0cbe4cfeec",
+   "fingerprint": "8fa0f1a20e9a9c9ee185861d7334cc020c4a956df6651d8dd9dca427cefd4a27",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -992,15 +992,15 @@
    "dish": "dan-dan-noodles",
    "run": "p1",
    "input": "f28ba1d20f684fa8e7f07ae9905d7e6373896be9b0f37b426eca52dddf228472",
-   "fingerprint": "20cb3f9055804e9cecbdc80156ecbad3e71fb63c671f3549416aee61222557ff",
+   "fingerprint": "102d25f36452f348b934ea8d4efebe4c7fb6e8a8fafed81855ad9aa4e9e3594e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "deviled-eggs",
    "run": "p1",
    "input": "7253cefe6a8b34172ebbf92437c034e1df8eb30c74edad775b846b054224d2fb",
-   "fingerprint": "e76eaaf96e5c67aabe3083cb1b2fc11a26a7dc3f0555277d48a966314353a195",
+   "fingerprint": "92917e6061288ae50a53521bf1b652b404f3ce0f636dff39520a2432d6de4499",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1008,9 +1008,9 @@
    "dish": "dolmades",
    "run": "p1",
    "input": "b4ee614063c4ac25ab6a4c5df67fb43fc68d3ce27b4e8ec1bd31db93d7d527c9",
-   "fingerprint": "e584674fcd935747d3ab4953f1cc05f2b2bd1ae7d01b04b7c0b3900f10831217",
+   "fingerprint": "1bb3e43b2ea7909c7077f3a9cdb212fb6a9956b672a6ef8757d2aae7be015350",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "doro-wat",
@@ -1032,7 +1032,7 @@
    "dish": "drunken-noodles",
    "run": "p1",
    "input": "49a5645d23aa2d7582d9364363d28aafffe1572bc98b5baf833ed0e555a8cf2e",
-   "fingerprint": "95565a5aab9b387856d76e5bacfdd21a0363390f91d316515d454e20412be146",
+   "fingerprint": "29b90934c681b3522e731dc708685ec9097e21de4d3074c46967f10ad5b9658c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1048,7 +1048,7 @@
    "dish": "egg-rolls",
    "run": "p1",
    "input": "765ffaa339538f8e0ebe229fad59a12a5800f99e594ca8184fea0d6498f7f3b9",
-   "fingerprint": "4802a3b115ba76751cfc4e4804bda538ee2e62f87776022178c862cd89d7839a",
+   "fingerprint": "a710f53c0c889b17a25b03721f4b2cc706c5da99e8acad4c468c4ae939149a7d",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1056,7 +1056,7 @@
    "dish": "egg-tarts",
    "run": "p1",
    "input": "d43d1e6ae7eaca36c40bd168e675c97df07198eccd4d18f4f571549dd8ca2432",
-   "fingerprint": "4e3cf0068a142a130ef3152ad98f01a4e2c06174588b202ede3ba2dc17f1358c",
+   "fingerprint": "e64bf0f8f51ffd1a52a5e1e383d4aa499c709bbb2416dfa47c61102000c16596",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1064,7 +1064,7 @@
    "dish": "eggplant-parmesan",
    "run": "p1",
    "input": "b45d47aede9a705323660db1c35ed64b98715af608e12b378a7a963ad60d0107",
-   "fingerprint": "242dc0a88cda4ffae80577460b3e9242ea18a518d2707d908d5b481cf5d7d621",
+   "fingerprint": "9051835729b6fab9f9ec23b0b51ddd36e454faff55e8223f17eb54d9a629252e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1080,15 +1080,15 @@
    "dish": "elote",
    "run": "p1",
    "input": "c28ee396081db4f2bab17121856c1e819680bd6d25c274ae0660f73bcf16b94a",
-   "fingerprint": "a8626c94ca378cfe65c4538fb14ceb7f253d369ae8b9e96358a3fce55b264e7f",
+   "fingerprint": "e70edff224c12f65d3a1e6aae2e138ca6d34fcdfe08f2d1f094be602abdbb41e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "escovitch-fish",
    "run": "p1",
    "input": "834392e5c8511baa0ab3c8fea5d3b74573d6595e0864482033b73c55cfb0b1ed",
-   "fingerprint": "e44bb9feaf0ea193604ddffd83107589c250c1bcc832b0e52793432cf461151b",
+   "fingerprint": "f9ed8ff06fda97f724d7bf7a672f172ad7b969823e1d422af1eee673c8ad5d46",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1096,17 +1096,17 @@
    "dish": "ethiopian-coffee",
    "run": "p1",
    "input": "1533a186d9829fd539b74c6b3687844e143308dbefbabffb1aa12bbabdd58b95",
-   "fingerprint": "e5733c015feb203e0a4489717c2cfe2441004487befca1eab71490bd6f348186",
+   "fingerprint": "aea3f1dc10db42d08d26b047d2096f950dd65c17f4bd18f39aae2065106a7bab",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "falafel-wrap",
    "run": "p1",
    "input": "5929cedc2c5fb180b213170ab7be22707fe08ba887c161f3b2db8aee06d236ae",
-   "fingerprint": "99b40ccf6e0cc9fb989830545b0357ca6a168a8d9573a533ebc7d126bb2afdec",
+   "fingerprint": "d4bef6e3f6a410dcdf4527d0910df51857189d6cba244838aa4d512fdf086db8",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "fattoush",
@@ -1120,7 +1120,7 @@
    "dish": "feijoada",
    "run": "p1",
    "input": "a775561b9b789b871b83d755f015d4100089c91de25ad006ac48dd455b2a6e3e",
-   "fingerprint": "a4eefc5791d0bee69c895fba910ba1d06451e81ccdc409dd7c5bd0ac14d148be",
+   "fingerprint": "889b0ff15fbc60302ec17aedad91162a607700729422e96fc67ef33005dca9ec",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1128,7 +1128,7 @@
    "dish": "festival",
    "run": "p1",
    "input": "51636a4de547579637b82defa07be7832230f5f2b6cc8738a2156f7798d281d8",
-   "fingerprint": "2e4026ffccf6500f5832f787e5bd3b5e1ea9af7cfce35b06bc518235241bb85c",
+   "fingerprint": "ebd211da51075abf81f964a8fff8ddb8a69ddd9fe682e4e2a84b6736ddd4b577",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1136,7 +1136,7 @@
    "dish": "fettuccine-alfredo",
    "run": "p1",
    "input": "70c69512e19e54d150bbd76ea1840777b6f155bbfe986edf064a22cedfdc6014",
-   "fingerprint": "b410164cdef7760b0c80fc779dd0e5346686effe5ae8c5f8ad9668245cd58cd8",
+   "fingerprint": "87570e67bd9f15d5b424f53f74aaae666047c6ac8959c37e5f3a4072d3192323",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1144,15 +1144,15 @@
    "dish": "fish-sauce-wings",
    "run": "p1",
    "input": "3cab2d5f6698f612a2cfbcb9243fa117129710257e67475d0f7f01f8a2fd2e1c",
-   "fingerprint": "729262b24b2d6fdfd223652685b16e5af15893eeec647c63c8d66321fd621e93",
+   "fingerprint": "01a4a4ce72345daa0d97e08c5282f3f812c336d5abbcd91d672492413fad978a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "fish-tacos",
    "run": "p1",
    "input": "c9ec5e5f30c38b6bb60e03ba8429241a4356430d958629d11012f4b017a27cf6",
-   "fingerprint": "7da55a243d2d7ed73a33b5786953078d889202647684fdd1c1de46e93702e2b6",
+   "fingerprint": "059153fef0ad21c74997f02337495ca170d56144b32c78c1ca6cbbbfb24f05ad",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1160,7 +1160,7 @@
    "dish": "flan",
    "run": "p1",
    "input": "e2c57d251f956803444c4098d182f50e6699500bff268e1dce57131212a43ea3",
-   "fingerprint": "83c886db58158128ecd06744cfa2763e14012fc60a0f39e158df761d6a7df5c6",
+   "fingerprint": "f02af3810a3939d5fb2c3ce054ef86cf5b24022d0d1c383573733c2d3daa6306",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1168,23 +1168,23 @@
    "dish": "french-fries",
    "run": "p1",
    "input": "c2551fa09c7d7a82773e2758a13e251b4454f3a1a269a5c4b89aab4053cf28f7",
-   "fingerprint": "d3711329467109b76f75e39b103dd3340dea983a749b6854ec13eb6364c17942",
+   "fingerprint": "77971d5a3e33572c037449dd61c9f62462b423ddabd0a53b9135055c59649ffc",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "french-onion-soup",
    "run": "p1",
    "input": "5873bf6a4eefd89ba0b21a12e96af7273b7434a9e4dd391187ed04846e3ae174",
-   "fingerprint": "cf241100217f3cdb83103984428b529b758efdaf4ce89e4883bbf78abd3cb082",
+   "fingerprint": "055566c8b9ec034f95fb3aed5b57a7819ec32ae45d1db23eae529e59303a8e6a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "french-toast",
    "run": "p1",
    "input": "1d52988d245b75bb8bedaeb7d83978d09e147a1959eb936cd73641bec6599317",
-   "fingerprint": "6c004b260f595a9b808b7755d333c55f645bf6e65406dae60915949d0768db9c",
+   "fingerprint": "b03e268f7cf2f584c8a90af72bd67065eb88d01a9d404a901004287c1b1c36ed",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1192,15 +1192,15 @@
    "dish": "fried-catfish",
    "run": "p1",
    "input": "312aa405c4513c26406a9b6a5373ec739abdc6c52c720a1e2f7e0c1307fd2986",
-   "fingerprint": "5101f8e2d59c490a3f75798588fa4f05e762d1edb4ff25d86e6dc201111c38bf",
+   "fingerprint": "a306b44e6cb1ab18cc17c2dd65f58dc10be64321222a14f59da15e5146b6ff84",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "fried-green-tomatoes",
    "run": "p1",
    "input": "3f68fc2c13ade5537003b8a221af6426ad5f7b7b548e9bf7ce3cb285385c7962",
-   "fingerprint": "46f065a234e119892b3a4694f9829e5b50342dad79dac82aa759416d30af208d",
+   "fingerprint": "10c494567e9dd70af08d73f4bace2a483478d4b2a759bfc23e99517087375dc1",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1208,17 +1208,17 @@
    "dish": "fried-okra",
    "run": "p1",
    "input": "795770c5553eff0eea6062f75c949bb07ad9c1416c26d953a6615820435e5d01",
-   "fingerprint": "aaa8bc2ec3abbcebd3117e9a4f346fcda2a1af6d1e6f3b39d6d52a596df52d32",
+   "fingerprint": "f18991fd512795b89b30d20ae4b45e37a2dfcb1b106884bebb973dc5309f1eea",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "fried-tofu-sweet-chili",
    "run": "p1",
    "input": "8d4a33888e1caf014b29a041e8ad73b49575d8ea802c80c92f970d31ad32b2d3",
-   "fingerprint": "99f0557c5a51190616a07518792ddeb577c5bb0bcb2e63673cd59546f3e650a4",
+   "fingerprint": "c373423db07d863b1b5793cda698bfcaa360a3ce6603ed3eae91cc6b732cfb5b",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "fruit-cup-chile-lime",
@@ -1240,15 +1240,15 @@
    "dish": "ful-medames",
    "run": "p1",
    "input": "128d4236f266418fa44ed3eece366ef8571772c1303e0d4b5674c23e15656964",
-   "fingerprint": "698b911b9a260de87ac6482cc1a402b2a0fb16c560b21e7ded2aff6c3d0df4b2",
+   "fingerprint": "b3dc87da2814b89f6132d6e2196724f3f18a9e0fd8f13256cffdff8f52ee0415",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "galbi",
    "run": "p1",
    "input": "3ffd7e01c502b718b62a16757225cd1c7efce788099f189e24d74029915eee7c",
-   "fingerprint": "c15b614bd574884bc94e4d108222787c7dace58f9a76d16e41173defeb1256fe",
+   "fingerprint": "6efa011c2f3a000e8b174430e2fdc80faedc1790b9c8ac7924d7ba05f1fae429",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1256,7 +1256,7 @@
    "dish": "gambas-al-ajillo",
    "run": "p1",
    "input": "b0fc722cb6204e1ac2c6eda12fc1b6126c948117c088eab49fd3e426326c18ec",
-   "fingerprint": "b9a00170eeb834e6e3b2bd7cc20b2fdf9bc8f690f6e12af94186d6faf7751f6a",
+   "fingerprint": "54481bf8a5d2eb40935fd715b3d0e0d33f88cfcb1610332cba6a936f6428d902",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1264,7 +1264,7 @@
    "dish": "garlic-knots",
    "run": "p1",
    "input": "286dca0bc3d02a1f3665c2d5fa9e1ec8879086bcc72fc5d0e5643cb77df41fd3",
-   "fingerprint": "dbbe536ed1cf615bcf2b290f2d51cb094e7a06e42288edafe6c9ac856daadad9",
+   "fingerprint": "cdb406b7aed887cb84a290edc3a8324f1435c63b57a8ea599213f08d4125374a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1280,15 +1280,15 @@
    "dish": "garlic-shrimp",
    "run": "p1",
    "input": "14a55da722dc15e949f946b2867b820579a82d99e52095c0d770b6474b99fe95",
-   "fingerprint": "08e97b66845e60ba6fdb4ab0e452c631edc6e66628fe7c4f9464116e78f2da58",
+   "fingerprint": "39dd6f2bb621c94fff8a8a4570f75e1e1a75adfdd12bd03071ecc4b0c67e4d8f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "gazpacho",
    "run": "p1",
    "input": "3b5f93d78ad876bb03ab41b5cab44fd715c60d023b8606c8e3302cc5031541b9",
-   "fingerprint": "6fc14fdded33e3acf66126ab220bace2e0631485d8df3dd46ca69760e97ad859",
+   "fingerprint": "ec8591e3facd8dfeb30868b5ee6d01ff43ec621d549021e512ceb54503443838",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1304,7 +1304,7 @@
    "dish": "general-tsos-chicken",
    "run": "p1",
    "input": "3232397fb0e3079b9ccc5fa340ce2dfc2a180aa71d8ad93eafb9a559f742ee50",
-   "fingerprint": "51de2ea35f2aafaa463a1be34fe61f9459f862105fd858ca95f6a5a9038b7294",
+   "fingerprint": "05be7259420d119f91529a36d22e8f2210597a135f708d060f0d49e736d35b6e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1312,9 +1312,9 @@
    "dish": "gigantes",
    "run": "p1",
    "input": "6c46b594af4e65de035ed773515d8c784cb1157a53b665a3c188b55eeef2ac4c",
-   "fingerprint": "cbe2ad8cca912bf011ccf7ad1889d637692ebba926d002c3148775c04e4d788e",
+   "fingerprint": "e53ac11ce3ccaf908343d94849c358d8f33cdc618dd043b3b2784342bbd6b0ec",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "goi-cuon",
@@ -1344,9 +1344,9 @@
    "dish": "greek-salad",
    "run": "p1",
    "input": "a3b79d8292754bfc66d29a6bdfe47cbaca43b217dc38332d0fc635f7c0a39d9c",
-   "fingerprint": "6e82eb442e60f588e8f79bdc2f12f22709826aec0cd09a957c6ef60fb71b7b8e",
+   "fingerprint": "ad7ce45595741b684d18016a2cb18b06778261b41a4197aa75ba1c38996690a2",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "greek-yogurt-honey",
@@ -1368,7 +1368,7 @@
    "dish": "green-smoothie",
    "run": "p1",
    "input": "d8164e4887b5a787a894d13ea4cdf00c55858792ec4a49883d452ffee58d8662",
-   "fingerprint": "6481ce389b4c64bed19215d34977fd1568ea8adefeec6e19582deb5afef740c6",
+   "fingerprint": "61fd18ef6ca3199770ab0b7da0961b17619e427a025666d8cc24d1add9d55b94",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1376,39 +1376,39 @@
    "dish": "grilled-branzino",
    "run": "p1",
    "input": "64e77ce7a83a80788903995d7e574cccb740b59c42a0694513723c357b2b9ac2",
-   "fingerprint": "7054b208669839db23088f82b2f75f16dc4cc14acfd09987aa1e953023be6311",
+   "fingerprint": "8455503d8fcb6abb190a6e706ff5ffeb05819d8b89c487b90de2541a4ab70281",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "grilled-cheese-tomato-soup",
    "run": "p1",
    "input": "d030c3e64b2379fa6dd7a64cc8f72b7e173968211121e858d4fc88068522f637",
-   "fingerprint": "2f8b921c992214ffc48f5c2a03c69a91341d69f0250b5dac5af7cddeea14d58f",
+   "fingerprint": "69b6f50c5d67d80fe1634fd7e8c41957edbd98d8a7325474ebcee912a480775c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "grilled-halloumi",
    "run": "p1",
    "input": "aa215db33c205b4bde69413e9f9ed67e56f37a8454ddfad34f9877aa2c5dd6c1",
-   "fingerprint": "5b63be98230d12ffb18e179ecd2ce811588b0df9cacd18ff2128a300eac8708e",
+   "fingerprint": "44d42af5ebc350665b4ca277cc5e1376815483061b86082070c83af74bfc6790",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "grilled-octopus",
    "run": "p1",
    "input": "d74f6160c05c5ae730042d441a9aeb9293f2c6997c7e6c1e370f4f3184f5d205",
-   "fingerprint": "827e2f60e60121093d15ea0ad8812805af7c02cb1d844c451783db1ef5e1135f",
+   "fingerprint": "66e2c6ca7c6fbeec5cefcf8a16733e75f89ac6ec48e5b2a1e2dae4a0b7cb09b2",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "gua-bao",
    "run": "p1",
    "input": "b28071019bcb207bf43378e783844781724216cfa13b0161efb0c53847df28b6",
-   "fingerprint": "61158333dc72dacb4a03e92dfdd08eb7bf3c2d0eb91024bf907aa2e0cc180327",
+   "fingerprint": "2de7c46de1d998486bc27bb252c3502f3effd675e4604c4e405432b8b4979d12",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1416,9 +1416,9 @@
    "dish": "guacamole-and-chips",
    "run": "p1",
    "input": "ef3353a0a6f724567196fd3498a5b4de815eee45ea057cbd3691b7a7e7d90264",
-   "fingerprint": "e93c766ee66741d97c9d843e9e993e045fea33ca09eaf3718bfc51f66db2786d",
+   "fingerprint": "912cdcd0a695f9966e20569fca63dafe573fd3f06babe1e1c2e5fb9354570996",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "gulab-jamun",
@@ -1432,17 +1432,17 @@
    "dish": "gumbo",
    "run": "p1",
    "input": "d95fa4deeb82fbafd7f741bc8041c987d8371b7a344e6eceec8a3904fb51a902",
-   "fingerprint": "06a2b7e950560b6522e2b4e65838aa6597b9578378bfc82fbf6e5e05497c6e97",
+   "fingerprint": "68249b17cc8386308606d9fa0a32e500199a33d4b0e052e170598d9692204ee8",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "gyoza",
    "run": "p1",
    "input": "4a79f84578f67bdd82de8ef8d182035953c341a64db9b416d5a5089393f291d6",
-   "fingerprint": "134c3b5933a470607f1da5b34cce192ce1f61102943508464640438cea03f3e4",
+   "fingerprint": "332fa47ed60bf60fe55c74e9e2f33046c1153ddfcb7155d7e7d5acb5d905f703",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "gyro",
@@ -1464,49 +1464,49 @@
    "dish": "haemul-pajeon",
    "run": "p1",
    "input": "e0a071eff924470272c476d93b72cce402ecb5bc5445e96b33f542a75ce51d45",
-   "fingerprint": "82ea77815f60e5f826b7ff8afaf27c2a8dc6cac22802c7edfc2b74efafdf7fb6",
+   "fingerprint": "347bd4b93c3fca7ea86037aae194c9332f332f5e7c62135fce4a034b2dd0b3f9",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "halo-halo",
    "run": "p1",
    "input": "e5aa4a2fcb404f70cc4d5e9279cd6b107f43dec4c2504b07fa0a07fd571d232c",
-   "fingerprint": "03338419de00f56e9bd3e4ecba8680dd208b0041b3c525abb23be6d2a8ff4fed",
+   "fingerprint": "f59ff0d8416fdfecdd08fce66e84525e94a7620a23c2b79e4cd7a95ee34fdb19",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "har-gow",
    "run": "p1",
    "input": "4c67e6cb9c9f521a18fa9966bb2e0a4a2a99849944b78c58190eb61b7095ccfa",
-   "fingerprint": "c901f0ebfa13e097fcb0829880a3f8af6b2bf91dc25f77f99e19f116186fb859",
+   "fingerprint": "d456ccdc4ab979560a17216adf7a82a34317191c741015a0348bcd5184f2a79e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "hash-browns",
    "run": "p1",
    "input": "384978df22f8c7b0f49651368fe0ed069ef896fdb6034e8f0762989bac5f8502",
-   "fingerprint": "2b4dfad40fcfeaac513785b69e80d9fe1251cf975a71fc130b8e5e04d60b11b5",
+   "fingerprint": "cb4a7cf82b77c497b0114affa8f48029662fd1ba1d6044311d9ecff86f6a64ab",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "hawaiian-mac-salad",
    "run": "p1",
    "input": "e31b3c880f908258d0ae8e080b24259cdcfbcbe932b4349949b5bf8b41697b5b",
-   "fingerprint": "ac6043c85fed347b8395e07bbe25cad860dda003a40fb4b226393253f22983d7",
+   "fingerprint": "f2a3c531ac7c26fb56733a356919dd57f4678e5da9bfd7f5ee926cdbb1993f5f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "home-fries",
    "run": "p1",
    "input": "07820466eec5edf8b21da2722d8b37f04505ff774128e6800f7406b0608ec21b",
-   "fingerprint": "32374f422139c54e54538ce581347adf42755ffeb254dcb4d27818a399bcc460",
+   "fingerprint": "b372ff9f7751f30f2f28846a6a27dad21baa4b524ef7ca9d05b2755d343f054a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "horchata",
@@ -1520,9 +1520,9 @@
    "dish": "hot-and-sour-soup",
    "run": "p1",
    "input": "8e7565503e72ba7dcda45483a67a462adf9d996c6b4e9198b247e9f47b59931e",
-   "fingerprint": "b220080455ce98446ea133a25937cd71b48a6c5e2b2771f59bac37d051e7beb9",
+   "fingerprint": "dbfb6938973d1993274201d8fc7ce19c1c1330b160992af63240d334d665394d",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "hot-sake",
@@ -1536,7 +1536,7 @@
    "dish": "hotteok",
    "run": "p1",
    "input": "af1aba70aa474b7220a8dbac8ffb64d664275161868ee3d7d4ad47430b7e8d14",
-   "fingerprint": "3713d1e5f6f0d316b007bcd0f5e5e79232ac5ebf010788eb2a852cadd5536b5c",
+   "fingerprint": "5bc6130c1ab54ddf3c49a841dde6d237736291a8b877eae3ba8ffc8a1b21d76e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1552,7 +1552,7 @@
    "dish": "huli-huli-chicken",
    "run": "p1",
    "input": "f2d2a6e44c3b3be7341a2feb9994336f4681d450cbaa85538964e0f388e9eb28",
-   "fingerprint": "57b77315989c67f753686c74fa6fb8fdfacd54d9a1f602f9244bb46c605ad443",
+   "fingerprint": "287f6d371ac6692dc23cede21182795541fc4ea0b51d6aabd705462989eab8cf",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1568,15 +1568,15 @@
    "dish": "hush-puppies",
    "run": "p1",
    "input": "db17939be72a1b6b770254ec09f45df6a60ac7fcfaaec0dcfb334b666c5ddabe",
-   "fingerprint": "2a8535a879aba647be7861408374e849d129802ec02b950e6a95fcc9ac60be3f",
+   "fingerprint": "dda0e1a9fec84d93ab5ce14a3f8f041d8bfd0bd03779a6428223a3e4227197b3",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "idli-sambar",
    "run": "p1",
    "input": "6d21ccbbe39bc76765537e29203f106b66dfe9a48e1d5079ef8f39ae75d9326b",
-   "fingerprint": "9fc4e9197eccb91df82118d4bd3d0f4ec07c5b617fe71d6bc571a6ceda738a68",
+   "fingerprint": "ed5046d6e9eaf61ab954db4f529bcf6c44916dd22fc4ee6f2b801f06298d9cb1",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1584,15 +1584,15 @@
    "dish": "jamaican-beef-patty",
    "run": "p1",
    "input": "ef6d66836053f4cd150aaa21e402acd2a813c764b2055bf66f1cfe7bef96d99c",
-   "fingerprint": "2714d1668fbe543d9a63e2b50efb1b95f52612606e7a9882470b48522effb4b6",
+   "fingerprint": "11a42ab7d00f7a130d632852b9992f160659e1f55e7d2155f3a2baad8e2cc79a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "jambalaya",
    "run": "p1",
    "input": "f303b37e65144a05d085bbbe345d9c64ab0421d047f153c608b974270a0a859c",
-   "fingerprint": "a7b622d045224e899913e3ad92e580a0584547030c15d39a2117b6c5732ff8f8",
+   "fingerprint": "c7c92b75a042c95952b5964fc2460a4ad1ff99fe7411ee4499b6833d80845526",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1600,7 +1600,7 @@
    "dish": "japchae",
    "run": "p1",
    "input": "15161688030cf8c51ebc3cf57e12079afbff31d73ce3a93d66bac64a05c6861b",
-   "fingerprint": "13949c5dd8be293998f62ae71799968fcba5a918381a43c88b5d6a8023ff8425",
+   "fingerprint": "4dc24a18b91eb60c4d32a6177e06f5ee3f1cee5aaf39888581d8d5d07e76b7f7",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1616,23 +1616,23 @@
    "dish": "jerk-chicken",
    "run": "p1",
    "input": "c92ac4ce6b6ff1b573c42813e3fc5813684d2351c2cceb22cc9b15f5b2edb816",
-   "fingerprint": "c6d85fcac09f04d5e2d5ff5dc94bd7f57b2d926c8959f324532661b7961a9de5",
+   "fingerprint": "f7cfa48e57967803385672d9061003c3d3ba933d7b64fac27b1114f243ec2002",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "kalua-pork-plate",
    "run": "p1",
    "input": "e9781e7b4daf4b5f6ec1450dd4e7cff47248e62d3ff30688d1078b5bad94a61b",
-   "fingerprint": "f7cfd755eca7c2e347cac68f1b974cc79e964a777289511e3a270d98af5bdee5",
+   "fingerprint": "c254e233f7aaa3777c88458a4bc9e6b3feccb1c219fe91c62a23a9b8ec5b25d0",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "karaage",
    "run": "p1",
    "input": "f2debc0f6a9badcac0fba3c88eeb344b1ec513b3f8aa783c23df0d29fc540741",
-   "fingerprint": "5e6c80f538352d7e345f07c7ec7156f168d0a544a2357fd5dc0aa068534cf12f",
+   "fingerprint": "4ec22704b0b0a9112521c202031cf76faf6ee0b4a1ef3efc62aa7b8b908e6ecd",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1640,25 +1640,25 @@
    "dish": "kare-kare",
    "run": "p1",
    "input": "3d7bebc485d850c1f4fe55e3b42ba2ccbbde5ea525ee3a5b8a04f015abd1adcb",
-   "fingerprint": "0612e88c74925c2cdcb985a1a29f4958845a3c2c8157ad58c1bf91ef8a757d4d",
+   "fingerprint": "bf9014832244c4b039b6757ddf44f2df70833f007fe8391bf287ae0c93e92267",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "katsu-curry",
    "run": "p1",
    "input": "1008a5b10c77ef0c7f8af5daa4316c5e21dfb019117a6dfb861127bee53d6fe8",
-   "fingerprint": "5f8cb407f25ed2c68e834ca87417200ad2af0947a5369632e0b6834a5d5393b9",
+   "fingerprint": "285addf12f332c10f8e6a55368613992ec213b0a2363afa1d89014150add2585",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "keftedes",
    "run": "p1",
    "input": "b81b7cdc1007427031932ffb16e450367e82b6a7446676beb96816babc392e97",
-   "fingerprint": "2bf146cb4fc94951a6be22e92daa475f37ff50d1235cedf4f61316c724271aa5",
+   "fingerprint": "5f36d077d1fc7b35895599d0683f83301d81bd68a8e7e092c031f55b455848b2",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "khao-soi",
@@ -1672,9 +1672,9 @@
    "dish": "kibbeh",
    "run": "p1",
    "input": "6496192012935e4316fc5a602fa9bce8fe1b2056fbe16948a10ec87a80f2c162",
-   "fingerprint": "7e75cf443edd5f4c621898fce015b34cfd5dc80f588db17194f3fa0dcd493b0a",
+   "fingerprint": "82abb6ab756403da97a260e1b4cd4b3b3a015a0f26ee12ad65c1900ccb4569b2",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "kimbap",
@@ -1688,17 +1688,17 @@
    "dish": "kimchi-fried-rice",
    "run": "p1",
    "input": "d7b532fc62ca4814380bb47b0967a66a4ce47cf79fd49c70f5d2ebcf634978e6",
-   "fingerprint": "8844fd92f67f4dfa9aac22e48a8373b126ea62513099f9821608566353b11587",
+   "fingerprint": "039445791f799cd3678bb821527383d3336e7ee2c0c4258dd791ed49acec1012",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "kimchi-jjigae",
    "run": "p1",
    "input": "38c77825ed58f2491895566dddd00fb27620bab961c37d2a07f63b95f48dae19",
-   "fingerprint": "8fdf0be66b8288b51e27b5fcf657e73ba07dc41bf2317bf1f6a136f6a4cfad91",
+   "fingerprint": "df3a8f2be9dd8f690e97656d4545e463430c24757badd92c427b0f467dbd6134",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "kitfo",
@@ -1712,7 +1712,7 @@
    "dish": "korean-corn-dog",
    "run": "p1",
    "input": "7db894436b3471bd40322d0e6a2417437cd7b6ada466dbd4dd51016878bffd2b",
-   "fingerprint": "af3b9a1e8175e1456d67776ec0889fbe0f284578407ad94a4f19aa9b477a8a1e",
+   "fingerprint": "f4489c95403832c65f92ac1b06244d6211150d00c86ed8c3a59f205c75355154",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1720,7 +1720,7 @@
    "dish": "korean-fried-chicken",
    "run": "p1",
    "input": "835e737d52f33c3c57cd9d45157784548397537edff5d03db9c1f0b3b45d99ee",
-   "fingerprint": "09e7760dd186acb8a733ade4ad54aae7b8519684320b5efb29c6b7a353e2717e",
+   "fingerprint": "353d8cfd214c652ca91caec8d48bfb91b26359ef1595953713652bff7f36b45f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1728,7 +1728,7 @@
    "dish": "kunafa",
    "run": "p1",
    "input": "66189c431100e2d150ac0377cfc09c248db4a6e783b1f1a9e8da2d6dfca56993",
-   "fingerprint": "0928c48ee2699c98274e3a7ae6754e17d664c4b097922d3796243cf1923bb1d9",
+   "fingerprint": "5a50564769a72e49f87f601fe30ae9d69257f681b4b777e6803c868febe7caf4",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1736,7 +1736,7 @@
    "dish": "kung-pao-chicken",
    "run": "p1",
    "input": "b75270856b927d645d1b8db382eac045ed955caa0b1d35feb143691e49049d73",
-   "fingerprint": "b642c86509626986865e87d1cb9323ee75fa9dd0b6792ab7c9a6458e3ffe46f7",
+   "fingerprint": "176cb9629d1ad244f68b9291f921bb66e13bdb468a57ed1ab5f67361c45b1f17",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1744,7 +1744,7 @@
    "dish": "lahmajoun",
    "run": "p1",
    "input": "712a5297cf1e05a36d57a0c8d02f3ce7686494adaee7ce16cb06c8e88adca5c9",
-   "fingerprint": "2b820d3b0f352e97ebddb6ab5b022ff3b86a49a6be775dea3710f15ba7fb64a6",
+   "fingerprint": "1bce9abab426700207323a1e33b16e94c206c6a50a063a6149c96475f740bad9",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1752,31 +1752,31 @@
    "dish": "lamb-chops",
    "run": "p1",
    "input": "aee4268a03bf980ec2dc2c75e0e21d8c2a3e237f2f2709865b4b46e7567aec02",
-   "fingerprint": "6651ab6c9fc89a07fe9efa92c67c6ef173c373d35f31c6dedd55b3de889ab1d2",
+   "fingerprint": "f2a3f8524d9e1fb8587c90e1f5485405f860aa3b1991861bf706343292666984",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "lamb-kofta",
    "run": "p1",
    "input": "ead4950063d169acdf6bf80988e6f7878bc2c44796e18714b26560ac929a334e",
-   "fingerprint": "2f6af0584803da3e9853868a6ad3591a3d1e265e75cd099234b9904653733678",
+   "fingerprint": "de566869b355c6d4a68005be47836a9cba33ee9568e56e6cca758389497cc0d7",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "lamb-rogan-josh",
    "run": "p1",
    "input": "344a50b6a2874060a8a066f701d01cf1806b88691b5dd95ff7ac3087a109192a",
-   "fingerprint": "68f50d89968d50c1d70363dfc1c1a5454124c143be5e9402fe38edd2425e39f2",
+   "fingerprint": "209f3c43c2bed3379deeda5c46582dd9d636a80f67b6e547fa126a85fde0dd4b",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "larb",
    "run": "p1",
    "input": "1b1be736e07a3a0fc2b6128eb34846e071e179a8349b7a969bd80c9ccd22c0ef",
-   "fingerprint": "3692404bd1033273765a97e938c12ac4441310faa546244e9035d008572db606",
+   "fingerprint": "ba27a14f45477103e7b0b77e7584feeb02cbcf1aebc58276f34df38d372f89f4",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1784,7 +1784,7 @@
    "dish": "lasagna",
    "run": "p1",
    "input": "a760b6f59c08ef9c6226befe8fb76d33191cf8526aeb1bbf953451b028186ef1",
-   "fingerprint": "407bcb6ae9e29cab07ff0eeda4a5fa5bcd2319445f72087103f0569d9461d71f",
+   "fingerprint": "11b3a98b33b6a61b555e620bfef37ad78fe7553ab45da122799046892a40eb14",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1800,7 +1800,7 @@
    "dish": "lechon-kawali",
    "run": "p1",
    "input": "f80aec3d3b9fcda11f0f3bc51d3796a6574a01bd0f3163bef3e0686a0c3e3249",
-   "fingerprint": "c3c729182a9e96884eb7f42224e49ba2496cbf54f7c2325751ef5c42bb11d94e",
+   "fingerprint": "6e7a9e41b65506f367d81f039942c0b731239ecf2a0e3b6494423e14cf7cb15a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1848,17 +1848,17 @@
    "dish": "linguine-alle-vongole",
    "run": "p1",
    "input": "241114ed6f23d73ed5179fe162a822a925a00205c3c13a65e81d438ed71fcee2",
-   "fingerprint": "65b0812a8cfa1f75c55f0bbc493466ff38bd904f4c8a44b0ff7b8cb7f56b356a",
+   "fingerprint": "25b4ca57f863d8e54b2033d07c1d8b305607b4484ecc0be2ab8198cf39947a0a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "loaded-nachos",
    "run": "p1",
    "input": "dcad366f50379afc8a48183a0951e31a677de0fbf49b6126fc211ec84da9e740",
-   "fingerprint": "f1941ec884709773f6c140f80d2af031cd2455691591e5fbfae4f0fae81f1d93",
+   "fingerprint": "3bebe2050d2697ffcf27ad4b0d5137678dd14addddc37aebca75fb2095b13e0e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "lobster-roll",
@@ -1872,15 +1872,15 @@
    "dish": "loco-moco",
    "run": "p1",
    "input": "478e4b872ebbcc94890d89e619f6622e9eed3f882b8da8e3d298826471f92e85",
-   "fingerprint": "36c4d03d911b394e0ee4bc71c9649467b060e291f63a835514eb13211d2b443f",
+   "fingerprint": "da090b3df303e6aa729b15a67d2bcb22ec8e4b089522836420bf007d5fa6481e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "lomo-saltado",
    "run": "p1",
    "input": "815411d5f8d0750120637bed7685acf928415b77a6948000df68a36c094ae3bc",
-   "fingerprint": "b4d6c206c9e35868714d10509cceaaa9c3a14c09276b5c5887fe1577ae99f303",
+   "fingerprint": "1becbbc56143e1f1a4a2f3438d5398e6d8223bd77893ad69a9478d4492eec88d",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1888,7 +1888,7 @@
    "dish": "loukoumades",
    "run": "p1",
    "input": "b4915e03c57ce5a5ca14d6b3fac7eaadd053f8333844326834ad3eca5b4436b9",
-   "fingerprint": "36a2aee16170d941db827cc0ed7d41aca36ee487400efc15071345945dcb2e0d",
+   "fingerprint": "7a1dc3ae3c11acfac97be2cad6cb06627dd1354615dd00039d09a599dbe46cba",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1896,7 +1896,7 @@
    "dish": "lu-rou-fan",
    "run": "p1",
    "input": "b7ab03eb436efeb1f1a9d7dceaac4aa353b171018763f69c12cb8a8c72148045",
-   "fingerprint": "551d434a639fdff61a5c08ac8d11a60584c5996cf5c19561e1a4957f1b786a53",
+   "fingerprint": "09cf536c44aaa7cabdd6c1b9059472c169b1bd177f1b3a8be3d2eb49ce91b98f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1904,9 +1904,9 @@
    "dish": "lumpia-shanghai",
    "run": "p1",
    "input": "f552aee38657cde83c83d098742e13298f08de8cbd28f49e3f5a65d0e7da5466",
-   "fingerprint": "e5fef065eaac265fb692d1dec979b4b1154d7960e657e71a2381433744c70b4e",
+   "fingerprint": "dc144f25aa550f9c23f855b481d3fd47e46011acaad555b32da8c1cffb24e81f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "mac-and-cheese",
@@ -1920,17 +1920,17 @@
    "dish": "macarons",
    "run": "p1",
    "input": "688d37ca96e9770e49efcc593f842e6329f5bfdccafc68d6307d8c77a98802c3",
-   "fingerprint": "9dc4efab0346714f815c5c3657e3394c2ff1b8864292181118b5fcfbc5a648c4",
+   "fingerprint": "eeb769378e55a11bf9d2dae4a8953f33726e5ce48b94361e13533ddc584b331c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "maduros",
    "run": "p1",
    "input": "8be73e03f9d78443dde9d3dd42b5a08ffb5b7fa3105574b3727b78ac10863074",
-   "fingerprint": "f18ad5bee9775af9c7a4d463f7ff6ad6eb16d997f34b70b4fa3ba08fd803ddfc",
+   "fingerprint": "456419b01f998adc435ace8cca22a7256ea47c92132bbf6a701386244e32695e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "malai-kofta",
@@ -1944,7 +1944,7 @@
    "dish": "malasadas",
    "run": "p1",
    "input": "14a20b48b6f831db6eb460673491e1fb867e7a21a751d55123ba7b9644503be2",
-   "fingerprint": "8a034550f5dccfae7e45b9fb0cf9eb9828ac839858d171cba697e32aa414e6b3",
+   "fingerprint": "03b2ab6bb0743b0d96620625fa17c6203b204b2b1ff39e7408d7d8003c76de28",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1952,15 +1952,15 @@
    "dish": "manakish-zaatar",
    "run": "p1",
    "input": "ec774aa2f52bb99a4b0ddb6d9da99a2e27fc907ec6efb37b91a24b71ed0007c1",
-   "fingerprint": "0f841b9cde06f6f2efd03c3cfc1a50d330d731e6e09b307115818effec58ded4",
+   "fingerprint": "6df2caf32c4ca827bf755da1fa13fb9da94a184dbfb0df2bd6f1b2bb1e26d0af",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "mandu",
    "run": "p1",
    "input": "35d242196c19038405b4930f9f53fc4c998586a2ace71cd5cecd6431f51e0761",
-   "fingerprint": "29c8799c1c1fff1b94a9a0b20c53917dfb13f55824ff1db728e5d44486768bc1",
+   "fingerprint": "083da2ddbb0ada17d7bc39fb408167b9ce472ba3cb0d4cf0244e52203a755162",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -1968,7 +1968,7 @@
    "dish": "mango-lassi",
    "run": "p1",
    "input": "6981415d17a9c454b903e1279d7577bcca558a59a82f28a279e573448a9658fd",
-   "fingerprint": "51ac71a24114e482863b0526ef68269f1afd54b81e0ebfd1f5941e2597041362",
+   "fingerprint": "37f94682994ed45cbf53b1053be120d6be1479d1b046dd30880bb6d938d300b8",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -1992,9 +1992,9 @@
    "dish": "mapo-tofu",
    "run": "p1",
    "input": "a1d0a68dcab0410ad13305c142cf613ccf0399169ad5519e5be100750d6a113e",
-   "fingerprint": "907f1bcc3846606c456cb57f8ec1725975e6e080a501f87b603797cefac49b76",
+   "fingerprint": "73c8d621ade7f0bbfeb9f314cc9094ee61ed1cc65d9c32766eee7eefb229ab40",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "margarita",
@@ -2008,9 +2008,9 @@
    "dish": "margherita-pizza",
    "run": "p1",
    "input": "29d6411bd2770b64d6748dbd41b597ef855744d55e6ecce58e112492d504f8ab",
-   "fingerprint": "445517ba7f327cdac04275e4a45c5fe309554ad8417c05ebb56d24cc636f5a77",
+   "fingerprint": "cd9492719ad7faaf194cf052667bc5ae7a785933108c81bf941827a123ddfa1b",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "masala-chai",
@@ -2024,9 +2024,9 @@
    "dish": "masala-dosa",
    "run": "p1",
    "input": "18565b4dabb77f44bffb6cde7df7c5a92d16c92cf16c7ad99d60cf51fd549b02",
-   "fingerprint": "5811dba3d78d1943febdc447ff39245a2e4202608759692ee96a0ff294bdb202",
+   "fingerprint": "8201c8daa4783551b595bfc9caf034ee1a3c85564a146834ab4db369065dca88",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "massaman-curry",
@@ -2040,17 +2040,17 @@
    "dish": "matcha-latte",
    "run": "p1",
    "input": "dcb4e352022944f719e47efaa7d1c1a5ad393f1b954b7086831b5788d015e8ab",
-   "fingerprint": "b5c8e01fcc08de40e0e559f9aacb387aec0c2fb80178652efffd6032e6f1f5db",
+   "fingerprint": "3f2dc52c56e3100cc0ae2d1504c6040f1a77d94e96e350d141edd5752b24819c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "medu-vada",
    "run": "p1",
    "input": "c12f66930f0b214e2d51387b9d174075846df5a3becdda72e45b578d22b0bf7a",
-   "fingerprint": "f51b1b60383431af2ba74f888e02d5ed2988d1fdec886d6020eb1db58341a75c",
+   "fingerprint": "3e0a5a9ec8038032a247fdd8e361af3b8d37a532397582177ea36b5cef1140ef",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "menudo",
@@ -2064,9 +2064,9 @@
    "dish": "mexican-rice",
    "run": "p1",
    "input": "d0de409de771cc9717b1519c20e2512e1314f6928c89a618c4874bb31b62bae4",
-   "fingerprint": "cf1d59a8caf04c38ade40e7df4a96e97e8fc6fa7ab9d7dbe4749dad86e97020c",
+   "fingerprint": "aa4994dae48bd41492885153f723c8da8a8a1ba5b59d0ed7f4a58faae6c93f1a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "mimosa",
@@ -2080,9 +2080,9 @@
    "dish": "minestrone",
    "run": "p1",
    "input": "1498ad7139a51b9c22c203691a2c7960cfa5fbde17da8c929ccd4731de06fa69",
-   "fingerprint": "68f3c3b2ab971eaa198f6bebf6046a2ad010addde12c092134f67416f9a1a3b9",
+   "fingerprint": "a271ccdd6c425c30c9ead3d010a48ce972ee9c5f889d8194f2db6ed514765f50",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "mint-tea",
@@ -2104,23 +2104,23 @@
    "dish": "miso-soup",
    "run": "p1",
    "input": "9a6dd8e61474a070c4fa79d43cf1d378992c548af2bb5fa1f4f364fd7a19e289",
-   "fingerprint": "526fe8f86d687d51d01b8ad096044cc3e9ecebe974139cc5777cafba1a04984c",
+   "fingerprint": "b2c49b7668156e4efb3d25de01739a22449cd9b2c18f33c18f2a13accb51a6cb",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "mixed-grill",
    "run": "p1",
    "input": "5e79051a763f90c97c86d4d23aa3cbc30240cf9acea0f05ac950db0df709f6e4",
-   "fingerprint": "aab87cf3460ae6357d05ef07d4d6da2a7ed24b4343249372c24f94d4feb470b6",
+   "fingerprint": "4164adfab9bd40a1a5792f417725586ddfd98e2583c57e6eb0cb0302a522a3b6",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "mochi-ice-cream",
    "run": "p1",
    "input": "1dbb4c45e63098e25a2a1c6c24d48f18fbff4bedfc7cb0ba4aae66d4b133c40c",
-   "fingerprint": "25db633fe5c68ef1f64bf7be6a72ea01dcf96e251908e3878c6918741e43d33b",
+   "fingerprint": "51391c72608327f322035f2c5bffa26288d17d81735672ad1d3fd8446590a9a0",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -2144,15 +2144,15 @@
    "dish": "moqueca",
    "run": "p1",
    "input": "516fe7bd53efe3bb8590566dbc96861d6dae3bb0364012dab77fe858ae3df9bd",
-   "fingerprint": "febe0bcccea99e0812f55f7a75ea185dcbb395680e7681f130d9bbf9225414da",
+   "fingerprint": "bf689d1aa43fba00206f0236f0d4b1c797f491c735808985cec25b7131a74461",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "moules-frites",
    "run": "p1",
    "input": "36a595fb1ceb5bd7a03f4bbe55fe032bb53a5c8185c32a47d1f839ec658f63c2",
-   "fingerprint": "256e5f0fe3c938601c5ebfc2657195755e5312604b2c62268760a69d1306105d",
+   "fingerprint": "4cc590c257629a91ba87388250df2ba48ddaf73a6c571070d55e5b1ebff62241",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -2160,7 +2160,7 @@
    "dish": "moussaka",
    "run": "p1",
    "input": "76915b8ca6feaa6be3d461783aefba7acca77927b9e3e2c6f4649339279b111e",
-   "fingerprint": "cb88fc5fae1c5d8027664e4777f08c26d6518e7fff0e0946150eb7fe18c9fee3",
+   "fingerprint": "2ff3275fe19ff3c52096c2121dfb52443020f1c637f4f1f940fb7d6e020c1929",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2168,15 +2168,15 @@
    "dish": "mujaddara",
    "run": "p1",
    "input": "c349eca8081e61cce7db83ac576272385e55b9c05cb4800c987ca5703c7f5e0c",
-   "fingerprint": "22d21ce39d3922ead5b7650b096ca2849975fb3b7dbed99e2e272643baa57255",
+   "fingerprint": "a157008d64e21cdaa8f7658e67af2d0f143e93c95baea3f0e0b3625814850629",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "mushroom-risotto",
    "run": "p1",
    "input": "dd8398ac70062a61d9a9803e5bd57cb51cf099d581f1f74689ce3d7eaeb63464",
-   "fingerprint": "0e511178663ece2307c5a9590e712028c752bdffafcb1caebd58a36e45326649",
+   "fingerprint": "326df692de873a9d2a9dfc09fe64eb18db3213fee823648d5c3fd7f28e231989",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2184,17 +2184,17 @@
    "dish": "naengmyeon",
    "run": "p1",
    "input": "2622ef20a7a1661075bbb487a50d49a2dbf6b711a584c8fada2c425885309cbf",
-   "fingerprint": "9a757d17ad5065be43b41b034e0a81705faca2bb0f75a83a9c83826978a23f19",
+   "fingerprint": "480cc72535407c4a8421189eac90356bb3d61d9ffb2f10f95d2c098106fe424f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "nashville-hot-chicken",
    "run": "p1",
    "input": "e3d3380c150cbd312bf3f8e62c620bdaeb4e20b8983857b89b33efb89d97a943",
-   "fingerprint": "7845fcc7421b510a9e56c5f2aed6a8b471b7060a7aede3791d6f2bcdf68b177a",
+   "fingerprint": "bc277a076eeeca79217fa360904ecc51916396b83a2f32e18560ee95ff237a36",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "new-york-cheesecake",
@@ -2208,9 +2208,9 @@
    "dish": "nutella-banana-crepe",
    "run": "p1",
    "input": "9f9dddeaa57d5250288dbe5d655a68b947877e1035f1a7e29285f98270039628",
-   "fingerprint": "0d33cff39c6b7a7df16bc41a1ace819ddb85260b6b0fee94b84463ccaa7ee7bd",
+   "fingerprint": "fc0b4fdb1ab2c39331fae243a1b5d9d932bd5e05e47eb95c0e5d970249d9d482",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "oatmeal",
@@ -2224,7 +2224,7 @@
    "dish": "orange-chicken",
    "run": "p1",
    "input": "e50e86e2966da736d38b75aa4bb4677dff4905e94c03f2766527f43f470128dc",
-   "fingerprint": "c9df46d87f12a1ff6d6e50586d6f753a1b1712017df34024203681d7442a25ce",
+   "fingerprint": "5d9686514dd53e98a52e0569f4ba9d914d8596006062f4d97376ca411a7d10a8",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2232,9 +2232,9 @@
    "dish": "osso-buco",
    "run": "p1",
    "input": "18a3bcb5943f2595ce205dfe3787837096ece6933dab518e95d603666d200a32",
-   "fingerprint": "762d2a1ba7f64152897e32d6ba8fed508880f3f867dd6c6525fd9991576ecb40",
+   "fingerprint": "80bfd153fdd7e01d11e6595e220a9a5850bcda77da87a5c07b69221487724d2d",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "oxtail-stew",
@@ -2248,7 +2248,7 @@
    "dish": "pad-krapow",
    "run": "p1",
    "input": "a538fa9cf10837f1562d90809b9694353efe7759a79d246e3b7b45a8e007e1d2",
-   "fingerprint": "98b0d591ec6a5ec75dfe6f1e7e9d5a92b898170c6c975dab0b014487abc30fc3",
+   "fingerprint": "5528d25a026468b7b2bb3e2d52c51dadf4f1b42e2cc38b78059bbd16f87c58bd",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2256,7 +2256,7 @@
    "dish": "pad-see-ew",
    "run": "p1",
    "input": "7a1608af8829ce5d6003c61bab73ea92ce6a3719698be1c541d179b05aa2e285",
-   "fingerprint": "a4a37c23f51fdc3c440cb86d1b7aa77d1e171849b19a0aeb58c2bec8ba57789e",
+   "fingerprint": "7b24c31778daea7c804860a854b6765922de8c8b4259e75d348587b48eb9b1ae",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -2264,7 +2264,7 @@
    "dish": "pad-thai",
    "run": "p1",
    "input": "f88f2866fe5213f23d1886e9fdbc625bcc4034f988ab8e7a9ffe93ebf3bc9a46",
-   "fingerprint": "b9443399b48d8971868c83eb768500509cb0395122f392606c75f745e007d2e8",
+   "fingerprint": "dd44d4f63aa52ceb5bbf5ddae35c9af4a30ced0dd64cdf601ea02ca8a72e750d",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -2272,7 +2272,7 @@
    "dish": "paella",
    "run": "p1",
    "input": "00f172b9404087cc92095c1c356a1c49b14351562bf1468b5c8185ee2c23b3c8",
-   "fingerprint": "adf28e9e559c87abd2b7fe19e7ce5fbfee29ab0e9b2dd455960028291816341c",
+   "fingerprint": "66e1393c3c6b451665d3561de4283b674c79988a787b9fe81617d46d5d5b26dd",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2280,7 +2280,7 @@
    "dish": "pain-au-chocolat",
    "run": "p1",
    "input": "9aee74e4819e33b4cdd602744b774f3a5f82446f9c62ec36601d177af9cc62ae",
-   "fingerprint": "6d18f90b9bd3b9d34cc158bbc20d0eedb40d5e854a2281b33bfb843a83c565e4",
+   "fingerprint": "a02e74f5795bca176897ec7651ce2351ac74db7d2ba35cb490948ba307f25912",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2336,15 +2336,15 @@
    "dish": "pani-puri",
    "run": "p1",
    "input": "158bba49e4c1ff1a042743e25d5c04a6f1256696491ecc6e94adaa41f19150c6",
-   "fingerprint": "807e76619d9feb19df130f582bf5c688273dfefc0bde4a95734cba5836a8d598",
+   "fingerprint": "a6807d79205bc19a7a2884eea4e9ff61a127da5e447293bc557a127853770654",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "panna-cotta",
    "run": "p1",
    "input": "00df7d2b5b381c451654a689d466123c002a0de0ed0d41b3be442b899edc5cb0",
-   "fingerprint": "95052a29472844164f3707582a3c635aa4d3005eaa29b49fa81b795dd2661ee7",
+   "fingerprint": "dd509222f342055f494b1fa3192b4dd930d2fc1514ac95fd57ac67ea46608647",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2376,9 +2376,9 @@
    "dish": "pastel",
    "run": "p1",
    "input": "6529bb43f8836496335fca377d09bd5819920dd112e12e1e78d6ac817b9a2246",
-   "fingerprint": "62aecb5865acc20733165daffdd572f5f5c1c1cd38dab49b6c1227261c0c0a2d",
+   "fingerprint": "d0b216476b5a805c8cd6ba1b059dd3d77d85c1977c2292ede04007e8d1393c8a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "pastelitos-de-guayaba",
@@ -2392,7 +2392,7 @@
    "dish": "pastitsio",
    "run": "p1",
    "input": "af80ccde113a1714049d2c90684321e264700f26424a88e2a916805df74d433b",
-   "fingerprint": "8bc1ba92985318376d3e2132a46399bd89c78e5063609184af67c02cdc37e2b4",
+   "fingerprint": "21fcd97f5a3b73a309d0af447adbd63de0ab6dae72b07142c070947aa65ed9c5",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2408,15 +2408,15 @@
    "dish": "patbingsu",
    "run": "p1",
    "input": "dfe7c73c73aefdbff7a3825a2d03349500acc49a4275d8cae579a929e89e1b0d",
-   "fingerprint": "3c1ce2a4777b32b2f19f0991e3786eb57d65433443fe393bc625b3395baae01d",
+   "fingerprint": "1ef83a347bcd8bef1894c52a7f055027290ab58b7c67aed85e66e62a6c9c446c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "peach-cobbler",
    "run": "p1",
    "input": "f7bc5836785e2c9838d49a4dc44a487186f5264a806c38a9a3d0a129b7be8cf1",
-   "fingerprint": "3c67164daf1a9bf766cd06e9c0469470ad777a3a5504b91f3e618e8f3c416328",
+   "fingerprint": "fe0d19d9544ed19889aeb628fdd322954b1adbab2a8cc6b39d82c50cd4d3d38f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2424,15 +2424,15 @@
    "dish": "pecan-pie",
    "run": "p1",
    "input": "3422b8785fa541cd8a99b623c0b36aca5872bc1e1c94bc9edb2ef75cb830a937",
-   "fingerprint": "9430c7fe23fb395a8eceb3ab413b78b0ebff66e8b811a67d15bad8cd776a2ee0",
+   "fingerprint": "6019a66d1c0b04ca3766091303bdc7198a986e0dead5df68d3a0b8eff59ae178",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "peking-duck",
    "run": "p1",
    "input": "feff6ad8a869a3649a4ff138d74fef76919c529d56ba7ec4f4c5e8e88226b888",
-   "fingerprint": "93a492af24567c324ad6733e246219c65e6740025911222a3ad3f00a59e144dd",
+   "fingerprint": "014681a044de68475c8a910fd5a846bd67bde573ce94a7b844de0a3d0cd5e4a5",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2440,7 +2440,7 @@
    "dish": "penne-alla-vodka",
    "run": "p1",
    "input": "bf97d5c282cdc6c27b7baa8a69af40b0cd3d631e2dc2d7733a2c1d0ddf5568ff",
-   "fingerprint": "f02567302e5906118d1b7fbb6da1135b63ca759d4354aeb965fa1015fb427dc5",
+   "fingerprint": "fc0d0a5690fd904bc95d8fb5f7baed0cfbb27870d079d8afa6ebe00d1b9e702c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2448,25 +2448,25 @@
    "dish": "pepperoni-pizza",
    "run": "p1",
    "input": "03783f5b49cc295dc4a0d4494e82fa624e658bffa784e85c8bcfc158cc1cc218",
-   "fingerprint": "ec1902ba10a02554ae66806a2fdc3332afef7e60d87efae86f5e6e2fa570710b",
+   "fingerprint": "e1072c004daefebec920503720fbbcd671d08dd89e018eda8adf426872f70b9f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "philly-cheesesteak",
    "run": "p1",
    "input": "5dbe6677a33fbbdb7116fa602776f01c391e078ad001c9dfc11aed0a81a437e5",
-   "fingerprint": "09510bba03aedcd425c4aade72da58e19040678f2785c52f5a2c6554b7bf32d7",
+   "fingerprint": "ac8b4ce928abff445c0195d0e8fc5e20212eca3321605e9158597aef25690d0b",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "pho-bo",
    "run": "p1",
    "input": "f0825baaa54bfb8037cf056181079d793d515c46dd46b04cb7f9967086dabfb5",
-   "fingerprint": "27eded6dd8396cdaf5994df690f1f152099857a9e1a1e5a4cf45fe96094eb7c8",
+   "fingerprint": "d58827264538de1a89169499a02e3510ffc0419cae22a32855b6eb1abb0f8456",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "pho-ga",
@@ -2480,15 +2480,15 @@
    "dish": "picadillo",
    "run": "p1",
    "input": "2547849d30bc9f652d408dbf54caa5a41ace0ac1bb797e4784f9b7ede8136347",
-   "fingerprint": "9f6cbe3fc98f6a9d7dd432aa4f29df1c4ab3b3abcc5c1546a6d58c5f0538e8f8",
+   "fingerprint": "9dda28f4c985b8f9414626253b94e7cc72189b6ee1fc6bae161016ff639cf8bb",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "picanha",
    "run": "p1",
    "input": "b453b51751901607d1bbf2461a08c6fc0b53e4943b939e9c3e201452c1f68b2c",
-   "fingerprint": "7028e7897f464c1ea67e576e66affb1e74ed3b008e38a1ff54c9e354fcab4806",
+   "fingerprint": "8afc679faaa45eeba380c9e21f75f255620e5e6b13543c5ec6af596d98903fdf",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2496,23 +2496,23 @@
    "dish": "picarones",
    "run": "p1",
    "input": "a05b571a0cc8b9c6bedb4edcbc9336cf25f27207264e288f851de6d3170e8422",
-   "fingerprint": "e392fb10ed163e6def84d7ecfc0f96bf0a3f36cd158105df3b8b8c3d9e51eed1",
+   "fingerprint": "9a40e74f3258540c2d16152ecdbe7783ee60bd0c058f54ed73f5367c449ea9d9",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "pimientos-de-padron",
    "run": "p1",
    "input": "7998426ec32ac76b5d2cd0026a976e7875f7bc2e2bf505a6cede53c3a785bac1",
-   "fingerprint": "872d9393b97d4cac288c1450ab95154e5c4e804af7cce869f7c3afb76cba17b9",
+   "fingerprint": "f12307269314268fd01fb60be0ecb5402c091e71949bdf9471aa062a4a89c1b8",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "pineapple-fried-rice",
    "run": "p1",
    "input": "9f01997ff8e289544b60306bbb4950a7900787534f51c2de618ccea753abd485",
-   "fingerprint": "083326f3340aa848578805aa46cd15de734524bb2b0585c9b02c26d5af9ca635",
+   "fingerprint": "4fe405fcb9026e835cc93d4b0adf6d48bfe7b5d9eb22bee952549b92f81a8191",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -2528,7 +2528,7 @@
    "dish": "platanos-fritos",
    "run": "p1",
    "input": "7f142757583193795054754b131af5395398761b9e204c269c2c2c3fa00e9fb3",
-   "fingerprint": "6c9c98ff47bbfc6cec4100ea3e92c577df47a26508e7d7a405557a31ad512e85",
+   "fingerprint": "f3707f7a223e3bcbadc5fb48862646fe5248acb8984290e009b86fa772285c53",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2536,7 +2536,7 @@
    "dish": "poke-bowl",
    "run": "p1",
    "input": "db03f437faf8d20fecda347c1b2a775d008bf895e853707f7ae3bb49dfdfea3f",
-   "fingerprint": "a7bc1976ab0c8ecccd3c26cdf3958312c2696eccf2d2d454e254f69f1fe8c785",
+   "fingerprint": "b6fbf87b20ae949b11476d125f3ac1b6dc55fe7d1342c55794957e4fdce53fba",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -2544,7 +2544,7 @@
    "dish": "pollo-a-la-brasa",
    "run": "p1",
    "input": "8ca6ca85c9f07cca6cb22ffcd7562372a2c7c9460d302a9d890d55a185dea5b7",
-   "fingerprint": "cf15a8d1a7acdf5e0608842c1c48bbfcbcf74fd9dd1ccda25bd44d18535d4163",
+   "fingerprint": "255ea02b33dfc58b30d3097f1800028e2ce49a811435795ec1d8be295174e2b5",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2552,7 +2552,7 @@
    "dish": "popcorn-chicken",
    "run": "p1",
    "input": "37bd5d0cfa2792b01dda2baff2179bce53c7d9f35fd32a318abe8938d0e3bd90",
-   "fingerprint": "3ba5272b498ce5d606e665da36f788b021e73dd3636fa40cb20272f4656a17ed",
+   "fingerprint": "bbf833626658cf74b76362968624757f7981a34bf7ab824adcceea0328eefb6a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2560,17 +2560,17 @@
    "dish": "pork-century-egg-congee",
    "run": "p1",
    "input": "fb3b7dbee0385de2d466dd82beb5f722f5006d076aa71f5be1d3a489b84683e8",
-   "fingerprint": "c0b7afd3c7a89281b28e7dcba1bdf2b40f2b1fd1a3c734f26c283678e51b0574",
+   "fingerprint": "bd2aa156d6c6c37ffbe0686b7478ebfa4cde79b2366181f0f3ae30758d56a6e3",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "pork-potstickers",
    "run": "p1",
    "input": "5855ff63db359f1a6f885916e2b87df0065444baff34c8f5088fa103c15003f8",
-   "fingerprint": "349f1e11cfe1ed8f60c3e82b16ca8eb4eceaf1c3314e55dcb0929b0b7403f455",
+   "fingerprint": "f08ce6f2c86028c6689690453aeb66613697b936661ea0aa06f314342bf83140",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "pork-tamales",
@@ -2584,7 +2584,7 @@
    "dish": "potato-egg-breakfast-taco",
    "run": "p1",
    "input": "d16be1c3b396861fde60407a19575c394e0233a7e511d8403ec327bcf4b49dec",
-   "fingerprint": "74c185991f3ad1fd105f9450ff922dfce2c52429d29c19c0350b4f71a59cb4f9",
+   "fingerprint": "fb79e56b899d6c73b06d5617308e8b5ec4adb85ea7f03f4fb6673e0754d1eff2",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2600,9 +2600,9 @@
    "dish": "pulled-pork-sandwich",
    "run": "p1",
    "input": "331f8bfa94edcb1b3d1ec845ff4b195568c14daa136c0484633e880dcbdb5b71",
-   "fingerprint": "6a4da754743626c9ac861bab9b57c9b0ede1eff51c5ef0e90c9fca76fbfdfaa9",
+   "fingerprint": "ff3e8fe9c3b904f205112c3c809ca1bdc95d12234587a7c88004c21650a00ba7",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "pupusa-frijol-queso",
@@ -2624,23 +2624,23 @@
    "dish": "quesadilla-salvadorena",
    "run": "p1",
    "input": "0abc4cbacf3398721559c4b382f571ff69a47da746fd8c9f72c3202bc54e855b",
-   "fingerprint": "540a30ce5c20ac77347f31c3e612a07731d87c59f2ea938f1f9d453917d1da86",
+   "fingerprint": "74f222463130e0601b5085c2a569e9065b31cd5f1c570dcf9184c0c54d8b913b",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "quiche-lorraine",
    "run": "p1",
    "input": "d09ff6939982734ce936c06ab952ff74cb0f73f004fbf2e8ac4bfffd37559cde",
-   "fingerprint": "b776bf8feb12bfb08a5abe8e57bc29d1360eda372b1cfff0881b2577adfc7d7b",
+   "fingerprint": "ad37e520e966c4c331c35845cb0fbc735b31b911db4baac36920c81f41b0f10c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "quinoa-grain-bowl",
    "run": "p1",
    "input": "bc85514954dbd308831d20588807c4057b7ff0959794a7a1f175d75a667507b0",
-   "fingerprint": "b8afe4b5c398b3a4dde5e3aacbb7e09aa7f556c6984d61b7ca7a04df5bec9916",
+   "fingerprint": "8d5d0d1aa922cb5e1b48c7a66b6fb193394b361fcead48f48ad89f5e43fadf3d",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -2656,17 +2656,17 @@
    "dish": "ratatouille",
    "run": "p1",
    "input": "ef8ae86b0e3b3dbbc5c6576ceec066e923bbe527d3639a41356bdc62f7a53fe6",
-   "fingerprint": "b0b89f26ad6d647ba0e5cc8ad18b3cea97678ac5151662e55b5bccfd523691a4",
+   "fingerprint": "dfa4c6a430544f638590003ad986b74154be720667737310e80c9e238589b9c7",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "red-beans-and-rice",
    "run": "p1",
    "input": "85999256c441696be9141337c6e84cabc4e493cf23b806c61ce9fcfb4b57729c",
-   "fingerprint": "6cad546659cdec37d365b17d062605e02e32cb0ffcabc52e309fc8582b83dd6d",
+   "fingerprint": "91e0d808ff20d2dfce53732d65aae1117d17d8820f665f44139112da66c4b256",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "red-curry",
@@ -2680,7 +2680,7 @@
    "dish": "refried-beans",
    "run": "p1",
    "input": "2d0d703557326abc3fc45f834296b40572e1ac255b99c84d783f29b04eef4210",
-   "fingerprint": "281e80e78dc54a56d61a02b17648e84f05df278b4ecba5b86957e5b6074ff776",
+   "fingerprint": "d80294cb195b31d8f3955c7a3c4fd0b0bfb91eef3c39476fe47b33b6f19d4464",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2688,17 +2688,17 @@
    "dish": "ribeye-steak",
    "run": "p1",
    "input": "b01c3c7c9f837344f2cb12929b3612447399fcf096010ae9651e9ba8df98e0e8",
-   "fingerprint": "de5933ecbac337b2e30af497844cb33c8074ee0e184bb9cb20d2db1030a06b70",
+   "fingerprint": "4f6cfd51f52fbdba2f1bc738f426021625b646bbfc305ba53ff29502394f1cdb",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "rice-and-peas",
    "run": "p1",
    "input": "c67b082a2535477d3a42605174330b4c45638539ce7c1849efc92ae5c0c8c086",
-   "fingerprint": "9abed3b28273b4574a2d63d6018f6c52b0255307ef4e56894926000cd0d0ddb3",
+   "fingerprint": "78ce5979d92cbcf45be701b99dfd733e3624776f739f6b3e753140d90648538d",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "ropa-vieja",
@@ -2720,15 +2720,15 @@
    "dish": "salmon-nigiri",
    "run": "p1",
    "input": "a3c0b427d22474d41c5482914b510adb15c5397b9cd5492b9e2e920a1ef8a6d3",
-   "fingerprint": "51f9c6e100e463d768d5ee129c193f5e60ec43b801bd554e013d09e18c941c40",
+   "fingerprint": "eed61da88171f2007d25b4ad165542bde11716a75459ebe472f23c2acaaaa065",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "salmon-onigiri",
    "run": "p1",
    "input": "3406e004079b2db5bc7480ae8d7a926577d35376bcc51d4210c2fc481078c708",
-   "fingerprint": "e8d74448701cd5a41395700ffaa7143dcacbe84566b672596a0de742b418b31a",
+   "fingerprint": "ca45c1860fdd6c99c88cea779ada641b3e7c4c9ae32753b447edb9724f6b8994",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -2736,7 +2736,7 @@
    "dish": "samgyeopsal",
    "run": "p1",
    "input": "9de28a2e1c9ffc8ae801b28985a1089d5d4947c6d63ef4004e5ce8b17e4ed6dd",
-   "fingerprint": "0711dfb6bdcdf328f48300f6fa12fe9cc6809d0deef3f3c6cbf7676074977ce9",
+   "fingerprint": "e1513b5b6f0d89d13d89c15c70272de8cfa9c5a962aefa4a67a361998936e1c2",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2752,9 +2752,9 @@
    "dish": "sashimi-platter",
    "run": "p1",
    "input": "d72363e1eee683f1f714de8e25b12ccae436247f1381d08757af6cb52921f691",
-   "fingerprint": "36ab74099097f59d622258ea40547cae19568d9a4cbac8ba52e9d3de815a62c5",
+   "fingerprint": "85ec69a117b2df038642221e13eeae7b02327e0e042253cc202618302c303b08",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "scallion-pancake",
@@ -2768,15 +2768,15 @@
    "dish": "seaweed-salad",
    "run": "p1",
    "input": "31f56522be8ffa6f1b0f94e890c702262074080e578ee8fcbc4883db4cf3aff8",
-   "fingerprint": "5f249a63d70f9a34fc31a6e48c4ee8062aa026386f085c55eb7084e2b997f272",
+   "fingerprint": "b55f03c08544acb8bc15ed98c76c51d29db49df6f50c389cd40d19948862e016",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "sesame-balls",
    "run": "p1",
    "input": "cd0ec9fc57a1b42897f897f361a60867614d3095847f13f23f048fc599f486c9",
-   "fingerprint": "dedea0748bfbaa9b738ae132e27e07e541dd5f4ea12bd767830588833ffe0a26",
+   "fingerprint": "e6a240612cacee90f96b9c1802417477bfcd736d57a16c67b25f983b81e1ea6f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2792,7 +2792,7 @@
    "dish": "shakshuka",
    "run": "p1",
    "input": "4b8422461574bae9a675225e9d5599ed586948e2c0199c8aacb159bb24fda055",
-   "fingerprint": "56a6c3c77176e67de1ee03a52ef9bfbf5593012552511141089c1b272879e58e",
+   "fingerprint": "2f7888fcfd28309f50ac740627a3bf2bc5371699aca12c1b6814bc701e65c855",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -2816,7 +2816,7 @@
    "dish": "shish-tawook",
    "run": "p1",
    "input": "5bc4e69d1c3220d933529df6666f906978cd32f7cb9169b3fe9587cec554ec54",
-   "fingerprint": "41fa19d633f7f21a28d31df1438dd3be297cd8ba98d29d78411c4923bea29b22",
+   "fingerprint": "9c0e3a830c094b1be0b5b1561f6b49e5b49b52d6e63ed7b7bf4eec906e561fa8",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2824,15 +2824,15 @@
    "dish": "shrimp-and-grits",
    "run": "p1",
    "input": "196144d789249963e74bf3b5322cf6dce137e98f4fa3d1a22b9a19b21beef5bc",
-   "fingerprint": "80f040e9616e2796f8ffc06d48c07e8e2b652cbee3aa49dcab7c2b01ee6dace6",
+   "fingerprint": "d01b864ea0d5e048d1c3bec7593a885af8c296db789bb8268c9d10fd5be19054",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "shrimp-fried-rice",
    "run": "p1",
    "input": "168fe4218a14cc857d1110c7586f3f65ced396a0d67bafbae0ade3abe835481c",
-   "fingerprint": "755bbc84bf8813d6c3a4815207e184f0771db0814f1d907f6dd2ba59f1c2c247",
+   "fingerprint": "378738a1ab3f3a4aaa6b3fc69eeb79c1ae1f910f17d81bc966f771ea6dfc7af9",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2840,7 +2840,7 @@
    "dish": "shrimp-po-boy",
    "run": "p1",
    "input": "63bfbf830f0c3ca4428dc1dd1c82fcde5f2340f66d21bef82e81cefbb6806b7c",
-   "fingerprint": "31d7659e1e9f789f66c9bdc904ac4ca0ffff5b02d6005952eca197a50c810c16",
+   "fingerprint": "f25f2a53e7838c272739f1c2564b2d742360d4b7a462cc4df0e0aa607088b886",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2848,7 +2848,7 @@
    "dish": "shrimp-tempura",
    "run": "p1",
    "input": "0f0a2df4a5c5133d19d37a330cb2154b23c94c5c34d2459beaa51e3955961743",
-   "fingerprint": "30cb9be1aebd280d0f96a1fa3b1299494fc57121bfde0bfac6cb71677b5d6977",
+   "fingerprint": "f5aed55a353085e8e1ea5c51cb05e6dff2768e6f813a50f16bb8866497713c8b",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2856,9 +2856,9 @@
    "dish": "sichuan-hot-pot",
    "run": "p1",
    "input": "b27bffa2cba80c9ee1b19681ba4bfc3d77dbe9d25fb3a60e3a823c1cc700864c",
-   "fingerprint": "57f8c86bfad4716853fb8a63bdc7e10381faac501052a3cb3fc345cc6ee0933a",
+   "fingerprint": "cdbce2ba563775e8a1ce46a12c7590e25bbd6f6e656ab0d5db87c1194f57967c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "sinigang",
@@ -2896,15 +2896,15 @@
    "dish": "southern-fried-chicken",
    "run": "p1",
    "input": "a8a3ecdbb3af8c0ea8fa3b4ccc93866fd7b75e43f17f99e104b6c830fb51b91d",
-   "fingerprint": "04253e3893e613cf6f54b063bd2696db88b0b6594ff449bf361dfef5441351f1",
+   "fingerprint": "6b34dfbc19d8472cf84b850f40c13ed9c0e2792bd38ae1dd6d06646fa1c86711",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "soy-milk-and-youtiao",
    "run": "p1",
    "input": "567964850880aa0dde487ee949bc0886afda3475c31a6aa90b16523f19ebc7e4",
-   "fingerprint": "c89e4096f54908a0e3b0659a96520349c3843ff599d759892d2cb475d1908994",
+   "fingerprint": "4be794bec4b6ed84e267c4c90cbdae6de8954a92e303653eb4a072146cbed48c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2912,25 +2912,25 @@
    "dish": "spaghetti-aglio-e-olio",
    "run": "p1",
    "input": "7a3794d173927f385ea2c5b2913a9c0f5c018f3ea768d983cee4270c48ee80c4",
-   "fingerprint": "b22519c5c06d9ae6045f16e39b9070cef4e27e039fcea3a3ae5e858c47580363",
+   "fingerprint": "91bcb8a80f93ce86e963d921e2e3d8fe1a0f1f8cdeb6f7f132bbd51e849f2c61",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "spaghetti-and-meatballs",
    "run": "p1",
    "input": "3863499e06b52aa9fcaeb0a2486ab0c9a90135ac91c88d75f90c6ccdef2a2047",
-   "fingerprint": "805bc7ca491f4a00a9464da82c977f049857953af5e7f16f6eb5710d16353779",
+   "fingerprint": "c1442ca4ce44a0fe6e5813601c33284412916ef14bb44d3528be6879e3e5bd21",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "spaghetti-carbonara",
    "run": "p1",
    "input": "83deb33d05a9356c5935c38fd67e4e2fb313a551cc29d41b3278e5b2509c4119",
-   "fingerprint": "f41b98917a58ef721a0a184f98765a6279c61598db1ee457c47e4c65afba8a73",
+   "fingerprint": "4b1bd1458f2759411d0c13b5aca01b688fff244c299097e92639a5660e1889d4",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "spam-musubi",
@@ -2944,31 +2944,31 @@
    "dish": "spanakopita",
    "run": "p1",
    "input": "c5d8de7995de89ca32ea5a9662a8d0868ad5bd65773a751bec22383caa86e763",
-   "fingerprint": "be76e90a0ff6b33a06d0a4f990d0b5941f6756f8b39477092a64c6dd618aae77",
+   "fingerprint": "e03d4ff24edba9328b83e2a4fd3b47af4dec5be3cb5257f91b622988ede31bd9",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "spicy-garlic-edamame",
    "run": "p1",
    "input": "c0bbefe8577b7fafe79baa40cf4d6dd7685ad01872e840b357209ab9b6f4a7c0",
-   "fingerprint": "d35a71e2db576dd7ed86294bbae17b84e0d157cf51c26998b33379ce614a4db3",
+   "fingerprint": "400214a331ab5cd5b85a37f726fbe3196bc9bf6b849aa2ab428ac21f5d2eef4c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "spicy-miso-ramen",
    "run": "p1",
    "input": "c9000d3f3df2e264e1a26ceae77c4f02619cfa908002a4aa7d8669deb106915b",
-   "fingerprint": "ea0531c7442717218883bf2a0049b76a113e8688b14601d7d566dbf02dd3345c",
+   "fingerprint": "02a02a9a715e813a49d5259cd533692289432242d8db1618d2dc9c8f6f9fb4ef",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "spicy-tuna-roll",
    "run": "p1",
    "input": "f700a70b773be56d3721dd3c1fb67f40a760edb0dc1f2d4c69606bc6c030616a",
-   "fingerprint": "f4c75564e6793484f48fd31b5a4faade2bf2fb6051ccdcb55fa4306585364ac3",
+   "fingerprint": "7fda1a01575bc1fa6d75a995c17909838291947a6f95be40fced4dc5061c8793",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2976,7 +2976,7 @@
    "dish": "spinach-cheese-omelette",
    "run": "p1",
    "input": "1a339cacf8c6fd8f5c05cc1b7ff759100e73181a70c2d81fbdcd780bde51fef8",
-   "fingerprint": "3b372026294f120a02f73534371e3d1d6e4662e8f5216b647535a7fd1f170d95",
+   "fingerprint": "cff4e20f1f6129ebe4988659d19ebebffa3744aaa91e5415a5366ac78588cf89",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -2984,25 +2984,25 @@
    "dish": "steak-frites",
    "run": "p1",
    "input": "d231d0dc049a5581eff0c031473ebb1bd3731ceaa70bf9e963bbc7cbafe3bc6c",
-   "fingerprint": "2e5ff0502939c450c1c12dab79fbb55ff489bbf622b753709a67cb8592c96b4c",
+   "fingerprint": "556e5686775de0893c30dd5fab6ed2fbf96c4df603d7139342c9b49e4692b0be",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "steamed-callaloo",
    "run": "p1",
    "input": "bd119cedf459f5cc2de436babe2d9f6c83c67428e4297009e3158b1e90ed7e92",
-   "fingerprint": "8ed1c390a16eaa0799ac8b07b80746228348a227f1197b14453da4e1de4fd0f2",
+   "fingerprint": "5b80a01f69ea10568da2e03d15359a363d94968a123ad80f13cba3a0f7b66e99",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "sundubu-jjigae",
    "run": "p1",
    "input": "32ea7a94718d2530c89baeaffbf500f6c281117c32622e96c5ff8cf23d9b14af",
-   "fingerprint": "e61eee90ce806924e6f53b89fe40af6b05c9af43c14ab00effabb5a864a83104",
+   "fingerprint": "f2ebbc54c8c0ce21e68600653241f6e6ab97d0d7d12848a37db033a83e675c25",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "sweet-tea",
@@ -3024,7 +3024,7 @@
    "dish": "tacos-al-pastor",
    "run": "p1",
    "input": "7abbc89d081adfcaa4baf6557a4ac0253d6c6355342cbd82d1065aaab6e63f93",
-   "fingerprint": "381aab4b49a9a94a7f2445e6917b55e00f984a19ef3f6b77e75407b16e9ee164",
+   "fingerprint": "30c084f35a09dd7c76884dd1aa7c266a1e613d72dc4a90e5dd818e0e76a042bc",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -3032,23 +3032,23 @@
    "dish": "tacos-de-lengua",
    "run": "p1",
    "input": "bec886ce3744a5b5d5f72edbe0043a63e68f0aaa10587d773ceddedda0ab3141",
-   "fingerprint": "99ce796c32758fc9d2c6205e4e2dd005d42c9006a095e597296c10556bab2525",
+   "fingerprint": "9005b91c484dbc530828243929947d7bbfafa050a4b40ff677024f6a73fe3fdc",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "tacos-de-tripas",
    "run": "p1",
    "input": "414a6f804966886df0708d2be52d57ab107459cc5376bb6c49990a3b2eb899e6",
-   "fingerprint": "9c4f718c584c5f6293a4fa241149974391c35267e8ef3d39b3654b063bbfc495",
+   "fingerprint": "b9eee4c28b824f6cf95ec2948c9148e68e22fd2d75c34a007d94380d03539429",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "takoyaki",
    "run": "p1",
    "input": "cbc8e0b503fffd387964163ccd86430b73ba1f2fdd4e01e6c50a2d8c58210bec",
-   "fingerprint": "13ec65b57c2a00c0d3fdad0069f93cc7c927fbfc289b23549d4f6745e4f21e20",
+   "fingerprint": "18aea932cd8e70c5d262b91029734abf015ab9b3226103990fa6806922f9a0ab",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -3056,39 +3056,39 @@
    "dish": "tamales-de-elote",
    "run": "p1",
    "input": "2d4d4dc8653665598a446f3b58ea91c04adafb453d6e382d532c492c08e528ec",
-   "fingerprint": "9047f28f329bdfe673f37d45e4f43d038c909e12d1badc7bf91437d3c789f264",
+   "fingerprint": "096cb5d86f5ceed1e278f7e692c6d9dd11d1bcb472ffe0b0021586c94f38d160",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "tandoori-chicken",
    "run": "p1",
    "input": "050be26395c88ee88876181fe0311cedaeba4f2b2842a29cbe1bff0d8d415f65",
-   "fingerprint": "6e6a9b831253be3100d704c3f918f58693c6bd30ef22c322f5132c30505ee114",
+   "fingerprint": "14b89be7b9b53573638779f23ee23c3347a83ac82f71cf166f8d847f6f549780",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "tapsilog",
    "run": "p1",
    "input": "4f1937b84e2823111a9f9f1bd5098c71ea926686c31158bf7ebfd87cb82c821a",
-   "fingerprint": "7dd1e43382cb43c0ff8e275cb1b70c0d92522ec76e1c0ad2d8b6ff589ed22a62",
+   "fingerprint": "ce012a89e244d38a3f157be5ae19f1cf4c4cf6a64e2bf53f1d7eed6b16b2efa7",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "tater-tots",
    "run": "p1",
    "input": "65f2610f326a48ecc84c94d55176fb7b9e8be127c7d0583ceccd7547267292de",
-   "fingerprint": "d5895fcf55987290d1217436eed6e7b3646ee6841514ff17884292c87041d41a",
+   "fingerprint": "4ef9a5152a162fcdcd3b91dda6f0c8e09feacaba82e65635ba0a6ffed09ee373",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "tempura-udon",
    "run": "p1",
    "input": "d39a6e7fd6c413e26d921b75f7ce858d1ed1076ea7f89aa85ec0c2cf8f94e59b",
-   "fingerprint": "754527ad21ad14265506a25ec535cf4a9b9a1734f3fbcf0921060e63c61c1727",
+   "fingerprint": "a4e2ee563f8832467f71e6a863a629db315983b25cb5832628c73843f321edd3",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -3096,7 +3096,7 @@
    "dish": "thai-fried-rice",
    "run": "p1",
    "input": "754a15cc38e00677f0616733ae2a770297bc092795abc4011fe61a47016b17db",
-   "fingerprint": "d02d2d99759ee2f5aa6fd15b758cfd0978d2bd5304ca415078cb7bfec03f52e6",
+   "fingerprint": "a8267a3d2d5fe486c7163df2bb0252aa7744ecf0c3e13492cda30678754b74c0",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -3112,9 +3112,9 @@
    "dish": "three-cup-chicken",
    "run": "p1",
    "input": "4f385e2d55f02d00d19775924f17b815da1d5d760ef45ce1ba20e808834c89e8",
-   "fingerprint": "9a90c3bf129a0420336fa389effc9d83d5584e65a27f9f8ceb620331e76c0c43",
+   "fingerprint": "477dd6abd4aa8ba11c151747babb92fb80c580b27c329c4f503e33ffe042a8cb",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "tiramisu",
@@ -3136,9 +3136,9 @@
    "dish": "tofu-scramble",
    "run": "p1",
    "input": "c78ba5fb62742084df1868ddf7f8119ebdc440472c063113642bc82d4b0dfb08",
-   "fingerprint": "75244c4e89a0ab66b3b3d97b4852ebb977a2a5f7502d6a152df5c45f182bacd1",
+   "fingerprint": "c6ebe38ee2d079c1b8fb755463e130a723fd187a4a05d6f545b6c80f2017a0ab",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "tom-kha-gai",
@@ -3160,15 +3160,15 @@
    "dish": "tonkotsu-ramen",
    "run": "p1",
    "input": "990cd65f679461d293e4fd41ab2a86f5342183dee28f30df3d02f854303afb86",
-   "fingerprint": "7c4ee12d5d7d05d6b08946fd25a74b0b8f75141ca8fb9cda9eca9b4ce990032f",
+   "fingerprint": "a1a7331c2d5baacf2582affc9e3b87e24b5359c50aae355a540e11e9f4ec1f8c",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "tortilla-espanola",
    "run": "p1",
    "input": "79d0b80f430a9e24c0294ea7f25041f09b5b5529623b210012a8f0c6981d385a",
-   "fingerprint": "8a7cb5c706b819b53de7451e177288f43914db0b50b39dc254bff85e5296fb5e",
+   "fingerprint": "23516ee0d25d6e57673bc176f19ba7b5057e53b762271762b79ae4c97f759600",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -3176,15 +3176,15 @@
    "dish": "tostones",
    "run": "p1",
    "input": "2de0798f7ce157611d0493113d53916ff6fbdc12638606b9640ee7df3bfb6d52",
-   "fingerprint": "d71ddf676ed7c5b6179e5424b8c1ded663220faeee1b4dfd23ab2b98df6a3519",
+   "fingerprint": "314489de7af5272da99bdc174e55feeb2f69fb96bc345b7a7d727ce42492d3a4",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "tres-leches-cake",
    "run": "p1",
    "input": "d78efd056ca5313b4e2b543d13fb0699d653eb22fc35f9d058934dabddf4010d",
-   "fingerprint": "88e10a7f29b43423dc72185267e7f32e7d113328c107ea0e81092310b6d8b582",
+   "fingerprint": "d3c40a08d9decfe14a7a1aeaac3a7a2c8c3325ccc125ab0699efc3f2011a5c54",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -3208,7 +3208,7 @@
    "dish": "turon",
    "run": "p1",
    "input": "b855c15e622b8fd511eba3a8c75c4e9ec98a51ee09c0ddbec6719afb3c8f45bf",
-   "fingerprint": "c757b2450e5576bfb5fdb4534afc01ebb9c87c973f3f18df2a60f00f13c74abd",
+   "fingerprint": "17f6ff8f1999a786d18d2392b0bc40f0d1c19ea7aa243569cabce027f052c868",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "findings"
   },
@@ -3232,25 +3232,25 @@
    "dish": "vegetable-dumplings",
    "run": "p1",
    "input": "b43b44781f2711a613d61efe96005fb84454c1839d1e6364de9f103409453d52",
-   "fingerprint": "fd16f1feaf2e5142f8e77fa9c1ebdddc1cef9f48aa5193ae8c051c96f1eb7f1a",
+   "fingerprint": "74c1e0d9963d9d801e908abaeacdf358a1f8b157028c6cf89b417bc01ad9aff0",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "vegetable-fajitas",
    "run": "p1",
    "input": "e094aea90f08e6300238c999d6f2f76f4a7201e942cbd8029ea8103733e51e10",
-   "fingerprint": "7006327e4e467067a412f832c02bf1e6b42978eb73ac8311f8ee47bdc9a4d75e",
+   "fingerprint": "9c00dafa0db71c06a40583174882778cee47cdd82c102e1ecd7298b74e812b4a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "vegetable-fried-rice",
    "run": "p1",
    "input": "9f0552599b0e2a5aba68016ad463bb06c072f3abb989b62b1b3576d535913235",
-   "fingerprint": "6a6623591951fbc7bb840ab8ffc09337ce2aa5115d68d21ce10f7eeee014df8a",
+   "fingerprint": "3deedee40127d0759476aa9f81ff58dc564b83cf6c31cbd0b099ac712b0c335f",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "vegetable-korma",
@@ -3264,31 +3264,31 @@
    "dish": "vegetable-lo-mein",
    "run": "p1",
    "input": "ecf5ee063542c0b12d0c7ccff5fc153bd4021d50d7671795cfcf8fefd1563e6a",
-   "fingerprint": "34e9f3691b57ee7523806b0757d371402ea9833351cc043d0227f9d35ade26ca",
+   "fingerprint": "79d63e99f1cbce507e7e281efcb912e89e22e7d28ab7f72216e6499e10cef310",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "vegetable-pakora",
    "run": "p1",
    "input": "45b9c20b47e891ac1b78eb4e6d3a36ff03484d017284610549f27cc7241c5017",
-   "fingerprint": "b996bb5c5cba10350dcc086b4b3f5a079dca2c8beb1675c78758467652bcfffd",
+   "fingerprint": "fc1dd8df61194c56404b7e842e2aef5145124873451af8447d4d8a9d257f5ea1",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "vegetable-pho",
    "run": "p1",
    "input": "cd32dd461982d20b3c3f5c9f6edb087af70558095963b4aee27befa4900ebf28",
-   "fingerprint": "995ff1d77f1eb4f0f673e357d32bfb1797a82b36a77eca984b7b1a752da9d0c7",
+   "fingerprint": "2761923fb9607e3ab827d53625ad4c00fe06fb3f565905307af71f672e2c1855",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "vegetable-samosa",
    "run": "p1",
    "input": "5d20f6b7f2f11107decc0934d101a76a08d227cb3a2a00f9b424312aa30003ba",
-   "fingerprint": "ffd7b97e1dc0ff8c03f626069840ac02fed1990d590860069a64f469de39c508",
+   "fingerprint": "c463a543cf8a2a9d4aebd8670eeaf015ff5e6c227e5327c4a631a12d32568b77",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -3296,15 +3296,15 @@
    "dish": "vegetable-spring-rolls",
    "run": "p1",
    "input": "d9b4475e9814024f96a429db5ba5cf61159c992d8d43d1e3efc8a21c14ac5c44",
-   "fingerprint": "77912e9fcd8de3957cd1a817f98a46565634202fa498126154a86170adfb6a6a",
+   "fingerprint": "377026cd0e1da087bd68891713de09d689fd0d063a768eb7afc880135a8b21fe",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "vegetable-tempura",
    "run": "p1",
    "input": "3f83890f2e399077ea32bcac02d1ee7e438163075a070ae1ee6637609e2c5fde",
-   "fingerprint": "d424e1ee1184080a3121029b9d0f9a1d75524d86d6aeac2bdba9478d8f551f91",
+   "fingerprint": "65745462ab6944c74727d5852a25bfca7dfcdd9269b44f27e142cd1d46ea8e8e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -3312,7 +3312,7 @@
    "dish": "veggie-burger",
    "run": "p1",
    "input": "f5be55cd4b8ba2e4db08e279e2747dcec9f3c97e7da13140d5aef3b970ea05f7",
-   "fingerprint": "f94946619bab25d06c9510a541c9d6b9601e2026cc9a0765e9e8e62bc813891e",
+   "fingerprint": "0b092a8025bb6d635f63a73b8ee116757d3fb9458ac437ef419dddb66183866a",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -3328,23 +3328,23 @@
    "dish": "wonton-soup",
    "run": "p1",
    "input": "e4dc58ead42f26c4f171fde790d2d55ef94084516ac0d6f13c1f761125623242",
-   "fingerprint": "ca0585e47bb2b81e59998e88d4d32620d668bcc0617e014dc8124783bf80af81",
+   "fingerprint": "a815de4e51fb380da58fc49938b3a89138cea43a173148c4170f44d4276b9485",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "xiao-long-bao",
    "run": "p1",
    "input": "97bd58e04d9da613866e1ffd41c18cd55f104aa289f682ceeee64826de771d8e",
-   "fingerprint": "90733d16f0e024dcdc1017b8508c5b3e83aaebcb47aa6d9408d2096bf5a66e9c",
+   "fingerprint": "b10ef5b1c782df9226dd106911037b6f298f83933eb11e7ab43463bbc2483b4e",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "yachaejeon",
    "run": "p1",
    "input": "45fd7569fee4ed026bf90f8a05ddf5ded4e5e8a764dd972528b8f353a133ac28",
-   "fingerprint": "1ccc885a82babc3f0c228fa45f4be2ecc6881502ee70e7493d5d9441c9dfc9d8",
+   "fingerprint": "8bd96708e00d2dba4e49f86cc248594268a3acdab57dbb22366d879b5048e616",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   },
@@ -3352,9 +3352,9 @@
    "dish": "yakitori",
    "run": "p1",
    "input": "b04014bab62ba7f868e9a9a488cd1ede0a6e79859f414969f964a8491ad8f977",
-   "fingerprint": "2d27e87afcf81a6893e180abcfdd33477e20d7c5d178fb0704618a21ac671c73",
+   "fingerprint": "ae847b6bad38636e7c6758821392e4742dd0363da8ea1f5224139c7ddea1226b",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
-   "result": "findings"
+   "result": "pass"
   },
   {
    "dish": "yuca-con-mojo",
@@ -3368,7 +3368,7 @@
    "dish": "yuca-frita",
    "run": "p1",
    "input": "8802d2d296cea0eb339337a16c0a17b196b5b343b4af8c6c174cd289d6d22a70",
-   "fingerprint": "478ca08f38e5ad71f7c7a45d0c0e3742487444b73dbcac8cfb5d5ee1ecac89ee",
+   "fingerprint": "0afcc93268dc300f1cb226e488c2a75adfb57d68559202709ec8da776c339d84",
    "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
    "result": "pass"
   }

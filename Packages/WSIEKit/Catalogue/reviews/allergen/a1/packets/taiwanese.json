@@ -1,0 +1,2056 @@
+{
+ "round": "a1",
+ "cuisine": "taiwanese",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "beef-noodle-soup",
+   "fingerprint": "c865ad64427c977c4f95847e2e0a624ee8c3e007d9f47eea39d9fa0d084df1d8",
+   "record": {
+    "id": "beef-noodle-soup",
+    "name": "Taiwanese beef noodle soup",
+    "aliases": [
+     "niu rou mian",
+     "braised beef noodle soup"
+    ],
+    "cuisines": [
+     "taiwanese"
+    ],
+    "course": "main",
+    "format": "noodle_soup",
+    "slots": {
+     "lunch": 1,
+     "dinner": 1,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "soupy",
+     "tender",
+     "chewy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.8,
+    "availability": 4,
+    "ingredients": [
+     "beef",
+     "beef_bone_broth",
+     "wheat_noodle",
+     "bok_choy",
+     "pickled_mustard_greens",
+     "doubanjiang",
+     "soy_sauce",
+     "shaoxing_wine",
+     "star_anise",
+     "ginger",
+     "garlic",
+     "onion",
+     "tomato",
+     "scallion",
+     "cilantro",
+     "sugar",
+     "vegetable_oil",
+     "five_spice"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "shellfish_free"
+    ],
+    "search": {
+     "term": "beef noodle soup",
+     "alt": [
+      "taiwanese beef noodle soup",
+      "niu rou mian"
+     ],
+     "fallback": "taiwanese"
+    },
+    "imageKey": "dish/beef-noodle-soup",
+    "blurb": "Braised beef shank and chewy noodles in a spiced beef broth with pickled greens",
+    "sometimes": [
+     "pork_bone_broth"
+    ]
+   },
+   "ingredients": {
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "beef_bone_broth": {
+     "id": "beef_bone_broth",
+     "name": "Beef bone broth",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "fish"
+     ],
+     "notes": "Beef bone broth (pho, gomtang, seolleongtang). Bases list soy and wheat (Minor's), some milk (Better Than Bouillon); pho bases add fish sauce (Quoc Viet). All may-contains; a pho dish lists fish sauce itself."
+    },
+    "bok_choy": {
+     "id": "bok_choy",
+     "name": "Bok choy",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "doubanjiang": {
+     "id": "doubanjiang",
+     "name": "Doubanjiang",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Fermented broad bean chili paste; most contain wheat flour, some soybean."
+    },
+    "five_spice": {
+     "id": "five_spice",
+     "name": "Five spice",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pickled_mustard_greens": {
+     "id": "pickled_mustard_greens",
+     "name": "Pickled mustard greens (suan cai)",
+     "classes": []
+    },
+    "pork_bone_broth": {
+     "id": "pork_bone_broth",
+     "name": "Pork bone broth",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "sesame"
+     ],
+     "notes": "Pork bone broth (tonkotsu, Chinese soups). Foodservice tonkotsu bases list wheat and soy, most add sesame oil (Kikkoman, Lee Kum Kee), and creamy ones add milk (Wakou), so those are may-contains."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "star_anise": {
+     "id": "star_anise",
+     "name": "Star anise",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_noodle": {
+     "id": "wheat_noodle",
+     "name": "Wheat noodle",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hand-pulled, knife-cut and biang biang noodles."
+    }
+   },
+   "cuisineMayContain": {
+    "taiwanese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:taiwanese_savory",
+    "hidden:soup_stock",
+    "hidden:chinese_soup_pork",
+    "hidden:beef_broth_pork"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "contains",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "boba-milk-tea",
+   "fingerprint": "1868bde69fb8182392dbb61705d941d81da01d1b0101e64d6d151988a15d05b2",
+   "record": {
+    "id": "boba-milk-tea",
+    "name": "Boba milk tea",
+    "aliases": [
+     "bubble tea",
+     "pearl milk tea",
+     "tapioca milk tea"
+    ],
+    "cuisines": [
+     "taiwanese"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "lunch": 0.3,
+     "afternoon": 1,
+     "dinner": 0.3,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "creamy",
+     "sticky"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.95,
+    "availability": 5,
+    "ingredients": [
+     "black_tea",
+     "milk",
+     "non_dairy_creamer",
+     "tapioca_pearl",
+     "brown_sugar",
+     "simple_syrup"
+    ],
+    "mayContain": [
+     "soy"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "boba milk tea",
+     "alt": [
+      "bubble tea",
+      "boba",
+      "milk tea"
+     ],
+     "fallback": "bubble tea"
+    },
+    "imageKey": "dish/boba-milk-tea",
+    "blurb": "Iced black tea with milk and chewy tapioca pearls in brown sugar syrup"
+   },
+   "ingredients": {
+    "black_tea": {
+     "id": "black_tea",
+     "name": "Black tea",
+     "classes": []
+    },
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "non_dairy_creamer": {
+     "id": "non_dairy_creamer",
+     "name": "Non dairy creamer",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Most powdered creamers contain sodium caseinate, a milk protein. Used in many boba shops."
+    },
+    "simple_syrup": {
+     "id": "simple_syrup",
+     "name": "Simple syrup",
+     "classes": []
+    },
+    "tapioca_pearl": {
+     "id": "tapioca_pearl",
+     "name": "Tapioca pearls (boba)",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "taiwanese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:milk_tea"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "dan-bing",
+   "fingerprint": "8fa0f1a20e9a9c9ee185861d7334cc020c4a956df6651d8dd9dca427cefd4a27",
+   "record": {
+    "id": "dan-bing",
+    "name": "Dan bing (egg crepe)",
+    "aliases": [
+     "egg crepe",
+     "taiwanese egg pancake"
+    ],
+    "cuisines": [
+     "taiwanese"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 1,
+     "brunch": 0.8,
+     "lunch": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "chewy"
+    ],
+    "proteins": [
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 2,
+    "ingredients": [
+     "wheat_flour",
+     "egg",
+     "scallion",
+     "soy_sauce",
+     "vegetable_oil",
+     "sweet_chili_sauce"
+    ],
+    "sometimes": [
+     "lard"
+    ],
+    "mayContain": [
+     "dairy"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "rice_wine",
+     "shaoxing_wine",
+     "milk",
+     "buttermilk",
+     "pancake_batter",
+     "waffle_batter",
+     "butter"
+    ],
+    "claims": [
+     "fish_free",
+     "shellfish_free"
+    ],
+    "search": {
+     "term": "dan bing",
+     "alt": [
+      "egg crepe",
+      "taiwanese breakfast"
+     ],
+     "fallback": "taiwanese"
+    },
+    "imageKey": "dish/dan-bing",
+    "blurb": "Thin wheat crepe cooked with egg and scallion, rolled with soy glaze",
+    "crossContactChecked": [
+     "griddle"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "pancake_batter": {
+     "id": "pancake_batter",
+     "name": "Pancake batter",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Krusteaz professional mix lists soy flour, Bisquick mixes declare soy."
+    },
+    "rice_wine": {
+     "id": "rice_wine",
+     "name": "Rice wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sweet_chili_sauce": {
+     "id": "sweet_chili_sauce",
+     "name": "Sweet chili sauce",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "waffle_batter": {
+     "id": "waffle_batter",
+     "name": "Waffle batter",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Bisquick pancake and waffle mixes declare soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "taiwanese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:taiwanese_savory",
+    "hidden:pancakes",
+    "equipment:griddle"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "fruit-tea-boba",
+   "fingerprint": "6cad9f4d64c62242ce8ae77a9699b37e69bc66075e82dd4fe1a2e48bff2aae06",
+   "record": {
+    "id": "fruit-tea-boba",
+    "name": "Fruit tea with boba",
+    "aliases": [
+     "passion fruit green tea",
+     "fruit tea",
+     "fruit tea boba"
+    ],
+    "cuisines": [
+     "taiwanese"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "lunch": 0.3,
+     "afternoon": 1,
+     "dinner": 0.2,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 4,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.7
+    },
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "green_tea",
+     "passion_fruit",
+     "orange",
+     "lemon",
+     "pineapple",
+     "honey",
+     "simple_syrup",
+     "tapioca_pearl",
+     "fruit_ice"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "milk",
+     "condensed_milk",
+     "evaporated_milk",
+     "non_dairy_creamer"
+    ],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "fruit tea boba",
+     "alt": [
+      "fruit tea",
+      "bubble tea",
+      "boba"
+     ],
+     "fallback": "bubble tea"
+    },
+    "imageKey": "dish/fruit-tea-boba",
+    "blurb": "Iced green tea with passion fruit, citrus and chewy tapioca pearls"
+   },
+   "ingredients": {
+    "condensed_milk": {
+     "id": "condensed_milk",
+     "name": "Condensed milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "evaporated_milk": {
+     "id": "evaporated_milk",
+     "name": "Evaporated milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "fruit_ice": {
+     "id": "fruit_ice",
+     "name": "Fruit ice",
+     "classes": [],
+     "notes": "Italian ice or water ice: fruit, sugar and water. Scooped sorbet is the sorbet ingredient."
+    },
+    "green_tea": {
+     "id": "green_tea",
+     "name": "Green tea",
+     "classes": []
+    },
+    "honey": {
+     "id": "honey",
+     "name": "Honey",
+     "classes": [
+      "animal_product"
+     ]
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "non_dairy_creamer": {
+     "id": "non_dairy_creamer",
+     "name": "Non dairy creamer",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Most powdered creamers contain sodium caseinate, a milk protein. Used in many boba shops."
+    },
+    "orange": {
+     "id": "orange",
+     "name": "Orange",
+     "classes": []
+    },
+    "passion_fruit": {
+     "id": "passion_fruit",
+     "name": "Passion fruit",
+     "classes": []
+    },
+    "pineapple": {
+     "id": "pineapple",
+     "name": "Pineapple",
+     "classes": []
+    },
+    "simple_syrup": {
+     "id": "simple_syrup",
+     "name": "Simple syrup",
+     "classes": []
+    },
+    "tapioca_pearl": {
+     "id": "tapioca_pearl",
+     "name": "Tapioca pearls (boba)",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "taiwanese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:milk_tea"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "gua-bao",
+   "fingerprint": "2de7c46de1d998486bc27bb252c3502f3effd675e4604c4e405432b8b4979d12",
+   "record": {
+    "id": "gua-bao",
+    "name": "Gua bao (pork belly bun)",
+    "aliases": [
+     "pork belly bao",
+     "taiwanese hamburger",
+     "bao"
+    ],
+    "cuisines": [
+     "taiwanese"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.8,
+     "afternoon": 0.5,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 3,
+    "ingredients": [
+     "bao_bun",
+     "pork_belly",
+     "soy_sauce",
+     "shaoxing_wine",
+     "five_spice",
+     "star_anise",
+     "brown_sugar",
+     "ginger",
+     "garlic",
+     "pickled_mustard_greens",
+     "cilantro",
+     "peanut",
+     "sugar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free"
+    ],
+    "search": {
+     "term": "pork belly bao",
+     "alt": [
+      "gua bao",
+      "bao buns"
+     ],
+     "fallback": "taiwanese"
+    },
+    "imageKey": "dish/gua-bao",
+    "blurb": "Steamed bun of braised pork belly, pickled greens and ground peanut"
+   },
+   "ingredients": {
+    "bao_bun": {
+     "id": "bao_bun",
+     "name": "Bao bun",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "soy"
+     ],
+     "notes": "Steamed buns; many doughs contain milk. Some frozen buns list soy flour in the bread improver (Lee Kum Kee, itsu) and some do not (Ichiban), so soy is a may-contain."
+    },
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "five_spice": {
+     "id": "five_spice",
+     "name": "Five spice",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "peanut": {
+     "id": "peanut",
+     "name": "Peanut",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "pickled_mustard_greens": {
+     "id": "pickled_mustard_greens",
+     "name": "Pickled mustard greens (suan cai)",
+     "classes": []
+    },
+    "pork_belly": {
+     "id": "pork_belly",
+     "name": "Pork belly",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "star_anise": {
+     "id": "star_anise",
+     "name": "Star anise",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "taiwanese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:bao",
+    "hidden:taiwanese_savory",
+    "hidden:chinese_pork_wine",
+    "equipment:steamer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "contains",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "lu-rou-fan",
+   "fingerprint": "09cf536c44aaa7cabdd6c1b9059472c169b1bd177f1b3a8be3d2eb49ce91b98f",
+   "record": {
+    "id": "lu-rou-fan",
+    "name": "Braised pork rice (lu rou fan)",
+    "aliases": [
+     "lu rou fan",
+     "lo ro fan",
+     "minced pork rice"
+    ],
+    "cuisines": [
+     "taiwanese"
+    ],
+    "course": "main",
+    "format": "rice",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "sticky"
+    ],
+    "proteins": [
+     "pork",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 3,
+    "ingredients": [
+     "white_rice",
+     "pork_belly",
+     "soy_sauce",
+     "dark_soy_sauce",
+     "shaoxing_wine",
+     "fried_shallots",
+     "five_spice",
+     "star_anise",
+     "garlic",
+     "ginger",
+     "sugar",
+     "egg",
+     "pickled_radish",
+     "vegetable_oil"
+    ],
+    "sometimes": [
+     "oyster_sauce"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "chicken_stock",
+     "asian_chicken_stock"
+    ],
+    "claims": [
+     "dairy_free",
+     "fish_free"
+    ],
+    "search": {
+     "term": "lu rou fan",
+     "alt": [
+      "braised pork rice",
+      "taiwanese pork rice"
+     ],
+     "fallback": "taiwanese"
+    },
+    "imageKey": "dish/lu-rou-fan",
+    "blurb": "Soy-braised pork belly on rice with a braised egg and pickles"
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "dark_soy_sauce": {
+     "id": "dark_soy_sauce",
+     "name": "Dark soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "five_spice": {
+     "id": "five_spice",
+     "name": "Five spice",
+     "classes": []
+    },
+    "fried_shallots": {
+     "id": "fried_shallots",
+     "name": "Fried shallots",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Packaged fried shallots are often coated in wheat flour."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "pickled_radish": {
+     "id": "pickled_radish",
+     "name": "Pickled radish",
+     "classes": []
+    },
+    "pork_belly": {
+     "id": "pork_belly",
+     "name": "Pork belly",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "star_anise": {
+     "id": "star_anise",
+     "name": "Star anise",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "taiwanese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:taiwanese_savory",
+    "hidden:chinese_pork_wine",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "mayContain",
+    "sesame": "mayContain",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mango-shaved-snow",
+   "fingerprint": "054a5ea3ef444573e15ec6c8c5e19b8f6aed600f178d154981155b1ac9923d56",
+   "record": {
+    "id": "mango-shaved-snow",
+    "name": "Mango shaved snow",
+    "aliases": [
+     "mango snow ice",
+     "mango xue hua bing",
+     "mango shaved ice"
+    ],
+    "cuisines": [
+     "taiwanese"
+    ],
+    "course": "dessert",
+    "format": "bowl",
+    "slots": {
+     "afternoon": 1,
+     "dinner": 0.4,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 3,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "creamy",
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.6
+    },
+    "popularity": 0.6,
+    "availability": 2,
+    "ingredients": [
+     "shaved_snow",
+     "mango",
+     "condensed_milk",
+     "simple_syrup",
+     "vanilla_extract"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "mango shaved snow",
+     "alt": [
+      "mango snow ice",
+      "shaved snow",
+      "taiwanese shaved ice"
+     ],
+     "fallback": "shaved ice"
+    },
+    "imageKey": "dish/mango-shaved-snow",
+    "blurb": "Milky shaved snow piled with fresh mango and a condensed milk drizzle"
+   },
+   "ingredients": {
+    "condensed_milk": {
+     "id": "condensed_milk",
+     "name": "Condensed milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "mango": {
+     "id": "mango",
+     "name": "Mango",
+     "classes": []
+    },
+    "shaved_snow": {
+     "id": "shaved_snow",
+     "name": "Shaved snow (milk ice)",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Taiwanese snow ice: sweetened milk frozen and shaved into ribbons."
+    },
+    "simple_syrup": {
+     "id": "simple_syrup",
+     "name": "Simple syrup",
+     "classes": []
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    }
+   },
+   "cuisineMayContain": {
+    "taiwanese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "popcorn-chicken",
+   "fingerprint": "bbf833626658cf74b76362968624757f7981a34bf7ab824adcceea0328eefb6a",
+   "record": {
+    "id": "popcorn-chicken",
+    "name": "Taiwanese popcorn chicken",
+    "aliases": [
+     "salt and pepper chicken",
+     "yan su ji",
+     "taiwanese fried chicken"
+    ],
+    "cuisines": [
+     "taiwanese"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.4,
+     "afternoon": 0.9,
+     "dinner": 0.6,
+     "late": 0.8
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "juicy"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "sweet_potato_starch",
+     "egg",
+     "soy_sauce",
+     "rice_wine",
+     "garlic",
+     "five_spice",
+     "black_pepper",
+     "chili_powder",
+     "salt",
+     "thai_basil",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish",
+     "meat",
+     "pork"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "popcorn chicken",
+     "alt": [
+      "taiwanese popcorn chicken",
+      "taiwanese fried chicken"
+     ],
+     "fallback": "taiwanese"
+    },
+    "imageKey": "dish/popcorn-chicken",
+    "blurb": "Bite-size fried chicken with five spice, white pepper and crisp fried basil"
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "five_spice": {
+     "id": "five_spice",
+     "name": "Five spice",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "rice_wine": {
+     "id": "rice_wine",
+     "name": "Rice wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sweet_potato_starch": {
+     "id": "sweet_potato_starch",
+     "name": "Sweet potato starch",
+     "classes": []
+    },
+    "thai_basil": {
+     "id": "thai_basil",
+     "name": "Thai basil",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "taiwanese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:taiwanese_savory",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "crossContact",
+    "poultry": "contains",
+    "pork": "crossContact",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "soy-milk-and-youtiao",
+   "fingerprint": "4be794bec4b6ed84e267c4c90cbdae6de8954a92e303653eb4a072146cbed48c",
+   "record": {
+    "id": "soy-milk-and-youtiao",
+    "name": "Soy milk and fried cruller",
+    "aliases": [
+     "dou jiang and you tiao",
+     "soy milk and fried dough",
+     "youtiao"
+    ],
+    "cuisines": [
+     "taiwanese"
+    ],
+    "course": "main",
+    "format": "shareable",
+    "slots": {
+     "breakfast": 1,
+     "brunch": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "tofu"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "soy_milk",
+     "sugar",
+     "youtiao",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "crossContactChecked": [
+     "fryer"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "soy_sauce",
+     "dark_soy_sauce",
+     "rice_wine",
+     "shaoxing_wine"
+    ],
+    "claims": [
+     "vegetarian",
+     "dairy_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "soy milk youtiao",
+     "alt": [
+      "youtiao",
+      "taiwanese breakfast"
+     ],
+     "fallback": "taiwanese"
+    },
+    "imageKey": "dish/soy-milk-and-youtiao",
+    "blurb": "Warm sweet soy milk with a long crisp fried dough stick for dipping"
+   },
+   "ingredients": {
+    "dark_soy_sauce": {
+     "id": "dark_soy_sauce",
+     "name": "Dark soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true
+    },
+    "rice_wine": {
+     "id": "rice_wine",
+     "name": "Rice wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_milk": {
+     "id": "soy_milk",
+     "name": "Soy milk",
+     "classes": [
+      "soy"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "youtiao": {
+     "id": "youtiao",
+     "name": "Youtiao (fried cruller)",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Fried cruller: wheat dough fried in oil. Many frozen and shop versions add egg."
+    }
+   },
+   "cuisineMayContain": {
+    "taiwanese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:taiwanese_savory",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "three-cup-chicken",
+   "fingerprint": "477dd6abd4aa8ba11c151747babb92fb80c580b27c329c4f503e33ffe042a8cb",
+   "record": {
+    "id": "three-cup-chicken",
+    "name": "Three cup chicken",
+    "aliases": [
+     "san bei ji"
+    ],
+    "cuisines": [
+     "taiwanese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 3,
+    "ingredients": [
+     "chicken",
+     "sesame_oil",
+     "soy_sauce",
+     "rice_wine",
+     "ginger",
+     "garlic",
+     "thai_basil",
+     "chili_pepper",
+     "sugar",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "fish_free"
+    ],
+    "search": {
+     "term": "three cup chicken",
+     "alt": [
+      "san bei ji",
+      "taiwanese chicken"
+     ],
+     "fallback": "taiwanese"
+    },
+    "imageKey": "dish/three-cup-chicken",
+    "blurb": "Bone-in chicken braised in sesame oil, soy and rice wine with a lot of basil",
+    "sometimes": [
+     "oyster_sauce"
+    ]
+   },
+   "ingredients": {
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "rice_wine": {
+     "id": "rice_wine",
+     "name": "Rice wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "thai_basil": {
+     "id": "thai_basil",
+     "name": "Thai basil",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "taiwanese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:taiwanese_savory",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

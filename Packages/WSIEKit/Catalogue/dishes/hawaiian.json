@@ -150,10 +150,8 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "loco moco",
@@ -170,7 +168,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ground_pork",
+    "tuna",
+    "imitation_crab"
+   ]
   },
   {
    "id": "spam-musubi",
@@ -304,9 +307,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -326,7 +326,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "tuna",
+    "imitation_crab"
+   ]
   },
   {
    "id": "huli-huli-chicken",
@@ -389,14 +393,15 @@
    "sometimes": [
     "worcestershire",
     "sesame_oil",
-    "sherry"
+    "sherry",
+    "tuna",
+    "imitation_crab"
    ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -478,11 +483,8 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "garlic shrimp",
@@ -500,7 +502,13 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine",
+    "soy_sauce",
+    "tuna",
+    "imitation_crab"
+   ]
   },
   {
    "id": "hawaiian-mac-salad",
@@ -553,14 +561,8 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "macaroni salad",
@@ -578,7 +580,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "tuna",
+    "imitation_crab"
+   ]
   },
   {
    "id": "malasadas",
@@ -632,15 +638,15 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "kosher"
    ],

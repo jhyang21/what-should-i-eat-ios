@@ -1,0 +1,1311 @@
+{
+ "round": "a1",
+ "cuisine": "ethiopian",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "beef-tibs",
+   "fingerprint": "f6819c643e06e6bcfb589011911d59c7648cb62d036faeec1b41413c7d43dcff",
+   "record": {
+    "id": "beef-tibs",
+    "name": "Beef tibs",
+    "aliases": [
+     "Tibs",
+     "Siga tibs"
+    ],
+    "cuisines": [
+     "ethiopian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 2,
+    "ingredients": [
+     "beef",
+     "onion",
+     "jalapeno",
+     "tomato",
+     "niter_kibbeh",
+     "rosemary",
+     "garlic",
+     "black_pepper",
+     "injera"
+    ],
+    "mayContain": [
+     "alcohol"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "beef tibs",
+     "alt": [
+      "ethiopian tibs",
+      "tibs"
+     ],
+     "fallback": "ethiopian"
+    },
+    "imageKey": "dish/beef-tibs",
+    "blurb": "Sauteed beef cubes with onion, jalapeno and rosemary in spiced butter, on injera"
+   },
+   "ingredients": {
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "injera": {
+     "id": "injera",
+     "name": "Injera",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Teff flatbread; most US restaurants blend in wheat or barley flour."
+    },
+    "jalapeno": {
+     "id": "jalapeno",
+     "name": "Jalapeño",
+     "classes": []
+    },
+    "niter_kibbeh": {
+     "id": "niter_kibbeh",
+     "name": "Niter kibbeh",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Ethiopian spiced clarified butter."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "rosemary": {
+     "id": "rosemary",
+     "name": "Rosemary",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "ethiopian": []
+   },
+   "rules": [
+    "hidden:ethiopian_main"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "doro-wat",
+   "fingerprint": "cc87c3b66150253229cc535075443b17fb447cde02f0d2ca65a632eef3a87d0b",
+   "record": {
+    "id": "doro-wat",
+    "name": "Doro wat",
+    "aliases": [
+     "Doro wot",
+     "Doro wet"
+    ],
+    "cuisines": [
+     "ethiopian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 1,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "saucy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken",
+     "egg"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.9
+    },
+    "popularity": 0.8,
+    "availability": 2,
+    "ingredients": [
+     "chicken",
+     "egg",
+     "berbere",
+     "onion",
+     "niter_kibbeh",
+     "garlic",
+     "ginger",
+     "injera",
+     "black_pepper"
+    ],
+    "mayContain": [
+     "alcohol"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "nut_free",
+     "sesame_free",
+     "shellfish_free",
+     "soy_free"
+    ],
+    "search": {
+     "term": "doro wat",
+     "alt": [
+      "ethiopian chicken stew",
+      "doro wot"
+     ],
+     "fallback": "ethiopian"
+    },
+    "imageKey": "dish/doro-wat",
+    "blurb": "Chicken and boiled egg in a spicy berbere stew, served on injera"
+   },
+   "ingredients": {
+    "berbere": {
+     "id": "berbere",
+     "name": "Berbere",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "injera": {
+     "id": "injera",
+     "name": "Injera",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Teff flatbread; most US restaurants blend in wheat or barley flour."
+    },
+    "niter_kibbeh": {
+     "id": "niter_kibbeh",
+     "name": "Niter kibbeh",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Ethiopian spiced clarified butter."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "ethiopian": []
+   },
+   "rules": [
+    "hidden:ethiopian_main"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "ethiopian-coffee",
+   "fingerprint": "aea3f1dc10db42d08d26b047d2096f950dd65c17f4bd18f39aae2065106a7bab",
+   "record": {
+    "id": "ethiopian-coffee",
+    "name": "Ethiopian coffee (buna)",
+    "aliases": [
+     "Buna"
+    ],
+    "cuisines": [
+     "ethiopian"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "breakfast": 0.6,
+     "afternoon": 0.9,
+     "dinner": 0.5,
+     "brunch": 0.5
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 0,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 1,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 1,
+    "ingredients": [
+     "coffee",
+     "sugar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "ethiopian coffee",
+     "alt": [
+      "buna",
+      "coffee ceremony"
+     ],
+     "fallback": "ethiopian"
+    },
+    "imageKey": "dish/ethiopian-coffee",
+    "blurb": "Dark roasted coffee, brewed in a clay pot and served in small cups",
+    "sometimes": [
+     "niter_kibbeh"
+    ]
+   },
+   "ingredients": {
+    "coffee": {
+     "id": "coffee",
+     "name": "Coffee",
+     "classes": []
+    },
+    "niter_kibbeh": {
+     "id": "niter_kibbeh",
+     "name": "Niter kibbeh",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Ethiopian spiced clarified butter."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "ethiopian": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "gomen",
+   "fingerprint": "cf2d1c5147297938a43e415c7745656f825a1297ac534d2c01ff7651d7b32ad9",
+   "record": {
+    "id": "gomen",
+    "name": "Gomen (collard greens)",
+    "aliases": [
+     "Ethiopian collard greens"
+    ],
+    "cuisines": [
+     "ethiopian"
+    ],
+    "course": "side",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 2,
+    "ingredients": [
+     "collard_greens",
+     "onion",
+     "garlic",
+     "ginger",
+     "vegetable_oil",
+     "jalapeno",
+     "injera"
+    ],
+    "sometimes": [
+     "niter_kibbeh"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "halal",
+     "kosher",
+     "nut_free",
+     "sesame_free",
+     "shellfish_free",
+     "soy_free",
+     "vegetarian"
+    ],
+    "search": {
+     "term": "gomen",
+     "alt": [
+      "ethiopian collard greens",
+      "ethiopian greens"
+     ],
+     "fallback": "ethiopian"
+    },
+    "imageKey": "dish/gomen",
+    "blurb": "Collard greens stewed with garlic, ginger and onion, served with injera"
+   },
+   "ingredients": {
+    "collard_greens": {
+     "id": "collard_greens",
+     "name": "Collard greens",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "injera": {
+     "id": "injera",
+     "name": "Injera",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Teff flatbread; most US restaurants blend in wheat or barley flour."
+    },
+    "jalapeno": {
+     "id": "jalapeno",
+     "name": "Jalapeño",
+     "classes": []
+    },
+    "niter_kibbeh": {
+     "id": "niter_kibbeh",
+     "name": "Niter kibbeh",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Ethiopian spiced clarified butter."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "ethiopian": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "kitfo",
+   "fingerprint": "11e1df3a6054cdfda4960be3f418cd21215a4480f18da55c4d956f0f0b48778d",
+   "record": {
+    "id": "kitfo",
+    "name": "Kitfo",
+    "aliases": [
+     "Ethiopian beef tartare"
+    ],
+    "cuisines": [
+     "ethiopian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.5,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 3,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 0,
+     "speed": 2,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "soft"
+    ],
+    "proteins": [
+     "beef",
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 1,
+    "ingredients": [
+     "ground_beef",
+     "niter_kibbeh",
+     "mitmita",
+     "ayib",
+     "collard_greens",
+     "injera",
+     "cardamom"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "halal",
+     "nut_free",
+     "sesame_free",
+     "shellfish_free",
+     "soy_free"
+    ],
+    "search": {
+     "term": "kitfo",
+     "alt": [
+      "ethiopian steak tartare"
+     ],
+     "fallback": "ethiopian"
+    },
+    "imageKey": "dish/kitfo",
+    "blurb": "Minced beef in spiced butter and chili, with fresh cheese and greens"
+   },
+   "ingredients": {
+    "ayib": {
+     "id": "ayib",
+     "name": "Ayib",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Ethiopian fresh cheese."
+    },
+    "cardamom": {
+     "id": "cardamom",
+     "name": "Cardamom",
+     "classes": []
+    },
+    "collard_greens": {
+     "id": "collard_greens",
+     "name": "Collard greens",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "injera": {
+     "id": "injera",
+     "name": "Injera",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Teff flatbread; most US restaurants blend in wheat or barley flour."
+    },
+    "mitmita": {
+     "id": "mitmita",
+     "name": "Mitmita",
+     "classes": []
+    },
+    "niter_kibbeh": {
+     "id": "niter_kibbeh",
+     "name": "Niter kibbeh",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Ethiopian spiced clarified butter."
+    }
+   },
+   "cuisineMayContain": {
+    "ethiopian": []
+   },
+   "rules": [
+    "hidden:ethiopian_main"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "misir-wat",
+   "fingerprint": "8080d4500db926328eff3c63b6dcc3f9a2e1ee28eb2b069b5bfa83e2513d5cd2",
+   "record": {
+    "id": "misir-wat",
+    "name": "Misir wat (red lentil stew)",
+    "aliases": [
+     "Misir wot",
+     "Ethiopian red lentils"
+    ],
+    "cuisines": [
+     "ethiopian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "saucy",
+     "soft"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.9
+    },
+    "popularity": 0.6,
+    "availability": 2,
+    "ingredients": [
+     "lentil",
+     "berbere",
+     "onion",
+     "garlic",
+     "ginger",
+     "tomato",
+     "vegetable_oil",
+     "injera"
+    ],
+    "sometimes": [
+     "niter_kibbeh"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "misir wat",
+     "alt": [
+      "ethiopian lentils",
+      "red lentil stew"
+     ],
+     "fallback": "ethiopian"
+    },
+    "imageKey": "dish/misir-wat",
+    "blurb": "Red lentils simmered in berbere and onion, served on injera"
+   },
+   "ingredients": {
+    "berbere": {
+     "id": "berbere",
+     "name": "Berbere",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "injera": {
+     "id": "injera",
+     "name": "Injera",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Teff flatbread; most US restaurants blend in wheat or barley flour."
+    },
+    "lentil": {
+     "id": "lentil",
+     "name": "Lentil",
+     "classes": []
+    },
+    "niter_kibbeh": {
+     "id": "niter_kibbeh",
+     "name": "Niter kibbeh",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Ethiopian spiced clarified butter."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "ethiopian": []
+   },
+   "rules": [
+    "hidden:ethiopian_main"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "shiro",
+   "fingerprint": "e5b424f2d1391e892da5b84e95059b9e26d3092048e3d462136ef0e67abdd67f",
+   "record": {
+    "id": "shiro",
+    "name": "Shiro",
+    "aliases": [
+     "Shiro wat",
+     "Shiro wot"
+    ],
+    "cuisines": [
+     "ethiopian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "creamy",
+     "saucy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.9
+    },
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "chickpea_flour",
+     "berbere",
+     "onion",
+     "garlic",
+     "ginger",
+     "tomato",
+     "vegetable_oil",
+     "injera"
+    ],
+    "sometimes": [
+     "niter_kibbeh"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "halal",
+     "kosher",
+     "nut_free",
+     "sesame_free",
+     "shellfish_free",
+     "soy_free",
+     "vegetarian"
+    ],
+    "search": {
+     "term": "shiro",
+     "alt": [
+      "shiro wat",
+      "ethiopian chickpea stew"
+     ],
+     "fallback": "ethiopian"
+    },
+    "imageKey": "dish/shiro",
+    "blurb": "Smooth chickpea-flour stew with berbere and garlic, served on injera"
+   },
+   "ingredients": {
+    "berbere": {
+     "id": "berbere",
+     "name": "Berbere",
+     "classes": []
+    },
+    "chickpea_flour": {
+     "id": "chickpea_flour",
+     "name": "Chickpea flour",
+     "classes": [],
+     "notes": "Besan."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "injera": {
+     "id": "injera",
+     "name": "Injera",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Teff flatbread; most US restaurants blend in wheat or barley flour."
+    },
+    "niter_kibbeh": {
+     "id": "niter_kibbeh",
+     "name": "Niter kibbeh",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Ethiopian spiced clarified butter."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "ethiopian": []
+   },
+   "rules": [
+    "hidden:ethiopian_main"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "vegetable-combination",
+   "fingerprint": "26dd35afd6fc4201c89ce78f9ef440edd423f75bb061d480cc4f5cbf39a16206",
+   "record": {
+    "id": "vegetable-combination",
+    "name": "Vegetable combination platter",
+    "aliases": [
+     "Beyaynetu",
+     "Yetsom beyaynetu"
+    ],
+    "cuisines": [
+     "ethiopian"
+    ],
+    "course": "main",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 1,
+     "speed": 1,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "saucy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 2,
+    "ingredients": [
+     "lentil",
+     "pea",
+     "chickpea_flour",
+     "collard_greens",
+     "cabbage",
+     "carrot",
+     "potato",
+     "onion",
+     "tomato",
+     "garlic",
+     "ginger",
+     "berbere",
+     "turmeric",
+     "vegetable_oil",
+     "injera"
+    ],
+    "sometimes": [
+     "niter_kibbeh"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "halal",
+     "kosher",
+     "nut_free",
+     "sesame_free",
+     "shellfish_free",
+     "soy_free",
+     "vegetarian"
+    ],
+    "search": {
+     "term": "ethiopian vegetarian combo",
+     "alt": [
+      "ethiopian vegetable platter",
+      "beyaynetu"
+     ],
+     "fallback": "ethiopian"
+    },
+    "imageKey": "dish/vegetable-combination",
+    "blurb": "Lentils, split peas, greens and cabbage stews on a shared injera"
+   },
+   "ingredients": {
+    "berbere": {
+     "id": "berbere",
+     "name": "Berbere",
+     "classes": []
+    },
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "chickpea_flour": {
+     "id": "chickpea_flour",
+     "name": "Chickpea flour",
+     "classes": [],
+     "notes": "Besan."
+    },
+    "collard_greens": {
+     "id": "collard_greens",
+     "name": "Collard greens",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "injera": {
+     "id": "injera",
+     "name": "Injera",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Teff flatbread; most US restaurants blend in wheat or barley flour."
+    },
+    "lentil": {
+     "id": "lentil",
+     "name": "Lentil",
+     "classes": []
+    },
+    "niter_kibbeh": {
+     "id": "niter_kibbeh",
+     "name": "Niter kibbeh",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Ethiopian spiced clarified butter."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pea": {
+     "id": "pea",
+     "name": "Pea",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "ethiopian": []
+   },
+   "rules": [
+    "hidden:ethiopian_main"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

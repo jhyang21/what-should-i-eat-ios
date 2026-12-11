@@ -297,7 +297,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -319,7 +320,6 @@
     "panel": null
    },
    "claims": [
-    "egg_free",
     "sesame_free",
     "nut_free"
    ]
@@ -374,7 +374,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -396,7 +397,6 @@
     "panel": null
    },
    "claims": [
-    "egg_free",
     "sesame_free",
     "nut_free"
    ]
@@ -472,11 +472,13 @@
    },
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
+   ],
+   "sometimes": [
+    "lard",
+    "worcestershire"
    ]
   },
   {
@@ -634,15 +636,15 @@
     "panel": null
    },
    "claims": [
-    "vegetarian",
     "gluten_free",
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
+   ],
+   "sometimes": [
+    "lard",
+    "egg"
    ]
   },
   {

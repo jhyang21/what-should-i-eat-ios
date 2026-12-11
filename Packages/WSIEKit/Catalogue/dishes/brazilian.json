@@ -51,12 +51,15 @@
     "chicken_bouillon"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "worcestershire"
+   ],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -226,7 +229,6 @@
    "absentChecked": [],
    "claims": [
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "sesame_free",
@@ -249,7 +251,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "butter"
+   ]
   },
   {
    "id": "pao-de-queijo",
@@ -453,14 +458,14 @@
    "crossContact": [
     "dairy",
     "fish",
-    "shellfish"
+    "shellfish",
+    "peanut"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -526,8 +531,7 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "peanut",
-    "tree_nut"
+    "peanut"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -556,7 +560,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pistachio"
+   ]
   },
   {
    "id": "brazilian-lemonade",

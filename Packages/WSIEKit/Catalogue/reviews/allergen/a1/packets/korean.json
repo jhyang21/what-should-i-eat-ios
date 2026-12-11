@@ -1,0 +1,4846 @@
+{
+ "round": "a1",
+ "cuisine": "korean",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "bibimbap",
+   "fingerprint": "7680c44ec329e5a75f5b18cbe013c5f1eeea07903862a55fe687a090129cb53a",
+   "record": {
+    "id": "bibimbap",
+    "name": "Bibimbap",
+    "aliases": [
+     "dolsot bibimbap",
+     "korean rice bowl"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crunchy",
+     "saucy",
+     "chewy"
+    ],
+    "proteins": [
+     "beef",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.85,
+    "availability": 5,
+    "ingredients": [
+     "white_rice",
+     "beef",
+     "egg",
+     "gochujang",
+     "sesame_oil",
+     "carrot",
+     "zucchini",
+     "spinach",
+     "soybean_sprout",
+     "mushroom",
+     "seasoned_laver",
+     "soy_sauce",
+     "sesame_seed",
+     "garlic",
+     "sugar",
+     "vegetable_oil"
+    ],
+    "sometimes": [
+     "mirin",
+     "kimchi"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "bibimbap",
+     "alt": [
+      "dolsot bibimbap",
+      "korean rice bowl"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/bibimbap",
+    "blurb": "Rice topped with seasoned vegetables, beef and a fried egg, mixed with gochujang"
+   },
+   "ingredients": {
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "gochujang": {
+     "id": "gochujang",
+     "name": "Gochujang",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Most brands contain wheat or barley."
+    },
+    "kimchi": {
+     "id": "kimchi",
+     "name": "Kimchi",
+     "classes": [
+      "fish",
+      "shellfish",
+      "animal_product"
+     ],
+     "notes": "Napa cabbage kimchi is made with fish sauce and salted shrimp."
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "seasoned_laver": {
+     "id": "seasoned_laver",
+     "name": "Seasoned laver",
+     "classes": [
+      "soy",
+      "sesame"
+     ],
+     "notes": "Gim: seaweed with sesame oil and salt; some brands add soy."
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "soybean_sprout": {
+     "id": "soybean_sprout",
+     "name": "Soybean sprout",
+     "classes": [
+      "soy"
+     ],
+     "notes": "Kongnamul; used in bibimbap, namul and kongnamul guk."
+    },
+    "spinach": {
+     "id": "spinach",
+     "name": "Spinach",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    },
+    "zucchini": {
+     "id": "zucchini",
+     "name": "Zucchini",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:bibimbap"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "budae-jjigae",
+   "fingerprint": "1689305f13f666de8b45993a7ce832ac6464dc994a1ae2cccf37a5d953bd5d49",
+   "record": {
+    "id": "budae-jjigae",
+    "name": "Budae jjigae (army stew)",
+    "aliases": [
+     "army stew",
+     "korean army base stew"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "soup",
+    "slots": {
+     "lunch": 0.4,
+     "dinner": 1,
+     "late": 0.7
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 4,
+     "price": 3
+    },
+    "textures": [
+     "soupy",
+     "chewy",
+     "saucy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.7
+    },
+    "popularity": 0.45,
+    "availability": 3,
+    "ingredients": [
+     "spam",
+     "hot_dog",
+     "wheat_noodle",
+     "beef_bouillon",
+     "kimchi",
+     "tofu",
+     "tteok",
+     "american_cheese",
+     "onion",
+     "scallion",
+     "mushroom",
+     "gochugaru",
+     "gochujang",
+     "soy_sauce",
+     "garlic",
+     "anchovy_broth",
+     "sugar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "budae jjigae",
+     "alt": [
+      "army stew",
+      "korean army stew"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/budae-jjigae",
+    "blurb": "Shared hot pot of Spam, sausage, kimchi, noodles and cheese in spicy broth",
+    "sometimes": [
+     "rice_wine",
+     "egg"
+    ]
+   },
+   "ingredients": {
+    "american_cheese": {
+     "id": "american_cheese",
+     "name": "American cheese",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "anchovy_broth": {
+     "id": "anchovy_broth",
+     "name": "Anchovy broth",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "shellfish"
+     ],
+     "notes": "Korean anchovy stock. Many kitchens use a stock powder or pack (CJ Dasida, Chungjungone, Yuksu Time) that adds shrimp or oyster, soy, wheat and some milk, so those are may-contains."
+    },
+    "beef_bouillon": {
+     "id": "beef_bouillon",
+     "name": "Beef bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Commercial beef base or cube; most contain wheat, soy or milk. All marked."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "gochugaru": {
+     "id": "gochugaru",
+     "name": "Gochugaru",
+     "classes": []
+    },
+    "gochujang": {
+     "id": "gochujang",
+     "name": "Gochujang",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Most brands contain wheat or barley."
+    },
+    "hot_dog": {
+     "id": "hot_dog",
+     "name": "Hot dog",
+     "classes": [
+      "meat",
+      "poultry",
+      "pork",
+      "beef",
+      "animal_product"
+     ],
+     "notes": "Blends of beef, pork and chicken vary; all three marked."
+    },
+    "kimchi": {
+     "id": "kimchi",
+     "name": "Kimchi",
+     "classes": [
+      "fish",
+      "shellfish",
+      "animal_product"
+     ],
+     "notes": "Napa cabbage kimchi is made with fish sauce and salted shrimp."
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "rice_wine": {
+     "id": "rice_wine",
+     "name": "Rice wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "spam": {
+     "id": "spam",
+     "name": "Spam",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "tofu": {
+     "id": "tofu",
+     "name": "Tofu",
+     "classes": [
+      "soy"
+     ]
+    },
+    "tteok": {
+     "id": "tteok",
+     "name": "Tteok (rice cakes)",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Korean rice cakes; many tteokbokki shops use wheat rice cakes (mil-tteok)."
+    },
+    "wheat_noodle": {
+     "id": "wheat_noodle",
+     "name": "Wheat noodle",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hand-pulled, knife-cut and biang biang noodles."
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:soup_stock"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "mayContain",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "bulgogi",
+   "fingerprint": "5972f67bf5d512b28a8caf253ab76a40b6f905c0ed2fc662e3067c17dcad212b",
+   "record": {
+    "id": "bulgogi",
+    "name": "Bulgogi",
+    "aliases": [
+     "beef bulgogi",
+     "korean marinated beef"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "juicy",
+     "sticky"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "beef",
+     "soy_sauce",
+     "sesame_oil",
+     "sugar",
+     "garlic",
+     "onion",
+     "scallion",
+     "mushroom",
+     "carrot",
+     "sesame_seed",
+     "black_pepper",
+     "vegetable_oil"
+    ],
+    "sometimes": [
+     "oyster_sauce",
+     "fish_sauce",
+     "mirin"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "bulgogi",
+     "alt": [
+      "beef bulgogi",
+      "korean beef"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/bulgogi",
+    "blurb": "Thin sliced beef in a sweet soy-sesame marinade, griddled with onion"
+   },
+   "ingredients": {
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "fish_sauce": {
+     "id": "fish_sauce",
+     "name": "Fish sauce",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:korean_marinade"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "galbi",
+   "fingerprint": "6efa011c2f3a000e8b174430e2fdc80faedc1790b9c8ac7924d7ba05f1fae429",
+   "record": {
+    "id": "galbi",
+    "name": "Galbi (Korean BBQ short ribs)",
+    "aliases": [
+     "kalbi",
+     "korean short ribs",
+     "LA galbi"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.5,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 0,
+     "comfort": 2,
+     "price": 3
+    },
+    "textures": [
+     "tender",
+     "juicy",
+     "sticky"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "beef_short_rib",
+     "soy_sauce",
+     "sesame_oil",
+     "sugar",
+     "garlic",
+     "onion",
+     "scallion",
+     "sesame_seed",
+     "black_pepper",
+     "lettuce",
+     "ssamjang",
+     "vegetable_oil"
+    ],
+    "sometimes": [
+     "oyster_sauce",
+     "fish_sauce",
+     "mirin",
+     "pine_nut"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free"
+    ],
+    "search": {
+     "term": "galbi",
+     "alt": [
+      "kalbi",
+      "korean bbq short ribs"
+     ],
+     "fallback": "korean bbq"
+    },
+    "imageKey": "dish/galbi",
+    "blurb": "Soy-sesame marinated short ribs grilled and served with lettuce wraps",
+    "crossContactChecked": [
+     "grill"
+    ]
+   },
+   "ingredients": {
+    "beef_short_rib": {
+     "id": "beef_short_rib",
+     "name": "Beef short rib",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "fish_sauce": {
+     "id": "fish_sauce",
+     "name": "Fish sauce",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lettuce": {
+     "id": "lettuce",
+     "name": "Lettuce",
+     "classes": []
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "pine_nut": {
+     "id": "pine_nut",
+     "name": "Pine nut",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "ssamjang": {
+     "id": "ssamjang",
+     "name": "Ssamjang",
+     "classes": [
+      "gluten",
+      "soy",
+      "sesame"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:korean_marinade",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "haemul-pajeon",
+   "fingerprint": "347bd4b93c3fca7ea86037aae194c9332f332f5e7c62135fce4a034b2dd0b3f9",
+   "record": {
+    "id": "haemul-pajeon",
+    "name": "Seafood scallion pancake (haemul pajeon)",
+    "aliases": [
+     "pajeon",
+     "korean seafood pancake",
+     "haemul pajun"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.5,
+     "afternoon": 0.4,
+     "dinner": 1,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 1,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "soft",
+     "chewy"
+    ],
+    "proteins": [
+     "shellfish",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "wheat_flour",
+     "rice_flour",
+     "egg",
+     "scallion",
+     "shrimp",
+     "squid",
+     "clam",
+     "onion",
+     "vegetable_oil",
+     "soy_sauce",
+     "rice_vinegar",
+     "gochugaru"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "milk",
+     "buttermilk",
+     "pancake_batter",
+     "waffle_batter",
+     "butter"
+    ],
+    "claims": [
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "pajeon",
+     "alt": [
+      "seafood pancake",
+      "korean pancake"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/haemul-pajeon",
+    "blurb": "Crisp-edged pancake full of scallions, shrimp and squid with a soy dipping sauce",
+    "sometimes": [
+     "anchovy_broth"
+    ]
+   },
+   "ingredients": {
+    "anchovy_broth": {
+     "id": "anchovy_broth",
+     "name": "Anchovy broth",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "shellfish"
+     ],
+     "notes": "Korean anchovy stock. Many kitchens use a stock powder or pack (CJ Dasida, Chungjungone, Yuksu Time) that adds shrimp or oyster, soy, wheat and some milk, so those are may-contains."
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "clam": {
+     "id": "clam",
+     "name": "Clam",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "gochugaru": {
+     "id": "gochugaru",
+     "name": "Gochugaru",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pancake_batter": {
+     "id": "pancake_batter",
+     "name": "Pancake batter",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Krusteaz professional mix lists soy flour, Bisquick mixes declare soy."
+    },
+    "rice_flour": {
+     "id": "rice_flour",
+     "name": "Rice flour",
+     "classes": []
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "squid": {
+     "id": "squid",
+     "name": "Squid (calamari)",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ],
+     "notes": "Mollusc. The shellfish class covers molluscs as well as crustaceans."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "waffle_batter": {
+     "id": "waffle_batter",
+     "name": "Waffle batter",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Bisquick pancake and waffle mixes declare soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:pancakes",
+    "hidden:korean_jeon_anchovy"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "contains",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "hotteok",
+   "fingerprint": "5bc6130c1ab54ddf3c49a841dde6d237736291a8b877eae3ba8ffc8a1b21d76e",
+   "record": {
+    "id": "hotteok",
+    "name": "Hotteok (sweet pancake)",
+    "aliases": [
+     "korean sweet pancake",
+     "brown sugar pancake"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "breakfast": 0.2,
+     "afternoon": 1,
+     "dinner": 0.3,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "crispy",
+     "sticky"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.7
+    },
+    "popularity": 0.4,
+    "availability": 2,
+    "ingredients": [
+     "wheat_flour",
+     "sweet_rice_flour",
+     "milk",
+     "sugar",
+     "brown_sugar",
+     "cinnamon",
+     "walnut",
+     "peanut",
+     "sesame_seed",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "egg"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "egg",
+     "pancake_batter",
+     "waffle_batter",
+     "butter",
+     "vanilla_extract"
+    ],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "hotteok",
+     "alt": [
+      "korean sweet pancake",
+      "korean pancake"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/hotteok",
+    "blurb": "Yeasted pancake pan-fried and filled with melting brown sugar, cinnamon and nuts"
+   },
+   "ingredients": {
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "pancake_batter": {
+     "id": "pancake_batter",
+     "name": "Pancake batter",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Krusteaz professional mix lists soy flour, Bisquick mixes declare soy."
+    },
+    "peanut": {
+     "id": "peanut",
+     "name": "Peanut",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "sweet_rice_flour": {
+     "id": "sweet_rice_flour",
+     "name": "Sweet rice flour",
+     "classes": []
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "waffle_batter": {
+     "id": "waffle_batter",
+     "name": "Waffle batter",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Bisquick pancake and waffle mixes declare soy."
+    },
+    "walnut": {
+     "id": "walnut",
+     "name": "Walnut",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:pancakes",
+    "hidden:dessert_vanilla",
+    "equipment:griddle"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "crossContact",
+    "peanut": "contains",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "japchae",
+   "fingerprint": "4dc24a18b91eb60c4d32a6177e06f5ee3f1cee5aaf39888581d8d5d07e76b7f7",
+   "record": {
+    "id": "japchae",
+    "name": "Japchae",
+    "aliases": [
+     "glass noodles",
+     "korean glass noodle stir fry"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "side",
+    "format": "noodles",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "chewy",
+     "soft",
+     "sticky"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "glass_noodle",
+     "beef",
+     "spinach",
+     "carrot",
+     "onion",
+     "mushroom",
+     "bell_pepper",
+     "soy_sauce",
+     "sesame_oil",
+     "sugar",
+     "garlic",
+     "sesame_seed",
+     "vegetable_oil",
+     "egg"
+    ],
+    "sometimes": [
+     "mirin"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [
+     {
+      "remove": "beef",
+      "note": "Most places will leave out the beef."
+     }
+    ],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "japchae",
+     "alt": [
+      "korean glass noodles"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/japchae",
+    "blurb": "Sweet potato noodles stir-fried with beef and vegetables in soy and sesame oil"
+   },
+   "ingredients": {
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "glass_noodle": {
+     "id": "glass_noodle",
+     "name": "Glass noodle",
+     "classes": [],
+     "notes": "Mung bean or sweet potato starch."
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "spinach": {
+     "id": "spinach",
+     "name": "Spinach",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:korean_marinade",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "adaptable",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "adaptable",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "kimbap",
+   "fingerprint": "020d678f06b921e6e14de24da130a0038d98369a18c8be1fa4e3655f8f7ded1b",
+   "record": {
+    "id": "kimbap",
+    "name": "Kimbap",
+    "aliases": [
+     "gimbap",
+     "korean seaweed rice roll"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 0.2,
+     "lunch": 1,
+     "afternoon": 0.5,
+     "dinner": 0.5
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "chewy"
+    ],
+    "proteins": [
+     "egg",
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.65,
+    "availability": 4,
+    "ingredients": [
+     "white_rice",
+     "nori",
+     "egg",
+     "ham",
+     "fish_cake",
+     "pickled_radish",
+     "carrot",
+     "spinach",
+     "cucumber",
+     "sesame_oil",
+     "sesame_seed",
+     "soy_sauce",
+     "salt"
+    ],
+    "sometimes": [
+     "imitation_crab"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "kimbap",
+     "alt": [
+      "gimbap",
+      "korean seaweed rice rolls"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/kimbap",
+    "blurb": "Seaweed rolls of rice, egg, ham, pickled radish and vegetables"
+   },
+   "ingredients": {
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "fish_cake": {
+     "id": "fish_cake",
+     "name": "Fish cake",
+     "classes": [
+      "gluten",
+      "egg",
+      "fish",
+      "animal_product"
+     ],
+     "mayContain": [
+      "shellfish"
+     ],
+     "notes": "Kamaboko, eomuk, fish balls: fish paste usually bound with wheat starch and egg white. Many Korean eomuk add squid or shrimp (Maangchi's recipe uses both; a Samjin fish cake pack comes with shrimp); labels vary, so shellfish is a may-contain."
+    },
+    "ham": {
+     "id": "ham",
+     "name": "Ham",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "imitation_crab": {
+     "id": "imitation_crab",
+     "name": "Imitation crab",
+     "classes": [
+      "gluten",
+      "egg",
+      "soy",
+      "fish",
+      "shellfish",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Surimi (kanikama): fish with wheat starch, egg white, often crab extract and soy; most US brands add mirin, sake or rice wine."
+    },
+    "nori": {
+     "id": "nori",
+     "name": "Nori",
+     "classes": []
+    },
+    "pickled_radish": {
+     "id": "pickled_radish",
+     "name": "Pickled radish",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "spinach": {
+     "id": "spinach",
+     "name": "Spinach",
+     "classes": []
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:korean_sesame"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "kimchi-fried-rice",
+   "fingerprint": "039445791f799cd3678bb821527383d3336e7ee2c0c4258dd791ed49acec1012",
+   "record": {
+    "id": "kimchi-fried-rice",
+    "name": "Kimchi fried rice",
+    "aliases": [
+     "kimchi bokkeumbap"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "rice",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8,
+     "late": 0.6
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "sticky",
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "pork",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "white_rice",
+     "kimchi",
+     "pork",
+     "egg",
+     "gochujang",
+     "gochugaru",
+     "soy_sauce",
+     "sesame_oil",
+     "scallion",
+     "onion",
+     "vegetable_oil",
+     "seasoned_laver",
+     "sesame_seed",
+     "sugar"
+    ],
+    "sometimes": [
+     "butter",
+     "mirin"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "kimchi fried rice",
+     "alt": [
+      "kimchi bokkeumbap"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/kimchi-fried-rice",
+    "blurb": "Rice wok-fried with kimchi and pork, topped with a fried egg",
+    "crossContactChecked": [
+     "wok"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "gochugaru": {
+     "id": "gochugaru",
+     "name": "Gochugaru",
+     "classes": []
+    },
+    "gochujang": {
+     "id": "gochujang",
+     "name": "Gochujang",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Most brands contain wheat or barley."
+    },
+    "kimchi": {
+     "id": "kimchi",
+     "name": "Kimchi",
+     "classes": [
+      "fish",
+      "shellfish",
+      "animal_product"
+     ],
+     "notes": "Napa cabbage kimchi is made with fish sauce and salted shrimp."
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pork": {
+     "id": "pork",
+     "name": "Pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "seasoned_laver": {
+     "id": "seasoned_laver",
+     "name": "Seasoned laver",
+     "classes": [
+      "soy",
+      "sesame"
+     ],
+     "notes": "Gim: seaweed with sesame oil and salt; some brands add soy."
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:kimchi_dish",
+    "hidden:fried_rice",
+    "hidden:korean_pork_wine",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "kimchi-jjigae",
+   "fingerprint": "df3a8f2be9dd8f690e97656d4545e463430c24757badd92c427b0f467dbd6134",
+   "record": {
+    "id": "kimchi-jjigae",
+    "name": "Kimchi jjigae",
+    "aliases": [
+     "kimchi stew",
+     "kimchi soup"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "soup",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "soupy",
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "pork",
+     "tofu"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "kimchi",
+     "pork_belly",
+     "tofu",
+     "onion",
+     "scallion",
+     "gochugaru",
+     "gochujang",
+     "garlic",
+     "sesame_oil",
+     "anchovy_broth",
+     "vegetable_oil",
+     "sugar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "kimchi jjigae",
+     "alt": [
+      "kimchi stew",
+      "kimchi soup"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/kimchi-jjigae",
+    "blurb": "Fermented kimchi simmered with pork and tofu in a hot red broth",
+    "sometimes": [
+     "rice_wine"
+    ]
+   },
+   "ingredients": {
+    "anchovy_broth": {
+     "id": "anchovy_broth",
+     "name": "Anchovy broth",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "shellfish"
+     ],
+     "notes": "Korean anchovy stock. Many kitchens use a stock powder or pack (CJ Dasida, Chungjungone, Yuksu Time) that adds shrimp or oyster, soy, wheat and some milk, so those are may-contains."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "gochugaru": {
+     "id": "gochugaru",
+     "name": "Gochugaru",
+     "classes": []
+    },
+    "gochujang": {
+     "id": "gochujang",
+     "name": "Gochujang",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Most brands contain wheat or barley."
+    },
+    "kimchi": {
+     "id": "kimchi",
+     "name": "Kimchi",
+     "classes": [
+      "fish",
+      "shellfish",
+      "animal_product"
+     ],
+     "notes": "Napa cabbage kimchi is made with fish sauce and salted shrimp."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pork_belly": {
+     "id": "pork_belly",
+     "name": "Pork belly",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "rice_wine": {
+     "id": "rice_wine",
+     "name": "Rice wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "tofu": {
+     "id": "tofu",
+     "name": "Tofu",
+     "classes": [
+      "soy"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:kimchi_dish",
+    "hidden:soup_stock",
+    "hidden:korean_pork_wine"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "korean-corn-dog",
+   "fingerprint": "f4489c95403832c65f92ac1b06244d6211150d00c86ed8c3a59f205c75355154",
+   "record": {
+    "id": "korean-corn-dog",
+    "name": "Korean corn dog",
+    "aliases": [
+     "hot dog korean",
+     "korean street corn dog",
+     "cheese corn dog"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "afternoon": 0.9,
+     "dinner": 0.4,
+     "late": 0.8,
+     "lunch": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "chewy",
+     "juicy"
+    ],
+    "proteins": [
+     "pork",
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.65,
+    "availability": 3,
+    "ingredients": [
+     "hot_dog",
+     "mozzarella",
+     "wheat_flour",
+     "sweet_rice_flour",
+     "egg",
+     "milk",
+     "panko",
+     "sugar",
+     "vegetable_oil",
+     "ketchup",
+     "yellow_mustard"
+    ],
+    "mayContain": [
+     "soy"
+    ],
+    "crossContact": [
+     "shellfish",
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "korean corn dog",
+     "alt": [
+      "korean hot dog",
+      "hotdog korean"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/korean-corn-dog",
+    "blurb": "Sausage and mozzarella on a stick, battered, breaded, fried and sugared"
+   },
+   "ingredients": {
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "hot_dog": {
+     "id": "hot_dog",
+     "name": "Hot dog",
+     "classes": [
+      "meat",
+      "poultry",
+      "pork",
+      "beef",
+      "animal_product"
+     ],
+     "notes": "Blends of beef, pork and chicken vary; all three marked."
+    },
+    "ketchup": {
+     "id": "ketchup",
+     "name": "Ketchup",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "mozzarella": {
+     "id": "mozzarella",
+     "name": "Mozzarella",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Imported Italian and buffalo mozzarella may be set with calf rennet; most US mozzarella uses microbial or fermentation-made chymosin."
+    },
+    "panko": {
+     "id": "panko",
+     "name": "Panko",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "sweet_rice_flour": {
+     "id": "sweet_rice_flour",
+     "name": "Sweet rice flour",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "yellow_mustard": {
+     "id": "yellow_mustard",
+     "name": "Yellow mustard",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "korean-fried-chicken",
+   "fingerprint": "353d8cfd214c652ca91caec8d48bfb91b26359ef1595953713652bff7f36b45f",
+   "record": {
+    "id": "korean-fried-chicken",
+    "name": "Korean fried chicken",
+    "aliases": [
+     "KFC",
+     "yangnyeom chicken",
+     "korean chicken wings"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.5,
+     "afternoon": 0.4,
+     "dinner": 1,
+     "late": 0.7
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "crunchy",
+     "juicy",
+     "sticky"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.85,
+    "availability": 5,
+    "ingredients": [
+     "chicken",
+     "wheat_flour",
+     "cornstarch",
+     "potato_starch",
+     "egg",
+     "vegetable_oil",
+     "gochujang",
+     "soy_sauce",
+     "garlic",
+     "ginger",
+     "sugar",
+     "corn_syrup",
+     "rice_vinegar",
+     "sesame_seed",
+     "pickled_radish"
+    ],
+    "sometimes": [
+     "peanut",
+     "mirin"
+    ],
+    "mayContain": [
+     "dairy"
+    ],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "korean fried chicken",
+     "alt": [
+      "korean chicken wings",
+      "korean fried chicken wings"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/korean-fried-chicken",
+    "blurb": "Twice-fried crackly chicken tossed in a sweet-spicy or soy-garlic glaze"
+   },
+   "ingredients": {
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "corn_syrup": {
+     "id": "corn_syrup",
+     "name": "Corn syrup",
+     "classes": []
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "gochujang": {
+     "id": "gochujang",
+     "name": "Gochujang",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Most brands contain wheat or barley."
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "peanut": {
+     "id": "peanut",
+     "name": "Peanut",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "pickled_radish": {
+     "id": "pickled_radish",
+     "name": "Pickled radish",
+     "classes": []
+    },
+    "potato_starch": {
+     "id": "potato_starch",
+     "name": "Potato starch",
+     "classes": []
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:korean_fried_chicken",
+    "hidden:fried_coated",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mandu",
+   "fingerprint": "083da2ddbb0ada17d7bc39fb408167b9ce472ba3cb0d4cf0244e52203a755162",
+   "record": {
+    "id": "mandu",
+    "name": "Mandu (Korean dumplings)",
+    "aliases": [
+     "korean dumplings",
+     "gun mandu",
+     "mandoo"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.7,
+     "afternoon": 0.4,
+     "dinner": 0.8,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "chewy",
+     "juicy",
+     "crispy"
+    ],
+    "proteins": [
+     "pork",
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "dumpling_wrapper",
+     "ground_pork",
+     "ground_beef",
+     "tofu",
+     "glass_noodle",
+     "napa_cabbage",
+     "chive",
+     "garlic",
+     "ginger",
+     "soy_sauce",
+     "sesame_oil",
+     "vegetable_oil",
+     "rice_vinegar",
+     "scallion"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "fish_free",
+     "shellfish_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "korean dumplings",
+     "alt": [
+      "mandu",
+      "mandoo"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/mandu",
+    "blurb": "Pork and beef dumplings with tofu and glass noodles, steamed or pan-fried",
+    "sometimes": [
+     "rice_wine"
+    ]
+   },
+   "ingredients": {
+    "chive": {
+     "id": "chive",
+     "name": "Chive",
+     "classes": []
+    },
+    "dumpling_wrapper": {
+     "id": "dumpling_wrapper",
+     "name": "Dumpling wrapper",
+     "classes": [
+      "gluten"
+     ],
+     "base": true
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "glass_noodle": {
+     "id": "glass_noodle",
+     "name": "Glass noodle",
+     "classes": [],
+     "notes": "Mung bean or sweet potato starch."
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "napa_cabbage": {
+     "id": "napa_cabbage",
+     "name": "Napa cabbage",
+     "classes": []
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "rice_wine": {
+     "id": "rice_wine",
+     "name": "Rice wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tofu": {
+     "id": "tofu",
+     "name": "Tofu",
+     "classes": [
+      "soy"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:dumplings",
+    "hidden:asian_filling_wine",
+    "hidden:korean_pork_wine"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "naengmyeon",
+   "fingerprint": "480cc72535407c4a8421189eac90356bb3d61d9ffb2f10f95d2c098106fe424f",
+   "record": {
+    "id": "naengmyeon",
+    "name": "Naengmyeon (cold noodles)",
+    "aliases": [
+     "mul naengmyeon",
+     "korean cold buckwheat noodles",
+     "cold noodle soup"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "noodle_soup",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 1,
+     "rich": 1,
+     "fresh": 4,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "chewy",
+     "soupy"
+    ],
+    "proteins": [
+     "beef",
+     "egg"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.6
+    },
+    "popularity": 0.45,
+    "availability": 3,
+    "ingredients": [
+     "naengmyeon_noodle",
+     "beef_stock",
+     "beef_brisket",
+     "egg",
+     "cucumber",
+     "pickled_radish",
+     "rice_vinegar",
+     "sugar",
+     "yellow_mustard",
+     "sesame_seed",
+     "sesame_oil",
+     "soy_sauce",
+     "salt"
+    ],
+    "sometimes": [
+     "naengmyeon_broth",
+     "fish_sauce",
+     "chicken_stock"
+    ],
+    "mayContain": [
+     "alcohol"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "sesame_paste",
+     "tahini",
+     "peanut",
+     "peanut_butter",
+     "chili_oil"
+    ],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "naengmyeon",
+     "alt": [
+      "korean cold noodles",
+      "mul naengmyeon"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/naengmyeon",
+    "blurb": "Chewy chilled noodles in icy tangy beef broth with cucumber, egg and brisket"
+   },
+   "ingredients": {
+    "beef_brisket": {
+     "id": "beef_brisket",
+     "name": "Beef brisket",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "beef_stock": {
+     "id": "beef_stock",
+     "name": "Beef stock",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "chili_oil": {
+     "id": "chili_oil",
+     "name": "Chili oil",
+     "classes": [
+      "peanut",
+      "soy",
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Chili oils and crisps often contain soybeans, peanuts or sesame."
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "fish_sauce": {
+     "id": "fish_sauce",
+     "name": "Fish sauce",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "naengmyeon_broth": {
+     "id": "naengmyeon_broth",
+     "name": "Packaged naengmyeon broth",
+     "classes": [],
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "shellfish",
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "notes": "Packaged cold-noodle broth (naengmyeon yuksu), which many US restaurants use. Labels vary: Nongshim's lists beef, milk, wheat and soy; a DaeRim broth lists squid, oyster and shrimp extracts. All are may-contains. Neither label lists fish or alcohol."
+    },
+    "naengmyeon_noodle": {
+     "id": "naengmyeon_noodle",
+     "name": "Naengmyeon noodle",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Buckwheat noodles with wheat flour and starch."
+    },
+    "peanut": {
+     "id": "peanut",
+     "name": "Peanut",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "peanut_butter": {
+     "id": "peanut_butter",
+     "name": "Peanut butter",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "pickled_radish": {
+     "id": "pickled_radish",
+     "name": "Pickled radish",
+     "classes": []
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_paste": {
+     "id": "sesame_paste",
+     "name": "Sesame paste",
+     "classes": [
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Chinese toasted sesame paste."
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "tahini": {
+     "id": "tahini",
+     "name": "Tahini",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "yellow_mustard": {
+     "id": "yellow_mustard",
+     "name": "Yellow mustard",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:soup_stock",
+    "hidden:dan_dan",
+    "hidden:noodle_broth_chicken"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "mayContain",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "patbingsu",
+   "fingerprint": "1ef83a347bcd8bef1894c52a7f055027290ab58b7c67aed85e66e62a6c9c446c",
+   "record": {
+    "id": "patbingsu",
+    "name": "Bingsu (shaved milk ice)",
+    "aliases": [
+     "bingsu",
+     "patbingsu",
+     "korean shaved ice",
+     "red bean bingsu"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "dessert",
+    "format": "bowl",
+    "slots": {
+     "afternoon": 1,
+     "dinner": 0.3,
+     "late": 0.6
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "creamy",
+     "chewy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.6
+    },
+    "popularity": 0.55,
+    "availability": 3,
+    "ingredients": [
+     "shaved_snow",
+     "adzuki_bean",
+     "sugar",
+     "condensed_milk",
+     "tteok",
+     "mochi",
+     "ice_cream",
+     "strawberry",
+     "vanilla_extract"
+    ],
+    "mayContain": [
+     "tree_nut"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "fish_free",
+     "shellfish_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "bingsu",
+     "alt": [
+      "patbingsu",
+      "korean shaved ice"
+     ],
+     "fallback": "bingsu"
+    },
+    "imageKey": "dish/patbingsu",
+    "blurb": "Shaved milk ice with sweet red beans, rice cakes and condensed milk",
+    "sometimes": [
+     "peanut"
+    ]
+   },
+   "ingredients": {
+    "adzuki_bean": {
+     "id": "adzuki_bean",
+     "name": "Adzuki bean",
+     "classes": [],
+     "notes": "Whole sweetened red beans; the paste is red_bean_paste."
+    },
+    "condensed_milk": {
+     "id": "condensed_milk",
+     "name": "Condensed milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "ice_cream": {
+     "id": "ice_cream",
+     "name": "Ice cream",
+     "classes": [
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "soy"
+     ],
+     "notes": "Custard-style bases contain egg; many brands do. Soft-serve mixes (Frostline) and chocolate ice creams often list soy lecithin."
+    },
+    "mochi": {
+     "id": "mochi",
+     "name": "Mochi",
+     "classes": []
+    },
+    "peanut": {
+     "id": "peanut",
+     "name": "Peanut",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "shaved_snow": {
+     "id": "shaved_snow",
+     "name": "Shaved snow (milk ice)",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Taiwanese snow ice: sweetened milk frozen and shaved into ribbons."
+    },
+    "strawberry": {
+     "id": "strawberry",
+     "name": "Strawberry",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "tteok": {
+     "id": "tteok",
+     "name": "Tteok (rice cakes)",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Korean rice cakes; many tteokbokki shops use wheat rice cakes (mil-tteok)."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "ramyeon",
+   "fingerprint": "c6d4747a68a94d6b8db2544b471eb3ece84c66fd2e9e796251ae35642184cfef",
+   "record": {
+    "id": "ramyeon",
+    "name": "Ramyeon",
+    "aliases": [
+     "korean ramen",
+     "korean instant noodles",
+     "ramyun"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "noodle_soup",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.7,
+     "late": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "soupy"
+    ],
+    "proteins": [
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 4,
+    "ingredients": [
+     "wheat_noodle",
+     "beef_bouillon",
+     "gochugaru",
+     "egg",
+     "scallion",
+     "garlic",
+     "sesame_oil"
+    ],
+    "sometimes": [
+     "anchovy",
+     "squid",
+     "mussel"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "pork_bone_broth",
+     "chicken_stock",
+     "asian_chicken_stock",
+     "beef_bone_broth",
+     "dashi",
+     "fish_stock",
+     "seafood_stock",
+     "dashi_scratch",
+     "ramen_noodle",
+     "soy_sauce",
+     "miso",
+     "tare"
+    ],
+    "claims": [
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "korean ramen",
+     "alt": [
+      "ramyeon",
+      "korean ramyun"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/ramyeon",
+    "blurb": "Spicy instant-style wheat noodles in red broth with egg and scallion"
+   },
+   "ingredients": {
+    "anchovy": {
+     "id": "anchovy",
+     "name": "Anchovy",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "beef_bone_broth": {
+     "id": "beef_bone_broth",
+     "name": "Beef bone broth",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "fish"
+     ],
+     "notes": "Beef bone broth (pho, gomtang, seolleongtang). Bases list soy and wheat (Minor's), some milk (Better Than Bouillon); pho bases add fish sauce (Quoc Viet). All may-contains; a pho dish lists fish sauce itself."
+    },
+    "beef_bouillon": {
+     "id": "beef_bouillon",
+     "name": "Beef bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Commercial beef base or cube; most contain wheat, soy or milk. All marked."
+    },
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "dashi": {
+     "id": "dashi",
+     "name": "Dashi",
+     "classes": [
+      "dairy",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Instant dashi (Hondashi and similar), the restaurant norm, lists lactose; marked dairy. Use dashi_scratch only for kitchens known to make dashi from kombu and bonito."
+    },
+    "dashi_scratch": {
+     "id": "dashi_scratch",
+     "name": "Scratch dashi",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Kombu and bonito dashi made in house. Use only when the kitchen is known to make its own."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "fish_stock": {
+     "id": "fish_stock",
+     "name": "Fish stock",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "gochugaru": {
+     "id": "gochugaru",
+     "name": "Gochugaru",
+     "classes": []
+    },
+    "miso": {
+     "id": "miso",
+     "name": "Miso",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Some misos use barley. Added ethanol in some brands is not counted as alcohol (see halal note)."
+    },
+    "mussel": {
+     "id": "mussel",
+     "name": "Mussel",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "pork_bone_broth": {
+     "id": "pork_bone_broth",
+     "name": "Pork bone broth",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "sesame"
+     ],
+     "notes": "Pork bone broth (tonkotsu, Chinese soups). Foodservice tonkotsu bases list wheat and soy, most add sesame oil (Kikkoman, Lee Kum Kee), and creamy ones add milk (Wakou), so those are may-contains."
+    },
+    "ramen_noodle": {
+     "id": "ramen_noodle",
+     "name": "Ramen noodle",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Wheat with kansui; some brands add egg."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "seafood_stock": {
+     "id": "seafood_stock",
+     "name": "Seafood stock",
+     "classes": [
+      "fish",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Usually shrimp or lobster shells and fish. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "squid": {
+     "id": "squid",
+     "name": "Squid (calamari)",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ],
+     "notes": "Mollusc. The shellfish class covers molluscs as well as crustaceans."
+    },
+    "tare": {
+     "id": "tare",
+     "name": "Tare",
+     "classes": [
+      "gluten",
+      "soy",
+      "alcohol"
+     ],
+     "base": true,
+     "notes": "Yakitori and ramen seasoning: soy sauce, mirin, sake."
+    },
+    "wheat_noodle": {
+     "id": "wheat_noodle",
+     "name": "Wheat noodle",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hand-pulled, knife-cut and biang biang noodles."
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:ramen",
+    "hidden:soup_stock"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "samgyeopsal",
+   "fingerprint": "e1513b5b6f0d89d13d89c15c70272de8cfa9c5a962aefa4a67a361998936e1c2",
+   "record": {
+    "id": "samgyeopsal",
+    "name": "Samgyeopsal (grilled pork belly)",
+    "aliases": [
+     "korean pork belly bbq",
+     "pork belly bbq"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.3,
+     "dinner": 1,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 0,
+     "comfort": 3,
+     "price": 3
+    },
+    "textures": [
+     "crispy",
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.55,
+    "availability": 3,
+    "ingredients": [
+     "pork_belly",
+     "sesame_oil",
+     "salt",
+     "lettuce",
+     "ssamjang",
+     "garlic",
+     "scallion",
+     "kimchi",
+     "soy_sauce",
+     "gochugaru",
+     "rice_vinegar",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "rice_wine",
+     "mirin"
+    ],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "samgyeopsal",
+     "alt": [
+      "korean pork belly",
+      "korean bbq"
+     ],
+     "fallback": "korean bbq"
+    },
+    "imageKey": "dish/samgyeopsal",
+    "blurb": "Pork belly grilled at the table, wrapped in lettuce with garlic and ssamjang",
+    "crossContactChecked": [
+     "grill"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "gochugaru": {
+     "id": "gochugaru",
+     "name": "Gochugaru",
+     "classes": []
+    },
+    "kimchi": {
+     "id": "kimchi",
+     "name": "Kimchi",
+     "classes": [
+      "fish",
+      "shellfish",
+      "animal_product"
+     ],
+     "notes": "Napa cabbage kimchi is made with fish sauce and salted shrimp."
+    },
+    "lettuce": {
+     "id": "lettuce",
+     "name": "Lettuce",
+     "classes": []
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "pork_belly": {
+     "id": "pork_belly",
+     "name": "Pork belly",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "rice_wine": {
+     "id": "rice_wine",
+     "name": "Rice wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "ssamjang": {
+     "id": "ssamjang",
+     "name": "Ssamjang",
+     "classes": [
+      "gluten",
+      "soy",
+      "sesame"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:korean_pork_wine",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "sundubu-jjigae",
+   "fingerprint": "f2ebbc54c8c0ce21e68600653241f6e6ab97d0d7d12848a37db033a83e675c25",
+   "record": {
+    "id": "sundubu-jjigae",
+    "name": "Sundubu jjigae (soft tofu stew)",
+    "aliases": [
+     "soon tofu",
+     "soondubu",
+     "soft tofu stew"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "soup",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "soupy",
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "tofu",
+     "egg",
+     "shellfish"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.75,
+    "availability": 4,
+    "ingredients": [
+     "silken_tofu",
+     "egg",
+     "clam",
+     "shrimp",
+     "ground_pork",
+     "gochugaru",
+     "anchovy_broth",
+     "onion",
+     "scallion",
+     "garlic",
+     "soy_sauce",
+     "sesame_oil",
+     "vegetable_oil",
+     "zucchini"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "rice_wine",
+     "mirin"
+    ],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "soondubu",
+     "alt": [
+      "soft tofu stew",
+      "sundubu"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/sundubu-jjigae",
+    "blurb": "Bubbling stew of silken tofu, seafood and egg in a spicy broth",
+    "sometimes": [
+     "ground_beef"
+    ]
+   },
+   "ingredients": {
+    "anchovy_broth": {
+     "id": "anchovy_broth",
+     "name": "Anchovy broth",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "shellfish"
+     ],
+     "notes": "Korean anchovy stock. Many kitchens use a stock powder or pack (CJ Dasida, Chungjungone, Yuksu Time) that adds shrimp or oyster, soy, wheat and some milk, so those are may-contains."
+    },
+    "clam": {
+     "id": "clam",
+     "name": "Clam",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "gochugaru": {
+     "id": "gochugaru",
+     "name": "Gochugaru",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "rice_wine": {
+     "id": "rice_wine",
+     "name": "Rice wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "silken_tofu": {
+     "id": "silken_tofu",
+     "name": "Silken tofu",
+     "classes": [
+      "soy"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "zucchini": {
+     "id": "zucchini",
+     "name": "Zucchini",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:soup_stock",
+    "hidden:korean_pork_wine",
+    "hidden:ground_pork_blend"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "mayContain",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tteokbokki",
+   "fingerprint": "6f864ba87be069767f58d119777d271c212c738d848def60375410aa2113a105",
+   "record": {
+    "id": "tteokbokki",
+    "name": "Tteokbokki",
+    "aliases": [
+     "topokki",
+     "spicy rice cakes",
+     "ddukbokki"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "main",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.6,
+     "afternoon": 0.8,
+     "dinner": 0.8,
+     "late": 0.9
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "saucy",
+     "sticky"
+    ],
+    "proteins": [
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "tteok",
+     "fish_cake",
+     "anchovy_broth",
+     "gochujang",
+     "gochugaru",
+     "sugar",
+     "corn_syrup",
+     "soy_sauce",
+     "garlic",
+     "scallion",
+     "egg",
+     "cabbage",
+     "sesame_seed"
+    ],
+    "sometimes": [
+     "dried_shrimp"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "tteokbokki",
+     "alt": [
+      "spicy rice cakes",
+      "topokki"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/tteokbokki",
+    "blurb": "Chewy rice cakes and fish cakes in a sweet, spicy gochujang sauce"
+   },
+   "ingredients": {
+    "anchovy_broth": {
+     "id": "anchovy_broth",
+     "name": "Anchovy broth",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "shellfish"
+     ],
+     "notes": "Korean anchovy stock. Many kitchens use a stock powder or pack (CJ Dasida, Chungjungone, Yuksu Time) that adds shrimp or oyster, soy, wheat and some milk, so those are may-contains."
+    },
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "corn_syrup": {
+     "id": "corn_syrup",
+     "name": "Corn syrup",
+     "classes": []
+    },
+    "dried_shrimp": {
+     "id": "dried_shrimp",
+     "name": "Dried shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "fish_cake": {
+     "id": "fish_cake",
+     "name": "Fish cake",
+     "classes": [
+      "gluten",
+      "egg",
+      "fish",
+      "animal_product"
+     ],
+     "mayContain": [
+      "shellfish"
+     ],
+     "notes": "Kamaboko, eomuk, fish balls: fish paste usually bound with wheat starch and egg white. Many Korean eomuk add squid or shrimp (Maangchi's recipe uses both; a Samjin fish cake pack comes with shrimp); labels vary, so shellfish is a may-contain."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "gochugaru": {
+     "id": "gochugaru",
+     "name": "Gochugaru",
+     "classes": []
+    },
+    "gochujang": {
+     "id": "gochujang",
+     "name": "Gochujang",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Most brands contain wheat or barley."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "tteok": {
+     "id": "tteok",
+     "name": "Tteok (rice cakes)",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Korean rice cakes; many tteokbokki shops use wheat rice cakes (mil-tteok)."
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:tteokbokki"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "yachaejeon",
+   "fingerprint": "8bd96708e00d2dba4e49f86cc248594268a3acdab57dbb22366d879b5048e616",
+   "record": {
+    "id": "yachaejeon",
+    "name": "Vegetable pancake (yachaejeon)",
+    "aliases": [
+     "korean vegetable pancake",
+     "yachae buchimgae"
+    ],
+    "cuisines": [
+     "korean"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.5,
+     "afternoon": 0.4,
+     "dinner": 0.9,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 1,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 4,
+    "ingredients": [
+     "wheat_flour",
+     "egg",
+     "zucchini",
+     "carrot",
+     "onion",
+     "scallion",
+     "vegetable_oil",
+     "soy_sauce",
+     "rice_vinegar",
+     "gochugaru"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "milk",
+     "buttermilk",
+     "pancake_batter",
+     "waffle_batter",
+     "butter"
+    ],
+    "claims": [
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "korean vegetable pancake",
+     "alt": [
+      "yachaejeon",
+      "korean pancake"
+     ],
+     "fallback": "korean"
+    },
+    "imageKey": "dish/yachaejeon",
+    "blurb": "Pan-fried batter pancake with zucchini, carrot and onion and a soy dip",
+    "sometimes": [
+     "anchovy_broth"
+    ],
+    "crossContactChecked": [
+     "griddle"
+    ]
+   },
+   "ingredients": {
+    "anchovy_broth": {
+     "id": "anchovy_broth",
+     "name": "Anchovy broth",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "shellfish"
+     ],
+     "notes": "Korean anchovy stock. Many kitchens use a stock powder or pack (CJ Dasida, Chungjungone, Yuksu Time) that adds shrimp or oyster, soy, wheat and some milk, so those are may-contains."
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "gochugaru": {
+     "id": "gochugaru",
+     "name": "Gochugaru",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pancake_batter": {
+     "id": "pancake_batter",
+     "name": "Pancake batter",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Krusteaz professional mix lists soy flour, Bisquick mixes declare soy."
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "waffle_batter": {
+     "id": "waffle_batter",
+     "name": "Waffle batter",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Bisquick pancake and waffle mixes declare soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "zucchini": {
+     "id": "zucchini",
+     "name": "Zucchini",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "korean": [
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:pancakes",
+    "hidden:korean_jeon_anchovy",
+    "equipment:griddle"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

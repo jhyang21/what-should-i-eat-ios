@@ -28,8 +28,9 @@
       "id": "alfredo_sauce",
       "name": "Alfredo sauce",
       "classes": ["gluten", "dairy", "animal_product", "animal_rennet"],
+      "mayContain": ["alcohol"],
       "base": true,
-      "notes": "Butter, cream and parmesan (animal rennet); some kitchens thicken it with flour."
+      "notes": "Butter, cream and parmesan (animal rennet); some kitchens thicken it with flour or start it with white wine."
     },
     {
       "id": "alligator",
@@ -57,7 +58,13 @@
       "mayContain": ["gluten", "dairy", "soy", "shellfish"],
       "notes": "Korean anchovy stock. Many kitchens use a stock powder or pack (CJ Dasida, Chungjungone, Yuksu Time) that adds shrimp or oyster, soy, wheat and some milk, so those are may-contains."
     },
-    {"id": "andouille", "name": "Andouille", "classes": ["meat", "pork", "animal_product"]},
+    {
+      "id": "andouille",
+      "name": "Andouille",
+      "classes": ["meat", "pork", "animal_product"],
+      "mayContain": ["beef", "poultry"],
+      "notes": "Cajun smoked pork sausage. Some US brands add beef (Johnsonville) or beef and turkey (Hillshire Farm)."
+    },
     {"id": "angostura_bitters", "name": "Angostura bitters", "classes": ["alcohol"], "notes": "Aromatic bitters, about 45% alcohol."},
     {
       "id": "aperitivo_bitter",
@@ -129,8 +136,9 @@
       "id": "bbq_sauce",
       "name": "BBQ sauce",
       "classes": ["gluten", "fish", "animal_product"],
+      "mayContain": ["alcohol", "soy"],
       "base": true,
-      "notes": "Most contain Worcestershire (anchovy, sometimes malt vinegar) and often honey."
+      "notes": "Most contain Worcestershire (anchovy, sometimes malt vinegar) and often honey. Some house and bottled sauces add bourbon, whiskey or beer, and some glazes add soy sauce (Kraft's teriyaki barbecue sauce lists it)."
     },
     {
       "id": "bean_sprout",
@@ -225,8 +233,8 @@
       "classes": ["gluten", "meat", "pork", "animal_product", "blood"],
       "notes": "Morcilla, boudin noir, black pudding. Pork blood; many contain oats, barley or bread."
     },
-    {"id": "blue_cheese", "name": "Blue cheese", "classes": ["dairy", "animal_product"]},
-    {"id": "blue_cheese_dressing", "name": "Blue cheese dressing", "classes": ["dairy", "egg", "animal_product"]},
+    {"id": "blue_cheese", "name": "Blue cheese", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "French AOP blues such as Roquefort are set with animal rennet; US blues vary by maker."},
+    {"id": "blue_cheese_dressing", "name": "Blue cheese dressing", "classes": ["dairy", "egg", "animal_product"], "mayContain": ["animal_rennet", "soy"], "notes": "Made with blue cheese, which may be set with animal rennet. Kitchens often pour it bottled: a Ken's Chunky Blue Cheese listing declares soybeans (Open Food Facts); Marzetti declares only egg and milk."},
     {"id": "blueberry", "name": "Blueberry", "classes": []},
     {"id": "bok_choy", "name": "Bok choy", "classes": []},
     {"id": "bolillo", "name": "Bolillo", "classes": ["gluten"], "notes": "Mexican roll; some bakeries use lard. Dish authors decide."},
@@ -260,7 +268,7 @@
       "classes": ["meat", "pork", "animal_product"],
       "notes": "Usually pork; chicken versions exist."
     },
-    {"id": "brie", "name": "Brie", "classes": ["dairy", "animal_product"]},
+    {"id": "brie", "name": "Brie", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "French AOP cheeses are set with animal rennet; US-made brie varies by maker."},
     {
       "id": "brioche",
       "name": "Brioche",
@@ -300,7 +308,7 @@
       "classes": ["egg", "fish", "animal_product"],
       "notes": "Special, fry or comeback sauce: mayonnaise, ketchup, often Worcestershire."
     },
-    {"id": "burrata", "name": "Burrata", "classes": ["dairy", "animal_product"]},
+    {"id": "burrata", "name": "Burrata", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "A fresh mozzarella shell; imported Italian burrata and mozzarella may be set with calf rennet."},
     {"id": "butter", "name": "Butter", "classes": ["dairy", "animal_product"], "base": true},
     {"id": "butter_bean", "name": "Butter bean", "classes": []},
     {"id": "buttercream_frosting", "name": "Buttercream frosting", "classes": ["dairy", "animal_product"]},
@@ -326,8 +334,9 @@
       "id": "cake_batter",
       "name": "Cake batter",
       "classes": ["gluten", "dairy", "egg", "animal_product"],
+      "mayContain": ["alcohol"],
       "base": true,
-      "notes": "Butter cake batter: flour, butter, eggs, milk."
+      "notes": "Butter cake batter: flour, butter, eggs, milk, and usually vanilla extract (alcohol)."
     },
     {"id": "calamansi", "name": "Calamansi", "classes": []},
     {"id": "callaloo", "name": "Callaloo", "classes": [], "notes": "Jamaican callaloo: amaranth greens, fresh or canned."},
@@ -515,6 +524,7 @@
       "classes": ["gluten", "dairy", "egg", "soy", "animal_product"],
       "notes": "Typical cookie or cookie crumbs: flour, butter, egg, chocolate (soy lecithin)."
     },
+    {"id": "cooking_spray", "name": "Cooking spray", "classes": ["soy"], "base": true, "notes": "Pan release spray for griddles; PAM original and olive oil sprays list soy lecithin and declare soy."},
     {"id": "cooking_wine", "name": "Cooking wine", "classes": ["alcohol"]},
     {"id": "coriander_seed", "name": "Coriander seed", "classes": []},
     {"id": "corn", "name": "Corn", "classes": []},
@@ -530,7 +540,7 @@
     {"id": "corned_beef", "name": "Corned beef", "classes": ["meat", "beef", "animal_product"]},
     {"id": "cornmeal", "name": "Cornmeal", "classes": []},
     {"id": "cornstarch", "name": "Cornstarch", "classes": []},
-    {"id": "cotija", "name": "Cotija", "classes": ["dairy", "animal_product"]},
+    {"id": "cotija", "name": "Cotija", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Cacique, the market leader, lists animal enzymes; traditional cotija is set with animal rennet."},
     {"id": "couscous", "name": "Couscous", "classes": ["gluten"]},
     {"id": "crab", "name": "Crab", "classes": ["shellfish", "animal_product"]},
     {"id": "crawfish", "name": "Crawfish", "classes": ["shellfish", "animal_product"]},
@@ -539,8 +549,8 @@
     {"id": "crema", "name": "Crema", "classes": ["dairy", "animal_product"], "notes": "Mexican crema."},
     {"id": "creme_fraiche", "name": "Crème fraîche", "classes": ["dairy", "animal_product"]},
     {"id": "crepe", "name": "Crêpe", "classes": ["gluten", "dairy", "egg", "animal_product"], "notes": "Crêpe batter: flour, milk, egg."},
-    {"id": "croissant", "name": "Croissant", "classes": ["gluten", "dairy", "egg", "animal_product"]},
-    {"id": "croutons", "name": "Croutons", "classes": ["gluten", "dairy", "animal_product"]},
+    {"id": "croissant", "name": "Croissant", "classes": ["gluten", "dairy", "egg", "animal_product"], "mayContain": ["soy"], "notes": "Frozen bake-off doughs (Pillsbury) list soy lecithin."},
+    {"id": "croutons", "name": "Croutons", "classes": ["gluten", "dairy", "animal_product"], "mayContain": ["soy"], "notes": "Bagged croutons often list soy: Fresh Gourmet Caesar (soy sauce solids), Fresh Gourmet Italian (hydrolyzed soy protein)."},
     {
       "id": "cuban_bread",
       "name": "Cuban bread",
@@ -669,7 +679,7 @@
       "base": true,
       "notes": "Furu: tofu fermented in rice wine and brine."
     },
-    {"id": "feta", "name": "Feta", "classes": ["dairy", "animal_product"]},
+    {"id": "feta", "name": "Feta", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Greek feta is traditionally set with lamb or kid rennet; brands vary (Président uses animal lipase, Dodoni is vegetarian)."},
     {"id": "file_powder", "name": "Filé powder", "classes": []},
     {
       "id": "filipino_liver_spread",
@@ -767,7 +777,7 @@
       "notes": "Potato and wheat flour; most recipes add egg."
     },
     {"id": "goat", "name": "Goat", "classes": ["meat", "animal_product"]},
-    {"id": "goat_cheese", "name": "Goat cheese", "classes": ["dairy", "animal_product"]},
+    {"id": "goat_cheese", "name": "Goat cheese", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Chèvre makers add a little rennet; the source varies and is rarely labeled, so animal rennet is a may-contain."},
     {"id": "gochugaru", "name": "Gochugaru", "classes": []},
     {"id": "gochujang", "name": "Gochujang", "classes": ["gluten", "soy"], "base": true, "notes": "Most brands contain wheat or barley."},
     {
@@ -799,7 +809,8 @@
       "id": "granola",
       "name": "Granola",
       "classes": ["gluten", "dairy", "peanut", "tree_nut", "animal_product"],
-      "notes": "Honey, oats and nuts; many restaurant granolas contain peanuts or butter."
+      "mayContain": ["sesame"],
+      "notes": "Honey, oats and nuts; many restaurant granolas contain peanuts or butter, and some add sesame seeds (Grandy Organics classic, Puratos bulk granola)."
     },
     {"id": "grape_leaves", "name": "Grape leaves", "classes": []},
     {"id": "grapefruit_soda", "name": "Grapefruit soda", "classes": [], "notes": "Grapefruit soda (Jarritos toronja, Squirt)."},
@@ -840,7 +851,7 @@
     },
     {"id": "habanero", "name": "Habanero", "classes": []},
     {"id": "halibut", "name": "Halibut", "classes": ["fish", "animal_product"]},
-    {"id": "halloumi", "name": "Halloumi", "classes": ["dairy", "animal_product"]},
+    {"id": "halloumi", "name": "Halloumi", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Traditional Cypriot halloumi is set with animal rennet; most large brands now use non-animal rennet."},
     {"id": "halva", "name": "Halva", "classes": ["tree_nut", "sesame"], "notes": "Tahini-based; often with pistachios."},
     {"id": "ham", "name": "Ham", "classes": ["meat", "pork", "animal_product"]},
     {"id": "ham_hock", "name": "Ham hock", "classes": ["meat", "pork", "animal_product"]},
@@ -914,7 +925,8 @@
       "id": "ice_cream",
       "name": "Ice cream",
       "classes": ["dairy", "egg", "animal_product"],
-      "notes": "Custard-style bases contain egg; many brands do."
+      "mayContain": ["soy"],
+      "notes": "Custard-style bases contain egg; many brands do. Soft-serve mixes (Frostline) and chocolate ice creams often list soy lecithin."
     },
     {"id": "idli_batter", "name": "Idli batter", "classes": [], "base": true, "notes": "Fermented rice and urad dal batter."},
     {
@@ -965,8 +977,9 @@
       "id": "jerk_marinade",
       "name": "Jerk marinade",
       "classes": ["gluten", "soy"],
+      "mayContain": ["alcohol"],
       "base": true,
-      "notes": "Many Jamaican jerk marinades include soy sauce."
+      "notes": "Many Jamaican jerk marinades include soy sauce; some add rum or beer."
     },
     {"id": "jicama", "name": "Jicama", "classes": []},
     {"id": "kale", "name": "Kale", "classes": []},
@@ -1082,8 +1095,9 @@
       "id": "marinara",
       "name": "Marinara",
       "classes": [],
+      "mayContain": ["alcohol"],
       "base": true,
-      "notes": "Plant-only in the typical recipe. Some kitchens simmer it with a parmesan rind; the dish author adds parmesan when known."
+      "notes": "Plant-only in the typical recipe. Some kitchens simmer it with a parmesan rind; the dish author adds parmesan when known. Some kitchens add red or white wine."
     },
     {"id": "marsala", "name": "Marsala", "classes": ["alcohol"]},
     {
@@ -1162,7 +1176,7 @@
       "classes": ["tree_nut", "meat", "pork", "animal_product"],
       "notes": "Often studded with pistachio."
     },
-    {"id": "mozzarella", "name": "Mozzarella", "classes": ["dairy", "animal_product"]},
+    {"id": "mozzarella", "name": "Mozzarella", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Imported Italian and buffalo mozzarella may be set with calf rennet; most US mozzarella uses microbial or fermentation-made chymosin."},
     {"id": "msg", "name": "MSG", "classes": []},
     {"id": "muhammara", "name": "Muhammara", "classes": ["gluten", "tree_nut"], "base": true, "notes": "Walnuts and breadcrumbs."},
     {"id": "mung_bean", "name": "Mung bean", "classes": []},
@@ -1270,7 +1284,7 @@
       "base": true,
       "notes": "Contains shrimp paste; some include peanuts."
     },
-    {"id": "pancake_batter", "name": "Pancake batter", "classes": ["gluten", "dairy", "egg", "animal_product"], "base": true},
+    {"id": "pancake_batter", "name": "Pancake batter", "classes": ["gluten", "dairy", "egg", "animal_product"], "mayContain": ["alcohol", "soy"], "base": true, "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Krusteaz professional mix lists soy flour, Bisquick mixes declare soy."},
     {"id": "pancetta", "name": "Pancetta", "classes": ["meat", "pork", "animal_product"]},
     {"id": "pancit_canton_noodle", "name": "Pancit canton noodles", "classes": ["gluten", "egg", "animal_product"]},
     {"id": "pandan", "name": "Pandan", "classes": []},
@@ -1361,8 +1375,8 @@
       "name": "Pie crust",
       "classes": ["gluten", "dairy", "animal_product"],
       "base": true,
-      "mayContain": ["meat", "pork"],
-      "notes": "Butter or shortening crust. Refrigerated crusts (Pillsbury) and some scratch crusts use lard, so pork is a may-contain."
+      "mayContain": ["meat", "pork", "soy"],
+      "notes": "Butter or shortening crust. Refrigerated crusts (Pillsbury) and some scratch crusts use lard, so pork is a may-contain. Bought frozen shells can list soy flour (Chef Pierre)."
     },
     {"id": "pine_nut", "name": "Pine nut", "classes": ["tree_nut"]},
     {"id": "pineapple", "name": "Pineapple", "classes": []},
@@ -1370,7 +1384,7 @@
     {"id": "pisco", "name": "Pisco", "classes": ["alcohol"], "base": true, "notes": "Peruvian grape brandy."},
     {"id": "pistachio", "name": "Pistachio", "classes": ["tree_nut"]},
     {"id": "pita", "name": "Pita", "classes": ["gluten"]},
-    {"id": "pizza_dough", "name": "Pizza dough", "classes": ["gluten"], "base": true},
+    {"id": "pizza_dough", "name": "Pizza dough", "classes": ["gluten"], "base": true, "mayContain": ["soy"], "notes": "Chain doughs can declare soy (Domino's hand-tossed dough)."},
     {
       "id": "pizza_sauce",
       "name": "Pizza sauce",
@@ -1426,7 +1440,7 @@
     {"id": "praline", "name": "Praline", "classes": ["dairy", "tree_nut", "animal_product"]},
     {"id": "prawn_crackers", "name": "Prawn crackers", "classes": ["gluten", "shellfish", "animal_product"]},
     {"id": "prosciutto", "name": "Prosciutto", "classes": ["meat", "pork", "animal_product"]},
-    {"id": "provolone", "name": "Provolone", "classes": ["dairy", "animal_product"]},
+    {"id": "provolone", "name": "Provolone", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Italian provolone is set with calf, kid or lamb rennet; US-made provolone varies by maker."},
     {
       "id": "puff_pastry",
       "name": "Puff pastry",
@@ -1450,7 +1464,7 @@
       "classes": ["gluten", "egg", "animal_product"],
       "notes": "Wheat with kansui; some brands add egg."
     },
-    {"id": "ranch_dressing", "name": "Ranch dressing", "classes": ["dairy", "egg", "animal_product"], "notes": "Buttermilk and mayonnaise."},
+    {"id": "ranch_dressing", "name": "Ranch dressing", "classes": ["dairy", "egg", "animal_product"], "mayContain": ["soy"], "notes": "Buttermilk and mayonnaise. Kitchens often pour it bottled: Hidden Valley foodservice ranch (natural flavor from soybean) and Kraft Heinz foodservice ranch declare soy; Litehouse does not."},
     {
       "id": "rayu",
       "name": "Rayu (Japanese chili oil)",
@@ -1599,7 +1613,8 @@
       "id": "seaweed_salad",
       "name": "Seaweed salad",
       "classes": ["gluten", "soy", "sesame"],
-      "notes": "Wakame dressed with sesame oil and soy sauce."
+      "mayContain": ["alcohol", "fish", "animal_product"],
+      "notes": "Wakame dressed with sesame oil and soy sauce. Some brands and house dressings add mirin (one frozen goma wakame label lists it) or bonito extract (Yutaka's frozen wakame salad and Muji's seaweed salad list it)."
     },
     {"id": "seitan", "name": "Seitan", "classes": ["gluten"]},
     {"id": "semolina", "name": "Semolina", "classes": ["gluten"]},
@@ -1749,7 +1764,7 @@
       "classes": ["fish", "animal_product", "nonkosher_fish"],
       "notes": "Swordfish lose their scales as adults; not kosher."
     },
-    {"id": "taco_seasoning", "name": "Taco seasoning", "classes": ["gluten"], "notes": "Packet blends often contain wheat flour."},
+    {"id": "taco_seasoning", "name": "Taco seasoning", "classes": ["gluten"], "mayContain": ["soy"], "notes": "Packet blends often contain wheat flour, and some declare soy (an Old El Paso mild mix)."},
     {"id": "taco_shell", "name": "Taco shell", "classes": [], "notes": "Hard corn taco shell."},
     {"id": "tahini", "name": "Tahini", "classes": ["sesame"], "base": true},
     {"id": "tahini_sauce", "name": "Tahini sauce", "classes": ["sesame"], "base": true},
@@ -1791,7 +1806,8 @@
       "id": "tater_tots",
       "name": "Tater tots",
       "classes": [],
-      "notes": "Shredded potato nuggets, fried; the common frozen brands use no wheat. A shared fryer goes in the dish's crossContact."
+      "mayContain": ["gluten", "dairy", "egg", "animal_product"],
+      "notes": "Shredded potato nuggets, fried; the common frozen brands list no wheat, but Great Value's bag says it may contain milk, eggs and wheat. A shared fryer goes in the dish's crossContact."
     },
     {"id": "teff_flour", "name": "Teff flour", "classes": []},
     {"id": "tempeh", "name": "Tempeh", "classes": ["soy"]},
@@ -1918,7 +1934,7 @@
     },
     {"id": "vodka", "name": "Vodka", "classes": ["alcohol"]},
     {"id": "vodka_sauce", "name": "Vodka sauce", "classes": ["dairy", "alcohol", "animal_product"], "base": true},
-    {"id": "waffle_batter", "name": "Waffle batter", "classes": ["gluten", "dairy", "egg", "animal_product"], "base": true},
+    {"id": "waffle_batter", "name": "Waffle batter", "classes": ["gluten", "dairy", "egg", "animal_product"], "mayContain": ["alcohol", "soy"], "base": true, "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Bisquick pancake and waffle mixes declare soy."},
     {"id": "wakame", "name": "Wakame", "classes": []},
     {"id": "walnut", "name": "Walnut", "classes": ["tree_nut"]},
     {"id": "wasabi", "name": "Wasabi", "classes": []},

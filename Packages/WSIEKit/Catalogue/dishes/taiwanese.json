@@ -65,9 +65,7 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [
-    "pork_bone_broth"
-   ],
+   "absentChecked": [],
    "claims": [
     "egg_free",
     "shellfish_free"
@@ -88,7 +86,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork_bone_broth"
+   ]
   },
   {
    "id": "lu-rou-fan",
@@ -151,7 +152,10 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock"
+   ],
    "claims": [
     "dairy_free",
     "fish_free"
@@ -225,15 +229,11 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [
-    "oyster_sauce"
-   ],
+   "absentChecked": [],
    "claims": [
     "dairy_free",
     "egg_free",
-    "fish_free",
-    "shellfish_free",
-    "kosher"
+    "fish_free"
    ],
    "search": {
     "term": "three cup chicken",
@@ -251,7 +251,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "oyster_sauce"
+   ]
   },
   {
    "id": "gua-bao",
@@ -308,13 +311,14 @@
     "sugar"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
-    "shellfish_free"
+    "fish_free"
    ],
    "search": {
     "term": "pork belly bao",
@@ -500,7 +504,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "griddle"
+   ]
   },
   {
    "id": "soy-milk-and-youtiao",
@@ -547,7 +554,10 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "crossContactChecked": [
     "fryer"
    ],
@@ -561,8 +571,6 @@
    "claims": [
     "vegetarian",
     "dairy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],

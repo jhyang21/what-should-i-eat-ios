@@ -130,16 +130,16 @@
    "mayContain": [
     "soy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "chicken souvlaki",
@@ -157,7 +157,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine"
+   ]
   },
   {
    "id": "greek-salad",
@@ -212,19 +215,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [
-    {
-     "remove": "feta",
-     "note": "Most places will leave out the feta."
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "gluten_free",
     "egg_free",
     "soy_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
@@ -246,7 +242,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "anchovy"
+   ]
   },
   {
    "id": "moussaka",
@@ -461,16 +460,16 @@
     "chicken_stock"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "lamb chops",
@@ -488,7 +487,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine"
+   ]
   },
   {
    "id": "grilled-branzino",
@@ -536,15 +538,18 @@
     "parsley"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -566,7 +571,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "butter"
+   ]
   },
   {
    "id": "grilled-octopus",
@@ -615,7 +623,9 @@
     "parsley"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -623,7 +633,6 @@
     "dairy_free",
     "egg_free",
     "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -700,7 +709,10 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "fish_free",
     "shellfish_free",
@@ -945,7 +957,8 @@
    "sometimes": [
     "ground_beef",
     "pine_nut",
-    "tzatziki"
+    "tzatziki",
+    "chicken_stock"
    ],
    "mayContain": [
     "egg"
@@ -954,8 +967,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1195,8 +1206,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "greek meatballs",
@@ -1214,7 +1224,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "red_wine",
+    "ground_pork"
+   ]
   },
   {
    "id": "lemon-potatoes",
@@ -1450,7 +1464,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut"
+   ]
   },
   {
    "id": "loukoumades",

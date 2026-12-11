@@ -59,9 +59,7 @@
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "sesame_free",
-    "nut_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "fried chicken",
@@ -79,7 +77,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "lard",
+    "peanut_oil"
+   ]
   },
   {
    "id": "biscuits-and-gravy",
@@ -132,7 +134,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -154,7 +155,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "egg"
+   ]
   },
   {
    "id": "chicken-and-waffles",
@@ -215,10 +219,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "sesame_free",
-    "nut_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "chicken and waffles",
@@ -235,7 +236,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "lard",
+    "peanut_oil",
+    "cooking_spray"
+   ]
   },
   {
    "id": "shrimp-and-grits",
@@ -294,7 +300,8 @@
     "black_pepper"
    ],
    "sometimes": [
-    "worcestershire"
+    "worcestershire",
+    "parmesan"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -369,7 +376,9 @@
     "black_pepper"
    ],
    "sometimes": [
-    "chicken_stock"
+    "chicken_stock",
+    "bacon_fat",
+    "parmesan"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -380,8 +389,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "cheese grits",
@@ -838,7 +846,6 @@
    "claims": [
     "dairy_free",
     "egg_free",
-    "soy_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
@@ -916,11 +923,13 @@
     "shellfish"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard",
+    "bacon_fat"
+   ],
    "claims": [
     "soy_free",
     "sesame_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -938,7 +947,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut_oil"
+   ]
   },
   {
    "id": "hush-puppies",
@@ -993,12 +1005,14 @@
     "shellfish"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard",
+    "bacon_fat"
+   ],
    "claims": [
     "vegetarian",
     "soy_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -1017,7 +1031,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut_oil"
+   ]
   },
   {
    "id": "fried-green-tomatoes",
@@ -1076,10 +1093,7 @@
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "fried green tomatoes",
@@ -1096,7 +1110,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "lard",
+    "peanut_oil"
+   ]
   },
   {
    "id": "fried-okra",
@@ -1154,12 +1172,8 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "soy_free",
-    "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "fried okra",
@@ -1176,7 +1190,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "lard",
+    "peanut_oil"
+   ]
   },
   {
    "id": "nashville-hot-chicken",
@@ -1231,7 +1249,8 @@
     "pickle"
    ],
    "sometimes": [
-    "lard"
+    "lard",
+    "peanut_oil"
    ],
    "mayContain": [],
    "crossContact": [
@@ -1241,8 +1260,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "nashville hot chicken",
@@ -1320,10 +1338,11 @@
     "shellfish"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "worcestershire"
+   ],
    "claims": [
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "chicken fried steak",
@@ -1340,7 +1359,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut_oil"
+   ]
   },
   {
    "id": "deviled-eggs",
@@ -1392,11 +1414,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "gluten_free",
-    "dairy_free",
     "soy_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
@@ -1418,7 +1436,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "worcestershire",
+    "sour_cream"
+   ]
   },
   {
    "id": "coleslaw",
@@ -1547,19 +1569,16 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "smoked_turkey"
+   ],
    "claims": [
-    "vegetarian",
-    "vegan",
     "gluten_free",
     "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "halal",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "boiled peanuts",
@@ -1576,7 +1595,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ham_hock",
+    "crawfish"
+   ]
   },
   {
    "id": "sweet-tea",
@@ -1789,7 +1812,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1864,11 +1886,12 @@
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free"

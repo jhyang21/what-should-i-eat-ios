@@ -50,7 +50,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -197,7 +196,9 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -351,9 +352,11 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -433,7 +436,6 @@
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
@@ -453,7 +455,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chicken_stock",
+    "worcestershire"
+   ]
   },
   {
    "id": "steak-frites",
@@ -503,10 +509,15 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "bearnaise"
+    "bearnaise",
+    "duck_fat",
+    "worcestershire",
+    "peanut_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "crossContactChecked": [
     "fryer"
    ],
@@ -516,10 +527,7 @@
    ],
    "claims": [
     "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "steak frites",
@@ -588,10 +596,13 @@
    ],
    "sometimes": [
     "beef_tallow",
-    "mayonnaise"
+    "mayonnaise",
+    "peanut_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish"
+   ],
    "crossContactChecked": [
     "fryer"
    ],
@@ -601,9 +612,7 @@
    ],
    "claims": [
     "soy_free",
-    "fish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "moules frites",
@@ -679,16 +688,13 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -704,7 +710,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine",
+    "parmesan"
+   ]
   },
   {
    "id": "creme-brulee",
@@ -827,8 +837,7 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "peanut",
-    "soy"
+    "peanut"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -855,7 +864,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "dark_chocolate"
+   ]
   }
  ]
 }

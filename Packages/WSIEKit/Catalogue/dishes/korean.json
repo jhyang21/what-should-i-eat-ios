@@ -84,7 +84,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "grill"
+   ]
   },
   {
    "id": "samgyeopsal",
@@ -141,7 +144,10 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "rice_wine",
+    "mirin"
+   ],
    "claims": [
     "dairy_free",
     "egg_free",
@@ -163,7 +169,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "grill"
+   ]
   },
   {
    "id": "bulgogi",
@@ -307,23 +316,16 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "mirin"
+    "mirin",
+    "kimchi"
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [
-    {
-     "remove": "beef",
-     "note": "Most places will leave out the beef."
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "fish_free",
-    "shellfish_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "bibimbap",
@@ -513,7 +515,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "rice_wine"
+   ]
   },
   {
    "id": "sundubu-jjigae",
@@ -578,7 +583,10 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "rice_wine",
+    "mirin"
+   ],
    "claims": [
     "nut_free"
    ],
@@ -598,7 +606,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ground_beef"
+   ]
   },
   {
    "id": "budae-jjigae",
@@ -665,7 +676,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "nut_free"
    ],
    "search": {
@@ -684,7 +694,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "rice_wine",
+    "egg"
+   ]
   },
   {
    "id": "japchae",
@@ -743,7 +757,10 @@
     "mirin"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [
     {
      "remove": "beef",
@@ -753,8 +770,6 @@
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "fish_free",
-    "shellfish_free",
     "nut_free",
     "kosher"
    ],
@@ -830,7 +845,8 @@
     "sugar"
    ],
    "sometimes": [
-    "butter"
+    "butter",
+    "mirin"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -854,7 +870,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "wok"
+   ]
   },
   {
    "id": "naengmyeon",
@@ -914,7 +933,8 @@
    ],
    "sometimes": [
     "naengmyeon_broth",
-    "fish_sauce"
+    "fish_sauce",
+    "chicken_stock"
    ],
    "mayContain": [
     "alcohol"
@@ -1273,8 +1293,6 @@
     "butter"
    ],
    "claims": [
-    "dairy_free",
-    "fish_free",
     "nut_free",
     "halal"
    ],
@@ -1294,7 +1312,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "anchovy_broth"
+   ]
   },
   {
    "id": "yachaejeon",
@@ -1347,9 +1368,7 @@
     "gochugaru"
    ],
    "mayContain": [],
-   "crossContact": [
-    "shellfish"
-   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
     "milk",
@@ -1359,12 +1378,8 @@
     "butter"
    ],
    "claims": [
-    "vegetarian",
-    "dairy_free",
-    "fish_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "korean vegetable pancake",
@@ -1382,7 +1397,13 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "anchovy_broth"
+   ],
+   "crossContactChecked": [
+    "griddle"
+   ]
   },
   {
    "id": "mandu",
@@ -1469,7 +1490,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "rice_wine"
+   ]
   },
   {
    "id": "korean-corn-dog",
@@ -1529,12 +1553,12 @@
     "soy"
    ],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "fish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
     "nut_free"
    ],
    "search": {
@@ -1610,7 +1634,9 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg"
+   ],
    "adaptable": [],
    "absentChecked": [
     "egg",
@@ -1621,7 +1647,6 @@
    ],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -1701,8 +1726,7 @@
     "vanilla_extract"
    ],
    "mayContain": [
-    "tree_nut",
-    "soy"
+    "tree_nut"
    ],
    "crossContact": [],
    "adaptable": [],
@@ -1729,7 +1753,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut"
+   ]
   }
  ]
 }

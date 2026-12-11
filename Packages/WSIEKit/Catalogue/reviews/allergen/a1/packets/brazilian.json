@@ -1,0 +1,1471 @@
+{
+ "round": "a1",
+ "cuisine": "brazilian",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "brazilian-lemonade",
+   "fingerprint": "63faaef2b37ea6595a77235e791ad2c429dca19c6b057eeee966c8590cfac64b",
+   "record": {
+    "id": "brazilian-lemonade",
+    "name": "Brazilian lemonade",
+    "aliases": [
+     "Limonada suíça"
+    ],
+    "cuisines": [
+     "brazilian"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "lunch": 0.6,
+     "afternoon": 0.9,
+     "dinner": 0.5
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 1,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.6
+    },
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "lime",
+     "condensed_milk",
+     "sugar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "gluten_free",
+     "halal",
+     "kosher",
+     "nut_free",
+     "sesame_free",
+     "shellfish_free",
+     "soy_free",
+     "vegetarian"
+    ],
+    "search": {
+     "term": "brazilian lemonade",
+     "alt": [
+      "limonada suica"
+     ],
+     "fallback": "brazilian"
+    },
+    "imageKey": "dish/brazilian-lemonade",
+    "blurb": "Limes blended with sugar and sweetened condensed milk, served iced"
+   },
+   "ingredients": {
+    "condensed_milk": {
+     "id": "condensed_milk",
+     "name": "Condensed milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "brazilian": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "brigadeiros",
+   "fingerprint": "1d6d590bab0500bcfacf8f41e49c27958a35124efeee5d605b5158ad819f6eca",
+   "record": {
+    "id": "brigadeiros",
+    "name": "Brigadeiros",
+    "aliases": [
+     "Brigadeiro"
+    ],
+    "cuisines": [
+     "brazilian"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.8,
+     "dinner": 0.3,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "sticky"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 2,
+    "ingredients": [
+     "condensed_milk",
+     "cocoa_powder",
+     "butter",
+     "chocolate_sprinkles",
+     "vanilla_extract"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "peanut"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "brigadeiros",
+     "alt": [
+      "brigadeiro",
+      "brazilian chocolate truffles"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/brigadeiros",
+    "blurb": "Fudgy chocolate truffles of condensed milk, rolled in sprinkles",
+    "sometimes": [
+     "pistachio"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chocolate_sprinkles": {
+     "id": "chocolate_sprinkles",
+     "name": "Chocolate sprinkles",
+     "classes": [
+      "dairy",
+      "soy",
+      "animal_product"
+     ],
+     "notes": "Brazilian granulado and chocolate jimmies: milk solids in many; soy lecithin in nearly all."
+    },
+    "cocoa_powder": {
+     "id": "cocoa_powder",
+     "name": "Cocoa powder",
+     "classes": []
+    },
+    "condensed_milk": {
+     "id": "condensed_milk",
+     "name": "Condensed milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "pistachio": {
+     "id": "pistachio",
+     "name": "Pistachio",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    }
+   },
+   "cuisineMayContain": {
+    "brazilian": []
+   },
+   "rules": [
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "crossContact",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "caipirinha",
+   "fingerprint": "fe2807df33a67b68cdc9330b9dec5e4eb23c56957aa2b0b4c5294172d49f1638",
+   "record": {
+    "id": "caipirinha",
+    "name": "Caipirinha",
+    "aliases": [],
+    "cuisines": [
+     "brazilian"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "dinner": 0.8,
+     "late": 0.7,
+     "afternoon": 0.4
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.7
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "cachaca",
+     "lime",
+     "sugar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "fish_free",
+     "gluten_free",
+     "kosher",
+     "nut_free",
+     "sesame_free",
+     "shellfish_free",
+     "soy_free",
+     "vegan",
+     "vegetarian"
+    ],
+    "search": {
+     "term": "caipirinha",
+     "alt": [
+      "brazilian cocktail"
+     ],
+     "fallback": "cocktail bars"
+    },
+    "imageKey": "dish/caipirinha",
+    "blurb": "Cachaça muddled with lime and sugar over ice"
+   },
+   "ingredients": {
+    "cachaca": {
+     "id": "cachaca",
+     "name": "Cachaca",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "brazilian": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "coxinha",
+   "fingerprint": "890893bd5fdfa5c960edd4bf7af84d5257720fdf54af12547414f92c453b8399",
+   "record": {
+    "id": "coxinha",
+    "name": "Coxinha",
+    "aliases": [],
+    "cuisines": [
+     "brazilian"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.7,
+     "afternoon": 0.8,
+     "late": 0.4,
+     "dinner": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "wheat_flour",
+     "chicken_bouillon",
+     "chicken",
+     "cream_cheese",
+     "butter",
+     "onion",
+     "breadcrumbs",
+     "egg",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free",
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "coxinha",
+     "alt": [
+      "brazilian chicken croquette"
+     ],
+     "fallback": "brazilian"
+    },
+    "imageKey": "dish/coxinha",
+    "blurb": "Teardrop fritter of shredded chicken and cream cheese in a crisp crust"
+   },
+   "ingredients": {
+    "breadcrumbs": {
+     "id": "breadcrumbs",
+     "name": "Breadcrumbs",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Italian-style breadcrumbs often contain parmesan or Romano (animal rennet)."
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cream_cheese": {
+     "id": "cream_cheese",
+     "name": "Cream cheese",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "brazilian": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "contains",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "feijoada",
+   "fingerprint": "889b0ff15fbc60302ec17aedad91162a607700729422e96fc67ef33005dca9ec",
+   "record": {
+    "id": "feijoada",
+    "name": "Feijoada",
+    "aliases": [
+     "feijoada completa",
+     "brazilian black bean stew"
+    ],
+    "cuisines": [
+     "brazilian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 1,
+     "comfort": 4,
+     "price": 3
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "pork",
+     "beef",
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.45,
+    "availability": 2,
+    "ingredients": [
+     "black_bean",
+     "carne_seca",
+     "linguica",
+     "bacon",
+     "pork_ribs",
+     "onion",
+     "garlic",
+     "bay_leaf",
+     "vegetable_oil",
+     "white_rice",
+     "collard_greens",
+     "cassava_flour",
+     "butter",
+     "orange",
+     "salt",
+     "black_pepper"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "gluten_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "feijoada",
+     "alt": [
+      "feijoada completa",
+      "brazilian black bean stew"
+     ],
+     "fallback": "brazilian"
+    },
+    "imageKey": "dish/feijoada",
+    "blurb": "Black beans stewed with pork, sausage and dried beef; rice, greens, farofa"
+   },
+   "ingredients": {
+    "bacon": {
+     "id": "bacon",
+     "name": "Bacon",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "US bacon is pork; turkey bacon is a separate ingredient."
+    },
+    "bay_leaf": {
+     "id": "bay_leaf",
+     "name": "Bay leaf",
+     "classes": []
+    },
+    "black_bean": {
+     "id": "black_bean",
+     "name": "Black bean",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "carne_seca": {
+     "id": "carne_seca",
+     "name": "Carne seca (dried salted beef)",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "notes": "Salt-cured, sun-dried beef used in feijoada; not beef jerky (soy and wheat)."
+    },
+    "cassava_flour": {
+     "id": "cassava_flour",
+     "name": "Cassava flour",
+     "classes": []
+    },
+    "collard_greens": {
+     "id": "collard_greens",
+     "name": "Collard greens",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "linguica": {
+     "id": "linguica",
+     "name": "Linguiça",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Smoked Portuguese-Brazilian pork sausage, used in feijoada. Chorizo is a different sausage."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "orange": {
+     "id": "orange",
+     "name": "Orange",
+     "classes": []
+    },
+    "pork_ribs": {
+     "id": "pork_ribs",
+     "name": "Pork ribs",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "brazilian": []
+   },
+   "rules": [
+    "hidden:latin_beans"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "moqueca",
+   "fingerprint": "bf689d1aa43fba00206f0236f0d4b1c797f491c735808985cec25b7131a74461",
+   "record": {
+    "id": "moqueca",
+    "name": "Moqueca",
+    "aliases": [
+     "Brazilian fish stew"
+    ],
+    "cuisines": [
+     "brazilian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 1,
+     "speed": 1,
+     "comfort": 3,
+     "price": 3
+    },
+    "textures": [
+     "saucy",
+     "tender"
+    ],
+    "proteins": [
+     "fish",
+     "shellfish"
+    ],
+    "seasons": {
+     "winter": 1.1
+    },
+    "popularity": 0.4,
+    "availability": 2,
+    "ingredients": [
+     "fish",
+     "shrimp",
+     "coconut_milk",
+     "dende_oil",
+     "onion",
+     "bell_pepper",
+     "tomato",
+     "cilantro",
+     "lime",
+     "garlic",
+     "white_rice",
+     "chili_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "sesame_free",
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "moqueca",
+     "alt": [
+      "brazilian fish stew",
+      "moqueca baiana"
+     ],
+     "fallback": "brazilian"
+    },
+    "imageKey": "dish/moqueca",
+    "blurb": "Fish and shrimp stewed in coconut milk and palm oil, with rice",
+    "sometimes": [
+     "butter"
+    ]
+   },
+   "ingredients": {
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coconut_milk": {
+     "id": "coconut_milk",
+     "name": "Coconut milk",
+     "classes": [],
+     "notes": "See coconut."
+    },
+    "dende_oil": {
+     "id": "dende_oil",
+     "name": "Dende oil",
+     "classes": [],
+     "base": true,
+     "notes": "Red palm oil."
+    },
+    "fish": {
+     "id": "fish",
+     "name": "Fish",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Generic white fish."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "brazilian": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pao-de-queijo",
+   "fingerprint": "1154468acba32bbea27ea8c968c7438ae7f9730723223f7e16f20450c47651f8",
+   "record": {
+    "id": "pao-de-queijo",
+    "name": "Pão de queijo",
+    "aliases": [
+     "Brazilian cheese bread"
+    ],
+    "cuisines": [
+     "brazilian"
+    ],
+    "course": "snack",
+    "format": "bread",
+    "slots": {
+     "breakfast": 0.8,
+     "brunch": 0.6,
+     "afternoon": 0.8,
+     "lunch": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "soft"
+    ],
+    "proteins": [
+     "cheese",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 3,
+    "ingredients": [
+     "tapioca",
+     "egg",
+     "milk",
+     "parmesan",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "gluten_free",
+     "halal",
+     "kosher",
+     "nut_free",
+     "sesame_free",
+     "shellfish_free",
+     "soy_free",
+     "vegetarian"
+    ],
+    "search": {
+     "term": "pao de queijo",
+     "alt": [
+      "brazilian cheese bread"
+     ],
+     "fallback": "brazilian"
+    },
+    "imageKey": "dish/pao-de-queijo",
+    "blurb": "Warm, chewy cheese rolls made with tapioca starch"
+   },
+   "ingredients": {
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "parmesan": {
+     "id": "parmesan",
+     "name": "Parmesan",
+     "classes": [
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Parmigiano Reggiano is made with calf rennet (animal_rennet). Not marked as meat."
+    },
+    "tapioca": {
+     "id": "tapioca",
+     "name": "Tapioca",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "brazilian": []
+   },
+   "rules": [
+    "hidden:pao_de_queijo"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "contains",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pastel",
+   "fingerprint": "d0b216476b5a805c8cd6ba1b059dd3d77d85c1977c2292ede04007e8d1393c8a",
+   "record": {
+    "id": "pastel",
+    "name": "Pastel (fried pastry)",
+    "aliases": [
+     "Pastel de carne"
+    ],
+    "cuisines": [
+     "brazilian"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.7,
+     "afternoon": 0.8,
+     "late": 0.4,
+     "dinner": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "flaky"
+    ],
+    "proteins": [
+     "beef",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "pastel_dough",
+     "ground_beef",
+     "onion",
+     "olive",
+     "egg",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "dairy",
+     "fish",
+     "shellfish",
+     "peanut"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "sesame_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "pastel",
+     "alt": [
+      "brazilian pastel",
+      "pasteis"
+     ],
+     "fallback": "brazilian"
+    },
+    "imageKey": "dish/pastel",
+    "blurb": "Crisp fried pastry filled with seasoned ground beef, olive and egg"
+   },
+   "ingredients": {
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "olive": {
+     "id": "olive",
+     "name": "Olive",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pastel_dough": {
+     "id": "pastel_dough",
+     "name": "Pastel dough",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "base": true,
+     "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "brazilian": []
+   },
+   "rules": [
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "crossContact",
+    "egg": "contains",
+    "peanut": "crossContact",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "picanha",
+   "fingerprint": "8afc679faaa45eeba380c9e21f75f255620e5e6b13543c5ec6af596d98903fdf",
+   "record": {
+    "id": "picanha",
+    "name": "Picanha",
+    "aliases": [
+     "Brazilian steak"
+    ],
+    "cuisines": [
+     "brazilian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 3,
+     "price": 3
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 3,
+    "ingredients": [
+     "beef",
+     "garlic",
+     "butter",
+     "white_rice",
+     "vinaigrette",
+     "cassava_flour",
+     "bacon",
+     "egg",
+     "onion"
+    ],
+    "sometimes": [
+     "chicken_bouillon"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "worcestershire"
+    ],
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "picanha",
+     "alt": [
+      "brazilian steakhouse",
+      "brazilian steak"
+     ],
+     "fallback": "brazilian"
+    },
+    "imageKey": "dish/picanha",
+    "blurb": "Grilled sirloin cap with rice, farofa and tomato vinaigrette"
+   },
+   "ingredients": {
+    "bacon": {
+     "id": "bacon",
+     "name": "Bacon",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "US bacon is pork; turkey bacon is a separate ingredient."
+    },
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cassava_flour": {
+     "id": "cassava_flour",
+     "name": "Cassava flour",
+     "classes": []
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "vinaigrette": {
+     "id": "vinaigrette",
+     "name": "Vinaigrette",
+     "classes": [],
+     "notes": "Oil-and-vinegar dressing. Honey or Dijon versions list those too."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "brazilian": []
+   },
+   "rules": [
+    "hidden:worcestershire_dash",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "mayContain",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

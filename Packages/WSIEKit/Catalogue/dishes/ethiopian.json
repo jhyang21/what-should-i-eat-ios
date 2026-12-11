@@ -621,18 +621,16 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "fish_free",
+    "vegetarian",
     "gluten_free",
-    "halal",
-    "kosher",
-    "nut_free",
-    "sesame_free",
-    "shellfish_free",
+    "egg_free",
     "soy_free",
-    "vegan",
-    "vegetarian"
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "ethiopian coffee",
@@ -650,7 +648,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "niter_kibbeh"
+   ]
   }
  ]
 }

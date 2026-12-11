@@ -1,5 +1,10 @@
 {
   "version": 1,
+  "wrappers": {
+    "prefixes": ["allergic to", "allergy to", "avoid", "no", "without"],
+    "suffixes": ["-free", "allergies", "allergy", "free", "intolerance", "intolerant"]
+  },
+  "separators": [" and ", " or ", "&", ",", "/", ":", ";"],
   "synonyms": [
     {"term": "ajinomoto", "ingredients": ["msg", "sazon"], "classes": []},
     {"term": "alcohol", "ingredients": [], "classes": ["alcohol"]},

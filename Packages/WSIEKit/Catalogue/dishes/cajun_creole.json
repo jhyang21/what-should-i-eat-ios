@@ -93,7 +93,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "beer"
+   ]
   },
   {
    "id": "jambalaya",
@@ -159,7 +162,9 @@
    "adaptable": [],
    "absentChecked": [
     "roux",
-    "wheat_flour"
+    "wheat_flour",
+    "white_wine",
+    "red_wine"
    ],
    "claims": [
     "egg_free",
@@ -247,8 +252,7 @@
    "claims": [
     "egg_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "crawfish etouffee",
@@ -266,7 +270,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine",
+    "chicken_stock"
+   ]
   },
   {
    "id": "red-beans-and-rice",
@@ -327,15 +335,18 @@
     "parsley"
    ],
    "sometimes": [
-    "chicken_bouillon"
+    "chicken_bouillon",
+    "worcestershire"
    ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
@@ -416,11 +427,13 @@
     "meat"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard",
+    "bacon_fat"
+   ],
    "claims": [
     "soy_free",
     "sesame_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -440,7 +453,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut_oil"
+   ]
   },
   {
    "id": "blackened-catfish",
@@ -492,17 +508,15 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "egg_free",
     "soy_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "blackened catfish",
@@ -520,7 +534,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine",
+    "wheat_flour",
+    "remoulade"
+   ]
   },
   {
    "id": "crawfish-boil",
@@ -583,7 +602,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -607,7 +625,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "beer"
+   ]
   },
   {
    "id": "boudin",
@@ -816,15 +837,12 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [
-    "tree_nut"
-   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -846,7 +864,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pecan"
+   ]
   }
  ]
 }

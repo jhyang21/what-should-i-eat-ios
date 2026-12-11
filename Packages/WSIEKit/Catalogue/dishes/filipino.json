@@ -62,9 +62,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "chicken adobo",
@@ -82,7 +80,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork_belly"
+   ]
   },
   {
    "id": "pancit-bihon",
@@ -218,7 +219,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -227,7 +229,6 @@
    ],
    "claims": [
     "dairy_free",
-    "egg_free",
     "sesame_free",
     "nut_free"
    ],
@@ -394,8 +395,7 @@
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "sesame_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "kare kare",
@@ -413,7 +413,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork"
+   ]
   },
   {
    "id": "sinigang",
@@ -561,12 +564,10 @@
    ],
    "claims": [
     "dairy_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "tapsilog",
@@ -584,7 +585,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "worcestershire"
+   ]
   },
   {
    "id": "lumpia-shanghai",
@@ -638,15 +642,14 @@
     "sweet_chili_sauce"
    ],
    "sometimes": [
-    "shrimp"
+    "shrimp",
+    "ground_beef",
+    "fish_sauce"
    ],
    "mayContain": [],
-   "crossContact": [
-    "fish"
-   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "fish_sauce",
     "shrimp_paste"
    ],
    "claims": [
@@ -670,7 +673,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "fryer"
+   ]
   },
   {
    "id": "turon",
@@ -823,7 +829,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free"

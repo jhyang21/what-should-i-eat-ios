@@ -139,7 +139,9 @@
     "butter",
     "milk",
     "cream",
-    "pancake_batter"
+    "pancake_batter",
+    "white_wine",
+    "red_wine"
    ],
    "claims": [
     "vegetarian",
@@ -169,7 +171,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "griddle"
+   ]
   },
   {
    "id": "patatas-bravas",
@@ -472,7 +477,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -492,7 +496,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chicken_stock"
+   ]
   },
   {
    "id": "pimientos-de-padron",
@@ -540,18 +547,20 @@
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "gluten",
+    "egg",
+    "fish",
+    "shellfish",
+    "animal_product"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "vegan",
-    "gluten_free",
     "dairy_free",
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -646,7 +655,9 @@
     "tomato_bouillon",
     "dashi_scratch",
     "clam_juice",
-    "white_bread"
+    "white_bread",
+    "white_wine",
+    "red_wine"
    ],
    "claims": [
     "vegetarian",

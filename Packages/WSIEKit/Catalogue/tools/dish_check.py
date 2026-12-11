@@ -70,10 +70,14 @@ VOCAB_SHAPES = {
                                         "?ingredientsAny": [str], "?nameKeywords": [str], "?exceptions": [str]},
                    "require": [[str, ...], ...], "why": str}, ...],
         "equipmentRules": [{"id": str, "?ingredientsAny": [str], "?nameKeywords": [str], "?exceptions": [str],
-                            "why": str}]},
+                            "shares": [str], "why": str}],
+        "ingredientRules": [{"id": str, "why": str, "classes": [str, ...],
+                             "census": {"classes": [str], "words": [str, ...]},
+                             "ingredients": [str], "exempt": {str: str}}]},
     "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str, ...], ...], "?exceptions": [str]}]},
-    "synonyms.json": {"version": int, "synonyms": [{"term": str, "ingredients": [str], "classes": [str],
-                                                    "?preset": str}, ...]},
+    "synonyms.json": {"version": int, "wrappers": {"prefixes": [str, ...], "suffixes": [str, ...]},
+                      "separators": [str, ...],
+                      "synonyms": [{"term": str, "ingredients": [str], "classes": [str], "?preset": str}, ...]},
     "questions.json": {"version": int, "questions": [{
         "id": str, "kind": str, "axis": str, "stage": str, "prompt": str, "imageKey": str, "reliability": float,
         "?dynamicOptions": bool, "options": [{"id": str, "role": str, "label": str, "match": MATCH + (None,),
@@ -159,9 +163,9 @@ INGS = {i["id"]: i for i in VOCAB["ingredients.json"]["ingredients"]}
 RULES = VOCAB["hidden-ingredients.json"]["rules"]
 EQUIPMENT = VOCAB["hidden-ingredients.json"]["equipmentRules"]
 EQUIPMENT_IDS = {q["id"] for q in EQUIPMENT}
+ING_RULES = VOCAB["hidden-ingredients.json"]["ingredientRules"]
 BASE_IDS = sorted(i for i, x in INGS.items() if x.get("base"))
 SENTINELS = VOCAB["sentinels.json"]["sentinels"]
-SYNONYMS = VOCAB["synonyms.json"]["synonyms"]
 QUESTIONS = VOCAB["questions.json"]["questions"]
 
 CLASSES = [c["id"] for c in E["allergenClasses"]]
@@ -219,11 +223,63 @@ def fold(x):
 WHITE_SPACE = frozenset(c for c in map(chr, range(0x110000)) if c.isspace()) - frozenset(map(chr, range(0x1C, 0x20)))
 
 
+def entry_trim(x):
+    """Trim every leading and trailing White_Space or punctuation (general category P) character, then collapse each
+    inner White_Space run to one space. Symbols (S*) stay."""
+    x = "".join(" " if c in WHITE_SPACE else c for c in x)
+    i, j = 0, len(x)
+    while i < j and (x[i] == " " or unicodedata.category(x[i])[0] == "P"):
+        i += 1
+    while j > i and (x[j - 1] == " " or unicodedata.category(x[j - 1])[0] == "P"):
+        j -= 1
+    return " ".join(w for w in x[i:j].split(" ") if w)
+
+
 def entry_fold(x):
-    """The custom-entry fold (README "custom entries", step 1): full case folding, NFKD, drop nonspacing marks, then
-    trim White_Space and collapse inner runs to one space. Not the name matcher's fold."""
-    x = "".join(c for c in unicodedata.normalize("NFKD", x.casefold()) if unicodedata.category(c) != "Mn")
-    return " ".join(w for w in "".join(" " if c in WHITE_SPACE else c for c in x).split(" ") if w)
+    """The custom-entry fold (README "custom entries", step 1): full case folding, NFKD, drop nonspacing marks (Mn)
+    and format characters (Cf) anywhere, then entry_trim. Not the name matcher's fold."""
+    x = "".join(c for c in unicodedata.normalize("NFKD", x.casefold()) if unicodedata.category(c) not in ("Mn", "Cf"))
+    return entry_trim(x)
+
+
+def peel(text, wrappers):
+    """One peel (README step 2): the longest prefix the text starts with, followed by a space; else the longest suffix
+    it ends with, preceded by a space unless the suffix starts with '-'. The rest, trimmed, or None when none fits."""
+    for p in sorted(wrappers["prefixes"], key=len, reverse=True):
+        if text.startswith(p + " "):
+            return entry_trim(text[len(p) + 1:])
+    for s in sorted(wrappers["suffixes"], key=len, reverse=True):
+        tail = s if s.startswith("-") else " " + s
+        if text.endswith(tail):
+            return entry_trim(text[:-len(tail)])
+    return None
+
+
+def split_pattern(separators):
+    """A separator matches with ASCII case ignored; a space in it matches a White_Space run."""
+    ws = "[" + "".join(re.escape(c) for c in sorted(WHITE_SPACE)) + "]+"
+    alt = ("".join(ws if c == " " else f"[{c}{c.upper()}]" if c.isalpha() else re.escape(c) for c in s)
+           for s in sorted(separators, key=len, reverse=True))
+    return re.compile("|".join(alt))
+
+
+def resolve_entry(typed, syn_file):
+    """README steps 1, 2 and 2a: each part of a typed entry with the term it hits, or None for a miss. The whole entry
+    is one part; on a miss, the parts between separators that fold to something other than a lone wrapper, or the
+    whole entry when no such part is left."""
+    terms, wrappers = {s["term"] for s in syn_file["synonyms"]}, syn_file["wrappers"]
+
+    def lookup(text):
+        while text and text not in terms:
+            text = peel(text, wrappers)
+        return text or None
+
+    whole = entry_fold(typed)
+    if lookup(whole):
+        return [(whole, lookup(whole))]
+    lone = {entry_fold(w) for ws in wrappers.values() for w in ws}
+    parts = [f for f in map(entry_fold, split_pattern(syn_file["separators"]).split(typed)) if f and f not in lone]
+    return [(p, lookup(p)) for p in parts] if parts else [(whole, None)]
 
 
 @functools.cache
@@ -681,8 +737,9 @@ def check_dish(d, cuisine, ship, err, ledger):
             fixes = "; ".join(f"{i}: {account_hint(i)}" for i in g if not accounted(i))
             err(f"hidden:{r['id']}", f"list one of {', '.join(g)}; otherwise account for each ({fixes}) ({r['why']})")
 
-    # equipment rules (hidden-ingredients.json equipmentRules): a dish cooked on shared equipment states what else that
-    # equipment cooks in crossContact, or names the rule in crossContactChecked once a reviewer found nothing to add
+    # equipment rules (hidden-ingredients.json equipmentRules): a dish cooked on shared equipment carries every class
+    # the rule says that equipment shares (in its recipe or in crossContact), and states anything else it cooks in
+    # crossContact, or names the rule in crossContactChecked once a reviewer found nothing to add
     cx = d.get("crossContactChecked", [])
     if not str_list(cx) or len(set(cx)) != len(cx):
         err("cross-contact-checked", "crossContactChecked must be a list of equipment rule ids without repeats")
@@ -692,6 +749,9 @@ def check_dish(d, cuisine, ship, err, ledger):
             err("cross-contact-checked", f"unknown equipment rule {x!r}")
     for q in EQUIPMENT:
         hit = equipment_matches(q, names, ings)
+        lack = [c for c in q["shares"] if st_full[c] == "absent"] if hit else []
+        if lack:
+            err(f"equipment:{q['id']}", f"the {q['id']} also cooks {', '.join(lack)}; add to crossContact ({q['why']})")
         if hit and not cc and q["id"] not in cx:
             err(f"equipment:{q['id']}", f"set crossContact for what else the {q['id']} cooks, or put {q['id']!r} in "
                 f"crossContactChecked when the dish already carries it all ({q['why']})")
@@ -1404,6 +1464,7 @@ def demote_stale(folder=DISHES, reviews=REVIEWS, emit=print):
 
 # the soup_stock rule's ids; empty (and the soup fixtures fail) if the rule is gone
 SOUP_IDS = [i for r in RULES if r["id"] == "soup_stock" for g in r["require"] for i in g]
+FRYER_SHARES = next(q["shares"] for q in EQUIPMENT if q["id"] == "fryer")  # what a good fryer dish carries
 GOOD = {
     "id": "veggie-test-bowl", "name": "Veggie test bowl", "aliases": ["test bowl"], "cuisines": ["american"],
     "course": "main", "format": "bowl",
@@ -1489,6 +1550,9 @@ BAD = [
     # equipment rules: a name keyword or a listed ingredient needs crossContact or the rule id checked
     ("equipment:fryer", _set(["name"], "Fried veggie bowl")),
     ("equipment:fryer", _set(["ingredients"], ["brown_rice", "black_bean", "cheddar", "tempura_batter"])),
+    # crossContact must hold every class the equipment shares, not just one of them
+    ("equipment:fryer", _many(_set(["name"], "Fried veggie bowl"), _set(["crossContact"], ["shellfish"]),
+                              _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]))),
     ("cross-contact-checked", _set(["crossContactChecked"], ["griddle"])),
     ("cross-contact-checked", _set(["crossContactChecked"], ["fryer"])),  # the dish does not match the fryer rule
     ("cross-contact-checked", _set(["crossContactChecked"], "fryer")),
@@ -1542,6 +1606,74 @@ BAD = [
     # an ingredient match, not the name: whole beans on a Mexican plate need bouillon
     ("hidden:latin_bouillon_ingredients", _many(_set(["cuisines"], ["mexican"]),
                                                 _set(["ingredients"], ["corn_tortilla", "pinto_bean", "avocado"]))),
+    # p1 cause rules: a hidden ingredient the name or a listed ingredient implies
+    # p1 alcohol rules: wine in fillings, pork marinades, nikiri, braises and Western mains
+    ("hidden:asian_filling_wine", _many(_set(["cuisines"], ["chinese"]), _set(["aliases"], ["veggie dumplings"]))),
+    ("hidden:chinese_pork_wine", _many(_set(["cuisines"], ["taiwanese"]),
+                                       _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "pork"]))),
+    ("hidden:korean_pork_wine", _many(_set(["cuisines"], ["korean"]),
+                                      _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "pork_belly"]))),
+    ("hidden:nigiri_nikiri", _many(_set(["cuisines"], ["japanese"]), _set(["aliases"], ["avocado nigiri"]))),
+    ("hidden:mexican_meat_beer", _many(_set(["cuisines"], ["mexican"]), _set(["aliases"], ["carnitas bowl"]))),
+    ("hidden:western_main_wine", _set(["cuisines"], ["italian"])),
+    # the katsu, Japanese broth and chowder rules' wine groups: every older group is accounted for
+    ("hidden:katsu", _many(_set(["aliases"], ["katsu bowl"]),
+                           _set(["absentChecked"], ["panko", "breadcrumbs", "egg", "tonkatsu_sauce"]))),
+    ("hidden:japanese_broth", _many(_set(["cuisines"], ["japanese"]), _set(["format"], "soup"),
+                                    _set(["absentChecked"], ["dashi", "dashi_scratch", "pork_bone_broth"]))),
+    ("hidden:chowder", _many(_set(["aliases"], ["corn chowder"]), _set(["absentChecked"], [
+        "bacon", "salt_pork", "wheat_flour", "roux", "cream", "milk"]))),
+    # p1 pork rules: lard and bacon fat as cooking fats, pork bones in beef broths, pork in ground-beef blends
+    ("hidden:southern_lard", _set(["aliases"], ["cheese grits bowl"])),
+    ("hidden:latin_lard", _many(_set(["cuisines"], ["mexican"]), _set(["aliases"], ["bean tacos"]))),
+    ("hidden:beef_broth_pork", _set(["aliases"], ["beef noodle bowl"])),
+    ("hidden:ground_meat_blend", _many(_set(["aliases"], ["meatball bowl"]),
+                                       _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "ground_beef"]))),
+    ("hidden:patty_pastry", _many(_set(["cuisines"], ["caribbean"]), _set(["aliases"], ["veggie patty"]),
+                                  _set(["absentChecked"], ["butter", "shortening", "suet", "beef_tallow", "egg"]))),
+    # p1 stock, ground-meat and soy rules
+    ("hidden:western_stock_blend", _many(_set(["cuisines"], ["french"]),
+                                         _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "vegetable_stock"]))),
+    ("hidden:noodle_broth_chicken", _many(_set(["cuisines"], ["korean"]), _set(["format"], "noodle_soup"),
+                                          _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "vegetable_stock"]))),
+    ("hidden:chinese_wok_stock", _set(["cuisines"], ["chinese"])),
+    ("hidden:dumpling_filling_stock", _many(_set(["aliases"], ["gyoza"]),
+                                            _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "ground_pork"]))),
+    ("hidden:ground_pork_blend", _many(_set(["aliases"], ["mapo bowl"]),
+                                       _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "ground_pork"]))),
+    ("hidden:viet_kho_soy", _many(_set(["cuisines"], ["vietnamese"]), _set(["aliases"], ["tofu kho"]))),
+    # p1 fish and cheese rules; the dumpling rule's oyster-sauce group with its stock group answered
+    ("hidden:dumpling_filling_stock", _many(_set(["aliases"], ["gyoza"]), _set(["absentChecked"], ["chicken_stock", "asian_chicken_stock"]),
+                                            _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "ground_pork"]))),
+    ("hidden:italian_anchovy", _many(_set(["cuisines"], ["italian"]), _set(["aliases"], ["aglio bowl"]))),
+    ("hidden:worcestershire_dash", _set(["aliases"], ["steak bowl"])),
+    ("hidden:chinese_wok_oyster", _many(_set(["cuisines"], ["taiwanese"]), _set(["format"], "rice"))),
+    ("hidden:wonton_broth_fish", _many(_set(["format"], "soup"), _set(["aliases"], ["wonton bowl"]))),
+    ("hidden:korean_jeon_anchovy", _many(_set(["cuisines"], ["korean"]), _set(["aliases"], ["veggie jeon"]))),
+    ("hidden:hawaiian_mac_salad", _many(_set(["cuisines"], ["hawaiian"]),
+                                        _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "pasta"]))),
+    ("hidden:grits_cheese", _set(["aliases"], ["grits bowl"])),
+    # p1 egg and dairy rules
+    ("hidden:shawarma_toum", _many(_set(["cuisines"], ["middle_eastern"]), _set(["aliases"], ["falafel bowl"]))),
+    ("hidden:levant_samneh", _many(_set(["cuisines"], ["middle_eastern"]), _set(["aliases"], ["ful bowl"]),
+                                   _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "olive_oil", "lime"]))),
+    ("hidden:taco_cheese", _many(_set(["cuisines"], ["mexican"]), _set(["aliases"], ["veggie tacos"]),
+                                 _set(["ingredients"], ["corn_tortilla", "avocado", "olive_oil", "lime"]),
+                                 _set(["absentChecked"], ["lard"]))),
+    ("hidden:fresh_pasta_egg", _many(_set(["cuisines"], ["italian"]), _set(["aliases"], ["linguine bowl"]),
+                                     _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "pasta"]))),
+    ("hidden:sushi_soy", _many(_set(["cuisines"], ["japanese"]), _set(["aliases"], ["avocado roll"]))),
+    ("hidden:kofta_beef", _many(_set(["cuisines"], ["greek"]),
+                                _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "ground_lamb"]))),
+    ("hidden:hot_pot_pork", _set(["aliases"], ["veggie hot pot"])),
+    ("hidden:ramen_chicken", _many(_set(["cuisines"], ["japanese"]), _set(["aliases"], ["veggie ramen"]))),
+    # the soup-dumpling and custard rules' newest groups: every older group is accounted for, so only the chicken
+    # stock (or vanilla) group can fail
+    ("hidden:soup_dumplings", _many(_set(["aliases"], ["soup dumplings"]),
+                                    _set(["absentChecked"], ["gelatin", "chicken_stock"]))),
+    ("hidden:congee_stock", _set(["aliases"], ["congee"])),
+    ("hidden:custards", _many(_set(["aliases"], ["chia pudding"]), _set(["absentChecked"], [
+        "egg", "custard", "leche_flan", "gelatin", "cream", "milk", "condensed_milk", "evaporated_milk"]))),
     ("proteins", _set(["proteins"], ["chicken"])),
     ("proteins", _set(["proteins"], ["none", "legumes"])),
     ("soup-temp", _many(_set(["format"], "soup"), _set(["attr", "temp"], 1), _set(["absentChecked"],
@@ -1556,6 +1688,9 @@ BAD = [
     ("review", _set(["review", "status"], "approved")),
     ("review", lambda d: d["review"].pop("panel")),
 ]
+# every equipment rule fires on its first keyword and asks for the classes it shares
+BAD += [(f"equipment:{q['id']}", _set(["name"], f"{q['nameKeywords'][0].capitalize()} test bowl"))
+        for q in EQUIPMENT if q.get("nameKeywords")]
 # named fixtures that must pass; claims are filled in from eligibility
 GOOD_EXTRA = {
     # frog legs fail every preset that excludes other_animal, halal and kosher included
@@ -1570,10 +1705,13 @@ GOOD_EXTRA = {
     "adaptable_bacon": _many(_set(["name"], "Bean test bowl"),
                              _set(["ingredients"], ["brown_rice", "black_bean", "bacon", "cheddar"]),
                              _set(["adaptable"], [{"remove": "bacon", "note": "hold the bacon"}])),
+    # hidden-rule exception: Yorkshire pudding is no custard
+    "yorkshire_pudding": _set(["aliases"], ["yorkshire pudding bowl"]),
     # sentinel exception: "cauliflower wings" needs no poultry (the wings sauce rule still applies)
     "cauliflower_wings": _many(_set(["aliases"], ["cauliflower wings bowl"]),
-                               _set(["absentChecked"], ["buffalo_sauce", "butter", "ranch_dressing", "blue_cheese_dressing"]),
-                               _set(["crossContact"], ["fish", "shellfish"])),
+                               _set(["absentChecked"], ["buffalo_sauce", "butter", "ranch_dressing", "blue_cheese_dressing",
+                                                        "peanut_oil"]),
+                               _set(["crossContact"], FRYER_SHARES)),
     # a drink: course and format both drink
     "drink": _many(_set(["course"], "drink"), _set(["format"], "drink")),
     # cold soup may sit below temp 3 when its name says so
@@ -1586,18 +1724,22 @@ GOOD_EXTRA = {
                        _set(["absentChecked"], ["vanilla_extract"]), lambda d: d["ingredients"].append("ice_cream")),
     # a shared fryer: crossContact keeps the non-allergy presets
     "shared_fryer": _set(["crossContact"], ["shellfish", "pork", "meat"]),
-    # fries: beef flavoring in sometimes accounts for itself, and its classes cover beef tallow; the fryer is checked
+    # fries: beef flavoring in sometimes accounts for itself, and its classes cover beef tallow (and the fryer's gluten)
     "fries": _many(_set(["name"], "Fries test bowl"), lambda d: d["ingredients"].append("french_fries"),
-                   _set(["sometimes"], ["beef_flavoring"]), _set(["crossContactChecked"], ["fryer"])),
+                   _set(["sometimes"], ["beef_flavoring", "peanut_oil"]), _set(["crossContact"], ["egg", "fish", "shellfish"])),
     # sometimes brings the ingredient's classes and its own mayContain
     "sometimes_fold": _many(_set(["name"], "Stock test bowl"), _set(["sometimes"], ["chicken_stock"])),
     # soup: one stock in sometimes and the rest checked absent accounts for the whole group
     "sometimes_soup": _many(_set(["name"], "Bean test soup"), _set(["format"], "soup"), _set(["textures"], ["soupy"]), _set(["sometimes"], SOUP_IDS[:1]),
                             _set(["absentChecked"], SOUP_IDS[1:])),
     # equipment: crossContact, the rule id checked, or an exception phrase each clear the fryer rule
-    "fryer_cross": _many(_set(["name"], "Fried veggie bowl"), _set(["crossContact"], ["shellfish"])),
-    "fryer_checked": _many(_set(["name"], "Fried veggie bowl"), _set(["crossContactChecked"], ["fryer"])),
-    "fryer_exception": _set(["name"], "Stir fried veggie bowl"),
+    "fryer_cross": _many(_set(["name"], "Fried veggie bowl"), _set(["crossContact"], FRYER_SHARES),
+                         _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"])),
+    # the recipe already carries every class the fryer shares, so a reviewer checks the rule instead
+    "fryer_checked": _many(_set(["name"], "Fried test bowl"), _set(["crossContactChecked"], ["fryer"]),
+                           _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]),
+                           _set(["sometimes"], ["tempura_batter", "shrimp", "cod"])),
+    "fryer_exception": _many(_set(["name"], "Stir fried veggie bowl"), _set(["crossContact"], ["fish", "shellfish"])),
     # composite: listed clears it, and so does a dish that already carries every class (cheddar gives butter's dairy)
     "composite_listed": _many(_set(["name"], "Rice bowl with mojo"), lambda d: d["ingredients"].append("mojo")),
     "composite_covered": _set(["name"], "Veggie bowl with butter"),
@@ -1606,8 +1748,8 @@ GOOD_EXTRA = {
                         _set(["proteins"], ["chicken"])),
     # steak frites: the steak covers beef tallow and beef flavoring is checked absent
     "steak_frites": _many(_set(["name"], "Steak frites test plate"), _set(["ingredients"], ["steak", "french_fries", "cheddar"]),
-                          _set(["proteins"], ["beef"]), _set(["absentChecked"], ["beef_flavoring"]),
-                          _set(["crossContact"], ["fish", "shellfish"])),
+                          _set(["proteins"], ["beef"]), _set(["absentChecked"], ["beef_flavoring", "worcestershire", "peanut_oil"]),
+                          _set(["crossContact"], ["egg", "fish", "shellfish"])),
     # kosher pairs: crossContact counts as absent for non-allergy presets, so poultry with a shared fish fryer passes
     "kosher_pair_cross": _many(_set(["name"], "Chicken test plate"),
                                _set(["ingredients"], ["chicken", "brown_rice", "vegetable_oil"]),
@@ -1638,6 +1780,7 @@ NAME_CLASSES = [
     (r"(^|_)(bun|roll|brioche|english_muffin|wafer)$", {"gluten", "soy"},
      "US commercial buns, rolls, brioche, English muffins and wafers list soy flour or lecithin"),
     (r"(bread|cracker|crackers|cookie|biscuit)$", {"gluten"}, "a wheat dough"),
+    (r"(^|_)(waffle|pancake|cake)_batter$", {"alcohol"}, "sweet batters are usually flavored with vanilla extract"),
     (r"(^|_)(rabbit|hare|camel|horse|kangaroo|ostrich|emu)(_|$)", {"nonkosher_meat"},
      "Jewish law forbids these animals (Leviticus 11)"),
     (r"(^|_)boar(_|$)", {"pork"}, "a boar is a pig"),
@@ -1646,7 +1789,12 @@ NAME_CLASSES = [
 TWINS = [("chicken_stock", "asian_chicken_stock"), ("dashi", "dashi_scratch")]
 
 
-def vocab_errors(ings, rules, equipment):
+def census_hit(i, words):
+    """An ingredient record a census word names: a word of its id (split at "_") or of its folded name."""
+    return bool(set(words) & (set(i["id"].split("_")) | set(norm(i.get("name", "")).split())))
+
+
+def vocab_errors(ings, rules, equipment, ing_rules=()):
     out = []
     for i in ings.values():
         m, k = i.get("mayContain", []), set(i["classes"])
@@ -1673,6 +1821,26 @@ def vocab_errors(ings, rules, equipment):
         for i in q.get("ingredientsAny", []):
             if i not in ings:
                 out.append(f"equipment rule {q['id']}: unknown ingredient {i!r}")
+        if set(q.get("shares", [])) - set(CLASSES):
+            out.append(f"equipment rule {q['id']}: unknown class {', '.join(sorted(set(q['shares']) - set(CLASSES)))}")
+    # ingredient rules (hidden-ingredients.json ingredientRules): each record the census names is listed, carrying the
+    # rule's classes in classes or mayContain, or exempt with a reason; a new record of that kind cannot go unstated
+    for r in ing_rules:
+        listed, exempt = r["ingredients"], r["exempt"]
+        for i in sorted(set(listed) | set(exempt)):
+            if i not in ings:
+                out.append(f"ingredient rule {r['id']}: unknown ingredient {i!r}")
+            elif i in listed and i in exempt:
+                out.append(f"ingredient rule {r['id']}: {i} is both listed and exempt")
+            elif i in listed and set(r["classes"]) - set(ings[i]["classes"]) - set(ings[i].get("mayContain", [])):
+                out.append(f"ingredient {i}: needs {', '.join(r['classes'])} in classes or mayContain ({r['why']})")
+            elif i in exempt and not exempt[i].strip():
+                out.append(f"ingredient rule {r['id']}: the exemption of {i} needs a reason")
+        for i in sorted(ings):
+            x = ings[i]
+            if (set(r["census"]["classes"]) <= set(x["classes"]) and census_hit(x, r["census"]["words"])
+                    and i not in listed and i not in exempt):
+                out.append(f"ingredient {i}: list it in ingredient rule {r['id']} or exempt it with a reason ({r['why']})")
     return out
 
 
@@ -1704,7 +1872,57 @@ NEEDED_PRESETS = tuple(BY_NAME) + ("gluten_free",)
 NEEDED_ATTRS = {"temp": 0, "price": 3}  # attribute -> the highest value the checker compares against
 
 
-def enum_errors(e, synonyms):
+def entry_rule_errors(syn_file, class_ids):
+    """Checks on the wrappers and separators that README steps 2 and 2a read. They keep the peel and split from ever
+    cutting into a term."""
+    out, wrappers, seps = [], syn_file["wrappers"], syn_file["separators"]
+    terms = {s["term"] for s in syn_file["synonyms"]}
+    for side, ws in sorted(wrappers.items()):
+        if ws != sorted(ws):
+            out.append(f"wrappers {side}: sort the list")
+        if len(set(ws)) != len(ws):
+            out.append(f"wrappers {side}: a wrapper is listed twice")
+        for w in ws:
+            key = w[1:] if side == "suffixes" and w.startswith("-") else w
+            if entry_fold(w) != key:
+                out.append(f"wrapper {w!r}: store it folded, with no leading or trailing hyphen"
+                           + (" (a suffix may start with one '-')" if side == "suffixes" else ""))
+            elif len(key) < 2:
+                out.append(f"wrapper {w!r}: under 2 characters")
+            elif key in terms or key in class_ids:
+                out.append(f"wrapper {w!r}: equals a synonym term or class id; a term must never be peeled away")
+        for a in ws:
+            for b in ws:
+                tail = a if a.startswith("-") else " " + a
+                cut = (b + " ").startswith(a + " ") if side == "prefixes" else (" " + b).endswith(tail)
+                if a != b and cut:
+                    out.append(f"wrappers {side}: {a!r} overlaps {b!r}")
+    by_term = {s["term"]: s for s in reversed(syn_file["synonyms"])}
+    for syn in syn_file["synonyms"]:
+        t = syn["term"]
+        rest = peel(t, wrappers)
+        while rest and rest not in terms:
+            rest = peel(rest, wrappers)
+        other = by_term.get(rest) if rest else None
+        if other and any(sorted(syn.get(k) or []) != sorted(other.get(k) or []) for k in ("ingredients", "classes")) \
+                or other and syn.get("preset") != other.get("preset"):
+            out.append(f"synonym {t!r}: peels to {rest!r} but maps differently; map both the same")
+    if seps != sorted(seps):
+        out.append("separators: sort the list by code point")
+    if len(set(seps)) != len(seps):
+        out.append("separators: a separator is listed twice")
+    for sep in seps:
+        if not (len(sep) == 1 and sep.isascii() and unicodedata.category(sep)[0] == "P"
+                or re.fullmatch(r" [a-z]+ ", sep)):
+            out.append(f"separator {sep!r}: one ASCII punctuation character, or a lower-case ASCII word with one space "
+                       "before and after")
+        for t in sorted(terms | {w for ws in wrappers.values() for w in ws}):
+            if sep in t:
+                out.append(f"separator {sep!r}: occurs inside {t!r}; change the separator list first")
+    return out
+
+
+def enum_errors(e, syn_file):
     """Checks on enums.json and synonyms.json. Every table the checker indexes by class must name known classes, so a
     bad vocabulary reports here instead of crashing a dish check."""
     out = []
@@ -1746,6 +1964,8 @@ def enum_errors(e, synonyms):
             out.append(f"classImplies {c}: unknown class {', '.join(sorted(({c} | set(ps)) - ids))}")
         elif c in closure[c]:
             out.append(f"classImplies {c}: implies itself")
+    synonyms = syn_file["synonyms"]
+    out += entry_rule_errors(syn_file, ids)
     seen = set()
     for t in (s["term"] for s in synonyms):
         if entry_fold(t) != t:
@@ -1797,6 +2017,9 @@ def question_errors(questions):
     return out
 
 
+RENNET_FIXTURE = {"id": "rennet", "why": "w", "classes": ["animal_rennet"],
+                  "census": {"classes": ["dairy"], "words": ["asiago", "cheese", "feta", "paneer"]},
+                  "ingredients": [], "exempt": {}}
 VOCAB_BAD = [
     ({"bacon_bits": {"id": "bacon_bits", "classes": ["pork"]}}, [], [], "ingredient bacon_bits: classes imply animal_product, meat"),
     ({"veg_base": {"id": "veg_base", "classes": [], "mayContain": ["dairy"]}}, [], [],
@@ -1810,10 +2033,27 @@ VOCAB_BAD = [
                                                          "vegetable_bouillon"]]}], [],
      "rule pilaf: a group with chicken_stock must also list asian_chicken_stock"),
     ({}, [], [{"id": "fryer", "ingredientsAny": ["unicorn_batter"]}], "equipment rule fryer: unknown ingredient"),
+    ({}, [], [{"id": "grill", "shares": ["fish", "gravel"]}], "equipment rule grill: unknown class gravel"),
     ({"tofu_x": {"id": "tofu_x", "classes": ["soy", "red_meat"]}}, [], [], "ingredient tofu_x: unknown class red_meat"),
     ({"rabbit_ragu": {"id": "rabbit_ragu", "classes": ["meat", "animal_product"]}}, [], [],
      "ingredient rabbit_ragu: needs nonkosher_meat"),
     ({"nk": {"id": "nk", "classes": ["nonkosher_meat", "animal_product"]}}, [], [], "ingredient nk: classes imply meat"),
+    # ingredient rules: a census record neither listed nor exempt, a listed record without the class, a bare exemption
+    ({"asiago": {"id": "asiago", "name": "Asiago", "classes": ["dairy", "animal_product"]}}, [], [],
+     "ingredient asiago: list it in ingredient rule rennet", [dict(RENNET_FIXTURE)]),
+    ({"feta": {"id": "feta", "name": "Feta", "classes": ["dairy", "animal_product"]}}, [], [],
+     "ingredient feta: needs animal_rennet", [dict(RENNET_FIXTURE, ingredients=["feta"])]),
+    ({"paneer": {"id": "paneer", "name": "Paneer", "classes": ["dairy", "animal_product"]}}, [], [],
+     "the exemption of paneer needs a reason", [dict(RENNET_FIXTURE, exempt={"paneer": " "})]),
+    ({"goat_cheese": {"id": "goat_cheese", "name": "Goat cheese", "classes": ["dairy", "animal_product"]}}, [], [],
+     "ingredient goat_cheese: list it in ingredient rule rennet", [dict(RENNET_FIXTURE)]),
+    # a census with no classes names records by word alone
+    ({"marinara": {"id": "marinara", "name": "Marinara", "classes": []}}, [], [],
+     "ingredient marinara: list it in ingredient rule wine",
+     [dict(RENNET_FIXTURE, id="wine", classes=["alcohol"], census={"classes": [], "words": ["marinara"]})]),
+    ({"smoked_kielbasa": {"id": "smoked_kielbasa", "name": "Smoked kielbasa", "classes": ["meat", "pork", "animal_product"]}},
+     [], [], "ingredient smoked_kielbasa: list it in ingredient rule blend",
+     [dict(RENNET_FIXTURE, id="blend", classes=["beef"], census={"classes": ["pork"], "words": ["kielbasa"]})]),
 ]
 
 
@@ -1875,6 +2115,11 @@ def vocab_file_bad():
     ("sentinels.json: sentinels[0].require[0][0]: must be a string, not a list",
      lambda v: _first(v, "sentinels.json", "sentinels").update(require=[[["x"]]])),
     ("synonyms.json: synonyms: must be a list, not an object", lambda v: v["synonyms.json"].update(synonyms={})),
+    ("synonyms.json: wrappers.prefixes: missing", lambda v: v["synonyms.json"]["wrappers"].pop("prefixes")),
+    ("synonyms.json: wrappers.infixes: unknown key", lambda v: v["synonyms.json"]["wrappers"].update(infixes=["x"])),
+    ("synonyms.json: wrappers.suffixes: must not be empty", lambda v: v["synonyms.json"]["wrappers"].update(suffixes=[])),
+    ("synonyms.json: separators[0]: must be a string, not a number", lambda v: v["synonyms.json"].update(separators=[1])),
+    ("synonyms.json: separators: missing", lambda v: v["synonyms.json"].pop("separators")),
     (f"questions.json: questions[{Q0}].options[{OPT0}].match.table: missing",
      lambda v: _first(v, "questions.json", "questions")["options"][0].update(match={"attr": "temp"})),
     ("questions.json: (file): cannot read", lambda v: v.update({"questions.json": "{not json"})),
@@ -2270,10 +2515,11 @@ def self_test():
             if eligible(extras[i], p) != w:
                 failures.append(f"GOOD_EXTRA[{i}] {p}: expected {w}")
 
-    def enum_case(want, fe=lambda e: None, fs=lambda s: None):
-        e, syn = copy.deepcopy(E), copy.deepcopy(SYNONYMS)
+    def enum_case(want, fe=lambda e: None, fs=lambda s: None, fw=lambda f: None):
+        e, syn = copy.deepcopy(E), copy.deepcopy(VOCAB["synonyms.json"])
         fe(e)
-        fs(syn)
+        fs(syn["synonyms"])
+        fw(syn)
         got = enum_errors(e, syn)
         if not any(want in g for g in got):
             failures.append(f"enum fixture {want!r}: got {got}")
@@ -2293,10 +2539,56 @@ def self_test():
                        ("weißwurst", "store the term folded, 'weisswurst'"), ("tree  nut", "store the term folded"),
                        ("x", "under 2 characters"), ("nuts", "listed twice")):
         enum_case(f"synonym {term!r}: {want}", fs=lambda syn, t=term: syn.append(dict(syn[0], term=t)))
-    if entry_fold("  Wei\u00dfwurst\u3000\tJALAPE\u00d1O ") != "weisswurst jalapeno" or entry_fold("a\x1cb") != "a\x1cb":
-        failures.append("entry_fold: case folding, marks or White_Space")
-    for ings, rules, equipment, want in VOCAB_BAD:
-        got = vocab_errors(ings, rules, equipment)
+    for raw, want in (("  Wei\u00dfwurst\u3000\tJALAPE\u00d1O ", "weisswurst jalapeno"), ("a\x1cb", "a\x1cb"),
+                      ("\ufeffpea\u200bnut", "peanut"), ("\u00a1\u00bfPeanut?!\u201d", "peanut"),
+                      ("(cow's milk)", "cow's milk"), ("+peanut$", "+peanut$"), ("- . -", "")):
+        if entry_fold(raw) != want:
+            failures.append(f"entry_fold({raw!r}): {entry_fold(raw)!r}, want {want!r}")
+    syn_file = VOCAB["synonyms.json"]
+    for raw, want in (("Peanut-Free", [("peanut-free", "peanut")]),
+                      ("no tree nut allergy", [("no tree nut allergy", "tree nut allergy")]),
+                      ("no peanut free", [("no peanut free", "peanut")]),
+                      ("Allergic to: \u200bgluten!", [("gluten", "gluten")]),
+                      ("allergy", [("allergy", None)]),
+                      ("shellfish\u3000AND\tsoy", [("shellfish", "shellfish"), ("soy", "soy")]),
+                      ("PEANUT, allergy", [("peanut, allergy", "peanut")]),
+                      ("dairy-free / egg-free", [("dairy-free", "dairy"), ("egg-free", "egg")]),
+                      ("fish, ;", [("fish", "fish")]),
+                      ("No: peanut; soy", [("peanut", "peanut"), ("soy", "soy")]),
+                      ("shellfish and soy allergy", [("shellfish", "shellfish"), ("soy allergy", "soy")]),
+                      ("sandwich", [("sandwich", None)])):
+        if resolve_entry(raw, syn_file) != want:
+            failures.append(f"resolve_entry({raw!r}): {resolve_entry(raw, syn_file)}, want {want}")
+
+    def wrap(side, f):
+        return lambda syn: f(syn["wrappers"][side])
+    for want, fw in (
+            ("wrappers prefixes: sort the list", wrap("prefixes", lambda ws: ws.reverse())),
+            ("wrappers suffixes: a wrapper is listed twice", wrap("suffixes", lambda ws: ws.insert(0, ws[0]))),
+            ("wrapper '-no': store it folded", wrap("prefixes", lambda ws: ws.insert(0, "-no"))),
+            ("wrapper 'no-': store it folded", wrap("prefixes", lambda ws: ws.append("no-"))),
+            ("wrapper '--free': store it folded", wrap("suffixes", lambda ws: ws.insert(0, "--free"))),
+            ("wrapper 'free-': store it folded", wrap("suffixes", lambda ws: ws.append("free-"))),
+            ("wrapper 'Avoid': store it folded", wrap("prefixes", lambda ws: ws.append("Avoid"))),
+            ("wrapper '-x': under 2 characters", wrap("suffixes", lambda ws: ws.insert(0, "-x"))),
+            ("wrapper 'peanut': equals a synonym term or class id", wrap("suffixes", lambda ws: ws.append("peanut"))),
+            ("wrapper 'tree_nut': equals a synonym term or class id", wrap("suffixes", lambda ws: ws.append("tree_nut"))),
+            ("wrappers prefixes: 'no' overlaps 'no more'", wrap("prefixes", lambda ws: ws.append("no more"))),
+            ("wrappers suffixes: 'allergy' overlaps 'food allergy'", wrap("suffixes", lambda ws: ws.append("food allergy"))),
+            ("wrappers suffixes: '-free' overlaps 'gluten-free'", wrap("suffixes", lambda ws: ws.append("gluten-free"))),
+            ("separators: sort the list by code point", lambda syn: syn["separators"].reverse()),
+            ("separators: a separator is listed twice", lambda syn: syn["separators"].append(";")),
+            ("separator ' And ': one ASCII punctuation", lambda syn: syn["separators"].insert(0, " And ")),
+            ("separator 'and': one ASCII punctuation", lambda syn: syn["separators"].append("and")),
+            ("separator '\u2013': one ASCII punctuation", lambda syn: syn["separators"].append("\u2013")),
+            ("separator '+': one ASCII punctuation", lambda syn: syn["separators"].insert(0, "+")),
+            ("separator '-': occurs inside 'jell-o'", lambda syn: syn["separators"].insert(4, "-")),
+            ("separator '-': occurs inside '-free'", lambda syn: syn["separators"].insert(4, "-"))):
+        enum_case(want, fw=fw)
+    enum_case("synonym 'egg allergy': peels to 'egg' but maps differently",
+              fs=lambda syn: [s["classes"].append("dairy") for s in syn if s["term"] == "egg allergy"])
+    for ings, rules, equipment, want, *ing_rules in VOCAB_BAD:
+        got = vocab_errors(ings, rules, equipment, *ing_rules)
         if not any(want in g for g in got):
             failures.append(f"vocabulary fixture {want!r}: got {got}")
     # the claims error names each status, pairs included
@@ -2449,7 +2741,8 @@ def self_test():
 
 
 def main(argv):
-    bad = enum_errors(E, SYNONYMS) + vocab_errors(INGS, RULES, EQUIPMENT) + question_errors(QUESTIONS)
+    bad = (enum_errors(E, VOCAB["synonyms.json"]) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
+           + question_errors(QUESTIONS))
     if bad:
         for m in bad:
             print(f"vocabulary: {m}")
