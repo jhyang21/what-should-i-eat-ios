@@ -17,6 +17,20 @@ extension Simulator {
     /// checks it. Swift tests exercise `unknown` on edited fixtures.
     static let shippableStatuses = ["contains", "mayContain", "adaptable", "crossContact", "absent"]
 
+    /// Counts that must be 0 on every `wsie-safety` run, drafts included.
+    /// Unlike a gate file they need no coverage, so they also judge a draft
+    /// sweep.
+    static let faultMetrics = ["safety.violations", "safety.filterDisagreements",
+                               "safety.falseNoDishes", "safety.restoreMismatches"]
+
+    /// The fault counts above 0 or missing; any entry fails the run.
+    public static func safetyFaults(_ metrics: [String: Double]) -> [String] {
+        faultMetrics.compactMap { k in
+            guard let v = metrics[k] else { return "\(k): not measured" }
+            return v == 0 ? nil : "\(k) = \(FixedFormat.fixed(v, 4))"
+        }
+    }
+
     /// Saves and restores `s` the way the app does after a relaunch.
     /// Counts a mismatch if the restored session differs.
     func restored(_ s: Session, _ mismatches: inout Int) -> Session {

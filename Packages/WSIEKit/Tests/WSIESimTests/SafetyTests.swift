@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import DishCatalogue
+@testable import DishCatalogue
 @testable import DishEngine
 @testable import WSIESim
 
@@ -10,13 +10,9 @@ enum SimFixture {
     static let safetyGates = packageRoot.appendingPathComponent("safety-gates.json")
     static let qualityGates = packageRoot.appendingPathComponent("quality-gates.json")
 
-    /// The 40 approved test dishes.
-    static let catalogue: Catalogue = {
-        var o = SimOptions()
-        o.catalogueDir = packageRoot.appendingPathComponent("Catalogue").path
-        o.dishPaths = [packageRoot.appendingPathComponent("Tests/Fixtures/dishes").path]
-        return try! o.loadCatalogue().catalogue
-    }()
+    /// The 40 approved test dishes, without lint (see Fixture.catalogue).
+    static let catalogue = try! Catalogue.unlinted(vocabulary: packageRoot.appendingPathComponent("Catalogue"),
+                                                   dishesIn: packageRoot.appendingPathComponent("Tests/Fixtures/dishes"))
 
     static func safety(_ c: Catalogue, seed: UInt64 = 42) -> [String: Double] {
         var sim = Simulator(catalogue: c, config: .default, seed: seed)
@@ -63,6 +59,24 @@ enum SimFixture {
         #expect(Gates.check(SimFixture.safetyGates, metrics: m) == [])
     }
 
+    /// The exit rule every wsie-safety run applies, drafts included.
+    @Test func faultCountsFailTheRun() {
+        let clean = Dictionary(uniqueKeysWithValues: Simulator.faultMetrics.map { ($0, 0.0) })
+        #expect(Simulator.safetyFaults(clean) == [])
+        for k in Simulator.faultMetrics {
+            var m = clean
+            m[k] = 1
+            #expect(Simulator.safetyFaults(m) == ["\(k) = 1.0000"])
+            m[k] = nil
+            #expect(Simulator.safetyFaults(m) == ["\(k): not measured"])
+        }
+        // The safety gate file bounds all four, so fixturesPassEverySafetyGate
+        // shows the sweep measures them.
+        let gates = Dictionary(uniqueKeysWithValues: Simulator.faultMetrics.map { ($0, 1.0) })
+        let failures = Gates.check(SimFixture.safetyGates, metrics: gates)
+        for k in Simulator.faultMetrics { #expect(failures.contains { $0.hasPrefix(k + " = ") }, "\(k)") }
+    }
+
     @Test func bundleIsStillEmpty() throws {
         let n = try Catalogue.bundled().dishes.count
         #expect(n == 0, "the bundle now ships \(n) dishes: enable bundlePassesEverySafetyGate")
@@ -72,12 +86,33 @@ enum SimFixture {
 @Suite struct GateFileTests {
     @Test func emptyAndMalformedGatesFail() {
         #expect(Gates.check([], metrics: ["x": 0]) == ["no gates"])
-        let bare = Gates.Gate(metric: "x", min: nil, max: nil, provisional: nil, note: nil, owner: nil, removeWhen: nil)
+        let bare = Gates.Gate(metric: "x", min: nil, max: nil, provisional: nil, owner: nil, removeWhen: nil)
         #expect(Gates.check([bare], metrics: ["x": 0]).contains { $0.contains("no min or max") })
-        let loose = Gates.Gate(metric: "x", min: 0, max: nil, provisional: true, note: nil, owner: "me", removeWhen: nil)
+        let loose = Gates.Gate(metric: "x", min: 0, max: nil, provisional: true, owner: "me", removeWhen: nil)
         #expect(Gates.check([loose], metrics: ["x": 1]).contains { $0.contains("needs owner and removeWhen") })
-        let unmeasured = Gates.Gate(metric: "y", min: 0, max: nil, provisional: nil, note: nil, owner: nil, removeWhen: nil)
+        let unmeasured = Gates.Gate(metric: "y", min: 0, max: nil, provisional: nil, owner: nil, removeWhen: nil)
         #expect(Gates.check([unmeasured], metrics: ["x": 1]) == ["y: not measured"])
+    }
+
+    /// A misspelt key next to a valid bound fails the read, in a gate or at
+    /// the top level, through the same path the commands use.
+    @Test func unknownKeyFailsTheRead() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("wsie-gates-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let cases = [
+            ("gate", #"{"gates": [{"metric": "x", "min": 0, "maxx": 1}]}"#, "maxx"),
+            ("top", #"{"gates": [{"metric": "x", "min": 0}], "gate": []}"#, "gate"),
+        ]
+        for (name, json, key) in cases {
+            let url = dir.appendingPathComponent(name + ".json")
+            try Data(json.utf8).write(to: url)
+            let out = Gates.check(url, metrics: ["x": 0])
+            #expect(out.count == 1 && out[0].hasPrefix("cannot read") && out[0].contains("unknown key \(key)"), "\(out)")
+        }
+        let ok = dir.appendingPathComponent("ok.json")
+        try Data(#"{"about": "a", "gates": [{"metric": "x", "min": 0, "note": "n"}]}"#.utf8).write(to: ok)
+        #expect(Gates.check(ok, metrics: ["x": 0]) == [])
     }
 
     /// Both gate files read, hold gates, and carry no provisional gate

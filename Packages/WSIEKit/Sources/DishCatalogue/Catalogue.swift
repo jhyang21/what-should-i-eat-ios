@@ -62,6 +62,21 @@ public struct Catalogue: Codable, Sendable {
         return (cat, all - cat.dishes.count)
     }
 
+    /// The vocabulary and the dish files in `dir`, decoded without lint.
+    /// Internal: engine and sim tests load their fixtures this way, so a fault
+    /// in the diet model fails a named test, not the fixture load. LintTests
+    /// lint the same files. It reads the files the linter reads as dish
+    /// files: `.json`, no leading `_`, not a `.missing.json` report.
+    static func unlinted(vocabulary: URL, dishesIn dir: URL) throws -> Catalogue {
+        struct File: Decodable { let dishes: [Dish] }
+        let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "json" && !$0.lastPathComponent.hasPrefix("_")
+                && !$0.lastPathComponent.hasSuffix(".missing.json") }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        let dishes = try files.flatMap { try JSONDecoder().decode(File.self, from: Data(contentsOf: $0)).dishes }
+        return Catalogue(vocabulary: try Vocabulary.load(directory: vocabulary), dishes: dishes.sorted { $0.id < $1.id })
+    }
+
     static func decodeDishes(_ report: LintReport) throws -> [Dish] {
         let dec = JSONDecoder()
         var out: [Dish] = []

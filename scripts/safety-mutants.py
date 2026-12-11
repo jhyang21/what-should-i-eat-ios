@@ -3,8 +3,9 @@
 Applies each one-line fault in Packages/WSIEKit/safety-mutants.json on its
 own, runs `swift test` (less the suites the file skips), records which
 tests failed, and restores the file. The gate: every mutant is caught by a
-failing test or a crash of the test process. A mutant that does not compile
-is a broken mutant, not a catch.
+named failing test, with no crash. A crash is not a catch: it ends the run,
+so it hides which check, if any, would have seen the fault. A mutant that
+does not compile is a broken mutant, not a catch.
 
     python -I scripts/safety-mutants.py [--only ID ...] [--out results.json]
 
@@ -97,10 +98,12 @@ def main():
                 f.write(original)
         if not compiled:
             result = "does not compile"
-        elif code != 0 and (failed or crash):
+        elif crash:
+            result = "crash"
+        elif code != 0 and failed:
             result = "caught"
         elif code != 0:
-            result = "test run failed without a named test or crash"
+            result = "test run failed without a named test"
         else:
             result = "MISSED"
         entry = {"id": m["id"], "result": result, "failedTests": failed, "crash": crash,

@@ -37,7 +37,8 @@ public struct Dish: Codable, Sendable, Hashable, Identifiable {
     public let ingredients: [String]
     public let mayContain: [String]
     /// Classes reached through shared equipment. The lint requires the key;
-    /// decoding treats a missing key as empty.
+    /// decoding treats a missing key as empty. Whether it becomes
+    /// non-optional is an open item (engine-spec, "Record-shape port").
     public let crossContact: [String]?
     /// Ingredients some kitchens add. Their classes and their own
     /// `mayContain` count as the dish's `mayContain`. Optional in the files.

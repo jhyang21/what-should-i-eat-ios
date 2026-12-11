@@ -111,7 +111,6 @@ public struct Simulator {
         var possible = 0
         var strict = 0
         var notThisReshown = 0
-        var notThisChecks = 0
         var violations = 0
         var checks = 0
     }
@@ -159,9 +158,8 @@ public struct Simulator {
             gone.append(cr.primary.dish.id)
             cur = n
             checkShown(cur, r, &t)
-            if case let .recommend(nr) = cur.nextStep {
-                t.notThisChecks += 1
-                if shown(nr).contains(where: gone.contains) { t.notThisReshown += 1 }
+            if case let .recommend(nr) = cur.nextStep, shown(nr).contains(where: gone.contains) {
+                t.notThisReshown += 1
             }
         }
         if case let .refined(n) = cur.refining(.lighter) {

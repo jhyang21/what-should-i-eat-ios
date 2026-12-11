@@ -1,5 +1,5 @@
 import DishCatalogue
-@_spi(Simulation) import DishEngine
+import DishEngine
 import Foundation
 
 /// A simulated person with a dish in mind. Their answer noise differs from

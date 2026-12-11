@@ -36,6 +36,11 @@ jobs:
       - name: Test
         run: swift test
 
+      # Drafts as approved; exits 1 on any fault count (engine-spec section 7,
+      # which also owns the owed bundle gate step).
+      - name: Draft safety sweep
+        run: swift run -c release wsie-safety --dishes Catalogue/dishes --as-approved
+
   macos:
     runs-on: macos-26
     timeout-minutes: 45

@@ -1,5 +1,5 @@
 import DishCatalogue
-@_spi(Simulation) import DishEngine
+import DishEngine
 import Foundation
 
 /// The 1,000-dish timing run: clones of the catalogue's dishes with
@@ -53,22 +53,50 @@ public enum Timing {
 
 /// Reads a gate file (`safety-gates.json`, `quality-gates.json`) and lists
 /// every gate the run misses. A file with no gates fails: an empty check
-/// must never pass.
+/// must never pass. An unknown key fails the read: a misspelt `max` would
+/// otherwise drop the bound and pass.
 public enum Gates {
     struct Gate: Decodable {
         let metric: String
         let min: Double?
         let max: Double?
         let provisional: Bool?
-        let note: String?
         /// Required on a provisional gate: who resets it, and the condition
         /// that ends it.
         let owner: String?
         let removeWhen: String?
+
+        enum CodingKeys: String, CodingKey, CaseIterable { case metric, min, max, provisional, owner, removeWhen }
     }
 
     struct File: Decodable {
         let gates: [Gate]
+
+        enum CodingKeys: String, CodingKey, CaseIterable { case gates }
+
+        init(from decoder: Decoder) throws {
+            // `about` is prose for people; nothing reads it.
+            try Gates.rejectUnknownKeys(decoder, CodingKeys.self, also: ["about"])
+            gates = try decoder.container(keyedBy: CodingKeys.self).decode([Gate].self, forKey: .gates)
+        }
+    }
+
+    private struct AnyKey: CodingKey {
+        let stringValue: String
+        init?(stringValue: String) { self.stringValue = stringValue }
+        var intValue: Int? { nil }
+        init?(intValue: Int) { nil }
+    }
+
+    static func rejectUnknownKeys<K: CodingKey & CaseIterable>(_ decoder: Decoder, _: K.Type,
+                                                               also: Set<String>) throws {
+        let known = Set(K.allCases.map(\.stringValue)).union(also)
+        let extra = try decoder.container(keyedBy: AnyKey.self).allKeys.map(\.stringValue)
+            .filter { !known.contains($0) }.sorted()
+        if !extra.isEmpty {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                                                    debugDescription: "unknown key " + extra.joined(separator: ", ")))
+        }
     }
 
     public static func check(_ url: URL, metrics: [String: Double]) -> [String] {
@@ -98,5 +126,20 @@ public enum Gates {
             if let hi = g.max, v > hi { out.append("\(g.metric) = \(FixedFormat.fixed(v, 4)) > \(hi)\(tag)") }
         }
         return out
+    }
+}
+
+extension Gates.Gate {
+    // In an extension, so the memberwise initialiser stays.
+    init(from decoder: Decoder) throws {
+        // `note` is prose for people; nothing reads it.
+        try Gates.rejectUnknownKeys(decoder, CodingKeys.self, also: ["note"])
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(metric: try c.decode(String.self, forKey: .metric),
+                  min: try c.decodeIfPresent(Double.self, forKey: .min),
+                  max: try c.decodeIfPresent(Double.self, forKey: .max),
+                  provisional: try c.decodeIfPresent(Bool.self, forKey: .provisional),
+                  owner: try c.decodeIfPresent(String.self, forKey: .owner),
+                  removeWhen: try c.decodeIfPresent(String.self, forKey: .removeWhen))
     }
 }

@@ -9,6 +9,7 @@ import WSIESim
 // ship, and prints their FNV-1a hash. --gates judges only those bytes, so it
 // refuses --dishes and --as-approved. With --dishes it sweeps linted dish
 // files for exploration; --as-approved treats drafts as reviewed there.
+// Every form exits 1 on a fault count above 0 (Simulator.safetyFaults).
 
 let options: SimOptions
 do {
@@ -41,9 +42,13 @@ for k in sim.metrics.keys.sorted() { print("  \(k) = \(FixedFormat.fixed(sim.met
 print("trace fnv1a \(Fnv.hex(Fnv.hash(sim.trace.joined(separator: "\n") + "\n")))")
 print("ran in \(FixedFormat.fixed(seconds, 1)) s")
 
+let faults = Simulator.safetyFaults(sim.metrics)
+for f in faults { print("FAULT \(f)") }
+
 if let p = options.gatesPath {
     let failures = Gates.check(URL(fileURLWithPath: p), metrics: sim.metrics)
     for f in failures { print("FAIL \(f)") }
     if !failures.isEmpty { exit(1) }
     print("all gates pass")
 }
+if !faults.isEmpty { exit(1) }

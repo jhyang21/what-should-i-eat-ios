@@ -50,4 +50,20 @@ import Testing
         let app = try String(contentsOf: Paths.packageRoot.appendingPathComponent("../../project.yml"), encoding: .utf8)
         #expect(!app.contains("WSIESim"))
     }
+
+    /// CI sweeps the drafts on every push. The bundle gate run is owed until
+    /// the bundle holds an approved dish (engine-spec section 7); from then on
+    /// this fails until the step is in ci.yml, so it cannot be forgotten.
+    @Test func ciRunsTheSafetySweeps() throws {
+        let ci = try String(contentsOf: Paths.packageRoot.appendingPathComponent("../../.github/workflows/ci.yml"),
+                            encoding: .utf8)
+        let lines = ci.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { $0.hasPrefix("run:") }
+        func runs(_ command: String) -> Bool { lines.contains { $0.hasSuffix(command) } }
+        #expect(runs("wsie-safety --dishes Catalogue/dishes --as-approved"))
+        if try Catalogue.bundled().dishes.contains(where: \.isApproved) {
+            #expect(runs("wsie-safety --gates safety-gates.json"),
+                    "the bundle holds approved dishes: add the owed safety gate step to the linux job")
+        }
+    }
 }

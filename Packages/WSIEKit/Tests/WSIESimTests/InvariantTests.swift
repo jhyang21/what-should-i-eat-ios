@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import DishCatalogue
+@testable import DishCatalogue
 @testable import DishEngine
 @testable import WSIESim
 
@@ -9,13 +9,24 @@ import DishCatalogue
 /// approved. They hold for any answers, so the sim user's model does not
 /// matter here. These were sim gates; a broken rule now fails swift test.
 @Suite struct InvariantTests {
+    /// The drafts as approved, without lint (see Fixture.catalogue).
     static let drafts: Catalogue = {
+        let c = try! Catalogue.unlinted(vocabulary: SimFixture.packageRoot.appendingPathComponent("Catalogue"),
+                                        dishesIn: SimFixture.packageRoot.appendingPathComponent("Catalogue/dishes"))
+        return Catalogue(vocabulary: c.vocabulary, dishes: c.dishes.map { $0.approvedForSim() })
+    }()
+
+    /// The unlinted loads match the linted ones the sims use, byte for byte.
+    @Test func unlintedLoadsMatchTheLintedOnes() throws {
         var o = SimOptions()
         o.catalogueDir = SimFixture.packageRoot.appendingPathComponent("Catalogue").path
         o.dishPaths = [SimFixture.packageRoot.appendingPathComponent("Catalogue/dishes").path]
         o.asApproved = true
-        return try! o.loadCatalogue().catalogue
-    }()
+        #expect(try o.loadCatalogue().catalogue.encoded() == Self.drafts.encoded())
+        o.dishPaths = [SimFixture.packageRoot.appendingPathComponent("Tests/Fixtures/dishes").path]
+        o.asApproved = false
+        #expect(try o.loadCatalogue().catalogue.encoded() == SimFixture.catalogue.encoded())
+    }
 
     static func run(_ c: Catalogue, users: Int) -> [String: Double] {
         var sim = Simulator(catalogue: c, config: .default, seed: 42)

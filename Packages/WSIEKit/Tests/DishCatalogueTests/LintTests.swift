@@ -303,6 +303,20 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         }
     }
 
+    /// The unlinted load the engine and sim tests use reads the same dish
+    /// files as the linter: a `.missing.json` report beside them is skipped.
+    @Test func unlintedLoadReadsTheLintersDishFiles() throws {
+        let dir = try TempDir()
+        try dir.write("american.json", dishFile("american", [fixtureDish("american", "oatmeal")]))
+        try dir.write("american.missing.json", JSONValue.parse(Data(#"""
+            {"cuisine": "american", "missing": [{"id": "unicorn_meat", "name": "unicorn meat",
+             "classes": ["meat"], "note": "test", "neededBy": []}]}
+            """#.utf8)))
+        let linted = try Catalogue.load(vocabulary: Paths.catalogue, dishes: [dir.url], ship: true)
+        #expect(linted.dishes.count == 1)
+        #expect(try Catalogue.unlinted(vocabulary: Paths.catalogue, dishesIn: dir.url).encoded() == linted.encoded())
+    }
+
     /// The bundled resource must be the current merge of `Catalogue/`. If this
     /// fails, run `catalogue-lint --merge` and commit the result.
     @Test func bundledResourceIsCurrent() throws {

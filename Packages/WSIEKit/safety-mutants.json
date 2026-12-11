@@ -1,5 +1,5 @@
 {
-  "about": "One-line faults in the restriction path. scripts/safety-mutants.py applies each alone, runs swift test (less the slow quality suites in 'skip'), and restores the file. Gate: every mutant is caught (some test fails). 'find' must occur exactly once in 'file'. Data mutants change Catalogue/ files that the oracle reads too, so only spec-pinned tests can catch them; they also skip the bundle freshness check, which would catch any data edit without judging it.",
+  "about": "One-line faults in the restriction path. scripts/safety-mutants.py applies each alone, runs swift test (less the slow quality suites in 'skip'), and restores the file. Gate: every mutant is caught: a named test fails and the test process does not crash. Engine and sim tests load the fixtures without lint, so a diet-model fault reaches them instead of crashing the fixture load. 'find' must occur exactly once in 'file'. Data mutants change Catalogue/ files that the oracle reads too, so only spec-pinned tests can catch them; they also skip the bundle freshness check, which would catch any data edit without judging it.",
   "skip": ["InvariantTests", "SimTraceTests"],
   "skipForData": ["bundledResourceIsCurrent"],
   "mutants": [

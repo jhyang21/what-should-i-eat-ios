@@ -8,13 +8,9 @@ enum Fixture {
     static let catalogueDir = packageRoot.appendingPathComponent("Catalogue")
     static let dishesDir = packageRoot.appendingPathComponent("Tests/Fixtures/dishes")
 
-    /// The 40-dish test catalogue, linted in ship mode.
-    static let catalogue: Catalogue = {
-        let files = try! FileManager.default.contentsOfDirectory(at: dishesDir, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "json" && !$0.lastPathComponent.hasPrefix("_") }
-            .sorted { $0.lastPathComponent < $1.lastPathComponent }
-        return try! Catalogue.load(vocabulary: catalogueDir, dishes: files, ship: true)
-    }()
+    /// The 40-dish test catalogue, without lint (LintTests lint it in ship
+    /// mode), so a diet-model fault fails a named test instead of the load.
+    static let catalogue = try! Catalogue.unlinted(vocabulary: catalogueDir, dishesIn: dishesDir)
 
     static let index = CatalogueIndex(catalogue, config: .default)
 
