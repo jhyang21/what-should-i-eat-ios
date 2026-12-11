@@ -971,8 +971,7 @@
     "blueberry",
     "granola",
     "honey",
-    "coconut",
-    "peanut_butter"
+    "coconut"
    ],
    "mayContain": [
     "soy"
@@ -982,6 +981,9 @@
     "blender"
    ],
    "adaptable": [],
+   "sometimes": [
+    "peanut_butter"
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -1151,7 +1153,9 @@
     "tree_nut",
     "sesame"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut"
+   ],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],

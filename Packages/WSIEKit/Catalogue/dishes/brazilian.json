@@ -142,19 +142,17 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "egg"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
+   "sometimes": [
+    "banana_milanesa"
+   ],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -467,20 +465,19 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy",
     "fish",
     "shellfish",
     "peanut",
-    "soy",
-    "poultry",
-    "pork"
+    "poultry"
    ],
    "equipment": [],
    "adaptable": [],
+   "sometimes": [
+    "beef_bouillon"
+   ],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "pastel",

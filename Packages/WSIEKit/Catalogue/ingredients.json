@@ -143,6 +143,13 @@
     {"id": "banana", "name": "Banana", "classes": []},
     {"id": "banana_ketchup", "name": "Banana ketchup", "classes": []},
     {
+      "id": "banana_milanesa",
+      "name": "Breaded fried banana",
+      "classes": ["gluten", "egg", "animal_product"],
+      "mayContain": ["dairy", "soy", "sesame", "animal_rennet"],
+      "notes": "Banana à milanesa: banana dipped in egg and breadcrumbs and fried, a feijoada side (Mrs. Potato, Orlando, plates its feijoada with banana milanese). The crumbs bring the may-contains of the plain_breadcrumbs record."
+    },
+    {
       "id": "bao_bun",
       "name": "Bao bun",
       "classes": ["gluten", "dairy", "animal_product"],
@@ -346,8 +353,9 @@
     {
       "id": "burger_sauce",
       "name": "Burger sauce",
-      "classes": ["egg", "fish", "animal_product"],
-      "notes": "Special, fry or comeback sauce: mayonnaise, ketchup, often Worcestershire."
+      "classes": ["egg", "animal_product"],
+      "mayContain": ["fish"],
+      "notes": "Special, fry or comeback sauce: mayonnaise, ketchup or relish, sometimes Worcestershire. Published US Big Mac sauce lists (soybean oil, relish, egg yolks, vinegar, spices, onion) name no anchovy, so fish is a may-contain."
     },
     {"id": "burrata", "name": "Burrata", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "A fresh mozzarella shell; imported Italian burrata and mozzarella may be set with calf rennet."},
     {"id": "butter", "name": "Butter", "classes": ["dairy", "animal_product"], "base": true},
@@ -1182,7 +1190,8 @@
       "id": "linguica",
       "name": "Linguiça",
       "classes": ["meat", "pork", "animal_product"],
-      "notes": "Smoked Portuguese-Brazilian pork sausage, used in feijoada. Chorizo is a different sausage."
+      "mayContain": ["dairy", "soy", "poultry"],
+      "notes": "Smoked Portuguese-Brazilian pork sausage, used in feijoada as linguiça calabresa. Chorizo is a different sausage. Brazilian calabresa labels add soy protein (Sadia, Ceratti) and mechanically separated poultry (Ceratti); US Gaspar's linguiça lists nonfat dry milk. So dairy, soy and poultry are may-contains."
     },
     {"id": "liquid_aminos", "name": "Liquid aminos", "classes": ["soy"], "base": true},
     {"id": "lo_mein_noodle", "name": "Lo mein noodle", "classes": ["gluten", "egg", "animal_product"]},
@@ -1499,9 +1508,10 @@
       "id": "pastel_dough",
       "name": "Pastel dough",
       "classes": ["gluten", "alcohol"],
+      "mayContain": ["meat", "pork", "animal_product"],
       "base": true,
       "equipment": ["fryer"],
-      "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell."
+      "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell. Feira-style dough is often shortened with lard (banha; TudoGostoso Dona Jura), and the kitchen's dough cannot be known, so meat and pork are may-contains."
     },
     {"id": "pastrami", "name": "Pastrami", "classes": ["meat", "beef", "animal_product"]},
     {
