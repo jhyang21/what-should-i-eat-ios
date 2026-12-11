@@ -55,14 +55,25 @@ public actor TelemetryClient: TelemetryRecording {
     /// to a smaller number; set it from the server's error rates once
     /// telemetry ships.
     static let maxBatchAttempts = 5
-    /// The wait when a 429 has no usable `Retry-After`: the value
-    /// `wsie_event` sends. Owner: services; changes with `wsie_event`'s
-    /// `Retry-After`.
+    /// The wait when a 429 has no usable `Retry-After`: one minute, the
+    /// shortest `wsie_event` window. Owner: services; changes with
+    /// `wsie_event`'s windows.
     static let defaultRetryAfter: TimeInterval = 60
-    /// The longest `Retry-After` obeyed, so one bad header cannot stop
-    /// telemetry for days. Owner: services; an hour is far past the
-    /// server's 60 s. Removal condition: none while the server sends 60 s.
-    static let maxRetryAfter: TimeInterval = 60 * 60
+    /// Slack past the end of the UTC day for a 429's wait.
+    ///
+    /// `wsie_event`'s longest window is the UTC day and its `Retry-After` is
+    /// the seconds until that window ends, so a true one never runs past the
+    /// day's end on the server's clock. The client reads that clock from the
+    /// `Date` header, which is whole seconds and read across a network trip;
+    /// without one, the phone's clock stands in for the server's. Five
+    /// minutes is how far `wsie_event` lets a phone clock run ahead
+    /// (`MAX_FUTURE_MS`). A wait cut short by a clock further off costs one
+    /// refused request, which brings a fresh `Retry-After`.
+    ///
+    /// Owner: services. Changes when `wsie_event` gets a window longer than
+    /// a UTC day.
+    static let dayEndMargin: TimeInterval = 5 * 60
+    static let secondsPerDay: TimeInterval = 24 * 60 * 60
     /// How far past the server's clock an event time may be sent. The
     /// server refuses the whole batch for one time more than 5 minutes
     /// (`MAX_FUTURE_MS`) past its own clock; one minute under it covers the
@@ -195,7 +206,8 @@ public actor TelemetryClient: TelemetryRecording {
                 save()
                 return finish(.deferred)
             case .rateLimited(let wait):
-                retryNotBefore = clock.now().addingTimeInterval(min(wait, Self.maxRetryAfter))
+                let now = clock.now()
+                retryNotBefore = now.addingTimeInterval(min(wait, longestWait(at: now)))
                 return finish(.deferred)
             case .offline:
                 return finish(.offline)
@@ -204,12 +216,29 @@ public actor TelemetryClient: TelemetryRecording {
         return finish(.nothingToSend)
     }
 
-    /// A 429's wait still holds. A wait longer than any `Retry-After` obeyed
-    /// means the clock moved back, which ends it.
+    /// A 429's wait still holds. A wait that now runs past the longest one
+    /// obeyed means the clock moved back to an earlier day, which ends it.
     private var isRateLimited: Bool {
         guard let retryNotBefore else { return false }
-        let wait = retryNotBefore.timeIntervalSince(clock.now())
-        return wait > 0 && wait <= Self.maxRetryAfter
+        let now = clock.now()
+        let wait = retryNotBefore.timeIntervalSince(now)
+        return wait > 0 && wait <= longestWait(at: now)
+    }
+
+    /// The longest 429 wait obeyed at `now`: until the server's UTC day ends,
+    /// plus `dayEndMargin`. A longer `Retry-After` cannot be true, so one bad
+    /// header cannot stop telemetry for days.
+    private func longestWait(at now: Date) -> TimeInterval {
+        let serverNow = now.addingTimeInterval(-(serverClockLead ?? 0))
+        return Self.secondsUntilUTCDayEnds(serverNow) + Self.dayEndMargin
+    }
+
+    /// Unix time counts no leap seconds, so every UTC day is exactly
+    /// `secondsPerDay` long and starts at a whole multiple of it.
+    static func secondsUntilUTCDayEnds(_ date: Date) -> TimeInterval {
+        let seconds = date.timeIntervalSince1970
+        let dayStart = (seconds / secondsPerDay).rounded(.down) * secondsPerDay
+        return dayStart + secondsPerDay - seconds
     }
 
     // MARK: - Batching

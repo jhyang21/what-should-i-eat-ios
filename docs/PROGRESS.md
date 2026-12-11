@@ -69,6 +69,12 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   `unappliedQualifiers`. Contract change requested: `wsie_nearby` should
   take `qualifiers: [String]` (edge-function owner); the client switch is
   `YelpEdgeProvider.qualifierEncoding`, one line.
+- 2026-12-11: services follow the merged edge contract (branch
+  `services-edge-contract`). The anon key goes on `apikey` only. Yelp
+  gets every diet word it takes as `qualifiers`; the one-word path is
+  gone. Telemetry obeys a 429's full `Retry-After`, up to the end of the
+  server's UTC day plus 5 minutes. The search path still reads no
+  `Retry-After` (see `docs/compile-risk.md`).
 - 2026-12-10: telemetry queue storage. Owner: Phase 8 (app shell).
   Services defines `TelemetryQueueStoring` with an in-memory default; the
   composition root supplies an adapter over WSIEData storage (WSIEData sits

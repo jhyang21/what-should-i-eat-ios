@@ -87,8 +87,10 @@ built):
   pattern for `Date` and `Retry-After`.
 - `Places/AppleSearchProvider.swift:191` — `userInfo[NSUnderlyingErrorKey]`
   cast to `any Error`, then `as? URLError` on the bridged value.
-- `Tests/WSIEServicesTests/AppAttestClientTests.swift:129` —
+- `Tests/WSIEServicesTests/AppAttestClientTests.swift:145` —
   `DCError(.serverUnavailable)` built in a test.
+- `Tests/WSIEServicesTests/TestSupport.swift:236` —
+  `URLRequest.allHTTPHeaderFields` read as `[String: String]?`.
 - `Tests/WSIEServicesTests/SearchLadderTests.swift:230-236` and
   `Tests/WSIEServicesTests/CoordinatorTableTests.swift:543,551` —
   `MKError(_:userInfo:)` built in a test.
@@ -107,17 +109,19 @@ Open (run-time only; CI cannot prove them):
    in `project.yml` and the screenshot tour shows the prompt.
 2. App Attest needs the
    `com.apple.developer.devicecheck.appattest-environment` entitlement
-   (not added). Without it the client sends no headers, which the
-   server's grace mode accepts.
+   (not added), set to `production`: `wsie_nearby` accepts only production
+   keys (supabase/README.md, "App Attest"). Without it the client sends no
+   headers, which the server's grace mode accepts.
 3. The app shell must call `AppAttestClient.prepare(installID:)` once at
-   launch (`Attest/AppAttestClient.swift:62`). Registration never runs on
+   launch (`Attest/AppAttestClient.swift:64`). Registration never runs on
    a search; until `prepare` finishes, searches go without headers. Owner:
    Phase 8. Removed when the composition root calls it.
-4. `Attest/AppAttestClient.swift:34` — `rejectionBackoff` is 24 h after
+4. `Attest/AppAttestClient.swift:36` — `rejectionBackoff` is 24 h after
    any refused registration or assertion; while it holds the client sends
-   no headers. Owner: services. Removal condition: when `WSIE_ATTEST_MODE`
-   moves to `enforce`, the edge-function owner sets the final value (an
-   enforce-mode device in back-off gets Apple results only).
+   no headers. Owner: services. Removal condition: in the release before
+   `WSIE_ATTEST_MODE` moves to `enforce`, set it to one hour
+   (supabase/README.md, setup step 2); an enforce-mode device in back-off
+   gets Apple results only.
 5. `Telemetry/CatalogueDishID.swift:35` — `KnownDishIDs` stands in for a
    dish-ID type, since `DishCatalogue` has none (`Dish.id` is a
    `String`). Owner: services; the engine merge wires it. Until
@@ -149,14 +153,20 @@ Settled (from Apple's documents or source, with a CI guard):
 
 Contract notes (not compile risks)
 
-- `wsie_nearby` takes one diet word (`qualifier`). The client keeps every
-  active word in catalogue preset order and reports the unsent ones in
-  `unappliedQualifiers`. Requested change for the edge-function owner:
-  accept `qualifiers: [String]` (each from the same allow-list). When it
-  ships, set `YelpEdgeProvider.qualifierEncoding` (`Places/YelpEdgeProvider.swift:21`)
-  to `.list` and add `qualifiers` to the known-field list in
-  `YelpEdgeProviderTests.everyFieldSentIsOneTheContractKnows`; nothing
-  else on the client changes.
+- Both functions get the anon key on the `apikey` header only, never as
+  `Authorization: Bearer` (supabase/README.md, "Contract").
+  `EdgeConfig.request` builds every edge request; the tests fail if any
+  other header carries the key.
+- `wsie_nearby` takes every diet word as `qualifiers: [String]`. The client
+  sends each active word the function accepts, in catalogue preset order,
+  and reports the rest in `unappliedQualifiers`. It never sends the older
+  one-word `qualifier`.
+- `wsie_nearby` 429: the provider reads no `Retry-After`. The search
+  falls back to Apple, and each later search asks `wsie_nearby` again, so
+  a spent day share costs one refused request per search until the UTC
+  day ends. Not changed: the client cannot tell the install's share from
+  the IP's, and the IP's share no longer applies once the phone changes
+  network.
 - `wsie_event` refuses a whole batch (400) when one event's `ts` is more
   than 5 minutes ahead of the server clock. The client reads the server's
   `Date` header on every answer and clamps each `ts` to the server's time
@@ -165,8 +175,10 @@ Contract notes (not compile risks)
   once with the same `batchId`.
 - `wsie_event` failures: a 5xx (or any status but 200, 400 and 429)
   counts toward `TelemetryClient.maxBatchAttempts` (5); at the cap the
-  batch is dropped. Network errors do not count. A 429 waits for
-  `Retry-After` (default 60 s, at most 1 h).
+  batch is dropped. Network errors do not count. A 429 waits for its
+  full `Retry-After` (default 60 s), up to the end of the server's UTC day
+  plus `TelemetryClient.dayEndMargin` (5 min); a day window's 429 is not
+  retried before the day ends.
 - `wsie_event` checks `dishId` against `dish_ids.json`, which ships empty
   (`[]`). For the edge-function owner: fill it from the catalogue, or every
   event that carries a dish is refused once the check is on.

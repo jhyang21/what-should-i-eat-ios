@@ -77,8 +77,8 @@ qualifiers in front, in the order sent) and stops at the first that returns at l
 does, it returns the rung with the most places. Every rung empty is a normal 200 with `places: []`.
 
 The older one-word form, `"qualifier": "halal"`, still works; sending both is a `bad_request`. Owner: the edge-function
-owner. Removal condition: drop `qualifier` once every build in use sends `qualifiers` (the client switch is
-`YelpEdgeProvider.qualifierEncoding`).
+owner. Removal condition: drop `qualifier` once every build in use sends `qualifiers`. The app sends only `qualifiers`
+(`NearbyRequestBody` in `YelpEdgeProvider.swift`), and no build that sent `qualifier` has shipped.
 
 Each Yelp call (not each request) is paid for three times, all or nothing: from the caller's IP share of the UTC day,
 from its install share, and from the global daily budget `WSIE_YELP_DAILY_CAP` (default 150; the Yelp trial allows 5,000

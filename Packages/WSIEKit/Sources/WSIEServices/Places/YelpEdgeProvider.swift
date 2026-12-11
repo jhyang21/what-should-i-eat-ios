@@ -14,11 +14,6 @@ public struct YelpEdgeProvider: RestaurantProvider {
     static let functionName = "wsie_nearby"
     /// The server gives the whole ladder 8 s; this leaves room for the trip.
     static let timeout: TimeInterval = 12
-    /// How many diet words one request carries. `wsie_nearby` takes one
-    /// (`qualifier`) today. Owner: the edge-function owner. When the function
-    /// takes `qualifiers: [String]`, change this line to `.list`; nothing
-    /// else on the client changes.
-    static let qualifierEncoding = QualifierEncoding.single
 
     private let config: EdgeConfig?
     private let installID: InstallID
@@ -181,14 +176,6 @@ final class AttestEnforcementMemory: Sendable {
     }
 }
 
-/// How `NearbyRequestBody` carries the search's edge qualifiers.
-enum QualifierEncoding: Sendable {
-    /// The first one, in preset order, as `qualifier`; the rest go unsent.
-    case single
-    /// All of them, in preset order, as `qualifiers`.
-    case list
-}
-
 // MARK: - Wire types (supabase/functions/wsie_nearby, README "Contract")
 
 /// The search request. Optional fields left nil are left out of the JSON;
@@ -198,7 +185,8 @@ struct NearbyRequestBody: Encodable, Equatable {
     let lat: Double
     let lng: Double
     let terms: [String]
-    let qualifier: String?
+    /// Every diet word the function takes, in preset order. Nil when there
+    /// is none: the function refuses an empty list.
     let qualifiers: [String]?
     let radiusM: Int?
     let priceMax: Int?
@@ -207,13 +195,9 @@ struct NearbyRequestBody: Encodable, Equatable {
     let limit: Int?
 
     /// The diet words this request carries, in preset order.
-    var sentQualifiers: [String] { qualifiers ?? qualifier.map { [$0] } ?? [] }
+    var sentQualifiers: [String] { qualifiers ?? [] }
 
-    init(
-        query: ProviderQuery,
-        installID: InstallID,
-        encoding: QualifierEncoding = YelpEdgeProvider.qualifierEncoding
-    ) {
+    init(query: ProviderQuery, installID: InstallID) {
         // About 11 m: no more precise than a restaurant search needs.
         let origin = query.origin.rounded(toPlaces: 4)
         let filters = query.filters
@@ -222,14 +206,7 @@ struct NearbyRequestBody: Encodable, Equatable {
         lng = origin.longitude
         terms = query.search.ladder
         let edge = query.search.edgeQualifiers
-        switch encoding {
-        case .single:
-            qualifier = edge.first
-            qualifiers = nil
-        case .list:
-            qualifier = nil
-            qualifiers = edge.isEmpty ? nil : edge
-        }
+        qualifiers = edge.isEmpty ? nil : edge
         radiusM = filters.radiusMeters
         priceMax = filters.priceMax
         openNow = filters.openNow ? true : nil

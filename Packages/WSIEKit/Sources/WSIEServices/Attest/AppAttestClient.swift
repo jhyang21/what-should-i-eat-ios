@@ -28,9 +28,11 @@ public actor AppAttestClient: AppAttesting {
     /// Owner: services. Provisional: under grace an unattested search costs
     /// nothing, so a day only stops a refused device from minting a key on
     /// every launch (the server allows five registrations an hour).
-    /// Removal condition: when `WSIE_ATTEST_MODE` moves to `enforce`, the
-    /// edge-function owner sets the final value, because under enforce a
-    /// device in back-off gets no Yelp results.
+    /// Removal condition: in the release before `WSIE_ATTEST_MODE` moves to
+    /// `enforce`, set this to one hour (supabase/README.md, setup step 2).
+    /// Under enforce a device in back-off gets no Yelp results, so a day is
+    /// too long; an hour is one registration try an hour per device, inside
+    /// the server's five.
     static let rejectionBackoff: TimeInterval = 24 * 60 * 60
 
     private let config: EdgeConfig?

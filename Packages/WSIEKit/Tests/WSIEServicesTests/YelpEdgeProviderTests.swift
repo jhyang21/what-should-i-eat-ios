@@ -19,7 +19,7 @@ struct YelpEdgeProviderTests {
 
     // MARK: - Request
 
-    @Test func theRequestIsAPostWithTheAnonKeyInBothHeaders() async throws {
+    @Test func theRequestIsAPostWithTheAnonKeyOnApikeyOnly() async throws {
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
         _ = try await provider(transport).search(query())
 
@@ -27,8 +27,9 @@ struct YelpEdgeProviderTests {
         #expect(request.url?.absoluteString == "https://example.supabase.co/functions/v1/wsie_nearby")
         #expect(request.httpMethod == "POST")
         #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
-        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer test-anon-key")
         #expect(request.value(forHTTPHeaderField: "apikey") == "test-anon-key")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(TestValues.headersCarryingTheKey(request) == ["apikey"])
         #expect(request.value(forHTTPHeaderField: "x-wsie-key-id") == nil)
         #expect(request.value(forHTTPHeaderField: "x-wsie-assertion") == nil)
     }
@@ -50,16 +51,16 @@ struct YelpEdgeProviderTests {
         #expect(body["limit"] as? Int == 10)
     }
 
-    @Test func refinementsAndTheQualifierUseTheContractsNames() async throws {
+    @Test func refinementsAndTheQualifiersUseTheContractsNames() async throws {
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
         let search = DishSearch(term: "pho halal", alt: [], fallback: "vietnamese", qualifiers: ["halal"])
         let filters = PlaceFilters.default.refined(.closer).refined(.cheaper).refined(.openNow)
         _ = try await provider(transport).search(query(search, filters: filters))
 
         let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
-        // The server puts the qualifier in front itself; terms go bare.
+        // The server puts the qualifiers in front itself; terms go bare.
         #expect(body["terms"] as? [String] == ["pho", "vietnamese"])
-        #expect(body["qualifier"] as? String == "halal")
+        #expect(body["qualifiers"] as? [String] == ["halal"])
         #expect(body["sort"] as? String == "distance")
         #expect(body["radiusM"] as? Int == 1_500)
         #expect(body["priceMax"] as? Int == 2)
@@ -67,16 +68,18 @@ struct YelpEdgeProviderTests {
     }
 
     @Test func everyFieldSentIsOneTheContractKnows() async throws {
-        // The function refuses unknown fields, so this list is closed.
-        let known: Set<String> = ["installId", "lat", "lng", "terms", "qualifier", "radiusM", "priceMax", "openNow", "sort", "limit"]
+        // The function refuses unknown fields, so this list is closed. The
+        // older one-word `qualifier` is left out on purpose: the app never
+        // sends it, and the function refuses it beside `qualifiers`.
+        let known: Set<String> = ["installId", "lat", "lng", "terms", "qualifiers", "radiusM", "priceMax", "openNow", "sort", "limit"]
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
-        // Two diet words, so a list field would show up here if it were sent.
+        // Every optional field set, so each one shows up here.
         let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["halal", "kosher"])
         let filters = PlaceFilters(radiusMeters: 99_999, sort: .distance, priceMax: 9, openNow: true, limit: 99)
         _ = try await provider(transport).search(query(search, filters: filters))
 
         let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
-        #expect(Set(body.keys).isSubset(of: known))
+        #expect(Set(body.keys) == known)
         #expect(body["radiusM"] as? Int == 40_000)
         #expect(body["priceMax"] as? Int == 4)
         #expect(body["limit"] as? Int == 20)
@@ -87,43 +90,25 @@ struct YelpEdgeProviderTests {
         let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["pescatarian"])
         let result = try await provider(transport).search(query(search))
         let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
-        #expect(body["qualifier"] == nil)
+        // The function refuses an empty list, so no list goes at all.
+        #expect(body["qualifiers"] == nil)
         #expect(result.unappliedQualifiers == ["pescatarian"])
     }
 
-    @Test func twoDietWordsSendTheFirstInPresetOrderAndReportTheRest() async throws {
+    @Test func everyEdgeWordIsSentInPresetOrderAndOnlyTheRestAreReported() async throws {
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
-        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "kosher"])
+        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "pescatarian", "kosher"])
         let result = try await provider(transport).search(query(search))
         let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
-        #expect(body["qualifier"] as? String == "halal")
-        #expect(body["qualifiers"] == nil)
-        #expect(result.unappliedQualifiers == ["kosher"])
+        #expect(body["qualifiers"] as? [String] == ["halal", "kosher"])
+        #expect(result.unappliedQualifiers == ["pescatarian"])
     }
 
-    @Test func oneDietWordIsAppliedInFull() async throws {
+    @Test func dietWordsTheEdgeTakesAreAppliedInFull() async throws {
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
-        let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["halal"])
+        let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["halal", "kosher"])
         let result = try await provider(transport).search(query(search))
         #expect(result.unappliedQualifiers.isEmpty)
-    }
-
-    @Test func theListEncodingSendsEveryEdgeWordInOrder() throws {
-        // What the provider sends once `wsie_nearby` takes a list.
-        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "pescatarian", "kosher"])
-        let request = NearbyRequestBody(query: query(search), installID: TestValues.installID, encoding: .list)
-        let body = try TestValues.jsonObject(YelpEdgeProvider.encode(request))
-        #expect(body["qualifiers"] as? [String] == ["halal", "kosher"])
-        #expect(body["qualifier"] == nil)
-        #expect(request.sentQualifiers == ["halal", "kosher"])
-    }
-
-    @Test func theSingleEncodingSendsOneWord() throws {
-        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "kosher"])
-        let request = NearbyRequestBody(query: query(search), installID: TestValues.installID, encoding: .single)
-        #expect(request.qualifier == "halal")
-        #expect(request.qualifiers == nil)
-        #expect(request.sentQualifiers == ["halal"])
     }
 
     @Test func anEmptyLadderSendsNothing() async throws {

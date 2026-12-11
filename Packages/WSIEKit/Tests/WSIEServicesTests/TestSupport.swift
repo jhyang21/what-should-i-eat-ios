@@ -228,6 +228,14 @@ enum TestValues {
     {"source":"yelp","matchedTerm":null,"rung":null,"places":[],"attribution":{"text":"Results from Yelp","url":"https://www.yelp.com"}}
     """#
 
+    /// The names, lowercased, of every header whose value holds the anon
+    /// key. The contract allows `apikey` alone (supabase/README.md,
+    /// "Contract"), so a bearer header, or the key in any other header,
+    /// shows up here.
+    static func headersCarryingTheKey(_ request: URLRequest) -> Set<String> {
+        Set((request.allHTTPHeaderFields ?? [:]).filter { $0.value.contains(config.anonKey) }.keys.map { $0.lowercased() })
+    }
+
     static func jsonObject(_ data: Data?) throws -> [String: Any] {
         let object = try JSONSerialization.jsonObject(with: data ?? Data())
         guard let dictionary = object as? [String: Any] else { throw URLError(.cannotParseResponse) }

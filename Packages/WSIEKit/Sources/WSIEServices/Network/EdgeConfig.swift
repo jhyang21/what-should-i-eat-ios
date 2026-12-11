@@ -34,14 +34,18 @@ public struct EdgeConfig: Sendable, Hashable {
         baseURL.appending(path: "functions/v1/\(name)")
     }
 
-    /// A POST with the JSON body and the headers both functions expect.
+    /// A POST with the JSON body and the headers both functions expect. Every
+    /// edge request is built here.
+    ///
+    /// The key goes on `apikey` only, never as `Authorization: Bearer`: there
+    /// are no user accounts, so there is no user token, and the gateway may
+    /// refuse a key sent as a bearer token (supabase/README.md, "Contract").
     func request(function name: String, body: Data, timeout: TimeInterval) -> URLRequest {
         var request = URLRequest(url: functionURL(name), timeoutInterval: timeout)
         request.httpMethod = "POST"
         request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
         return request
     }

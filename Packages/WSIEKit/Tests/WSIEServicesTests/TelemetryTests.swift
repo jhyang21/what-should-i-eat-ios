@@ -45,6 +45,8 @@ struct TelemetryTests {
         let request = try #require(transport.requests.first)
         #expect(request.url?.absoluteString == "https://example.supabase.co/functions/v1/wsie_event")
         #expect(request.value(forHTTPHeaderField: "apikey") == "test-anon-key")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(TestValues.headersCarryingTheKey(request) == ["apikey"])
         let body = try TestValues.jsonObject(request.httpBody)
         #expect(Set(body.keys) == ["installId", "appVersion", "batchId", "events"])
         #expect(body["installId"] as? String == TestValues.installID.value)
@@ -286,6 +288,92 @@ struct TelemetryTests {
         clock.advance(by: 2)
         #expect(await telemetry.flush() == .sent(accepted: 1))
         #expect(transport.callCount == 2)
+    }
+
+    // `now` is 08:00:00.123 UTC, so the UTC day ends in 57,599.877 s; the
+    // server, seeing 08:00:00, sends 57,600 for a full day window.
+
+    @Test func aDayWindowsRetryAfterIsObeyedInFull() async {
+        let clock = FixedClock(Self.now)
+        let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: [
+            "Retry-After": "57600", "Date": "Fri, 15 Jan 2027 08:00:00 GMT",
+        ])
+        let transport = StubTransport([limited], fallback: Self.ok)
+        let telemetry = client(transport: transport, clock: clock)
+        await telemetry.record(event())
+        #expect(await telemetry.flush() == .deferred)
+
+        // Not asked again hourly through the day.
+        for _ in 0..<15 {
+            clock.advance(by: 60 * 60)
+            #expect(await telemetry.flush() == .deferred)
+        }
+        clock.advance(by: 57_600 - 15 * 60 * 60 - 1)
+        #expect(await telemetry.flush() == .deferred)
+        #expect(transport.callCount == 1)
+
+        clock.advance(by: 2)
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        #expect(transport.callCount == 2)
+    }
+
+    @Test func aDayWaitFollowsTheServersClockWhenThePhoneRunsAhead() async {
+        // The phone reads 08:00:00.123; the server says 07:00:00, so its day
+        // ends in 61,200 s, an hour later than the phone's would.
+        let clock = FixedClock(Self.now)
+        let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: [
+            "Retry-After": "61200", "Date": "Fri, 15 Jan 2027 07:00:00 GMT",
+        ])
+        let transport = StubTransport([limited], fallback: Self.ok)
+        let telemetry = client(transport: transport, clock: clock)
+        await telemetry.record(event())
+        #expect(await telemetry.flush() == .deferred)
+
+        clock.advance(by: 61_200 - 1)
+        #expect(await telemetry.flush() == .deferred)
+        #expect(transport.callCount == 1)
+        clock.advance(by: 2)
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+    }
+
+    @Test func aRetryAfterPastTheEndOfTheDayIsCutThere() async {
+        // Two days: no `wsie_event` window is that long. With no `Date`
+        // header the phone's clock stands in for the server's.
+        let clock = FixedClock(Self.now)
+        let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": "172800"])
+        let transport = StubTransport([limited], fallback: Self.ok)
+        let telemetry = client(transport: transport, clock: clock)
+        await telemetry.record(event())
+        #expect(await telemetry.flush() == .deferred)
+
+        let longest = TelemetryClient.secondsUntilUTCDayEnds(Self.now) + TelemetryClient.dayEndMargin
+        #expect(abs(longest - (57_599.877 + 300)) < 0.001)
+        clock.advance(by: longest - 1)
+        #expect(await telemetry.flush() == .deferred)
+        #expect(transport.callCount == 1)
+        clock.advance(by: 2)
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+    }
+
+    @Test func aClockMovedBackToAnEarlierDayEndsTheWait() async {
+        let clock = FixedClock(Self.now)
+        let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": "57600"])
+        let transport = StubTransport([limited], fallback: Self.ok)
+        let telemetry = client(transport: transport, clock: clock)
+        await telemetry.record(event())
+        #expect(await telemetry.flush() == .deferred)
+
+        clock.set(Self.now.addingTimeInterval(-2 * TelemetryClient.secondsPerDay))
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+    }
+
+    @Test(arguments: [
+        (1_800_000_000.0, 57_600.0), // 2027-01-15T08:00:00Z
+        (1_799_971_200.0, 86_400.0), // 2027-01-15T00:00:00Z: a whole day
+        (1_800_057_599.5, 0.5), // half a second before midnight
+    ] as [(TimeInterval, TimeInterval)])
+    func theUTCDayEndsAtMidnight(_ seconds: TimeInterval, _ expected: TimeInterval) {
+        #expect(TelemetryClient.secondsUntilUTCDayEnds(Date(timeIntervalSince1970: seconds)) == expected)
     }
 
     @Test func aFastPhoneClockIsClampedToTheServers() async throws {

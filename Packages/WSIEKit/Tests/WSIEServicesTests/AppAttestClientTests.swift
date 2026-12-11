@@ -46,6 +46,16 @@ struct AppAttestClientTests {
         _ = try await yelp.search(ProviderQuery(search: TestValues.pho, origin: TestValues.origin, filters: .default))
     }
 
+    @Test func theRegistrationSendsTheAnonKeyOnApikeyOnly() async throws {
+        let transport = StubTransport(always: Self.edge(attestStatus: 204))
+        await client(transport).prepare(installID: Self.installID)
+
+        let request = try #require(transport.requests.first)
+        #expect(Self.isRegistration(request))
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(TestValues.headersCarryingTheKey(request) == ["apikey"])
+    }
+
     @Test func aRejectedRegistrationIsNotRetriedBySearchesOrRelaunches() async throws {
         let transport = StubTransport(always: Self.edge(attestStatus: 400))
         let keys = StubAttestKeys()
