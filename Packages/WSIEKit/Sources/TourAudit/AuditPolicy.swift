@@ -129,24 +129,8 @@ public enum AuditPolicy {
             reason: """
                 On the second screen the contrast call ended with "Audit failed to complete in time" \
                 (Code=-56) in these three configurations of runs 48758382196 and 48764898174; every \
-                other type ran there, and at AX3 every call ran on every screen.
-                """,
-            owner: "design module",
-            removeWhen: """
-                the call runs on every screen of the state in two full tour runs in a row (the summary's \
-                "did not run" table shows 0)
-                """,
-            probedOnXcode: "27.2"
-        ),
-        AuditTimeout(
-            state: "gallery-longPlaces",
-            type: "contrast",
-            configs: ["large-light", "large-dark"],
-            reason: """
-                The same cause as gallery-places: on the second screen the contrast call ended with \
-                Code=-56 in these two configurations of run 48856966432, while the call ran on the \
-                third to fifth screens, which show more rows. The time follows the screen, not the \
-                length of the list.
+                other type ran there, and at AX3 every call ran on every screen. Run 48884890327, \
+                with the number badge read by VoiceOver, still saw it in small-default.
                 """,
             owner: "design module",
             removeWhen: """

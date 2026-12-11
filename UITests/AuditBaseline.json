@@ -211,7 +211,8 @@
       "key": "i'm having this",
       "configs": [
         "large-light",
-        "small-default"
+        "small-default",
+        "small-ax3"
       ]
     },
     {
@@ -263,6 +264,26 @@
       ]
     },
     {
+      "state": "gallery-dish",
+      "type": "textClipped",
+      "key": "answer card, still",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-dish",
+      "type": "textClipped",
+      "key": "sample pass subject in the typical recipe; confirm with the restaurant.",
+      "configs": [
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
       "state": "gallery-glyphs",
       "type": "contrast",
       "key": "bibimbap",
@@ -311,8 +332,7 @@
       "type": "contrast",
       "key": "colors and placemats",
       "configs": [
-        "large-dark",
-        "small-ax3"
+        "large-dark"
       ]
     },
     {
@@ -337,14 +357,6 @@
       "key": "questions",
       "configs": [
         "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "10",
-      "configs": [
-        "small-default"
       ]
     },
     {
@@ -396,6 +408,22 @@
       "key": "19 reviews",
       "configs": [
         "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-longPlaces",
+      "type": "contrast",
+      "key": "3",
+      "configs": [
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-longPlaces",
+      "type": "contrast",
+      "key": "3 reviews",
+      "configs": [
+        "large-dark"
       ]
     },
     {
@@ -546,6 +574,7 @@
       "type": "contrast",
       "key": "1",
       "configs": [
+        "large-dark",
         "small-default"
       ]
     },

@@ -55,9 +55,9 @@ jobs:
   tour:
     needs: target
     runs-on: ${{ needs.target.outputs.runner }}
-    # Set-up and build take about 15 minutes, the tour step at most 40, and
+    # Set-up and build take about 15 minutes, the tour step at most 55, and
     # the uploads the rest.
-    timeout-minutes: 65
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -120,9 +120,13 @@ jobs:
 
       # A step limit below the job limit leaves time for the uploads, so a
       # hung tour still leaves its screens and logs (run 48675867887 hit the
-      # job limit and uploaded nothing). Small AX3 is the longest tour.
+      # job limit and uploaded nothing). Small AX3 is the longest tour: 39
+      # minutes in run 48856966432, past 40 in run 48884890327 once the long
+      # place list's badges joined the audit. Owner: design module. When a
+      # full AX3 tour passes 45 minutes, split the tour or make it faster
+      # rather than raise this again.
       - name: Tour ${{ matrix.config }}
-        timeout-minutes: 40
+        timeout-minutes: 55
         run: bash scripts/screenshots/run_tour.sh
         env:
           UDID: ${{ steps.sim.outputs.udid }}

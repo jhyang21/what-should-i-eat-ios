@@ -52,8 +52,10 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
 @Test func xcodeMismatchNamesEveryStaleProbe() {
     #expect(AuditPolicy.xcodeProblems(running: "27.2").isEmpty)
     let problems = AuditPolicy.xcodeProblems(running: "26.4")
-    // Two exemptions and one timeout.
-    #expect(problems.count == 3)
+    let exemptions = AuditPolicy.types.filter { $0.rule.exemption != nil }.count
+    #expect(exemptions > 0 && !AuditPolicy.timeouts.isEmpty)
+    // One line for each exemption and each timeout.
+    #expect(problems.count == exemptions + AuditPolicy.timeouts.count)
     #expect(problems.allSatisfy { $0.contains("26.4") })
 }
 

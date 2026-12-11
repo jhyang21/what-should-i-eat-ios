@@ -533,10 +533,12 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     calls that did not run per type. The `longPlaces` gallery page shows
     as many place rows as one search returns (`PlaceFilters.maximumLimit`;
     the lint checks the two match), so the tour times the audit on the
-    longest list a screen shows, and shows two-digit numbers. In run
-    48856966432 the slow call followed the screen, not the list: contrast
-    gave up on the second screen of both place pages and ran on the
-    longer screens after it.
+    longest list a screen shows, and shows two-digit numbers. The hidden
+    number badge also slowed the contrast call: with it hidden, contrast
+    gave up on the second screen of both place pages in both large
+    configurations (run 48856966432); with it read, it ran on every
+    screen of the long list in every configuration and gave up only on
+    gallery-places in small default (run 48884890327).
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the
