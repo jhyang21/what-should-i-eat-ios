@@ -76,10 +76,6 @@ A term is 1–60 characters: letters, digits, spaces and `' & . , -`. The functi
 qualifiers in front, in the order sent) and stops at the first that returns at least `min(3, limit)` places. If none
 does, it returns the rung with the most places. Every rung empty is a normal 200 with `places: []`.
 
-The older one-word form, `"qualifier": "halal"`, still works; sending both is a `bad_request`. Owner: the edge-function
-owner. Removal condition: drop `qualifier` once every build in use sends `qualifiers`. The app sends only `qualifiers`
-(`NearbyRequestBody` in `YelpEdgeProvider.swift`), and no build that sent `qualifier` has shipped.
-
 Each Yelp call (not each request) is paid for three times, all or nothing: from the caller's IP share of the UTC day,
 from its install share, and from the global daily budget `WSIE_YELP_DAILY_CAP` (default 150; the Yelp trial allows 5,000
 calls in total). A refused call spends nothing of any of them (see "Rate limits"). If a payment is refused partway down
@@ -344,6 +340,11 @@ the SQL together.
      the owner decides whether to ship.
 5. The live smoke run in `functions/wsie_nearby/smoke/`. Its first step calls each function with the key on `apikey`
    only and stops with an error if the gateway refuses it; see "Contract" for the fallback.
+
+   No build with search goes to testers before this gateway check passes. If the gateway refuses the key on `apikey`,
+   every search falls back to Apple Maps and no telemetry is sent, and the app cannot fix that: it reads the gateway's
+   401 as "no key in this build" (`ProviderFailure.notConfigured`; telemetry keeps its queue). It leaves the App Attest
+   key alone and starts no back-off, because only a 401 with the body `{"error":"attest_failed"}` is about the key.
 
 ## Not proven
 

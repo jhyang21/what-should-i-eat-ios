@@ -145,7 +145,6 @@ const NEARBY_FIELDS = [
   'lat',
   'lng',
   'terms',
-  'qualifier',
   'qualifiers',
   'radiusM',
   'priceMax',
@@ -189,7 +188,7 @@ interface NearbyResponse {
 function parseNearby(body: JsonObject): NearbyRequest {
   onlyKeys(body, NEARBY_FIELDS, 'request');
   const bad = (detail: string) => new WsieError('bad_request', detail);
-  const { installId, lat, lng, terms, qualifier, qualifiers, radiusM, priceMax, openNow, sort, limit } = body;
+  const { installId, lat, lng, terms, qualifiers, radiusM, priceMax, openNow, sort, limit } = body;
 
   if (!isUuid(installId)) throw bad('installId');
   if (!isNumberIn(lat, -90, 90)) throw bad('lat');
@@ -203,11 +202,6 @@ function parseNearby(body: JsonObject): NearbyRequest {
     return trimmed;
   });
 
-  // `qualifiers` carries every diet word; `qualifier` is the older one-word
-  // form. Owner: the edge-function owner. Removal condition: drop
-  // `qualifier` once every build in use sends `qualifiers`.
-  if (qualifier !== undefined && qualifiers !== undefined) throw bad('qualifier');
-  if (qualifier !== undefined && !isQualifier(qualifier)) throw bad('qualifier');
   if (
     qualifiers !== undefined &&
     (!Array.isArray(qualifiers) || qualifiers.length < 1 || !qualifiers.every(isQualifier) ||
@@ -222,7 +216,7 @@ function parseNearby(body: JsonObject): NearbyRequest {
   return {
     installId,
     terms: cleanTerms,
-    qualifiers: (qualifiers as Qualifier[] | undefined) ?? (qualifier === undefined ? [] : [qualifier as Qualifier]),
+    qualifiers: (qualifiers as Qualifier[] | undefined) ?? [],
     filters: {
       lat,
       lng,
