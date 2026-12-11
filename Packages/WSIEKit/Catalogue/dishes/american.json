@@ -973,9 +973,7 @@
     "honey",
     "coconut"
    ],
-   "mayContain": [
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "equipment": [
     "blender"
@@ -2760,7 +2758,7 @@
       "granola"
      ],
      "ask": "leave_off",
-     "note": "Granola goes on top as a topping (Kafe Mera, Chicago); hold the granola, which can hold honey or butter."
+     "note": "Granola goes on top as a topping (Kafe Mera, Chicago); hold the granola, which can hold honey, milk or nuts."
     }
    ],
    "absentChecked": [
@@ -2776,7 +2774,6 @@
    "claims": [
     "vegetarian",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "kosher"

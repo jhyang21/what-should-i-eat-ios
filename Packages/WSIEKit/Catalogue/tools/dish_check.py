@@ -2075,11 +2075,9 @@ BAD = [
     ("sentinel:bacon", _set(["name"], "Veggie bacon bowl")),
     ("sentinel:cheese", _many(_set(["blurb"], "Rice and beans with cheese"),
                               _set(["ingredients"], ["brown_rice", "black_bean"]), _set(["claims"], ["vegetarian"]))),
-    # one dish per cuisineIds entry, on the generic record its kitchens replace (house stock with pork, sesame base,
-    # pho base, cheese crumbs, beef Mexican chorizo)
-    *[("cuisine-id", _many(_set(["cuisines"], ["american", cu]), lambda d, i=i: d["ingredients"].append(i)))
-      for cu, i in (("chinese", "asian_chicken_stock"), ("japanese", "pork_stock"), ("vietnamese", "beef_stock"),
-                    ("italian", "plain_breadcrumbs"), ("spanish", "chorizo"))],
+    # one dish per cuisineIds entry and cuisine, on the generic record its kitchens replace
+    *[("cuisine-id", _many(_set(["cuisines"], ["american", cu]), lambda d, i=x["replaces"]: d["ingredients"].append(i)))
+      for x in CUISINE_IDS for cu in x["cuisines"]],
     ("hidden:soup_stock", _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]))),
     # absentChecked satisfies a hidden-rule group only when it holds every id in the group
     ("hidden:soup_stock", _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]),
@@ -2400,10 +2398,11 @@ NAME_CLASSES = [
     (r"(^|_)boar(_|$)", {"pork"}, "a boar is a pig"),
 ]
 # Hidden-rule twins: wherever a rule accepts or matches the first id, it does the second too, so a dish that moves to
-# the narrower record never escapes a rule.
-TWINS = [("chicken_stock", "asian_chicken_stock"), ("asian_chicken_stock", "chinese_house_stock"),
-         ("dashi", "dashi_scratch"), ("pork_bone_broth", "pork_stock"), ("seafood_stock", "shellfish_stock"),
-         ("breadcrumbs", "plain_breadcrumbs"), ("chorizo", "spanish_chorizo")]
+# the other record never escapes a rule. Each cuisineIds entry is a twin (replaces, id) by rule; the pairs here are the
+# rest.
+TWINS = [("chicken_stock", "asian_chicken_stock"), ("dashi", "dashi_scratch"), ("pork_bone_broth", "pork_stock"),
+         ("seafood_stock", "shellfish_stock"), ("breadcrumbs", "plain_breadcrumbs")] + \
+        [(x["replaces"], x["id"]) for x in CUISINE_IDS]
 
 
 def census_hit(i, words):
@@ -2478,8 +2477,8 @@ def sentinel_errors(xs):
 
 
 def cuisine_id_errors(xs):
-    """cuisineIds: known ingredient ids and cuisines, one entry per replaced id. The id carries every class of the
-    record it replaces (classes or mayContain), so the swap never drops a class."""
+    """cuisineIds: known ingredient ids and cuisines, at most one replacement per id in each cuisine. The id carries
+    every class of the record it replaces (classes or mayContain), so the swap never drops a class."""
     out = []
     for x in xs:
         if {x["id"], x["replaces"]} - set(INGS) or x["id"] == x["replaces"]:
@@ -2491,8 +2490,8 @@ def cuisine_id_errors(xs):
                 out.append(f"cuisine id {x['id']}: lacks {', '.join(sorted(lack))}, which {x['replaces']} carries")
         if not x["cuisines"] or set(x["cuisines"]) - set(CUISINES):
             out.append(f"cuisine id {x['id']}: cuisines must be known cuisine ids")
-    if len({x["replaces"] for x in xs}) != len(xs):
-        out.append("cuisineIds: an id is replaced twice")
+    pairs = Counter((x["replaces"], c) for x in xs for c in x["cuisines"])
+    out += [f"cuisineIds: {r} is replaced twice in {c}" for (r, c), n in sorted(pairs.items()) if n > 1]
     return out
 
 
@@ -2855,6 +2854,9 @@ VOCAB_BAD = [
     # a match list with seafood_stock but not its twin shellfish_stock: a dish on the twin would escape the rule
     ({}, [{"id": "blend", "require": [], "match": {"ingredientsAny": ["seafood_stock"]}}], [],
      "rule blend: a group or ingredientsAny with seafood_stock must also list shellfish_stock"),
+    # a cuisineIds entry is a twin: a group with beef_stock but not beef_bone_broth lets a Vietnamese dish escape
+    ({}, [{"id": "braise", "require": [["beef_stock", "beef_bouillon"]]}], [],
+     "rule braise: a group or ingredientsAny with beef_stock must also list beef_bone_broth"),
     ({}, [{"id": "pancakes", "require": [["butter"]], "match": {"nameKeywords": ["pancake"], "exceptions": ["waffle fries"]}}],
      [], "rule pancakes: exception 'waffle fries' holds none of its keywords"),
     # keyword lists: text is normalized before matching, so "po-boy" never matches; a plural is covered by its singular
@@ -3707,9 +3709,14 @@ def self_test():
                      ("known cuisine ids", [dict(house, cuisines=[])]),
                      ("which chinese_house_stock carries",
                       [dict(house, id="asian_chicken_stock", replaces="chinese_house_stock")]),
-                     ("replaced twice", [house, dict(house, id="chicken_stock")])):
+                     ("asian_chicken_stock is replaced twice in chinese", [house, dict(house, id="chicken_stock")])):
         if not any(want in g for g in cuisine_id_errors(xs)):
             failures.append(f"cuisineIds fixture {want!r}: got {cuisine_id_errors(xs)}")
+    # one id may have a different replacement in each cuisine
+    apart = [{"id": "pork_bone_broth", "replaces": "pork_stock", "cuisines": ["japanese"]},
+             {"id": "vietnamese_pork_stock", "replaces": "pork_stock", "cuisines": ["vietnamese"]}]
+    if cuisine_id_errors(apart):
+        failures.append(f"cuisineIds: replacements in different cuisines must pass: got {cuisine_id_errors(apart)}")
     # coleslaw's record has dairy only in mayContain: a dish that always adds buttermilk must fail, though the union matches
     for want, d in (("classes with dairy", dict(GOOD, id="coleslaw", ingredients=["cabbage", "mayonnaise", "buttermilk"],
                                                 sometimes=[], equipment=[])),

@@ -90,7 +90,7 @@
       "id": "japanese_broth",
       "why": "Japanese soups and noodle broths are built on dashi (bonito); tonkotsu broth can be pork bone alone. Tare and tsuyu are seasoned with mirin or sake, and some cooks add sake to miso soup.",
       "match": {"cuisines": ["japanese"], "formats": ["soup", "noodle_soup"]},
-      "require": [["dashi", "dashi_scratch", "pork_bone_broth", "pork_stock"], ["mirin", "sake"]]
+      "require": [["dashi", "dashi_scratch", "pork_bone_broth", "pork_stock", "vietnamese_pork_stock"], ["mirin", "sake"]]
     },
     {
       "id": "miso_soup",
@@ -103,7 +103,7 @@
       "why": "Ramen broth is pork, chicken or fish based; noodles are wheat, often with egg; tare is soy sauce or miso.",
       "match": {"nameKeywords": ["ramen", "tonkotsu", "shoyu ramen", "tsukemen"]},
       "require": [
-        ["pork_bone_broth", "pork_stock", "chicken_stock", "beef_bone_broth", "dashi", "fish_stock", "seafood_stock", "shellfish_stock", "dashi_scratch", "asian_chicken_stock", "chinese_house_stock"],
+        ["pork_bone_broth", "pork_stock", "vietnamese_pork_stock", "chicken_stock", "beef_bone_broth", "dashi", "fish_stock", "seafood_stock", "shellfish_stock", "dashi_scratch", "asian_chicken_stock", "chinese_house_stock"],
         ["ramen_noodle"],
         ["soy_sauce", "miso", "tare"]
       ]
@@ -746,7 +746,7 @@
       "why": "Every soup states its stock.",
       "match": {"formats": ["soup", "noodle_soup"]},
       "require": [
-        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "pork_stock", "fish_stock", "seafood_stock", "shellfish_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "clam_juice", "asian_chicken_stock", "chinese_house_stock"]
+        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "pork_stock", "vietnamese_pork_stock", "fish_stock", "seafood_stock", "shellfish_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "clam_juice", "asian_chicken_stock", "chinese_house_stock"]
       ]
     },
     {
@@ -929,7 +929,7 @@
       "id": "chinese_soup_pork",
       "why": "Chinese soups and Cantonese stocks are often made with pork bones; state it or confirm it is absent.",
       "match": {"cuisines": ["chinese", "taiwanese"], "formats": ["soup", "noodle_soup"]},
-      "require": [["pork_bone_broth", "pork_stock"]]
+      "require": [["pork_bone_broth", "pork_stock", "vietnamese_pork_stock"]]
     },
     {
       "id": "chinese_bakery",
@@ -1067,7 +1067,7 @@
       "match": {
         "nameKeywords": ["hot pot", "hotpot", "malatang", "mala tang"]
       },
-      "require": [["pork", "pork_belly", "pork_bone_broth", "pork_stock"]]
+      "require": [["pork", "pork_belly", "pork_bone_broth", "pork_stock", "vietnamese_pork_stock"]]
     },
     {
       "id": "congee_stock",
@@ -1137,7 +1137,7 @@
       "id": "beef_broth_pork",
       "why": "Some beef noodle broths simmer pork bones with the beef, and some beef balls carry pork fat.",
       "match": {"nameKeywords": ["pho bo", "beef pho", "beef noodle", "niu rou mian", "bun bo"]},
-      "require": [["pork_bone_broth", "pork_stock", "pork"]]
+      "require": [["pork_bone_broth", "pork_stock", "vietnamese_pork_stock", "pork"]]
     },
     {
       "id": "ground_meat_blend",
@@ -1593,6 +1593,12 @@
       "replaces": "pork_stock",
       "cuisines": ["japanese", "chinese", "taiwanese"],
       "why": "Pork broth in these kitchens is often made from a ramen or hot pot base, and the US bases (Kikkoman Tonkotsu, Lee Kum Kee) add sesame oil; plain pork stock carries no sesame."
+    },
+    {
+      "id": "vietnamese_pork_stock",
+      "replaces": "pork_stock",
+      "cuisines": ["vietnamese"],
+      "why": "Vietnamese pork stock is often built on a pork soup base, and the US bases add shrimp and fish sauce (Quoc Viet Cot Sup Heo and Cot Hu Tieu); plain pork stock carries no fish or shellfish."
     },
     {
       "id": "beef_bone_broth",
