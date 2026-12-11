@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "prompts": [
+  {
+   "id": "judge-1",
+   "sha256": "1cd5627aeaaa93a933c87e9910a8526aba704744e580b6c9862d10c1824987ef",
+   "date": "2026-12-10",
+   "changed": "First judge prompt (panel run p1).",
+   "rejudge": [
+    {
+     "kind": "all"
+    }
+   ]
+  }
+ ]
+}

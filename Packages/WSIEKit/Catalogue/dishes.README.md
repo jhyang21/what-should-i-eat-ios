@@ -38,7 +38,7 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
 |---|---|
 | `id` | from the allocation, unchanged |
 | `name` | from the allocation; the name a US menu prints |
-| `aliases` | other names people use, 0–4 (e.g. "beef pho"). No diet words. |
+| `aliases` | other names people use, 0–4 (e.g. "beef pho"). No diet words. Aliases only match typed text; the app never shows one as the dish name, so an alias may drop the protein word a counter-choice name holds ("pad thai" for "Chicken pad thai"; README rule 11). |
 | `cuisines` | your cuisine first; add a second only for a real fusion or shared dish |
 | `course` | `main`, `side`, `snack`, `dessert`, `drink` |
 | `format` | `bowl`, `noodles`, `noodle_soup`, `soup`, `rice`, `handheld`, `plate`, `salad`, `bread`, `shareable`, `pastry`, `drink`. A drink has course `drink` and format `drink`; nothing else uses either (rule `drink`). |
@@ -320,7 +320,7 @@ Five allergen reviews read the first 419 dishes. They came before the review led
 | A class repeated or in two fields | `mayContain` egg on a dish whose stock carries egg | Fully | The checker rejects a `mayContain` or `crossContact` class the dish already derives (from ingredients, their `mayContain`, `sometimes` or the cuisine), and a class in both fields. |
 | Claims that do not match the ingredients | claims copied from another dish | Fully | `claims` and `claims-unclaimed`; the error names each status, pairs included. |
 | `absentChecked` or `crossContactChecked` that is not true | `beef_flavoring` on French fries | Not at all | Rule 4. No check can test a promise; the reviewer reads every entry. |
-| Alias names a different dish | "boudin balls" (breaded), "harvest bowl" (a chain's bowl), "tonnarelli" (egg pasta) | Not at all | Reviewer only. Hidden rules, sentinels, the fryer rule and the composite check run over aliases, and the coverage run warns when two dishes share a name, but no check knows what an alias means. An alias must name the same plate; if it names a variant with other ingredients, drop it. |
+| Alias names a different dish | "boudin balls" (breaded), "harvest bowl" (a chain's bowl), "tonnarelli" (egg pasta) | Not at all | Reviewer only. Hidden rules, sentinels, the fryer rule and the composite check run over aliases, and the coverage run warns when two dishes share a name, but no check knows what an alias means. An alias must name the same plate, or the plain name of a counter-choice family whose record the name pins ("pad thai" for "Chicken pad thai"); if it names a variant with other ingredients, drop it. |
 | Over-blocking | `shellfish` on pan-fried chiles rellenos | Not at all | An extra class is the safe direction. The reviewer removes it with a reason. |
 
 ### Fryer decisions with nothing to add

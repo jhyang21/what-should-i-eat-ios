@@ -28,14 +28,29 @@ only an approved dish may show a class as absent.
 - `panel.json`: `runs` lists each panel run `{id, date, judges: [{model, vendor}], prompt, scorer, note}`, with the
   sha256 of the rendered judge prompt and of the scoring code when its batches were written. `results` holds one
   record per dish and run: `{dish, run, input, fingerprint, scorer, result}`, where `scorer` is the sha256 of the
-  scoring code that produced the result and `result` is `pass` or `findings`. A run approves a dish only while that
+  scoring code that produced the result and `result` is `pass` or `findings`. `runs` lists runs in the order they
+  start, and approval rests on the newest run with a result for the dish, so an older pass never outlives a later
+  run's findings. A run approves a dish only while that
   result's `scorer` equals the current scoring code's hash (`scorer_sha()` in `tools/dish_check.py`, over `tier`,
   `over_block`, `allergy_classes` and `AT_RISK`; `review-panel`). A change to the scorer therefore sends every result
   back to be scored again (`score --rescore`, below); the stored answers stay valid.
-- `judge-prompt.md`: the fixed judge prompt. `{classes}` is filled from `enums.json` (`render_prompt()` in
-  `tools/dish_check.py`). A changed prompt or class list starts a new run: a run approves a dish only while its
-  `prompt` equals the sha256 of the current rendered prompt (`review-panel`), and `--approve` refuses while
-  `judge-prompt.md` differs from `HEAD`.
+- `judge-prompt.md`: the judge prompt. `{classes}` is filled from `enums.json` (`render_prompt()` in
+  `tools/dish_check.py`). A changed prompt or class list needs a new entry in `prompts.json`, and `--approve` refuses
+  while `judge-prompt.md` differs from `HEAD`.
+- `prompts.json`: every judge prompt, oldest first, as `{id, sha256, date, changed, rejudge}`. `sha256` is the hash of
+  the rendered prompt (`prompt_sha()`), `changed` says what the prompt changed, and `rejudge` lists the dishes the
+  change sends back to the judges. Each `rejudge` entry is one of:
+  - `{"kind": "all"}`: every dish (a class-list change, or a rule that bears on every dish);
+  - `{"kind": "dishes", "dishes": [ids]}`: the dishes listed;
+  - `{"kind": "counterChoice"}`: every dish whose name or an alias a `counterChoice` rule in `hidden-ingredients.json`
+    matches;
+  - `{"kind": "changedSince", "round": "<id>"}`: every dish that no review of that allergen round (ids
+    `<round>-<cuisine>`) holds at its current fingerprint, that is, every dish added or changed after the round.
+
+  A dish falls in the scope when any entry covers it; an empty list sends no dish back. A panel run approves a dish
+  only while `prompts.json` lists the run's prompt and no prompt listed after it covers the dish (`review-panel`).
+  The checker fails (`review-ledger`) when the newest entry is not the current rendered prompt, when a run's prompt is
+  not listed, and on a bad hash, date, kind or dish id. Entries are never edited once a run used them.
 - `panel/<run>/`: the rendered prompt, the batches, each judge's answers and `score.json`.
 - `allergen-prompt.md`: the allergen reviewer prompt, rendered the same way. `allergen/<round>/`: the rendered prompt,
   one packet per cuisine and each reviewer's return file.
@@ -50,7 +65,8 @@ A dish's `review` is `{status, commit, fingerprint, allergenReview, panel}`. A d
 
 1. the checker passes the whole catalogue at the commit that holds the dish's facts and the vocabulary;
 2. an `allergen` review covers it at its current fingerprint and none of its findings is open;
-3. a panel run passed it at its current facts.
+3. its newest panel run passed it at its current facts, under a judge prompt `prompts.json` lists, and no prompt
+   listed after that one sends the dish back.
 
 `python -I tools/dish_check.py --approve <id>` refuses unless all three hold and every vocabulary file, the judge prompt and the dish's
 record (its review aside) equal `HEAD`. It then writes `approved`, the `HEAD` commit, the fingerprint and the round
@@ -70,7 +86,7 @@ On every run, an approved dish must still meet all three conditions:
 | `review` | the record has the wrong keys or value shapes, or an approved dish has no commit or fingerprint |
 | `review-stale` | the fingerprint no longer matches: the dish, an ingredient it names, a rule it matches or a cuisine default changed |
 | `review-findings` | the dish has an open finding, or `allergenReview` is not an allergen review that covers the dish at its current fingerprint |
-| `review-panel` | the `panel` run has no pass for the dish at its current fingerprint, ran under another judge prompt, or was scored by other scoring code |
+| `review-panel` | the `panel` run has no pass for the dish at its current fingerprint, is not the newest run with a result for the dish, ran under a judge prompt `prompts.json` does not list or that a later listed prompt's `rejudge` covers, or was scored by other scoring code |
 | `review-held` | a dish's status for a held finding's class ranks below the finding's `pin` |
 | `review-approved` | `--ship` only: a dish is not approved |
 
@@ -91,7 +107,9 @@ back to the judges.
 
 1. `python -B tools/panel.py batches --run <id> --judges opus:anthropic,sonnet:anthropic` writes the batches and the
    rendered prompt and adds the run to `panel.json` with the prompt and scorer hashes. The scorer is fixed before any
-   answer exists.
+   answer exists. The batches hold only the dishes that need judges: no run has a result for the dish, its judge
+   input changed since the newest run that has one, or `prompts.json` lists a newer prompt whose `rejudge` covers it
+   (`needs_judges()` in `tools/panel.py`). It refuses when no dish needs judges.
 2. The lead runs each judge as its own subagent with the rendered prompt and one batch at a time. Judges never share
    the editor's context, and the editor does not read their answers before scoring.
 3. `python -B tools/panel.py validate --run <id>` checks every answer file: shape, every class answered, one-line
@@ -152,7 +170,8 @@ covers at their current fingerprint, and the same steps record that pass.
 ## The human sample
 
 `python -B tools/panel.py sheet --seed <n>` draws 300 cells at random (the seed makes the draw repeatable) from the
-absent cells of approved dishes and of dishes with a panel pass at their current facts. `--drafts` draws from every
+absent cells of approved dishes and of dishes whose newest panel run passed their current facts under a judge
+prompt that still covers them (approval condition 3). `--drafts` draws from every
 dish without an open finding, for a trial sheet. It writes `samples/sample-s<seed>-n300.xlsx`, with a verdict
 drop-down and a "how to fill in" sheet, and a CSV twin. The sheet shows what the judges see and the class's
 description; it never shows our ingredients. `python -B tools/panel.py sheet-check <file>` passes only when every row

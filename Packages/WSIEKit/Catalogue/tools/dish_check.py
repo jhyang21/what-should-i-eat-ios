@@ -854,13 +854,16 @@ def approval_errors(d, rv, ledger):
     if not r or not reviewed_at(r, did, fp):
         out.append(("review-findings", f"allergenReview {rv['allergenReview']!r} is not an allergen review of this "
                     "dish's current facts in reviews/findings.json"))
-    res = ledger["results"].get((did, rv["panel"]))
+    res, newest = ledger["results"].get((did, rv["panel"])), newest_run(did, ledger)
+    stale = prompt_problem(d, fp, newest, ledger) if newest else None
     if not res or res["result"] != "pass" or res["fingerprint"] != fp:
         out.append(("review-panel", f"panel run {rv['panel']!r} has no pass for this dish's current facts in "
                     "reviews/panel.json"))
-    elif ledger["runs"][rv["panel"]]["prompt"] != prompt_sha():
-        out.append(("review-panel", f"panel run {rv['panel']!r} judged the dish with another judge prompt; the "
-                    "current prompt (reviews/judge-prompt.md and the class list) has not judged it"))
+    elif rv["panel"] != newest:
+        out.append(("review-panel", f"panel run {rv['panel']!r} is not the newest run that judged the dish; "
+                    f"{newest!r} is"))
+    elif stale:
+        out.append(("review-panel", stale))
     elif res["scorer"] != scorer_sha():
         out.append(("review-panel", f"panel run {rv['panel']!r} scored the dish with other scoring code; run "
                     f"panel.py score --run {rv['panel']} --rescore"))
@@ -869,15 +872,48 @@ def approval_errors(d, rv, ledger):
 
 def approval_record(d, ledger):
     """The review --approve writes (commit aside) and the conditions it fails: the latest allergen review that covers
-    the dish, and the latest panel run that passed its current facts."""
+    the dish, and the newest panel run that judged it."""
     did, fp = d["id"], fingerprint(d)
     reviews = sorted((r["date"], r["id"]) for r in ledger["reviews"].values() if reviewed_at(r, did, fp))
-    runs = sorted((ledger["runs"][run]["date"], run) for (x, run), res in ledger["results"].items()
-                  if x == did and run in ledger["runs"] and res["result"] == "pass" and res["fingerprint"] == fp
-                  and ledger["runs"][run]["prompt"] == prompt_sha() and res["scorer"] == scorer_sha())
     rv = {"status": "approved", "commit": None, "fingerprint": fp,
-          "allergenReview": reviews[-1][1] if reviews else None, "panel": runs[-1][1] if runs else None}
+          "allergenReview": reviews[-1][1] if reviews else None, "panel": newest_run(did, ledger)}
     return rv, [m for _, m in approval_errors(d, rv, ledger)]
+
+
+def newest_run(did, ledger):
+    """The newest panel run with a result for the dish (panel.json lists runs in the order they start). Approval rests
+    on it, so an older pass never outlives a later run's findings."""
+    return next((run for run in reversed(list(ledger["runs"])) if (did, run) in ledger["results"]), None)
+
+
+def prompt_problem(d, fp, run, ledger):
+    """Why panel run `run` no longer speaks for dish d at fingerprint fp, or None: reviews/prompts.json does not list
+    the run's judge prompt, or a prompt listed after it has a re-judge scope that covers the dish."""
+    hashes = [p["sha256"] for p in ledger["prompts"]]
+    used = ledger["runs"][run]["prompt"]
+    if used not in hashes:
+        return f"panel run {run!r} used a judge prompt that reviews/prompts.json does not list"
+    later = [p["id"] for p in ledger["prompts"][hashes.index(used) + 1:]
+             if any(scope_covers(s, d, fp, ledger) for s in p["rejudge"])]
+    return (f"judge prompt {later[0]!r}, newer than panel run {run!r}'s, sends the dish back to the judges"
+            if later else None)
+
+
+def scope_covers(s, d, fp, ledger):
+    """Whether re-judge scope entry s covers dish d at fingerprint fp. dishes: the dish is listed. counterChoice: a
+    counterChoice rule matches the name or an alias (judges read both). changedSince: no allergen review of that round
+    (ids <round>-<cuisine>) holds the dish's current facts, so the dish was added or changed after it. An unknown kind
+    covers every dish, as all does; check_ledger reports it."""
+    k = s.get("kind")
+    if k == "dishes":
+        return d["id"] in s.get("dishes", [])
+    if k == "counterChoice":
+        names, cus = strings([d.get("name")]) + strings(d.get("aliases")), strings(d.get("cuisines"))
+        return any(counter_matches(r, n, cus) for r in COUNTER["rules"] for n in names)
+    if k == "changedSince":
+        return not any(rid.startswith(f"{s.get('round')}-") and reviewed_at(r, d["id"], fp)
+                       for rid, r in ledger["reviews"].items())
+    return True
 
 
 def reviewed_at(r, did, fp):
@@ -907,8 +943,8 @@ def render_prompt():
 
 @functools.lru_cache(maxsize=None)
 def prompt_sha():
-    """sha256 of the rendered judge prompt. A panel run approves a dish only under the prompt it recorded, so a change
-    to the prompt or to the class list sends every dish back to the judges (review-panel)."""
+    """sha256 of the rendered judge prompt. reviews/prompts.json lists each prompt by this hash with the dishes it
+    sends back to the judges; a change to the prompt or the class list needs a new entry there (review-ledger)."""
     return hashlib.sha256(render_prompt().encode("utf-8")).hexdigest()
 
 # The panel scorer (tools/panel.py score). It lives here because approval pins it: a result counts only when it was
@@ -973,8 +1009,14 @@ LEDGER_SHAPES = {
         "runs": [{"id": str, "date": str, "judges": [{"model": str, "vendor": str}], "prompt": str, "scorer": str,
                   "note": str}],
         "results": [{"dish": str, "run": str, "input": str, "fingerprint": str, "scorer": str, "result": str}]},
+    "prompts.json": {
+        "version": int,
+        "prompts": [{"id": str, "sha256": str, "date": str, "changed": str,
+                     "rejudge": [{"kind": str, "?dishes": [str, ...], "?round": str}]}, ...]},
 }
-EMPTY_LEDGER = {"reasons": {}, "reviews": {}, "findings": [], "runs": {}, "results": {}}
+EMPTY_LEDGER = {"reasons": {}, "reviews": {}, "findings": [], "runs": {}, "results": {}, "prompts": []}
+# A judge prompt's re-judge scope (reviews/prompts.json): the kinds of entry, each with the fields it takes.
+REJUDGE_KINDS = {"all": (), "dishes": ("dishes",), "counterChoice": (), "changedSince": ("round",)}
 
 
 def load_ledger(folder, emit):
@@ -1001,6 +1043,9 @@ def load_ledger(folder, emit):
             led["reviews"] = {r["id"]: r for r in data["reviews"]}
             led["findings"] = data["findings"]
             continue
+        if name == "prompts.json":
+            led["prompts"] = data["prompts"]
+            continue
         led["runs"] = {r["id"]: r for r in data["runs"]}
         for r in data["results"]:
             if (r["dish"], r["run"]) in led["results"]:
@@ -1013,7 +1058,7 @@ def check_ledger(led, folder, known, clean, emit):
     """Ledger rules that need the dishes: known is every dish id the ledger may name, clean the loaded dishes without
     errors by id. A held finding pins its class at a status; the dish's status for the class may not rank below it:
     an open question never loosens a verdict."""
-    fpath, ppath = (os.path.join(folder or "reviews", n) for n in LEDGER_SHAPES)
+    fpath, ppath, qpath = (os.path.join(folder or "reviews", n) for n in LEDGER_SHAPES)
 
     def err(path, who, rule, msg):
         emit(f"{path}: {who}: {rule}: {msg}")
@@ -1059,9 +1104,32 @@ def check_ledger(led, folder, known, clean, emit):
             if RANK[now] < RANK[pin]:
                 err(fpath, who, "review-held", f"{f['dish']} has {f['class']} {now}, below the {pin} this open question "
                     "pins; an open question never loosens a verdict")
+    hashes = [p["sha256"] for p in led["prompts"]]
+    for n, p in enumerate(led["prompts"]):
+        who = p["id"]
+        if not SHA256.match(p["sha256"]) or hashes.count(p["sha256"]) > 1:
+            err(qpath, who, "review-ledger", "sha256 is the rendered judge prompt's sha256, listed once")
+        if not DATE.match(p["date"]) or (n and p["date"] < led["prompts"][n - 1]["date"]):
+            err(qpath, who, "review-ledger", "date must be YYYY-MM-DD, no earlier than the prompt before it")
+        if not p["changed"].strip():
+            err(qpath, who, "review-ledger", "changed says what this prompt changed")
+        for s in p["rejudge"]:
+            fields = REJUDGE_KINDS.get(s["kind"])
+            if fields is None or set(s) != {"kind", *fields}:
+                err(qpath, who, "review-ledger", "a rejudge entry is one of: " + "; ".join(
+                    "{" + ", ".join(["kind: " + k] + list(f)) + "}" for k, f in REJUDGE_KINDS.items()))
+            elif s["kind"] == "dishes" and set(s["dishes"]) - known:
+                err(qpath, who, "review-ledger", f"unknown dish {sorted(set(s['dishes']) - known)[0]!r}")
+            elif s["kind"] == "changedSince" and not re.fullmatch(r"[a-z0-9]+", s["round"]):
+                err(qpath, who, "review-ledger", "round names an allergen round, such as a1")
+    if folder is not None and (not hashes or hashes[-1] != prompt_sha()):
+        err(qpath, "-", "review-ledger", "the current judge prompt (judge-prompt.md with the class list) is not the "
+            "newest entry; list it with what changed and the dishes it sends back to the judges")
     for r in led["runs"].values():
         if not DATE.match(r["date"]):
             err(ppath, r["id"], "review-ledger", "date must be YYYY-MM-DD")
+        if r["prompt"] not in hashes:
+            err(ppath, r["id"], "review-ledger", "its judge prompt is not in prompts.json")
         if len(r["judges"]) < 2:
             err(ppath, r["id"], "review-ledger", "a panel run has two judges or more")
         for k in ("prompt", "scorer"):
@@ -1735,6 +1803,13 @@ BAD += [(f"equipment:{q['id']}", _set(["name"], f"{q['nameKeywords'][0].capitali
 BAD += [(f"counter-choice:{r['id']}", _many(_set(["name"], f"{r['match']['nameKeywords'][0].capitalize()} test bowl"),
                                             _set(["cuisines"], r["match"].get("cuisines", ["american"])[:1])))
         for r in COUNTER["rules"]]
+# aliases only match typed text: an alias that says the protein never stands in for the name (README rule 11)
+BAD += [(f"counter-choice:{r['id']}", _many(
+    _set(["name"], f"{r['match']['nameKeywords'][0].capitalize()} test bowl"),
+    _set(["aliases"], [f"{w} {r['match']['nameKeywords'][0]} test bowl" for w in base_words(GOOD["proteins"])[:1]]),
+    _set(["search", "term"], f"{base_words(GOOD['proteins'])[0]} {r['match']['nameKeywords'][0]}"),
+    _set(["cuisines"], r["match"].get("cuisines", ["american"])[:1])))
+        for r in COUNTER["rules"][:1]]
 GOOD_EXTRA = {
     # a counter-choice name that says the protein: a meat record needs it in the name, a vegetable record in the term too
     "counter_meat": _many(_set(["name"], "Chicken nachos test bowl"), _set(["proteins"], ["chicken", "legumes"]),
@@ -2265,9 +2340,13 @@ def shape_locations(v, s, path=(), form=(), seen=None):
         yield from shape_locations(v[k], ks, path + (k,), form + (f,), seen)
 
 
-def ledger_files(fp, reviews=None, findings=(), results=None, review_fp=None):
-    """A review ledger for the GOOD dish: one allergen review at review_fp (default fp) and one panel run that passed
-    fingerprint fp."""
+def prompt_rec(sha, pid="judge-1", rejudge=({"kind": "all"},)):
+    return {"id": pid, "sha256": sha, "date": "2026-12-10", "changed": "t", "rejudge": list(rejudge)}
+
+
+def ledger_files(fp, reviews=None, findings=(), results=None, review_fp=None, prompts=None):
+    """A review ledger for the GOOD dish: one allergen review at review_fp (default fp), one panel run that passed
+    fingerprint fp, and the current judge prompt listed."""
     did = GOOD["id"]
     run_rec = {"id": "panel-1", "date": "2026-12-10", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}],
                "prompt": prompt_sha(), "scorer": scorer_sha(), "note": "test"}
@@ -2277,7 +2356,8 @@ def ledger_files(fp, reviews=None, findings=(), results=None, review_fp=None):
                  "dishes": [{"dish": did, "fingerprint": review_fp or fp}], "note": "t"}]},
             {"version": 1, "runs": [run_rec], "results": results if results is not None else [
                 {"dish": did, "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "scorer": scorer_sha(),
-                 "result": "pass"}]})
+                 "result": "pass"}]},
+            {"version": 1, "prompts": prompts if prompts is not None else [prompt_rec(prompt_sha())]})
 
 
 def finding(status, pin=None, **kw):
@@ -2316,8 +2396,22 @@ def review_test():
         d = copy.deepcopy(approved)
         d["review"].update(kw)
         return d
-    old_prompt = ledger_files(fp)
-    old_prompt[1]["runs"][0]["prompt"] = "1" * 64
+    def run_under(sha, prompts):  # the panel run judged under prompt sha; prompts.json lists prompts
+        files = ledger_files(fp, prompts=prompts)
+        files[1]["runs"][0]["prompt"] = sha
+        return files
+
+    def after(*rejudge):  # the run used an older prompt; the current one re-judges rejudge
+        return run_under("1" * 64, [prompt_rec("1" * 64), prompt_rec(prompt_sha(), "judge-2", rejudge)])
+    in_a1 = {"id": "a1-american", "kind": "allergen", "date": "2026-12-10", "by": "t", "note": "t",
+             "dishes": [{"dish": GOOD["id"], "fingerprint": fp}]}
+    a1_scope = after({"kind": "changedSince", "round": "a1"})
+    a1_scope[0]["reviews"].append(in_a1)
+    a1_changed = copy.deepcopy(a1_scope)
+    a1_changed[0]["reviews"][-1]["dishes"][0]["fingerprint"] = "d" * 64
+    newer_findings = ledger_files(fp)
+    newer_findings[1]["runs"].append(dict(newer_findings[1]["runs"][0], id="panel-2"))
+    newer_findings[1]["results"].append(dict(newer_findings[1]["results"][0], run="panel-2", result="findings"))
     old_scorer = ledger_files(fp)
     old_scorer[1]["results"][0]["scorer"] = "2" * 64
     held_dairy = finding("held", "mayContain")  # GOOD has cheddar: dairy contains ranks above the pin
@@ -2335,7 +2429,24 @@ def review_test():
              "dishes": [{"dish": GOOD["id"], "fingerprint": fp}], "note": "t"}])),
         (["review-findings"], approved, ledger_files(fp, review_fp="d" * 64)),
         (["review-panel"], approved, ledger_files(fp, results=[])),
-        (["review-panel"], approved, old_prompt),
+        (["review-ledger", "review-panel"], approved, run_under("1" * 64, None)),  # a prompt not listed
+        (["review-panel"], approved, after({"kind": "all"})),
+        (["review-panel"], approved, after({"kind": "dishes", "dishes": [GOOD["id"]]})),
+        ([], approved, after({"kind": "counterChoice"})),  # GOOD's names match no counterChoice rule
+        ([], approved, a1_scope),  # a1 reviewed the dish at its current facts
+        (["review-panel"], approved, a1_changed),  # changed since a1
+        (["review-ledger", "review-panel"], approved, after({"kind": "some"})),  # an unknown kind covers every dish
+        (["review-ledger", "review-panel"], approved, after({"kind": "all", "round": "a1"})),
+        (["review-ledger"], approved, after({"kind": "dishes", "dishes": ["no-such-dish"]})),
+        (["review-ledger", "review-panel"], approved, after({"kind": "changedSince", "round": "Round 1"})),
+        (["review-ledger"], approved, run_under("3" * 64, [prompt_rec("3" * 64)])),  # the current prompt is not listed
+        (["review-ledger", "review-panel"], approved,  # listed twice: the later entry covers the dish
+         ledger_files(fp, prompts=[prompt_rec(prompt_sha()), prompt_rec(prompt_sha(), "judge-2")])),
+        ([], approved, after()),  # a prompt that sends no dish back
+        (["review-ledger"], approved, ledger_files(fp, prompts=[dict(prompt_rec("1" * 64), date="2026-12-11"),
+                                                                prompt_rec(prompt_sha(), "judge-2")])),
+        (["review-ledger"], approved, ledger_files(fp, prompts=[dict(prompt_rec(prompt_sha()), changed=" ")])),
+        (["review-panel"], approved, newer_findings),  # a later run's findings outweigh an older pass
         (["review-panel"], approved, old_scorer),
         (["review-panel"], approved, ledger_files("e" * 64, review_fp=fp)),
         (["review-panel"], approved, ledger_files(fp, results=[
@@ -2381,14 +2492,28 @@ def review_test():
         if got != want:
             failures.append(f"review rules: want {want}, got {got} for {d['review']} with {str(files)[:160]}")
     # --approve's record: the latest allergen review and the panel run that passed; refused while a finding is open
-    led = load_ledger(None, print)
-    fdata, pdata = ledger_files(fp)
-    led["reviews"] = {r["id"]: r for r in fdata["reviews"]}
-    led["runs"] = {r["id"]: r for r in pdata["runs"]}
-    led["results"] = {(r["dish"], r["run"]): r for r in pdata["results"]}
+    def as_ledger(files):
+        led = load_ledger(None, print)
+        fdata, pdata, qdata = files
+        led["reviews"] = {r["id"]: r for r in fdata["reviews"]}
+        led["runs"] = {r["id"]: r for r in pdata["runs"]}
+        led["results"] = {(r["dish"], r["run"]): r for r in pdata["results"]}
+        led["prompts"] = qdata["prompts"]
+        return led
+    rv, problems = approval_record(GOOD, as_ledger(newer_findings))
+    if rv["panel"] != "panel-2" or not problems:
+        failures.append(f"approval record: takes an older pass over a newer run's findings: {rv} {problems}")
+    led = as_ledger(ledger_files(fp))
     rv, problems = approval_record(GOOD, led)
     if problems or (rv["allergenReview"], rv["panel"], rv["fingerprint"]) != ("allergen-1", "panel-1", fp):
         failures.append(f"approval record: {rv} {problems}")
+    # scope entries: counterChoice reads the name and the aliases
+    rule = COUNTER["rules"][0]
+    kw, cus = rule["match"]["nameKeywords"][0], rule["match"].get("cuisines", ["american"])[:1]
+    for d, want in ((dict(GOOD, name=f"{kw.capitalize()} test bowl", cuisines=cus), True),
+                    (dict(GOOD, aliases=[f"{kw} test bowl"], cuisines=cus), True), (GOOD, False)):
+        if scope_covers({"kind": "counterChoice"}, d, fp, led) != want:
+            failures.append(f"rejudge scope counterChoice: {d['name']!r} {d['aliases']} should{'' if want else ' not'} match")
     led["findings"] = [finding("open")]
     if not approval_record(GOOD, led)[1]:
         failures.append("approval record ignores an open finding")
@@ -2492,7 +2617,10 @@ def review_test():
             prompt_text = f.read()
         with open(tmp_prompt, "a", encoding="utf-8") as f:
             f.write("One more line.\n")
+        edited = hashlib.sha256(render(tmp_prompt).encode("utf-8")).hexdigest()
+        ledger(*ledger_files(fp, prompts=[prompt_rec(prompt_sha()), prompt_rec(edited, "judge-2", [])]))
         rc, out = cli("--approve", GOOD["id"])
+        ledger(*ledger_files(fp))
         if rc != 1 or "judge-prompt.md differs from HEAD" not in out:
             failures.append(f"approve with an uncommitted judge prompt: exit {rc}: {out[-300:]}")
         with open(tmp_prompt, "w", encoding="utf-8", newline="") as f:
@@ -2507,8 +2635,8 @@ def review_test():
         with open(tmp_prompt, "a", encoding="utf-8") as f:
             f.write("One more line.\n")
         rc, out = cli(os.path.join(tmp, "dishes"))
-        if rc != 1 or ": review-panel: " not in out:
-            failures.append(f"a judge prompt edit keeps the approval: exit {rc}: {out[-300:]}")
+        if rc != 1 or ": review-ledger: " not in out or "not the newest entry" not in out:
+            failures.append(f"a judge prompt edit that prompts.json does not list passes: exit {rc}: {out[-300:]}")
         with open(tmp_prompt, "w", encoding="utf-8", newline="") as f:
             f.write(prompt_text)
         with open(os.path.join(tmp, "ingredients.json"), encoding="utf-8") as f:
