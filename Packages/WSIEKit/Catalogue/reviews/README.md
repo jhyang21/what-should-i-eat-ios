@@ -18,8 +18,13 @@ only an approved dish may show a class as absent.
     `rejectionReasons` at the top of the file: `menu_variant` (the judge's reason is a version ordered under another
     name) or `on_request` (an add-on or swap the diner must ask for). Each entry says what its id `means`. These are the
     two ways a judge's "some kitchens" can fall outside the base order (catalogue README rule 11); what some kitchens
-    plate unasked is adopted into the record, never rejected. A new reason is a new entry here, with the lead's say.
-    The checker fails a `reason` on a finding that is not closed or that names no entry.
+    plate unasked is adopted into the record, never rejected. A third reason, `certification_outside_catalogue`,
+    closes a finding about halal or kosher certification (slaughter, supervised wine or cheese, a fryer kept apart),
+    which no ingredient can show; the preset disclosures and notices already say so. A reason may list the `classes`
+    it closes (`null` for a finding on no class): this one closes only findings on no class, `alcohol` or
+    `animal_rennet`, so a class the catalogue tracks is never rejected as a certification question. A new reason is a
+    new entry here, with the lead's say. The checker fails a `reason` on a finding that is not closed, that names no
+    entry, or whose class the reason's `classes` leaves out.
   - A held finding is an open question that does not block approval. It names a `class` and pins it at the stricter
     status the dish keeps until the question is settled: `"pin": "mayContain"` (or `contains`, `adaptable`,
     `crossContact`). The checker fails (`review-held`) when the dish's status for that class ranks below the pin

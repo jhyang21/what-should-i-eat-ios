@@ -1164,7 +1164,7 @@ PINS = tuple(k for k, r in sorted(RANK.items(), key=lambda kv: -kv[1]) if r > 0)
 LEDGER_SHAPES = {
     "findings.json": {
         "version": int,
-        "rejectionReasons": [{"id": str, "means": str}, ...],
+        "rejectionReasons": [{"id": str, "means": str, "?classes": [(str, None), ...]}, ...],
         "reviews": [{"id": str, "kind": str, "date": str, "by": str, "dishes": [{"dish": str, "fingerprint": (str, None)}],
                      "note": str}],
         "findings": [{"id": str, "dish": str, "class": (str, None), "source": str, "status": str, "note": str,
@@ -1242,6 +1242,8 @@ def check_ledger(led, folder, known, clean, emit):
     for r in led["reasons"].values():
         if not re.fullmatch(r"[a-z][a-z_]*", r["id"]) or not r["means"].strip():
             err(fpath, r["id"], "review-ledger", "a rejection reason has a snake_case id and says what it means")
+        if set(r.get("classes", [])) - set(CLASSES) - {None}:
+            err(fpath, r["id"], "review-ledger", "classes lists class ids, or null for a finding on no class")
     sources = set(led["reviews"]) | set(led["runs"])
     for f in led["findings"]:
         who, st, pin = f["id"], f["status"], f.get("pin")
@@ -1260,6 +1262,9 @@ def check_ledger(led, folder, known, clean, emit):
         if "reason" in f and (st != "closed" or f["reason"] not in led["reasons"]):
             err(fpath, who, "review-ledger", "a reason marks a closed finding the editor rejected; it is one of "
                 + ", ".join(sorted(led["reasons"])))
+        elif f["class"] not in led["reasons"].get(f.get("reason"), {}).get("classes", [f["class"]]):
+            err(fpath, who, "review-ledger", f"reason {f['reason']} closes only findings on "
+                + ", ".join(c or "no class" for c in led["reasons"][f["reason"]]["classes"]))
         if (st == "held") != (pin is not None):
             err(fpath, who, "review-ledger", "a held finding, and only a held finding, has a pin")
         elif pin is not None and (pin not in PINS or f["class"] is None):
@@ -2857,6 +2862,11 @@ def review_test():
         files[1]["runs"][0]["prompt"] = sha
         return files
 
+    def cert_reason(*findings, classes=(None, "alcohol")):  # a reason "cert" that closes findings on classes only
+        files = ledger_files(fp, findings=findings)
+        files[0]["rejectionReasons"].append({"id": "cert", "means": "t", "classes": list(classes)})
+        return files
+
     def after(*rejudge):  # the run used an older prompt; the current one re-judges rejudge
         return run_under("1" * 64, [prompt_rec("1" * 64), prompt_rec(prompt_sha(), "judge-2", rejudge)])
     in_a1 = {"id": "a1-american", "kind": "allergen", "date": "2026-12-10", "by": "t", "note": "t",
@@ -2914,6 +2924,10 @@ def review_test():
         ([], approved, ledger_files(fp, findings=[finding("closed", reason="menu_variant")])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("closed", reason="looks_fine")])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", reason="menu_variant")])),
+        # a reason with classes closes findings on those classes only (certification_outside_catalogue)
+        ([], approved, cert_reason(finding("closed", reason="cert", **{"class": None}))),
+        (["review-ledger"], GOOD, cert_reason(finding("closed", reason="cert"))),
+        (["review-ledger"], GOOD, cert_reason(classes=["no_such_class"])),
         (["review-ledger"], GOOD, ledger_files(fp, reviews=[
             {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "t",
              "dishes": [{"dish": GOOD["id"], "fingerprint": None}], "note": "t"}])),

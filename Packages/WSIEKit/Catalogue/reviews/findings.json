@@ -8,6 +8,15 @@
   {
    "id": "on_request",
    "means": "The judge's reason is an add-on or swap the diner must ask for (soy or almond milk, extra bacon, add shrimp). It is not on the plate unless asked."
+  },
+  {
+   "id": "certification_outside_catalogue",
+   "means": "The judge's reason is a certification no ingredient can show: halal slaughter, kosher supervision of meat, wine, spirits or cheese, or a kitchen that keeps its fryer or board apart. The catalogue does not model certification. The halal and kosher disclosures say the meat needs it, the alcohol and animal_rennet notices name wine and rennet, and shared equipment shows as the crossContact notice. It closes only a finding on no class or on alcohol or animal_rennet; a finding on a class the catalogue tracks is fixed in the record.",
+   "classes": [
+    null,
+    "alcohol",
+    "animal_rennet"
+   ]
   }
  ],
  "reviews": [
