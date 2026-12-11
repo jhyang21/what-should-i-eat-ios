@@ -142,6 +142,9 @@
     "calamansi",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "chinese_sausage"
+   ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
@@ -581,7 +584,6 @@
     "shrimp_paste"
    ],
    "claims": [
-    "dairy_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -605,7 +607,8 @@
    },
    "sometimes": [
     "worcestershire",
-    "oyster_sauce"
+    "oyster_sauce",
+    "margarine"
    ]
   },
   {
@@ -662,12 +665,13 @@
    "sometimes": [
     "shrimp",
     "ground_beef",
-    "fish_sauce"
+    "fish_sauce",
+    "sesame_oil",
+    "chicken"
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy",
-    "poultry"
+    "dairy"
    ],
    "equipment": [],
    "adaptable": [],
@@ -675,7 +679,6 @@
     "shrimp_paste"
    ],
    "claims": [
-    "sesame_free",
     "nut_free"
    ],
    "search": {

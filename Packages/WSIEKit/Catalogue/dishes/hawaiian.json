@@ -54,18 +54,16 @@
    ],
    "sometimes": [
     "inamona",
-    "mirin"
+    "mirin",
+    "imitation_crab"
    ],
    "mayContain": [],
-   "crossContact": [
-    "shellfish"
-   ],
+   "crossContact": [],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "kosher"
+    "dairy_free"
    ],
    "search": {
     "term": "poke bowl",

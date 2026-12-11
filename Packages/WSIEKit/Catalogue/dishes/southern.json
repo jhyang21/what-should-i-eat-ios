@@ -388,7 +388,8 @@
    "sometimes": [
     "chicken_stock",
     "bacon_fat",
-    "parmesan"
+    "parmesan",
+    "egg"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -396,7 +397,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -624,11 +624,9 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "cornbread",
@@ -855,13 +853,15 @@
     "apple_cider_vinegar",
     "yellow_mustard"
    ],
+   "sometimes": [
+    "butter"
+   ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
     "shellfish_free",
     "sesame_free",

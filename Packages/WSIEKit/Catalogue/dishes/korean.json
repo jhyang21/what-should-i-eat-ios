@@ -234,7 +234,8 @@
    "sometimes": [
     "oyster_sauce",
     "fish_sauce",
-    "mirin"
+    "mirin",
+    "pine_nut"
    ],
    "mayContain": [],
    "crossContact": [
@@ -248,9 +249,7 @@
    ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "nut_free"
-   ],
+   "claims": [],
    "search": {
     "term": "bulgogi",
     "alt": [
@@ -1232,7 +1231,8 @@
     "salt"
    ],
    "sometimes": [
-    "imitation_crab"
+    "imitation_crab",
+    "beef"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -1683,24 +1683,23 @@
     "sesame_seed",
     "vegetable_oil"
    ],
-   "mayContain": [],
-   "crossContact": [
+   "sometimes": [
+    "hotteok_mix",
     "egg"
    ],
+   "mayContain": [],
+   "crossContact": [],
    "equipment": [
     "griddle"
    ],
    "adaptable": [],
    "absentChecked": [
-    "egg",
     "pancake_batter",
     "waffle_batter",
-    "butter",
     "vanilla_extract"
    ],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -1722,6 +1721,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
+   },
+   "crossContactChecked": {
+    "griddle": [
+     "egg"
+    ]
    }
   },
   {

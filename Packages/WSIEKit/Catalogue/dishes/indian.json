@@ -149,9 +149,11 @@
     "garam_masala",
     "chili_powder"
    ],
+   "sometimes": [
+    "tandoori_masala"
+   ],
    "mayContain": [],
    "crossContact": [
-    "gluten",
     "fish",
     "shellfish"
    ],
@@ -422,9 +424,11 @@
     "garam_masala",
     "chili_powder"
    ],
+   "sometimes": [
+    "tandoori_masala"
+   ],
    "mayContain": [],
    "crossContact": [
-    "gluten",
     "fish",
     "shellfish"
    ],
@@ -950,6 +954,9 @@
     "garam_masala",
     "chili_powder"
    ],
+   "sometimes": [
+    "asafoetida"
+   ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
@@ -957,7 +964,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",

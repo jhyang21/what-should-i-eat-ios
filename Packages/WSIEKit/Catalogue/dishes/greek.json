@@ -820,15 +820,7 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [
-    {
-     "remove": [
-      "feta"
-     ],
-     "ask": "leave_off",
-     "note": "Most places will leave out the feta."
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -909,6 +901,9 @@
     "dill",
     "olive_oil"
    ],
+   "sometimes": [
+    "sesame_seed"
+   ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
@@ -919,7 +914,6 @@
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "nut_free",
     "halal",
     "kosher"

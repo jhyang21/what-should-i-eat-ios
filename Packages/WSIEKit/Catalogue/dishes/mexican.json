@@ -334,9 +334,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish",
     "egg",
     "fish",
+    "shellfish",
     "pork"
    ],
    "equipment": [
@@ -347,7 +347,6 @@
     "lard"
    ],
    "claims": [
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -368,7 +367,8 @@
     "panel": null
    },
    "sometimes": [
-    "beer"
+    "beer",
+    "sesame_seed"
    ]
   },
   {
@@ -857,12 +857,14 @@
     "mexican_rice",
     "refried_beans"
    ],
+   "sometimes": [
+    "chili_gravy"
+   ],
    "mayContain": [],
    "crossContact": [
     "egg",
     "fish",
-    "shellfish",
-    "beef"
+    "shellfish"
    ],
    "equipment": [
     "fryer"
@@ -2036,6 +2038,9 @@
     "vanilla_extract",
     "cinnamon"
    ],
+   "sometimes": [
+    "whipped_topping"
+   ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
@@ -2043,7 +2048,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",

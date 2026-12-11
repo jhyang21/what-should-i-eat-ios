@@ -353,8 +353,7 @@
    ],
    "claims": [
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "red beans and rice",
@@ -432,7 +431,8 @@
     "meat",
     "poultry",
     "pork",
-    "beef"
+    "beef",
+    "other_animal"
    ],
    "equipment": [
     "fryer"
@@ -727,7 +727,8 @@
     "panel": null
    },
    "sometimes": [
-    "saltine_cracker"
+    "saltine_cracker",
+    "chicken_liver"
    ]
   },
   {

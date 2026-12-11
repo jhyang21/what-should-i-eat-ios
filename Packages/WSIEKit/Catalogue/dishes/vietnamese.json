@@ -756,11 +756,11 @@
    "sometimes": [
     "oyster_sauce",
     "sesame_oil",
-    "egg_roll_wrapper"
+    "egg_roll_wrapper",
+    "condensed_milk"
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy",
     "poultry",
     "beef"
    ],
@@ -1111,13 +1111,15 @@
     "lime",
     "salt"
    ],
+   "sometimes": [
+    "egg"
+   ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -1274,9 +1276,7 @@
     "cilantro",
     "nuoc_cham"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "equipment": [
     "griddle"
@@ -1312,7 +1312,8 @@
     "panel": null
    },
    "sometimes": [
-    "egg"
+    "egg",
+    "beer"
    ],
    "crossContactChecked": {
     "griddle": [

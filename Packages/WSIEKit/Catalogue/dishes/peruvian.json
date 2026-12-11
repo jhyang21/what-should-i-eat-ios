@@ -544,16 +544,19 @@
     "clove",
     "orange"
    ],
+   "sometimes": [
+    "pisco",
+    "beer"
+   ],
    "mayContain": [
-    "egg",
-    "animal_product"
+    "egg"
    ],
    "crossContact": [
+    "dairy",
+    "peanut",
+    "soy",
     "fish",
     "shellfish",
-    "peanut",
-    "dairy",
-    "soy",
     "meat",
     "poultry",
     "pork",
@@ -569,7 +572,6 @@
    "claims": [
     "vegetarian",
     "sesame_free",
-    "halal",
     "kosher"
    ],
    "search": {

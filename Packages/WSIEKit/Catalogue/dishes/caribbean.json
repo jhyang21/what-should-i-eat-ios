@@ -843,9 +843,7 @@
     "soy_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "jamaican callaloo",
@@ -865,7 +863,8 @@
    },
    "sometimes": [
     "butter",
-    "salt_cod"
+    "salt_cod",
+    "salt_pork"
    ]
   }
  ]

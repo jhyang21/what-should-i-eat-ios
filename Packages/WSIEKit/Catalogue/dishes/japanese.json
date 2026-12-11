@@ -292,12 +292,12 @@
    ],
    "sometimes": [
     "shrimp",
-    "soy_sauce"
+    "soy_sauce",
+    "tamagoyaki"
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy",
-    "egg"
+    "dairy"
    ],
    "equipment": [
     "sushi_bar"
@@ -305,8 +305,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "sashimi",
@@ -1311,7 +1310,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
     "nut_free"
    ],
    "search": {
@@ -1334,7 +1332,8 @@
    "sometimes": [
     "sake",
     "asian_chicken_stock",
-    "oyster_sauce"
+    "oyster_sauce",
+    "ponzu"
    ]
   },
   {
@@ -1474,6 +1473,7 @@
    ],
    "mayContain": [],
    "crossContact": [
+    "egg",
     "fish",
     "shellfish",
     "meat",
@@ -1487,7 +1487,6 @@
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "egg_free",
     "nut_free",
     "kosher"
    ],
@@ -2118,7 +2117,9 @@
     "sugar",
     "vanilla_extract"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "gluten"
+   ],
    "crossContact": [
     "peanut",
     "tree_nut"
@@ -2128,7 +2129,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "fish_free",
     "shellfish_free",
     "kosher"

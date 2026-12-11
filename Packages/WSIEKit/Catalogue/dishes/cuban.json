@@ -49,9 +49,12 @@
     "butter"
    ],
    "sometimes": [
-    "mayonnaise"
+    "mayonnaise",
+    "salami"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "alcohol"
+   ],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],

@@ -133,7 +133,6 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy",
     "fish",
     "shellfish",
     "meat",
@@ -148,7 +147,6 @@
    "adaptable": [],
    "absentChecked": [
     "butter",
-    "milk",
     "cream",
     "pancake_batter",
     "white_wine",
@@ -183,7 +181,8 @@
     ]
    },
    "sometimes": [
-    "baguette"
+    "baguette",
+    "milk"
    ]
   },
   {
@@ -686,7 +685,8 @@
     "serrano_ham",
     "shrimp",
     "worcestershire",
-    "white_bread"
+    "white_bread",
+    "almond"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -714,8 +714,7 @@
     "red_wine"
    ],
    "claims": [
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "gazpacho",

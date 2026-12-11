@@ -54,7 +54,9 @@
     "dried_chile",
     "scallion"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "dairy"
+   ],
    "crossContact": [
     "fish",
     "shellfish",
@@ -69,10 +71,7 @@
    "absentChecked": [
     "oyster_sauce"
    ],
-   "claims": [
-    "dairy_free",
-    "kosher"
-   ],
+   "claims": [],
    "search": {
     "term": "orange chicken",
     "alt": [
@@ -894,8 +893,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free"
+    "fish_free"
    ],
    "search": {
     "term": "hot and sour soup",
@@ -912,7 +910,8 @@
     "panel": null
    },
    "sometimes": [
-    "shaoxing_wine"
+    "shaoxing_wine",
+    "shrimp"
    ]
   },
   {
@@ -1716,7 +1715,10 @@
     "shaoxing_wine"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork"
+   ],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [

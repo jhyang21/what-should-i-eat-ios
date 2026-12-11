@@ -699,7 +699,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -719,7 +718,8 @@
    "sometimes": [
     "white_wine",
     "parmesan",
-    "baguette"
+    "baguette",
+    "pesto"
    ],
    "adaptable": []
   },

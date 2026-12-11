@@ -288,8 +288,9 @@
       "id": "boudin",
       "name": "Boudin",
       "classes": ["meat", "pork", "animal_product"],
+      "mayContain": ["poultry"],
       "dish": {"id": "boudin", "without": ["saltine_cracker"]},
-      "notes": "Cajun boudin: pork and rice sausage, often with liver."
+      "notes": "Cajun boudin: pork and rice sausage, often with liver. Many recipes use chicken livers in the filling (America's Test Kitchen boudin sausages; The Local Palate), so poultry is a may-contain."
     },
     {"id": "bourbon", "name": "Bourbon", "classes": ["alcohol"], "beverageAlcohol": true},
     {"id": "brandy", "name": "Brandy", "classes": ["alcohol"], "beverageAlcohol": true, "notes": "Includes cognac."},
@@ -477,6 +478,14 @@
       "notes": "Most contain soybeans; some contain peanuts and sesame."
     },
     {
+      "id": "chili_gravy",
+      "name": "Chili gravy",
+      "classes": ["gluten"],
+      "base": true,
+      "mayContain": ["dairy", "soy", "meat", "poultry", "pork", "beef", "animal_product"],
+      "notes": "Texas chili gravy for enchiladas: a flour roux in lard or oil, thinned with beef broth, chicken broth or water (Homesick Texan cheese enchiladas recipe). Lard and the broths make meat, pork, beef and poultry may-contains; broth from a base adds dairy and soy, as with the Western stocks."
+    },
+    {
       "id": "chili_oil",
       "name": "Chili oil",
       "classes": ["soy"],
@@ -537,6 +546,14 @@
     {"id": "choux_pastry", "name": "Choux pastry", "classes": ["gluten", "dairy", "egg", "animal_product"], "base": true},
     {"id": "chow_mein_noodle", "name": "Chow mein noodle", "classes": ["gluten", "egg", "animal_product"]},
     {
+      "id": "chowder_base",
+      "name": "Clam chowder base",
+      "classes": ["gluten", "dairy", "soy", "shellfish", "animal_product"],
+      "base": true,
+      "mayContain": ["fish"],
+      "notes": "Bought New England clam chowder bases and soups: the Knorr Professional Soup du Jour mix lists clams, wheat, milk and soy, and LeGout lists soy. Blount Clam Shack chowder declares fish (cod), so fish is a may-contain."
+    },
+    {
       "id": "chunjang",
       "name": "Chunjang",
       "classes": ["gluten", "soy"],
@@ -592,9 +609,9 @@
       "id": "cornbread",
       "name": "Cornbread",
       "classes": ["gluten", "dairy", "egg", "animal_product"],
-      "mayContain": ["meat", "pork"],
+      "mayContain": ["tree_nut", "soy", "meat", "pork"],
       "dish": {"id": "cornbread"},
-      "notes": "Most recipes mix wheat flour with cornmeal, buttermilk and egg. Jiffy mix contains lard, and skillet cornbread is often baked in bacon drippings, so pork is a may-contain."
+      "notes": "Most recipes mix wheat flour with cornmeal, buttermilk and egg. Jiffy mix contains lard, and skillet cornbread is often baked in bacon drippings, so pork is a may-contain. Krusteaz Honey Cornbread mix lists soybean oil and says it may contain tree nuts."
     },
     {"id": "corned_beef", "name": "Corned beef", "classes": ["meat", "beef", "animal_product"]},
     {"id": "cornmeal", "name": "Cornmeal", "classes": []},
@@ -1018,6 +1035,13 @@
       "notes": "Many buns contain milk or egg, and many bakeries add sesame to all bread. US commercial breads commonly list soy flour, soybean oil or soy lecithin; marked soy."
     },
     {"id": "hot_sauce", "name": "Hot sauce", "classes": []},
+    {
+      "id": "hotteok_mix",
+      "name": "Hotteok mix",
+      "classes": ["gluten", "dairy", "soy", "animal_product"],
+      "base": true,
+      "notes": "Boxed hotteok dough mix. CJ Beksul lists wheat flour, soybean oil, skim milk and butter; Ottogi declares wheat, soybean and milk."
+    },
     {
       "id": "huancaina_sauce",
       "name": "Huancaína sauce",
@@ -2051,6 +2075,13 @@
       "notes": "Often wheat-free, but some brands contain wheat and restaurants rarely say which."
     },
     {"id": "tamarind", "name": "Tamarind", "classes": [], "base": true},
+    {
+      "id": "tandoori_masala",
+      "name": "Tandoori masala",
+      "classes": [],
+      "mayContain": ["gluten"],
+      "notes": "Packaged tandoori spice blend. Everest Tandoori Chicken Masala lists asafoetida, which is usually cut with wheat flour."
+    },
     {"id": "tapenade", "name": "Tapenade", "classes": ["fish", "animal_product"], "notes": "Olives, capers, anchovy."},
     {"id": "tapioca", "name": "Tapioca", "classes": []},
     {"id": "tapioca_pearl", "name": "Tapioca pearls (boba)", "classes": []},
@@ -2222,6 +2253,13 @@
     {"id": "wheat_starch", "name": "Wheat starch", "classes": ["gluten"], "notes": "Used in har gow and crystal dumpling wrappers."},
     {"id": "whey", "name": "Whey", "classes": ["dairy", "animal_product"]},
     {"id": "whipped_cream", "name": "Whipped cream", "classes": ["dairy", "animal_product"]},
+    {
+      "id": "whipped_topping",
+      "name": "Whipped topping",
+      "classes": ["soy"],
+      "mayContain": ["dairy", "animal_product"],
+      "notes": "Bakery whipped topping. Rich's Whip Topping (item 08011) lists soy lecithin and declares soy; Cool Whip now lists skim milk and sodium caseinate, so dairy is a may-contain."
+    },
     {"id": "whiskey", "name": "Whiskey", "classes": ["gluten", "alcohol"], "beverageAlcohol": true, "notes": "Grain spirit; gluten marked to be safe."},
     {
       "id": "white_bread",

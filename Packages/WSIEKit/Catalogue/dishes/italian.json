@@ -223,8 +223,7 @@
    "claims": [
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "spaghetti and meatballs",
@@ -243,7 +242,8 @@
     "panel": null
    },
    "sometimes": [
-    "red_wine"
+    "red_wine",
+    "pine_nut"
    ]
   },
   {
@@ -975,7 +975,8 @@
    },
    "sometimes": [
     "anchovy",
-    "fresh_pasta"
+    "fresh_pasta",
+    "pancetta"
    ]
   },
   {
@@ -1141,7 +1142,8 @@
    },
    "sometimes": [
     "chicken_stock",
-    "anchovy"
+    "anchovy",
+    "pancetta"
    ]
   },
   {
@@ -1352,18 +1354,12 @@
     "balsamic_vinegar",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "sesame"
+   ],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [
-    {
-     "remove": [
-      "parmesan"
-     ],
-     "ask": "leave_off",
-     "note": "Shaved over the finished toasts on US menus (Blu Basil Cafe); hold the parmesan. A version baked under the tomato cannot be undone."
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -1371,8 +1367,6 @@
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -1393,7 +1387,8 @@
     "panel": null
    },
    "sometimes": [
-    "parmesan"
+    "parmesan",
+    "pesto"
    ]
   },
   {
@@ -1453,7 +1448,8 @@
    "sometimes": [
     "pancetta",
     "white_wine",
-    "pesto"
+    "pesto",
+    "beef_stock"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -1699,7 +1695,8 @@
     "vanilla_extract"
    ],
    "sometimes": [
-    "amaretto"
+    "amaretto",
+    "gelatin"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -1707,11 +1704,9 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "tiramisu",
@@ -1936,8 +1931,7 @@
    "claims": [
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "panna cotta",
@@ -1956,7 +1950,9 @@
     "panel": null
    },
    "sometimes": [
-    "cookie"
+    "cookie",
+    "pistachio",
+    "almond"
    ]
   },
   {

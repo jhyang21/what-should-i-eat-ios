@@ -305,11 +305,13 @@
     "salt",
     "chicken_bouillon"
    ],
+   "sometimes": [
+    "sardine"
+   ],
    "mayContain": [],
    "crossContact": [
-    "fish",
-    "shellfish",
     "egg",
+    "shellfish",
     "beef"
    ],
    "equipment": [

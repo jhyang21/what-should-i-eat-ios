@@ -1343,6 +1343,10 @@
     "chili_pepper",
     "red_curry_paste"
    ],
+   "sometimes": [
+    "condensed_milk",
+    "sesame_oil"
+   ],
    "mayContain": [],
    "crossContact": [
     "meat",
@@ -1355,9 +1359,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
-    "sesame_free",
     "halal"
    ],
    "search": {
