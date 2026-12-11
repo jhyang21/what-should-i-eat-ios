@@ -75,7 +75,10 @@ calls, `NWPathMonitor` in a `Sendable` class, URLSession,
 `SerialGate`'s continuation, the Swift Testing forms and the telemetry
 actor `init`. Run 48659773463 then proved the simplify pass, including
 the `DCError` `.serverUnavailable` catch around `attestKey` (110 kit tests,
-no warnings).
+no warnings). Run 48855348290 proved the contract round: `ContractTests` reads
+`supabase/contract.json` by `#filePath` from inside the simulator and
+walks the sources with `FileManager.enumerator` (149 kit tests, no
+warnings).
 
 Open (compile; written from memory for the blind-review fixes, not yet
 built):
@@ -94,13 +97,6 @@ built):
   `MKError(_:userInfo:)` built in a test.
 - `Tests/WSIEServicesTests/AppAttestClientTests.swift:9`,
   `NetworkTimingTests.swift:6` — the `.timeLimit(.minutes(1))` suite trait.
-- `Tests/WSIEServicesTests/ContractTests.swift:13,63` — reads
-  `supabase/contract.json` by `#filePath` from inside the iOS Simulator.
-  Written from memory that a simulator test can read the host's source
-  tree; if CI says the file is missing, the fallback is a bundle resource
-  copied from the repo root by the package manifest. `:148-149` —
-  `FileManager.enumerator(at:includingPropertiesForKeys:)` used as a
-  sequence with `compactMap`.
 
 Open (run-time only; CI cannot prove them):
 
