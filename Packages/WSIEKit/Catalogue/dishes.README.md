@@ -189,7 +189,7 @@ A variant ordered under another name ("chicken alfredo") or an add-on the diner 
 
 ### `mayContain`
 
-Allergen classes (not ingredients) that some kitchens put in the recipe and others do not, when no single ingredient explains it: a nut garnish some places add, egg wash on some breads. Any of the 20 classes except `meat`, `poultry`, `pork`, `beef`, `fish`, `shellfish`, `nonkosher_fish`, `nonkosher_meat` and `other_animal`: those name the ingredient in `sometimes`, and the checker rejects them here (`may-contain-named`). It fails every preset that excludes the class, allergy or not.
+Allergen classes (not ingredients) that some kitchens put in the recipe and others do not, when no single ingredient explains it: a nut garnish some places add, egg wash on some breads. Any class except `meat`, `poultry`, `pork`, `beef`, `fish`, `shellfish`, `nonkosher_fish`, `nonkosher_meat` and `other_animal`: those name the ingredient in `sometimes`, and the checker rejects them here (`may-contain-named`). It fails every preset that excludes the class, allergy or not.
 
 Do not repeat a class the dish already gets another way; the checker rejects it. Classes come in four other ways:
 
@@ -202,7 +202,7 @@ Some ingredients in `ingredients.json` carry their own `mayContain`: classes tha
 
 ### `crossContact`
 
-Allergen classes that reach the dish through shared equipment, not the recipe: a fryer, grill, wok, tandoor, scoop or tray. Any of the 20 classes. It fails the allergy presets (`allergy: true` in `enums.json`); the other presets pass, and the app shows `crossContactNotice` ("May share a fryer, grill or other equipment with {class}."). A class may not be in both `mayContain` and `crossContact` on one dish, and a class the dish contains or already gets in `mayContain` may not be in `crossContact`.
+Allergen classes that reach the dish through shared equipment, not the recipe: a fryer, grill, wok, tandoor, scoop or tray. Any class in `enums.json`. It fails the allergy presets (`allergy: true` in `enums.json`); the other presets pass, and the app shows `crossContactNotice` ("May share a fryer, grill or other equipment with {class}."). A class may not be in both `mayContain` and `crossContact` on one dish, and a class the dish contains or already gets in `mayContain` may not be in `crossContact`.
 
 Write out implied classes in both fields. `classImplies` in `enums.json` says every pork is also meat and every meat, dairy or egg is also an animal product. After the checker works out each class's status, an implied class must stand at the same status or higher (`implied-class`; order: contains, mayContain, adaptable, crossContact). So `crossContact` `pork` on a dish with no animal ingredient also needs `meat` and `animal_product`, and `crossContact` `dairy` on a potato dish needs `animal_product`. A class the dish already holds higher (beef gives `animal_product` as contains) needs nothing more. The engine also takes this closure itself (`docs/engine-spec.md`), as a second guard for a dish that slips past lint; lint still makes the data state every implied class.
 

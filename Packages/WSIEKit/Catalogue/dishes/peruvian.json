@@ -549,7 +549,8 @@
     "beer"
    ],
    "mayContain": [
-    "egg"
+    "egg",
+    "animal_product"
    ],
    "crossContact": [
     "dairy",

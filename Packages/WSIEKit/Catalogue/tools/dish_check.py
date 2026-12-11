@@ -2472,11 +2472,13 @@ def vocab_errors(ings, rules, equipment, ing_rules=()):
                 out.append(f"ingredient {i}: needs {', '.join(r['classes'])} in classes or mayContain ({r['why']})")
             elif i in exempt and not exempt[i].strip():
                 out.append(f"ingredient rule {r['id']}: the exemption of {i} needs a reason")
-        for i in sorted(ings):
-            x = ings[i]
-            if (set(r["census"]["classes"]) <= set(x["classes"]) and census_hit(x, r["census"]["words"])
-                    and i not in listed and i not in exempt):
-                out.append(f"ingredient {i}: list it in ingredient rule {r['id']} or exempt it with a reason ({r['why']})")
+        named = {i for i, x in ings.items()
+                 if set(r["census"]["classes"]) <= set(x["classes"]) and census_hit(x, r["census"]["words"])}
+        for i in sorted(named - set(listed) - set(exempt)):
+            out.append(f"ingredient {i}: list it in ingredient rule {r['id']} or exempt it with a reason ({r['why']})")
+        # an exemption is a decision about a record the census would catch; one it does not name decides nothing
+        for i in sorted((set(exempt) & set(ings)) - named):
+            out.append(f"ingredient rule {r['id']}: the census does not name {i}; drop its exemption")
     return out
 
 
@@ -2753,6 +2755,9 @@ VOCAB_BAD = [
     ({"marinara": {"id": "marinara", "name": "Marinara", "classes": []}}, [], [],
      "ingredient marinara: list it in ingredient rule wine",
      [dict(RENNET_FIXTURE, id="wine", classes=["alcohol"], census={"classes": [], "words": ["marinara"]})]),
+    ({"cheddar": {"id": "cheddar", "name": "Cheddar", "classes": ["animal_product"]}}, [], [],
+     "ingredient rule rennet: the census does not name cheddar; drop its exemption",
+     [dict(RENNET_FIXTURE, exempt={"cheddar": "US-made"})]),
     ({"smoked_kielbasa": {"id": "smoked_kielbasa", "name": "Smoked kielbasa", "classes": ["meat", "pork", "animal_product"]}},
      [], [], "ingredient smoked_kielbasa: list it in ingredient rule blend",
      [dict(RENNET_FIXTURE, id="blend", classes=["beef"], census={"classes": ["pork"], "words": ["kielbasa"]})]),

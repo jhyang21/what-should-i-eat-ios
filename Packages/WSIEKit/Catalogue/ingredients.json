@@ -35,7 +35,7 @@
       "id": "alfredo_sauce",
       "name": "Alfredo sauce",
       "classes": ["gluten", "dairy", "animal_product", "animal_rennet"],
-      "mayContain": ["alcohol"],
+      "mayContain": ["alcohol", "animal_fining"],
       "base": true,
       "notes": "Butter, cream and parmesan (animal rennet); some kitchens thicken it with flour or start it with white wine."
     },
@@ -166,7 +166,7 @@
       "id": "bbq_sauce",
       "name": "BBQ sauce",
       "classes": ["gluten", "fish", "animal_product"],
-      "mayContain": ["alcohol", "soy"],
+      "mayContain": ["alcohol", "soy", "animal_fining"],
       "base": true,
       "notes": "Most contain Worcestershire (anchovy, sometimes malt vinegar) and often honey. Some house and bottled sauces add bourbon, whiskey or beer, and some glazes add soy sauce (Kraft's teriyaki barbecue sauce lists it)."
     },
@@ -180,6 +180,7 @@
       "id": "bearnaise",
       "name": "Béarnaise",
       "classes": ["dairy", "egg", "alcohol", "animal_product"],
+      "mayContain": ["animal_fining"],
       "notes": "Butter and egg yolk with a wine reduction."
     },
     {
@@ -236,15 +237,16 @@
       "id": "beer",
       "name": "Beer",
       "classes": ["gluten", "alcohol"],
-      "mayContain": ["animal_product"],
+      "mayContain": ["animal_fining"],
       "beverageAlcohol": true,
-      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+      "notes": "Fining agents: hidden-ingredients.json wine_beer_fining."
     },
     {
       "id": "beer_batter",
       "name": "Beer batter",
       "classes": ["gluten", "egg", "alcohol", "animal_product"],
       "base": true,
+      "mayContain": ["animal_fining"],
       "equipment": ["fryer"],
       "notes": "Many restaurant beer batters add egg."
     },
@@ -288,6 +290,7 @@
       "name": "Bolognese",
       "classes": ["dairy", "meat", "pork", "beef", "alcohol", "animal_product"],
       "base": true,
+      "mayContain": ["animal_fining"],
       "notes": "Beef and pork ragù with milk and wine."
     },
     {"id": "bonito_flakes", "name": "Bonito flakes (katsuobushi)", "classes": ["fish", "animal_product"]},
@@ -396,6 +399,7 @@
       "name": "Cannoli shell",
       "classes": ["gluten", "egg", "soy", "meat", "pork", "alcohol", "animal_product"],
       "base": true,
+      "mayContain": ["animal_fining"],
       "notes": "Commercial shells list egg and soy oil; made with Marsala and traditionally fried in lard."
     },
     {"id": "caper", "name": "Caper", "classes": []},
@@ -445,6 +449,7 @@
       "id": "chashu",
       "name": "Chashu",
       "classes": ["gluten", "soy", "meat", "pork", "alcohol", "animal_product"],
+      "mayContain": ["animal_fining"],
       "notes": "Braised pork belly in soy sauce, mirin and sake."
     },
     {"id": "cheddar", "name": "Cheddar", "classes": ["dairy", "animal_product"]},
@@ -606,8 +611,8 @@
       "id": "cooking_wine",
       "name": "Cooking wine",
       "classes": ["alcohol"],
-      "mayContain": ["animal_product"],
-      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+      "mayContain": ["animal_fining"],
+      "notes": "Fining agents: hidden-ingredients.json wine_beer_fining."
     },
     {"id": "coriander_seed", "name": "Coriander seed", "classes": []},
     {"id": "corn", "name": "Corn", "classes": []},
@@ -684,11 +689,17 @@
       "name": "Demi-glace",
       "classes": ["gluten", "meat", "beef", "animal_product"],
       "base": true,
-      "mayContain": ["dairy", "soy", "alcohol"],
+      "mayContain": ["dairy", "soy", "alcohol", "animal_fining"],
       "notes": "Reduced veal or beef stock with flour. Makers disagree on milk and wine (Minor's: wheat, soy; More Than Gourmet: wheat, red wine), so dairy, soy and alcohol are may-contains."
     },
     {"id": "dende_oil", "name": "Dende oil", "classes": [], "base": true, "notes": "Red palm oil."},
-    {"id": "dijon_mustard", "name": "Dijon mustard", "classes": ["alcohol"], "notes": "Traditional Dijon is made with white wine."},
+    {
+      "id": "dijon_mustard",
+      "name": "Dijon mustard",
+      "classes": ["alcohol"],
+      "mayContain": ["animal_fining"],
+      "notes": "Traditional Dijon is made with white wine."
+    },
     {"id": "dill", "name": "Dill", "classes": []},
     {"id": "doenjang", "name": "Doenjang", "classes": ["gluten", "soy"], "base": true, "notes": "Some brands contain wheat."},
     {
@@ -1071,6 +1082,7 @@
       "id": "imitation_crab",
       "name": "Imitation crab",
       "classes": ["gluten", "egg", "soy", "fish", "shellfish", "alcohol", "animal_product"],
+      "mayContain": ["animal_fining"],
       "notes": "Surimi (kanikama): fish with wheat starch, egg white, often crab extract and soy; most US brands add mirin, sake or rice wine."
     },
     {"id": "inamona", "name": "Inamona (kukui nut)", "classes": ["tree_nut"], "notes": "Roasted kukui nut relish used in Hawaiian poke."},
@@ -1129,7 +1141,7 @@
       "id": "jerk_marinade",
       "name": "Jerk marinade",
       "classes": ["gluten", "soy"],
-      "mayContain": ["alcohol"],
+      "mayContain": ["alcohol", "animal_fining"],
       "base": true,
       "notes": "Many Jamaican jerk marinades include soy sauce; some add rum or beer."
     },
@@ -1256,7 +1268,7 @@
       "id": "marinara",
       "name": "Marinara",
       "classes": [],
-      "mayContain": ["alcohol"],
+      "mayContain": ["alcohol", "animal_fining"],
       "base": true,
       "notes": "Plant-only in the typical recipe. Some kitchens simmer it with a parmesan rind; the dish author adds parmesan when known. Some kitchens add red or white wine."
     },
@@ -1264,9 +1276,9 @@
       "id": "marsala",
       "name": "Marsala",
       "classes": ["alcohol"],
-      "mayContain": ["animal_product"],
+      "mayContain": ["animal_fining"],
       "beverageAlcohol": true,
-      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+      "notes": "Fining agents: hidden-ingredients.json wine_beer_fining."
     },
     {
       "id": "marshmallow",
@@ -1303,6 +1315,7 @@
       "id": "mentaiko",
       "name": "Mentaiko",
       "classes": ["soy", "fish", "alcohol", "animal_product"],
+      "mayContain": ["animal_fining"],
       "notes": "Seasoned pollock roe; the marinade uses soy sauce and sake."
     },
     {"id": "meringue", "name": "Meringue", "classes": ["egg", "animal_product"]},
@@ -1518,6 +1531,7 @@
       "id": "pate",
       "name": "Pâté",
       "classes": ["dairy", "meat", "poultry", "pork", "alcohol", "animal_product"],
+      "mayContain": ["animal_fining"],
       "notes": "Liver pâté: pork or chicken liver, often with butter or cream and brandy or port. Banh mi pâté is pork liver."
     },
     {"id": "pea", "name": "Pea", "classes": []},
@@ -1722,9 +1736,9 @@
       "id": "red_wine",
       "name": "Red wine",
       "classes": ["alcohol"],
-      "mayContain": ["animal_product"],
+      "mayContain": ["animal_fining"],
       "beverageAlcohol": true,
-      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+      "notes": "Fining agents: hidden-ingredients.json wine_beer_fining."
     },
     {"id": "red_wine_vinegar", "name": "Red wine vinegar", "classes": []},
     {
@@ -1767,14 +1781,13 @@
       "name": "Rice wine",
       "classes": ["gluten", "alcohol"],
       "beverageAlcohol": true,
-      "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+      "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat. No source was found either way on fining agents: Shaoxing (huangjiu) is pasteurized, aged and filtered (Wikipedia, Huangjiu) and makgeolli coarsely filtered (Craft Beer & Brewing, Meet Makgeolli, 2022); neither page names a fining agent, so the record carries no animal_fining (wine_beer_fining exempts it)."
     },
     {
       "id": "ricotta",
       "name": "Ricotta",
       "classes": ["dairy", "animal_product"],
-      "mayContain": ["animal_rennet"],
-      "notes": "US ricottas list whey (Galbani, Polly-O, BelGioioso), and none says where the whey comes from. Whey left from cheese making keeps most of the rennet (Vegetarian Resource Group, 2021), and some ricotta uses animal rennet (cheese.com). Acid-set ricotta has none, so animal_rennet is a may-contain."
+      "notes": "US ricottas list whey (Galbani, Polly-O, BelGioioso), and none says where the whey comes from. The catalogue assumes whey of US cheese, under 5% of which uses animal rennet, and exempts ricotta from rennet_cheese like cheddar; no source settles it."
     },
     {"id": "roast_beef", "name": "Roast beef", "classes": ["meat", "beef", "animal_product"]},
     {
@@ -1798,7 +1811,14 @@
     {"id": "rum", "name": "Rum", "classes": ["alcohol"], "beverageAlcohol": true},
     {"id": "rye_bread", "name": "Rye bread", "classes": ["gluten"]},
     {"id": "saffron", "name": "Saffron", "classes": []},
-    {"id": "sake", "name": "Sake", "classes": ["alcohol"], "beverageAlcohol": true},
+    {
+      "id": "sake",
+      "name": "Sake",
+      "classes": ["alcohol"],
+      "mayContain": ["animal_fining"],
+      "beverageAlcohol": true,
+      "notes": "Some US sake is clarified with gelatin: Gekkeikan Sake (USA), Folsom, California, told Barnivore in March 2021 that it uses pork gelatin, and SAKETIMES (Vegan Sake, Clarified, 2022) and True Sake (Chris' Corner, January 2026) say some brewers still do. Only traces stay, so animal_fining is a may-contain (hidden-ingredients.json wine_beer_fining)."
+    },
     {"id": "salami", "name": "Salami", "classes": ["meat", "pork", "beef", "animal_product"], "notes": "Usually pork, often with beef."},
     {"id": "salmon", "name": "Salmon", "classes": ["fish", "animal_product"]},
     {"id": "salsa", "name": "Salsa", "classes": []},
@@ -1889,7 +1909,12 @@
       "notes": "Shacha (sa cha): dried fish, dried shrimp, soybean oil, sesame, often peanut."
     },
     {"id": "shallot", "name": "Shallot", "classes": []},
-    {"id": "shaoxing_wine", "name": "Shaoxing wine", "classes": ["gluten", "alcohol"], "notes": "Chinese rice wine brewed with wheat."},
+    {
+      "id": "shaoxing_wine",
+      "name": "Shaoxing wine",
+      "classes": ["gluten", "alcohol"],
+      "notes": "Chinese rice wine brewed with wheat. No source was found either way on fining agents: huangjiu is pasteurized, aged and filtered (Wikipedia, Huangjiu), and the page names no fining agent, so the record carries no animal_fining (wine_beer_fining exempts it)."
+    },
     {"id": "shark", "name": "Shark", "classes": ["fish", "animal_product", "nonkosher_fish"]},
     {
       "id": "shave_ice_syrup",
@@ -1916,9 +1941,9 @@
       "id": "sherry",
       "name": "Sherry",
       "classes": ["alcohol"],
-      "mayContain": ["animal_product"],
+      "mayContain": ["animal_fining"],
       "beverageAlcohol": true,
-      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+      "notes": "Fining agents: hidden-ingredients.json wine_beer_fining."
     },
     {"id": "shichimi_togarashi", "name": "Shichimi togarashi", "classes": ["sesame"]},
     {"id": "shiitake", "name": "Shiitake", "classes": []},
@@ -1985,9 +2010,9 @@
       "id": "sparkling_wine",
       "name": "Sparkling wine",
       "classes": ["alcohol"],
-      "mayContain": ["animal_product"],
+      "mayContain": ["animal_fining"],
       "beverageAlcohol": true,
-      "notes": "Champagne, prosecco, cava. Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+      "notes": "Champagne, prosecco, cava. Fining agents: hidden-ingredients.json wine_beer_fining."
     },
     {
       "id": "spicy_mayo",
@@ -2101,6 +2126,7 @@
       "name": "Tare",
       "classes": ["gluten", "soy", "alcohol"],
       "base": true,
+      "mayContain": ["animal_fining"],
       "notes": "Yakitori and ramen seasoning: soy sauce, mirin, sake."
     },
     {"id": "taro", "name": "Taro", "classes": []},
@@ -2131,6 +2157,7 @@
       "name": "Teriyaki sauce",
       "classes": ["gluten", "soy", "alcohol"],
       "base": true,
+      "mayContain": ["animal_fining"],
       "notes": "Soy sauce, mirin and sake."
     },
     {
@@ -2290,9 +2317,9 @@
       "id": "white_wine",
       "name": "White wine",
       "classes": ["alcohol"],
-      "mayContain": ["animal_product"],
+      "mayContain": ["animal_fining"],
       "beverageAlcohol": true,
-      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+      "notes": "Fining agents: hidden-ingredients.json wine_beer_fining."
     },
     {
       "id": "whole_wheat_bread",

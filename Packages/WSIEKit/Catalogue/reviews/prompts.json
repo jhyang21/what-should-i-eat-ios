@@ -47,6 +47,17 @@
      "round": "a1"
     }
    ]
+  },
+  {
+   "id": "judge-3",
+   "sha256": "5da02b228d21ec1a725f02c62e7455703410b1fbd6740ce76381f25c2f17508f",
+   "date": "2026-12-11",
+   "changed": "The class list adds animal_fining: gelatin, isinglass, egg white and casein used to clear wine, beer and sake, and foods made with those drinks.",
+   "rejudge": [
+    {
+     "kind": "all"
+    }
+   ]
   }
  ]
 }

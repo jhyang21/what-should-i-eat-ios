@@ -180,6 +180,12 @@
       "covers": "Cheese made with calf, lamb or kid rennet by rule or custom (Parmigiano Reggiano, Pecorino Romano, Gruyère, Grana Padano, Gorgonzola, Manchego) and products made with it. Always carried together with dairy. No preset excludes it; vegetarian shows a notice."
     },
     {
+      "id": "animal_fining",
+      "label": "Animal fining agents",
+      "sentenceLabel": "animal fining agents",
+      "covers": "Gelatin, isinglass (from fish), egg white and casein (from milk) used to clear wine, beer and sake, whose traces may stay in the drink, and foods made with those drinks. US labels need not name them. No preset excludes it; vegetarian and vegan show a notice."
+    },
+    {
       "id": "other_animal",
       "label": "Other animals",
       "sentenceLabel": "frogs, reptiles, snails or insects",
@@ -195,7 +201,7 @@
     "tierAFormats": 3,
     "exceptions": [
       {"slot": "brunch", "preset": "vegan", "floor": 10, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; a search for more strict vegan mains on US menus found none for this slot that passes the base-order rule, so it needs dishes found later or a new ruling.", "why": "Vegan mains were not a drafting target, and most vegan dishes here are sides or ask-without."},
-      {"slot": "late", "preset": "vegan", "floor": 8, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; a search for more strict vegan mains on US menus found none for this slot that passes the base-order rule, so it needs dishes found later or a new ruling.", "why": "Vegan mains were not a drafting target, and most vegan dishes here are sides or ask-without. Lowered from 9 when wine took animal_product for fining agents and champinones al ajillo (sherry or white wine) lost vegan."},
+      {"slot": "late", "preset": "vegan", "floor": 9, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; a search for more strict vegan mains on US menus found none for this slot that passes the base-order rule, so it needs dishes found later or a new ruling.", "why": "Vegan mains were not a drafting target, and most vegan dishes here are sides or ask-without."},
       {"slot": "breakfast", "preset": "gluten_free", "floor": 9, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; the gluten-free search proposed patjuk and mangu for this slot, which wait on the lead.", "why": "Most food in this slot is bread, batter or noodles, or shares a fryer or griddle with them. Lowered from 10 when ackee and saltfish took fried dumplings (wheat) as a sometimes side, as US Jamaican kitchens serve it."},
       {"slot": "brunch", "preset": "gluten_free", "floor": 7, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; the gluten-free search proposed mangu for this slot, which waits on the lead.", "why": "Most food in this slot is bread, batter or noodles, or shares a fryer or griddle with them. Lowered from 8 when ackee and saltfish took fried dumplings (wheat) as a sometimes side, as US Jamaican kitchens serve it."},
       {"slot": "late", "preset": "gluten_free", "floor": 3, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; the gluten-free search found no late dish that passes, so it needs dishes found later or a new ruling.", "why": "Most food in this slot is bread, batter or noodles, or shares a fryer or griddle with them."}
@@ -214,7 +220,7 @@
       "allergy": false,
       "searchQualifier": null,
       "disclosure": "Typical recipe; confirm with the restaurant.",
-      "notices": [{"class": "animal_rennet", "text": "Often made with animal rennet."}]
+      "notices": [{"class": "animal_rennet", "text": "Often made with animal rennet."}, {"class": "animal_fining", "text": "Wine, beer and sake may be clarified with gelatin, isinglass (fish), egg white or casein (milk)."}]
     },
     {
       "id": "vegan",
@@ -224,7 +230,8 @@
       "allergy": false,
       "searchQualifier": null,
       "disclosure": "Typical recipe; confirm with the restaurant.",
-      "note": "Bone-char sugar is not tracked. Wine and beer fining agents count as animal_product mayContain."
+      "notices": [{"class": "animal_fining", "text": "Wine, beer and sake may be clarified with gelatin, isinglass (fish), egg white or casein (milk)."}],
+      "note": "Bone-char sugar is not tracked. Wine, beer and sake pass, with a notice that they may be clarified with animal products."
     },
     {
       "id": "gluten_free",

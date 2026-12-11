@@ -1344,7 +1344,7 @@
       "why": "Cheese is set with rennet, and some is still set with animal rennet by rule (parmesan, pecorino), by custom (Greek feta, Cypriot halloumi, Italian provolone) or by brand (Cacique cotija lists animal enzymes; Président feta uses animal lipase). Every cheese record states which: it carries animal_rennet in classes or mayContain, or its exemption gives the reason.",
       "classes": ["animal_rennet"],
       "census": {"classes": ["dairy"], "words": ["cheese", "feta", "cotija", "halloumi", "paneer", "ricotta", "mozzarella", "burrata", "brie", "camembert", "provolone", "mascarpone", "labneh", "ayib", "queso", "cheddar", "parmesan", "pecorino", "grana", "gruyere", "gorgonzola", "manchego", "kefalograviera", "kefalotyri", "asiago", "gouda", "fontina", "emmental", "romano", "taleggio", "chevre", "jack", "colby"]},
-      "ingredients": ["parmesan", "pecorino", "grana_padano", "gruyere", "gorgonzola", "manchego", "kefalograviera", "feta", "cotija", "halloumi", "mozzarella", "ricotta", "burrata", "provolone", "brie", "goat_cheese", "blue_cheese", "blue_cheese_dressing"],
+      "ingredients": ["parmesan", "pecorino", "grana_padano", "gruyere", "gorgonzola", "manchego", "kefalograviera", "feta", "cotija", "halloumi", "mozzarella", "burrata", "provolone", "brie", "goat_cheese", "blue_cheese", "blue_cheese_dressing"],
       "exempt": {
         "cheddar": "US-made; under 5% of US cheese uses animal rennet (most uses fermentation-produced chymosin), and p1 judges answered absent on most dishes with it",
         "monterey_jack": "US-made; under 5% of US cheese uses animal rennet, and p1 judges answered absent on most dishes with it",
@@ -1354,6 +1354,7 @@
         "queso_fresco": "US-made for US kitchens; under 5% of US cheese uses animal rennet",
         "cream_cheese": "US-made; under 5% of US cheese uses animal rennet, and p1 judges answered absent on every dish with it",
         "cheese_sauce": "made from US cheddar or American cheese, both exempt above",
+        "ricotta": "assumed made from the whey of US cheese, under 5% of which uses animal rennet, as for cheddar; no maker says (record notes)",
         "paneer": "set with lemon juice or vinegar, no rennet",
         "mascarpone": "cream set with acid, no rennet",
         "labneh": "strained yogurt, no rennet",
@@ -1362,13 +1363,13 @@
     },
     {
       "id": "wine_beer_fining",
-      "why": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so: TTB allergen labeling is voluntary (27 CFR 4.32a; TTB FAQs MFAL3, MFAL4) (Penn State Extension, wine fining agents). Residues are traces, so only animal_product is marked.",
-      "classes": ["animal_product"],
-      "census": {"classes": ["alcohol"], "words": ["wine", "beer", "marsala", "sherry", "champagne", "prosecco", "cava", "vermouth", "port", "lager", "ale", "stout", "cider"]},
-      "ingredients": ["beer", "beer_batter", "cooking_wine", "marsala", "red_wine", "sherry", "sparkling_wine", "white_wine"],
+      "why": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so: TTB allergen labeling is voluntary (27 CFR 4.32a; TTB FAQs MFAL3, MFAL4) (Penn State Extension, wine fining agents). Residues are traces, so the mark is animal_fining, which no preset excludes; vegetarian and vegan show a notice. Some US sake is fined with pork gelatin (sources in the sake record). Composites that some kitchens make with wine, beer or sake carry it too.",
+      "classes": ["animal_fining"],
+      "census": {"classes": ["alcohol"], "words": ["wine", "beer", "marsala", "sherry", "champagne", "prosecco", "cava", "vermouth", "port", "lager", "ale", "stout", "cider", "sake"]},
+      "ingredients": ["alfredo_sauce", "bbq_sauce", "bearnaise", "beer", "beer_batter", "bolognese", "cannoli_shell", "chashu", "cooking_wine", "demi_glace", "dijon_mustard", "imitation_crab", "jerk_marinade", "marinara", "marsala", "mentaiko", "pate", "red_wine", "sake", "sherry", "sparkling_wine", "tare", "teriyaki_sauce", "white_wine"],
       "exempt": {
-        "rice_wine": "rice wine; the fining ruling covers grape wine and beer, and rice wines are an open question",
-        "shaoxing_wine": "rice wine; the fining ruling covers grape wine and beer, and rice wines are an open question"
+        "rice_wine": "Shaoxing or makgeolli: no source found either way; the pages read on how each is made name no fining agent (sources in the record's notes)",
+        "shaoxing_wine": "no source found either way; the page read on how huangjiu is made names no fining agent (source in the record's notes)"
       }
     },
     {
