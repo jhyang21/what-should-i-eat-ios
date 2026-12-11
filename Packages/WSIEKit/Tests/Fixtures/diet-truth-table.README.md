@@ -123,8 +123,9 @@ python -I -B Tests/Fixtures/test_diet_truth_table_scripts.py
 
 - The validator checks shape, ids and order, that every id, class, preset and
   cuisine exists, that texts match `enums.json`, notice order and the
-  fixtures against the shipped files, and that no synonym term carries both
-  `preset` and a non-empty `classes`, in the fixtures or the shipped file.
+  fixtures against the shipped files, and that no synonym term carries
+  `preset` with a non-empty `classes` or `ingredients`, in the fixtures or the
+  shipped file.
   Rule ids must be in the checker's one-dish rule-id list
   (`Catalogue/README.md`). It never raises: a malformed file, row or entry
   prints as `ERROR`.

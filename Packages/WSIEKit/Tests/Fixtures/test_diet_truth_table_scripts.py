@@ -221,6 +221,8 @@ FAULTS = [
         disclosures=["disclosure.kosher", "customDisclosure"]), "CU136: passes"),
     ("preset_with_classes_fixture", "validate", lambda t: t["synonymsFixture"]["vegan"].update(classes=["dairy"]),
      "term 'vegan' carries both preset and classes"),
+    ("preset_with_ingredients_fixture", "validate",
+     lambda t: t["synonymsFixture"]["halal"].update(ingredients=["ham"]), "term 'halal' carries both preset and ingredients"),
 ]
 
 

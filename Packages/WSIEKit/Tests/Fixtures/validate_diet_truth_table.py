@@ -397,11 +397,12 @@ def check_ingredients_fixture(table, vocab, shipped, listed, used):
 
 
 def check_preset_terms(where, synonyms):
-    """A term carries preset or classes, never both: after a peel a preset term is a miss (spec step 2), and its
-    classes would go with it."""
+    """A preset term carries no classes or ingredients: after a peel a preset term is a miss (spec step 2), and
+    they would go with it. A term may carry both classes and ingredients ("shrimp")."""
     for term, entry in sorted(synonyms.items()):
-        if isinstance(entry, dict) and "preset" in entry and entry.get("classes"):
-            err(where, f"term {term!r} carries both preset and classes")
+        for key in ("classes", "ingredients"):
+            if isinstance(entry, dict) and "preset" in entry and entry.get(key):
+                err(where, f"term {term!r} carries both preset and {key}")
 
 
 def check_synonyms_fixture(table, vocab, shipped, listed):
