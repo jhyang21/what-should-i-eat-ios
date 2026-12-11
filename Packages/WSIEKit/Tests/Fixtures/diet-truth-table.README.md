@@ -34,6 +34,15 @@ runs the filter, and compares:
 - `customRejected` (when present): entries rejected at input. They are not
   active.
 
+Rows with an `entry` and no dish (ids `EC`) test `Engine.checkEntry`, which the
+restrictions screen calls when the user enters an entry (custom entries
+step 6). A test
+calls it on the entry, with no session, and compares `expect`:
+`{entryCheck: recognised, term}` (the `synonyms.json` term matched),
+`{entryCheck: notRecognised, notice}` (the custom miss text, quoting the entry
+as typed, trimmed) or `{entryCheck: rejected}`. The filter must resolve each
+custom entry in the dish rows the same way.
+
 A dish's `review` is `{status}`: the engine reads only `review.status`
 (`approved` or `draft`). `sometimes` lists ingredients some kitchens add;
 `crossContactChecked` and `absentChecked` are read by lint only.
@@ -48,12 +57,21 @@ is meant to be missing.
 
 Every row reads ingredient data (`name`, `classes`, `mayContain`, `base`)
 from `ingredientsFixture`, and custom entries resolve through
-`synonymsFixture` (readings R4 and R5). Each holds exactly what the rows use,
-copied from the shipped files at the commit named in `derivedFrom`.
+`synonymsFixture` and `wrappersFixture` (readings R4 and R5), copied from the
+shipped files at the commit named in `derivedFrom`. The first two hold exactly
+what the rows use. `wrappersFixture` is the whole `wrappers` object of
+`synonyms.json`: the prefix and suffix words peeled from an entry that misses.
+No script holds a wrapper word; both derivations read them from the data.
 
 The fixtures must equal the shipped records. Any difference fails the
 validator, unless `deliberateDifferences` lists the ingredient id or synonym
 term with a reason; a listed entry that equals the shipped record fails too.
+`wrappersFixture` can list no differences.
+The validator also fails when a shipped term that carries a wrapper word
+("nut allergy") means something other than the term it would peel to ("nut"),
+and when one wrapper overlaps another ("allergic" and "allergic to"): no row
+can pin the longest-first peel until a pair overlaps, so such a pair must come
+with rows that do.
 So a data change that would move a row fails CI, and the spec owner decides:
 copy the records again (`derivedFrom` names the new commit), and fix the rows
 whose results move, in the same commit.
@@ -71,7 +89,7 @@ whose results move, in the same commit.
 
 ## Decisions
 
-`decisions` lists each point found open (A01 to A31), the decision now in the
+`decisions` lists each point found open (A01 to A35), the decision now in the
 spec, and the rows that test it. C1 to C3 began as choices made where the
 decisions were silent; the coordinator accepted them. `openQuestions` lists
 what is still open; it is empty now.
@@ -93,15 +111,16 @@ python -I -B Tests/Fixtures/test_diet_truth_table_scripts.py
   one-dish rule-id list (`Catalogue/README.md`). It never raises: a malformed
   file, row or entry prints as `ERROR`.
 - The recompute is a second derivation: it applies the spec rules to each
-  row's dish and session and compares every expected value. Custom rows run
-  twice, with `synonymsFixture` and with the shipped `synonyms.json`.
+  row's dish and session, or to an entry row's entry, and compares every
+  expected value. Custom and entry rows run twice, with the fixtures and with
+  the shipped `synonyms.json`.
 - The lint script sends every row dish, with its name and aliases, through
   `tools/dish_check.py --lint-dish` and requires exactly the rule ids the row
   names. The name matters: the hidden-ingredient, sentinel and equipment rules
   read it, so a row dish needs a name those rules accept.
-- The test script feeds the first three faulty tables and files, and fails
-  unless each fault exits 1 with a named error: no traceback, and not the
-  validator's last guard. It also fails on any import between the scripts but
+- The test script feeds the first three faulty tables, files and copies of
+  `synonyms.json`, and fails unless each fault exits 1 with a named error: no
+  traceback, and not the validator's last guard. It also fails on any import between the scripts but
   one: the lint script takes the claims it sends the checker from the
   recompute, and the checker judges those claims on its own. The validator and
   the recompute each carry their own reading of the custom-entry steps.

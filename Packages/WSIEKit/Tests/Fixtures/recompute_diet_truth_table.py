@@ -11,10 +11,13 @@ ingredientsFixture; the validator holds that fixture to the shipped
 ingredients.json. It reads a row's expect block only to compare, and it reads
 no engine or checker code.
 
-SYNONYMS is the shipped synonyms.json. Every row with custom entries is
-computed twice, once with synonymsFixture and once with the shipped table. The
-two must agree, except for rows listed in deliberateDifferences.synonymRows,
-which must differ.
+SYNONYMS is the shipped synonyms.json; its terms and its wrapper words
+(`wrappers`) drive the custom-entry lookup, so no wrapper word lives in this
+file. Every row with custom entries is computed twice, once with
+synonymsFixture and wrappersFixture and once with the shipped file. The two
+must agree, except for rows listed in deliberateDifferences.synonymRows, which
+must differ. An entry-check row (an entry, no dish) states what
+Engine.checkEntry returns; it is computed both ways too and never listed.
 
 Lint is not computed here: lint_diet_truth_table.py runs every row dish
 through the catalogue checker, which owns the lint rules. That script imports
@@ -28,7 +31,8 @@ import sys
 import unicodedata
 
 TABLE_SHAPE = {"rows": list, "texts": dict, "dishDefaults": dict, "sessionDefaults": dict,
-               "synonymsFixture": dict, "ingredientsFixture": dict, "deliberateDifferences": dict}
+               "synonymsFixture": dict, "wrappersFixture": dict, "ingredientsFixture": dict,
+               "deliberateDifferences": dict}
 
 
 def load(path):
@@ -66,15 +70,24 @@ def fold(text):
     return squeeze(plain)
 
 
-def strip_entry(text):
-    """One leading 'no ' and one trailing suffix, then trim again."""
-    if text.startswith("no "):
-        text = text[3:]
-    for suffix in (" allergy", " intolerance", "-free", " free"):
-        if text.endswith(suffix):
-            text = text[: -len(suffix)]
-            break
-    return squeeze(text)
+def peel(text, wrappers):
+    """Remove one wrapper word (longest prefix first, else longest suffix); None when none applies."""
+    for p in sorted(wrappers["prefixes"], key=len, reverse=True):
+        rest = text.partition(p + " ")[2] if text.startswith(p + " ") else ""
+        if rest:
+            return squeeze(rest)
+    for s in sorted(wrappers["suffixes"], key=len, reverse=True):
+        tail = s if s.startswith("-") else " " + s
+        if text.endswith(tail) and len(text) > len(tail):
+            return squeeze(text[: -len(tail)])
+    return None
+
+
+def wrappers_ok(data):
+    """synonyms.json wrappers: {prefixes, suffixes}, each a list of strings."""
+    return isinstance(data, dict) and all(
+        isinstance(data.get(k), list) and all(isinstance(w, str) for w in data[k])
+        for k in ("prefixes", "suffixes"))
 
 
 def shipped_synonyms(data):
@@ -167,17 +180,34 @@ def claims(v, dish):
     return [p for p in v.preset_order if rule_passes(st, preset_rule(v, p), False)]
 
 
-def resolve(synonyms, typed):
-    """Return (hit, stripped) for one custom entry; hit is None on a miss."""
-    norm = fold(typed)
-    hit = synonyms.get(norm) if len(norm) >= 2 else None
+def resolve(words, typed):
+    """Return (hit, text) for one custom entry: hit is None on a miss; text is the term or the peeled text."""
+    synonyms, wrappers = words
+    text = fold(typed)
+    while text is not None:
+        hit = synonyms.get(text) if len(text) >= 2 else None
+        if hit is not None:
+            return hit, text
+        last, text = text, peel(text, wrappers)
+    return None, last
+
+
+def shown(typed):
+    """The entry as typed, White_Space trimmed at both ends: what the miss notice quotes."""
+    return typed.strip("".join(WHITE_SPACE))
+
+
+def check_entry(texts, words, typed):
+    """What Engine.checkEntry returns (custom entries step 6), as an entry-check row states it."""
+    hit, text = resolve(words, typed)
     if hit is not None:
-        return hit, norm
-    stripped = strip_entry(norm)
-    return (synonyms.get(stripped) if len(stripped) >= 2 else None), stripped
+        return {"entryCheck": "recognised", "term": text}
+    if len(text) < 3:
+        return {"entryCheck": "rejected"}
+    return {"entryCheck": "notRecognised", "notice": texts["customMiss"].replace("{entry}", shown(typed))}
 
 
-def evaluate(v, texts, synonyms, dish, session):
+def evaluate(v, texts, words, dish, session):
     """Return (result, problems) for one dish and session, as the table states it."""
     problems = []
     st = statuses(v, dish)
@@ -191,13 +221,12 @@ def evaluate(v, texts, synonyms, dish, session):
         active.append({"label": pid, "kind": "preset", "preset": pid, "rule": preset_rule(v, pid)})
     for typed in session["custom"]:
         label = f"custom:{typed}"
-        hit, stripped = resolve(synonyms, typed)
+        hit, text = resolve(words, typed)
         if hit is None:
-            if len(stripped) < 3:
+            if len(text) < 3:
                 rejected.append(typed)
             else:
-                active.append({"label": label, "kind": "miss", "needle": stripped,
-                               "shown": typed.strip("".join(WHITE_SPACE))})
+                active.append({"label": label, "kind": "miss", "needle": text, "shown": shown(typed)})
             continue
         if "preset" in hit:
             active.append({"label": label, "kind": "preset", "preset": hit["preset"],
@@ -319,20 +348,32 @@ def main(argv):
             faults.append("enums.json lacks classImplies")
         if not isinstance(shipped, dict) or not isinstance(shipped.get("synonyms"), list):
             faults.append("synonyms.json has no synonyms list")
+        elif not wrappers_ok(shipped.get("wrappers")):
+            faults.append("synonyms.json has no wrappers {prefixes, suffixes} as lists of strings")
+        if not faults and not wrappers_ok(table["wrappersFixture"]):
+            faults.append("wrappersFixture is not {prefixes, suffixes} as lists of strings")
     if faults:
         for f in faults:
             print("ERROR", f)
         return 1
     v = Vocab(enums, table["ingredientsFixture"])
-    shipped = shipped_synonyms(shipped)
+    fixture_words = (table["synonymsFixture"], table["wrappersFixture"])
+    shipped_words = (shipped_synonyms(shipped), shipped["wrappers"])
     expected_to_differ = {d.get("row") for d in table["deliberateDifferences"].get("synonymRows", [])}
     problems, checked, both = [], 0, 0
     for n, row in enumerate(table["rows"]):
         rid = row.get("id") if isinstance(row, dict) else None
         rid = rid if isinstance(rid, str) else f"rows[{n}]"
+        if isinstance(row, dict) and isinstance(row.get("entry"), str) and isinstance(row.get("expect"), dict):
+            checked += 1
+            both += 1
+            for label, words in (("", fixture_words), ("with shipped synonyms.json, ", shipped_words)):
+                got = check_entry(table["texts"], words, row["entry"])
+                problems += [f"{rid}: {label}{d}" for d in differences(row["expect"], got)]
+            continue
         if not (isinstance(row, dict) and isinstance(row.get("dish"), dict)
                 and isinstance(row.get("expect"), dict)):
-            problems.append(f"{rid}: needs a dish object and an expect object")
+            problems.append(f"{rid}: needs a dish (or an entry) and an expect object")
             continue
         dish, want = {**table["dishDefaults"], **row["dish"]}, row["expect"]
         if "lint" in want:
@@ -344,12 +385,12 @@ def main(argv):
                 problems.append(f"{rid}: load table={want['load']} recompute unknown={unknown}")
             continue
         session = {**table["sessionDefaults"], **row.get("session", {})}
-        got, notes = evaluate(v, table["texts"], table["synonymsFixture"], dish, session)
+        got, notes = evaluate(v, table["texts"], fixture_words, dish, session)
         problems += [f"{rid}: {p}" for p in notes]
         problems += [f"{rid}: {d}" for d in differences(want, got)]
         if session["custom"]:
             both += 1
-            with_shipped, notes = evaluate(v, table["texts"], shipped, dish, session)
+            with_shipped, notes = evaluate(v, table["texts"], shipped_words, dish, session)
             problems += [f"{rid}: {p}" for p in notes]
             differs = differences(want, with_shipped)
             if rid in expected_to_differ and not differs:

@@ -4,7 +4,8 @@ Usage:
     python -I -B test_diet_truth_table_scripts.py
 
 Each case changes the table in memory, writes it to a temporary file and runs
-one script on it as a subprocess. A fault case passes when the script exits 1
+one script on it as a subprocess; a synonyms fault case changes a copy of the
+shipped synonyms.json instead. A fault case passes when the script exits 1
 and prints no Python traceback and no "validator fault" line (the validator's
 last guard); a good case passes when it exits 0. The
 scripts and the shipped catalogue files are found from this file's folder.
@@ -35,8 +36,9 @@ SCRIPTS = {
 ALLOWED_EDGES = {("lint", "recompute")}
 
 
-def run(script, table_path):
+def run(script, table_path, synonyms=SYNONYMS):
     name, rest = SCRIPTS[script]
+    rest = [synonyms if p == SYNONYMS else p for p in rest]
     return subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, name), table_path, *rest],
                           capture_output=True, text=True, encoding="utf-8")
 
@@ -131,6 +133,50 @@ FAULTS = [
     ("checker_row_rules", "lint",
      lambda t: t["deliberateDifferences"]["checkerRows"][0].update(rules=["implied-class", "claims"])),
     ("checker_row_no_rules", "validate", lambda t: t["deliberateDifferences"]["checkerRows"][0].pop("rules")),
+    # Wrapper words and entry-check rows.
+    ("wrapper_drift", "validate", lambda t: t["wrappersFixture"]["prefixes"].remove("avoid")),
+    ("wrapper_not_folded", "validate", lambda t: t["wrappersFixture"]["suffixes"].append("Zz"),
+     "'Zz' must be folded"),
+    ("wrapper_is_term", "validate", lambda t: t["wrappersFixture"]["prefixes"].append("pork"),
+     "'pork' is also a synonym term"),
+    ("wrappers_read_from_fixture", "recompute",
+     lambda t: t["wrappersFixture"]["prefixes"].remove("allergic to")),
+    ("entry_term", "validate", lambda t: row(t, "EC01")["expect"].update(term="peanut")),
+    ("entry_term", "recompute", lambda t: row(t, "EC01")["expect"].update(term="peanut")),
+    ("entry_kind", "recompute", lambda t: row(t, "EC14").update(expect={"entryCheck": "notRecognised",
+                                                                        "notice": "x"})),
+    ("entry_notice_peeled", "validate", lambda t: row(t, "EC13")["expect"].update(
+        notice=t["texts"]["customMiss"].replace("{entry}", "durian"))),
+    ("entry_row_with_dish", "validate", lambda t: row(t, "EC01").update(dish={})),
+    ("entry_expect_shape", "validate", lambda t: row(t, "EC10")["expect"].pop("notice")),
+]
+
+
+def peel_changes_meaning(s):
+    """A shipped term with a wrapper word that means something other than its peeled form."""
+    next(e for e in s["synonyms"] if e["term"] == "egg allergy")["classes"] = ["fish"]
+
+
+def add_prefix_allergic(words):
+    """'allergic' overlaps 'allergic to': only a longest-first peel still reads
+    'Allergic to Peanuts' (EC01, CU71) as 'peanuts'."""
+    words["prefixes"] = sorted(words["prefixes"] + ["allergic"])
+
+
+# (name, script, change to the table or None, change to a copy of the shipped
+# synonyms.json, exit code, text the output must hold, text it must not hold).
+# The texts make each case fail or pass for the planted reason.
+SYNONYM_CASES = [
+    ("peel_changes_meaning", "validate", None, peel_changes_meaning, 1, "must not change the meaning", None),
+    ("shipped_without_wrappers", "validate", None, lambda s: s.pop("wrappers", None), 1, "no wrappers", None),
+    ("shipped_without_wrappers", "recompute", None, lambda s: s.pop("wrappers", None), 1, "no wrappers", None),
+    ("shipped_wrappers_read", "recompute", None, lambda s: s["wrappers"]["prefixes"].remove("allergic to"),
+     1, "EC01: with shipped synonyms.json", None),
+    # CU78 moves on purpose ("allergic peanuts" now resolves); EC01 must not.
+    ("longest_prefix_first", "recompute", lambda t: add_prefix_allergic(t["wrappersFixture"]),
+     lambda s: add_prefix_allergic(s["wrappers"]), 1, "MISMATCH CU78", "EC01"),
+    ("longest_prefix_first", "validate", lambda t: add_prefix_allergic(t["wrappersFixture"]),
+     lambda s: add_prefix_allergic(s["wrappers"]), 1, "'allergic' overlaps 'allergic to'", "row EC01"),
 ]
 
 # (name, script, change): the script must exit 0.
@@ -181,28 +227,45 @@ def main():
     if edges != ALLOWED_EDGES:
         failures.append(f"independence: script imports {sorted(edges)}, allowed {sorted(ALLOWED_EDGES)}")
 
-    def check(label, script, table_path, want):
-        got = run(script, table_path)
+    def check(label, script, table_path, want, synonyms=SYNONYMS, need="", avoid=None):
+        got = run(script, table_path, synonyms)
         out = got.stdout + got.stderr
         # The validator's last guard also counts: a fault must be caught by a named check.
-        if got.returncode != want or "Traceback" in out or "validator fault" in out:
+        if got.returncode != want or "Traceback" in out or "validator fault" in out or need not in out \
+                or (avoid and avoid in out):
             failures.append(f"{label}: exit {got.returncode}, want {want}: {out.strip().splitlines()[-3:]}")
+
+    def write_json(path, data):
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
 
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "table.json")
-        cases = [(n, s, c, 1) for n, s, c in FAULTS] + [(n, s, c, 0) for n, s, c in GOOD]
-        for name, script, change, want in cases:
+        # A fault may carry a fourth item: text its output must hold.
+        cases = [(n, s, c, 1, need[0] if need else "") for n, s, c, *need in FAULTS] \
+            + [(n, s, c, 0, "") for n, s, c in GOOD]
+        for name, script, change, want, need in cases:
             t = copy.deepcopy(base)
             if change:
                 change(t)
-            with open(path, "w", encoding="utf-8") as f:
-                json.dump(t, f, ensure_ascii=False)
-            check(f"{name} ({script})", script, path, want)
+            write_json(path, t)
+            check(f"{name} ({script})", script, path, want, need=need)
         files = file_cases(tmp)
         for name, script, table_path in files:
             check(name, script, table_path, 1)
+        with open(SYNONYMS, encoding="utf-8") as f:
+            shipped = json.load(f)
+        synonyms_path = os.path.join(tmp, "synonyms.json")
+        for name, script, table_change, synonyms_change, want, need, avoid in SYNONYM_CASES:
+            t, s = copy.deepcopy(base), copy.deepcopy(shipped)
+            if table_change:
+                table_change(t)
+            synonyms_change(s)
+            write_json(path, t)
+            write_json(synonyms_path, s)
+            check(f"{name} ({script})", script, path, want, synonyms_path, need, avoid)
 
-    total = 1 + len(cases) + len(files)
+    total = 1 + len(cases) + len(files) + len(SYNONYM_CASES)
     for f in failures:
         print("FAIL", f)
     print(f"{total - len(failures)} of {total} cases passed")

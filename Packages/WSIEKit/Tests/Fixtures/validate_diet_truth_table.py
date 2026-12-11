@@ -12,6 +12,9 @@ checks the expected results and lint_diet_truth_table.py the lint rules.
 ingredientsFixture and synonymsFixture must equal the shipped records. Each
 difference is an error unless deliberateDifferences lists the id or term with
 a reason; a listed entry that equals the shipped record is an error too.
+wrappersFixture must equal the shipped synonyms.json wrappers, with no listed
+differences. Entry-check rows (an entry, no dish) are derived again here from
+the custom-entry steps, as the app's checkEntry must answer them.
 
 The script never raises: a missing file, broken JSON or a malformed row or
 entry prints as ERROR and the run exits 1.
@@ -33,14 +36,20 @@ STATUSES = {"contains", "mayContain", "adaptable", "crossContact", "absent", "un
 TOP_KEYS = {"version": int, "derivedFrom": dict, "statusValues": list, "dishDefaults": dict,
             "sessionDefaults": dict, "texts": dict, "textsFromVocabulary": dict,
             "specSections": dict, "readings": list, "synonymsFixture": dict,
-            "ingredientsFixture": dict, "deliberateDifferences": dict, "rows": list,
+            "wrappersFixture": dict, "ingredientsFixture": dict, "deliberateDifferences": dict, "rows": list,
             "decisions": list, "openQuestions": list}
 STR, STRS, BOOL, DICT, LIST = "a string", "a list of strings", "a boolean", "an object", "a list"
 ROW_KEYS = {"id": STR, "area": STR, "spec": STRS, "about": STR, "dish": DICT, "session": DICT,
             "expect": DICT, "assumes": STRS, "lintInvalid": STRS, "openQuestion": STR,
-            "unknownIdOnPurpose": STRS}
+            "unknownIdOnPurpose": STRS, "entry": STR}
 CASE_KEYS = {"dish": DICT, "session": DICT, "unknownIdOnPurpose": STRS}
 ROW_REQUIRED = {"id", "area", "spec", "about", "dish", "expect"}
+# An entry-check row (spec custom entries step 6) has an entry instead of a dish.
+ENTRY_ROW_KEYS = {"id", "area", "spec", "about", "entry", "expect", "assumes"}
+ENTRY_ROW_REQUIRED = ENTRY_ROW_KEYS - {"assumes"}
+ENTRY_EXPECT = {"recognised": {"entryCheck", "term"}, "notRecognised": {"entryCheck", "notice"},
+                "rejected": {"entryCheck"}}
+WRAPPER_LISTS = ("prefixes", "suffixes")
 DISH_KEYS = {"name": STR, "aliases": STRS, "cuisines": STRS, "ingredients": STRS,
              "sometimes": STRS, "mayContain": STRS, "crossContact": STRS,
              "crossContactChecked": STRS, "absentChecked": STRS, "adaptable": LIST,
@@ -102,20 +111,32 @@ def fold(text):
     return trim(text)
 
 
-LEADING_NO = "no "
-SUFFIXES = (" allergy", " intolerance", "-free", " free")
+def peel_once(text, wrappers):
+    """Spec step 2, one peel: text without its longest prefix, else its longest suffix; None if none fits.
+
+    A word wrapper needs a space beside it; a suffix starting with "-" needs
+    none. Either needs text beside it, so a peel never leaves nothing."""
+    for prefix in sorted(wrappers["prefixes"], key=len, reverse=True):
+        if text.startswith(prefix + " "):
+            return trim(text[len(prefix) + 1:])
+    for suffix in sorted(wrappers["suffixes"], key=len, reverse=True):
+        tail = suffix if suffix.startswith("-") else " " + suffix
+        if text.endswith(tail) and len(text) > len(tail):
+            return trim(text[:-len(tail)])
+    return None
 
 
-def lookup(synonyms, typed):
-    """Spec steps 2 and 3: the synonym entry a typed custom entry resolves to, or None."""
+def lookup(synonyms, wrappers, typed):
+    """Spec steps 2 and 3: (entry, text). entry is the synonym hit or None; text is the term hit
+    or, on a miss, where the lookups stopped."""
     text = fold(typed)
-    if len(text) >= 2 and text in synonyms:
-        return synonyms[text]
-    if text.startswith(LEADING_NO):
-        text = text[len(LEADING_NO):]
-    suffix = next((s for s in SUFFIXES if text.endswith(s)), "")
-    text = trim(text[:len(text) - len(suffix)])
-    return synonyms.get(text) if len(text) >= 2 else None
+    while True:
+        if len(text) >= 2 and text in synonyms:
+            return synonyms[text], text
+        peeled = peel_once(text, wrappers)
+        if peeled is None:
+            return None, text
+        text = peeled
 
 
 def shipped_synonym_entries(data):
@@ -348,6 +369,93 @@ def check_synonyms_fixture(table, vocab, shipped, listed):
         err("deliberateDifferences.synonyms", f"{term!r} is not in synonymsFixture")
 
 
+def check_wrappers_fixture(table, vocab, shipped_data):
+    """wrappersFixture: well formed and equal to the shipped synonyms.json wrappers (no listed differences).
+
+    Returns True when the wrappers are safe for lookups."""
+    fixture = table["wrappersFixture"]
+    if not check_keys("wrappersFixture", fixture, {k: STRS for k in WRAPPER_LISTS}, WRAPPER_LISTS):
+        return False
+    terms = {e["term"] for e in shipped_data["synonyms"]}
+    ok = True
+    for name in WRAPPER_LISTS:
+        where = f"wrappersFixture.{name}"
+        words = fixture[name]
+        if not words:
+            err(where, "is empty")
+        if words != sorted(words):
+            err(where, "not sorted")
+        for w, count in Counter(words).items():
+            if count > 1:
+                err(where, f"{w!r} listed twice")
+        for w in words:
+            if w != fold(w) or len(w) < 2 or w.endswith("-") or (w.startswith("-") and name == "prefixes"):
+                err(where, f"{w!r} must be folded and 2 or more characters; it may not end in a "
+                           "hyphen, and only a suffix may start with one")
+                ok = False
+            if w in terms or w in vocab.classes:
+                err(where, f"{w!r} is also a synonym term or class id")
+        # Spec step 2 peels the longest match first. No row can pin that order
+        # while no two wrappers overlap, so an overlap fails until a row does.
+        for a in words:
+            for b in words:
+                if name == "prefixes":
+                    inner = (b + " ").startswith(a + " ")
+                else:
+                    inner = (" " + b).endswith(a if a.startswith("-") else " " + a)
+                if a != b and inner:
+                    err(where, f"{a!r} overlaps {b!r}; add rows that pin the longest-first peel "
+                               "before allowing it")
+    shipped = shipped_data.get("wrappers")
+    if not (isinstance(shipped, dict) and all(kind_ok(shipped.get(k), STRS) for k in WRAPPER_LISTS)):
+        err("wrappersFixture", "the shipped synonyms.json has no wrappers {prefixes, suffixes}")
+        return False
+    for name in WRAPPER_LISTS:
+        if sorted(fixture[name]) != sorted(shipped[name]):
+            err(f"wrappersFixture.{name}", f"differs from the shipped {sorted(shipped[name])}; "
+                                           "refresh the fixture")
+    return ok
+
+
+def check_peeled_terms(shipped, wrappers):
+    """A shipped term with a wrapper word must mean what its peeled form means.
+
+    The full text is looked up first, so such a term never peels; but if its
+    entry differed from the term it would peel to, "nut allergy" and "nut"
+    (say) would filter differently, and a later data edit could make a typed
+    phrase change meaning with no error anywhere. A peel only shortens the
+    text, so the lookup below never comes back to the term itself."""
+    for term, entry in sorted(shipped.items()):
+        peeled = peel_once(term, wrappers)
+        if peeled is None:
+            continue
+        hit, target = lookup(shipped, wrappers, peeled)
+        if hit is not None and hit != entry:
+            err("synonyms.json", f"term {term!r} {json.dumps(entry)} peels to {target!r} "
+                                 f"{json.dumps(hit)}; a wrapper word must not change the meaning")
+
+
+def check_entry_row(where, row, texts, words):
+    """An entry-check row: what checkEntry returns for the entry, derived again here."""
+    expect, typed = row["expect"], row["entry"]
+    kind = expect.get("entryCheck")
+    if kind not in ENTRY_EXPECT or set(expect) != ENTRY_EXPECT[kind] \
+            or not all(isinstance(v, str) for v in expect.values()):
+        err(where, "entry expect is {entryCheck: recognised, term} | {entryCheck: notRecognised, "
+                   "notice} | {entryCheck: rejected}")
+        return
+    hit, text = lookup(*words, typed)
+    if hit is not None:
+        want = {"entryCheck": "recognised", "term": text}
+    elif len(text) < 3:
+        want = {"entryCheck": "rejected"}
+    else:
+        want = {"entryCheck": "notRecognised",
+                "notice": texts["customMiss"].replace("{entry}", trim_ends(typed))}
+    if expect != want:
+        err(where, f"entry check {json.dumps(expect)}, the spec steps give {json.dumps(want)}")
+
+
 def check_dish(where, dish, vocab, on_purpose, lint_row):
     """dish is the row dish over dishDefaults; its keys are already shape-checked.
 
@@ -399,7 +507,7 @@ def check_session(where, session, vocab):
     return True
 
 
-def check_notices(where, dish, expect, session, vocab, texts, synonyms):
+def check_notices(where, dish, expect, session, vocab, texts, words):
     if not isinstance(expect["notices"], list):
         err(where, "notices must be a list or null")
         return
@@ -408,7 +516,7 @@ def check_notices(where, dish, expect, session, vocab, texts, synonyms):
     notes = {a["remove"]: a["note"] for a in dish["adaptable"]}
     reachable = set(session["presets"])
     for typed in session["custom"]:
-        hit = lookup(synonyms, typed)
+        hit, _ = lookup(*words, typed)
         if hit and "preset" in hit:
             reachable.add(hit["preset"])
     reachable &= set(vocab.presets)
@@ -460,7 +568,7 @@ def check_notices(where, dish, expect, session, vocab, texts, synonyms):
         err(where, "notices out of order (restriction, cross-contact, adaptable, miss)")
 
 
-def check_filter_row(where, dish, row, vocab, texts, synonyms, session):
+def check_filter_row(where, dish, row, vocab, texts, words, session):
     expect = row["expect"]
     if set(expect) - FILTER_EXPECT_KEYS or not (FILTER_EXPECT_KEYS - {"customRejected"}) <= set(expect):
         err(where, f"expect keys {sorted(expect)}")
@@ -496,7 +604,7 @@ def check_filter_row(where, dish, row, vocab, texts, synonyms, session):
         if c not in session["custom"]:
             err(where, f"customRejected {c!r} is not a session entry")
     if expect["notices"] is not None:
-        check_notices(where, dish, expect, session, vocab, texts, synonyms)
+        check_notices(where, dish, expect, session, vocab, texts, words)
     elif expect["passes"]:
         err(where, "a passing row must state its notices")
     for d in expect["disclosures"]:
@@ -547,8 +655,11 @@ def check_texts(table, enums, vocab):
         err("texts", "customMiss lacks {entry}")
 
 
-def check_rows(table, vocab, rules):
-    """Row shape, ids and per-row checks. Returns the row ids in table order."""
+def check_rows(table, vocab, rules, words):
+    """Row shape, ids and per-row checks. Returns the row ids in table order.
+
+    words is (synonymsFixture, wrappersFixture), or None when the wrappers are
+    unusable; rows that need a lookup are then skipped (already an error)."""
     readings = {r.get("id") for r in table["readings"] if isinstance(r, dict)}
     open_ids = {q.get("id") for q in table["openQuestions"] if isinstance(q, dict)}
     defaults = table["dishDefaults"]
@@ -557,7 +668,9 @@ def check_rows(table, vocab, rules):
     for n, row in enumerate(table["rows"]):
         rid = row.get("id") if isinstance(row, dict) and isinstance(row.get("id"), str) else f"rows[{n}]"
         where = f"row {rid}"
-        if not check_keys(where, row, ROW_KEYS, ROW_REQUIRED):
+        entry_row = isinstance(row, dict) and "entry" in row
+        shape = {k: ROW_KEYS[k] for k in ENTRY_ROW_KEYS} if entry_row else ROW_KEYS
+        if not check_keys(where, row, shape, ENTRY_ROW_REQUIRED if entry_row else ROW_REQUIRED):
             continue
         if not ID_RE.match(rid):
             err(where, "id format")
@@ -576,6 +689,10 @@ def check_rows(table, vocab, rules):
                 err(where, f"lintInvalid {rule!r} is not in the checker's one-dish rule-id list")
         if "openQuestion" in row and row["openQuestion"] not in open_ids:
             err(where, f"openQuestion {row['openQuestion']!r} not listed")
+        if entry_row:
+            if words:
+                check_entry_row(where, row, table["texts"], words)
+            continue
         if not check_keys(f"{where} dish", row["dish"], DISH_KEYS):
             continue
         dish = {**defaults, **row["dish"]}
@@ -584,10 +701,11 @@ def check_rows(table, vocab, rules):
         if special:
             check_lint_or_load(where, row, rules)
             continue
-        if not check_session(f"{where} session", row.get("session", {}), vocab) or not review_ok:
+        if not check_session(f"{where} session", row.get("session", {}), vocab) or not review_ok \
+                or not words:
             continue
         session = {**session_defaults, **row.get("session", {})}
-        check_filter_row(where, dish, row, vocab, table["texts"], table["synonymsFixture"], session)
+        check_filter_row(where, dish, row, vocab, table["texts"], words, session)
     for prev, cur in zip(order, order[1:]):
         if ID_RE.match(prev) and ID_RE.match(cur) and prev[:2] == cur[:2] \
                 and int(cur[2:]) != int(prev[2:]) + 1:
@@ -687,8 +805,13 @@ def validate(argv):
     row_ids = {r["id"] for r in table["rows"] if isinstance(r, dict) and isinstance(r.get("id"), str)}
     listed = check_differences(table, row_ids, rules)
     check_ingredients_fixture(table, vocab, shipped_ings, listed["ingredients"], used_ingredients(table))
-    check_synonyms_fixture(table, vocab, shipped_synonym_entries(synonyms_data), listed["synonyms"])
-    order = check_rows(table, vocab, rules)
+    shipped_synonyms = shipped_synonym_entries(synonyms_data)
+    check_synonyms_fixture(table, vocab, shipped_synonyms, listed["synonyms"])
+    words = None
+    if check_wrappers_fixture(table, vocab, synonyms_data):
+        words = (table["synonymsFixture"], table["wrappersFixture"])
+        check_peeled_terms(shipped_synonyms, synonyms_data["wrappers"])
+    order = check_rows(table, vocab, rules, words)
     check_entries(table, vocab, set(order))
     return report((table, order))
 
