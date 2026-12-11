@@ -263,17 +263,19 @@ def load_run(run):
 
 
 def read_answers(run, model, batches):
-    files, missing = [], []
+    """(files, faults): the answer files that parse, as (batch name, data), and a fault line for each batch whose
+    answer file is missing or cannot be parsed."""
+    files, faults = [], []
     for name in batches:
         p = os.path.join(run_dir(run), "answers", model, name + ".json")
         if not os.path.exists(p):
-            missing.append(name)
+            faults.append(f"{name}: missing")
             continue
         try:
             files.append((name, read_json(p)))
         except ValueError as ex:
-            files.append((name, f"cannot read: {ex}"))
-    return files, missing
+            faults.append(f"{name}: cannot read: {ex}")
+    return files, faults
 
 
 def cmd_validate(run, emit=print):
@@ -281,8 +283,7 @@ def cmd_validate(run, emit=print):
     bad = 0
     for j in rec["judges"]:
         emit(f"judge {j['model']}:")
-        files, missing = read_answers(run, j["model"], batches)
-        faults = [f"{name}: missing" for name in missing]
+        files, faults = read_answers(run, j["model"], batches)
         faults += check_judge(files, batches, emit)
         for name, ans in files:
             if isinstance(ans, dict) and ans.get("judge") != j["model"]:
@@ -471,7 +472,10 @@ def read_sheet(path):
         with open(path, encoding="utf-8", newline="") as f:
             rows = list(csv.reader(f))
     else:
-        from openpyxl import load_workbook
+        try:
+            from openpyxl import load_workbook
+        except ImportError:
+            sys.exit("sheet-check: reading .xlsx needs openpyxl (pip install openpyxl), or check the .csv copy")
         wb = load_workbook(path, read_only=True)
         try:
             rows = [["" if v is None else str(v) for v in r] for r in wb["cells"].values]
@@ -555,6 +559,22 @@ def self_test():
     swapped["answers"].reverse()
     if not check_judge([("batch-01", swapped)], {"batch-01": batch}, quiet):
         failures.append("answers out of batch order accepted")
+    # an answer file that does not parse reports its parse error; a missing one reports missing
+    saved = globals()["run_dir"]
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, "answers", "m"))
+        with open(os.path.join(tmp, "answers", "m", "batch-01.json"), "w", encoding="utf-8") as f:
+            f.write("{not json")
+        with open(os.path.join(tmp, "answers", "m", "batch-03.json"), "w", encoding="utf-8") as f:
+            json.dump(varied, f)
+        globals()["run_dir"] = lambda run: tmp
+        try:
+            files, fs = read_answers("t", "m", {"batch-01": batch, "batch-02": batch, "batch-03": batch})
+        finally:
+            globals()["run_dir"] = saved
+    if [n for n, _ in files] != ["batch-03"] or len(fs) != 2 or not fs[0].startswith("batch-01: cannot read: ") \
+            or fs[1] != "batch-02: missing":
+        failures.append(f"read_answers: files {[n for n, _ in files]}, faults {fs}")
     # scoring: GOOD (cheddar, so dairy contains; gluten absent). Judges disagree on gluten and on egg.
     d = json.loads(json.dumps(dc.GOOD))
     rec = {"id": "r1", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}]}

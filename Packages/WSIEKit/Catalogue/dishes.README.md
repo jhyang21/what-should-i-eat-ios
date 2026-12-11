@@ -201,6 +201,8 @@ Some ingredients in `ingredients.json` carry their own `mayContain`: classes tha
 
 Allergen classes that reach the dish through shared equipment, not the recipe: a fryer, grill, wok, tandoor, scoop or tray. Any of the 19 classes. It fails the allergy presets (`allergy: true` in `enums.json`); the other presets pass, and the app shows `crossContactNotice` ("May share a fryer, grill or other equipment with {class}."). A class may not be in both `mayContain` and `crossContact` on one dish, and a class the dish contains or already gets in `mayContain` may not be in `crossContact`.
 
+Write out implied classes in both fields. `classImplies` in `enums.json` says every pork is also meat and every meat, dairy or egg is also an animal product. After the checker works out each class's status, an implied class must stand at the same status or higher (`implied-class`; order: contains, mayContain, adaptable, crossContact). So `crossContact` `pork` on a dish with no animal ingredient also needs `meat` and `animal_product`, and `crossContact` `dairy` on a potato dish needs `animal_product`. A class the dish already holds higher (beef gives `animal_product` as contains) needs nothing more. The engine does not add implied classes; it reads what the dish states.
+
 The fryer rule (README rule 6): a deep-fried dish shares its fryer with whatever else that kind of kitchen fries.
 
 - The kitchen also fries seafood (fish fry, seafood shack, Cajun, Southern, Mexican, Japanese tempura, Chinese-American): `crossContact` `fish`, `shellfish`.
@@ -224,7 +226,7 @@ For vegetarian and vegan only. Use it when a typical restaurant will leave an it
 - Removing it must matter to vegetarian or vegan. It never helps an allergy: "hold the peanuts" is not adaptable, because the kitchen still handles peanuts.
 - Removing it must change a status a vegetarian or vegan filter reads (`adaptable-no-effect`). Holding the cheese changes nothing when the butter keeps the dairy.
 - One error per cause: when one of the rules above already reports a removal (not listed, base, diet-only), `adaptable-no-effect` stays quiet about it.
-- A class only the removable item brings is `adaptable`, never `contains`. Do not also put it in `crossContact` (`cross-contact-removable`).
+- A class only the removable item brings is `adaptable`, never `contains`. When the kitchen holds the item but still cooks the dish on the same grill or in the same fryer, also put the class in `crossContact` ("hold the bacon" on a shared flat-top): without the opt-in the dish reads `adaptable`, and with it the dish reads `crossContact` after the removal. Vegetarian and vegan accept `crossContact` with the notice; allergy presets fail both.
 - After every removal, the rest of the dish must pass vegetarian (or vegan, when what you remove is egg, dairy or honey).
 
 ### `claims`
