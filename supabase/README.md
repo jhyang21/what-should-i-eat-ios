@@ -1,6 +1,6 @@
 # Edge functions
 
-Two Deno functions on the Supabase project that What Should I Eat? shares with Relora and TidyNote. Every function,
+Two Deno functions on the Supabase project that What Should I Eat? shares with other apps on the team. Every function,
 table and secret here carries a `wsie_` / `WSIE_` prefix; nothing else in the project is ours to touch.
 
 | Function      | What it does                                                                                                                                           |
@@ -8,8 +8,9 @@ table and secret here carries a `wsie_` / `WSIE_` prefix; nothing else in the pr
 | `wsie_nearby` | Guarded proxy to Yelp business search. Walks a ladder of search terms, returns an allow-listed slice of each business. Also registers App Attest keys. |
 | `wsie_event`  | Takes batches of anonymous product events (closed enum, no location, no free text) into `wsie_events`.                                                 |
 
-Shared code is in `functions/_shared_wsie/`: HTTP helpers, rate limits, the App Attest flow (copied from TidyNote) and
-the production database wiring. Every module is import-safe; production wiring runs only under `import.meta.main`.
+Shared code is in `functions/_shared_wsie/`: HTTP helpers, rate limits, the App Attest flow (copied from another app on
+the team) and the production database wiring. Every module is import-safe; production wiring runs only under
+`import.meta.main`.
 
 ## Contract
 
@@ -43,7 +44,7 @@ One shape for every failure: `{ "error": "<code>" }`.
   "lat": 37.788,
   "lng": -122.4075, // degrees
   "terms": ["pho", "vietnamese noodle soup", "vietnamese"], // 1–4, most specific first
-  "qualifier": "halal", // optional: halal | kosher | vegan | vegetarian | gluten-free
+  "qualifiers": ["halal", "gluten-free"], // optional, 1–5 distinct: halal | kosher | vegan | vegetarian | gluten-free
   "radiusM": 1600, // optional, 1–40000 metres
   "priceMax": 2, // optional, 1–4 ($ to $$$$)
   "openNow": true, // optional
@@ -53,8 +54,12 @@ One shape for every failure: `{ "error": "<code>" }`.
 ```
 
 A term is 1–60 characters: letters, digits, spaces and `' & . , -`. The function tries each term in order (with the
-qualifier in front) and stops at the first that returns at least `min(3, limit)` places. If none does, it returns the
-rung with the most places. Every rung empty is a normal 200 with `places: []`.
+qualifiers in front, in the order sent) and stops at the first that returns at least `min(3, limit)` places. If none
+does, it returns the rung with the most places. Every rung empty is a normal 200 with `places: []`.
+
+The older one-word form, `"qualifier": "halal"`, still works; sending both is a `bad_request`. Owner: the edge-function
+owner. Removal condition: drop `qualifier` once every build in use sends `qualifiers` (the client switch is
+`YelpEdgeProvider.qualifierEncoding`).
 
 Each Yelp call (not each request) spends one unit of a global daily budget, `WSIE_YELP_DAILY_CAP` (default 150; the Yelp
 trial allows 5,000 calls in total). If the budget runs out before the first call, the answer is `upstream`. If it runs
@@ -64,7 +69,7 @@ app falls back to Apple Maps instead of showing a false empty list.
 ```jsonc
 {
   "source": "yelp",
-  "matchedTerm": "vietnamese noodle soup", // the term as sent (trimmed, inner spaces collapsed), without the qualifier; null if no places
+  "matchedTerm": "vietnamese noodle soup", // the term as sent (trimmed, inner spaces collapsed), without the qualifiers; null if no places
   "rung": 1, // 0-based index into terms; null if no places
   "places": [{
     "id": "…",
@@ -88,7 +93,7 @@ Permanently closed businesses are dropped. No photos, phone numbers or review te
 
 ### `wsie_nearby`: App Attest
 
-Register a key once per install (same flow as TidyNote):
+Register a key once per install (the same flow other apps on the team use):
 
 ```jsonc
 {
@@ -150,8 +155,11 @@ digits, a real calendar date and time, at most 30 days old and 5 minutes ahead),
 (0–3), `source` (`yelp` | `apple`), `first` (boolean, `dish_shown` only). One bad event refuses the whole batch. Answer:
 `{ "ok": true, "accepted": 3 }`.
 
-`dishId` is also checked against `functions/wsie_event/dish_ids.json`. It ships as `[]`, which checks nothing; once the
-catalogue fills it, any ID not in the list is refused. Update the list and redeploy when the catalogue changes.
+`dishId` is also checked against `functions/wsie_event/dish_ids.json`. It ships as `[]`, which checks nothing; once it
+has entries, any ID not in the list is refused, and so is the whole batch that holds it. Owner: the edge-function owner.
+Removal condition for the empty list: fill it from the catalogue once the catalogue is approved. From then on the list
+must hold every dish ID in every build in use, so add new IDs and redeploy `wsie_event` before an app build that ships
+them, and never remove an ID while a build that has it is in use.
 
 With a `batchId`, each row is stored once: a retry of a batch already stored answers `{ "ok": true, "accepted": 0 }` (or
 the count of rows that were missing). Without one, a retry is stored twice.
@@ -184,10 +192,10 @@ under `WSIE_IP_HASH_KEY`; neither the address nor the install ID is stored.
    `wsie_attest_keys`, `wsie_events`, the `wsie_consume_rate` and `wsie_prune_rate` functions, the five `wsie_metric_*`
    views and the `wsie-prune-rate` cron job. All of it is service-role only. The cron job (and
    `create extension if not
-   exists pg_cron`, a no-op where TidyNote already enabled it) is the one thing outside the
-   `wsie_` prefix: it is a row in the project's `cron.job` table, named `wsie-prune-rate`. After applying, check that
-   `anon` and `authenticated` hold no EXECUTE: `select proname, proacl from pg_proc where proname like 'wsie_%';`. If
-   the table already exists from an earlier draft of this file, drop the three `wsie_` tables first; no data has been
+   exists pg_cron`, a no-op where another app already enabled it) is the one thing outside
+   the `wsie_` prefix: it is a row in the project's `cron.job` table, named `wsie-prune-rate`. After applying, check
+   that `anon` and `authenticated` hold no EXECUTE: `select proname, proacl from pg_proc where proname like 'wsie_%';`.
+   If the table already exists from an earlier draft of this file, drop the three `wsie_` tables first; no data has been
    written yet.
 2. Set the secrets:
 
@@ -205,7 +213,10 @@ under `WSIE_IP_HASH_KEY`; neither the address nor the install ID is stored.
    `WSIE_YELP_DAILY_CAP` is the number of Yelp calls allowed per UTC day across all users. A value that is not a whole
    number means 150; `0` turns Yelp off and every search falls back to Apple Maps.
 
-   Move `WSIE_ATTEST_MODE` to `enforce` once every build in use attests.
+   Move `WSIE_ATTEST_MODE` to `enforce` once every build in use attests. Before that release, set the app's attest
+   back-off (`AppAttestClient.rejectionBackoff`) from one day to one hour. Under `enforce` a device in back-off gets no
+   Yelp results, only Apple Maps, so a day is too long a penalty for a lost key or a refused assertion. One hour is one
+   registration try an hour per device, well inside the server's five an hour.
 3. Deploy only these two functions, from the repo root:
 
    ```sh
@@ -218,28 +229,15 @@ under `WSIE_IP_HASH_KEY`; neither the address nor the install ID is stored.
 ## Tests
 
 ```sh
-deno check supabase/functions/wsie_nearby/index.ts supabase/functions/wsie_event/index.ts
-deno test --allow-net --allow-env supabase/functions/
+deno fmt --check
+deno lint
+deno check --frozen supabase/functions/wsie_nearby/index.ts supabase/functions/wsie_event/index.ts supabase/functions/wsie_nearby/smoke/smoke.ts
+deno test --frozen --allow-env supabase/functions/
 ```
 
-Every dependency is injected: no test opens a socket or needs a database. The two App Attest tests that need a real
+Every dependency is injected: no test opens a socket or needs a database, and the tests run without `--allow-net`.
+`--allow-env` is there for one library that reads an env var at import. `deno.json` turns off the `no-import-prefix`
+lint rule, because the functions import by URL the way Supabase bundles them. The two App Attest tests that need a real
 device attestation are skipped until `functions/_shared_wsie/fixtures/attestation.json` exists (see the README there).
 
-### CI job
-
-To add to `.github/workflows/ci.yml` (copied from TidyNote's job):
-
-```yaml
-edge-functions:
-  name: Edge functions (Deno)
-  runs-on: ubuntu-latest
-  steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-    - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
-      with:
-        deno-version: v2.x
-    - name: Type-check
-      run: deno check --frozen supabase/functions/wsie_nearby/index.ts supabase/functions/wsie_event/index.ts
-    - name: Test
-      run: deno test --frozen --allow-net --allow-env supabase/functions/
-```
+The `deno` job in `.github/workflows/ci.yml` runs the same four commands. It needs no secrets.

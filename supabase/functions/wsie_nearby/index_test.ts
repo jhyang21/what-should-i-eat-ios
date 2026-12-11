@@ -285,6 +285,12 @@ Deno.test('every field is checked for type and range', async () => {
     { terms: ['x'.repeat(61)] },
     { qualifier: 'organic' },
     { qualifier: 'Halal' },
+    { qualifiers: [] },
+    { qualifiers: 'halal' },
+    { qualifiers: ['halal', 'organic'] },
+    { qualifiers: ['halal', 'halal'] },
+    { qualifiers: ['Halal'] },
+    { qualifiers: ['halal'], qualifier: 'halal' },
     { radiusM: 0 },
     { radiusM: 40_001 },
     { radiusM: '500' },
@@ -439,7 +445,25 @@ Deno.test('a limit under three lowers the bar to the limit', async () => {
   assertEquals(json.rung, 0);
 });
 
-Deno.test('the qualifier goes on every rung but not into matchedTerm', async () => {
+Deno.test('every qualifier goes on every rung, in the order sent, but not into matchedTerm', async () => {
+  const { json, calls } = await call(searchBody({ qualifiers: ['kosher', 'gluten-free'] }), {
+    yelp: [() => Promise.resolve(yelpOk(0)), () => Promise.resolve(yelpOk(3))],
+  });
+  assertEquals(calls.yelp.map((c) => c.url.searchParams.get('term')), [
+    'kosher gluten-free pho',
+    'kosher gluten-free vietnamese noodle soup',
+  ]);
+  assertEquals(json.matchedTerm, 'vietnamese noodle soup');
+});
+
+Deno.test('all five qualifiers at once are accepted', async () => {
+  const qualifiers = ['halal', 'kosher', 'vegan', 'vegetarian', 'gluten-free'];
+  const { response, calls } = await call(searchBody({ qualifiers }));
+  assertEquals(response.status, 200);
+  assertEquals(calls.yelp[0].url.searchParams.get('term'), `${qualifiers.join(' ')} pho`);
+});
+
+Deno.test('the older single qualifier goes on every rung but not into matchedTerm', async () => {
   const { json, calls } = await call(searchBody({ qualifier: 'kosher' }), {
     yelp: [() => Promise.resolve(yelpOk(0)), () => Promise.resolve(yelpOk(3))],
   });

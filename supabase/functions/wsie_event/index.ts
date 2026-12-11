@@ -88,6 +88,10 @@ const DISH_ID_PATTERN = /^[a-z0-9-]{1,48}$/;
  * list is empty only the pattern applies; once the catalogue fills it, any
  * other ID is refused, which closes the last field a modified client could
  * write words into.
+ *
+ * Owner: the edge-function owner. Removal condition for the empty list: fill
+ * it once the catalogue is approved. After that it must hold every dish ID of
+ * every build in use (README, `wsie_event`).
  */
 export const CATALOGUE_DISH_IDS: ReadonlySet<string> = new Set(
   (catalogueDishIds as unknown[]).filter((id): id is string => typeof id === 'string'),

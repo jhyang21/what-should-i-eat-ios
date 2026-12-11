@@ -1,8 +1,8 @@
--- What Should I Eat? (WSIE) shares the relora-prod Supabase project with
--- Relora and TidyNote. Isolation is by naming: every object here carries a
--- `wsie_` prefix and lives in `public`, the same choice TidyNote made (a
--- separate schema would need a project-wide PostgREST change). Nothing in this
--- file reads, writes or references any Relora or TidyNote object. The one
+-- What Should I Eat? (WSIE) shares a Supabase project with other apps on the
+-- team. Isolation is by naming: every object here carries a `wsie_` prefix and
+-- lives in `public`, the same choice the other apps made (a separate schema
+-- would need a project-wide PostgREST change). Nothing in this file reads,
+-- writes or references any other app's object. The one
 -- exception to the prefix is the pg_cron job at the end: the extension and its
 -- `cron.job` table belong to the project, and the job is named
 -- `wsie-prune-rate`.
@@ -20,8 +20,8 @@
 -- address, a raw install ID or anything from Yelp. Install IDs and IPs appear
 -- only as HMAC-SHA256 hex, keyed with the WSIE_IP_HASH_KEY function secret.
 --
--- This is a reference copy. Apply it once by hand in the SQL editor; Relora's
--- repository owns the project's real migration history.
+-- This is a reference copy. Apply it once by hand in the SQL editor; another
+-- app's repository owns the project's real migration history.
 
 -- ---------------------------------------------------------------------------
 -- Rate limits
@@ -41,8 +41,8 @@ comment on table public.wsie_rate is
 
 -- Adds p_cost units to a window unless that would pass p_limit, atomically.
 -- The ceiling sits in the ON CONFLICT ... WHERE clause, so the check and the
--- increment are one statement and one row lock (after tidynote_consume_rate,
--- with a cost so one call can count a batch of events).
+-- increment are one statement and one row lock (after another app's rate
+-- function, with a cost so one call can count a batch of events).
 create or replace function public.wsie_consume_rate(
   p_key text,
   p_window text,
@@ -293,7 +293,7 @@ grant execute on function public.wsie_consume_rate(text, text, int, int) to serv
 
 -- ---------------------------------------------------------------------------
 -- Prune job: the one object outside the wsie_ prefix (see the top). pg_cron
--- is already enabled for TidyNote's prune job, so the extension statement is
+-- is already enabled for another app's prune job, so the extension statement is
 -- a no-op there. Unscheduling by a lookup in cron.job keeps a re-run
 -- idempotent without hiding real errors.
 -- ---------------------------------------------------------------------------

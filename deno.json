@@ -1,6 +1,13 @@
 {
   "fmt": {
+    "include": ["deno.json", "supabase/"],
     "singleQuote": true,
     "lineWidth": 120
+  },
+  "lint": {
+    "include": ["supabase/"],
+    "rules": {
+      "exclude": ["no-import-prefix"]
+    }
   }
 }

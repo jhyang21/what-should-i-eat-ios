@@ -84,6 +84,8 @@ function yelpDailyCap(raw: string | undefined): number {
 }
 
 const QUALIFIERS = ['halal', 'kosher', 'vegan', 'vegetarian', 'gluten-free'] as const;
+type Qualifier = typeof QUALIFIERS[number];
+const isQualifier = (value: unknown): value is Qualifier => (QUALIFIERS as readonly unknown[]).includes(value);
 
 /** Letters (any script, with accents), digits, spaces and light punctuation,
  * up to 60 characters. Enough for "pho", "crème brûlée", "mac & cheese". */
@@ -95,6 +97,7 @@ const NEARBY_FIELDS = [
   'lng',
   'terms',
   'qualifier',
+  'qualifiers',
   'radiusM',
   'priceMax',
   'openNow',
@@ -113,13 +116,15 @@ export interface Deps extends GuardDeps, AttestDeps {
 export interface NearbyRequest {
   installId: string;
   terms: string[];
-  qualifier?: typeof QUALIFIERS[number];
+  /** Diet words put in front of every term, in the order sent. Empty when
+   * the request has none. */
+  qualifiers: Qualifier[];
   filters: SearchFilters;
 }
 
 export interface NearbyResponse {
   source: 'yelp';
-  /** The term from `terms` that produced `places`, without the qualifier.
+  /** The term from `terms` that produced `places`, without the qualifiers.
    * Null when every rung came back empty. */
   matchedTerm: string | null;
   /** Zero-based index of `matchedTerm` in `terms`. Null with `matchedTerm`. */
@@ -135,7 +140,7 @@ export interface NearbyResponse {
 function parseNearby(body: JsonObject): NearbyRequest {
   onlyKeys(body, NEARBY_FIELDS, 'request');
   const bad = (detail: string) => new WsieError('bad_request', detail);
-  const { installId, lat, lng, terms, qualifier, radiusM, priceMax, openNow, sort, limit } = body;
+  const { installId, lat, lng, terms, qualifier, qualifiers, radiusM, priceMax, openNow, sort, limit } = body;
 
   if (!isUuid(installId)) throw bad('installId');
   if (!isNumberIn(lat, -90, 90)) throw bad('lat');
@@ -149,7 +154,16 @@ function parseNearby(body: JsonObject): NearbyRequest {
     return trimmed;
   });
 
-  if (qualifier !== undefined && !(QUALIFIERS as readonly unknown[]).includes(qualifier)) throw bad('qualifier');
+  // `qualifiers` carries every diet word; `qualifier` is the older one-word
+  // form. Owner: the edge-function owner. Removal condition: drop
+  // `qualifier` once every build in use sends `qualifiers`.
+  if (qualifier !== undefined && qualifiers !== undefined) throw bad('qualifier');
+  if (qualifier !== undefined && !isQualifier(qualifier)) throw bad('qualifier');
+  if (
+    qualifiers !== undefined &&
+    (!Array.isArray(qualifiers) || qualifiers.length < 1 || !qualifiers.every(isQualifier) ||
+      new Set(qualifiers).size !== qualifiers.length)
+  ) throw bad('qualifiers');
   if (radiusM !== undefined && !(isNumberIn(radiusM, 1, MAX_RADIUS_M))) throw bad('radiusM');
   if (priceMax !== undefined && !isInt(priceMax, 1, 4)) throw bad('priceMax');
   if (openNow !== undefined && typeof openNow !== 'boolean') throw bad('openNow');
@@ -159,7 +173,7 @@ function parseNearby(body: JsonObject): NearbyRequest {
   return {
     installId,
     terms: cleanTerms,
-    qualifier: qualifier as NearbyRequest['qualifier'],
+    qualifiers: (qualifiers as Qualifier[] | undefined) ?? (qualifier === undefined ? [] : [qualifier as Qualifier]),
     filters: {
       lat,
       lng,
@@ -261,7 +275,7 @@ async function walkLadder(
         budgetSpent = true;
         break;
       }
-      const query = request.qualifier ? `${request.qualifier} ${term}` : term;
+      const query = [...request.qualifiers, term].join(' ');
       calls++;
       const places = await searchOnce(deps, apiKey, query, request.filters, controller.signal);
       if (!best || places.length > best.places.length) best = { rung, places };

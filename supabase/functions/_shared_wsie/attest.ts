@@ -1,7 +1,7 @@
 // Apple App Attest verification.
 //
-// Copied from TidyNote's `tidynote_organize/attest.ts`; only the App ID list
-// differs. The wsie_ functions identify an install by a string the client
+// Copied from another app on the team, where it runs in production; only the
+// App ID list differs. The wsie_ functions identify an install by a string the client
 // chose. On its own that proves nothing, so App Attest binds the string to a
 // key the Secure Enclave generated and Apple vouched for. This file does the
 // vouching half: it checks Apple's attestation over a new key, and later

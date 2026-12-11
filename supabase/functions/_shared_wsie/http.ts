@@ -139,8 +139,8 @@ export async function hmacHex(secret: string, message: string): Promise<string> 
 }
 
 /** First hop of X-Forwarded-For. The platform replaces whatever the caller
- * sent with the real client address (verified live for TidyNote on
- * 2026-09-03), so later hops are our own proxies. */
+ * sent with the real client address (verified live for another app
+ * on the same project on 2026-09-03), so later hops are our own proxies. */
 export function clientIp(req: Request): string | null {
   const header = req.headers.get('x-forwarded-for');
   if (!header) return null;

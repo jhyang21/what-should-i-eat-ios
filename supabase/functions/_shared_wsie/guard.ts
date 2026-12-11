@@ -1,7 +1,7 @@
 // Caller identity, rate limits and App Attest, shared by the wsie_ functions.
 //
-// The patterns are TidyNote's (`tidynote_organize/index.ts`), renamed to the
-// wsie_ objects and made to fail closed. Import-safe: every secret is read
+// The patterns come from another app on the team's edge function, renamed to
+// the wsie_ objects and made to fail closed. Import-safe: every secret is read
 // through `deps.env` inside a call, never at import time.
 
 import { sha256 as sha256Bytes, type verifyAssertion, type verifyAttestation } from './attest.ts';
