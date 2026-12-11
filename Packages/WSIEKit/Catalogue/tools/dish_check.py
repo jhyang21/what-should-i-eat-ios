@@ -63,10 +63,6 @@ VOCAB_SHAPES = {
         "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}, ...],
         "asks": [{"id": str, "means": str, "allowsBase": bool, "minSources": int, "manyItems": bool, "atPlating": bool}, ...],
         "sourceKinds": [{"id": str, "means": str, "provesSide": bool}, ...],
-        "coverage": {"floor": int, "floorPresets": [str, ...], "counts": [str, ...], "slotCounts": {str: [str, ...]},
-                     "cuisinesPerSlot": int, "tierAFormats": int,
-                     "exceptions": [{"slot": str, "preset": str, "floor": int, "owner": str, "condition": str,
-                                     "why": str}]},
         "restrictions": [{"id": str, "label": str, "excludes": [str, ...], "?excludesTogether": [[str]],
                           "adaptableAllowed": bool, "allergy": bool, "searchQualifier": (str, None), "disclosure": str,
                           "?notices": [{"class": str, "text": str}], "?note": str}, ...]},
@@ -91,6 +87,9 @@ VOCAB_SHAPES = {
                           "rules": [{"id": str, "why": str, "offers": [str, ...],
                                      "match": {"?cuisines": [str], "nameKeywords": [str, ...], "?exceptions": [str]}},
                                     ...]}},
+    "coverage.json": {"version": int, "floor": int, "floorPresets": [str, ...], "counts": [str, ...],
+                      "slotCounts": {str: [str, ...]}, "cuisinesPerSlot": int, "tierAFormats": int,
+                      "exceptions": [{"slot": str, "preset": str, "floor": int, "owner": str, "condition": str, "why": str}]},
     "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str, ...], ...], "?exceptions": [str]}],
                        "otherDishNames": [{"name": str, "means": str}, ...]},
     "synonyms.json": {"version": int, "wrappers": {"prefixes": [str, ...], "suffixes": [str, ...]},
@@ -177,6 +176,7 @@ if SHAPE_FAULTS:  # nothing below may read a vocabulary file whose shape is wron
     raise ValueError("vocabulary shape faults:\n" + "\n".join(SHAPE_FAULTS))
 
 E = VOCAB["enums.json"]
+COV = VOCAB["coverage.json"]  # the coverage tests' numbers: tooling only, never in the app bundle
 INGS = {i["id"]: i for i in VOCAB["ingredients.json"]["ingredients"]}
 RULES = VOCAB["hidden-ingredients.json"]["rules"]
 EQUIPMENT = VOCAB["hidden-ingredients.json"]["equipmentRules"]
@@ -214,6 +214,9 @@ KEYS = {"id", "name", "aliases", "cuisines", "course", "format", "slots", "attr"
         "popularity", "availability", "ingredients", "mayContain", "crossContact", "adaptable", "absentChecked", "claims", "search",
         "imageKey", "blurb", "review", "sometimes", "crossContactChecked", "equipment", "alcoholic", "sources"}
 OPTIONAL = {"seasons", "sometimes", "crossContactChecked", "alcoholic", "sources"}  # alcoholic: on drinks only (rule drink)
+SOURCE_KEYS = {"kind", "for", "source"}  # a dish sources entry
+ADAPTABLE_KEYS = {"remove", "ask", "note"}  # an adaptable entry; sources is optional
+SEARCH_KEYS = {"term", "alt", "fallback"}
 # recipe variation in these classes must name the ingredient (sometimes), never a bare mayContain class
 NAMED_ONLY = {"meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal", "nonkosher_fish", "nonkosher_meat"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -716,7 +719,7 @@ def check_dish(d, cuisine, ship, err, ledger):
         err("side-source", "sources must be a list")
         srcs = []
     for s in srcs:
-        if (not isinstance(s, dict) or set(s) != {"kind", "for", "source"} or not str_list(s["for"]) or not s["for"]
+        if (not isinstance(s, dict) or set(s) != SOURCE_KEYS or not str_list(s["for"]) or not s["for"]
                 or len(set(s["for"])) != len(s["for"]) or not isinstance(s["source"], str)):
             err("side-source", "each sources entry is {kind, for: [ids], source}; for holds no repeats")
             continue
@@ -741,7 +744,7 @@ def check_dish(d, cuisine, ship, err, ledger):
     removed, entries, flagged = [], [], set()  # entries: each entry's ids; flagged: ids a per-id rule reported
     plated = set()  # ids an atPlating ask removes: added at plating, so they answer no hidden rule
     for a in ad:
-        if (not isinstance(a, dict) or not {"remove", "ask", "note"} <= set(a) <= {"remove", "ask", "note", "sources"}
+        if (not isinstance(a, dict) or not ADAPTABLE_KEYS <= set(a) <= ADAPTABLE_KEYS | {"sources"}
                 or not all(str_list(a[k]) and a[k] and len(set(a[k])) == len(a[k]) for k in {"remove", "sources"} & set(a))
                 or not all(isinstance(a[k], str) and a[k].strip() for k in ("ask", "note"))):
             err("adaptable", "each adaptable entry is {remove: [ids], ask, note}, plus sources: [strings] when the ask "
@@ -861,7 +864,7 @@ def check_dish(d, cuisine, ship, err, ledger):
     texts.append(("blurb", blurb))
     srch = d.get("search")
     stexts = []
-    if not isinstance(srch, dict) or set(srch) != {"term", "alt", "fallback"}:
+    if not isinstance(srch, dict) or set(srch) != SEARCH_KEYS:
         err("search", "search must be {term, alt, fallback}")
     else:
         t = srch["term"]
@@ -1651,12 +1654,12 @@ def similarity(a, b):
 
 
 def coverage(dishes, emit=print, cov=None):
-    """Spec "Coverage tests"; the numbers, counted courses and exceptions come from enums.json coverage (cov replaces
-    it in the self-test). A slot x preset cell counts the food dishes of the slot's counted courses that pass the
+    """Spec section 1 "Catalogue", coverage tests; the numbers, counted courses and exceptions come from coverage.json
+    (cov replaces it in the self-test). A slot x preset cell counts the food dishes of the slot's counted courses that pass the
     preset strictly or ask without it; other food courses show apart and drinks never count. An exception lowers one
     cell's floor and is a ratchet: the cell fails below it, above it (raise it) and once it reaches the floor (delete
     it)."""
-    cov = cov or E["coverage"]
+    cov = cov or COV
     ds = [d for _, d in dishes]
     fails = 0
     floor, exc = cov["floor"], {(x["slot"], x["preset"]): x for x in cov["exceptions"]}
@@ -2689,11 +2692,10 @@ def entry_rule_errors(syn_file, class_ids):
     return out
 
 
-def coverage_vocab_errors(e, presets):
-    """Checks on enums.json coverage: known presets, slots and food courses, and exceptions that lower one cell's
-    floor, each with an owner, a removal condition and a reason."""
-    cov = e["coverage"]
-    out, food, cells = [], set(e["courses"]) - {"drink"}, set()
+def coverage_vocab_errors(cov, e):
+    """Checks on coverage.json against enums.json: known presets, slots and food courses, and exceptions that lower one
+    cell's floor, each with an owner, a removal condition and a reason."""
+    out, food, cells, presets = [], set(e["courses"]) - {"drink"}, set(), {p["id"] for p in e["restrictions"]}
     for k in ("floor", "cuisinesPerSlot", "tierAFormats"):
         if cov[k] < 1:
             out.append(f"coverage {k}: must be at least 1")
@@ -2736,7 +2738,12 @@ def enum_errors(e, syn_file):
             out.append(f"restriction {pid}: missing")
         elif need - set(presets[pid]["excludes"]):
             out.append(f"restriction {pid}: must exclude {', '.join(sorted(need - set(presets[pid]['excludes'])))} by name")
-    out += coverage_vocab_errors(e, presets)
+    fams = {f["id"] for f in e["cuisineFamilies"]}
+    for c in e["cuisines"]:
+        if c["tier"] not in ("A", "B"):
+            out.append(f"cuisine {c['id']}: tier must be A or B")
+        if c["family"] not in fams:
+            out.append(f"cuisine {c['id']}: unknown family {c['family']}")
     attrs = {a["id"]: a for a in e["attributes"]}
     for a, top in NEEDED_ATTRS.items():
         if a not in attrs:
@@ -2954,6 +2961,7 @@ def vocab_file_bad():
      lambda v: _first(v, "questions.json", "questions")["options"][0].update(match={"attr": "temp"})),
     ("questions.json: (file): cannot read", lambda v: v.update({"questions.json": "{not json"})),
     ("sentinels.json: (file): cannot read", lambda v: v.pop("sentinels.json")),
+    ("coverage.json: (file): cannot read", lambda v: v.pop("coverage.json")),
     ("classImplies pork: unknown class red_meat", lambda v: v["enums.json"]["classImplies"].update(pork=["red_meat"])),
     ("restriction vegan: unknown class red_meat", lambda v: _preset(v, "vegan")["excludes"].append("red_meat")),
     ("restriction vegetarian: missing", lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "vegetarian"))),
@@ -2977,17 +2985,17 @@ def vocab_file_bad():
     ("coverage floorPresets: unknown restriction gluten_free",
      lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "gluten_free"))),
     ("coverage slotCounts afternoon: drink is not a food course; drinks never count",
-     lambda v: v["enums.json"]["coverage"]["slotCounts"].update(afternoon=["side", "drink"])),
-    ("coverage counts: drink is not a food course", lambda v: v["enums.json"]["coverage"].update(counts=["main", "drink"])),
-    ("coverage slotCounts teatime: unknown slot", lambda v: v["enums.json"]["coverage"]["slotCounts"].update(teatime=["side"])),
-    ("coverage floor: must be at least 1", lambda v: v["enums.json"]["coverage"].update(floor=0)),
-    ("coverage exception dinner x halal: unknown slot, or a preset with no floor", lambda v: v["enums.json"]["coverage"][
+     lambda v: v["coverage.json"]["slotCounts"].update(afternoon=["side", "drink"])),
+    ("coverage counts: drink is not a food course", lambda v: v["coverage.json"].update(counts=["main", "drink"])),
+    ("coverage slotCounts teatime: unknown slot", lambda v: v["coverage.json"]["slotCounts"].update(teatime=["side"])),
+    ("coverage floor: must be at least 1", lambda v: v["coverage.json"].update(floor=0)),
+    ("coverage exception dinner x halal: unknown slot, or a preset with no floor", lambda v: v["coverage.json"][
         "exceptions"].append(dict(COV_X, preset="halal"))),
-    ("coverage exception dinner x vegan: floor must be from 0 to below 12", lambda v: v["enums.json"]["coverage"][
+    ("coverage exception dinner x vegan: floor must be from 0 to below 12", lambda v: v["coverage.json"][
         "exceptions"].append(dict(COV_X, floor=12))),
-    ("coverage exception dinner x vegan: listed twice", lambda v: v["enums.json"]["coverage"]["exceptions"].extend(
+    ("coverage exception dinner x vegan: listed twice", lambda v: v["coverage.json"]["exceptions"].extend(
         [COV_X] * 2)),
-    ("coverage exception dinner x vegan: owner is empty", lambda v: v["enums.json"]["coverage"]["exceptions"].append(
+    ("coverage exception dinner x vegan: owner is empty", lambda v: v["coverage.json"]["exceptions"].append(
         dict(COV_X, owner=" "))),
     ("attribute price: missing", lambda v: v["enums.json"].update(
         attributes=[a for a in v["enums.json"]["attributes"] if a["id"] != "price"])),
@@ -3385,6 +3393,14 @@ def review_test():
     return failures
 
 
+def readme_block(marker):
+    """The README.md text between <!-- marker --> and <!-- /marker -->, or None when a marker is missing."""
+    with open(os.path.join(CAT, "README.md"), encoding="utf-8") as f:
+        text = f.read()
+    a, b = text.find(f"<!-- {marker} -->"), text.find(f"<!-- /{marker} -->")
+    return text[a:b] if 0 <= a < b else None
+
+
 def rule_id_test():
     """The rule ids in README.md (between the rule-ids markers) equal the ids this file emits: err() and emit()
     literals, approval tuples and the BAD fixtures' ids (which cover rules a loop names). "x:<...>" is one id."""
@@ -3396,9 +3412,9 @@ def rule_id_test():
     found |= set(re.findall(r'\(\s*"(review-[a-z]+)",', body))
     found |= set(re.findall(r'\{path\}: [^:"]*: ([a-z][a-z0-9-]*):', body))
     found |= {w.split(":")[0] + ":<…>" if ":" in w else w for w, _ in BAD}
-    with open(os.path.join(CAT, "README.md"), encoding="utf-8") as f:
-        text = f.read()
-    block = text[text.index("<!-- rule-ids -->"):text.index("<!-- /rule-ids -->")]
+    block = readme_block("rule-ids")
+    if block is None:
+        return ["README.md: rule-ids markers missing"]
     listed = set(re.findall(r"`([a-z][a-z0-9:<…>-]*)`", block))
     out = []
     if found - listed:
@@ -3414,9 +3430,9 @@ RUNTIME_VOCAB = ("enums.json", "ingredients.json", "synonyms.json", "questions.j
 def runtime_files_test():
     """The runtime-files list in README.md (the app bundle's source) is the engine's vocabulary plus one dish file per
     cuisine, and every listed file exists."""
-    with open(os.path.join(CAT, "README.md"), encoding="utf-8") as f:
-        text = f.read()
-    block = text[text.index("<!-- runtime-files -->"):text.index("<!-- /runtime-files -->")]
+    block = readme_block("runtime-files")
+    if block is None:
+        return ["README.md: runtime-files markers missing"]
     listed = re.findall(r"^- `([^`]+)`$", block, re.M)
     want = set(RUNTIME_VOCAB) | {f"dishes/{c['id']}.json" for c in E["cuisines"]}
     out = []
@@ -3424,6 +3440,50 @@ def runtime_files_test():
         out.append(f"README.md runtime files: lack {sorted(want - set(listed))}, extra {sorted(set(listed) - want)}, "
                    f"{len(listed) - len(set(listed))} repeated")
     out += [f"README.md runtime file {p} does not exist" for p in listed if not os.path.isfile(os.path.join(CAT, p))]
+    return out
+
+
+def shape_keys(s, seen=frozenset()):
+    """Every (key, optional) pair a VOCAB_SHAPES shape names, at any depth; map keys typed str are not names. Only a
+    function shape (the match grammar) can refer to itself, so only those are tracked."""
+    if callable(s) and not isinstance(s, type):
+        return set() if s in seen else shape_keys(s(), seen | {s})
+    if isinstance(s, dict):
+        return ({(k.lstrip("?"), k.startswith("?")) for k in s if isinstance(k, str)}
+                | {p for v in s.values() for p in shape_keys(v, seen)})
+    if isinstance(s, (list, tuple)):
+        return {p for v in s for p in shape_keys(v, seen)}
+    return set()
+
+
+DISH_SHAPE = ({(k, k in OPTIONAL) for k in KEYS} | {(k, False) for k in SOURCE_KEYS | ADAPTABLE_KEYS | SEARCH_KEYS}
+              | {(k, False) for k in REVIEW_KEYS})  # adaptable sources is optional, as the dish key is
+
+
+def record_shape_errors(block):
+    """README "Record shape" against the lint: a Dish section and one section per runtime vocabulary file; every key the
+    lint knows there appears as `key` when required and `key`? when optional (a key both ways somewhere shows both
+    forms), and each bullet opens with a key of its section."""
+    if block is None:
+        return ["README.md: record-shape markers missing"]
+    want = {"Dish": DISH_SHAPE} | {f"`{f}`": shape_keys(VOCAB_SHAPES[f]) for f in RUNTIME_VOCAB}
+    parts = dict(x.split("\n", 1) for x in re.split(r"^#### ", block, flags=re.M)[1:])
+    out = []
+    if set(parts) != set(want):
+        out.append(f"README.md Record shape sections: lack {sorted(set(want) - set(parts))}, extra {sorted(set(parts) - set(want))}")
+    for h in sorted(set(parts) & set(want)):
+        body = parts[h]
+        opt, req = {k for k, o in want[h] if o}, {k for k, o in want[h] if not o}
+        for k in sorted(opt | req):
+            marked, plain = re.search(rf"`{re.escape(k)}`\?", body), re.search(rf"`{re.escape(k)}`(?!\?)", body)
+            if k in opt and not marked:
+                out.append(f"README.md Record shape {h}: lacks `{k}`?")
+            if k in req and not plain:
+                out.append(f"README.md Record shape {h}: lacks `{k}`")
+            if k in req - opt and marked:
+                out.append(f"README.md Record shape {h}: `{k}` is required, not optional")
+        out += [f"README.md Record shape {h}: `{k}` is not a key the lint knows"
+                for k in re.findall(r"^- `([A-Za-z]+)`", body, re.M) if k not in opt | req]
     return out
 
 
@@ -3436,7 +3496,7 @@ def coverage_test():
               _set(["slots"], {slot: 1}))(d)
         return "x", d
     x0 = {"slot": "breakfast", "preset": "vegetarian", "floor": 2, "owner": "o", "condition": "c", "why": "w"}
-    cfg = dict(E["coverage"], floor=3, floorPresets=["vegetarian"], counts=["main", "side", "snack"],
+    cfg = dict(COV, floor=3, floorPresets=["vegetarian"], counts=["main", "side", "snack"],
                slotCounts={"afternoon": ["side", "snack", "dessert"]}, exceptions=[])
     asks = copy.deepcopy(GOOD)
     GOOD_EXTRA["adaptable_bacon"](asks)
@@ -3530,6 +3590,8 @@ def self_test():
             failures.append(f"enum fixture {want!r}: got {got}")
     enum_case("class fish: sentenceLabel", lambda e: e["allergenClasses"][CLASSES.index("fish")].update(sentenceLabel=" "))
     enum_case("class fish: sentenceLabel", lambda e: e["allergenClasses"][CLASSES.index("fish")].update(sentenceLabel="Fish"))
+    enum_case("tier must be A or B", lambda e: e["cuisines"][0].update(tier="a"))
+    enum_case("unknown family seafood", lambda e: e["cuisines"][0].update(family="seafood"))
     enum_case("customDisclosure", lambda e: e.update(customDisclosure="Custom items are matched by name."))
     enum_case("classImplies meat: implies itself", lambda e: e["classImplies"].update(animal_product=["meat"]))
     enum_case("restriction kosher: must exclude nonkosher_meat",
@@ -3709,6 +3771,20 @@ def self_test():
     # the README rule-id list matches the ids the source emits
     failures += rule_id_test()
     failures += runtime_files_test()
+    shape = readme_block("record-shape")
+    failures += record_shape_errors(shape)
+    for want, old, new in (("lacks `alcoholic`?", "- `alcoholic`? Bool", "- Alcoholic? Bool"),
+                           ("lacks `seasons`?", "- `seasons`? {", "- `seasons` {"),
+                           ("`coverage` is not a key the lint knows", "- `version` Int.\n- `courses`",
+                            "- `version` Int.\n- `coverage` {}.\n- `courses`"),
+                           ("lack ['`synonyms.json`']", "#### `synonyms.json`", "#### synonyms"),
+                           ("`mayContain` is required, not optional", "- `mayContain` [Class].", "- `mayContain`? [Class]."),
+                           ("Dish: lacks `fallback`", "`fallback` String}", "`fall` String}")):
+        got = record_shape_errors(shape.replace(old, new)) if shape and shape.count(old) == 1 else None
+        if got is None:
+            failures.append(f"Record shape fixture {want!r}: {old!r} is not in the section once")
+        elif not any(want in m for m in got):
+            failures.append(f"Record shape fixture {want!r}: got {got}")
     # one error per cause: an item a per-item rule reports is not also reported by adaptable-pass or adaptable-no-effect
     d = copy.deepcopy(GOOD)
     d["ingredients"] = ["brown_rice", "black_bean", "bourbon"]
@@ -3823,7 +3899,8 @@ def self_test():
 def main(argv):
     al = load_allocation(ALLOCATION)  # None: run's check_allocation reports it
     planned = {x.get("id") for v in al["cuisines"].values() for x in v} if al else None
-    bad = (enum_errors(E, VOCAB["synonyms.json"]) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
+    bad = (enum_errors(E, VOCAB["synonyms.json"]) + coverage_vocab_errors(COV, E)
+           + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
            + question_errors(QUESTIONS) + counter_errors(COUNTER) + cuisine_id_errors(CUISINE_IDS)
            + accounting_exception_errors(VOCAB["hidden-ingredients.json"]["accountingExceptions"], planned)
            + other_dish_name_errors(OTHER_DISH_LIST) + sentinel_errors(SENTINELS))

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "floor": 12,
+  "floorPresets": ["vegetarian", "vegan", "gluten_free"],
+  "counts": ["main", "side", "snack"],
+  "slotCounts": {"afternoon": ["side", "snack", "dessert"]},
+  "cuisinesPerSlot": 6,
+  "tierAFormats": 3,
+  "exceptions": [
+    {"slot": "brunch", "preset": "vegan", "floor": 10, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; a search for more strict vegan mains on US menus found none for this slot that passes the base-order rule, so it needs dishes found later or a new ruling.", "why": "Vegan mains were not a drafting target, and most vegan dishes here are sides or ask-without."},
+    {"slot": "late", "preset": "vegan", "floor": 9, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; a search for more strict vegan mains on US menus found none for this slot that passes the base-order rule, so it needs dishes found later or a new ruling.", "why": "Vegan mains were not a drafting target, and most vegan dishes here are sides or ask-without."},
+    {"slot": "breakfast", "preset": "gluten_free", "floor": 10, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; the gluten-free search proposed patjuk and mangu for this slot, which wait on the lead.", "why": "Most food in this slot is bread, batter or noodles, or shares a fryer or griddle with them."},
+    {"slot": "brunch", "preset": "gluten_free", "floor": 8, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; the gluten-free search proposed mangu for this slot, which waits on the lead.", "why": "Most food in this slot is bread, batter or noodles, or shares a fryer or griddle with them."},
+    {"slot": "late", "preset": "gluten_free", "floor": 3, "owner": "catalogue", "condition": "Delete when the cell reaches the floor. The expansion review is in; the gluten-free search found no late dish that passes, so it needs dishes found later or a new ruling.", "why": "Most food in this slot is bread, batter or noodles, or shares a fryer or griddle with them."}
+  ]
+}
