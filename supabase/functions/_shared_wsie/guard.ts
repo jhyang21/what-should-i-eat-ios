@@ -4,7 +4,7 @@
 // the wsie_ objects and made to fail closed. Import-safe: every secret is read
 // through `deps.env` inside a call, never at import time.
 
-import { sha256 as sha256Bytes, type verifyAssertion, type verifyAttestation } from './attest.ts';
+import { AttestError, sha256 as sha256Bytes, type verifyAssertion, type verifyAttestation } from './attest.ts';
 import {
   clientIp,
   errorName,
@@ -155,6 +155,12 @@ export function attestMode(raw: string | undefined): AttestMode {
 }
 
 /** A key ID is the base64 of a SHA-256: 43 characters and one pad. */
+/** The verifier's fixed code for a refusal; for anything else, the class name
+ * only (a library's message can quote the bytes it choked on). */
+function rejectionReason(error: unknown): string {
+  return error instanceof AttestError ? error.code : errorName(error);
+}
+
 const KEY_ID_PATTERN = /^[A-Za-z0-9+/\-_]{43}=$/;
 const MAX_ATTESTATION_CHARS = 16_000;
 const MAX_ASSERTION_CHARS = 4_000;
@@ -210,9 +216,9 @@ export async function checkAssertion(
 
   let counter: number;
   try {
-    if (!row) throw new Error('unknown key id');
+    if (!row) throw new AttestError('unknown_key_id');
     // The key is bound to the install it attested under.
-    if (row.install_id !== caller.install) throw new Error('key belongs to another install');
+    if (row.install_id !== caller.install) throw new AttestError('key_bound_to_other_install');
     ({ counter } = await deps.verifyAssertion({
       assertion: assertionHeader,
       clientDataHash: await sha256Bytes(bodyBytes),
@@ -221,7 +227,7 @@ export async function checkAssertion(
       previousCounter: row.counter,
     }));
   } catch (error) {
-    logError(tag, { event: 'assertion_rejected', user: caller.tag, message: String(error) });
+    logError(tag, { event: 'assertion_rejected', user: caller.tag, reason: rejectionReason(error) });
     throw new WsieError('attest_failed', 'assertion rejected');
   }
 
@@ -299,7 +305,7 @@ export async function registerKey(
     verified = await deps.verifyAttestation({ keyId, attestation, clientDataHash, now });
   } catch (error) {
     // The failed step never goes back to the caller: naming it helps a forger.
-    logError(tag, { event: 'attestation_rejected', user: caller.tag, message: String(error) });
+    logError(tag, { event: 'attestation_rejected', user: caller.tag, reason: rejectionReason(error) });
     throw new WsieError('attest_failed', 'attestation rejected');
   }
 

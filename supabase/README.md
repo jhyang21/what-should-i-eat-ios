@@ -26,8 +26,9 @@ Both functions fail closed: if the rate limiter cannot answer, the request is `u
 
 ### Errors
 
-One shape for every failure: `{ "error": "<code>" }`. The one exception is `OPTIONS`, which gets an empty 204 and no
-CORS headers (the app is not a browser).
+One shape for every failure: `{ "error": "<code>" }`. The server's log line for the request also names the check that
+failed (`detail`); the caller never sees it. Only the native app calls these functions, so there is no CORS: `OPTIONS`
+is a `bad_request` like any other method but POST.
 
 | Code             | Status | When                                                                                                                                                                                                |
 | ---------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

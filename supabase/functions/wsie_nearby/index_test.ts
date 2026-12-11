@@ -16,7 +16,7 @@ import {
   YELP_DAILY_CAP_DEFAULT,
 } from './index.ts';
 import { type AttestKeyRow, ATTESTS_PER_HOUR } from '../_shared_wsie/guard.ts';
-import { APP_IDS, sha256 } from '../_shared_wsie/attest.ts';
+import { APP_IDS, AttestError, sha256 } from '../_shared_wsie/attest.ts';
 import { hmacHex } from '../_shared_wsie/http.ts';
 import { captureLogs, type RateCall } from '../_shared_wsie/testing.ts';
 import yelpFixture from './fixtures/yelp_search_pho.json' with { type: 'json' };
@@ -196,11 +196,20 @@ function endlessBody(chunk = 8 * 1024) {
 // Method and body
 // ---------------------------------------------------------------------------
 
-Deno.test('OPTIONS is answered bare, with no CORS grant', async () => {
+Deno.test('OPTIONS is a bad request with no CORS grant: only the native app calls this', async () => {
   const { deps } = makeDeps();
   const response = await handleRequest(new Request('http://localhost/', { method: 'OPTIONS' }), deps);
-  assertEquals(response.status, 204);
+  assertEquals(response.status, 400);
+  assertEquals(await response.json(), { error: 'bad_request' });
   assertEquals(response.headers.get('access-control-allow-origin'), null);
+});
+
+Deno.test('the failed check is logged as detail but never sent to the caller', async () => {
+  const { result: { response, json }, logs } = await captureLogs(() => call(searchBody({ lat: 91 })));
+  assertEquals(response.status, 400);
+  assertEquals(json, { error: 'bad_request' });
+  assertStringIncludes(logs, '"code":"bad_request"');
+  assertStringIncludes(logs, '"detail":"lat"');
 });
 
 Deno.test('GET is a bad request', async () => {
@@ -958,18 +967,38 @@ Deno.test('a key id nobody registered, or one of the wrong shape, is refused', a
 });
 
 Deno.test('an assertion the verifier rejects moves no counter and reaches no Yelp', async () => {
-  const { response, calls, keys } = await call(
-    searchBody(),
-    {
-      attestMode: 'enforce',
-      attestKeys: [storedKey()],
-      verifyAssertion: () => Promise.reject(new Error('counter_replayed')),
-    },
-    ASSERTION_HEADERS,
+  const { result: { response, calls, keys }, logs } = await captureLogs(() =>
+    call(
+      searchBody(),
+      {
+        attestMode: 'enforce',
+        attestKeys: [storedKey()],
+        verifyAssertion: () => Promise.reject(new AttestError('counter_replayed')),
+      },
+      ASSERTION_HEADERS,
+    )
   );
   assertEquals(response.status, 401);
   assertEquals(keys.get(VALID_KEY_ID)!.counter, 3);
   assertEquals(calls.yelp.length, 0);
+  assertStringIncludes(logs, '"reason":"counter_replayed"');
+});
+
+Deno.test('a library error inside the verifier is logged by class name, not message', async () => {
+  const { result: { response }, logs } = await captureLogs(() =>
+    call(
+      searchBody(),
+      {
+        attestMode: 'enforce',
+        attestKeys: [storedKey()],
+        verifyAssertion: () => Promise.reject(new TypeError(`bad byte near ${INSTALL}`)),
+      },
+      ASSERTION_HEADERS,
+    )
+  );
+  assertEquals(response.status, 401);
+  assertStringIncludes(logs, '"reason":"TypeError"');
+  assertFalse(logs.includes('bad byte'), `log leaked the library message: ${logs}`);
 });
 
 Deno.test('a key store that will not answer is an outage, not a forgery', async () => {
@@ -1118,7 +1147,7 @@ Deno.test('a stale timestamp is refused without reaching the verifier', async ()
 
 Deno.test('an attestation the verifier rejects stores nothing', async () => {
   const { response, keys } = await call(registration(), {
-    verifyAttestation: () => Promise.reject(new Error('bad_aaguid')),
+    verifyAttestation: () => Promise.reject(new AttestError('bad_aaguid')),
   });
   assertEquals(response.status, 401);
   assertEquals(keys.size, 0);

@@ -11,9 +11,11 @@ addresses or ratings.
 - The function is deployed and `YELP_API_KEY` and `WSIE_IP_HASH_KEY` are set.
 - `WSIE_ATTEST_MODE` is `grace` or `off`. The script sends no App Attest assertion, so `enforce` refuses every call with
   `attest_failed`.
-- Each dish costs up to four Yelp calls, so a full run of 32 dishes costs at most 86. That is more than half of the
-  default global budget of 150 Yelp calls a UTC day (`WSIE_YELP_DAILY_CAP`), which real users share. Use `--id` to run a
-  few, or run the full set on a day with no users. Once the budget is spent, every call answers `upstream`.
+- The function makes one Yelp call per term and stops at the first term that finds places, so a run costs at most the
+  number of terms across the ladders it sends; the script prints that figure before it starts (86 for the full set
+  today). That is more than half of the default global budget of 150 Yelp calls a UTC day (`WSIE_YELP_DAILY_CAP`), which
+  real users share. Use `--id` to run a few, or run the full set on a day with no users. Once the budget is spent, every
+  call answers `upstream`.
 
 ## Run
 

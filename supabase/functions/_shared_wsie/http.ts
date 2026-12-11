@@ -43,12 +43,19 @@ function errorResponse(code: ErrorCode): Response {
   return response;
 }
 
-/** The thrown form of an error code, so validation can bail from any depth. */
+/**
+ * The thrown form of an error code, so validation can bail from any depth.
+ * `detail` says which check failed. It goes into the server's log line, never
+ * to the caller, so it must be a fixed string or a field name: never a value
+ * from the request, the database or Yelp.
+ */
 export class WsieError extends Error {
   readonly code: ErrorCode;
+  readonly detail: string | undefined;
   constructor(code: ErrorCode, detail?: string) {
     super(detail ?? code);
     this.code = code;
+    this.detail = detail;
   }
 }
 
@@ -68,7 +75,7 @@ export function errorName(error: unknown): string {
 
 /**
  * The shell of every wsie_ function: POST only, any thrown error answered
- * with the `{ error }` envelope, and one log line per request whatever
+ * with the `{ error }` envelope (its detail logged, never sent), and one log line per request whatever
  * happens. `handle` adds to `fields` what that line should carry. Nothing it
  * adds may hold coordinates, terms, the raw install ID, an IP or a key.
  */
@@ -81,20 +88,20 @@ export async function servePost(
   const startedAt = Date.now();
   let response: Response;
   try {
-    if (req.method === 'OPTIONS') {
-      response = new Response(null, { status: 204 });
-    } else {
-      if (req.method !== 'POST') throw new WsieError('bad_request', 'method');
-      response = await handle(fields);
-    }
+    // OPTIONS too: only the native app calls these functions, and it sends no
+    // CORS preflight.
+    if (req.method !== 'POST') throw new WsieError('bad_request', 'method');
+    response = await handle(fields);
   } catch (error) {
-    if (!(error instanceof WsieError)) {
+    if (error instanceof WsieError) {
+      fields.code = error.code;
+      if (error.detail !== undefined) fields.detail = error.detail;
+    } else {
       // Only the error's class name: a message could carry request content.
       logError(tag, { event: 'unhandled', error: errorName(error) });
+      fields.code = 'upstream';
     }
-    const code = error instanceof WsieError ? error.code : 'upstream';
-    fields.code = code;
-    response = errorResponse(code);
+    response = errorResponse(fields.code as ErrorCode);
   }
   log(tag, { ms: Date.now() - startedAt, status: response.status, ...fields });
   return response;

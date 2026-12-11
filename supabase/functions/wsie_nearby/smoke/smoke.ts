@@ -18,7 +18,7 @@
 interface Ladder {
   id: string;
   terms: string[];
-  qualifier?: string;
+  qualifiers?: string[];
 }
 
 // The same shape the app builds from the catalogue: the dish's own name
@@ -42,7 +42,7 @@ const LADDERS: Ladder[] = [
   { id: 'xiao-long-bao', terms: ['xiao long bao', 'soup dumplings', 'dumplings', 'chinese'] },
   { id: 'mapo-tofu', terms: ['mapo tofu', 'sichuan', 'chinese'] },
   { id: 'falafel-wrap', terms: ['falafel', 'middle eastern', 'mediterranean'] },
-  { id: 'chicken-shawarma', terms: ['chicken shawarma', 'shawarma', 'middle eastern'], qualifier: 'halal' },
+  { id: 'chicken-shawarma', terms: ['chicken shawarma', 'shawarma', 'middle eastern'], qualifiers: ['halal'] },
   { id: 'gyro', terms: ['gyro', 'greek'] },
   { id: 'carbonara', terms: ['carbonara', 'pasta', 'italian'] },
   { id: 'lasagna', terms: ['lasagna', 'italian'] },
@@ -52,7 +52,7 @@ const LADDERS: Ladder[] = [
   { id: 'caesar-salad', terms: ['caesar salad', 'salad'] },
   { id: 'avocado-toast', terms: ['avocado toast', 'brunch', 'breakfast'] },
   { id: 'pancakes', terms: ['pancakes', 'breakfast'] },
-  { id: 'bagel-lox', terms: ['bagel and lox', 'bagels'], qualifier: 'kosher' },
+  { id: 'bagel-lox', terms: ['bagel and lox', 'bagels'], qualifiers: ['kosher'] },
   { id: 'injera', terms: ['injera', 'ethiopian'] },
   { id: 'arepa', terms: ['arepas', 'venezuelan', 'latin american'] },
   { id: 'jollof-rice', terms: ['jollof rice', 'west african', 'african'] },
@@ -100,6 +100,11 @@ if (import.meta.main) {
     Deno.exit(1);
   }
 
+  // The function makes one Yelp call per rung and stops at the first rung
+  // that finds places, so a ladder costs at most its own length.
+  const ceiling = ladders.reduce((sum, ladder) => sum + ladder.terms.length, 0);
+  console.log(`${ladders.length} ladders, at most ${ceiling} Yelp calls`);
+
   const endpoint = `${base.replace(/\/+$/, '')}/wsie_nearby`;
   const rungs = new Map<string, number>();
   let failures = 0;
@@ -112,7 +117,7 @@ if (import.meta.main) {
       lat: args.lat,
       lng: args.lng,
       terms: ladder.terms,
-      ...(ladder.qualifier ? { qualifiers: [ladder.qualifier] } : {}),
+      ...(ladder.qualifiers ? { qualifiers: ladder.qualifiers } : {}),
     };
     const started = Date.now();
     let row: string;
