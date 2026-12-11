@@ -134,17 +134,18 @@ def peel_once(text, wrappers):
     return None
 
 
-def lookup(synonyms, wrappers, typed):
+def lookup(synonyms, wrappers, typed, after_peel=False):
     """Spec steps 1, 2 and 4 on one entry or part: (entry, text). entry is the synonym hit or None; text is the term hit
-    or, on a miss, where the lookups stopped."""
+    or, on a miss, where the lookups stopped. A preset term is a hit only before any peel; after_peel says typed is
+    already the result of one."""
     text = fold(typed)
     while True:
-        if len(text) >= 2 and text in synonyms:
+        if len(text) >= 2 and text in synonyms and not (after_peel and "preset" in synonyms[text]):
             return synonyms[text], text
         peeled = peel_once(text, wrappers)
         if peeled is None:
             return None, text
-        text = peeled
+        text, after_peel = peeled, True
 
 
 def entry_parts(synonyms, wrappers, separators, typed):
@@ -514,12 +515,14 @@ def check_peeled_terms(shipped, wrappers):
     entry differed from the term it would peel to, "nut allergy" and "nut"
     (say) would filter differently, and a later data edit could make a typed
     phrase change meaning with no error anywhere. A peel only shortens the
-    text, so the lookup below never comes back to the term itself."""
+    text, so the lookup below never comes back to the term itself. The peeled
+    form is looked up as after a peel, so a term such as "veg free" may mean
+    something other than the preset term it peels to."""
     for term, entry in sorted(shipped.items()):
         peeled = peel_once(term, wrappers)
         if peeled is None:
             continue
-        hit, target = lookup(shipped, wrappers, peeled)
+        hit, target = lookup(shipped, wrappers, peeled, after_peel=True)
         if hit is not None and hit != entry:
             err("synonyms.json", f"term {term!r} {json.dumps(entry)} peels to {target!r} "
                                  f"{json.dumps(hit)}; a wrapper word must not change the meaning")

@@ -74,9 +74,9 @@ def add_unused_fixture_ingredient(t):
     t["ingredientsFixture"] = dict(sorted(t["ingredientsFixture"].items()))
 
 
-def no_kosher(t):
-    """NT03 with the custom entry "no kosher" in place of the kosher preset."""
-    row(t, "NT03")["session"] = {"custom": ["no kosher"]}
+def custom_kosher(t):
+    """NT03 with the custom entry "kosher" in place of the kosher preset."""
+    row(t, "NT03")["session"] = {"custom": ["kosher"]}
 
 
 # (name, script, change): the script must exit 1 with no traceback.
@@ -207,12 +207,24 @@ FAULTS = [
         dict(row(t, "CU114")["expect"]["notices"][0])), "not one per distinct missing part"),
     ("repeated_notice", "recompute", lambda t: row(t, "CU114")["expect"]["notices"].append(
         dict(row(t, "CU114")["expect"]["notices"][0])), "CU114: notices"),
+    # A peel never stops at a preset term (custom entries step 2, A36).
+    ("preset_after_peel", "validate", lambda t: row(t, "EC26").update(expect={"parts": [
+        {"part": "no vegan", "entryCheck": "recognised", "term": "vegan"}]}), "row EC26: entry check"),
+    ("preset_after_peel", "recompute", lambda t: row(t, "CU125")["expect"].update(
+        passes=False, failedBy=["custom:no veg"], notices=None, disclosures=["disclosure.typical"]),
+     "CU125: passes"),
 ]
 
 
 def peel_changes_meaning(s):
     """A shipped term with a wrapper word that means something other than its peeled form."""
     next(e for e in s["synonyms"] if e["term"] == "egg allergy")["classes"] = ["fish"]
+
+
+def peel_to_preset_term(s):
+    """A shipped term that peels to a preset term: the preset term never resolves after a peel (A36), so the
+    term may mean something else."""
+    s["synonyms"].append({"term": "veg free", "ingredients": [], "classes": ["gluten"]})
 
 
 def add_prefix_allergic(words):
@@ -226,6 +238,7 @@ def add_prefix_allergic(words):
 # The texts make each case fail or pass for the planted reason.
 SYNONYM_CASES = [
     ("peel_changes_meaning", "validate", None, peel_changes_meaning, 1, "must not change the meaning", None),
+    ("peel_to_preset_term", "validate", None, peel_to_preset_term, 0, "OK", "must not change the meaning"),
     ("shipped_without_wrappers", "validate", None, lambda s: s.pop("wrappers", None), 1, "no wrappers", None),
     ("shipped_without_wrappers", "recompute", None, lambda s: s.pop("wrappers", None), 1, "no wrappers", None),
     ("shipped_wrappers_read", "recompute", None, lambda s: s["wrappers"]["prefixes"].remove("allergic to"),
@@ -254,8 +267,8 @@ GOOD = [
     ("table_as_shipped_validate", "validate", None),
     ("table_as_shipped_recompute", "recompute", None),
     ("table_as_shipped_lint", "lint", None),
-    ("nt03_no_kosher_validate", "validate", no_kosher),
-    ("nt03_no_kosher_recompute", "recompute", no_kosher),
+    ("nt03_custom_kosher_validate", "validate", custom_kosher),
+    ("nt03_custom_kosher_recompute", "recompute", custom_kosher),
 ]
 
 

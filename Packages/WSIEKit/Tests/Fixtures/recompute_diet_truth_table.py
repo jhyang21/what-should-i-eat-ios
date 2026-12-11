@@ -228,14 +228,16 @@ def claims(v, dish):
 
 
 def resolve(words, typed):
-    """Return (hit, text) for one custom entry: hit is None on a miss; text is the term or the peeled text."""
+    """Return (hit, text) for one custom entry: hit is None on a miss; text is the term or the peeled text.
+
+    A term that carries a preset is a hit only on the text before any peel."""
     synonyms, wrappers, _ = words
-    text = fold(typed)
+    text, peeled = fold(typed), False
     while text is not None:
         hit = synonyms.get(text) if len(text) >= 2 else None
-        if hit is not None:
+        if hit is not None and not (peeled and "preset" in hit):
             return hit, text
-        last, text = text, peel(text, wrappers)
+        last, text, peeled = text, peel(text, wrappers), True
     return None, last
 
 
