@@ -103,6 +103,10 @@ class Flags(unittest.TestCase):
         "x.frame(width: 1e2)",
         "func f(gap: CGFloat = 12) {}",
         "if items.count > 3 { }",
+        "#colorLiteral(red: 1, green: 0, blue: 0, alpha: 1)",
+        "let f = UIFont.systemFont(ofSize: size)",
+        "let a = Animation.default",
+        "let t = AnyTransition.opacity",
         "DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { }",
         "try await Task.sleep(nanoseconds: 300_000_000)",
         "private static let delay = 0.3\nfunc f() async { try? await Task.sleep(for: .seconds(Self.delay)) }",
@@ -158,6 +162,8 @@ class Passes(unittest.TestCase):
         ".transition(.wsieChipChange)",
         "Text(count, format: .number).wsieContentTransition(.number)",
         "store.transition(to: .next)",
+        "machine\n    .transition(to: .next)",
+        ".shadow(color: WSIEColor.shadow, radius: WSIEShadow.radius, x: .zero, y: WSIEShadow.y)",
         ".background(status == .pass ? WSIEColor.positiveFill : WSIEColor.cautionFill, in: Capsule())",
         ".overlay(alignment: .topTrailing) { check }",
         ".fill(.clear)",
@@ -304,6 +310,27 @@ class Repository(unittest.TestCase):
                 problems = lint_design.check_tour()
         self.assertTrue(any("TourID.end" in p for p in problems), problems)
 
+    def edited_registry(self, old, new):
+        registry = lint_design.TOUR_REGISTRY.read_text(encoding="utf-8")
+        self.assertIn(old, registry)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "TourRegistry.swift"
+            path.write_text(registry.replace(old, new, 1), encoding="utf-8")
+            with mock.patch.object(lint_design, "TOUR_REGISTRY", path):
+                return lint_design.check_tour()
+
+    def test_unknown_tour_page_is_caught(self):
+        problems = self.edited_registry('        .gallery("colors"),\n', '        .gallery("colors"),\n        .gallery("ghost"),\n')
+        self.assertTrue(any('"ghost"' in p for p in problems), problems)
+
+    def test_duplicate_tour_page_is_caught(self):
+        problems = self.edited_registry('        .gallery("colors"),\n', '        .gallery("colors"),\n        .gallery("colors"),\n')
+        self.assertTrue(any("listed twice" in p for p in problems), problems)
+
+    def test_drifted_page_id_prefix_is_caught(self):
+        problems = self.edited_registry('readyIdentifier: "gallery.\\(page)"', 'readyIdentifier: "page.\\(page)"')
+        self.assertTrue(any("readyIdentifier prefix" in p for p in problems), problems)
+
     def test_drifted_pinned_bar_identifier_is_caught(self):
         registry = lint_design.TOUR_REGISTRY.read_text(encoding="utf-8")
         self.assertIn('"pinned.action.bar"', registry)
@@ -313,6 +340,21 @@ class Repository(unittest.TestCase):
             with mock.patch.object(lint_design, "TOUR_REGISTRY", path):
                 problems = lint_design.check_tour()
         self.assertTrue(any("TourID.pinnedActionBar" in p for p in problems), problems)
+
+
+class Main(unittest.TestCase):
+    CHECKS = ("check_ui_imports", "check_tour", "check_waivers", "check_no_element", "check_audit_policy",
+              "check_color_pairs")
+
+    def test_each_check_fails_the_run(self):
+        for name in self.CHECKS:
+            with self.subTest(check=name), mock.patch.object(lint_design, name, return_value=["problem"]), \
+                    mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+                self.assertEqual(lint_design.main(), 1)
+
+    def test_clean_repository_passes(self):
+        with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+            self.assertEqual(lint_design.main(), 0)
 
 
 class ScanList(unittest.TestCase):
@@ -504,6 +546,10 @@ class AuditPolicy(unittest.TestCase):
         problems = self.check(policy='static let lineLimited: Set<String> = ["a.b", "c.d"]\n')
         self.assertTrue(any("no probedOnXcode" in p for p in problems), problems)
 
+    def test_empty_line_limit_enum_is_caught(self):
+        problems = self.check(policy='probedOnXcode: "27.2"\nstatic let lineLimited: Set<String> = []\n', typography="")
+        self.assertTrue(any("WSIELineLimitID not found" in p for p in problems), problems)
+
     def test_drifted_line_limited_copy_is_caught(self):
         problems = self.check(typography=self.TYPOGRAPHY.replace('"c.d"', '"e.f"'))
         self.assertTrue(any("lineLimited" in p for p in problems), problems)
@@ -515,23 +561,40 @@ class ColorPairs(unittest.TestCase):
 
     TOKENS = {
         "color": {"light": {r: "#000000" for r in (
-            "background", "surface", "textPrimary", "accentText", "pin", "onPin", "edge", "hairline")}},
+            "background", "surface", "textPrimary", "textSecondary", "accentText", "pin", "onPin", "selected",
+            "onSelected", "edge", "hairline")}},
         "contrastGrounds": {"page": ["background", "surface"], "decorative": [{"color": "hairline", "reason": "r"}]},
         "contrastEdges": {"edges": [{"edge": "edge", "fills": ["surface"], "around": ["background"]}]},
         "contrastPairs": [
             {"fg": "textPrimary", "bg": "background", "kind": "text"},
             {"fg": "textPrimary", "bg": "surface", "kind": "text"},
             {"fg": "accentText", "bg": "background", "kind": "text"},
+            {"fg": "textSecondary", "bg": "background", "kind": "text"},
+            {"fg": "textSecondary", "bg": "surface", "kind": "text"},
+            {"fg": "edge", "bg": "background", "kind": "ui"},
+            {"fg": "edge", "bg": "surface", "kind": "ui"},
         ],
     }
     PIN_CLAIM = {"fg": "onPin", "bg": "pin", "kind": "text", "views": ["Pin"]}
 
-    def check(self, source, claim=False):
-        tokens = dict(self.TOKENS, contrastPairs=self.TOKENS["contrastPairs"] + ([self.PIN_CLAIM] if claim else []))
+    # The review's probe: text in a child view sits on its parent's fill.
+    PROBE = (
+        "struct ProbeOuter: View { var body: some View {\n"
+        "    HStack { Text(\"Picked\").wsieText(.body, color: WSIEColor.onSelected); ProbeInner() }\n"
+        "        .padding(WSIESpace.s4).background(WSIEColor.selected) } }\n"
+        "struct ProbeInner: View { var body: some View {\n"
+        "    Text(\"detail\").wsieText(.body, color: WSIEColor.textSecondary) } }\n"
+    )
+    PROBE_CLAIM = {"fg": "onSelected", "bg": "selected", "kind": "text", "views": ["ProbeOuter"]}
+
+    def check(self, source, claim=False, extra=(), design=True):
+        pairs = self.TOKENS["contrastPairs"] + ([self.PIN_CLAIM] if claim else []) + list(extra)
+        tokens = dict(self.TOKENS, contrastPairs=pairs)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "View.swift"
             path.write_text(source, encoding="utf-8")
-            return lint_design.check_color_pairs(tokens, [path])
+            design_dir = Path(tmp) if design else Path(tmp) / "WSIEDesign"
+            return lint_design.check_color_pairs(tokens, [path], design_dir=design_dir)
 
     def test_repository_pairs_are_declared(self):
         self.assertEqual(lint_design.check_color_pairs(), [])
@@ -571,6 +634,111 @@ class ColorPairs(unittest.TestCase):
     def test_stale_claim_is_caught(self):
         problems = self.check("struct Pin: View { var body: some View { Text(n).wsieText(s) } }\n", claim=True)
         self.assertTrue(any("no longer draws it" in p for p in problems), problems)
+
+    def test_claim_on_a_ground_the_view_does_not_draw_is_caught(self):
+        claim = {"fg": "onPin", "bg": "selected", "kind": "text", "views": ["Pin"]}
+        source = ("struct Pin: View { var body: some View {\n"
+                  "Text(n).wsieText(s, color: WSIEColor.onPin).background(WSIEColor.pin, in: Circle()) } }\n")
+        problems = self.check(source, extra=[claim, dict(claim, fg="textPrimary", bg="pin")])
+        self.assertTrue(any("claims onPin only on grounds" in p for p in problems), problems)
+
+    def test_claim_too_weak_for_text_is_caught(self):
+        claim = dict(self.PIN_CLAIM, kind="ui")
+        source = ("struct Pin: View { var body: some View {\n"
+                  "Text(n).wsieText(s, color: WSIEColor.onPin).background(WSIEColor.pin, in: Circle()) } }\n")
+        problems = self.check(source, extra=[claim])
+        self.assertTrue(any("too weak for text" in p for p in problems), problems)
+
+    def test_symbol_takes_a_ui_pair(self):
+        claim = dict(self.PIN_CLAIM, kind="ui")
+        source = ("struct Pin: View { var body: some View {\n"
+                  "WSIESymbol(n, style: s, color: WSIEColor.onPin).background(WSIEColor.pin, in: Circle()) } }\n")
+        self.assertEqual(self.check(source, extra=[claim]), [])
+
+    def test_text_needs_a_text_pair_on_the_page(self):
+        tokens_pairs = [{"fg": "onPin", "bg": g, "kind": "ui"} for g in ("background", "surface")]
+        source = "struct A: View { var body: some View { Text(x).wsieText(s, color: WSIEColor.onPin) } }\n"
+        self.assertTrue(self.check(source, extra=tokens_pairs))
+        symbol = "struct A: View { var body: some View { WSIESymbol(n, style: s, color: WSIEColor.onPin) } }\n"
+        self.assertEqual(self.check(symbol, extra=tokens_pairs), [])
+
+    def test_claim_by_a_view_that_draws_nothing_is_caught(self):
+        problems = self.check("struct A: View { var body: some View { Text(x).wsieText(s) } }\n",
+                              extra=[dict(self.PIN_CLAIM, views=["Ghost"])])
+        self.assertTrue(any("Ghost, which draws no color" in p for p in problems), problems)
+
+    def test_press_style_reshaped_is_caught(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "PressStyle.swift"
+            path.write_text("struct WSIEPressBody {}\n", encoding="utf-8")
+            with mock.patch.object(lint_design, "PRESS_FILE", path):
+                problems = self.check("struct A: View { var body: some View { Text(x).wsieText(s) } }\n")
+        self.assertTrue(any("press_surfaces" in p for p in problems), problems)
+
+    def test_child_text_on_a_parent_fill_is_caught(self):
+        problems = self.check(self.PROBE, extra=[self.PROBE_CLAIM])
+        self.assertTrue(any("ProbeOuter" in p and "textSecondary" in p and "ProbeInner" in p for p in problems), problems)
+
+    def test_child_text_passes_when_the_parent_names_its_pair(self):
+        claim = {"fg": "textSecondary", "bg": "selected", "kind": "text", "views": ["ProbeOuter"]}
+        self.assertEqual(self.check(self.PROBE, extra=[self.PROBE_CLAIM, claim]), [])
+
+    def test_grandchild_text_is_caught(self):
+        source = self.PROBE.replace("ProbeInner()", "ProbeMiddle()") + (
+            "struct ProbeMiddle: View { var body: some View { VStack { ProbeInner() } } }\n")
+        problems = self.check(source, extra=[self.PROBE_CLAIM])
+        self.assertTrue(any("ProbeOuter" in p and "textSecondary" in p for p in problems), problems)
+
+    def test_child_with_its_own_fill_checks_itself(self):
+        source = (
+            "struct Outer: View { var body: some View {\n"
+            "    HStack { Text(x).wsieText(s, color: WSIEColor.onSelected); Pin() }.background(WSIEColor.selected) } }\n"
+            "struct Pin: View { var body: some View {\n"
+            "    Text(n).wsieText(s, color: WSIEColor.onPin).background(WSIEColor.pin, in: Circle()) } }\n"
+        )
+        outer = {"fg": "onSelected", "bg": "selected", "kind": "text", "views": ["Outer"]}
+        self.assertEqual(self.check(source, claim=True, extra=[outer]), [])
+
+    BOX = (
+        "struct Box<Content: View>: View {\n"
+        "    let content: Content\n"
+        "    var body: some View { content.background(WSIEColor.selected) } }\n"
+    )
+    BOX_CLAIM = {"fg": "onSelected", "bg": "selected", "kind": "text", "views": ["Box"]}
+
+    def test_content_passed_to_a_filled_view_is_caught(self):
+        source = self.BOX + (
+            "struct Screen: View { var body: some View {\n"
+            "    VStack { Box { Text(x).wsieText(s, color: WSIEColor.onSelected)\n"
+            "        Text(y).wsieText(s, color: WSIEColor.textSecondary) }\n"
+            "    Text(z).wsieText(s, color: WSIEColor.accentText) } } }\n"
+        )
+        problems = self.check(source, extra=[self.BOX_CLAIM])
+        self.assertTrue(any("Box" in p and "textSecondary" in p for p in problems), problems)
+        self.assertFalse(any("Box" in p and "accentText" in p for p in problems), problems)
+
+    def test_custom_view_passed_as_content_is_caught(self):
+        source = self.BOX + (
+            "struct Screen: View { var body: some View { Box(content: Detail()) } }\n"
+            "struct Detail: View { var body: some View { Text(x).wsieText(s, color: WSIEColor.textSecondary) } }\n"
+        )
+        problems = self.check(source, extra=[self.BOX_CLAIM])
+        self.assertTrue(any("Box" in p and "textSecondary" in p and "Detail" in p for p in problems), problems)
+
+    def test_labeled_trailing_closure_counts_as_content(self):
+        source = self.BOX + (
+            "struct Screen: View { var body: some View {\n"
+            "    Box { EmptyView() } label: { Text(y).wsieText(s, color: WSIEColor.textSecondary) } } }\n"
+        )
+        problems = self.check(source, extra=[self.BOX_CLAIM])
+        self.assertTrue(any("Box" in p and "textSecondary" in p for p in problems), problems)
+
+    def test_fill_outside_the_design_module_is_caught(self):
+        source = ("struct Pin: View { var body: some View {\n"
+                  "Text(n).wsieText(s, color: WSIEColor.onPin).background(WSIEColor.pin, in: Circle()) } }\n")
+        problems = self.check(source, claim=True, design=False)
+        self.assertTrue(any("outside WSIEDesign" in p for p in problems), problems)
+        self.assertEqual(self.check(source, claim=True), [])
 
     def test_allow_comment_skips_a_line(self):
         source = "struct A: View { var body: some View { Text(x).wsieText(s, color: WSIEColor.accentText) // design-lint: allow r\n } }\n"

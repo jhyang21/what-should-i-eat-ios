@@ -580,7 +580,14 @@ These rules are enforced by checks, not by review.
     page grounds (`contrastGrounds.page`) or on a fill around it, a
     `.background` or `.fill` a pair does not name the view in (`views`), or
     a stroke that is not an edge in `contrastEdges` or a decorative ground;
-    and a `views` claim the view no longer draws;
+    and a `views` claim the view no longer draws. A fill other than the
+    page grounds is drawn only in WSIEDesign. Text and symbols that sit on
+    such a fill count as the filled view's: those of each custom view it
+    shows (and theirs, down to a view with a fill of its own), and, when it
+    takes views from its caller (a generic `View` parameter, a view builder
+    or `AnyView`), those inside every call of it. The filled view names
+    each of those pairs in `views`, so a child's color on a parent's fill
+    is checked like the parent's own;
   - a figure and its unit joined by a plain space in copy (section 6);
   - diet claim words in copy (section 2, Diet note);
   - a line of gallery code outside a `#if DEBUG` block (one block or several per file),

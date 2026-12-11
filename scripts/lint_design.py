@@ -335,16 +335,22 @@ def chain_end(code, index):
 
 
 def groups_after(code, start):
-    """The bracketed argument list and trailing closures right after `start`."""
+    """(text, end): the bracketed argument list and trailing closures right
+    after `start`, joined, and the index just past the last of them."""
     i, parts = start, []
     while True:
-        while i < len(code) and code[i] in " \t":
-            i += 1
-        if i >= len(code) or code[i] not in "({":
-            return " ".join(parts)
-        body = argument_after(code, i + 1, whole_call=True)
+        j = i
+        while j < len(code) and code[j] in " \t":
+            j += 1
+        # A labeled trailing closure: `} action: {`.
+        label = re.compile(r"\s*\w+\s*:\s*(?=\{)").match(code, j) if parts else None
+        if label:
+            j = label.end()
+        if j >= len(code) or code[j] not in "({":
+            return " ".join(parts), i
+        body = argument_after(code, j + 1, whole_call=True)
         parts.append(body)
-        i += len(body) + 2
+        i = j + len(body) + 2
 
 
 def may_hold_text(code, index):
@@ -355,7 +361,7 @@ def may_hold_text(code, index):
         return True
     start, end = chain_start(code, index), chain_end(code, index)
     for match in CONTENT_CALL.finditer(code, start, end):
-        content = groups_after(code, match.end())
+        content, _ = groups_after(code, match.end())
         names = re.findall(r"(?<![\w.])([A-Za-z_]\w*)\b(?!\s*:(?!:))", content)
         if any(name not in TEXT_FREE_NAMES for name in names):
             return True
@@ -503,7 +509,6 @@ def lint_file(path, others=()):
     raw_lines = raw.splitlines()
     strings = []
     code = blank_strings_and_comments(raw, strings)
-    code_lines = code.split("\n")
     problems = []
 
     def allowed(line_no):
@@ -948,7 +953,7 @@ def press_surfaces(code):
 
 
 def color_uses(path, surfaces):
-    """[(scope, role, use, line)] where use is text, mark, fill or edge."""
+    """[(scope, role, use, line, index)] where use is text, mark, fill or edge."""
     raw = path.read_text(encoding="utf-8")
     code = blank_strings_and_comments(raw)
     raw_lines = raw.splitlines()
@@ -962,7 +967,7 @@ def color_uses(path, surfaces):
             return
         scope = scope_of(found, index, fallback)
         if scope != PRESS_BODY:
-            uses.append((scope, role, use, line_no))
+            uses.append((scope, role, use, line_no, index))
 
     code_lines = code.split("\n")
     for match in COLOR_TOKEN.finditer(code):
@@ -983,7 +988,13 @@ def color_uses(path, surfaces):
     return uses
 
 
-def check_color_pairs(tokens=None, files=None):
+VIEW_USE = re.compile(r"\b([A-Z]\w*)\s*(?:\.\s*init\s*)?[({]")
+# A struct that takes views from its caller: a generic View parameter, a
+# view builder or a type-erased view.
+TAKES_CONTENT = re.compile(r"<[^>{]*:\s*View\b|@ViewBuilder\b|\bAnyView\b")
+
+
+def check_color_pairs(tokens=None, files=None, design_dir=None):
     """Every color a view draws is a declared pair (tokens.json), so the
     contrast math in gen_tokens.py covers what ships:
 
@@ -992,8 +1003,14 @@ def check_color_pairs(tokens=None, files=None):
       - a view that draws its own non-page fill (a pin, a diet box, a primary
         button) names itself in the `views` of each pair it draws, and every
         such fill is in one of those pairs;
+      - such a fill is drawn only in WSIEDesign;
+      - text and symbols that sit on such a fill count as the filled view's:
+        those of the custom views it shows (and theirs, down to a view with a
+        fill of its own), and, when it takes content from its caller, those
+        inside each call of it. The filled view names their pairs too;
       - an edge is an edge in contrastEdges or a decorative color;
       - every `views` entry is a view that still draws that pair."""
+    design_dir = DESIGN_DIR if design_dir is None else design_dir
     if tokens is None:
         tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
     if files is None:
@@ -1016,18 +1033,68 @@ def check_color_pairs(tokens=None, files=None):
                         "update press_surfaces in lint_design.py so press fills stay checked")
         surfaces = {}
 
-    views = {}
+    views, spans, homes = {}, {}, {}
     for path in files:
         where = path.relative_to(ROOT).as_posix() if ROOT in path.parents else path.name
-        for scope, role, use, line_no in color_uses(path, surfaces):
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+        for name, start, end in scopes(code):
+            header = code[code.rfind("struct", 0, start):start]
+            spans[name] = (code, start, end, bool(TAKES_CONTENT.search(header + code[start:end])))
+            homes[name] = path
+        for scope, role, use, line_no, index in color_uses(path, surfaces):
             if role in roles:
-                views.setdefault(scope, []).append((role, use, f"{where}:{line_no}"))
+                views.setdefault(scope, []).append((role, use, f"{where}:{line_no}", path, index))
+
+    def own_fills(scope):
+        return {role for role, use, *_ in views.get(scope, ()) if use == "fill"} - page - decorative
+
+    def shown_views(code, start, end):
+        return {m.group(1) for m in VIEW_USE.finditer(code, start, end) if m.group(1) in spans}
+
+    def inherited(children, seen):
+        """Text and symbol uses of `children` and their own children, down to
+        a view with a fill of its own (its text sits on that fill)."""
+        found = []
+        for child in sorted(children - seen):
+            seen.add(child)
+            if own_fills(child):
+                continue
+            found += [(role, use, f"{where} (in {child})") for role, use, where, *_ in views.get(child, ())
+                      if use in COVERS]
+            code, start, end, _ = spans[child]
+            found += inherited(shown_views(code, start, end), seen)
+        return found
+
+    hosted = {}
+    for scope in sorted(views):
+        if not own_fills(scope) or scope not in spans:
+            continue
+        home = homes[scope]
+        if design_dir not in home.parents:
+            where = home.relative_to(ROOT).as_posix() if ROOT in home.parents else home.name
+            problems.append(f"{where}: {scope} fills with {', '.join(sorted(own_fills(scope)))} outside WSIEDesign; "
+                            "move the filled view into WSIEDesign")
+        code, start, end, takes_content = spans[scope]
+        children = shown_views(code, start, end) - {scope}
+        extra = []
+        if takes_content:
+            # Each call of the view: its arguments and trailing closures.
+            for other, (other_code, other_start, other_end, _) in spans.items():
+                for call in re.finditer(rf"\b{scope}\s*(?=[({{])", other_code[:other_end]):
+                    if call.start() < other_start or other == scope:
+                        continue
+                    _, stop = groups_after(other_code, call.end())
+                    extra += [(role, use, where) for role, use, where, _, index in views.get(other, ())
+                              if use in COVERS and call.end() <= index < stop]
+                    children |= shown_views(other_code, call.end(), stop) - {scope}
+        hosted[scope] = extra + inherited(children, {scope})
 
     def kinds(fg, bg, claimed_by=None):
         return {p["kind"] for p in pairs if p["fg"] == fg and p["bg"] == bg
                 and (claimed_by is None or claimed_by in p.get("views", []))}
 
     for scope, used in sorted(views.items()):
+        used = [(role, use, where) for role, use, where, *_ in used] + hosted.get(scope, [])
         fills = {role for role, use, _ in used if use == "fill"}
         own = fills - page - decorative
         claims = [p for p in pairs if scope in p.get("views", [])]
