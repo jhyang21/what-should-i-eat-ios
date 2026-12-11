@@ -215,6 +215,17 @@ def fold(x):
     return "".join(c for c in x if not unicodedata.combining(c)).lower()
 
 
+# Unicode White_Space: str.isspace() also takes U+001C to U+001F, which the property leaves out.
+WHITE_SPACE = frozenset(c for c in map(chr, range(0x110000)) if c.isspace()) - frozenset(map(chr, range(0x1C, 0x20)))
+
+
+def entry_fold(x):
+    """The custom-entry fold (README "custom entries", step 1): full case folding, NFKD, drop nonspacing marks, then
+    trim White_Space and collapse inner runs to one space. Not the name matcher's fold."""
+    x = "".join(c for c in unicodedata.normalize("NFKD", x.casefold()) if unicodedata.category(c) != "Mn")
+    return " ".join(w for w in "".join(" " if c in WHITE_SPACE else c for c in x).split(" ") if w)
+
+
 @functools.cache
 def norm(x):
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9']+", " ", fold(x))).strip()
@@ -566,7 +577,7 @@ def check_dish(d, cuisine, ship, err, ledger):
             if RANK[st_full[need]] < RANK[st_full[c]]:
                 err("implied-class", f"{c!r} is {st_full[c]} but {need!r} is {st_full[need]}; every {c} is also {need} "
                     "(enums.json classImplies)")
-    # adaptable: each removal must change a status some opt-in preset reads. crossContact may name a class a removable
+    # adaptable: each removal must change the status of a class an opt-in preset excludes. crossContact may name a class a removable
     # ingredient brings (the kitchen holds the ingredient but cooks on the same grill). The status stays adaptable;
     # only an opt-in preset judges the class again after the removal, as crossContact. Every other preset fails it.
     opt_presets = [p for p in PRESETS.values() if p["adaptableAllowed"]]
@@ -576,8 +587,8 @@ def check_dish(d, cuisine, ship, err, ledger):
         if r not in flagged:
             without = statuses(dict(clean, adaptable=[{"remove": x} for x in removed if x != r]), True)
             if all(without[c] == st_full[c] for c in read):
-                err("adaptable-no-effect", f"removing {r!r} changes no status that " + ", ".join(
-                    p["id"] for p in opt_presets) + " read; another ingredient keeps its classes")
+                err("adaptable-no-effect", f"removing {r!r} changes the status of no class " + " or ".join(
+                    p["id"] for p in opt_presets) + " excludes; another ingredient keeps its classes")
     if removed and all(r in ings for r in removed):
         rest = dict(clean, ingredients=fixed, adaptable=[])
         st = statuses(rest, True)
@@ -1735,6 +1746,15 @@ def enum_errors(e, synonyms):
             out.append(f"classImplies {c}: unknown class {', '.join(sorted(({c} | set(ps)) - ids))}")
         elif c in closure[c]:
             out.append(f"classImplies {c}: implies itself")
+    seen = set()
+    for t in (s["term"] for s in synonyms):
+        if entry_fold(t) != t:
+            out.append(f"synonym {t!r}: store the term folded, {entry_fold(t)!r}; the engine looks up folded text")
+        elif len(t) < 2:
+            out.append(f"synonym {t!r}: under 2 characters; the engine never looks it up")
+        if t in seen:
+            out.append(f"synonym {t!r}: listed twice")
+        seen.add(t)
     syn = {s["term"]: set(s["classes"]) for s in synonyms}
     for t, need in GENERIC_TERMS.items():
         lack = need - syn.get(t, set())
@@ -2269,6 +2289,12 @@ def self_test():
               fs=lambda syn: [s["classes"].remove("other_animal") for s in syn if s["term"] == "pescatarian"])
     enum_case("synonym 'nuts': must map to tree_nut",
               fs=lambda syn: [s.update(classes=["peanut"]) for s in syn if s["term"] == "nuts"])
+    for term, want in (("Peanut", "store the term folded, 'peanut'"), ("jalapeño", "store the term folded, 'jalapeno'"),
+                       ("weißwurst", "store the term folded, 'weisswurst'"), ("tree  nut", "store the term folded"),
+                       ("x", "under 2 characters"), ("nuts", "listed twice")):
+        enum_case(f"synonym {term!r}: {want}", fs=lambda syn, t=term: syn.append(dict(syn[0], term=t)))
+    if entry_fold("  Wei\u00dfwurst\u3000\tJALAPE\u00d1O ") != "weisswurst jalapeno" or entry_fold("a\x1cb") != "a\x1cb":
+        failures.append("entry_fold: case folding, marks or White_Space")
     for ings, rules, equipment, want in VOCAB_BAD:
         got = vocab_errors(ings, rules, equipment)
         if not any(want in g for g in got):
