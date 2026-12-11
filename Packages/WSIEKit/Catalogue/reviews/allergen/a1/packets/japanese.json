@@ -5,7 +5,7 @@
  "dishes": [
   {
    "dish": "agedashi-tofu",
-   "fingerprint": "5cdd2db9dbe19743eb607a2deda3785762018c5d78975cfb0f3439a98bb5e5fd",
+   "fingerprint": "7b367f057dac3c5be75aad83f70c0553713616f4eebecd6fb451a82e62f2bc67",
    "record": {
     "id": "agedashi-tofu",
     "name": "Agedashi tofu",
@@ -531,7 +531,7 @@
   },
   {
    "dish": "chicken-katsu",
-   "fingerprint": "177b46c8a02055ac48dc9ffce0edf595490e89f152b7335ca61a0edfd12b0621",
+   "fingerprint": "6ea02b8610097dd965c5028952ad907dd7f466ed4e253dfc899511334e47b675",
    "record": {
     "id": "chicken-katsu",
     "name": "Chicken katsu",
@@ -585,12 +585,12 @@
     "crossContact": [
      "shellfish",
      "meat",
-     "pork"
+     "pork",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "dairy_free",
      "nut_free"
     ],
     "search": {
@@ -696,7 +696,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "contains",
     "peanut": "absent",
     "tree_nut": "absent",
@@ -1770,7 +1770,7 @@
   },
   {
    "dish": "karaage",
-   "fingerprint": "4ec22704b0b0a9112521c202031cf76faf6ee0b4a1ef3efc62aa7b8b908e6ecd",
+   "fingerprint": "749af90cb2c48a24c30e6d6861028cdc34ccc4b28d382b83aa3d5199da7b2eec",
    "record": {
     "id": "karaage",
     "name": "Karaage (Japanese fried chicken)",
@@ -1830,12 +1830,12 @@
      "fish",
      "shellfish",
      "meat",
-     "pork"
+     "pork",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "dairy_free",
      "nut_free",
      "kosher"
     ],
@@ -1948,7 +1948,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "contains",
     "peanut": "absent",
     "tree_nut": "absent",
@@ -1971,13 +1971,13 @@
   },
   {
    "dish": "katsu-curry",
-   "fingerprint": "285addf12f332c10f8e6a55368613992ec213b0a2363afa1d89014150add2585",
+   "fingerprint": "cc3a46920b25f901b72c40b0e0d08fe8ba20afd7725db832d396404e39117da1",
    "record": {
     "id": "katsu-curry",
-    "name": "Katsu curry",
+    "name": "Chicken katsu curry",
     "aliases": [
-     "chicken katsu curry",
-     "japanese curry"
+     "japanese curry",
+     "katsu curry"
     ],
     "cuisines": [
      "japanese"
@@ -3211,7 +3211,7 @@
   },
   {
    "dish": "shrimp-tempura",
-   "fingerprint": "f5aed55a353085e8e1ea5c51cb05e6dff2768e6f813a50f16bb8866497713c8b",
+   "fingerprint": "c36adc0e3d24a6c36db309137b29cd6e24dd44a139799bc2931eac10b54df07e",
    "record": {
     "id": "shrimp-tempura",
     "name": "Shrimp tempura",
@@ -4208,7 +4208,7 @@
   },
   {
    "dish": "tempura-udon",
-   "fingerprint": "a4e2ee563f8832467f71e6a863a629db315983b25cb5832628c73843f321edd3",
+   "fingerprint": "f1648ee92f0bae541123d4ee974701427fd3dbeca2a67917992ff0e1d4c8779c",
    "record": {
     "id": "tempura-udon",
     "name": "Tempura udon",
@@ -4651,7 +4651,7 @@
   },
   {
    "dish": "vegetable-tempura",
-   "fingerprint": "65745462ab6944c74727d5852a25bfca7dfcdd9269b44f27e142cd1d46ea8e8e",
+   "fingerprint": "2c2c34a2438750ab27936d4a5580210f96d003ce366dd83f697f2cc7fea43477",
    "record": {
     "id": "vegetable-tempura",
     "name": "Vegetable tempura",

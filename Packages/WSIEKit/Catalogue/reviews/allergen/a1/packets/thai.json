@@ -233,7 +233,7 @@
   },
   {
    "dish": "crispy-whole-fish",
-   "fingerprint": "70cef86f08c1f13e607ceed0babc9a30eca7a573858bfbcb338899b338fcb76b",
+   "fingerprint": "d086e601222b467e8451b9ab324584f1dca93ffdabd08de4c596f8a7e84d4205",
    "record": {
     "id": "crispy-whole-fish",
     "name": "Crispy whole fish with chili sauce",
@@ -290,11 +290,12 @@
     "mayContain": [
      "egg"
     ],
-    "crossContact": [],
+    "crossContact": [
+     "dairy"
+    ],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "dairy_free",
      "sesame_free",
      "halal"
     ],
@@ -311,9 +312,6 @@
     "blurb": "Whole fried fish with crisp skin under a sweet, sour and spicy chili sauce",
     "sometimes": [
      "shrimp_paste"
-    ],
-    "crossContactChecked": [
-     "fryer"
     ]
    },
    "ingredients": {
@@ -422,7 +420,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "mayContain",
     "peanut": "mayContain",
     "tree_nut": "mayContain",
@@ -666,14 +664,15 @@
   },
   {
    "dish": "drunken-noodles",
-   "fingerprint": "29b90934c681b3522e731dc708685ec9097e21de4d3074c46967f10ad5b9658c",
+   "fingerprint": "c1fde6d85eb2c2a4890ed7740d21a4f9be57405e6d31f18634d8ca55add20f11",
    "record": {
     "id": "drunken-noodles",
-    "name": "Drunken noodles (pad kee mao)",
+    "name": "Chicken drunken noodles (pad kee mao)",
     "aliases": [
      "pad kee mao",
      "pad kii mao",
-     "spicy basil noodles"
+     "spicy basil noodles",
+     "drunken noodles"
     ],
     "cuisines": [
      "thai"
@@ -879,7 +878,7 @@
   },
   {
    "dish": "fried-tofu-sweet-chili",
-   "fingerprint": "c373423db07d863b1b5793cda698bfcaa360a3ce6603ed3eae91cc6b732cfb5b",
+   "fingerprint": "8775ef201adff430f9415753d3021a348030ebd87bb7e252da46de95e9a5d56f",
    "record": {
     "id": "fried-tofu-sweet-chili",
     "name": "Fried tofu with sweet chili sauce",
@@ -932,7 +931,8 @@
      "egg"
     ],
     "crossContact": [
-     "shellfish"
+     "shellfish",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [
@@ -941,7 +941,6 @@
      "nam_prik_pao"
     ],
     "claims": [
-     "dairy_free",
      "sesame_free",
      "halal",
      "kosher"
@@ -1064,7 +1063,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "mayContain",
     "peanut": "contains",
     "tree_nut": "mayContain",
@@ -1087,14 +1086,14 @@
   },
   {
    "dish": "green-curry",
-   "fingerprint": "57c5b54dc8eb1ea9762e6d9c68e7900d34c1fc484653e2ed9f5734cd0d807f8b",
+   "fingerprint": "0a152931c2e58bb2a6b0a25fee125829f219cdb357e8fecd73017aea7b597653",
    "record": {
     "id": "green-curry",
-    "name": "Green curry",
+    "name": "Chicken green curry",
     "aliases": [
      "gaeng keow wan",
      "thai green curry",
-     "chicken green curry"
+     "green curry"
     ],
     "cuisines": [
      "thai"
@@ -1509,14 +1508,14 @@
   },
   {
    "dish": "larb",
-   "fingerprint": "ba27a14f45477103e7b0b77e7584feeb02cbcf1aebc58276f34df38d372f89f4",
+   "fingerprint": "40b5677bf41489610b4d6ae49866cc0cd2e9a864ac548b7b0ec27081de534516",
    "record": {
     "id": "larb",
-    "name": "Larb",
+    "name": "Chicken larb (larb gai)",
     "aliases": [
      "laab",
-     "larb gai",
-     "laap"
+     "laap",
+     "larb"
     ],
     "cuisines": [
      "thai"
@@ -1849,13 +1848,14 @@
   },
   {
    "dish": "massaman-curry",
-   "fingerprint": "96bb5c6193b2f69dde1c8248ea013c956486c699ad7ab28838459a8a0c98229c",
+   "fingerprint": "44f0d4b05f88bcff40e8c236316d7684956ca8d3f0b4964ad949df1c7b02d0a8",
    "record": {
     "id": "massaman-curry",
-    "name": "Massaman curry",
+    "name": "Beef massaman curry",
     "aliases": [
      "massaman beef",
-     "gaeng massaman"
+     "gaeng massaman",
+     "massaman curry"
     ],
     "cuisines": [
      "thai"
@@ -2271,14 +2271,14 @@
   },
   {
    "dish": "pad-see-ew",
-   "fingerprint": "7b24c31778daea7c804860a854b6765922de8c8b4259e75d348587b48eb9b1ae",
+   "fingerprint": "f8be48f2abe563235bc19971ead7a79dab611139e31a0a9814964e882fcd5e8a",
    "record": {
     "id": "pad-see-ew",
-    "name": "Pad see ew",
+    "name": "Chicken pad see ew",
     "aliases": [
      "pad siew",
      "pad see eiw",
-     "chicken pad see ew"
+     "pad see ew"
     ],
     "cuisines": [
      "thai"
@@ -2474,13 +2474,13 @@
   },
   {
    "dish": "pad-thai",
-   "fingerprint": "dd44d4f63aa52ceb5bbf5ddae35c9af4a30ced0dd64cdf601ea02ca8a72e750d",
+   "fingerprint": "ee2826f7643d70e946c1d1ef856c7a64c1ab381c4333d682531e3f06cc2f942c",
    "record": {
     "id": "pad-thai",
-    "name": "Pad thai",
+    "name": "Chicken pad thai",
     "aliases": [
      "phad thai",
-     "chicken pad thai"
+     "pad thai"
     ],
     "cuisines": [
      "thai"
@@ -2705,13 +2705,14 @@
   },
   {
    "dish": "panang-curry",
-   "fingerprint": "793305431bae2251aa22491f897470a63fc84baee52ad73be80b4b2ccc51227f",
+   "fingerprint": "c924e12eb24b3ceaf7ec10bdff63d261e22ca54251e70966feb88e3b68ad1d4a",
    "record": {
     "id": "panang-curry",
-    "name": "Panang curry",
+    "name": "Chicken panang curry",
     "aliases": [
      "penang curry",
-     "panang gai"
+     "panang gai",
+     "panang curry"
     ],
     "cuisines": [
      "thai"
@@ -3055,13 +3056,14 @@
   },
   {
    "dish": "pineapple-fried-rice",
-   "fingerprint": "4fe405fcb9026e835cc93d4b0adf6d48bfe7b5d9eb22bee952549b92f81a8191",
+   "fingerprint": "9a6bff548526e77b810373bfbd172ec82576458d4d74cf65f920ad88a116495f",
    "record": {
     "id": "pineapple-fried-rice",
-    "name": "Pineapple fried rice",
+    "name": "Shrimp pineapple fried rice",
     "aliases": [
      "khao pad sapparot",
-     "thai pineapple fried rice"
+     "thai pineapple fried rice",
+     "pineapple fried rice"
     ],
     "cuisines": [
      "thai"
@@ -3110,14 +3112,18 @@
      "sugar",
      "vegetable_oil"
     ],
+    "sometimes": [
+     "chinese_sausage",
+     "chicken",
+     "pork_floss"
+    ],
     "mayContain": [],
     "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
      "dairy_free",
-     "sesame_free",
-     "halal"
+     "sesame_free"
     ],
     "search": {
      "term": "pineapple fried rice",
@@ -3139,6 +3145,27 @@
      "classes": [
       "tree_nut"
      ]
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chinese_sausage": {
+     "id": "chinese_sausage",
+     "name": "Chinese sausage (lap cheong)",
+     "classes": [
+      "gluten",
+      "soy",
+      "meat",
+      "pork",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Lap cheong: cured with soy sauce and rose wine."
     },
     "curry_powder": {
      "id": "curry_powder",
@@ -3188,6 +3215,18 @@
      "id": "pineapple",
      "name": "Pineapple",
      "classes": []
+    },
+    "pork_floss": {
+     "id": "pork_floss",
+     "name": "Pork floss",
+     "classes": [
+      "gluten",
+      "soy",
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Rousong; cooked with soy sauce."
     },
     "raisin": {
      "id": "raisin",
@@ -3252,11 +3291,11 @@
     "fish": "contains",
     "shellfish": "contains",
     "sesame": "absent",
-    "meat": "absent",
-    "poultry": "absent",
-    "pork": "absent",
+    "meat": "mayContain",
+    "poultry": "mayContain",
+    "pork": "mayContain",
     "beef": "absent",
-    "alcohol": "absent",
+    "alcohol": "mayContain",
     "animal_product": "contains",
     "blood": "absent",
     "nonkosher_fish": "absent",
@@ -3267,14 +3306,14 @@
   },
   {
    "dish": "red-curry",
-   "fingerprint": "b89dfc8066b00b8b2290e41f219bfde15e270e32aa9b5b05f64c946642b9dfce",
+   "fingerprint": "c02d15acf71bb1cdfbb69cfcbcc54383eed408088daf5c03016aae251d74692b",
    "record": {
     "id": "red-curry",
-    "name": "Red curry",
+    "name": "Chicken red curry",
     "aliases": [
      "gaeng phet",
      "thai red curry",
-     "chicken red curry"
+     "red curry"
     ],
     "cuisines": [
      "thai"
@@ -3456,13 +3495,14 @@
   },
   {
    "dish": "thai-fried-rice",
-   "fingerprint": "a8267a3d2d5fe486c7163df2bb0252aa7744ecf0c3e13492cda30678754b74c0",
+   "fingerprint": "c059c0cc0e024ba571fdce9bae99107f832b42b43136563140b8e25fae7cb81b",
    "record": {
     "id": "thai-fried-rice",
-    "name": "Thai fried rice",
+    "name": "Thai fried rice with chicken",
     "aliases": [
      "khao pad",
-     "khao pad gai"
+     "khao pad gai",
+     "thai fried rice"
     ],
     "cuisines": [
      "thai"
@@ -4005,14 +4045,15 @@
   },
   {
    "dish": "tom-yum-soup",
-   "fingerprint": "55b95ec2913a6da4a3178f9184aa2bd253cb661bba87142e7f10f63b299bb991",
+   "fingerprint": "974a063dcc445c77c8e65c611aab36c5e2163b64e342585369776764f544a162",
    "record": {
     "id": "tom-yum-soup",
-    "name": "Tom yum soup",
+    "name": "Shrimp tom yum soup",
     "aliases": [
      "tom yum goong",
      "tom yam",
-     "shrimp tom yum"
+     "shrimp tom yum",
+     "tom yum soup"
     ],
     "cuisines": [
      "thai"

@@ -1681,7 +1681,7 @@
   },
   {
    "dish": "gyro",
-   "fingerprint": "b9371b6a17815a399338bef6959cd78e1756f8cf53ba53a2b30f7efb11ce8ace",
+   "fingerprint": "1b19d9500260cf288ebd84c9084d596972bbb9a3727d292578ef637d4ac3adee",
    "record": {
     "id": "gyro",
     "name": "Gyro",
@@ -1728,17 +1728,19 @@
      "onion",
      "tzatziki"
     ],
+    "sometimes": [
+     "pork",
+     "mayonnaise"
+    ],
     "mayContain": [],
     "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "egg_free",
      "fish_free",
      "shellfish_free",
      "sesame_free",
-     "nut_free",
-     "halal"
+     "nut_free"
     ],
     "search": {
      "term": "gyro",
@@ -1764,6 +1766,14 @@
      ],
      "notes": "Commercial gyro cones (beef and lamb) contain wheat filler and often soy protein."
     },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
     "onion": {
      "id": "onion",
      "name": "Onion",
@@ -1774,6 +1784,15 @@
      "name": "Pita",
      "classes": [
       "gluten"
+     ]
+    },
+    "pork": {
+     "id": "pork",
+     "name": "Pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
      ]
     },
     "tomato": {
@@ -1794,12 +1813,13 @@
     "greek": []
    },
    "rules": [
-    "hidden:gyro"
+    "hidden:gyro",
+    "hidden:sandwich_spread"
    ],
    "statuses": {
     "gluten": "contains",
     "dairy": "contains",
-    "egg": "absent",
+    "egg": "mayContain",
     "peanut": "absent",
     "tree_nut": "absent",
     "soy": "contains",
@@ -1808,7 +1828,7 @@
     "sesame": "absent",
     "meat": "contains",
     "poultry": "absent",
-    "pork": "absent",
+    "pork": "mayContain",
     "beef": "contains",
     "alcohol": "absent",
     "animal_product": "contains",
@@ -2337,7 +2357,7 @@
   },
   {
    "dish": "loukoumades",
-   "fingerprint": "7a1dc3ae3c11acfac97be2cad6cb06627dd1354615dd00039d09a599dbe46cba",
+   "fingerprint": "51108dd0e639f8997d8896928ec2065f373b7d2a446d4dbf9b8f63c30f0b3b32",
    "record": {
     "id": "loukoumades",
     "name": "Loukoumades (honey puffs)",

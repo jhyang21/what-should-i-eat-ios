@@ -170,7 +170,7 @@
   },
   {
    "dish": "beignets",
-   "fingerprint": "72ff5d73e3b37aab2c317aac2644c3094ed66324d2cff2b4ef35a63ec41962d2",
+   "fingerprint": "49c889ada74782809b0a77e95019334581cca411dd5682abaf32dd22ced40481",
    "record": {
     "id": "beignets",
     "name": "Beignets",
@@ -1910,7 +1910,7 @@
   },
   {
    "dish": "shrimp-po-boy",
-   "fingerprint": "f25f2a53e7838c272739f1c2564b2d742360d4b7a462cc4df0e0aa607088b886",
+   "fingerprint": "c5460c2e6778afea78059edb7daa4e540aeabfb5dbc2298de7a13530f29bd636",
    "record": {
     "id": "shrimp-po-boy",
     "name": "Shrimp po' boy",
@@ -2116,6 +2116,7 @@
    "rules": [
     "hidden:fried_coated",
     "hidden:southern_lard",
+    "hidden:sandwich_spread",
     "hidden:peanut_oil_fryer",
     "equipment:fryer"
    ],

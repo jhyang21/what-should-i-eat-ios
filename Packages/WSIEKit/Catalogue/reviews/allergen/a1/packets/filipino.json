@@ -670,7 +670,7 @@
   },
   {
    "dish": "lechon-kawali",
-   "fingerprint": "6e7a9e41b65506f367d81f039942c0b731239ecf2a0e3b6494423e14cf7cb15a",
+   "fingerprint": "f534934ae53362d036ed9adf36c55f5f3d6d7b7dd62756716e2469216923db05",
    "record": {
     "id": "lechon-kawali",
     "name": "Lechon kawali",
@@ -723,7 +723,8 @@
     "crossContact": [
      "fish",
      "shellfish",
-     "egg"
+     "egg",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [
@@ -731,7 +732,6 @@
      "shrimp_paste"
     ],
     "claims": [
-     "dairy_free",
      "sesame_free",
      "nut_free"
     ],
@@ -835,7 +835,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "crossContact",
     "peanut": "absent",
     "tree_nut": "absent",
@@ -858,7 +858,7 @@
   },
   {
    "dish": "lumpia-shanghai",
-   "fingerprint": "dc144f25aa550f9c23f855b481d3fd47e46011acaad555b32da8c1cffb24e81f",
+   "fingerprint": "18195dcb603ced05981f205264b0ce11561203e09c779be15c619f0419317562",
    "record": {
     "id": "lumpia-shanghai",
     "name": "Lumpia shanghai",
@@ -916,13 +916,14 @@
      "fish_sauce"
     ],
     "mayContain": [],
-    "crossContact": [],
+    "crossContact": [
+     "dairy"
+    ],
     "adaptable": [],
     "absentChecked": [
      "shrimp_paste"
     ],
     "claims": [
-     "dairy_free",
      "sesame_free",
      "nut_free"
     ],
@@ -935,10 +936,7 @@
      "fallback": "filipino"
     },
     "imageKey": "dish/lumpia-shanghai",
-    "blurb": "Thin crisp rolls of seasoned ground pork and carrot with sweet chili sauce",
-    "crossContactChecked": [
-     "fryer"
-    ]
+    "blurb": "Thin crisp rolls of seasoned ground pork and carrot with sweet chili sauce"
    },
    "ingredients": {
     "black_pepper": {
@@ -1058,7 +1056,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "contains",
     "peanut": "absent",
     "tree_nut": "absent",
@@ -1944,7 +1942,7 @@
   },
   {
    "dish": "turon",
-   "fingerprint": "17f6ff8f1999a786d18d2392b0bc40f0d1c19ea7aa243569cabce027f052c868",
+   "fingerprint": "332a5bcba1fecd8c850bf13f8591e70f54708e837a533607448890dd96a0ccbb",
    "record": {
     "id": "turon",
     "name": "Turon (banana lumpia)",
@@ -1989,6 +1987,9 @@
      "jackfruit",
      "vegetable_oil"
     ],
+    "sometimes": [
+     "condensed_milk"
+    ],
     "mayContain": [],
     "crossContact": [
      "fish",
@@ -2002,7 +2003,6 @@
     ],
     "claims": [
      "vegetarian",
-     "dairy_free",
      "soy_free",
      "sesame_free",
      "nut_free",
@@ -2030,6 +2030,14 @@
      "id": "brown_sugar",
      "name": "Brown sugar",
      "classes": []
+    },
+    "condensed_milk": {
+     "id": "condensed_milk",
+     "name": "Condensed milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
     },
     "jackfruit": {
      "id": "jackfruit",
@@ -2072,7 +2080,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "mayContain",
     "egg": "contains",
     "peanut": "absent",
     "tree_nut": "absent",

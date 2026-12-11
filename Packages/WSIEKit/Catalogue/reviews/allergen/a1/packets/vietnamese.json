@@ -1240,7 +1240,7 @@
   },
   {
    "dish": "bun-thit-nuong",
-   "fingerprint": "418cc3b034fe0deae0eed105057f4736fe7ac2a8f4a4b5860105db7e80017ade",
+   "fingerprint": "1fc91aa5fd2a5ab6371d0547272f733b3cb4c9b0e9e96abf4b65d117fb15dcc4",
    "record": {
     "id": "bun-thit-nuong",
     "name": "Grilled pork vermicelli bowl (bun thit nuong)",
@@ -1307,15 +1307,15 @@
     ],
     "sometimes": [
      "oyster_sauce",
-     "sesame_oil"
+     "sesame_oil",
+     "egg_roll_wrapper"
     ],
     "mayContain": [],
     "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "dairy_free",
-     "egg_free"
+     "dairy_free"
     ],
     "search": {
      "term": "bun thit nuong",
@@ -1352,6 +1352,16 @@
      "id": "cucumber",
      "name": "Cucumber",
      "classes": []
+    },
+    "egg_roll_wrapper": {
+     "id": "egg_roll_wrapper",
+     "name": "Egg roll wrapper",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "base": true
     },
     "fish_sauce": {
      "id": "fish_sauce",
@@ -1494,7 +1504,7 @@
    "statuses": {
     "gluten": "contains",
     "dairy": "absent",
-    "egg": "absent",
+    "egg": "mayContain",
     "peanut": "contains",
     "tree_nut": "mayContain",
     "soy": "contains",
@@ -1715,7 +1725,7 @@
   },
   {
    "dish": "cha-gio",
-   "fingerprint": "d0ae1e53882806d448a502c7b3c7a97e1619dae4eb19409787b698d20b073bfa",
+   "fingerprint": "48f668193958e2522b0881246b951ea8d30738d87e45f697e7c54af8527e2fd6",
    "record": {
     "id": "cha-gio",
     "name": "Fried egg rolls (cha gio)",
@@ -1772,14 +1782,12 @@
      "nuoc_cham"
     ],
     "mayContain": [],
-    "crossContact": [],
-    "crossContactChecked": [
-     "fryer"
+    "crossContact": [
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "dairy_free",
      "sesame_free"
     ],
     "search": {
@@ -1918,7 +1926,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "contains",
     "peanut": "mayContain",
     "tree_nut": "mayContain",
@@ -2361,7 +2369,7 @@
   },
   {
    "dish": "fish-sauce-wings",
-   "fingerprint": "01a4a4ce72345daa0d97e08c5282f3f812c336d5abbcd91d672492413fad978a",
+   "fingerprint": "aaa21c97db1c6223083f3a01e0b572809c22c968c2cfd14fc6d100a38a617066",
    "record": {
     "id": "fish-sauce-wings",
     "name": "Fish sauce chicken wings",
@@ -2415,12 +2423,12 @@
      "shellfish",
      "meat",
      "pork",
-     "egg"
+     "egg",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "dairy_free",
      "sesame_free",
      "halal"
     ],
@@ -2512,7 +2520,7 @@
    ],
    "statuses": {
     "gluten": "mayContain",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "crossContact",
     "peanut": "mayContain",
     "tree_nut": "mayContain",

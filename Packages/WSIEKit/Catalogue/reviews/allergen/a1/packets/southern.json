@@ -792,7 +792,7 @@
   },
   {
    "dish": "chicken-and-waffles",
-   "fingerprint": "46b80e100e7fba99c205d777f0734b58311b51408992f63860ba7f4d7c653450",
+   "fingerprint": "1267250f1dabbeb606d987f6b0dad774a53ae6c91d5d985f98ba7f70b00eeb0b",
    "record": {
     "id": "chicken-and-waffles",
     "name": "Chicken and waffles",
@@ -866,7 +866,8 @@
     "sometimes": [
      "lard",
      "peanut_oil",
-     "cooking_spray"
+     "cooking_spray",
+     "pecan"
     ]
    },
    "ingredients": {
@@ -951,6 +952,13 @@
      "base": true,
      "notes": "Highly refined peanut oil is exempt from US labeling, but restaurants rarely say which they use."
     },
+    "pecan": {
+     "id": "pecan",
+     "name": "Pecan",
+     "classes": [
+      "tree_nut"
+     ]
+    },
     "vegetable_oil": {
      "id": "vegetable_oil",
      "name": "Vegetable oil",
@@ -998,7 +1006,7 @@
     "dairy": "contains",
     "egg": "contains",
     "peanut": "mayContain",
-    "tree_nut": "absent",
+    "tree_nut": "mayContain",
     "soy": "mayContain",
     "fish": "crossContact",
     "shellfish": "crossContact",
@@ -1018,7 +1026,7 @@
   },
   {
    "dish": "chicken-fried-steak",
-   "fingerprint": "b1551c1fb62e934eff97bdd779fcb2db19c4053d4b4d34ccb2a828690e553eb0",
+   "fingerprint": "646fa2cc581e2cdfab190b46c3462817a97a80709d7104e78e4bb22dfb94e104",
    "record": {
     "id": "chicken-fried-steak",
     "name": "Chicken fried steak",
@@ -1670,7 +1678,7 @@
   },
   {
    "dish": "deviled-eggs",
-   "fingerprint": "92917e6061288ae50a53521bf1b652b404f3ce0f636dff39520a2432d6de4499",
+   "fingerprint": "323a446ec6e13eda3b06d7a71057ee1cfdce772b9e1cc612cbc7047a4eee623c",
    "record": {
     "id": "deviled-eggs",
     "name": "Deviled eggs",
@@ -1722,11 +1730,8 @@
     "absentChecked": [],
     "claims": [
      "soy_free",
-     "shellfish_free",
      "sesame_free",
-     "nut_free",
-     "halal",
-     "kosher"
+     "nut_free"
     ],
     "search": {
      "term": "deviled eggs",
@@ -1739,14 +1744,35 @@
     "blurb": "Halved hard-boiled eggs filled with a creamy yolk and mustard mix",
     "sometimes": [
      "worcestershire",
-     "sour_cream"
+     "sour_cream",
+     "bacon",
+     "crab",
+     "shrimp"
     ]
    },
    "ingredients": {
+    "bacon": {
+     "id": "bacon",
+     "name": "Bacon",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "US bacon is pork; turkey bacon is a separate ingredient."
+    },
     "black_pepper": {
      "id": "black_pepper",
      "name": "Black pepper",
      "classes": []
+    },
+    "crab": {
+     "id": "crab",
+     "name": "Crab",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
     },
     "egg": {
      "id": "egg",
@@ -1773,6 +1799,14 @@
      "id": "pickle",
      "name": "Pickle",
      "classes": []
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
     },
     "sour_cream": {
      "id": "sour_cream",
@@ -1814,11 +1848,11 @@
     "tree_nut": "absent",
     "soy": "absent",
     "fish": "mayContain",
-    "shellfish": "absent",
+    "shellfish": "mayContain",
     "sesame": "absent",
-    "meat": "absent",
+    "meat": "mayContain",
     "poultry": "absent",
-    "pork": "absent",
+    "pork": "mayContain",
     "beef": "absent",
     "alcohol": "absent",
     "animal_product": "contains",
@@ -1831,7 +1865,7 @@
   },
   {
    "dish": "fried-catfish",
-   "fingerprint": "a306b44e6cb1ab18cc17c2dd65f58dc10be64321222a14f59da15e5146b6ff84",
+   "fingerprint": "30a8b3a335df3df8477a47a454019a6f49e74bf0166a05556bb2746a13618793",
    "record": {
     "id": "fried-catfish",
     "name": "Fried catfish",
@@ -2047,7 +2081,7 @@
   },
   {
    "dish": "fried-green-tomatoes",
-   "fingerprint": "10c494567e9dd70af08d73f4bace2a483478d4b2a759bfc23e99517087375dc1",
+   "fingerprint": "f848a246d5a3d47c8f2e2506efab1de516a8662247d98569d186d0b34d7f8e50",
    "record": {
     "id": "fried-green-tomatoes",
     "name": "Fried green tomatoes",
@@ -2098,8 +2132,9 @@
      "remoulade"
     ],
     "mayContain": [],
-    "crossContact": [
-     "shellfish"
+    "crossContact": [],
+    "crossContactChecked": [
+     "fryer"
     ],
     "adaptable": [],
     "absentChecked": [],
@@ -2118,7 +2153,8 @@
     "blurb": "Sliced green tomatoes in a cornmeal crust, fried and served with remoulade",
     "sometimes": [
      "lard",
-     "peanut_oil"
+     "peanut_oil",
+     "shrimp"
     ]
    },
    "ingredients": {
@@ -2182,6 +2218,14 @@
      "name": "Salt",
      "classes": []
     },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
     "tomato": {
      "id": "tomato",
      "name": "Tomato",
@@ -2218,7 +2262,7 @@
     "tree_nut": "absent",
     "soy": "absent",
     "fish": "contains",
-    "shellfish": "crossContact",
+    "shellfish": "mayContain",
     "sesame": "absent",
     "meat": "mayContain",
     "poultry": "absent",
@@ -2235,7 +2279,7 @@
   },
   {
    "dish": "fried-okra",
-   "fingerprint": "f18991fd512795b89b30d20ae4b45e37a2dfcb1b106884bebb973dc5309f1eea",
+   "fingerprint": "cfd871a3ce5202b2778a5ce028be90cb4c6c98c23a5b7c8c4dcb2090e85fa24a",
    "record": {
     "id": "fried-okra",
     "name": "Fried okra",
@@ -2413,7 +2457,7 @@
   },
   {
    "dish": "hush-puppies",
-   "fingerprint": "dda0e1a9fec84d93ab5ce14a3f8f041d8bfd0bd03779a6428223a3e4227197b3",
+   "fingerprint": "345a353bf83bbc9c1494cebcdb750ae4fa7b72f53ac1302dc31106beda5fb339",
    "record": {
     "id": "hush-puppies",
     "name": "Hush puppies",
@@ -3342,7 +3386,7 @@
   },
   {
    "dish": "pulled-pork-sandwich",
-   "fingerprint": "ff3e8fe9c3b904f205112c3c809ca1bdc95d12234587a7c88004c21650a00ba7",
+   "fingerprint": "baddc00f268ad19d51cd295c0cdc345c34b584ac2454e4cccbfddd61f07823e7",
    "record": {
     "id": "pulled-pork-sandwich",
     "name": "Pulled pork sandwich",
@@ -3500,7 +3544,8 @@
     "southern": []
    },
    "rules": [
-    "hidden:bbq"
+    "hidden:bbq",
+    "hidden:sandwich_spread"
    ],
    "statuses": {
     "gluten": "contains",
@@ -3940,7 +3985,7 @@
   },
   {
    "dish": "southern-fried-chicken",
-   "fingerprint": "6b34dfbc19d8472cf84b850f40c13ed9c0e2792bd38ae1dd6d06646fa1c86711",
+   "fingerprint": "2b44ebb73695a6bc5e0db9d4ee41c36bdf933602e3f80ac69b23907efdf02f2c",
    "record": {
     "id": "southern-fried-chicken",
     "name": "Southern fried chicken",

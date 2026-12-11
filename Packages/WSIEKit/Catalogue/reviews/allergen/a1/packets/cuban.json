@@ -120,7 +120,7 @@
   },
   {
    "dish": "cuban-sandwich",
-   "fingerprint": "551b68e1c7f23520516901697a3066cb8acd60b3708dae0532dc510f2db74bf8",
+   "fingerprint": "281aa76a18a41aa568868c7206330683a440dcfa45aac16fc40ce166ec2d0ef2",
    "record": {
     "id": "cuban-sandwich",
     "name": "Cuban sandwich",
@@ -275,7 +275,8 @@
     "cuban": []
    },
    "rules": [
-    "hidden:cuban_sandwich"
+    "hidden:cuban_sandwich",
+    "hidden:sandwich_spread"
    ],
    "statuses": {
     "gluten": "contains",
@@ -462,7 +463,7 @@
   },
   {
    "dish": "maduros",
-   "fingerprint": "456419b01f998adc435ace8cca22a7256ea47c92132bbf6a701386244e32695e",
+   "fingerprint": "fc60153c6c85ccd16d6eb862ccf59c87413fbb2edccb7a42b854039e25985b72",
    "record": {
     "id": "maduros",
     "name": "Maduros (sweet plantains)",
@@ -1301,7 +1302,7 @@
   },
   {
    "dish": "tostones",
-   "fingerprint": "314489de7af5272da99bdc174e55feeb2f69fb96bc345b7a7d727ce42492d3a4",
+   "fingerprint": "10050256a9861ce98545fd6c399ba0416230656e895ba98045df5636c83d51a5",
    "record": {
     "id": "tostones",
     "name": "Tostones",

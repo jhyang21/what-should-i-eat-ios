@@ -913,7 +913,7 @@
   },
   {
    "dish": "crab-rangoon",
-   "fingerprint": "158b49b38682b7f2c5633698601802e36a3aeb575a1bb268f244263738349487",
+   "fingerprint": "dca5d07f897162ba7fc51a2336ec480ac24a5d35182e3600bd3630deb0d149c9",
    "record": {
     "id": "crab-rangoon",
     "name": "Crab rangoon",
@@ -1337,7 +1337,7 @@
   },
   {
    "dish": "egg-rolls",
-   "fingerprint": "a710f53c0c889b17a25b03721f4b2cc706c5da99e8acad4c468c4ae939149a7d",
+   "fingerprint": "09ae945468fac8e5c4308df505e247d3b08103d132cd4a06ff5a6cef6c5716c6",
    "record": {
     "id": "egg-rolls",
     "name": "Egg rolls",
@@ -1390,7 +1390,8 @@
     ],
     "sometimes": [
      "shrimp",
-     "shaoxing_wine"
+     "shaoxing_wine",
+     "chicken"
     ],
     "mayContain": [],
     "crossContact": [
@@ -1425,6 +1426,14 @@
      "id": "celery",
      "name": "Celery",
      "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
     },
     "egg_roll_wrapper": {
      "id": "egg_roll_wrapper",
@@ -1527,7 +1536,7 @@
     "shellfish": "mayContain",
     "sesame": "contains",
     "meat": "contains",
-    "poultry": "absent",
+    "poultry": "mayContain",
     "pork": "contains",
     "beef": "absent",
     "alcohol": "mayContain",
@@ -3961,7 +3970,7 @@
   },
   {
    "dish": "sesame-balls",
-   "fingerprint": "e6a240612cacee90f96b9c1802417477bfcd736d57a16c67b25f983b81e1ea6f",
+   "fingerprint": "854e6a4aee04961967724c167995c6d9c0603d2a09b804aec5ac88e2e233137b",
    "record": {
     "id": "sesame-balls",
     "name": "Sesame balls",
@@ -4014,14 +4023,14 @@
     "crossContact": [
      "shellfish",
      "egg",
-     "fish"
+     "fish",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [
      "vanilla_extract"
     ],
     "claims": [
-     "dairy_free",
      "soy_free"
     ],
     "search": {
@@ -4093,7 +4102,7 @@
    ],
    "statuses": {
     "gluten": "mayContain",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "crossContact",
     "peanut": "mayContain",
     "tree_nut": "mayContain",
@@ -5504,7 +5513,7 @@
   },
   {
    "dish": "vegetable-spring-rolls",
-   "fingerprint": "377026cd0e1da087bd68891713de09d689fd0d063a768eb7afc880135a8b21fe",
+   "fingerprint": "79b630baf8b8e8c4dd3f25ea4d7bbd0a9de7c002c523702b8d926a62d975bfd1",
    "record": {
     "id": "vegetable-spring-rolls",
     "name": "Vegetable spring rolls",

@@ -5,7 +5,7 @@
  "dishes": [
   {
    "dish": "churros-con-chocolate",
-   "fingerprint": "17149b5f90a28b59dea0d7515e1e4d7fa7dfa85f38b6b12be723e2900188dfad",
+   "fingerprint": "bf6c194f69ee93490c5f4acf8dc560ba22ba923e2db450d0a31ebb02fe61c8cc",
    "record": {
     "id": "churros-con-chocolate",
     "name": "Churros con chocolate",
@@ -175,7 +175,7 @@
   },
   {
    "dish": "croquetas",
-   "fingerprint": "6b06efda8d6a56043a4d80207cf4d82e428178603f4f9e5d05259b19825c97da",
+   "fingerprint": "16b809cc48739c3c20e5c9ad9da4028dc00c53d5adac94bc5362e5ffac643099",
    "record": {
     "id": "croquetas",
     "name": "Croquetas de jamón",
@@ -531,7 +531,7 @@
   },
   {
    "dish": "gazpacho",
-   "fingerprint": "ec8591e3facd8dfeb30868b5ee6d01ff43ec621d549021e512ceb54503443838",
+   "fingerprint": "054f0188f5fd177e6d5afdf9f4f844821cb70d1d519653b7cb72161874a978a4",
    "record": {
     "id": "gazpacho",
     "name": "Gazpacho",
@@ -581,6 +581,11 @@
      "olive_oil",
      "red_wine_vinegar"
     ],
+    "sometimes": [
+     "egg",
+     "serrano_ham",
+     "shrimp"
+    ],
     "mayContain": [
      "gluten"
     ],
@@ -608,17 +613,11 @@
      "red_wine"
     ],
     "claims": [
-     "vegetarian",
-     "vegan",
      "dairy_free",
-     "egg_free",
      "soy_free",
      "fish_free",
-     "shellfish_free",
      "sesame_free",
-     "nut_free",
-     "halal",
-     "kosher"
+     "nut_free"
     ],
     "search": {
      "term": "gazpacho",
@@ -779,6 +778,14 @@
      "base": true,
      "notes": "Kombu and bonito dashi made in house. Use only when the kitchen is known to make its own."
     },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
     "fish_stock": {
      "id": "fish_stock",
      "name": "Fish stock",
@@ -855,6 +862,23 @@
      ],
      "notes": "Usually shrimp or lobster shells and fish. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
     },
+    "serrano_ham": {
+     "id": "serrano_ham",
+     "name": "Serrano ham (jamon)",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
     "tomato": {
      "id": "tomato",
      "name": "Tomato",
@@ -927,19 +951,19 @@
    "statuses": {
     "gluten": "mayContain",
     "dairy": "absent",
-    "egg": "absent",
+    "egg": "mayContain",
     "peanut": "absent",
     "tree_nut": "absent",
     "soy": "absent",
     "fish": "absent",
-    "shellfish": "absent",
+    "shellfish": "mayContain",
     "sesame": "absent",
-    "meat": "absent",
+    "meat": "mayContain",
     "poultry": "absent",
-    "pork": "absent",
+    "pork": "mayContain",
     "beef": "absent",
     "alcohol": "absent",
-    "animal_product": "absent",
+    "animal_product": "mayContain",
     "blood": "absent",
     "nonkosher_fish": "absent",
     "nonkosher_meat": "absent",
@@ -1177,7 +1201,7 @@
   },
   {
    "dish": "pan-con-tomate",
-   "fingerprint": "804b4d48457d96ed989e4f91d3ba52ea3faf82b428a5a2dc98abc63c5ebb9cc1",
+   "fingerprint": "9cb8bd69dfc28218e952afd683d50b53560e8a988180dd443dee19aaccd01e30",
    "record": {
     "id": "pan-con-tomate",
     "name": "Pan con tomate",
@@ -1223,22 +1247,21 @@
      "olive_oil",
      "garlic"
     ],
+    "sometimes": [
+     "serrano_ham",
+     "anchovy"
+    ],
     "mayContain": [],
     "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "vegetarian",
-     "vegan",
      "dairy_free",
      "egg_free",
      "soy_free",
-     "fish_free",
      "shellfish_free",
      "sesame_free",
-     "nut_free",
-     "halal",
-     "kosher"
+     "nut_free"
     ],
     "search": {
      "term": "pan con tomate",
@@ -1252,6 +1275,14 @@
     "blurb": "Toasted bread rubbed with garlic and ripe tomato, drizzled with olive oil"
    },
    "ingredients": {
+    "anchovy": {
+     "id": "anchovy",
+     "name": "Anchovy",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
     "baguette": {
      "id": "baguette",
      "name": "Baguette",
@@ -1270,6 +1301,15 @@
      "classes": [],
      "base": true
     },
+    "serrano_ham": {
+     "id": "serrano_ham",
+     "name": "Serrano ham (jamon)",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
     "tomato": {
      "id": "tomato",
      "name": "Tomato",
@@ -1287,15 +1327,15 @@
     "peanut": "absent",
     "tree_nut": "absent",
     "soy": "absent",
-    "fish": "absent",
+    "fish": "mayContain",
     "shellfish": "absent",
     "sesame": "absent",
-    "meat": "absent",
+    "meat": "mayContain",
     "poultry": "absent",
-    "pork": "absent",
+    "pork": "mayContain",
     "beef": "absent",
     "alcohol": "absent",
-    "animal_product": "absent",
+    "animal_product": "mayContain",
     "blood": "absent",
     "nonkosher_fish": "absent",
     "nonkosher_meat": "absent",
@@ -1493,7 +1533,7 @@
   },
   {
    "dish": "pimientos-de-padron",
-   "fingerprint": "f12307269314268fd01fb60be0ecb5402c091e71949bdf9471aa062a4a89c1b8",
+   "fingerprint": "b518ee870e96c4de075eee60f824be37cdb88d66396e0dadd5c8568e9f60ab4d",
    "record": {
     "id": "pimientos-de-padron",
     "name": "Pimientos de padrón",
@@ -1545,14 +1585,14 @@
      "egg",
      "fish",
      "shellfish",
-     "animal_product"
+     "animal_product",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
      "vegetarian",
      "vegan",
-     "dairy_free",
      "soy_free",
      "sesame_free",
      "nut_free",
@@ -1596,7 +1636,7 @@
    ],
    "statuses": {
     "gluten": "crossContact",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "crossContact",
     "peanut": "absent",
     "tree_nut": "absent",

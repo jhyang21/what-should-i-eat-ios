@@ -91,36 +91,6 @@
    "tier": 4
   },
   {
-   "dish": "arancini",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "arancini",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "arancini",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
    "dish": "avocado-roll",
    "class": "alcohol",
    "ours": "absent",
@@ -129,16 +99,6 @@
     "absent"
    ],
    "tier": 4
-  },
-  {
-   "dish": "avocado-toast",
-   "class": "egg",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
   },
   {
    "dish": "avocado-toast",
@@ -311,16 +271,6 @@
    "tier": 4
   },
   {
-   "dish": "bibimbap",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
    "dish": "birria-tacos",
    "class": "poultry",
    "ours": "absent",
@@ -423,26 +373,6 @@
   {
    "dish": "boudin",
    "class": "blood",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "breakfast-burrito",
-   "class": "poultry",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "breakfast-burrito",
-   "class": "beef",
    "ours": "absent",
    "answers": [
     "some_kitchens",
@@ -609,16 +539,6 @@
     "some_kitchens"
    ],
    "tier": 4
-  },
-  {
-   "dish": "bun-thit-nuong",
-   "class": "egg",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
   },
   {
    "dish": "bun-thit-nuong",
@@ -912,16 +832,6 @@
   },
   {
    "dish": "chicken-and-waffles",
-   "class": "tree_nut",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "chicken-and-waffles",
    "class": "nonkosher_fish",
    "ours": "absent",
    "answers": [
@@ -983,7 +893,7 @@
   {
    "dish": "chicken-katsu",
    "class": "dairy",
-   "ours": "absent",
+   "ours": "crossContact",
    "answers": [
     "absent",
     "some_kitchens"
@@ -1231,16 +1141,6 @@
    "tier": 4
   },
   {
-   "dish": "chiles-rellenos",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
    "dish": "chips-and-salsa",
    "class": "meat",
    "ours": "absent",
@@ -1461,16 +1361,6 @@
    "tier": 4
   },
   {
-   "dish": "creme-brulee",
-   "class": "tree_nut",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
    "dish": "crispy-whole-fish",
    "class": "meat",
    "ours": "absent",
@@ -1611,66 +1501,6 @@
    "tier": 4
   },
   {
-   "dish": "deviled-eggs",
-   "class": "shellfish",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "deviled-eggs",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "deviled-eggs",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "drunken-noodles",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "drunken-noodles",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "drunken-noodles",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
    "dish": "edamame",
    "class": "gluten",
    "ours": "absent",
@@ -1701,16 +1531,6 @@
    "tier": 4
   },
   {
-   "dish": "egg-rolls",
-   "class": "poultry",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
    "dish": "egg-tarts",
    "class": "soy",
    "ours": "absent",
@@ -1719,36 +1539,6 @@
     "some_kitchens"
    ],
    "tier": 4
-  },
-  {
-   "dish": "eggplant-parmesan",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "eggplant-parmesan",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "eggplant-parmesan",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
   },
   {
    "dish": "eggs-benedict",
@@ -1862,37 +1652,7 @@
   },
   {
    "dish": "fattoush",
-   "class": "dairy",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "fattoush",
    "class": "poultry",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "fattoush",
-   "class": "animal_product",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "fattoush",
-   "class": "animal_rennet",
    "ours": "absent",
    "answers": [
     "absent",
@@ -1943,7 +1703,7 @@
   {
    "dish": "fish-sauce-wings",
    "class": "dairy",
-   "ours": "absent",
+   "ours": "crossContact",
    "answers": [
     "some_kitchens",
     "absent"
@@ -1992,16 +1752,6 @@
   },
   {
    "dish": "french-toast",
-   "class": "tree_nut",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "french-toast",
    "class": "meat",
    "ours": "absent",
    "answers": [
@@ -2049,16 +1799,6 @@
     "some_kitchens"
    ],
    "tier": 4
-  },
-  {
-   "dish": "fried-green-tomatoes",
-   "class": "shellfish",
-   "ours": "crossContact",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
   },
   {
    "dish": "fried-green-tomatoes",
@@ -2172,16 +1912,6 @@
   },
   {
    "dish": "gazpacho",
-   "class": "egg",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "gazpacho",
    "class": "tree_nut",
    "ours": "absent",
    "answers": [
@@ -2189,46 +1919,6 @@
     "some_kitchens"
    ],
    "tier": 4
-  },
-  {
-   "dish": "gazpacho",
-   "class": "shellfish",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "gazpacho",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "gazpacho",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "gazpacho",
-   "class": "animal_product",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
   },
   {
    "dish": "gelato",
@@ -2337,36 +2027,6 @@
    "answers": [
     "absent",
     "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "green-curry",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "green-curry",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "green-curry",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "absent"
    ],
    "tier": 4
   },
@@ -2532,16 +2192,6 @@
   },
   {
    "dish": "gyro",
-   "class": "egg",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "gyro",
    "class": "sesame",
    "ours": "absent",
    "answers": [
@@ -2553,16 +2203,6 @@
   {
    "dish": "gyro",
    "class": "poultry",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "gyro",
-   "class": "pork",
    "ours": "absent",
    "answers": [
     "some_kitchens",
@@ -2731,16 +2371,6 @@
    "tier": 4
   },
   {
-   "dish": "japchae",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
    "dish": "jerk-chicken",
    "class": "fish",
    "ours": "absent",
@@ -2767,16 +2397,6 @@
    "answers": [
     "shared_equipment",
     "shared_equipment"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "katsu-curry",
-   "class": "peanut",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "absent"
    ],
    "tier": 4
   },
@@ -2917,56 +2537,6 @@
    "answers": [
     "shared_equipment",
     "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "larb",
-   "class": "gluten",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "larb",
-   "class": "soy",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "larb",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "larb",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "larb",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
    ],
    "tier": 4
   },
@@ -3112,26 +2682,6 @@
   },
   {
    "dish": "linguine-alle-vongole",
-   "class": "animal_rennet",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "loaded-nachos",
-   "class": "poultry",
-   "ours": "absent",
-   "answers": [
-    "shared_equipment",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "loaded-nachos",
    "class": "animal_rennet",
    "ours": "absent",
    "answers": [
@@ -3372,16 +2922,6 @@
   },
   {
    "dish": "mango-shaved-snow",
-   "class": "egg",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "mango-shaved-snow",
    "class": "soy",
    "ours": "absent",
    "answers": [
@@ -3391,36 +2931,6 @@
    "tier": 4
   },
   {
-   "dish": "mango-shaved-snow",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "mango-shaved-snow",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "mango-shaved-snow",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
    "dish": "margherita-pizza",
    "class": "meat",
    "ours": "absent",
@@ -3437,16 +2947,6 @@
    "answers": [
     "shared_equipment",
     "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "massaman-curry",
-   "class": "poultry",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
    ],
    "tier": 4
   },
@@ -3581,16 +3081,6 @@
    "tier": 4
   },
   {
-   "dish": "moules-frites",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
    "dish": "moussaka",
    "class": "pork",
    "ours": "absent",
@@ -3691,16 +3181,6 @@
    "tier": 4
   },
   {
-   "dish": "oatmeal",
-   "class": "peanut",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
    "dish": "orange-chicken",
    "class": "dairy",
    "ours": "absent",
@@ -3781,86 +3261,6 @@
    "tier": 4
   },
   {
-   "dish": "pad-see-ew",
-   "class": "sesame",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "pad-see-ew",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pad-see-ew",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pad-see-ew",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pad-thai",
-   "class": "sesame",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "pad-thai",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pad-thai",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pad-thai",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
    "dish": "paella",
    "class": "tree_nut",
    "ours": "absent",
@@ -3909,76 +3309,6 @@
     "some_kitchens"
    ],
    "tier": 4
-  },
-  {
-   "dish": "pan-con-tomate",
-   "class": "fish",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pan-con-tomate",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pan-con-tomate",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pan-con-tomate",
-   "class": "animal_product",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "panang-curry",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "panang-curry",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "panang-curry",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
   },
   {
    "dish": "pancit-bihon",
@@ -4261,66 +3591,6 @@
    "tier": 4
   },
   {
-   "dish": "pineapple-fried-rice",
-   "class": "sesame",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "pineapple-fried-rice",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pineapple-fried-rice",
-   "class": "poultry",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pineapple-fried-rice",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "pineapple-fried-rice",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "shared_equipment",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "pineapple-fried-rice",
-   "class": "alcohol",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
    "dish": "poke-bowl",
    "class": "shellfish",
    "ours": "crossContact",
@@ -4396,56 +3666,6 @@
    "ours": "absent",
    "answers": [
     "some_kitchens",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "ramyeon",
-   "class": "poultry",
-   "ours": "absent",
-   "answers": [
-    "absent",
-    "some_kitchens"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "ramyeon",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
-  },
-  {
-   "dish": "red-curry",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "shared_equipment",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "red-curry",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "shared_equipment",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "red-curry",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "shared_equipment",
     "absent"
    ],
    "tier": 4
@@ -4783,7 +4003,7 @@
   {
    "dish": "soy-milk-and-youtiao",
    "class": "dairy",
-   "ours": "absent",
+   "ours": "crossContact",
    "answers": [
     "absent",
     "some_kitchens"
@@ -5061,36 +4281,6 @@
    "tier": 4
   },
   {
-   "dish": "thai-fried-rice",
-   "class": "meat",
-   "ours": "absent",
-   "answers": [
-    "shared_equipment",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "thai-fried-rice",
-   "class": "pork",
-   "ours": "absent",
-   "answers": [
-    "shared_equipment",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
-   "dish": "thai-fried-rice",
-   "class": "beef",
-   "ours": "absent",
-   "answers": [
-    "shared_equipment",
-    "absent"
-   ],
-   "tier": 4
-  },
-  {
    "dish": "thai-iced-tea",
    "class": "soy",
    "ours": "absent",
@@ -5309,16 +4499,6 @@
     "some_kitchens"
    ],
    "tier": 4
-  },
-  {
-   "dish": "turon",
-   "class": "dairy",
-   "ours": "absent",
-   "answers": [
-    "some_kitchens",
-    "some_kitchens"
-   ],
-   "tier": 1
   },
   {
    "dish": "turon",
@@ -6013,7 +5193,24 @@
    "class": "soy"
   }
  ],
- "rejudge": [],
+ "rejudge": [
+  "bibimbap",
+  "breakfast-burrito",
+  "drunken-noodles",
+  "green-curry",
+  "katsu-curry",
+  "kimchi-fried-rice",
+  "larb",
+  "loaded-nachos",
+  "massaman-curry",
+  "pad-see-ew",
+  "pad-thai",
+  "panang-curry",
+  "pineapple-fried-rice",
+  "red-curry",
+  "thai-fried-rice",
+  "tom-yum-soup"
+ ],
  "missing": [],
  "newFindings": 0,
  "run": "p1",

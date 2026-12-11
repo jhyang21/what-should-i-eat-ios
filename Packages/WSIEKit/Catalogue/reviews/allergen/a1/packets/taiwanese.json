@@ -1339,7 +1339,7 @@
   },
   {
    "dish": "mango-shaved-snow",
-   "fingerprint": "054a5ea3ef444573e15ec6c8c5e19b8f6aed600f178d154981155b1ac9923d56",
+   "fingerprint": "aec31b0c0edd46d6c1956c2ca152111adc9bfe10aaabaefc38e52610c4feca0d",
    "record": {
     "id": "mango-shaved-snow",
     "name": "Mango shaved snow",
@@ -1389,18 +1389,19 @@
      "simple_syrup",
      "vanilla_extract"
     ],
+    "sometimes": [
+     "custard",
+     "gelatin"
+    ],
     "mayContain": [],
     "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "vegetarian",
      "gluten_free",
-     "egg_free",
      "soy_free",
      "fish_free",
-     "shellfish_free",
-     "kosher"
+     "shellfish_free"
     ],
     "search": {
      "term": "mango shaved snow",
@@ -1422,6 +1423,27 @@
       "dairy",
       "animal_product"
      ]
+    },
+    "custard": {
+     "id": "custard",
+     "name": "Custard",
+     "classes": [
+      "dairy",
+      "egg",
+      "animal_product"
+     ]
+    },
+    "gelatin": {
+     "id": "gelatin",
+     "name": "Gelatin",
+     "classes": [
+      "meat",
+      "pork",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Usually pork skin or beef hide and bones; both marked. Fish gelatin is rare in restaurants."
     },
     "mango": {
      "id": "mango",
@@ -1464,17 +1486,17 @@
    "statuses": {
     "gluten": "absent",
     "dairy": "contains",
-    "egg": "absent",
+    "egg": "mayContain",
     "peanut": "mayContain",
     "tree_nut": "mayContain",
     "soy": "absent",
     "fish": "absent",
     "shellfish": "absent",
     "sesame": "mayContain",
-    "meat": "absent",
+    "meat": "mayContain",
     "poultry": "absent",
-    "pork": "absent",
-    "beef": "absent",
+    "pork": "mayContain",
+    "beef": "mayContain",
     "alcohol": "contains",
     "animal_product": "contains",
     "blood": "absent",
@@ -1486,7 +1508,7 @@
   },
   {
    "dish": "popcorn-chicken",
-   "fingerprint": "bbf833626658cf74b76362968624757f7981a34bf7ab824adcceea0328eefb6a",
+   "fingerprint": "39cd906aeeb822ca98eb1707d7944fc49d44f42060b9cd5221e55bf226210677",
    "record": {
     "id": "popcorn-chicken",
     "name": "Taiwanese popcorn chicken",
@@ -1545,12 +1567,12 @@
      "fish",
      "shellfish",
      "meat",
-     "pork"
+     "pork",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "dairy_free",
      "kosher"
     ],
     "search": {
@@ -1657,7 +1679,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "contains",
     "peanut": "mayContain",
     "tree_nut": "mayContain",
@@ -1680,7 +1702,7 @@
   },
   {
    "dish": "soy-milk-and-youtiao",
-   "fingerprint": "4be794bec4b6ed84e267c4c90cbdae6de8954a92e303653eb4a072146cbed48c",
+   "fingerprint": "43ac492fe1211175d6763679cf1cb52c2f6ef868b33ef9f3c693e65d8168c4f0",
    "record": {
     "id": "soy-milk-and-youtiao",
     "name": "Soy milk and fried cruller",
@@ -1728,10 +1750,8 @@
     "mayContain": [],
     "crossContact": [
      "fish",
-     "shellfish"
-    ],
-    "crossContactChecked": [
-     "fryer"
+     "shellfish",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [
@@ -1742,7 +1762,6 @@
     ],
     "claims": [
      "vegetarian",
-     "dairy_free",
      "halal",
      "kosher"
     ],
@@ -1839,7 +1858,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "contains",
     "peanut": "mayContain",
     "tree_nut": "mayContain",

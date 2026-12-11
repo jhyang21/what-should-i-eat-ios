@@ -362,7 +362,7 @@
   },
   {
    "dish": "avocado-toast",
-   "fingerprint": "9e7e2ebba27729f464278f01e7c138c4949ece49015951070679d668795b968f",
+   "fingerprint": "2a8f50c094f5e98d61bbe3d830d8cb5aed5047bbe40b592a77a4540445328ddf",
    "record": {
     "id": "avocado-toast",
     "name": "Avocado toast",
@@ -409,17 +409,18 @@
      "salt",
      "black_pepper"
     ],
+    "sometimes": [
+     "egg"
+    ],
     "mayContain": [
      "dairy",
-     "sesame",
-     "animal_product"
+     "sesame"
     ],
     "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "egg_free",
      "soy_free",
      "fish_free",
      "shellfish_free",
@@ -453,6 +454,14 @@
      "name": "Chili pepper",
      "classes": []
     },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
     "lemon": {
      "id": "lemon",
      "name": "Lemon",
@@ -484,7 +493,7 @@
    "statuses": {
     "gluten": "contains",
     "dairy": "mayContain",
-    "egg": "absent",
+    "egg": "mayContain",
     "peanut": "absent",
     "tree_nut": "absent",
     "soy": "absent",
@@ -506,7 +515,7 @@
   },
   {
    "dish": "bacon-egg-and-cheese",
-   "fingerprint": "7973eeeee8431bcea7d3396d0116f8a2c7e8040fa9607ac3ac7bf97de19aee6c",
+   "fingerprint": "9cbab8c13973ce782cc58667a51baf8a30a7ddf1f75b982657c0b9dcbb48ec33",
    "record": {
     "id": "bacon-egg-and-cheese",
     "name": "Bacon, egg and cheese sandwich",
@@ -639,6 +648,7 @@
     "american": []
    },
    "rules": [
+    "hidden:sandwich_spread",
     "hidden:griddle_spray"
    ],
    "statuses": {
@@ -780,12 +790,12 @@
   },
   {
    "dish": "breakfast-burrito",
-   "fingerprint": "cf945ea286b74f1e851a3a0f7c26bbc9ac298b8323245146bab11c387b335dfe",
+   "fingerprint": "4f58849e68dcfc97c47ca02594a013a423341c105e8941af45259903a739f5c6",
    "record": {
     "id": "breakfast-burrito",
-    "name": "Breakfast burrito",
+    "name": "Bacon breakfast burrito",
     "aliases": [
-     "bacon breakfast burrito"
+     "breakfast burrito"
     ],
     "cuisines": [
      "american",
@@ -954,7 +964,7 @@
   },
   {
    "dish": "buffalo-wings",
-   "fingerprint": "d64a6ff5619c1d77482cfbf2756c11c400d6c715ffc295c24ad5cbd7334552b9",
+   "fingerprint": "f0e257091c62ad95f7c51bb48cbf73516cd3ecb3db5db0de7a7955c60dcf65fb",
    "record": {
     "id": "buffalo-wings",
     "name": "Buffalo wings",
@@ -2426,7 +2436,7 @@
   },
   {
    "dish": "curly-fries",
-   "fingerprint": "f0fd1f4c94b484ccb821390d960890fe3711cbeb6654024f04704779a9b346b7",
+   "fingerprint": "2b1e047cde996da55ed4e1e3e726b4921507a96ccb6a8adc55dc941b8eec0158",
    "record": {
     "id": "curly-fries",
     "name": "Curly fries",
@@ -2766,7 +2776,7 @@
   },
   {
    "dish": "french-fries",
-   "fingerprint": "77971d5a3e33572c037449dd61c9f62462b423ddabd0a53b9135055c59649ffc",
+   "fingerprint": "9a22a7b95142638ca0d1116b789d983ac8d98b5cc06a20d00872fcf78ea6b86e",
    "record": {
     "id": "french-fries",
     "name": "French fries",
@@ -2915,7 +2925,7 @@
   },
   {
    "dish": "french-toast",
-   "fingerprint": "b03e268f7cf2f584c8a90af72bd67065eb88d01a9d404a901004287c1b1c36ed",
+   "fingerprint": "d0b9e43062413c761127c1e50218c27c16713dac8fef51027da9b2f17626fe9e",
    "record": {
     "id": "french-toast",
     "name": "French toast",
@@ -2962,6 +2972,9 @@
      "vanilla_extract",
      "sugar"
     ],
+    "sometimes": [
+     "pecan"
+    ],
     "mayContain": [],
     "crossContact": [],
     "adaptable": [],
@@ -2971,7 +2984,6 @@
      "fish_free",
      "shellfish_free",
      "sesame_free",
-     "nut_free",
      "kosher"
     ],
     "search": {
@@ -3035,6 +3047,13 @@
       "animal_product"
      ]
     },
+    "pecan": {
+     "id": "pecan",
+     "name": "Pecan",
+     "classes": [
+      "tree_nut"
+     ]
+    },
     "sugar": {
      "id": "sugar",
      "name": "Sugar",
@@ -3063,7 +3082,7 @@
     "dairy": "contains",
     "egg": "contains",
     "peanut": "absent",
-    "tree_nut": "absent",
+    "tree_nut": "mayContain",
     "soy": "contains",
     "fish": "absent",
     "shellfish": "absent",
@@ -3239,7 +3258,7 @@
   },
   {
    "dish": "grilled-cheese-tomato-soup",
-   "fingerprint": "69b6f50c5d67d80fe1634fd7e8c41957edbd98d8a7325474ebcee912a480775c",
+   "fingerprint": "e3472ea1e5eed5e3270411a227beccb36af2d4fea65746863c2c02fdbd7a8c2d",
    "record": {
     "id": "grilled-cheese-tomato-soup",
     "name": "Grilled cheese and tomato soup",
@@ -3438,7 +3457,9 @@
    "cuisineMayContain": {
     "american": []
    },
-   "rules": [],
+   "rules": [
+    "hidden:sandwich_spread"
+   ],
    "statuses": {
     "gluten": "contains",
     "dairy": "contains",
@@ -4393,7 +4414,7 @@
   },
   {
    "dish": "oatmeal",
-   "fingerprint": "4131f1fdc0898bbe96f82655e2a3dc28889fbeca1e05cff21a545a5da8664a50",
+   "fingerprint": "977dabe2cf3f7565ec80b9ed4efb9ddf4c0e3e140a411e9a51bfa58571945574",
    "record": {
     "id": "oatmeal",
     "name": "Oatmeal with fruit",
@@ -4440,6 +4461,9 @@
      "blueberry",
      "cinnamon",
      "salt"
+    ],
+    "sometimes": [
+     "peanut_butter"
     ],
     "mayContain": [
      "tree_nut"
@@ -4505,6 +4529,13 @@
      ],
      "notes": "Usually cross-contaminated with wheat unless certified gluten-free."
     },
+    "peanut_butter": {
+     "id": "peanut_butter",
+     "name": "Peanut butter",
+     "classes": [
+      "peanut"
+     ]
+    },
     "salt": {
      "id": "salt",
      "name": "Salt",
@@ -4519,7 +4550,7 @@
     "gluten": "contains",
     "dairy": "contains",
     "egg": "absent",
-    "peanut": "absent",
+    "peanut": "mayContain",
     "tree_nut": "mayContain",
     "soy": "absent",
     "fish": "absent",
@@ -4540,7 +4571,7 @@
   },
   {
    "dish": "philly-cheesesteak",
-   "fingerprint": "ac8b4ce928abff445c0195d0e8fc5e20212eca3321605e9158597aef25690d0b",
+   "fingerprint": "e84ff3cb73dd3059cce7396b37e49955edbcefcb727b3d65767cef540c7708bc",
    "record": {
     "id": "philly-cheesesteak",
     "name": "Philly cheesesteak",
@@ -4712,7 +4743,8 @@
    },
    "rules": [
     "hidden:steak_butter",
-    "hidden:worcestershire_dash"
+    "hidden:worcestershire_dash",
+    "hidden:sandwich_spread"
    ],
    "statuses": {
     "gluten": "contains",

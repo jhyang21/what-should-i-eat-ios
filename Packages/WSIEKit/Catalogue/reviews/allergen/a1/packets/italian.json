@@ -135,7 +135,7 @@
   },
   {
    "dish": "arancini",
-   "fingerprint": "bcbf2b7e9e14ddd0dfdaeaf4fd53667c7f58a05464a90a8181052cafca61e64f",
+   "fingerprint": "a4ca3e7022d26e85648935143909b1abf3e17cce33155fa659dfc1cf4bac8a8b",
    "record": {
     "id": "arancini",
     "name": "Arancini",
@@ -189,6 +189,9 @@
      "vegetable_oil",
      "marinara"
     ],
+    "sometimes": [
+     "bolognese"
+    ],
     "mayContain": [],
     "crossContact": [
      "fish",
@@ -216,6 +219,20 @@
      "id": "arborio_rice",
      "name": "Arborio rice",
      "classes": []
+    },
+    "bolognese": {
+     "id": "bolognese",
+     "name": "Bolognese",
+     "classes": [
+      "dairy",
+      "meat",
+      "pork",
+      "beef",
+      "alcohol",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Beef and pork ragù with milk and wine."
     },
     "breadcrumbs": {
      "id": "breadcrumbs",
@@ -331,10 +348,10 @@
     "fish": "crossContact",
     "shellfish": "crossContact",
     "sesame": "absent",
-    "meat": "absent",
+    "meat": "mayContain",
     "poultry": "contains",
-    "pork": "absent",
-    "beef": "absent",
+    "pork": "mayContain",
+    "beef": "mayContain",
     "alcohol": "contains",
     "animal_product": "contains",
     "blood": "absent",
@@ -1084,7 +1101,7 @@
   },
   {
    "dish": "chicken-parmesan",
-   "fingerprint": "111a4c99829e636051bbbfde862db70dc982a157ead777d776a636cecef80678",
+   "fingerprint": "3747bdbfdb460d5202a3604cc023161256ae22514d5ee43a61487c2a245e8131",
    "record": {
     "id": "chicken-parmesan",
     "name": "Chicken parmesan",
@@ -1459,7 +1476,7 @@
   },
   {
    "dish": "eggplant-parmesan",
-   "fingerprint": "9051835729b6fab9f9ec23b0b51ddd36e454faff55e8223f17eb54d9a629252e",
+   "fingerprint": "3d7c840b9078a5ecdcad49173684851000e7d74d0d040ca189a22791a55b0757",
    "record": {
     "id": "eggplant-parmesan",
     "name": "Eggplant parmesan",
@@ -1517,11 +1534,9 @@
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "vegetarian",
      "soy_free",
      "sesame_free",
-     "nut_free",
-     "kosher"
+     "nut_free"
     ],
     "search": {
      "term": "eggplant parmesan",
@@ -1533,7 +1548,8 @@
     "imageKey": "dish/eggplant-parmesan",
     "blurb": "Breaded eggplant layered with marinara and melted cheese, served over spaghetti",
     "sometimes": [
-     "red_wine"
+     "red_wine",
+     "bolognese"
     ]
    },
    "ingredients": {
@@ -1541,6 +1557,20 @@
      "id": "basil",
      "name": "Basil",
      "classes": []
+    },
+    "bolognese": {
+     "id": "bolognese",
+     "name": "Bolognese",
+     "classes": [
+      "dairy",
+      "meat",
+      "pork",
+      "beef",
+      "alcohol",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Beef and pork ragù with milk and wine."
     },
     "breadcrumbs": {
      "id": "breadcrumbs",
@@ -1645,10 +1675,10 @@
     "fish": "crossContact",
     "shellfish": "crossContact",
     "sesame": "absent",
-    "meat": "absent",
+    "meat": "mayContain",
     "poultry": "absent",
-    "pork": "absent",
-    "beef": "absent",
+    "pork": "mayContain",
+    "beef": "mayContain",
     "alcohol": "mayContain",
     "animal_product": "contains",
     "blood": "absent",

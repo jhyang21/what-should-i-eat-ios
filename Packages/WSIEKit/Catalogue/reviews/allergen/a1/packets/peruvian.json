@@ -853,7 +853,7 @@
   },
   {
    "dish": "lomo-saltado",
-   "fingerprint": "1becbbc56143e1f1a4a2f3438d5398e6d8223bd77893ad69a9478d4492eec88d",
+   "fingerprint": "e38c91e91d62372bbbb18b0bf6aa9319c02ce36b6da43dbba9308d690e8908b0",
    "record": {
     "id": "lomo-saltado",
     "name": "Lomo saltado",
@@ -908,12 +908,12 @@
     "mayContain": [],
     "crossContact": [
      "fish",
-     "egg"
+     "egg",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
-     "dairy_free",
      "sesame_free",
      "nut_free"
     ],
@@ -1029,7 +1029,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "crossContact",
     "peanut": "absent",
     "tree_nut": "absent",
@@ -1188,7 +1188,7 @@
   },
   {
    "dish": "picarones",
-   "fingerprint": "9a40e74f3258540c2d16152ecdbe7783ee60bd0c058f54ed73f5367c449ea9d9",
+   "fingerprint": "36dc6d8020c513a89c10406ea3aa237c9af0ea511f89e0ebea1d0cd521fdd59d",
    "record": {
     "id": "picarones",
     "name": "Picarones",
@@ -1243,7 +1243,8 @@
     "crossContact": [
      "fish",
      "shellfish",
-     "peanut"
+     "peanut",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [
@@ -1251,7 +1252,6 @@
     ],
     "claims": [
      "vegetarian",
-     "dairy_free",
      "soy_free",
      "sesame_free",
      "halal",
@@ -1330,7 +1330,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "mayContain",
     "peanut": "crossContact",
     "tree_nut": "absent",
@@ -1488,7 +1488,7 @@
   },
   {
    "dish": "pollo-a-la-brasa",
-   "fingerprint": "255ea02b33dfc58b30d3097f1800028e2ce49a811435795ec1d8be295174e2b5",
+   "fingerprint": "5400aa71b6b1f117c1b03beb358c8e755999caa6143535704ee85096b2650afd",
    "record": {
     "id": "pollo-a-la-brasa",
     "name": "Pollo a la brasa",
