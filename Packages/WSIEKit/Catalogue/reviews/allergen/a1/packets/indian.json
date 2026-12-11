@@ -1,0 +1,5167 @@
+{
+ "round": "a1",
+ "cuisine": "indian",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "aloo-gobi",
+   "fingerprint": "b0d51714cbc3753853351f7ab0b3816da632943a1695871f751604233ed42c08",
+   "record": {
+    "id": "aloo-gobi",
+    "name": "Aloo gobi",
+    "aliases": [
+     "potato cauliflower curry"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 4,
+    "ingredients": [
+     "potato",
+     "cauliflower",
+     "onion",
+     "tomato",
+     "ghee",
+     "vegetable_oil",
+     "cilantro",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [
+     "gluten"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "aloo gobi",
+     "alt": [
+      "potato cauliflower curry"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/aloo-gobi",
+    "blurb": "Potato and cauliflower cooked dry with onion, tomato and spices"
+   },
+   "ingredients": {
+    "cauliflower": {
+     "id": "cauliflower",
+     "name": "Cauliflower",
+     "classes": []
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "aloo-paratha",
+   "fingerprint": "7b2b174e101277ca54841a154d7dcceb6d28207a8822efb44b98bbaf9b582bf7",
+   "record": {
+    "id": "aloo-paratha",
+    "name": "Aloo paratha",
+    "aliases": [
+     "potato paratha",
+     "stuffed paratha"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "side",
+    "format": "bread",
+    "slots": {
+     "breakfast": 0.6,
+     "brunch": 0.5,
+     "lunch": 0.7,
+     "dinner": 0.5
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "flaky",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "paratha",
+     "potato",
+     "onion",
+     "ghee",
+     "butter",
+     "cumin",
+     "coriander_seed",
+     "garam_masala",
+     "chili_powder",
+     "cilantro"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "aloo paratha",
+     "alt": [
+      "stuffed paratha"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/aloo-paratha",
+    "blurb": "Whole-wheat flatbread stuffed with spiced potato and griddled in ghee"
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paratha": {
+     "id": "paratha",
+     "name": "Paratha",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Layered with ghee."
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_bread"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "baingan-bharta",
+   "fingerprint": "468c363192d7cd0499c49005c55c357a5aa895af50bbbbe92e54ca1c7c826e2c",
+   "record": {
+    "id": "baingan-bharta",
+    "name": "Baingan bharta",
+    "aliases": [
+     "eggplant bharta"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "saucy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 4,
+    "ingredients": [
+     "eggplant",
+     "onion",
+     "tomato",
+     "pea",
+     "ghee",
+     "vegetable_oil",
+     "cilantro",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [
+     "gluten"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "baingan bharta",
+     "alt": [
+      "eggplant bharta",
+      "baingan bartha"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/baingan-bharta",
+    "blurb": "Fire-roasted mashed eggplant cooked with onion, tomato and spices"
+   },
+   "ingredients": {
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "eggplant": {
+     "id": "eggplant",
+     "name": "Eggplant",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pea": {
+     "id": "pea",
+     "name": "Pea",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "butter-chicken",
+   "fingerprint": "39755c75baf36dc6cdd444b4389d2dd09c3656c60e205203bc1f05d2a160dc75",
+   "record": {
+    "id": "butter-chicken",
+    "name": "Butter chicken",
+    "aliases": [
+     "murgh makhani"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "creamy",
+     "saucy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "chicken",
+     "yogurt",
+     "tomato",
+     "onion",
+     "butter",
+     "cream",
+     "cashew",
+     "sugar",
+     "vegetable_oil",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "gluten",
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "soy_free",
+     "sesame_free",
+     "halal"
+    ],
+    "search": {
+     "term": "butter chicken",
+     "alt": [
+      "murgh makhani"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/butter-chicken",
+    "blurb": "Tandoori chicken in a mild, buttery tomato cream sauce"
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cashew": {
+     "id": "cashew",
+     "name": "Cashew",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_nut_sauces",
+    "equipment:tandoor"
+   ],
+   "statuses": {
+    "gluten": "crossContact",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chana-masala",
+   "fingerprint": "d6742513ea9ed1823f8356ff34ed0cd1625aa17d8d5d51bdcfe2e3e50300a93a",
+   "record": {
+    "id": "chana-masala",
+    "name": "Chana masala",
+    "aliases": [
+     "chole",
+     "chickpea curry"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "saucy",
+     "soft"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 5,
+    "ingredients": [
+     "chickpea",
+     "onion",
+     "tomato",
+     "ghee",
+     "vegetable_oil",
+     "asafoetida",
+     "cilantro",
+     "lemon",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "chana masala",
+     "alt": [
+      "chickpea curry"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/chana-masala",
+    "blurb": "Chickpeas simmered in a tangy spiced tomato and onion gravy"
+   },
+   "ingredients": {
+    "asafoetida": {
+     "id": "asafoetida",
+     "name": "Asafoetida",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hing powder is usually cut with wheat flour."
+    },
+    "chickpea": {
+     "id": "chickpea",
+     "name": "Chickpea",
+     "classes": []
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_dal_hing"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-biryani",
+   "fingerprint": "12343e289b4542f57ab34f8039726e4fd4e0e729a47e76494580bb34b473fb8b",
+   "record": {
+    "id": "chicken-biryani",
+    "name": "Chicken biryani",
+    "aliases": [
+     "chicken dum biryani"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "rice",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "fluffy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "basmati_rice",
+     "chicken",
+     "yogurt",
+     "ghee",
+     "onion",
+     "cashew",
+     "raisin",
+     "saffron",
+     "mint",
+     "cilantro",
+     "cardamom",
+     "clove",
+     "cinnamon",
+     "bay_leaf",
+     "lemon",
+     "vegetable_oil",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [
+     "gluten",
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal"
+    ],
+    "search": {
+     "term": "chicken biryani",
+     "alt": [
+      "biryani"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/chicken-biryani",
+    "blurb": "Spiced basmati rice layered with marinated chicken and fried onions"
+   },
+   "ingredients": {
+    "basmati_rice": {
+     "id": "basmati_rice",
+     "name": "Basmati rice",
+     "classes": []
+    },
+    "bay_leaf": {
+     "id": "bay_leaf",
+     "name": "Bay leaf",
+     "classes": []
+    },
+    "cardamom": {
+     "id": "cardamom",
+     "name": "Cardamom",
+     "classes": []
+    },
+    "cashew": {
+     "id": "cashew",
+     "name": "Cashew",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "clove": {
+     "id": "clove",
+     "name": "Clove",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "raisin": {
+     "id": "raisin",
+     "name": "Raisin",
+     "classes": []
+    },
+    "saffron": {
+     "id": "saffron",
+     "name": "Saffron",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:biryani"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "mayContain",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-tikka-masala",
+   "fingerprint": "f12ef5442e6746b1417b8bd1e85e73cc67400bd9750b4bf82fa8365a3dfb8234",
+   "record": {
+    "id": "chicken-tikka-masala",
+    "name": "Chicken tikka masala",
+    "aliases": [
+     "tikka masala"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "creamy",
+     "saucy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "chicken",
+     "yogurt",
+     "tomato",
+     "onion",
+     "cream",
+     "butter",
+     "cashew",
+     "paprika",
+     "lemon",
+     "cilantro",
+     "vegetable_oil",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "soy_free",
+     "sesame_free",
+     "halal"
+    ],
+    "search": {
+     "term": "chicken tikka masala",
+     "alt": [
+      "tikka masala"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/chicken-tikka-masala",
+    "blurb": "Grilled chicken in a creamy spiced tomato sauce",
+    "sometimes": [
+     "asafoetida"
+    ]
+   },
+   "ingredients": {
+    "asafoetida": {
+     "id": "asafoetida",
+     "name": "Asafoetida",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hing powder is usually cut with wheat flour."
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cashew": {
+     "id": "cashew",
+     "name": "Cashew",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_nut_sauces",
+    "equipment:tandoor"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chole-bhature",
+   "fingerprint": "8f4389b510669ee0e33da12ebd45a00b88b2b53a1f9ee2bb43a1c7055a1742ae",
+   "record": {
+    "id": "chole-bhature",
+    "name": "Chole bhature",
+    "aliases": [
+     "chhole bhature",
+     "chana bhatura"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "brunch": 0.5,
+     "lunch": 1,
+     "dinner": 0.6,
+     "breakfast": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "fluffy",
+     "saucy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "chickpea",
+     "bhatura",
+     "onion",
+     "tomato",
+     "ghee",
+     "asafoetida",
+     "vegetable_oil",
+     "cilantro",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "chole bhature",
+     "alt": [
+      "chana bhatura",
+      "chana bhatura"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/chole-bhature",
+    "blurb": "Spiced chickpea curry with puffy fried bread"
+   },
+   "ingredients": {
+    "asafoetida": {
+     "id": "asafoetida",
+     "name": "Asafoetida",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hing powder is usually cut with wheat flour."
+    },
+    "bhatura": {
+     "id": "bhatura",
+     "name": "Bhatura",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Fried bread from a leavened maida dough made with yogurt."
+    },
+    "chickpea": {
+     "id": "chickpea",
+     "name": "Chickpea",
+     "classes": []
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_dal_hing"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "dal-makhani",
+   "fingerprint": "c623f5c0fee7e6c5e3e08f81ed8659c7841e6377b2cd5211d07121c31d35fc25",
+   "record": {
+    "id": "dal-makhani",
+    "name": "Dal makhani",
+    "aliases": [
+     "black lentil dal"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "creamy",
+     "saucy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 4,
+    "ingredients": [
+     "urad_dal",
+     "kidney_bean",
+     "butter",
+     "cream",
+     "onion",
+     "tomato",
+     "asafoetida",
+     "vegetable_oil",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "dal makhani",
+     "alt": [
+      "black dal"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/dal-makhani",
+    "blurb": "Black lentils and kidney beans slow-cooked with butter and cream"
+   },
+   "ingredients": {
+    "asafoetida": {
+     "id": "asafoetida",
+     "name": "Asafoetida",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hing powder is usually cut with wheat flour."
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "kidney_bean": {
+     "id": "kidney_bean",
+     "name": "Kidney bean",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "urad_dal": {
+     "id": "urad_dal",
+     "name": "Urad dal",
+     "classes": [],
+     "notes": "Black gram. Split for idli, dosa and medu vada; whole in dal makhani."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_dal_hing"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "garlic-naan",
+   "fingerprint": "61c7166ffa0eb1c8a08a556a903d3f8cb6dde7204190334a670b40d4c6cb2657",
+   "record": {
+    "id": "garlic-naan",
+    "name": "Garlic naan",
+    "aliases": [
+     "naan"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "side",
+    "format": "bread",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "naan",
+     "garlic",
+     "butter",
+     "cilantro"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "garlic naan",
+     "alt": [
+      "naan"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/garlic-naan",
+    "blurb": "Soft tandoor-baked flatbread brushed with garlic butter"
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "naan": {
+     "id": "naan",
+     "name": "Naan",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Usually made with yogurt or milk and brushed with ghee; many recipes add egg."
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_bread"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "gulab-jamun",
+   "fingerprint": "854e5ca75bd04207ebda185098f9c55b237af292c6dae909d678f73a8c4a1719",
+   "record": {
+    "id": "gulab-jamun",
+    "name": "Gulab jamun",
+    "aliases": [
+     "gulab jamuns"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.5,
+     "dinner": 0.7,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "sticky"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "milk_powder",
+     "milk",
+     "wheat_flour",
+     "ghee",
+     "sugar",
+     "cardamom",
+     "rose_water",
+     "saffron",
+     "pistachio",
+     "almond"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "vanilla_extract"
+    ],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "gulab jamun",
+     "alt": [
+      "gulab jamuns"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/gulab-jamun",
+    "blurb": "Fried milk dumplings soaked in warm cardamom and rose syrup"
+   },
+   "ingredients": {
+    "almond": {
+     "id": "almond",
+     "name": "Almond",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "cardamom": {
+     "id": "cardamom",
+     "name": "Cardamom",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "milk_powder": {
+     "id": "milk_powder",
+     "name": "Milk powder",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "pistachio": {
+     "id": "pistachio",
+     "name": "Pistachio",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "rose_water": {
+     "id": "rose_water",
+     "name": "Rose water",
+     "classes": []
+    },
+    "saffron": {
+     "id": "saffron",
+     "name": "Saffron",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_sweets",
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "idli-sambar",
+   "fingerprint": "ed5046d6e9eaf61ab954db4f529bcf6c44916dd22fc4ee6f2b801f06298d9cb1",
+   "record": {
+    "id": "idli-sambar",
+    "name": "Idli sambar",
+    "aliases": [
+     "idli"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "breakfast": 0.8,
+     "brunch": 0.7,
+     "lunch": 0.8,
+     "dinner": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 1,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "fluffy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.25,
+    "availability": 3,
+    "ingredients": [
+     "idli_batter",
+     "toor_dal",
+     "tamarind",
+     "asafoetida",
+     "carrot",
+     "onion",
+     "tomato",
+     "curry_leaf",
+     "coriander_seed",
+     "chili_pepper",
+     "turmeric",
+     "coconut",
+     "cilantro",
+     "vegetable_oil"
+    ],
+    "sometimes": [
+     "ghee",
+     "sesame_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "butter",
+     "cream",
+     "yogurt",
+     "milk"
+    ],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "idli sambar",
+     "alt": [
+      "idli"
+     ],
+     "fallback": "south indian"
+    },
+    "imageKey": "dish/idli-sambar",
+    "blurb": "Steamed rice-and-lentil cakes with a tangy lentil vegetable stew and chutney"
+   },
+   "ingredients": {
+    "asafoetida": {
+     "id": "asafoetida",
+     "name": "Asafoetida",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hing powder is usually cut with wheat flour."
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coconut": {
+     "id": "coconut",
+     "name": "Coconut",
+     "classes": [],
+     "notes": "FDA dropped coconut from its tree-nut list in 2025; not marked tree_nut."
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "curry_leaf": {
+     "id": "curry_leaf",
+     "name": "Curry leaf",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "idli_batter": {
+     "id": "idli_batter",
+     "name": "Idli batter",
+     "classes": [],
+     "base": true,
+     "notes": "Fermented rice and urad dal batter."
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "tamarind": {
+     "id": "tamarind",
+     "name": "Tamarind",
+     "classes": [],
+     "base": true
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "toor_dal": {
+     "id": "toor_dal",
+     "name": "Toor dal",
+     "classes": [],
+     "notes": "Split pigeon peas, the usual sambar dal."
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_dal_hing"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "jeera-rice",
+   "fingerprint": "c5abaeef4a60e2bc1411c6a774130e7381180e21c64ff4e67ab7790efb10aa5b",
+   "record": {
+    "id": "jeera-rice",
+    "name": "Jeera rice",
+    "aliases": [
+     "cumin rice"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "side",
+    "format": "rice",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.9
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "fluffy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "basmati_rice",
+     "cumin",
+     "ghee",
+     "bay_leaf",
+     "cilantro"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "jeera rice",
+     "alt": [
+      "cumin rice"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/jeera-rice",
+    "blurb": "Fluffy basmati rice tossed with toasted cumin seeds and ghee"
+   },
+   "ingredients": {
+    "basmati_rice": {
+     "id": "basmati_rice",
+     "name": "Basmati rice",
+     "classes": []
+    },
+    "bay_leaf": {
+     "id": "bay_leaf",
+     "name": "Bay leaf",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "lamb-rogan-josh",
+   "fingerprint": "209f3c43c2bed3379deeda5c46582dd9d636a80f67b6e547fa126a85fde0dd4b",
+   "record": {
+    "id": "lamb-rogan-josh",
+    "name": "Lamb rogan josh",
+    "aliases": [
+     "rogan josh"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.5,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 3,
+     "price": 3
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "lamb"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 4,
+    "ingredients": [
+     "lamb",
+     "yogurt",
+     "ghee",
+     "onion",
+     "tomato",
+     "paprika",
+     "fennel",
+     "cardamom",
+     "clove",
+     "cinnamon",
+     "bay_leaf",
+     "black_pepper",
+     "cilantro",
+     "vegetable_oil",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal"
+    ],
+    "search": {
+     "term": "lamb rogan josh",
+     "alt": [
+      "rogan josh"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/lamb-rogan-josh",
+    "blurb": "Slow-cooked lamb in a spiced yogurt and tomato gravy",
+    "sometimes": [
+     "asafoetida"
+    ]
+   },
+   "ingredients": {
+    "asafoetida": {
+     "id": "asafoetida",
+     "name": "Asafoetida",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hing powder is usually cut with wheat flour."
+    },
+    "bay_leaf": {
+     "id": "bay_leaf",
+     "name": "Bay leaf",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "cardamom": {
+     "id": "cardamom",
+     "name": "Cardamom",
+     "classes": []
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "clove": {
+     "id": "clove",
+     "name": "Clove",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "fennel": {
+     "id": "fennel",
+     "name": "Fennel",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "lamb": {
+     "id": "lamb",
+     "name": "Lamb",
+     "classes": [
+      "meat",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_dal_hing"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "malai-kofta",
+   "fingerprint": "9c7e6d9a6d627b967d06b682716f9282e466d650beb150922dbd9abea7c43d49",
+   "record": {
+    "id": "malai-kofta",
+    "name": "Malai kofta",
+    "aliases": [
+     "malai kofta curry",
+     "veg kofta curry"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "creamy",
+     "soft",
+     "saucy"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "paneer",
+     "potato",
+     "wheat_flour",
+     "cashew",
+     "raisin",
+     "onion",
+     "tomato",
+     "cream",
+     "butter",
+     "vegetable_oil",
+     "cilantro",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "malai kofta",
+     "alt": [
+      "kofta curry"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/malai-kofta",
+    "blurb": "Fried potato and cheese dumplings in a rich cashew cream sauce"
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cashew": {
+     "id": "cashew",
+     "name": "Cashew",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paneer": {
+     "id": "paneer",
+     "name": "Paneer",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "raisin": {
+     "id": "raisin",
+     "name": "Raisin",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_nut_sauces"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mango-lassi",
+   "fingerprint": "37f94682994ed45cbf53b1053be120d6be1479d1b046dd30880bb6d938d300b8",
+   "record": {
+    "id": "mango-lassi",
+    "name": "Mango lassi",
+    "aliases": [
+     "lassi"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "lunch": 0.7,
+     "afternoon": 0.7,
+     "dinner": 0.5
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "creamy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.6
+    },
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "yogurt",
+     "mango",
+     "milk",
+     "sugar",
+     "cardamom"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "mango lassi",
+     "alt": [
+      "lassi"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/mango-lassi",
+    "blurb": "Chilled yogurt drink blended with sweet mango and cardamom",
+    "crossContactChecked": [
+     "blender"
+    ]
+   },
+   "ingredients": {
+    "cardamom": {
+     "id": "cardamom",
+     "name": "Cardamom",
+     "classes": []
+    },
+    "mango": {
+     "id": "mango",
+     "name": "Mango",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "equipment:blender"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "masala-chai",
+   "fingerprint": "383d550bd223dbf27f9ec654ce57da9d7b69d3d0cd1c28cf492f27ca33d0bf5c",
+   "record": {
+    "id": "masala-chai",
+    "name": "Masala chai",
+    "aliases": [
+     "chai",
+     "chai tea"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "breakfast": 0.6,
+     "afternoon": 1,
+     "dinner": 0.3,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "creamy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.6,
+    "availability": 4,
+    "ingredients": [
+     "black_tea",
+     "milk",
+     "sugar",
+     "ginger",
+     "cardamom",
+     "cinnamon",
+     "clove",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "masala chai",
+     "alt": [
+      "chai",
+      "chai tea"
+     ],
+     "fallback": "tea"
+    },
+    "imageKey": "dish/masala-chai",
+    "blurb": "Black tea simmered with milk, sugar and warming spices"
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "black_tea": {
+     "id": "black_tea",
+     "name": "Black tea",
+     "classes": []
+    },
+    "cardamom": {
+     "id": "cardamom",
+     "name": "Cardamom",
+     "classes": []
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "clove": {
+     "id": "clove",
+     "name": "Clove",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:milk_tea"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "masala-dosa",
+   "fingerprint": "8201c8daa4783551b595bfc9caf034ee1a3c85564a146834ab4db369065dca88",
+   "record": {
+    "id": "masala-dosa",
+    "name": "Masala dosa",
+    "aliases": [
+     "dosa"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "breakfast": 0.5,
+     "brunch": 0.4,
+     "lunch": 1,
+     "afternoon": 0.3,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "dosa_batter",
+     "potato",
+     "onion",
+     "ghee",
+     "curry_leaf",
+     "chili_pepper",
+     "turmeric",
+     "ginger",
+     "toor_dal",
+     "tamarind",
+     "asafoetida",
+     "coconut",
+     "cilantro",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "masala dosa",
+     "alt": [
+      "dosa"
+     ],
+     "fallback": "south indian"
+    },
+    "imageKey": "dish/masala-dosa",
+    "blurb": "Crisp rice-and-lentil crepe filled with spiced potato, with sambar and chutney",
+    "sometimes": [
+     "sesame_oil"
+    ]
+   },
+   "ingredients": {
+    "asafoetida": {
+     "id": "asafoetida",
+     "name": "Asafoetida",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hing powder is usually cut with wheat flour."
+    },
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coconut": {
+     "id": "coconut",
+     "name": "Coconut",
+     "classes": [],
+     "notes": "FDA dropped coconut from its tree-nut list in 2025; not marked tree_nut."
+    },
+    "curry_leaf": {
+     "id": "curry_leaf",
+     "name": "Curry leaf",
+     "classes": []
+    },
+    "dosa_batter": {
+     "id": "dosa_batter",
+     "name": "Dosa batter",
+     "classes": [],
+     "base": true,
+     "notes": "Fermented rice and urad dal batter. List the pan fat (ghee or oil) on its own."
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "tamarind": {
+     "id": "tamarind",
+     "name": "Tamarind",
+     "classes": [],
+     "base": true
+    },
+    "toor_dal": {
+     "id": "toor_dal",
+     "name": "Toor dal",
+     "classes": [],
+     "notes": "Split pigeon peas, the usual sambar dal."
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "medu-vada",
+   "fingerprint": "3e0a5a9ec8038032a247fdd8e361af3b8d37a532397582177ea36b5cef1140ef",
+   "record": {
+    "id": "medu-vada",
+    "name": "Medu vada",
+    "aliases": [
+     "vada",
+     "medhu vada"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 0.5,
+     "lunch": 0.5,
+     "afternoon": 0.6,
+     "dinner": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "fluffy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.2,
+    "availability": 2,
+    "ingredients": [
+     "urad_dal",
+     "rice_flour",
+     "onion",
+     "chili_pepper",
+     "curry_leaf",
+     "black_pepper",
+     "ginger",
+     "asafoetida",
+     "vegetable_oil",
+     "toor_dal",
+     "tamarind",
+     "coconut",
+     "cilantro"
+    ],
+    "sometimes": [
+     "ghee",
+     "sesame_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "egg",
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "butter",
+     "cream",
+     "yogurt",
+     "milk"
+    ],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "medu vada",
+     "alt": [
+      "vada",
+      "south indian snack"
+     ],
+     "fallback": "south indian"
+    },
+    "imageKey": "dish/medu-vada",
+    "blurb": "Fried lentil doughnuts, crisp outside and fluffy inside, with sambar and chutney"
+   },
+   "ingredients": {
+    "asafoetida": {
+     "id": "asafoetida",
+     "name": "Asafoetida",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hing powder is usually cut with wheat flour."
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coconut": {
+     "id": "coconut",
+     "name": "Coconut",
+     "classes": [],
+     "notes": "FDA dropped coconut from its tree-nut list in 2025; not marked tree_nut."
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "curry_leaf": {
+     "id": "curry_leaf",
+     "name": "Curry leaf",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "rice_flour": {
+     "id": "rice_flour",
+     "name": "Rice flour",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "tamarind": {
+     "id": "tamarind",
+     "name": "Tamarind",
+     "classes": [],
+     "base": true
+    },
+    "toor_dal": {
+     "id": "toor_dal",
+     "name": "Toor dal",
+     "classes": [],
+     "notes": "Split pigeon peas, the usual sambar dal."
+    },
+    "urad_dal": {
+     "id": "urad_dal",
+     "name": "Urad dal",
+     "classes": [],
+     "notes": "Black gram. Split for idli, dosa and medu vada; whole in dal makhani."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "crossContact",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "palak-paneer",
+   "fingerprint": "d9ec074e0b8f0e35afa8ad588385167ae56ad70d74bc09122f4d9879e4518a1f",
+   "record": {
+    "id": "palak-paneer",
+    "name": "Palak paneer",
+    "aliases": [
+     "saag paneer"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "creamy",
+     "saucy",
+     "soft"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "paneer",
+     "spinach",
+     "onion",
+     "tomato",
+     "cream",
+     "ghee",
+     "vegetable_oil",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [
+     "gluten"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "palak paneer",
+     "alt": [
+      "saag paneer"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/palak-paneer",
+    "blurb": "Cubes of fresh cheese in a creamy spiced spinach sauce"
+   },
+   "ingredients": {
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paneer": {
+     "id": "paneer",
+     "name": "Paneer",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "spinach": {
+     "id": "spinach",
+     "name": "Spinach",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pani-puri",
+   "fingerprint": "a6807d79205bc19a7a2884eea4e9ff61a127da5e447293bc557a127853770654",
+   "record": {
+    "id": "pani-puri",
+    "name": "Pani puri",
+    "aliases": [
+     "golgappa",
+     "puchka"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.4,
+     "afternoon": 1,
+     "dinner": 0.3,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 2,
+     "rich": 1,
+     "fresh": 2,
+     "familiar": 1,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "crunchy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.25,
+    "availability": 3,
+    "ingredients": [
+     "puri",
+     "potato",
+     "chickpea",
+     "onion",
+     "tamarind",
+     "date",
+     "mint",
+     "cilantro",
+     "cumin",
+     "chili_powder",
+     "ginger",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "butter",
+     "cream",
+     "yogurt",
+     "milk"
+    ],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "pani puri",
+     "alt": [
+      "golgappa",
+      "chaat"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/pani-puri",
+    "blurb": "Hollow crisp shells filled with potato, chickpeas and tangy spiced water",
+    "sometimes": [
+     "ghee"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chickpea": {
+     "id": "chickpea",
+     "name": "Chickpea",
+     "classes": []
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "date": {
+     "id": "date",
+     "name": "Date",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "puri": {
+     "id": "puri",
+     "name": "Puri",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tamarind": {
+     "id": "tamarind",
+     "name": "Tamarind",
+     "classes": [],
+     "base": true
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tandoori-chicken",
+   "fingerprint": "14b89be7b9b53573638779f23ee23c3347a83ac82f71cf166f8d847f6f549780",
+   "record": {
+    "id": "tandoori-chicken",
+    "name": "Tandoori chicken",
+    "aliases": [
+     "chicken tandoori"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 1,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "yogurt",
+     "lemon",
+     "paprika",
+     "butter",
+     "onion",
+     "vegetable_oil",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "gluten",
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "soy_free",
+     "sesame_free",
+     "halal"
+    ],
+    "search": {
+     "term": "tandoori chicken",
+     "alt": [
+      "tandoori"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/tandoori-chicken",
+    "blurb": "Yogurt-marinated chicken roasted in a clay oven with onion and lemon"
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "equipment:tandoor"
+   ],
+   "statuses": {
+    "gluten": "crossContact",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "vegetable-korma",
+   "fingerprint": "affc9708a436bdb156bdea6e55421844fe16a314e5ee8b09fba3e90516685748",
+   "record": {
+    "id": "vegetable-korma",
+    "name": "Vegetable korma",
+    "aliases": [
+     "veg korma"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "creamy",
+     "saucy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "carrot",
+     "pea",
+     "green_bean",
+     "potato",
+     "cauliflower",
+     "onion",
+     "cream",
+     "yogurt",
+     "cashew",
+     "raisin",
+     "ghee",
+     "cardamom",
+     "clove",
+     "cinnamon",
+     "vegetable_oil",
+     "garlic",
+     "ginger",
+     "cumin",
+     "coriander_seed",
+     "turmeric",
+     "garam_masala",
+     "chili_powder"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "vegetable korma",
+     "alt": [
+      "veg korma"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/vegetable-korma",
+    "blurb": "Mixed vegetables in a mild, creamy cashew sauce"
+   },
+   "ingredients": {
+    "cardamom": {
+     "id": "cardamom",
+     "name": "Cardamom",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "cashew": {
+     "id": "cashew",
+     "name": "Cashew",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "cauliflower": {
+     "id": "cauliflower",
+     "name": "Cauliflower",
+     "classes": []
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "clove": {
+     "id": "clove",
+     "name": "Clove",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "green_bean": {
+     "id": "green_bean",
+     "name": "Green bean",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pea": {
+     "id": "pea",
+     "name": "Pea",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "raisin": {
+     "id": "raisin",
+     "name": "Raisin",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_nut_sauces"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "vegetable-pakora",
+   "fingerprint": "fc1dd8df61194c56404b7e842e2aef5145124873451af8447d4d8a9d257f5ea1",
+   "record": {
+    "id": "vegetable-pakora",
+    "name": "Vegetable pakora",
+    "aliases": [
+     "pakora",
+     "bhaji"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.4,
+     "afternoon": 1,
+     "dinner": 0.5,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 4,
+    "ingredients": [
+     "onion",
+     "potato",
+     "spinach",
+     "cauliflower",
+     "chickpea_flour",
+     "rice_flour",
+     "cumin",
+     "turmeric",
+     "chili_powder",
+     "coriander_seed",
+     "asafoetida",
+     "vegetable_oil",
+     "mint",
+     "cilantro",
+     "tamarind"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish",
+     "egg"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "ghee",
+     "butter",
+     "cream",
+     "milk"
+    ],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "vegetable pakora",
+     "alt": [
+      "pakora",
+      "pakoras"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/vegetable-pakora",
+    "blurb": "Mixed vegetables dipped in spiced chickpea batter and fried crisp",
+    "sometimes": [
+     "yogurt"
+    ]
+   },
+   "ingredients": {
+    "asafoetida": {
+     "id": "asafoetida",
+     "name": "Asafoetida",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hing powder is usually cut with wheat flour."
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cauliflower": {
+     "id": "cauliflower",
+     "name": "Cauliflower",
+     "classes": []
+    },
+    "chickpea_flour": {
+     "id": "chickpea_flour",
+     "name": "Chickpea flour",
+     "classes": [],
+     "notes": "Besan."
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "rice_flour": {
+     "id": "rice_flour",
+     "name": "Rice flour",
+     "classes": []
+    },
+    "spinach": {
+     "id": "spinach",
+     "name": "Spinach",
+     "classes": []
+    },
+    "tamarind": {
+     "id": "tamarind",
+     "name": "Tamarind",
+     "classes": [],
+     "base": true
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:indian_dal_hing",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "crossContact",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "vegetable-samosa",
+   "fingerprint": "c463a543cf8a2a9d4aebd8670eeaf015ff5e6c227e5327c4a631a12d32568b77",
+   "record": {
+    "id": "vegetable-samosa",
+    "name": "Vegetable samosa",
+    "aliases": [
+     "samosa",
+     "samosas"
+    ],
+    "cuisines": [
+     "indian"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.5,
+     "afternoon": 1,
+     "dinner": 0.5,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "flaky"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "wheat_flour",
+     "potato",
+     "pea",
+     "ghee",
+     "onion",
+     "ginger",
+     "chili_pepper",
+     "cumin",
+     "coriander_seed",
+     "garam_masala",
+     "vegetable_oil",
+     "tamarind",
+     "mint",
+     "cilantro"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish",
+     "egg"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "vegetable samosa",
+     "alt": [
+      "samosa",
+      "samosas"
+     ],
+     "fallback": "indian"
+    },
+    "imageKey": "dish/vegetable-samosa",
+    "blurb": "Crisp fried pastry filled with spiced potato and peas, with chutney"
+   },
+   "ingredients": {
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garam_masala": {
+     "id": "garam_masala",
+     "name": "Garam masala",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pea": {
+     "id": "pea",
+     "name": "Pea",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "tamarind": {
+     "id": "tamarind",
+     "name": "Tamarind",
+     "classes": [],
+     "base": true
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "indian": [
+     "peanut",
+     "tree_nut"
+    ]
+   },
+   "rules": [
+    "hidden:indian_main_dairy",
+    "hidden:samosa",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "crossContact",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

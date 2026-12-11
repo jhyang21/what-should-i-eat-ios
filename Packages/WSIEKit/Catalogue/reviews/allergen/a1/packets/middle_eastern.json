@@ -1,0 +1,4092 @@
+{
+ "round": "a1",
+ "cuisine": "middle_eastern",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "baba-ghanoush",
+   "fingerprint": "da974dbac7cc62e60906e1d92a1c229103b4c10a4c8d0d5c6bacb45ba9fdabe3",
+   "record": {
+    "id": "baba-ghanoush",
+    "name": "Baba ghanoush",
+    "aliases": [
+     "baba ganoush",
+     "smoky eggplant dip"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.8,
+     "afternoon": 0.4
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "baba_ghanoush",
+     "olive_oil",
+     "parsley",
+     "pita"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "baba ghanoush",
+     "alt": [
+      "baba ganoush",
+      "eggplant dip"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/baba-ghanoush",
+    "blurb": "Smoky mashed eggplant with tahini and lemon, served with pita"
+   },
+   "ingredients": {
+    "baba_ghanoush": {
+     "id": "baba_ghanoush",
+     "name": "Baba ghanoush",
+     "classes": [
+      "dairy",
+      "sesame",
+      "animal_product"
+     ],
+     "notes": "Contains tahini; some versions add yogurt."
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:levant_sesame"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "beef-shawarma-plate",
+   "fingerprint": "1a52377a9dff6fdb802dc305badc15dd34ac719ed5c151cccb94e018ce03184f",
+   "record": {
+    "id": "beef-shawarma-plate",
+    "name": "Beef shawarma plate",
+    "aliases": [
+     "beef shawarma platter",
+     "shawarma plate"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "juicy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "beef",
+     "vegetable_oil",
+     "white_vinegar",
+     "garlic",
+     "cumin",
+     "paprika",
+     "cinnamon",
+     "clove",
+     "basmati_rice",
+     "vermicelli",
+     "butter",
+     "chicken_bouillon",
+     "hummus",
+     "tahini_sauce",
+     "pita",
+     "tomato",
+     "cucumber",
+     "onion",
+     "parsley",
+     "pickle"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "halal"
+    ],
+    "search": {
+     "term": "beef shawarma",
+     "alt": [
+      "shawarma plate",
+      "shawarma platter"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/beef-shawarma-plate",
+    "blurb": "Spiced shaved beef over rice with hummus, salad, pickles and pita",
+    "sometimes": [
+     "toum"
+    ]
+   },
+   "ingredients": {
+    "basmati_rice": {
+     "id": "basmati_rice",
+     "name": "Basmati rice",
+     "classes": []
+    },
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "clove": {
+     "id": "clove",
+     "name": "Clove",
+     "classes": []
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "hummus": {
+     "id": "hummus",
+     "name": "Hummus",
+     "classes": [
+      "sesame"
+     ],
+     "notes": "Contains tahini."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pickle": {
+     "id": "pickle",
+     "name": "Pickle",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tahini_sauce": {
+     "id": "tahini_sauce",
+     "name": "Tahini sauce",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "toum": {
+     "id": "toum",
+     "name": "Toum",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Garlic sauce; most is garlic, oil and lemon, but many US shops add egg white or mayonnaise."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "vermicelli": {
+     "id": "vermicelli",
+     "name": "Wheat vermicelli",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Wheat vermicelli, toasted into Middle Eastern rice."
+    },
+    "white_vinegar": {
+     "id": "white_vinegar",
+     "name": "White vinegar",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:levant_sesame",
+    "hidden:shawarma_toum"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-and-rice-platter",
+   "fingerprint": "f74bf3813b1e74359d703dbf53187faa0200372b6f44c8463e2d7dce958d1d51",
+   "record": {
+    "id": "chicken-and-rice-platter",
+    "name": "Chicken and rice platter",
+    "aliases": [
+     "chicken over rice",
+     "chicken platter"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "fluffy"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "yogurt",
+     "garlic",
+     "lemon",
+     "vegetable_oil",
+     "cumin",
+     "paprika",
+     "turmeric",
+     "basmati_rice",
+     "vermicelli",
+     "butter",
+     "chicken_bouillon",
+     "toum",
+     "tahini_sauce",
+     "pita",
+     "lettuce",
+     "tomato",
+     "cucumber",
+     "onion"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "halal"
+    ],
+    "search": {
+     "term": "chicken over rice",
+     "alt": [
+      "chicken platter",
+      "middle eastern chicken"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/chicken-and-rice-platter",
+    "blurb": "Spiced chicken over buttery vermicelli rice with salad, garlic sauce and pita"
+   },
+   "ingredients": {
+    "basmati_rice": {
+     "id": "basmati_rice",
+     "name": "Basmati rice",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "lettuce": {
+     "id": "lettuce",
+     "name": "Lettuce",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tahini_sauce": {
+     "id": "tahini_sauce",
+     "name": "Tahini sauce",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "toum": {
+     "id": "toum",
+     "name": "Toum",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Garlic sauce; most is garlic, oil and lemon, but many US shops add egg white or mayonnaise."
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "vermicelli": {
+     "id": "vermicelli",
+     "name": "Wheat vermicelli",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Wheat vermicelli, toasted into Middle Eastern rice."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:levant_rice"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-shawarma-wrap",
+   "fingerprint": "9f1f83ce902fe5ca51713bfb3b2eeb652a1860a11a4d769a50657dbf77421023",
+   "record": {
+    "id": "chicken-shawarma-wrap",
+    "name": "Chicken shawarma wrap",
+    "aliases": [
+     "chicken shawarma sandwich",
+     "shawarma wrap"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8,
+     "late": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "soft"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.85,
+    "availability": 5,
+    "ingredients": [
+     "chicken",
+     "yogurt",
+     "garlic",
+     "lemon",
+     "vegetable_oil",
+     "cumin",
+     "paprika",
+     "turmeric",
+     "pita",
+     "toum",
+     "tahini_sauce",
+     "pickle",
+     "tomato",
+     "onion"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal"
+    ],
+    "search": {
+     "term": "chicken shawarma",
+     "alt": [
+      "shawarma wrap",
+      "chicken shawarma sandwich"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/chicken-shawarma-wrap",
+    "blurb": "Spiced shaved chicken, garlic sauce and pickles rolled in warm pita"
+   },
+   "ingredients": {
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "pickle": {
+     "id": "pickle",
+     "name": "Pickle",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tahini_sauce": {
+     "id": "tahini_sauce",
+     "name": "Tahini sauce",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "toum": {
+     "id": "toum",
+     "name": "Toum",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Garlic sauce; most is garlic, oil and lemon, but many US shops add egg white or mayonnaise."
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:levant_sesame",
+    "hidden:shawarma_toum"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "falafel-wrap",
+   "fingerprint": "d4bef6e3f6a410dcdf4527d0910df51857189d6cba244838aa4d512fdf086db8",
+   "record": {
+    "id": "falafel-wrap",
+    "name": "Falafel wrap",
+    "aliases": [
+     "falafel sandwich",
+     "falafel pita"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7,
+     "late": 0.5,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "chickpea",
+     "wheat_flour",
+     "onion",
+     "garlic",
+     "parsley",
+     "cilantro",
+     "cumin",
+     "coriander_seed",
+     "vegetable_oil",
+     "pita",
+     "tahini_sauce",
+     "tomato",
+     "cucumber",
+     "lettuce",
+     "pickle"
+    ],
+    "sometimes": [
+     "tzatziki",
+     "toum"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "meat",
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "falafel wrap",
+     "alt": [
+      "falafel sandwich",
+      "falafel"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/falafel-wrap",
+    "blurb": "Fried chickpea fritters, tahini, salad and pickles in warm pita"
+   },
+   "ingredients": {
+    "chickpea": {
+     "id": "chickpea",
+     "name": "Chickpea",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lettuce": {
+     "id": "lettuce",
+     "name": "Lettuce",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pickle": {
+     "id": "pickle",
+     "name": "Pickle",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tahini_sauce": {
+     "id": "tahini_sauce",
+     "name": "Tahini sauce",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "toum": {
+     "id": "toum",
+     "name": "Toum",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Garlic sauce; most is garlic, oil and lemon, but many US shops add egg white or mayonnaise."
+    },
+    "tzatziki": {
+     "id": "tzatziki",
+     "name": "Tzatziki",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:levant_sesame",
+    "hidden:falafel_flour",
+    "hidden:shawarma_toum",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "crossContact",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "fattoush",
+   "fingerprint": "05e5ea6532eda2ae7f993232316e5675fc5010efa387012fbe9f3aabf8f9f5b6",
+   "record": {
+    "id": "fattoush",
+    "name": "Fattoush",
+    "aliases": [
+     "fattoush salad",
+     "lebanese bread salad"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "side",
+    "format": "salad",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 4,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 1,
+     "price": 1
+    },
+    "textures": [
+     "crunchy",
+     "crispy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.45,
+    "availability": 4,
+    "ingredients": [
+     "romaine",
+     "tomato",
+     "cucumber",
+     "radish",
+     "scallion",
+     "mint",
+     "parsley",
+     "pita",
+     "vegetable_oil",
+     "sumac",
+     "pomegranate_molasses",
+     "olive_oil",
+     "lemon"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "fattoush",
+     "alt": [
+      "fattoush salad",
+      "lebanese salad"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/fattoush",
+    "blurb": "Crisp salad with fried pita pieces, sumac and pomegranate-lemon dressing"
+   },
+   "ingredients": {
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "pomegranate_molasses": {
+     "id": "pomegranate_molasses",
+     "name": "Pomegranate molasses",
+     "classes": []
+    },
+    "radish": {
+     "id": "radish",
+     "name": "Radish",
+     "classes": []
+    },
+    "romaine": {
+     "id": "romaine",
+     "name": "Romaine",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sumac": {
+     "id": "sumac",
+     "name": "Sumac",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:bulgur_dishes",
+    "hidden:salad_dressing"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "ful-medames",
+   "fingerprint": "b3dc87da2814b89f6132d6e2196724f3f18a9e0fd8f13256cffdff8f52ee0415",
+   "record": {
+    "id": "ful-medames",
+    "name": "Ful medames",
+    "aliases": [
+     "foul",
+     "ful",
+     "fava beans",
+     "fava bean stew"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "breakfast": 0.9,
+     "brunch": 0.8,
+     "lunch": 0.4,
+     "dinner": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.2,
+    "availability": 2,
+    "ingredients": [
+     "fava_bean",
+     "olive_oil",
+     "lemon",
+     "garlic",
+     "cumin",
+     "parsley",
+     "tomato",
+     "onion",
+     "chili_pepper",
+     "pita"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "ful medames",
+     "alt": [
+      "foul",
+      "fava beans"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/ful-medames",
+    "blurb": "Mashed fava beans with olive oil, lemon, garlic and cumin, with pita",
+    "sometimes": [
+     "ghee",
+     "egg"
+    ]
+   },
+   "ingredients": {
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "fava_bean": {
+     "id": "fava_bean",
+     "name": "Fava bean",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:levant_samneh"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "grilled-halloumi",
+   "fingerprint": "44d42af5ebc350665b4ca277cc5e1376815483061b86082070c83af74bfc6790",
+   "record": {
+    "id": "grilled-halloumi",
+    "name": "Grilled halloumi",
+    "aliases": [
+     "halloumi",
+     "halloumi cheese"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "side",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.7,
+     "brunch": 0.5
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "chewy",
+     "creamy"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "halloumi",
+     "olive_oil",
+     "lemon",
+     "tomato",
+     "mint",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grilled halloumi",
+     "alt": [
+      "halloumi",
+      "halloumi cheese"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/grilled-halloumi",
+    "blurb": "Seared salty halloumi with lemon, olive oil, tomato and mint",
+    "sometimes": [
+     "pita"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "halloumi": {
+     "id": "halloumi",
+     "name": "Halloumi",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Traditional Cypriot halloumi is set with animal rennet; most large brands now use non-animal rennet."
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "hummus",
+   "fingerprint": "c0c6ac43c1f05028c40208575f9a15a7574a42a04cc3128693774340826aca56",
+   "record": {
+    "id": "hummus",
+    "name": "Hummus with pita",
+    "aliases": [
+     "hummus plate",
+     "hummus and pita"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.8,
+     "afternoon": 0.6,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.85,
+    "availability": 5,
+    "ingredients": [
+     "chickpea",
+     "tahini",
+     "lemon",
+     "garlic",
+     "olive_oil",
+     "cumin",
+     "paprika",
+     "salt",
+     "pita"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "hummus",
+     "alt": [
+      "hummus and pita",
+      "hummus plate"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/hummus",
+    "blurb": "Creamy chickpea and tahini dip with olive oil and warm pita"
+   },
+   "ingredients": {
+    "chickpea": {
+     "id": "chickpea",
+     "name": "Chickpea",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "tahini": {
+     "id": "tahini",
+     "name": "Tahini",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:levant_sesame"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "kibbeh",
+   "fingerprint": "82abb6ab756403da97a260e1b4cd4b3b3a015a0f26ee12ad65c1900ccb4569b2",
+   "record": {
+    "id": "kibbeh",
+    "name": "Fried kibbeh",
+    "aliases": [
+     "kibbe",
+     "kubba",
+     "kibbeh balls"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "dinner": 0.9,
+     "lunch": 0.6,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "juicy"
+    ],
+    "proteins": [
+     "beef",
+     "lamb"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "bulgur",
+     "ground_beef",
+     "ground_lamb",
+     "onion",
+     "pine_nut",
+     "cinnamon",
+     "black_pepper",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "egg",
+     "fish",
+     "shellfish"
+    ],
+    "crossContactChecked": [
+     "fryer"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "halal"
+    ],
+    "search": {
+     "term": "kibbeh",
+     "alt": [
+      "kibbe",
+      "fried kibbeh",
+      "kubba"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/kibbeh",
+    "blurb": "Crisp bulgur shells filled with spiced minced meat, onion and pine nuts",
+    "sometimes": [
+     "ghee"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "bulgur": {
+     "id": "bulgur",
+     "name": "Bulgur",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "ghee": {
+     "id": "ghee",
+     "name": "Ghee",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Clarified butter; still dairy."
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_lamb": {
+     "id": "ground_lamb",
+     "name": "Ground lamb",
+     "classes": [
+      "meat",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pine_nut": {
+     "id": "pine_nut",
+     "name": "Pine nut",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:bulgur_dishes",
+    "hidden:kofta_beef",
+    "hidden:levant_samneh",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "crossContact",
+    "peanut": "absent",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "kunafa",
+   "fingerprint": "5a50564769a72e49f87f601fe30ae9d69257f681b4b777e6803c868febe7caf4",
+   "record": {
+    "id": "kunafa",
+    "name": "Kunafa",
+    "aliases": [
+     "knafeh",
+     "kanafeh",
+     "kunafah"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.7,
+     "dinner": 0.6,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "creamy",
+     "sticky"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.35,
+    "availability": 2,
+    "ingredients": [
+     "kataifi",
+     "butter",
+     "mozzarella",
+     "cream",
+     "simple_syrup",
+     "orange_blossom_water",
+     "rose_water",
+     "pistachio"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "honey",
+     "vanilla_extract"
+    ],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "kunafa",
+     "alt": [
+      "knafeh",
+      "kanafeh",
+      "middle eastern dessert"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/kunafa",
+    "blurb": "Crisp shredded pastry over warm sweet cheese, soaked in fragrant syrup"
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "honey": {
+     "id": "honey",
+     "name": "Honey",
+     "classes": [
+      "animal_product"
+     ]
+    },
+    "kataifi": {
+     "id": "kataifi",
+     "name": "Kataifi",
+     "classes": [
+      "gluten"
+     ],
+     "base": true,
+     "notes": "Shredded phyllo used for knafeh."
+    },
+    "mozzarella": {
+     "id": "mozzarella",
+     "name": "Mozzarella",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Imported Italian and buffalo mozzarella may be set with calf rennet; most US mozzarella uses microbial or fermentation-made chymosin."
+    },
+    "orange_blossom_water": {
+     "id": "orange_blossom_water",
+     "name": "Orange blossom water",
+     "classes": []
+    },
+    "pistachio": {
+     "id": "pistachio",
+     "name": "Pistachio",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "rose_water": {
+     "id": "rose_water",
+     "name": "Rose water",
+     "classes": []
+    },
+    "simple_syrup": {
+     "id": "simple_syrup",
+     "name": "Simple syrup",
+     "classes": []
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:phyllo_sweets",
+    "hidden:dessert_vanilla",
+    "hidden:knafeh_cheese"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "lahmajoun",
+   "fingerprint": "1bce9abab426700207323a1e33b16e94c206c6a50a063a6149c96475f740bad9",
+   "record": {
+    "id": "lahmajoun",
+    "name": "Lahmajoun",
+    "aliases": [
+     "lahmacun",
+     "armenian pizza",
+     "turkish pizza"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "bread",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.7,
+     "afternoon": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "lamb",
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.2,
+    "availability": 2,
+    "ingredients": [
+     "wheat_flour",
+     "ground_lamb",
+     "ground_beef",
+     "onion",
+     "tomato",
+     "bell_pepper",
+     "garlic",
+     "parsley",
+     "paprika",
+     "pomegranate_molasses",
+     "olive_oil",
+     "lemon"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "lahmajoun",
+     "alt": [
+      "lahmacun",
+      "armenian pizza"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/lahmajoun",
+    "blurb": "Thin flatbread topped with spiced minced lamb and beef, tomato and herbs"
+   },
+   "ingredients": {
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_lamb": {
+     "id": "ground_lamb",
+     "name": "Ground lamb",
+     "classes": [
+      "meat",
+      "animal_product"
+     ]
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pomegranate_molasses": {
+     "id": "pomegranate_molasses",
+     "name": "Pomegranate molasses",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:kofta_beef"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "lamb-kofta",
+   "fingerprint": "de566869b355c6d4a68005be47836a9cba33ee9568e56e6cca758389497cc0d7",
+   "record": {
+    "id": "lamb-kofta",
+    "name": "Lamb kofta kebab",
+    "aliases": [
+     "kafta",
+     "lamb kafta",
+     "kofta kebab"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 2,
+     "price": 3
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "lamb"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "ground_lamb",
+     "onion",
+     "parsley",
+     "cumin",
+     "coriander_seed",
+     "cinnamon",
+     "black_pepper",
+     "paprika",
+     "pita",
+     "tahini_sauce",
+     "tomato",
+     "sumac",
+     "basmati_rice",
+     "vermicelli",
+     "butter",
+     "chicken_bouillon"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "halal"
+    ],
+    "search": {
+     "term": "lamb kofta",
+     "alt": [
+      "kafta",
+      "kofta kebab",
+      "lamb kebab"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/lamb-kofta",
+    "blurb": "Grilled spiced ground lamb skewers with pita, tahini, tomato and sumac onions",
+    "sometimes": [
+     "ground_beef"
+    ]
+   },
+   "ingredients": {
+    "basmati_rice": {
+     "id": "basmati_rice",
+     "name": "Basmati rice",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "coriander_seed": {
+     "id": "coriander_seed",
+     "name": "Coriander seed",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_lamb": {
+     "id": "ground_lamb",
+     "name": "Ground lamb",
+     "classes": [
+      "meat",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "sumac": {
+     "id": "sumac",
+     "name": "Sumac",
+     "classes": []
+    },
+    "tahini_sauce": {
+     "id": "tahini_sauce",
+     "name": "Tahini sauce",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vermicelli": {
+     "id": "vermicelli",
+     "name": "Wheat vermicelli",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Wheat vermicelli, toasted into Middle Eastern rice."
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:kofta_beef",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "mayContain",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "lentil-soup",
+   "fingerprint": "cc02fa1bb8f5b6a4e8296fbc50a8782d8619789ee3ffe6f1bb2e1fd232e27b28",
+   "record": {
+    "id": "lentil-soup",
+    "name": "Lebanese lentil soup",
+    "aliases": [
+     "shorbet adas",
+     "red lentil soup"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "soup",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7,
+     "afternoon": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soupy",
+     "soft"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.7
+    },
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "lentil",
+     "onion",
+     "carrot",
+     "celery",
+     "potato",
+     "garlic",
+     "cumin",
+     "olive_oil",
+     "lemon",
+     "vegetable_stock",
+     "salt"
+    ],
+    "sometimes": [
+     "chicken_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "halal"
+    ],
+    "search": {
+     "term": "lentil soup",
+     "alt": [
+      "lebanese lentil soup",
+      "red lentil soup"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/lentil-soup",
+    "blurb": "Smooth red lentil soup with cumin and lemon"
+   },
+   "ingredients": {
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "celery": {
+     "id": "celery",
+     "name": "Celery",
+     "classes": []
+    },
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "lentil": {
+     "id": "lentil",
+     "name": "Lentil",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "vegetable_stock": {
+     "id": "vegetable_stock",
+     "name": "Vegetable stock",
+     "classes": [],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "animal_product"
+     ],
+     "notes": "Scratch stock is plant-only. Some kitchens use chicken stock instead; dish authors decide. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:soup_stock"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "mayContain",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "manakish-zaatar",
+   "fingerprint": "6df2caf32c4ca827bf755da1fa13fb9da94a184dbfb0df2bd6f1b2bb1e26d0af",
+   "record": {
+    "id": "manakish-zaatar",
+    "name": "Za'atar manakish",
+    "aliases": [
+     "manakeesh",
+     "manoushe",
+     "zaatar flatbread"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "bread",
+    "slots": {
+     "breakfast": 0.9,
+     "brunch": 0.6,
+     "lunch": 0.6,
+     "afternoon": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "chewy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 2,
+    "ingredients": [
+     "wheat_flour",
+     "olive_oil",
+     "zaatar",
+     "sesame_seed",
+     "sumac",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "manakish",
+     "alt": [
+      "manakeesh",
+      "zaatar bread",
+      "lebanese bakery"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/manakish-zaatar",
+    "blurb": "Soft flatbread baked with olive oil and za'atar",
+    "sometimes": [
+     "labneh"
+    ]
+   },
+   "ingredients": {
+    "labneh": {
+     "id": "labneh",
+     "name": "Labneh",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "sumac": {
+     "id": "sumac",
+     "name": "Sumac",
+     "classes": []
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "zaatar": {
+     "id": "zaatar",
+     "name": "Za'atar",
+     "classes": [
+      "sesame"
+     ],
+     "notes": "Za'atar blends contain sesame seeds."
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mint-tea",
+   "fingerprint": "ac04f82de5d0e20b9c42eda14f560aab2a301a61e958271e4a8af2a5a72fb6a8",
+   "record": {
+    "id": "mint-tea",
+    "name": "Mint tea",
+    "aliases": [
+     "moroccan mint tea",
+     "nana tea"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "afternoon": 0.8,
+     "dinner": 0.5,
+     "breakfast": 0.3,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 0,
+     "fresh": 3,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soupy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "green_tea",
+     "mint",
+     "sugar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "mint tea",
+     "alt": [
+      "moroccan mint tea"
+     ],
+     "fallback": "cafe"
+    },
+    "imageKey": "dish/mint-tea",
+    "blurb": "Hot green tea steeped with fresh mint and sugar"
+   },
+   "ingredients": {
+    "green_tea": {
+     "id": "green_tea",
+     "name": "Green tea",
+     "classes": []
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mixed-grill",
+   "fingerprint": "4164adfab9bd40a1a5792f417725586ddfd98e2583c57e6eb0cb0302a522a3b6",
+   "record": {
+    "id": "mixed-grill",
+    "name": "Mixed grill platter",
+    "aliases": [
+     "mixed grill",
+     "meat combo platter",
+     "kebab combo"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "dinner": 1,
+     "lunch": 0.6,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 0,
+     "comfort": 3,
+     "price": 3
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken",
+     "lamb"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "lamb",
+     "ground_lamb",
+     "yogurt",
+     "lemon",
+     "garlic",
+     "olive_oil",
+     "paprika",
+     "cumin",
+     "parsley",
+     "onion",
+     "basmati_rice",
+     "vermicelli",
+     "butter",
+     "chicken_bouillon",
+     "hummus",
+     "toum",
+     "pita",
+     "tomato"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "halal"
+    ],
+    "search": {
+     "term": "mixed grill",
+     "alt": [
+      "kebab platter",
+      "mixed kebab platter",
+      "meat combo"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/mixed-grill",
+    "blurb": "Chicken, lamb and kofta skewers with rice, hummus, grilled tomato and pita",
+    "sometimes": [
+     "ground_beef"
+    ]
+   },
+   "ingredients": {
+    "basmati_rice": {
+     "id": "basmati_rice",
+     "name": "Basmati rice",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_lamb": {
+     "id": "ground_lamb",
+     "name": "Ground lamb",
+     "classes": [
+      "meat",
+      "animal_product"
+     ]
+    },
+    "hummus": {
+     "id": "hummus",
+     "name": "Hummus",
+     "classes": [
+      "sesame"
+     ],
+     "notes": "Contains tahini."
+    },
+    "lamb": {
+     "id": "lamb",
+     "name": "Lamb",
+     "classes": [
+      "meat",
+      "animal_product"
+     ]
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "toum": {
+     "id": "toum",
+     "name": "Toum",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Garlic sauce; most is garlic, oil and lemon, but many US shops add egg white or mayonnaise."
+    },
+    "vermicelli": {
+     "id": "vermicelli",
+     "name": "Wheat vermicelli",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Wheat vermicelli, toasted into Middle Eastern rice."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:kofta_beef",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "mayContain",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mujaddara",
+   "fingerprint": "a157008d64e21cdaa8f7658e67af2d0f143e93c95baea3f0e0b3625814850629",
+   "record": {
+    "id": "mujaddara",
+    "name": "Mujaddara",
+    "aliases": [
+     "mujadara",
+     "mudardara",
+     "lentils and rice"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "rice",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.8,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 2,
+    "ingredients": [
+     "lentil",
+     "white_rice",
+     "onion",
+     "wheat_flour",
+     "vegetable_oil",
+     "olive_oil",
+     "cumin",
+     "salt",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "mujaddara",
+     "alt": [
+      "mujadara",
+      "lentils and rice"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/mujaddara",
+    "blurb": "Brown lentils and rice topped with deeply fried onions",
+    "sometimes": [
+     "butter"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "lentil": {
+     "id": "lentil",
+     "name": "Lentil",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:levant_samneh"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "shakshuka",
+   "fingerprint": "2f7888fcfd28309f50ac740627a3bf2bc5371699aca12c1b6814bc701e65c855",
+   "record": {
+    "id": "shakshuka",
+    "name": "Shakshuka",
+    "aliases": [
+     "shakshouka",
+     "eggs in tomato sauce"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "breakfast": 0.8,
+     "brunch": 1,
+     "lunch": 0.5,
+     "dinner": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "saucy",
+     "soft"
+    ],
+    "proteins": [
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "egg",
+     "tomato",
+     "onion",
+     "bell_pepper",
+     "garlic",
+     "olive_oil",
+     "cumin",
+     "paprika",
+     "chili_pepper",
+     "feta",
+     "parsley",
+     "pita"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "shakshuka",
+     "alt": [
+      "shakshouka",
+      "poached eggs tomato"
+     ],
+     "fallback": "breakfast"
+    },
+    "imageKey": "dish/shakshuka",
+    "blurb": "Eggs poached in spiced tomato and pepper sauce with feta and pita"
+   },
+   "ingredients": {
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "feta": {
+     "id": "feta",
+     "name": "Feta",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Greek feta is traditionally set with lamb or kid rennet; brands vary (Président uses animal lipase, Dodoni is vegetarian)."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "shish-tawook",
+   "fingerprint": "9c0e3a830c094b1be0b5b1561f6b49e5b49b52d6e63ed7b7bf4eec906e561fa8",
+   "record": {
+    "id": "shish-tawook",
+    "name": "Shish tawook (chicken kebab)",
+    "aliases": [
+     "chicken tawook",
+     "chicken kebab",
+     "shish taouk"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 1,
+     "comfort": 2,
+     "price": 3
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.65,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "yogurt",
+     "lemon",
+     "garlic",
+     "olive_oil",
+     "paprika",
+     "black_pepper",
+     "toum",
+     "pita",
+     "tomato",
+     "onion",
+     "pickle"
+    ],
+    "mayContain": [
+     "soy"
+    ],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "halal"
+    ],
+    "search": {
+     "term": "shish tawook",
+     "alt": [
+      "chicken kebab",
+      "shish taouk",
+      "chicken skewers"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/shish-tawook",
+    "blurb": "Yogurt-marinated chicken skewers with garlic sauce, grilled tomato and pita"
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "pickle": {
+     "id": "pickle",
+     "name": "Pickle",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "toum": {
+     "id": "toum",
+     "name": "Toum",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Garlic sauce; most is garlic, oil and lemon, but many US shops add egg white or mayonnaise."
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "mayContain",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tabbouleh",
+   "fingerprint": "222efc64dcfb28e267fae6f53e8ed860cedcc08046c5cccc3a08f7d616cc3189",
+   "record": {
+    "id": "tabbouleh",
+    "name": "Tabbouleh",
+    "aliases": [
+     "tabouli",
+     "tabouleh"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "side",
+    "format": "salad",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.6,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 4,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 1,
+     "price": 1
+    },
+    "textures": [
+     "crunchy",
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.55,
+    "availability": 4,
+    "ingredients": [
+     "parsley",
+     "bulgur",
+     "tomato",
+     "mint",
+     "scallion",
+     "lemon",
+     "olive_oil",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "tabbouleh",
+     "alt": [
+      "tabouli",
+      "tabouleh salad"
+     ],
+     "fallback": "mediterranean"
+    },
+    "imageKey": "dish/tabbouleh",
+    "blurb": "Chopped parsley salad with bulgur, tomato, mint, lemon and olive oil"
+   },
+   "ingredients": {
+    "bulgur": {
+     "id": "bulgur",
+     "name": "Bulgur",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:bulgur_dishes",
+    "hidden:salad_dressing"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "turkish-coffee",
+   "fingerprint": "09d174ea1494f08ee03040f2f3c59426b9e5e590dd34828a8a2ac65e79293e3f",
+   "record": {
+    "id": "turkish-coffee",
+    "name": "Turkish coffee",
+    "aliases": [
+     "arabic coffee",
+     "middle eastern coffee"
+    ],
+    "cuisines": [
+     "middle_eastern"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "breakfast": 0.4,
+     "afternoon": 0.8,
+     "dinner": 0.4,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "soupy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.35,
+    "availability": 3,
+    "ingredients": [
+     "coffee",
+     "sugar",
+     "cardamom"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "turkish coffee",
+     "alt": [
+      "arabic coffee"
+     ],
+     "fallback": "cafe"
+    },
+    "imageKey": "dish/turkish-coffee",
+    "blurb": "Strong, finely ground coffee simmered with sugar and served unfiltered"
+   },
+   "ingredients": {
+    "cardamom": {
+     "id": "cardamom",
+     "name": "Cardamom",
+     "classes": []
+    },
+    "coffee": {
+     "id": "coffee",
+     "name": "Coffee",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "middle_eastern": [
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

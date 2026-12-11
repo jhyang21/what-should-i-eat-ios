@@ -1,0 +1,1568 @@
+{
+ "round": "a1",
+ "cuisine": "cuban",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "cafecito",
+   "fingerprint": "a7cafa7ac5fed56ac4f7744795204655073410b1c831034f9cf14afb57d92552",
+   "record": {
+    "id": "cafecito",
+    "name": "Cafecito",
+    "aliases": [
+     "cuban coffee",
+     "cuban espresso"
+    ],
+    "cuisines": [
+     "cuban"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "breakfast": 1,
+     "brunch": 0.6,
+     "lunch": 0.6,
+     "afternoon": 1,
+     "dinner": 0.3,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "creamy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "espresso",
+     "sugar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "cuban coffee",
+     "alt": [
+      "cafecito",
+      "cuban espresso"
+     ],
+     "fallback": "coffee"
+    },
+    "imageKey": "dish/cafecito",
+    "blurb": "Strong sweet espresso whipped with sugar into a foam, served in a small cup",
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ]
+   },
+   "ingredients": {
+    "espresso": {
+     "id": "espresso",
+     "name": "Espresso",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "cuban": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "cuban-sandwich",
+   "fingerprint": "551b68e1c7f23520516901697a3066cb8acd60b3708dae0532dc510f2db74bf8",
+   "record": {
+    "id": "cuban-sandwich",
+    "name": "Cuban sandwich",
+    "aliases": [
+     "cubano"
+    ],
+    "cuisines": [
+     "cuban"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "afternoon": 0.4,
+     "dinner": 0.6,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "juicy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.95,
+    "availability": 5,
+    "ingredients": [
+     "cuban_bread",
+     "pork_shoulder",
+     "mojo",
+     "ham",
+     "swiss_cheese",
+     "pickle",
+     "yellow_mustard",
+     "butter"
+    ],
+    "sometimes": [
+     "mayonnaise"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "cuban sandwich",
+     "alt": [
+      "cubano",
+      "cuban sandwiches"
+     ],
+     "fallback": "sandwiches"
+    },
+    "imageKey": "dish/cuban-sandwich",
+    "blurb": "Roast pork, ham, Swiss, pickle and mustard on pressed Cuban bread",
+    "claims": [
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cuban_bread": {
+     "id": "cuban_bread",
+     "name": "Cuban bread",
+     "classes": [
+      "gluten",
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Traditionally made with lard."
+    },
+    "ham": {
+     "id": "ham",
+     "name": "Ham",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "mojo": {
+     "id": "mojo",
+     "name": "Mojo",
+     "classes": [],
+     "base": true,
+     "mayContain": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Cuban sour-orange and garlic sauce. Most restaurants make it with olive oil; some cooks use lard, so pork is a may-contain."
+    },
+    "pickle": {
+     "id": "pickle",
+     "name": "Pickle",
+     "classes": []
+    },
+    "pork_shoulder": {
+     "id": "pork_shoulder",
+     "name": "Pork shoulder",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "swiss_cheese": {
+     "id": "swiss_cheese",
+     "name": "Swiss cheese",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "yellow_mustard": {
+     "id": "yellow_mustard",
+     "name": "Yellow mustard",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "cuban": []
+   },
+   "rules": [
+    "hidden:cuban_sandwich"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "lechon-asado",
+   "fingerprint": "d87ad0f28338a90f7e17c0d22e35fb72f414afd6be577978d833a30ffac6156f",
+   "record": {
+    "id": "lechon-asado",
+    "name": "Lechón asado",
+    "aliases": [
+     "cuban roast pork",
+     "pernil"
+    ],
+    "cuisines": [
+     "cuban"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 1,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "juicy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.85,
+    "availability": 4,
+    "ingredients": [
+     "pork_shoulder",
+     "mojo",
+     "garlic",
+     "orange_juice",
+     "oregano",
+     "cumin",
+     "onion",
+     "salt",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "lechon asado",
+     "alt": [
+      "cuban roast pork",
+      "roast pork"
+     ],
+     "fallback": "cuban"
+    },
+    "imageKey": "dish/lechon-asado",
+    "blurb": "Pork shoulder marinated in garlic and sour orange, slow roasted",
+    "claims": [
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "mojo": {
+     "id": "mojo",
+     "name": "Mojo",
+     "classes": [],
+     "base": true,
+     "mayContain": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Cuban sour-orange and garlic sauce. Most restaurants make it with olive oil; some cooks use lard, so pork is a may-contain."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "orange_juice": {
+     "id": "orange_juice",
+     "name": "Orange juice",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "pork_shoulder": {
+     "id": "pork_shoulder",
+     "name": "Pork shoulder",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "cuban": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "maduros",
+   "fingerprint": "456419b01f998adc435ace8cca22a7256ea47c92132bbf6a701386244e32695e",
+   "record": {
+    "id": "maduros",
+    "name": "Maduros (sweet plantains)",
+    "aliases": [
+     "sweet plantains",
+     "platanos maduros"
+    ],
+    "cuisines": [
+     "cuban"
+    ],
+    "course": "side",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.9,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "sticky"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "plantain",
+     "vegetable_oil",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "gluten",
+     "fish",
+     "shellfish",
+     "egg"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "maduros",
+     "alt": [
+      "sweet plantains",
+      "fried plantains"
+     ],
+     "fallback": "cuban"
+    },
+    "imageKey": "dish/maduros",
+    "blurb": "Ripe plantain slices fried until caramelized and soft",
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "sometimes": [
+     "butter"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "plantain": {
+     "id": "plantain",
+     "name": "Plantain",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "cuban": []
+   },
+   "rules": [
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "crossContact",
+    "dairy": "mayContain",
+    "egg": "crossContact",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mojito",
+   "fingerprint": "338ea26d7533e0462d0507b1967e6af1d014bf86e880a6da9f501c8ae5516505",
+   "record": {
+    "id": "mojito",
+    "name": "Mojito",
+    "aliases": [
+     "classic mojito",
+     "cuban mojito"
+    ],
+    "cuisines": [
+     "cuban"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "afternoon": 0.6,
+     "dinner": 0.8,
+     "late": 0.8
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 4,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 1,
+     "price": 2
+    },
+    "textures": [
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.7
+    },
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "rum",
+     "mint",
+     "lime",
+     "simple_syrup",
+     "soda_water"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "mojito",
+     "alt": [
+      "classic mojito",
+      "mojitos"
+     ],
+     "fallback": "cocktail bars"
+    },
+    "imageKey": "dish/mojito",
+    "blurb": "Rum, muddled mint, lime and sugar topped with soda water",
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ]
+   },
+   "ingredients": {
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "rum": {
+     "id": "rum",
+     "name": "Rum",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "simple_syrup": {
+     "id": "simple_syrup",
+     "name": "Simple syrup",
+     "classes": []
+    },
+    "soda_water": {
+     "id": "soda_water",
+     "name": "Soda water",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "cuban": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pastelitos-de-guayaba",
+   "fingerprint": "040559499f46b6d19e00314803007128bbeccb93b6bf9bf06a2fb87381b21f6d",
+   "record": {
+    "id": "pastelitos-de-guayaba",
+    "name": "Pastelitos de guayaba",
+    "aliases": [
+     "guava pastry",
+     "guava and cheese pastelito"
+    ],
+    "cuisines": [
+     "cuban"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "breakfast": 0.8,
+     "brunch": 0.7,
+     "afternoon": 1,
+     "dinner": 0.2
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "flaky",
+     "soft"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "puff_pastry",
+     "guava_paste",
+     "cream_cheese",
+     "egg",
+     "sugar",
+     "vanilla_extract",
+     "lard"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "pastelitos de guayaba",
+     "alt": [
+      "guava pastry",
+      "guava and cheese pastry"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/pastelitos-de-guayaba",
+    "blurb": "Flaky puff pastry filled with sweet guava paste and cream cheese",
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "cream_cheese": {
+     "id": "cream_cheese",
+     "name": "Cream cheese",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "guava_paste": {
+     "id": "guava_paste",
+     "name": "Guava paste",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "puff_pastry": {
+     "id": "puff_pastry",
+     "name": "Puff pastry",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Butter puff pastry, or the common frozen sheets made with soybean oil and soy lecithin."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    }
+   },
+   "cuisineMayContain": {
+    "cuban": []
+   },
+   "rules": [
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "picadillo",
+   "fingerprint": "9dda28f4c985b8f9414626253b94e7cc72189b6ee1fc6bae161016ff639cf8bb",
+   "record": {
+    "id": "picadillo",
+    "name": "Picadillo",
+    "aliases": [
+     "cuban picadillo"
+    ],
+    "cuisines": [
+     "cuban"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "ground_beef",
+     "onion",
+     "bell_pepper",
+     "garlic",
+     "tomato",
+     "olive",
+     "raisin",
+     "caper",
+     "potato",
+     "cumin",
+     "oregano",
+     "bay_leaf",
+     "white_wine",
+     "olive_oil"
+    ],
+    "sometimes": [
+     "worcestershire",
+     "ground_pork",
+     "egg"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "picadillo",
+     "alt": [
+      "cuban picadillo",
+      "cuban ground beef"
+     ],
+     "fallback": "cuban"
+    },
+    "imageKey": "dish/picadillo",
+    "blurb": "Ground beef simmered with tomato, olives and raisins; sweet, salty, savory",
+    "claims": [
+     "dairy_free",
+     "soy_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "bay_leaf": {
+     "id": "bay_leaf",
+     "name": "Bay leaf",
+     "classes": []
+    },
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "caper": {
+     "id": "caper",
+     "name": "Caper",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "olive": {
+     "id": "olive",
+     "name": "Olive",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "raisin": {
+     "id": "raisin",
+     "name": "Raisin",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "white_wine": {
+     "id": "white_wine",
+     "name": "White wine",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "cuban": []
+   },
+   "rules": [
+    "hidden:ground_meat_blend"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "absent",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "mayContain",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "contains",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "ropa-vieja",
+   "fingerprint": "c44054d47dcbd2f650328e0df033d415800cae2f5bbc5ad053f91c925d278ee7",
+   "record": {
+    "id": "ropa-vieja",
+    "name": "Ropa vieja",
+    "aliases": [
+     "shredded beef"
+    ],
+    "cuisines": [
+     "cuban"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.9
+    },
+    "popularity": 0.8,
+    "availability": 4,
+    "ingredients": [
+     "beef",
+     "sofrito",
+     "tomato",
+     "bell_pepper",
+     "onion",
+     "garlic",
+     "cumin",
+     "oregano",
+     "bay_leaf",
+     "white_wine",
+     "beef_bouillon",
+     "olive",
+     "caper",
+     "olive_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "ropa vieja",
+     "alt": [
+      "shredded beef",
+      "cuban shredded beef"
+     ],
+     "fallback": "cuban"
+    },
+    "imageKey": "dish/ropa-vieja",
+    "blurb": "Shredded beef stewed in a tomato, pepper and wine sauce with olives",
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "bay_leaf": {
+     "id": "bay_leaf",
+     "name": "Bay leaf",
+     "classes": []
+    },
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "beef_bouillon": {
+     "id": "beef_bouillon",
+     "name": "Beef bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Commercial beef base or cube; most contain wheat, soy or milk. All marked."
+    },
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "caper": {
+     "id": "caper",
+     "name": "Caper",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "olive": {
+     "id": "olive",
+     "name": "Olive",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "sofrito": {
+     "id": "sofrito",
+     "name": "Sofrito",
+     "classes": [],
+     "base": true
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "white_wine": {
+     "id": "white_wine",
+     "name": "White wine",
+     "classes": [
+      "alcohol"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "cuban": []
+   },
+   "rules": [
+    "hidden:braises_wine"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tostones",
+   "fingerprint": "314489de7af5272da99bdc174e55feeb2f69fb96bc345b7a7d727ce42492d3a4",
+   "record": {
+    "id": "tostones",
+    "name": "Tostones",
+    "aliases": [
+     "fried green plantains",
+     "patacones"
+    ],
+    "cuisines": [
+     "cuban"
+    ],
+    "course": "side",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.9,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "plantain",
+     "vegetable_oil",
+     "salt",
+     "garlic"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "gluten",
+     "fish",
+     "shellfish",
+     "dairy"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "tostones",
+     "alt": [
+      "fried green plantains",
+      "patacones"
+     ],
+     "fallback": "cuban"
+    },
+    "imageKey": "dish/tostones",
+    "blurb": "Green plantain smashed and twice fried into salted, crisp rounds",
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "sometimes": [
+     "mayonnaise"
+    ]
+   },
+   "ingredients": {
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "plantain": {
+     "id": "plantain",
+     "name": "Plantain",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "cuban": []
+   },
+   "rules": [
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "crossContact",
+    "dairy": "crossContact",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "yuca-con-mojo",
+   "fingerprint": "4097a95dabfd8f0fa4a84af7e17fe5a3f12def88949c75da803b9a963fce9b89",
+   "record": {
+    "id": "yuca-con-mojo",
+    "name": "Yuca con mojo",
+    "aliases": [
+     "cassava with garlic sauce",
+     "yuca mojo"
+    ],
+    "cuisines": [
+     "cuban"
+    ],
+    "course": "side",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.9
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.55,
+    "availability": 4,
+    "ingredients": [
+     "yuca",
+     "mojo",
+     "onion",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "yuca con mojo",
+     "alt": [
+      "cassava mojo",
+      "boiled yuca"
+     ],
+     "fallback": "cuban"
+    },
+    "imageKey": "dish/yuca-con-mojo",
+    "blurb": "Boiled cassava tossed in warm garlic and sour orange sauce with onion",
+    "claims": [
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "mojo": {
+     "id": "mojo",
+     "name": "Mojo",
+     "classes": [],
+     "base": true,
+     "mayContain": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Cuban sour-orange and garlic sauce. Most restaurants make it with olive oil; some cooks use lard, so pork is a may-contain."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "yuca": {
+     "id": "yuca",
+     "name": "Yuca",
+     "classes": [],
+     "notes": "Cassava."
+    }
+   },
+   "cuisineMayContain": {
+    "cuban": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

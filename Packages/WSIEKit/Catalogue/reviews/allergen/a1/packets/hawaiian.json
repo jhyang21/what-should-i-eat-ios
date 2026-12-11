@@ -1,0 +1,1880 @@
+{
+ "round": "a1",
+ "cuisine": "hawaiian",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "garlic-shrimp",
+   "fingerprint": "39dd6f2bb621c94fff8a8a4570f75e1e1a75adfdd12bd03071ecc4b0c67e4d8f",
+   "record": {
+    "id": "garlic-shrimp",
+    "name": "Garlic butter shrimp plate",
+    "aliases": [
+     "garlic shrimp",
+     "hawaiian garlic shrimp"
+    ],
+    "cuisines": [
+     "hawaiian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 3,
+     "price": 3
+    },
+    "textures": [
+     "juicy",
+     "saucy"
+    ],
+    "proteins": [
+     "shellfish"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "shrimp",
+     "garlic",
+     "butter",
+     "wheat_flour",
+     "vegetable_oil",
+     "salt",
+     "lemon",
+     "parsley",
+     "paprika",
+     "white_rice",
+     "pasta",
+     "mayonnaise",
+     "carrot",
+     "onion",
+     "apple_cider_vinegar",
+     "milk",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "garlic shrimp",
+     "alt": [
+      "hawaiian garlic shrimp",
+      "shrimp plate"
+     ],
+     "fallback": "hawaiian"
+    },
+    "imageKey": "dish/garlic-shrimp",
+    "blurb": "Shell-on garlic butter shrimp with rice and macaroni salad",
+    "sometimes": [
+     "white_wine",
+     "soy_sauce",
+     "tuna",
+     "imitation_crab"
+    ]
+   },
+   "ingredients": {
+    "apple_cider_vinegar": {
+     "id": "apple_cider_vinegar",
+     "name": "Apple cider vinegar",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "imitation_crab": {
+     "id": "imitation_crab",
+     "name": "Imitation crab",
+     "classes": [
+      "gluten",
+      "egg",
+      "soy",
+      "fish",
+      "shellfish",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Surimi (kanikama): fish with wheat starch, egg white, often crab extract and soy; most US brands add mirin, sake or rice wine."
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pasta": {
+     "id": "pasta",
+     "name": "Pasta",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Dried durum pasta. Use fresh_pasta when the dish is usually made with fresh egg pasta."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tuna": {
+     "id": "tuna",
+     "name": "Tuna",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    },
+    "white_wine": {
+     "id": "white_wine",
+     "name": "White wine",
+     "classes": [
+      "alcohol"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "hawaiian": []
+   },
+   "rules": [
+    "hidden:hawaiian_mac_salad"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "mayContain",
+    "shellfish": "contains",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "hawaiian-mac-salad",
+   "fingerprint": "f2a3c531ac7c26fb56733a356919dd57f4678e5da9bfd7f5ee926cdbb1993f5f",
+   "record": {
+    "id": "hawaiian-mac-salad",
+    "name": "Hawaiian macaroni salad",
+    "aliases": [
+     "mac salad"
+    ],
+    "cuisines": [
+     "hawaiian"
+    ],
+    "course": "side",
+    "format": "salad",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.6,
+     "afternoon": 0.2
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "pasta",
+     "mayonnaise",
+     "carrot",
+     "onion",
+     "apple_cider_vinegar",
+     "milk",
+     "salt",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "macaroni salad",
+     "alt": [
+      "mac salad",
+      "hawaiian mac salad"
+     ],
+     "fallback": "hawaiian"
+    },
+    "imageKey": "dish/hawaiian-mac-salad",
+    "blurb": "Soft elbow macaroni in a creamy mayonnaise dressing with grated carrot",
+    "sometimes": [
+     "tuna",
+     "imitation_crab"
+    ]
+   },
+   "ingredients": {
+    "apple_cider_vinegar": {
+     "id": "apple_cider_vinegar",
+     "name": "Apple cider vinegar",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "imitation_crab": {
+     "id": "imitation_crab",
+     "name": "Imitation crab",
+     "classes": [
+      "gluten",
+      "egg",
+      "soy",
+      "fish",
+      "shellfish",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Surimi (kanikama): fish with wheat starch, egg white, often crab extract and soy; most US brands add mirin, sake or rice wine."
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pasta": {
+     "id": "pasta",
+     "name": "Pasta",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Dried durum pasta. Use fresh_pasta when the dish is usually made with fresh egg pasta."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "tuna": {
+     "id": "tuna",
+     "name": "Tuna",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "hawaiian": []
+   },
+   "rules": [
+    "hidden:mac_salad",
+    "hidden:salad_dressing",
+    "hidden:hawaiian_mac_salad"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "huli-huli-chicken",
+   "fingerprint": "287f6d371ac6692dc23cede21182795541fc4ea0b51d6aabd705462989eab8cf",
+   "record": {
+    "id": "huli-huli-chicken",
+    "name": "Huli huli chicken",
+    "aliases": [
+     "hawaiian bbq chicken",
+     "huli huli"
+    ],
+    "cuisines": [
+     "hawaiian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {
+     "summer": 1.2
+    },
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "soy_sauce",
+     "pineapple",
+     "brown_sugar",
+     "ketchup",
+     "ginger",
+     "garlic",
+     "vegetable_oil",
+     "white_rice",
+     "pasta",
+     "mayonnaise",
+     "carrot",
+     "onion",
+     "apple_cider_vinegar",
+     "milk",
+     "salt",
+     "black_pepper"
+    ],
+    "sometimes": [
+     "worcestershire",
+     "sesame_oil",
+     "sherry",
+     "tuna",
+     "imitation_crab"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "nut_free"
+    ],
+    "search": {
+     "term": "huli huli chicken",
+     "alt": [
+      "hawaiian bbq chicken",
+      "hawaiian bbq"
+     ],
+     "fallback": "hawaiian"
+    },
+    "imageKey": "dish/huli-huli-chicken",
+    "blurb": "Grilled chicken in a sweet pineapple soy glaze with rice and macaroni salad"
+   },
+   "ingredients": {
+    "apple_cider_vinegar": {
+     "id": "apple_cider_vinegar",
+     "name": "Apple cider vinegar",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "imitation_crab": {
+     "id": "imitation_crab",
+     "name": "Imitation crab",
+     "classes": [
+      "gluten",
+      "egg",
+      "soy",
+      "fish",
+      "shellfish",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Surimi (kanikama): fish with wheat starch, egg white, often crab extract and soy; most US brands add mirin, sake or rice wine."
+    },
+    "ketchup": {
+     "id": "ketchup",
+     "name": "Ketchup",
+     "classes": []
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pasta": {
+     "id": "pasta",
+     "name": "Pasta",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Dried durum pasta. Use fresh_pasta when the dish is usually made with fresh egg pasta."
+    },
+    "pineapple": {
+     "id": "pineapple",
+     "name": "Pineapple",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sherry": {
+     "id": "sherry",
+     "name": "Sherry",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tuna": {
+     "id": "tuna",
+     "name": "Tuna",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "hawaiian": []
+   },
+   "rules": [
+    "hidden:hawaiian_mac_salad"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "kalua-pork-plate",
+   "fingerprint": "c254e233f7aaa3777c88458a4bc9e6b3feccb1c219fe91c62a23a9b8ec5b25d0",
+   "record": {
+    "id": "kalua-pork-plate",
+    "name": "Kalua pork plate lunch",
+    "aliases": [
+     "kalua pig plate",
+     "kalua pork plate"
+    ],
+    "cuisines": [
+     "hawaiian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "juicy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {
+     "winter": 1.1
+    },
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "pork_shoulder",
+     "salt",
+     "cabbage",
+     "white_rice",
+     "pasta",
+     "mayonnaise",
+     "carrot",
+     "onion",
+     "apple_cider_vinegar",
+     "milk",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "kalua pork",
+     "alt": [
+      "hawaiian plate lunch",
+      "kalua pig"
+     ],
+     "fallback": "hawaiian"
+    },
+    "imageKey": "dish/kalua-pork-plate",
+    "blurb": "Smoky shredded pork with rice, macaroni salad and cabbage",
+    "sometimes": [
+     "tuna",
+     "imitation_crab"
+    ]
+   },
+   "ingredients": {
+    "apple_cider_vinegar": {
+     "id": "apple_cider_vinegar",
+     "name": "Apple cider vinegar",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "imitation_crab": {
+     "id": "imitation_crab",
+     "name": "Imitation crab",
+     "classes": [
+      "gluten",
+      "egg",
+      "soy",
+      "fish",
+      "shellfish",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Surimi (kanikama): fish with wheat starch, egg white, often crab extract and soy; most US brands add mirin, sake or rice wine."
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pasta": {
+     "id": "pasta",
+     "name": "Pasta",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Dried durum pasta. Use fresh_pasta when the dish is usually made with fresh egg pasta."
+    },
+    "pork_shoulder": {
+     "id": "pork_shoulder",
+     "name": "Pork shoulder",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "tuna": {
+     "id": "tuna",
+     "name": "Tuna",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "hawaiian": []
+   },
+   "rules": [
+    "hidden:mac_salad",
+    "hidden:hawaiian_mac_salad"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "loco-moco",
+   "fingerprint": "da090b3df303e6aa729b15a67d2bcb22ec8e4b089522836420bf007d5fa6481e",
+   "record": {
+    "id": "loco-moco",
+    "name": "Loco moco",
+    "aliases": [
+     "loco moco plate"
+    ],
+    "cuisines": [
+     "hawaiian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "breakfast": 0.5,
+     "brunch": 0.6,
+     "lunch": 1,
+     "dinner": 0.6,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "saucy"
+    ],
+    "proteins": [
+     "beef",
+     "egg"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.9
+    },
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "white_rice",
+     "ground_beef",
+     "egg",
+     "brown_gravy",
+     "onion",
+     "mushroom",
+     "butter",
+     "vegetable_oil",
+     "pasta",
+     "mayonnaise",
+     "carrot",
+     "milk",
+     "apple_cider_vinegar",
+     "salt",
+     "black_pepper",
+     "soy_sauce",
+     "worcestershire"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "loco moco",
+     "alt": [
+      "hawaiian loco moco"
+     ],
+     "fallback": "hawaiian"
+    },
+    "imageKey": "dish/loco-moco",
+    "blurb": "Rice topped with a beef patty, fried egg and brown gravy, with macaroni salad",
+    "sometimes": [
+     "ground_pork",
+     "tuna",
+     "imitation_crab"
+    ]
+   },
+   "ingredients": {
+    "apple_cider_vinegar": {
+     "id": "apple_cider_vinegar",
+     "name": "Apple cider vinegar",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "brown_gravy": {
+     "id": "brown_gravy",
+     "name": "Brown gravy",
+     "classes": [
+      "gluten",
+      "dairy",
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Beef stock with a butter-and-flour roux."
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "imitation_crab": {
+     "id": "imitation_crab",
+     "name": "Imitation crab",
+     "classes": [
+      "gluten",
+      "egg",
+      "soy",
+      "fish",
+      "shellfish",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Surimi (kanikama): fish with wheat starch, egg white, often crab extract and soy; most US brands add mirin, sake or rice wine."
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pasta": {
+     "id": "pasta",
+     "name": "Pasta",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Dried durum pasta. Use fresh_pasta when the dish is usually made with fresh egg pasta."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tuna": {
+     "id": "tuna",
+     "name": "Tuna",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "hawaiian": []
+   },
+   "rules": [
+    "hidden:gravy",
+    "hidden:ground_meat_blend",
+    "hidden:hawaiian_mac_salad"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "mayContain",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "malasadas",
+   "fingerprint": "03b2ab6bb0743b0d96620625fa17c6203b204b2b1ff39e7408d7d8003c76de28",
+   "record": {
+    "id": "malasadas",
+    "name": "Malasadas",
+    "aliases": [
+     "portuguese donuts",
+     "malasada"
+    ],
+    "cuisines": [
+     "hawaiian"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "breakfast": 0.5,
+     "brunch": 0.6,
+     "afternoon": 1,
+     "dinner": 0.2,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "fluffy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "wheat_flour",
+     "egg",
+     "milk",
+     "evaporated_milk",
+     "butter",
+     "sugar",
+     "vegetable_oil",
+     "salt",
+     "vanilla_extract"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "tree_nut",
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "sesame_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "malasadas",
+     "alt": [
+      "malasada",
+      "portuguese donuts"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/malasadas",
+    "blurb": "Yeast doughnuts fried and rolled in sugar, soft and eggy"
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "evaporated_milk": {
+     "id": "evaporated_milk",
+     "name": "Evaporated milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "hawaiian": []
+   },
+   "rules": [
+    "hidden:dessert_vanilla",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "crossContact",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "poke-bowl",
+   "fingerprint": "b6fbf87b20ae949b11476d125f3ac1b6dc55fe7d1342c55794957e4fdce53fba",
+   "record": {
+    "id": "poke-bowl",
+    "name": "Ahi poke bowl",
+    "aliases": [
+     "poke bowl",
+     "tuna poke bowl"
+    ],
+    "cuisines": [
+     "hawaiian"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 4,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 1,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "soft"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "sushi_rice",
+     "tuna",
+     "soy_sauce",
+     "sesame_oil",
+     "sesame_seed",
+     "onion",
+     "scallion",
+     "cucumber",
+     "avocado",
+     "edamame",
+     "seaweed_salad",
+     "spicy_mayo"
+    ],
+    "sometimes": [
+     "inamona",
+     "mirin"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "poke bowl",
+     "alt": [
+      "ahi poke",
+      "poke"
+     ],
+     "fallback": "poke"
+    },
+    "imageKey": "dish/poke-bowl",
+    "blurb": "Raw ahi tuna in soy and sesame oil over rice with avocado and edamame"
+   },
+   "ingredients": {
+    "avocado": {
+     "id": "avocado",
+     "name": "Avocado",
+     "classes": []
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "edamame": {
+     "id": "edamame",
+     "name": "Edamame",
+     "classes": [
+      "soy"
+     ]
+    },
+    "inamona": {
+     "id": "inamona",
+     "name": "Inamona (kukui nut)",
+     "classes": [
+      "tree_nut"
+     ],
+     "notes": "Roasted kukui nut relish used in Hawaiian poke."
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "seaweed_salad": {
+     "id": "seaweed_salad",
+     "name": "Seaweed salad",
+     "classes": [
+      "gluten",
+      "soy",
+      "sesame"
+     ],
+     "mayContain": [
+      "alcohol",
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Wakame dressed with sesame oil and soy sauce. Some brands and house dressings add mirin (one frozen goma wakame label lists it) or bonito extract (Yutaka's frozen wakame salad and Muji's seaweed salad list it)."
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "spicy_mayo": {
+     "id": "spicy_mayo",
+     "name": "Spicy mayo",
+     "classes": [
+      "egg",
+      "fish",
+      "sesame",
+      "animal_product"
+     ],
+     "notes": "Sushi-bar spicy mayo: mayonnaise, sriracha, sesame oil; many bars mix in masago (fish roe)."
+    },
+    "sushi_rice": {
+     "id": "sushi_rice",
+     "name": "Sushi rice",
+     "classes": []
+    },
+    "tuna": {
+     "id": "tuna",
+     "name": "Tuna",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "hawaiian": []
+   },
+   "rules": [
+    "hidden:poke"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "shave-ice",
+   "fingerprint": "b296013c43e18caffc208e4f5fb1ec023f27e090b0306968af771e428b1e5946",
+   "record": {
+    "id": "shave-ice",
+    "name": "Shave ice",
+    "aliases": [
+     "hawaiian shave ice",
+     "shaved ice"
+    ],
+    "cuisines": [
+     "hawaiian"
+    ],
+    "course": "dessert",
+    "format": "bowl",
+    "slots": {
+     "lunch": 0.2,
+     "afternoon": 1,
+     "dinner": 0.3
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.6
+    },
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "shaved_ice",
+     "shave_ice_syrup",
+     "condensed_milk"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "vanilla_extract"
+    ],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "shave ice",
+     "alt": [
+      "hawaiian shave ice",
+      "shaved ice"
+     ],
+     "fallback": "shaved ice"
+    },
+    "imageKey": "dish/shave-ice",
+    "blurb": "Fine shaved ice soaked in fruit syrups with a condensed milk drizzle"
+   },
+   "ingredients": {
+    "condensed_milk": {
+     "id": "condensed_milk",
+     "name": "Condensed milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "shave_ice_syrup": {
+     "id": "shave_ice_syrup",
+     "name": "Shave ice syrup",
+     "classes": [],
+     "notes": "Flavored sugar syrup for shave ice and raspados: sugar, water, flavor and color."
+    },
+    "shaved_ice": {
+     "id": "shaved_ice",
+     "name": "Shaved ice",
+     "classes": [],
+     "notes": "Plain shaved or crushed ice."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    }
+   },
+   "cuisineMayContain": {
+    "hawaiian": []
+   },
+   "rules": [
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "spam-musubi",
+   "fingerprint": "be42a755530b0aefa762c0ec22d941c97177efc612550ef7dfeb14e5b68f726b",
+   "record": {
+    "id": "spam-musubi",
+    "name": "Spam musubi",
+    "aliases": [
+     "musubi"
+    ],
+    "cuisines": [
+     "hawaiian"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 0.5,
+     "lunch": 0.8,
+     "afternoon": 0.8,
+     "dinner": 0.3,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "sticky",
+     "chewy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 3,
+    "ingredients": [
+     "sushi_rice",
+     "spam",
+     "nori",
+     "soy_sauce",
+     "sugar",
+     "mirin",
+     "furikake",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "shellfish_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "spam musubi",
+     "alt": [
+      "musubi"
+     ],
+     "fallback": "hawaiian"
+    },
+    "imageKey": "dish/spam-musubi",
+    "blurb": "Grilled glazed Spam on pressed rice wrapped in seaweed"
+   },
+   "ingredients": {
+    "furikake": {
+     "id": "furikake",
+     "name": "Furikake",
+     "classes": [
+      "gluten",
+      "soy",
+      "fish",
+      "sesame",
+      "animal_product"
+     ],
+     "notes": "Sesame and seaweed; many blends add bonito and soy sauce."
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "nori": {
+     "id": "nori",
+     "name": "Nori",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "spam": {
+     "id": "spam",
+     "name": "Spam",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "sushi_rice": {
+     "id": "sushi_rice",
+     "name": "Sushi rice",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "hawaiian": []
+   },
+   "rules": [
+    "hidden:musubi"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}
