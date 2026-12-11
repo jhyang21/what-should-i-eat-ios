@@ -52,6 +52,7 @@
     "pork": ["meat"],
     "beef": ["meat"],
     "nonkosher_fish": ["fish"],
+    "nonkosher_meat": ["meat"],
     "animal_rennet": ["dairy"],
     "meat": ["animal_product"],
     "poultry": ["animal_product"],
@@ -66,7 +67,7 @@
   "formats": ["bowl", "noodles", "noodle_soup", "soup", "rice", "handheld", "plate", "salad", "bread", "shareable", "pastry", "drink"],
   "slots": ["breakfast", "brunch", "lunch", "afternoon", "dinner", "late"],
   "textures": ["crispy", "crunchy", "chewy", "creamy", "soft", "fluffy", "flaky", "tender", "juicy", "saucy", "soupy", "sticky"],
-  "proteins": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish", "egg", "tofu", "legumes", "cheese", "none"],
+  "proteins": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "other_meat", "fish", "shellfish", "egg", "tofu", "legumes", "cheese", "none"],
   "seasons": ["spring", "summer", "autumn", "winter"],
   "attributes": [
     {"id": "temp", "min": 0, "max": 4, "scale": "0 frozen or iced, 4 piping hot"},
@@ -165,6 +166,12 @@
       "label": "Non-kosher fish",
       "sentenceLabel": "non-kosher fish",
       "covers": "Fish without both fins and scales under Jewish law (catfish, eel, sturgeon and its caviar, swordfish, shark, monkfish) and products made from them. Always carried together with fish."
+    },
+    {
+      "id": "nonkosher_meat",
+      "label": "Non-kosher meat",
+      "sentenceLabel": "non-kosher meat",
+      "covers": "Meat of land animals that Jewish law forbids because they do not both chew the cud and have split hooves (rabbit, hare, camel, horse, kangaroo) and products made from them, and non-kosher birds such as ostrich and emu, which also carry poultry. Pork, frogs, reptiles, snails and insects have their own classes. Always carried together with meat."
     },
     {
       "id": "animal_rennet",
@@ -286,11 +293,11 @@
     {
       "id": "kosher",
       "label": "Kosher",
-      "excludes": ["pork", "shellfish", "blood", "nonkosher_fish", "other_animal"],
+      "excludes": ["pork", "shellfish", "blood", "nonkosher_fish", "nonkosher_meat", "other_animal"],
       "adaptableAllowed": false,
       "allergy": false,
       "searchQualifier": "kosher",
-      "disclosure": "Kosher-style: no pork, shellfish, blood, frog, reptile, snail or insect; no meat or poultry with dairy; no fish with meat or poultry in the typical recipe. Meat, wine and cheese are kosher only if certified; confirm with the restaurant.",
+      "disclosure": "Kosher-style: no pork, rabbit, camel, shellfish, non-kosher fish, blood, frog, reptile, snail or insect; no meat or poultry with dairy; no fish with meat or poultry in the typical recipe. Meat, wine and cheese are kosher only if certified; confirm with the restaurant.",
       "excludesTogether": [["meat", "dairy"], ["poultry", "dairy"], ["meat", "fish"], ["poultry", "fish"]],
       "notices": [
         {"class": "alcohol", "text": "Wine and grape products need kosher certification."},

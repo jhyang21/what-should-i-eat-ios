@@ -27,7 +27,6 @@ sys.path.insert(0, HERE)
 import dish_check as dc  # noqa: E402
 
 PANEL = os.path.join(dc.REVIEWS, "panel")
-PROMPT = os.path.join(dc.REVIEWS, "judge-prompt.md")
 SAMPLES = os.path.join(dc.REVIEWS, "samples")
 ANSWERS = ("contains", "some_kitchens", "shared_equipment", "absent")
 # The validator's limit on one wording pattern: no template may cover more than this share of a judge's recipe lines
@@ -66,12 +65,6 @@ def judge_input(d):
 def input_hash(d):
     return sha(json.dumps(judge_input(d), sort_keys=True, ensure_ascii=False))
 
-
-def render_prompt():
-    with open(PROMPT, encoding="utf-8") as f:
-        text = f.read()
-    classes = "\n".join(f"- `{c['id']}` ({c['label']}): {c['covers']}" for c in dc.E["allergenClasses"])
-    return text.replace("{classes}", classes)
 
 # ---------------------------------------------------------------- scoring (frozen per run by its scorer hash)
 
@@ -140,7 +133,7 @@ def cmd_batches(run, judges, size, note):
     if len(js) < 2 or any(len(j) != 2 or not all(j.values()) for j in js) or len({j["model"] for j in js}) < len(js):
         sys.exit("panel: --judges takes two or more distinct model:vendor pairs")
     dishes = sorted(catalogue().values(), key=lambda d: d["id"])
-    prompt = render_prompt()
+    prompt = dc.render_prompt()
     os.makedirs(run_dir(run))
     with open(os.path.join(run_dir(run), "prompt.md"), "w", encoding="utf-8", newline="") as f:
         f.write(prompt)
@@ -149,7 +142,7 @@ def cmd_batches(run, judges, size, note):
         write_json(os.path.join(run_dir(run), "batches", name + ".json"), {
             "run": run, "batch": name, "dishes": [judge_input(d) for d in dishes[k:k + size]],
             "inputs": {d["id"]: input_hash(d) for d in dishes[k:k + size]}})
-    panel["runs"].append({"id": run, "date": datetime.date.today().isoformat(), "judges": js, "prompt": sha(prompt),
+    panel["runs"].append({"id": run, "date": datetime.date.today().isoformat(), "judges": js, "prompt": dc.prompt_sha(),
                           "scorer": scorer_hash(), "note": note})
     write_json(panel_path, panel)
     print(f"panel: run {run}: {len(dishes)} dishes in {-(-len(dishes) // size)} batches for {len(js)} judges")

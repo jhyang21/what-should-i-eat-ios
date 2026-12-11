@@ -44,7 +44,7 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
 | `format` | `bowl`, `noodles`, `noodle_soup`, `soup`, `rice`, `handheld`, `plate`, `salad`, `bread`, `shareable`, `pastry`, `drink`. A drink has course `drink` and format `drink`; nothing else uses either (rule `drink`). |
 | `slots`, `attr`, `seasons`, `popularity`, `availability` | see below |
 | `textures` | 1–3 from `enums.json` that a diner would name first |
-| `proteins` | the main protein(s); `none` alone for dishes without one. Each protein must come from a listed ingredient. |
+| `proteins` | the main protein(s); `none` alone for dishes without one. Each protein must come from a listed ingredient. `other_meat` is any land-animal meat that is not beef, pork, lamb or goat (rabbit, venison, bison, camel); it needs an ingredient with `meat`. |
 | `ingredients`, `sometimes`, `mayContain`, `crossContact`, `crossContactChecked`, `adaptable`, `absentChecked`, `claims` | see "Ingredients and allergens". `sometimes` and `crossContactChecked` are optional and default to empty. |
 | `search` | see "Search terms" |
 | `imageKey` | `dish/<id>` |
@@ -186,7 +186,7 @@ Use `sometimes` before a bare class in `mayContain` whenever one ingredient expl
 
 ### `mayContain`
 
-Allergen classes (not ingredients) that some kitchens put in the recipe and others do not, when no single ingredient explains it: a nut garnish some places add, egg wash on some breads. Any of the 19 classes except `meat`, `poultry`, `pork`, `beef`, `fish`, `shellfish` and `other_animal`: those name the ingredient in `sometimes`, and the checker rejects them here (`may-contain-named`). It fails every preset that excludes the class, allergy or not.
+Allergen classes (not ingredients) that some kitchens put in the recipe and others do not, when no single ingredient explains it: a nut garnish some places add, egg wash on some breads. Any of the 20 classes except `meat`, `poultry`, `pork`, `beef`, `fish`, `shellfish`, `nonkosher_fish`, `nonkosher_meat` and `other_animal`: those name the ingredient in `sometimes`, and the checker rejects them here (`may-contain-named`). It fails every preset that excludes the class, allergy or not.
 
 Do not repeat a class the dish already gets another way; the checker rejects it. Classes come in four other ways:
 
@@ -199,7 +199,7 @@ Some ingredients in `ingredients.json` carry their own `mayContain`: classes tha
 
 ### `crossContact`
 
-Allergen classes that reach the dish through shared equipment, not the recipe: a fryer, grill, wok, tandoor, scoop or tray. Any of the 19 classes. It fails the allergy presets (`allergy: true` in `enums.json`); the other presets pass, and the app shows `crossContactNotice` ("May share a fryer, grill or other equipment with {class}."). A class may not be in both `mayContain` and `crossContact` on one dish, and a class the dish contains or already gets in `mayContain` may not be in `crossContact`.
+Allergen classes that reach the dish through shared equipment, not the recipe: a fryer, grill, wok, tandoor, scoop or tray. Any of the 20 classes. It fails the allergy presets (`allergy: true` in `enums.json`); the other presets pass, and the app shows `crossContactNotice` ("May share a fryer, grill or other equipment with {class}."). A class may not be in both `mayContain` and `crossContact` on one dish, and a class the dish contains or already gets in `mayContain` may not be in `crossContact`.
 
 Write out implied classes in both fields. `classImplies` in `enums.json` says every pork is also meat and every meat, dairy or egg is also an animal product. After the checker works out each class's status, an implied class must stand at the same status or higher (`implied-class`; order: contains, mayContain, adaptable, crossContact). So `crossContact` `pork` on a dish with no animal ingredient also needs `meat` and `animal_product`, and `crossContact` `dairy` on a potato dish needs `animal_product`. A class the dish already holds higher (beef gives `animal_product` as contains) needs nothing more. The engine does not add implied classes; it reads what the dish states.
 
@@ -350,6 +350,22 @@ Labels read for the broths and bases. FS is a foodservice product, RT retail. "S
 | Ramyeon (top sellers) | `sometimes` anchovy, squid, mussel; fish_free and shellfish_free dropped | Shin Ramyun standard, US: wheat and soy only (https://world.openfoodfacts.org/product/0031146022861). Shin Ramyun Black, US: anchovy in the soup base (https://us.openfoodfacts.org/product/0031146013531/shin-ramyun-black-packs-nongshim). Neoguri Spicy Seafood: cuttlefish, mussel, clam, anchovy, tuna (https://world.openfoodfacts.org/product/0031146023042/neoguri-spicy-seafood-nongshim-noodles). The facility lines record nothing; the ingredient lists do. |
 
 Not checked: Custom Culinary bases (no sheets found), Kikkoman dashi, the Japanese foodservice tonkotsu makers (Mizkan, Sun Noodle, Shimaya).
+
+### Non-kosher meat decisions
+
+`nonkosher_meat` arrived with the 20th class. Each land animal a US menu shows was decided here; the self-test (`NAME_CLASSES`) holds the names to it.
+
+| Animal | Decision | Basis |
+|---|---|---|
+| Rabbit (`rabbit`) | `nonkosher_meat` added | Leviticus 11:6 names the hare as unclean (it does not have split hooves). Halal under all four Sunni schools (the hadith of Anas, Bukhari 5535, Muslim 1953), so halal still passes. |
+| Camel (`camel`, new) | added with `meat`, `nonkosher_meat` | Somali restaurants in the US serve it (hilib geel), mainly in Minneapolis, from meat imported from Australia through halal butchers (NPR, 2017). Leviticus 11:4 names the camel as unclean. Halal. |
+| Wild boar (`wild_boar`, new) | added with `meat`, `pork` | Cinghiale ragu and sausages on Italian menus. A boar is a pig, so kosher and halal exclude it through `pork`. |
+| Horse | not added | No US plant slaughters horses for human food: Congress keeps barring USDA from paying for the inspections (NPR, 2014; AVMA). When a dish needs it, add `horse` with `meat` and `nonkosher_meat`. Halal is disputed for horse (the Hanafi school calls it disliked), so decide halal then; the safe default is to add a note and hold halal back. |
+| Kangaroo | not added | Rare on US menus. Add with `meat` and `nonkosher_meat` when a dish needs it. |
+| Ostrich, emu | not added | Rare on US menus. Treated as non-kosher birds: the ESV and CSB name the ostrich in Leviticus 11:16 (other versions read owl), and over-blocking is the safe direction. Add with `poultry` and `nonkosher_meat` when a dish needs one; `nonkosher_meat` brings `meat` too, a small over-block, since both are sold as red meat. |
+| Venison, bison, goat, lamb | no change | Kosher species. The meat is kosher only when slaughtered and certified, which the kosher disclosure says. |
+
+The synonyms "game", "game meat" and "wild game" now also name `wild_boar`; "camel", "camel meat", "hare", "boar" and "wild boar" are new. The proteins enum gained `other_meat`, and every question meat group lists it, so a rabbit dish never scores as veggie.
 
 ### Open items
 

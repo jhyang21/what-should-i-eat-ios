@@ -22,9 +22,7 @@
    "note": "No restaurant source for naengmyeon broth; home recipes use fish sauce or anchovy stock. Packaged broths list no fish. Settled by a US restaurant's broth recipe or supplier label.",
    "resolution": null,
    "commit": null,
-   "holds": [
-    "fish_free"
-   ]
+   "pin": "mayContain"
   },
   {
    "id": "F-0002",
@@ -35,9 +33,7 @@
    "note": "No restaurant source for naengmyeon broth. The two packaged broths found list no alcohol; the dish keeps the alcohol may-contain it had before the audit. Settled by a US restaurant's broth recipe or supplier label.",
    "resolution": null,
    "commit": null,
-   "holds": [
-    "halal"
-   ]
+   "pin": "mayContain"
   }
  ]
 }

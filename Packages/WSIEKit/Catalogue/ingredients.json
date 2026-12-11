@@ -331,6 +331,7 @@
     },
     {"id": "calamansi", "name": "Calamansi", "classes": []},
     {"id": "callaloo", "name": "Callaloo", "classes": [], "notes": "Jamaican callaloo: amaranth greens, fresh or canned."},
+    {"id": "camel", "name": "Camel", "classes": ["meat", "animal_product", "nonkosher_meat"], "notes": "Somali restaurants serve it (hilib geel); US supply is imported from Australia. Leviticus 11:4 forbids it for kosher; halal."},
     {
       "id": "cannoli_shell",
       "name": "Cannoli shell",
@@ -1440,7 +1441,7 @@
     {"id": "quail", "name": "Quail", "classes": ["poultry", "animal_product"]},
     {"id": "queso_fresco", "name": "Queso fresco", "classes": ["dairy", "animal_product"]},
     {"id": "quinoa", "name": "Quinoa", "classes": []},
-    {"id": "rabbit", "name": "Rabbit", "classes": ["meat", "animal_product"]},
+    {"id": "rabbit", "name": "Rabbit", "classes": ["meat", "animal_product", "nonkosher_meat"], "notes": "Leviticus 11:6 forbids the hare and rabbit for kosher. Halal under all four Sunni schools."},
     {"id": "radish", "name": "Radish", "classes": []},
     {"id": "raisin", "name": "Raisin", "classes": []},
     {
@@ -1945,6 +1946,7 @@
       "classes": ["gluten", "dairy", "animal_product"],
       "notes": "Commercial wheat bread usually has honey and often whey or milk."
     },
+    {"id": "wild_boar", "name": "Wild boar", "classes": ["meat", "pork", "animal_product"], "notes": "Cinghiale ragu and sausages. A pig, so pork: kosher and halal exclude it through pork."},
     {"id": "wonton_strips", "name": "Wonton strips", "classes": ["gluten", "egg", "animal_product"]},
     {"id": "wonton_wrapper", "name": "Wonton wrapper", "classes": ["gluten", "egg", "animal_product"], "base": true},
     {

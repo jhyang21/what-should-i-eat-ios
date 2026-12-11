@@ -38,7 +38,7 @@ Fields for `in`:
 | `cuisineFamily` | the `family` of any of `d.cuisines` | `cuisineFamilies[].id` |
 | `ingredients` | any of `d.ingredients` | ids in `ingredients.json` |
 
-`hit` and `miss` are always written out. Sub-expressions nest without limit; the bank uses at most two levels.
+`hit` and `miss` are always written out. Every value must exist in the list its field names; the checker fails an unknown one. A `proteins` list that names both `beef` and `pork` is a meat group and must name every land-animal protein (`beef`, `pork`, `chicken`, `duck`, `turkey`, `lamb`, `goat`, `other_meat`), so a rabbit or venison dish never scores as veggie. `other_meat` is any land-animal meat outside the named ones; a question may count it as meat or land, but must not single it out as one animal. Sub-expressions nest without limit; the bank uses at most two levels.
 
 ## Reason phrases
 
