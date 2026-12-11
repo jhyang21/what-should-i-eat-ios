@@ -2,3 +2,4 @@
 # (panel.py sheet, sheet-check, and the self-test's sheet part). CI's
 # `catalogue` job installs this file and runs the self-test with --require-xlsx.
 openpyxl==3.1.5
+et-xmlfile==2.0.0  # openpyxl's only dependency, pinned so the install never moves
