@@ -186,6 +186,10 @@
       "covers": "Animals outside mammals, birds, fish and shellfish: frogs, reptiles (turtle, alligator), land snails and insects. It names what the food is, not whether a rule permits it. Vegetarian, vegan, halal and kosher exclude it by name."
     }
   ],
+  "asks": [
+    {"id": "leave_off", "means": "The cook adds the item at plating and leaves it off on request: a garnish, topping or side sauce. Never a base ingredient."},
+    {"id": "kitchen_version", "means": "The kitchen commonly makes the dish without the item, under the same name (Ethiopian lentils cooked in oil instead of niter kibbeh for fasting). The entry's source names a US menu or shop that does."}
+  ],
   "restrictions": [
     {
       "id": "vegetarian",

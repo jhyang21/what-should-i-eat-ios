@@ -32,7 +32,7 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
 | `ingredients[]` | ids from `ingredients.json`; the typical restaurant recipe |
 | `mayContain[]` | classes the recipe sometimes carries (some kitchens add it) |
 | `crossContact[]` | classes reached through shared equipment (fryer, grill, wok, tandoor, scoop, tray) |
-| `adaptable[]` | `{remove, note}` |
+| `adaptable[]` | `{remove, ask, note, source?}`: an item a diner can ask the kitchen to go without; `remove` is a listed or `sometimes` id; `ask` is `leave_off` or `kitchen_version` (`enums.json` → `asks`); `source`, a named US menu or shop, only and always with `kitchen_version`. See "Ask without" |
 | `absentChecked[]` | ingredient ids the author confirms are not in the typical recipe |
 | `claims[]` | double entry: exactly the preset ids the dish passes, no more and no fewer; lint fails on any difference |
 | `search` | `{term, alt[], fallback}`; `term` ≤ 4 words and specific; `fallback` a cuisine or category |
@@ -57,11 +57,11 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
 
 The vocabulary files under `Packages/WSIEKit/Catalogue/` are the source of truth; `README.md` there holds the full rules. This section states what the engine and lint must do with them.
 
-Authors never set diet flags. Each vocabulary ingredient carries classes, e.g. `fish_sauce → [fish]`, `ghee → [dairy]`, `worcestershire → [fish, gluten]`, `honey → [animal_product]`. An ingredient may also carry `base: true` (stocks, broths, sauces, pastes, fats, doughs, batters): a kitchen cannot leave it out.
+Authors never set diet flags. Each vocabulary ingredient carries classes, e.g. `fish_sauce → [fish]`, `ghee → [dairy]`, `worcestershire → [fish, gluten]`, `honey → [animal_product]`. An ingredient may also carry `base: true` (stocks, broths, sauces, pastes, fats, doughs, batters): a cook cannot leave it off the plate; only a kitchen that makes the dish without it can (`kitchen_version`).
 
 Classes (18, from `enums.json`): `gluten, dairy, egg, peanut, tree_nut, soy, fish, shellfish, sesame, meat, poultry, pork, beef, alcohol, animal_product, blood, nonkosher_fish, animal_rennet`. `meat` = flesh of any land animal other than poultry, including reptiles, amphibians and insects. Alcohol from natural fermentation (soy sauce, miso, vinegar) is not counted.
 
-Per dish and class the status is the first that applies: **contains** (derived from ingredients) → **mayContain** (authored, plus `cuisineMayContain` in `enums.json`, plus any `mayContain` an ingredient carries) → **adaptable** → **crossContact** (authored) → **absent** (only when `review.status == approved`) → **unknown**.
+Per dish and class the status is the first that applies: **contains** (derived from ingredients) → **mayContain** (authored, plus `cuisineMayContain` in `enums.json`, plus any `mayContain` an ingredient carries) → **adaptable** (a class only `adaptable` items bring) → **crossContact** (authored) → **absent** (only when `review.status == approved`) → **unknown**.
 
 **mayContain** fails every restriction that excludes the class. **crossContact** fails only restrictions with `allergy: true`; the others pass, and the result carries the `crossContactNotice` from `enums.json` with the class filled in. A class may not sit in both fields of one dish, and neither field may name a class the dish already gets from an ingredient, an ingredient's `mayContain` or a cuisine default; lint enforces both. For `excludesTogether` pairs, crossContact counts as absent under non-allergy restrictions (notice only). **unknown** fails every restriction. `crossContactNotice` is a top-level string in `enums.json` with a `{class}` placeholder, filled with the class label.
 
@@ -71,8 +71,8 @@ Restrictions are data (`enums.json` → `restrictions`), 12 presets. The engine 
 |---|---|
 | `excludes[]` | classes; the dish passes only when each is **absent** |
 | `excludesTogether[][]` | class pairs; the dish fails when both classes of a pair are anything but **absent** (kosher: meat+dairy, poultry+dairy, meat+fish, poultry+fish) |
-| `allergy` | true → `adaptable` never passes |
-| `adaptableAllowed` | true (vegetarian, vegan) → `adaptable` passes when the user opts in |
+| `allergy` | true → the dish is never *adaptable* for it |
+| `adaptableAllowed` | true (vegetarian, vegan) → a dish that fails may be *adaptable* ("Ask without"); false for every other preset |
 | `searchQualifier` | word added to the place search |
 | `disclosure` | text shown with every result while the restriction is active |
 | `note` | settings-screen text on what is not counted |
@@ -80,7 +80,9 @@ Restrictions are data (`enums.json` → `restrictions`), 12 presets. The engine 
 
 Presets: vegetarian, vegan, gluten_free, dairy_free, egg_free, soy_free, fish_free, shellfish_free, sesame_free, nut_free, halal, kosher. Halal and kosher never claim certification; no string says "halal" or "kosher" about a dish.
 
-`adaptable[].remove` may name only ingredients without `base`. Lint enforces it. After removal the dish must pass on its remaining ingredients.
+**Ask without.** The status `adaptable` never passes a restriction, and claims ignore it. For a restriction with `adaptableAllowed` (vegetarian, vegan), a dish that fails is *adaptable* when removing exactly one `adaptable` entry's item (from `ingredients` or `sometimes`) makes it pass, judged as above while every other entry's classes still fail. The result carries that entry. The app shows, beside the standing "typical recipe; confirm with the restaurant": for `leave_off`, "Usually made with {item}. Ask for it without." ("Sometimes made with" when the item is a `sometimes` id); for `kitchen_version`, "Ask for the {restriction} version." No output calls an *adaptable* dish vegetarian or vegan. A dish that needs two or more removals is not *adaptable*. Allergy presets, halal, kosher and custom entries never ask.
+
+Lint: `leave_off` never names a `base` ingredient (the ingredient's flag, not a list of names); `kitchen_version` needs `source`; removing an item must change the status of a class vegetarian or vegan excludes, so no unmarked source may keep its classes; with every entry's item removed, the rest of the dish passes vegetarian, and vegan too when any entry removes egg, dairy or honey.
 
 Custom free-text entries (`synonyms.json`):
 

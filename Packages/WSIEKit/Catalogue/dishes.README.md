@@ -179,7 +179,7 @@ Ingredient ids that some kitchens add and others do not: lard in the tortillas, 
 
 - The dish gets `mayContain` for each id's classes and for the id's own `mayContain`, so `sometimes: ["chicken_stock"]` brings `poultry` and `meat` plus `gluten`, `soy` and `dairy`.
 - A user who types an ingredient ("no lard") excludes dishes that carry it in `sometimes`, as they would if it were listed.
-- `mayContain` beats `adaptable`: bacon in `sometimes` keeps a dish from vegetarian even with opt-in, and `adaptable` cannot remove a `sometimes` id, because the kitchen cannot hold what it may not use.
+- An `adaptable` entry may name a `sometimes` id: a kitchen that adds the bacon leaves it off on request, and one that never adds it has nothing to hold. Its classes are then `adaptable`, not `mayContain`. Without an entry, bacon in `sometimes` keeps the dish from vegetarian.
 - In a hidden-rule group, a `sometimes` id counts as accounted for, never as listed (see `absentChecked`).
 
 Use `sometimes` before a bare class in `mayContain` whenever one ingredient explains the variation.
@@ -228,19 +228,28 @@ Ingredient ids you have checked are **not** in the typical recipe, written so th
 
 ### `adaptable`
 
-For vegetarian and vegan only. Use it when a typical restaurant will leave an item off on request: `{"remove": "bacon", "note": "Most places will leave out the bacon."}`. Rules the checker enforces:
+For vegetarian and vegan only. Each entry names an item a diner can ask the kitchen to go without, and how:
 
-- `remove` must be listed in `ingredients`; a `sometimes` id cannot be removed.
-- It cannot be a `base` ingredient (stocks, broths, sauces, pastes, fats, doughs, batters): those are cooked in and cannot be held.
-- Removing it must matter to vegetarian or vegan. It never helps an allergy: "hold the peanuts" is not adaptable, because the kitchen still handles peanuts.
-- Removing it must change the status of a class vegetarian or vegan excludes (`adaptable-no-effect`); a notice class such as `animal_rennet` does not count. Holding the cheese changes nothing when the butter keeps the dairy.
+```json
+"adaptable": [{"remove": "bacon", "ask": "leave_off", "note": "Most places will leave out the bacon."},
+              {"remove": "niter_kibbeh", "ask": "kitchen_version", "note": "Many places cook a fasting version in oil.",
+               "source": "<US restaurant, city: the menu line or page that offers it>"}]
+```
+
+- `ask` is `leave_off` (a garnish, topping or side sauce the cook adds at plating) or `kitchen_version` (the kitchen commonly makes the dish without the item, under the same name). `kitchen_version` needs `source`: a named US menu or shop that makes that version, not a home recipe. Only `kitchen_version` takes a `source` (`adaptable-ask`, `adaptable`).
+- `remove` must be listed in `ingredients` or in `sometimes` (`adaptable-missing`).
+- `leave_off` cannot name a `base` ingredient (stocks, bouillons, fish and oyster sauce, other sauce bases, fats, doughs, batters): those are cooked in and cannot be held (`adaptable-base`). A base item can only be a `kitchen_version`.
+- Removing it must matter to vegetarian or vegan. It never helps an allergy: "hold the peanuts" is not adaptable, because the kitchen still handles peanuts (`adaptable-diet-only`).
+- No other, unmarked source may keep the item's classes: removing it must change the status of a class vegetarian or vegan excludes (`adaptable-no-effect`); a notice class such as `animal_rennet` does not count. Holding the cheese changes nothing when the butter keeps the dairy.
 - One error per cause: when one of the rules above already reports a removal (not listed, base, diet-only), `adaptable-no-effect` stays quiet about it.
-- A class only the removable item brings is `adaptable`, never `contains`. When the kitchen holds the item but still cooks the dish on the same grill or in the same fryer, also put the class in `crossContact` ("hold the bacon" on a shared flat-top). The class's status stays `adaptable` whether or not the user opts in. Only a restriction that passes `adaptable` through the opt-in (vegetarian and vegan, `adaptableAllowed`) judges the class again after the removal, as `crossContact`, and the app shows both notices. Halal, kosher, the allergy presets and custom class entries fail it as before.
-- After every removal, the rest of the dish must pass vegetarian (or vegan, when what you remove is egg, dairy or honey).
+- A class only marked items bring is `adaptable`, never `contains` or `mayContain`. When the kitchen holds the item but still cooks the dish on the same grill or in the same fryer, also put the class in `crossContact` ("hold the bacon" on a shared flat-top): after the removal vegetarian and vegan judge it as `crossContact`, and the app shows both notices.
+- With every entry's item removed, the rest of the dish must pass vegetarian, and vegan too when any entry removes egg, dairy or honey: holding the butter is no use while the mayonnaise stays (`adaptable-pass`).
+
+`adaptable` never passes a preset and never counts toward a claim. The checker's `ask_without` gives the derived status: a dish that fails vegetarian or vegan is *adaptable* for it when removing exactly one entry's item makes it pass. A dish that needs two removals is not shown that way, though each entry stays true. The app then shows "Usually made with butter. Ask for it without." (`leave_off`) or "Ask for the vegan version." (`kitchen_version`) beside "typical recipe; confirm with the restaurant", and never calls the dish vegan or vegetarian (`docs/engine-spec.md`, "Ask without"). Allergy presets, halal, kosher and custom entries never ask.
 
 ### `claims`
 
-Double entry. Claims list only the presets the dish passes without the user's opt-in to `adaptable`. Write the preset ids from `enums.json` → `restrictions` that you believe the typical recipe meets, from your own knowledge of the dish, then let the checker compare. Claims must equal exactly the presets the ingredients pass, no more and no fewer:
+Double entry. Claims list only the presets the dish passes as served; an *adaptable* dish does not claim the preset it can ask for. Write the preset ids from `enums.json` → `restrictions` that you believe the typical recipe meets, from your own knowledge of the dish, then let the checker compare. Claims must equal exactly the presets the ingredients pass, no more and no fewer:
 
 - A claim the ingredients do not support is an error (`claims`): "vegan" with `fish_sauce` listed. Either the claim or the ingredient list is wrong; find out which.
 - A preset the ingredients pass that you did not claim is an error (`claims-unclaimed`). Read it as a question: "the ingredients say this dish has no egg; is that true?" If the typical recipe has egg, you forgot to list it: add it. If it truly has none, add the claim. Never drop an ingredient to make a claim pass, and never leave a claim out to stay careful: the list of ingredients is what keeps people safe, and claims check it.
@@ -279,7 +288,7 @@ The checker validates this file too: the id must be new and snake_case, the clas
  "ingredients": ["flour_tortilla", "egg", "bacon", "potato", "cheddar", "salsa", "vegetable_oil"],
  "mayContain": [],
  "crossContact": [],
- "adaptable": [{"remove": "bacon", "note": "Most places will leave out the bacon."}],
+ "adaptable": [{"remove": "bacon", "ask": "leave_off", "note": "Most places will leave out the bacon."}],
  "absentChecked": [],
  "claims": ["soy_free", "fish_free", "shellfish_free", "sesame_free", "nut_free"],
  "search": {"term": "breakfast burrito", "alt": ["breakfast burritos"], "fallback": "breakfast"},
