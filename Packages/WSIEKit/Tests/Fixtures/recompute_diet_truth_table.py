@@ -27,7 +27,6 @@ import json
 import sys
 import unicodedata
 
-PARENTS = "classImplies"
 TABLE_SHAPE = {"rows": list, "texts": dict, "dishDefaults": dict, "sessionDefaults": dict,
                "synonymsFixture": dict, "ingredientsFixture": dict, "deliberateDifferences": dict}
 
@@ -71,7 +70,7 @@ class Vocab:
         self.preset_order = [r["id"] for r in enums["restrictions"]]
         self.cuisine_may = enums["cuisineMayContain"]
         self.ing = ingredients
-        self.parents = enums[PARENTS]
+        self.parents = enums["classImplies"]
 
     def close(self, classes):
         """The classes plus their parents, transitively."""
@@ -174,11 +173,12 @@ def evaluate(v, texts, synonyms, dish, session):
     for typed in session["custom"]:
         label = f"custom:{typed}"
         hit, stripped = resolve(synonyms, typed)
-        if hit is None and len(stripped) < 3:
-            rejected.append(typed)
-            continue
         if hit is None:
-            active.append({"label": label, "kind": "miss", "needle": stripped, "shown": typed.strip()})
+            if len(stripped) < 3:
+                rejected.append(typed)
+            else:
+                active.append({"label": label, "kind": "miss", "needle": stripped,
+                               "shown": typed.strip()})
             continue
         if "preset" in hit:
             active.append({"label": label, "kind": "preset", "preset": hit["preset"],
@@ -288,10 +288,6 @@ def table_shape(table):
             for key, kind in TABLE_SHAPE.items() if not isinstance(table.get(key), kind)]
 
 
-def row_dish(table, row):
-    return {**table["dishDefaults"], **row["dish"]}
-
-
 def main(argv):
     if len(argv) != 4:
         print(__doc__)
@@ -300,8 +296,8 @@ def main(argv):
     faults = [e for e in (e1, e2, e3) if e]
     if not faults:
         faults = table_shape(table)
-        if not isinstance(enums, dict) or PARENTS not in enums:
-            faults.append(f"enums.json lacks {PARENTS}")
+        if not isinstance(enums, dict) or "classImplies" not in enums:
+            faults.append("enums.json lacks classImplies")
         if not isinstance(shipped, dict) or not isinstance(shipped.get("synonyms"), list):
             faults.append("synonyms.json has no synonyms list")
     if faults:
@@ -319,7 +315,7 @@ def main(argv):
                 and isinstance(row.get("expect"), dict)):
             problems.append(f"{rid}: needs a dish object and an expect object")
             continue
-        dish, want = row_dish(table, row), row["expect"]
+        dish, want = {**table["dishDefaults"], **row["dish"]}, row["expect"]
         if "lint" in want:
             continue
         checked += 1

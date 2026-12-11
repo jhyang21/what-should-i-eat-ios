@@ -39,6 +39,7 @@ STR, STRS, BOOL, DICT, LIST = "a string", "a list of strings", "a boolean", "an 
 ROW_KEYS = {"id": STR, "area": STR, "spec": STRS, "about": STR, "dish": DICT, "session": DICT,
             "expect": DICT, "assumes": STRS, "lintInvalid": STRS, "openQuestion": STR,
             "unknownIdOnPurpose": STRS}
+CASE_KEYS = {"dish": DICT, "session": DICT, "unknownIdOnPurpose": STRS}
 ROW_REQUIRED = {"id", "area", "spec", "about", "dish", "expect"}
 DISH_KEYS = {"name": STR, "aliases": STRS, "cuisines": STRS, "ingredients": STRS,
              "sometimes": STRS, "mayContain": STRS, "crossContact": STRS,
@@ -161,15 +162,15 @@ def known_rule(rule, rules):
 
 
 class Vocab:
-    def __init__(self, enums):
+    def __init__(self, enums, fixture_ids, shipped_ids):
         self.class_order = [c["id"] for c in enums["allergenClasses"]]
         self.classes = set(self.class_order)
         self.presets = [r["id"] for r in enums["restrictions"]]
         self.preset_by_id = {r["id"]: r for r in enums["restrictions"]}
         self.cuisines = {c["id"] for c in enums["cuisines"]}
         self.parents = enums["classImplies"]
-        self.ingredients = set()
-        self.shipped_ids = set()
+        self.ingredients = set(fixture_ids)
+        self.shipped_ids = set(shipped_ids)
 
     def close(self, classes):
         out, todo = set(), list(classes)
@@ -347,8 +348,10 @@ def check_dish(where, dish, vocab, on_purpose, lint_row):
     for p in dish.get("claims", []):
         if p not in vocab.presets:
             err(where, f"claim {p!r} not a preset")
+    ok = True
     for a in dish.get("adaptable", []):
         if not check_keys(f"{where} adaptable", a, {"remove": STR, "note": STR}, ("remove", "note")):
+            ok = False
             continue
         # A lint row may break this on purpose; the checker judges it there.
         if not lint_row and a["remove"] not in dish.get("ingredients", []):
@@ -359,7 +362,7 @@ def check_dish(where, dish, vocab, on_purpose, lint_row):
     if review["status"] not in {"approved", "draft"}:
         err(where, f"review status {review['status']!r}")
         return False
-    return True
+    return ok
 
 
 def check_session(where, session, vocab):
@@ -384,11 +387,14 @@ def check_notices(where, dish, expect, session, vocab, texts, synonyms):
         if hit and "preset" in hit:
             reachable.add(hit["preset"])
     reachable &= set(vocab.presets)
-    named = set().union(*(vocab.named(p) for p in reachable)) if reachable else set()
+    named = set().union(*(vocab.named(p) for p in reachable))
     cross = vocab.close(dish["crossContact"])
     order_keys = []
     for n in expect["notices"]:
-        key = n.get("key") if isinstance(n, dict) else None
+        if not (isinstance(n, dict) and all(isinstance(v, str) for v in n.values())):
+            err(where, f"a notice is an object of strings, not {n!r}")
+            continue
+        key = n.get("key")
         if key not in NOTICE_GROUP:
             err(where, f"unknown notice {n!r}")
             continue
@@ -455,7 +461,7 @@ def check_filter_row(where, dish, row, vocab, texts, synonyms, session):
     for c, s in expect["statuses"].items():
         if c not in vocab.classes:
             err(where, f"status class {c!r} not in vocabulary")
-        if s not in STATUSES - {"absent", "unknown"}:
+        if not isinstance(s, str) or s not in STATUSES - {"absent", "unknown"}:
             err(where, f"status {s!r} must be a non-default status")
     if expect["otherClasses"] not in {"absent", "unknown"}:
         err(where, "otherClasses must be absent or unknown")
@@ -494,15 +500,15 @@ def check_lint_or_load(where, row, rules):
         err(where, "load expect is {load: error}")
 
 
-def check_texts(table, enums):
+def check_texts(table, enums, vocab):
     texts = table["texts"]
     for key in [k for _, k in PRESET_TEXTS] + ["notice.animal_rennet", "notice.kosher_alcohol",
                                                  "crossContact", "customMiss"]:
         if not isinstance(texts.get(key), str):
             err("texts", f"{key} missing")
     if errors:
-        return False
-    by_id = {r["id"]: r for r in enums["restrictions"]}
+        return
+    by_id = vocab.preset_by_id
     for pid, key in PRESET_TEXTS:
         if pid not in by_id or by_id[pid]["disclosure"] != texts[key]:
             err("texts", f"{key} differs from enums.json {pid} disclosure")
@@ -514,7 +520,6 @@ def check_texts(table, enums):
         err("texts", "crossContact differs from enums.json crossContactNotice")
     if "{entry}" not in texts["customMiss"]:
         err("texts", "customMiss lacks {entry}")
-    return True
 
 
 def check_rows(table, vocab, rules):
@@ -589,6 +594,8 @@ def check_entries(table, vocab, row_ids):
                 if rid not in row_ids:
                     err(entry["id"], f"row {rid!r} does not exist")
             case = entry.get("case", {})
+            if not check_keys(f"{entry['id']} case", case, CASE_KEYS):
+                continue
             if "dish" in case and check_keys(f"{entry['id']} case dish", case["dish"], DISH_KEYS):
                 check_dish(entry["id"], {**table["dishDefaults"], **case["dish"]}, vocab,
                            set(case.get("unknownIdOnPurpose", [])), False)
@@ -602,7 +609,8 @@ def check_entries(table, vocab, row_ids):
 def used_ingredients(table):
     used = set()
     holders = [r for r in table["rows"] if isinstance(r, dict)]
-    holders += [q.get("case", {}) for q in table["openQuestions"] if isinstance(q, dict)]
+    holders += [q["case"] for q in table["openQuestions"]
+                if isinstance(q, dict) and isinstance(q.get("case"), dict)]
     for h in holders:
         dish = h.get("dish") if isinstance(h.get("dish"), dict) else {}
         for field in ("ingredients", "sometimes"):
@@ -642,16 +650,14 @@ def validate(argv):
             print("ERROR", f)
         return 1
 
-    vocab = Vocab(enums)
-    vocab.ingredients = set(table["ingredientsFixture"])
-    vocab.shipped_ids = set(shipped_ings)
+    vocab = Vocab(enums, table["ingredientsFixture"], shipped_ings)
     if set(table["statusValues"]) != STATUSES:
         err("table", "statusValues differ from the six statuses")
     if check_keys("dishDefaults", table["dishDefaults"], DISH_KEYS, DEFAULT_DISH_KEYS):
         check_dish("dishDefaults", table["dishDefaults"], vocab, set(), False)
-    check_keys("sessionDefaults", table["sessionDefaults"], SESSION_KEYS, set(SESSION_KEYS))
-    texts_ok = check_texts(table, enums)
-    if errors or not texts_ok:
+    check_keys("sessionDefaults", table["sessionDefaults"], SESSION_KEYS, SESSION_KEYS)
+    check_texts(table, enums, vocab)
+    if errors:
         return report(None)
     row_ids = {r["id"] for r in table["rows"] if isinstance(r, dict) and isinstance(r.get("id"), str)}
     listed = check_differences(table, row_ids)

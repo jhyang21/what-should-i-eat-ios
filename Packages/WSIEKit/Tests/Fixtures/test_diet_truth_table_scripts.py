@@ -5,7 +5,8 @@ Usage:
 
 Each case changes the table in memory, writes it to a temporary file and runs
 one script on it as a subprocess. A fault case passes when the script exits 1
-and prints no Python traceback; a good case passes when it exits 0. The
+and prints no Python traceback and no "validator fault" line (the validator's
+last guard); a good case passes when it exits 0. The
 scripts and the shipped catalogue files are found from this file's folder.
 
 Exit status 0 when every case passes, 1 otherwise.
@@ -67,8 +68,7 @@ def add_unused_fixture_ingredient(t):
 
 def no_kosher(t):
     """NT03 with the custom entry "no kosher" in place of the kosher preset."""
-    r = row(t, "NT03")
-    r["session"] = {"custom": ["no kosher"]}
+    row(t, "NT03")["session"] = {"custom": ["no kosher"]}
 
 
 # (name, script, change): the script must exit 1 with no traceback.
@@ -111,6 +111,12 @@ FAULTS = [
     ("adaptable_string", "validate", lambda t: first(t, lambda r: r["dish"].get("adaptable"))["dish"]
      .update(adaptable=["bacon"])),
     ("unknown_preset", "validate", lambda t: row(t, "NT03")["session"].update(presets=["nope"])),
+    ("question_case_string", "validate",
+     lambda t: t["openQuestions"].append({"id": "Q99", "question": "x", "case": "x"})),
+    ("notice_class_list", "validate", lambda t: row(t, "RJ01")["expect"]["notices"][0].update({"class": ["x"]})),
+    ("status_value_list", "validate", lambda t: row(t, "NT03")["expect"]["statuses"].update(gluten=["x"])),
+    ("failedby_item_list", "validate",
+     lambda t: first(t, lambda r: r["expect"].get("passes") is False)["expect"]["failedBy"].append(["x"])),
     # Results (recompute).
     ("statuses", "recompute", lambda t: row(t, "NT03")["expect"]["statuses"].update(gluten="mayContain")),
     ("custom_rejected", "recompute",
@@ -166,6 +172,13 @@ def main():
     if validator in imports_of(os.path.join(HERE, SCRIPTS["recompute"][0])):
         failures.append("independence: the recompute imports the validator")
 
+    def check(label, script, table_path, want):
+        got = run(script, table_path)
+        out = got.stdout + got.stderr
+        # The validator's last guard also counts: a fault must be caught by a named check.
+        if got.returncode != want or "Traceback" in out or "validator fault" in out:
+            failures.append(f"{label}: exit {got.returncode}, want {want}: {out.strip().splitlines()[-3:]}")
+
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "table.json")
         cases = [(n, s, c, 1) for n, s, c in FAULTS] + [(n, s, c, 0) for n, s, c in GOOD]
@@ -175,18 +188,12 @@ def main():
                 change(t)
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(t, f, ensure_ascii=False)
-            got = run(script, path)
-            out = got.stdout + got.stderr
-            if got.returncode != want or "Traceback" in out:
-                tail = out.strip().splitlines()[-3:]
-                failures.append(f"{name} ({script}): exit {got.returncode}, want {want}: {tail}")
-        for name, script, table_path in file_cases(tmp):
-            got = run(script, table_path)
-            out = got.stdout + got.stderr
-            if got.returncode != 1 or "Traceback" in out:
-                failures.append(f"{name}: exit {got.returncode}, want 1: {out.strip().splitlines()[-3:]}")
+            check(f"{name} ({script})", script, path, want)
+        files = file_cases(tmp)
+        for name, script, table_path in files:
+            check(name, script, table_path, 1)
 
-    total = 2 + len(FAULTS) + len(GOOD) + 3 * len(SCRIPTS)
+    total = 2 + len(cases) + len(files)
     for f in failures:
         print("FAIL", f)
     print(f"{total - len(failures)} of {total} cases passed")
