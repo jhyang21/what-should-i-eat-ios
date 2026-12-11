@@ -201,17 +201,12 @@ names, the waiver file as a bundle resource, the map card's height,
 glyph images from the package bundle and the four font names. Runs
 48719310864 and 48723806209 proved one audit call per type
 (`performAccessibilityAudit(for:)` with a single type) and the issue's
-element identifier, which the audit policy and waivers read. The
-entries left are behavior the tour shows but does not test, and the open
-tour entries below.
-
-### Tour (open)
-
-12. `UITests/ScreenshotTour.swift:109` — `XCUIElementQuery.matching(_:)`
-    with `NSPredicate(format: "label == %@", ...)` and `.firstMatch.exists`,
-    which checks a `noElement` entry's text is on its state. Removed when
-    a screenshots run compiles it and the gallery-dish state passes in
-    small-default.
+element identifier, which the audit policy and waivers read. Run
+48758382196 proved the `noElement` text check
+(`XCUIElementQuery.matching(_:)` with an `NSPredicate` on `label`): green
+in all four configurations, with gallery-dish's two findings waived at
+small default. The entries left are behavior the tour shows but does not
+test.
 
 ### Views
 
