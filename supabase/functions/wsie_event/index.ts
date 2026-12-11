@@ -12,6 +12,8 @@
 // Function secrets, read through `deps.env` inside the handler:
 //   WSIE_IP_HASH_KEY   keys the HMACs of install IDs and IPs. Absent means
 //                      `not_configured`.
+//   WSIE_IP_PROBE      `on` only during the post-deploy header check
+//                      (supabase/README.md, setup step 4).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected by the platform.
 //
 // No App Attest here. Events are cheap, and an assertion's counter must rise
@@ -249,14 +251,14 @@ export function handleRequest(req: Request, deps: Deps): Promise<Response> {
     fields.user = caller.tag;
     const rows = parseEvents(batch, caller.install, now, deps.dishIds);
 
-    // Install before IP, so a spent install spends nothing of its address,
-    // and the global cap last, so a refused caller spends none of it (see
-    // `firstFullRule`). Day caps count events.
+    // One all-or-nothing charge: a refused batch spends nothing of any limit
+    // (see `consumeRules`). Day caps count events. The order picks which
+    // full rule is reported: IP, then install, then the global cap.
     await enforceRates(deps, TAG, caller, [
-      { prefix: 'e:i', by: 'install', window: minuteKey(now), limit: INSTALL_PER_MINUTE },
-      { prefix: 'e:id', by: 'install', window: dayKey(now), limit: INSTALL_EVENTS_PER_DAY, cost: rows.length },
       { prefix: 'e:ip', by: 'ip', window: minuteKey(now), limit: IP_PER_MINUTE },
       { prefix: 'e:ipd', by: 'ip', window: dayKey(now), limit: IP_EVENTS_PER_DAY, cost: rows.length },
+      { prefix: 'e:i', by: 'install', window: minuteKey(now), limit: INSTALL_PER_MINUTE },
+      { prefix: 'e:id', by: 'install', window: dayKey(now), limit: INSTALL_EVENTS_PER_DAY, cost: rows.length },
       { prefix: GLOBAL_EVENTS_KEY, window: dayKey(now), limit: EVENTS_PER_DAY, cost: rows.length },
     ]);
 

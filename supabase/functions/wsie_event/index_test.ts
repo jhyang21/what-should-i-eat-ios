@@ -20,7 +20,7 @@ import {
   normalizeTs,
 } from './index.ts';
 import { hmacHex } from '../_shared_wsie/http.ts';
-import { captureLogs, DAY_LEFT, FIXED_NOW, MINUTE_LEFT, type RateCall } from '../_shared_wsie/testing.ts';
+import { captureLogs, DAY_LEFT, FIXED_NOW, memoryRates, MINUTE_LEFT, type RateCall } from '../_shared_wsie/testing.ts';
 
 const INSTALL = 'abcdef12-3456-4789-8abc-def012345678';
 const IP_HASH_KEY = 'test-ip-hash-secret';
@@ -40,7 +40,8 @@ interface StubOptions {
 }
 
 function makeDeps(options: StubOptions = {}) {
-  const calls = { rate: [] as RateCall[], inserted: [] as EventRow[][] };
+  const rates = memoryRates(options.rate);
+  const calls = { rate: rates.charged, inserted: [] as EventRow[][] };
   // Stores rows the way the unique (batch_id, seq) index does: a row whose
   // pair is already stored is skipped; a null batch_id never conflicts.
   const stored = new Set<string>();
@@ -48,11 +49,7 @@ function makeDeps(options: StubOptions = {}) {
   const deps: Deps = {
     env: (key) => env[key],
     now: () => FIXED_NOW,
-    consumeRate: (key, window, limit, cost) => {
-      const call = { key, window, limit, cost };
-      calls.rate.push(call);
-      return options.rate ? options.rate(call) : Promise.resolve(true);
-    },
+    consumeRates: rates.consumeRates,
     insertEvents: options.insertEvents ?? ((rows) => {
       calls.inserted.push(rows);
       let added = 0;
@@ -70,7 +67,7 @@ function makeDeps(options: StubOptions = {}) {
     }),
     dishIds: options.dishIds,
   };
-  return { deps, calls };
+  return { deps, calls, counts: rates.counts };
 }
 
 function batch(events: unknown[], overrides: Record<string, unknown> = {}) {
@@ -374,14 +371,14 @@ Deno.test('a body that declares more than 64 KB is refused before it is read', a
 // Rate limits
 // ---------------------------------------------------------------------------
 
-Deno.test('install limits, then IP limits, then the global cap; day caps count events, not requests', async () => {
+Deno.test('IP limits, install limits and the global cap are charged together; day caps count events', async () => {
   const events = Array(7).fill({ type: 'question_answered', ts: TS });
   const { calls } = await call(batch(events));
   assertEquals(calls.rate, [
-    { key: `e:i:${INSTALL_HASH}`, window: '2026-12-10T14:03', limit: INSTALL_PER_MINUTE, cost: 1 },
-    { key: `e:id:${INSTALL_HASH}`, window: '2026-12-10', limit: INSTALL_EVENTS_PER_DAY, cost: 7 },
     { key: `e:ip:${IP_HASH}`, window: '2026-12-10T14:03', limit: IP_PER_MINUTE, cost: 1 },
     { key: `e:ipd:${IP_HASH}`, window: '2026-12-10', limit: IP_EVENTS_PER_DAY, cost: 7 },
+    { key: `e:i:${INSTALL_HASH}`, window: '2026-12-10T14:03', limit: INSTALL_PER_MINUTE, cost: 1 },
+    { key: `e:id:${INSTALL_HASH}`, window: '2026-12-10', limit: INSTALL_EVENTS_PER_DAY, cost: 7 },
     { key: GLOBAL_EVENTS_KEY, window: '2026-12-10', limit: EVENTS_PER_DAY, cost: 7 },
   ]);
   assertEquals([EVENTS_PER_DAY, IP_EVENTS_PER_DAY, INSTALL_EVENTS_PER_DAY], [50_000, 5_000, 2_000]);
@@ -389,10 +386,10 @@ Deno.test('install limits, then IP limits, then the global cap; day caps count e
 
 /** Each rate bucket and the `Retry-After` it answers when full. */
 const FULL_WINDOWS = [
-  ['e:i:', MINUTE_LEFT],
-  ['e:id:', DAY_LEFT],
   ['e:ip:', MINUTE_LEFT],
   ['e:ipd:', DAY_LEFT],
+  ['e:i:', MINUTE_LEFT],
+  ['e:id:', DAY_LEFT],
   [GLOBAL_EVENTS_KEY, DAY_LEFT],
 ] as const;
 
@@ -408,22 +405,34 @@ for (const [prefix, retryAfter] of FULL_WINDOWS) {
   });
 }
 
-Deno.test('a refused caller spends nothing of the global event cap', async () => {
-  for (const prefix of ['e:ipd:', 'e:id:']) {
-    const { calls } = await call(batch([{ type: 'session_started', ts: TS }]), {
+Deno.test('a refusal by any one limit charges none: no counter is written', async () => {
+  for (const [prefix] of FULL_WINDOWS) {
+    const { counts } = await call(batch([{ type: 'session_started', ts: TS }]), {
       rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
     });
-    assertFalse(calls.rate.some((c) => c.key === GLOBAL_EVENTS_KEY), prefix);
+    assertEquals([...counts.keys()], [], prefix);
   }
 });
 
-Deno.test('a refused install spends nothing of its address', async () => {
-  for (const prefix of ['e:i:', 'e:id:']) {
-    const { calls } = await call(batch([{ type: 'session_started', ts: TS }]), {
-      rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
+Deno.test('a full IP share writes no install row for a batch, whatever install ID is sent', async () => {
+  for (const installId of [INSTALL, 'fedcba98-7654-4321-8fed-cba987654321']) {
+    const { response, counts } = await call(batch([{ type: 'session_started', ts: TS }], { installId }), {
+      rate: (c) => Promise.resolve(!c.key.startsWith('e:ipd:')),
     });
-    assertFalse(calls.rate.some((c) => c.key.startsWith('e:ip')), prefix);
+    assertEquals(response.status, 429);
+    assertEquals(counts.size, 0);
   }
+});
+
+Deno.test('a refused 50-event batch charges nothing, though each counter alone had room for it', async () => {
+  const events = Array(MAX_EVENTS).fill({ type: 'question_answered', ts: TS });
+  const { response, counts, calls } = await call(batch(events), {
+    rate: (c) => Promise.resolve(c.key !== GLOBAL_EVENTS_KEY),
+  });
+  assertEquals(MAX_EVENTS, 50);
+  assertEquals(response.status, 429);
+  assertEquals(counts.size, 0);
+  assertEquals(calls.inserted.length, 0);
 });
 
 Deno.test('a broken rate limiter fails closed with upstream and stores nothing', async () => {

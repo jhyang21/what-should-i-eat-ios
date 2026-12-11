@@ -23,9 +23,20 @@ import {
 export interface GuardDeps {
   env(key: string): string | undefined;
   now(): Date;
-  /** Adds `cost` units to `key` in `window`, atomically, unless that would
-   * pass `limit`; false when it would. */
-  consumeRate(key: string, window: string, limit: number, cost: number): Promise<boolean>;
+  /** All or nothing, in one transaction: adds each charge's `cost` to its
+   * `key` in its `window` only when every charge stays within its `limit`.
+   * Returns the index of the first charge, in the order given, that would
+   * pass its limit (and then adds nothing and writes no row), or null when
+   * all were added. */
+  consumeRates(charges: readonly RateCharge[]): Promise<number | null>;
+}
+
+/** One counter a request spends from. */
+export interface RateCharge {
+  key: string;
+  window: string;
+  limit: number;
+  cost: number;
 }
 
 /** One stored App Attest key. `install_id` is the install's HMAC (see
@@ -119,19 +130,20 @@ const PROBE_HASH_CHARS = 8;
 export async function ipProbe(req: Request, secret: string): Promise<Record<string, string | number>> {
   const hops = (req.headers.get('x-forwarded-for') ?? '').split(',').map((hop) => hop.trim()).filter(Boolean);
   const candidates: Record<string, string | undefined> = {
-    xff_first: hops[0],
-    xff_last: hops[hops.length - 1],
+    // The hop the code uses, read by the same function.
+    xff_first: clientIp(req) ?? undefined,
+    xff_last: hops.at(-1),
     x_real_ip: req.headers.get('x-real-ip') ?? undefined,
     cf_connecting_ip: req.headers.get('cf-connecting-ip') ?? undefined,
   };
   const probe: Record<string, string | number> = { xff_hops: hops.length };
   for (const [name, value] of Object.entries(candidates)) {
-    const bucket = value === undefined ? null : ipBucket(value);
-    probe[name] = value === undefined
-      ? 'absent'
-      : bucket === null
-      ? 'not_ip'
-      : (await ipHash(secret, bucket)).slice(0, PROBE_HASH_CHARS);
+    if (value === undefined) {
+      probe[name] = 'absent';
+      continue;
+    }
+    const bucket = ipBucket(value);
+    probe[name] = bucket === null ? 'not_ip' : (await ipHash(secret, bucket)).slice(0, PROBE_HASH_CHARS);
   }
   return probe;
 }
@@ -185,27 +197,6 @@ function ipv6Hextets(value: string): string[] | null {
 // Rate limits
 // ---------------------------------------------------------------------------
 
-/**
- * One unit (or `cost` units) against a window. Fails closed: if the counter
- * itself is broken, the request is `upstream`, never served unlimited. A
- * flood that slows the database must not switch the limits off.
- */
-export async function withinRate(
-  deps: GuardDeps,
-  tag: string,
-  key: string,
-  window: string,
-  limit: number,
-  cost = 1,
-): Promise<boolean> {
-  try {
-    return await deps.consumeRate(key, window, limit, cost);
-  } catch (error) {
-    logError(tag, { event: 'rate_limit_unavailable', message: errorName(error) });
-    throw new WsieError('upstream', 'rate limiter unavailable');
-  }
-}
-
 export interface RateRule {
   /** Bucket prefix; the install or IP hash follows it. A rule with no `by` is
    * one bucket for everyone, keyed by the prefix alone. */
@@ -223,27 +214,41 @@ function rateKey(rule: RateRule, caller: Caller): string {
 }
 
 /**
- * Consumes each rule in order and returns the first full one, or null when
- * every rule had room. A rule is charged before the next is looked at, so a
- * refusal has already spent every rule before it. Callers therefore list
- * the narrowest owner first: install rules, then IP rules, then shared
- * buckets. A caller refused by its own install limit then spends nothing of
- * the address it shares with other phones, and a refused caller spends
- * nothing of everyone's.
+ * Charges every rule in one all-or-nothing call (`GuardDeps.consumeRates`)
+ * and returns the first full one, or null when all were charged. A refused
+ * request charges no rule and writes no row, so a caller refused by one
+ * limit spends nothing of the others, and rotating install IDs against a
+ * full IP share adds no install rows. The order of `rules` only picks which
+ * full rule is reported: callers list IP rules, then install rules, then
+ * shared buckets.
+ *
+ * Fails closed: if the counter itself is broken, the request is `upstream`,
+ * never served unlimited. A flood that slows the database must not switch
+ * the limits off.
  */
-export async function firstFullRule(
+export async function consumeRules(
   deps: GuardDeps,
   tag: string,
   caller: Caller,
   rules: readonly RateRule[],
 ): Promise<RateRule | null> {
-  for (const rule of rules) {
-    if (!(await withinRate(deps, tag, rateKey(rule, caller), rule.window, rule.limit, rule.cost))) return rule;
+  const charges = rules.map((rule) => ({
+    key: rateKey(rule, caller),
+    window: rule.window,
+    limit: rule.limit,
+    cost: rule.cost ?? 1,
+  }));
+  let full: number | null;
+  try {
+    full = await deps.consumeRates(charges);
+  } catch (error) {
+    logError(tag, { event: 'rate_limit_unavailable', message: errorName(error) });
+    throw new WsieError('upstream', 'rate limiter unavailable');
   }
-  return null;
+  return full === null ? null : rules[full];
 }
 
-/** `firstFullRule`, throwing `rate_limited` at the full rule, with
+/** `consumeRules`, throwing `rate_limited` at the full rule, with
  * `Retry-After` set to when its window ends. */
 export async function enforceRates(
   deps: GuardDeps,
@@ -251,7 +256,7 @@ export async function enforceRates(
   caller: Caller,
   rules: readonly RateRule[],
 ): Promise<void> {
-  const full = await firstFullRule(deps, tag, caller, rules);
+  const full = await consumeRules(deps, tag, caller, rules);
   if (full) throw new RateLimited(full.window, deps.now(), full.prefix);
 }
 
@@ -423,8 +428,8 @@ export async function registerKey(
   const now = deps.now();
 
   await enforceRates(deps, tag, caller, [
-    { prefix: 'attest:i', by: 'install', window: hourKey(now), limit: ATTESTS_PER_HOUR },
     { prefix: 'attest:ip', by: 'ip', window: hourKey(now), limit: ATTESTS_PER_HOUR },
+    { prefix: 'attest:i', by: 'install', window: hourKey(now), limit: ATTESTS_PER_HOUR },
   ]);
 
   if (Math.abs(Math.floor(now.getTime() / 1000) - timestamp) > MAX_ATTESTATION_SKEW_SECONDS) {

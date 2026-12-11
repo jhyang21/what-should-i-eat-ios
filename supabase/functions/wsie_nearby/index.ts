@@ -35,8 +35,8 @@ import {
   attestMode,
   type Caller,
   checkAssertion,
+  consumeRules,
   enforceRates,
-  firstFullRule,
   type GuardDeps,
   identify,
   parseRegistration,
@@ -76,8 +76,8 @@ const MAX_TERMS = 4;
 
 // Request limits, per minute. They bound how often one caller can invoke the
 // function at all, including searches the Yelp shares below refuse. The day
-// limits count Yelp calls, not requests: see `yelpShares`. Install before IP,
-// so a spent install spends nothing of its address (see `firstFullRule`).
+// limits count Yelp calls, not requests: see `yelpShares`. Both are charged in
+// one all-or-nothing call (see `consumeRules`).
 export const INSTALL_PER_MINUTE = 10;
 export const IP_PER_MINUTE = 30;
 
@@ -120,13 +120,14 @@ export function yelpShares(cap: number): { install: number; ip: number } {
 /** Why a ladder walk stopped before its next Yelp call. */
 type YelpStop = 'caller_share' | 'budget';
 
-/** What one Yelp call spends, in order: the install's share, the IP's share,
- * then the global budget (see `firstFullRule` for why that order). */
+/** What one Yelp call spends: the IP's share, the install's share and the
+ * global budget, all or none (see `consumeRules`). The order picks which
+ * full rule is reported. */
 function yelpCallRules(cap: number, window: string): RateRule[] {
   const shares = yelpShares(cap);
   return [
-    { prefix: INSTALL_SHARE_KEY, by: 'install', window, limit: shares.install },
     { prefix: IP_SHARE_KEY, by: 'ip', window, limit: shares.ip },
+    { prefix: INSTALL_SHARE_KEY, by: 'install', window, limit: shares.install },
     { prefix: YELP_BUDGET_KEY, window, limit: cap },
   ];
 }
@@ -322,7 +323,7 @@ async function walkLadder(
       if (seen.has(term.toLowerCase())) continue;
       seen.add(term.toLowerCase());
 
-      const full = await firstFullRule(deps, TAG, caller, callRules);
+      const full = await consumeRules(deps, TAG, caller, callRules);
       if (full) {
         stopped = full.by ? 'caller_share' : 'budget';
         break;
@@ -387,8 +388,8 @@ export function handleRequest(req: Request, deps: Deps): Promise<Response> {
     // lookups.
     const window = minuteKey(deps.now());
     await enforceRates(deps, TAG, caller, [
-      { prefix: 'n:i', by: 'install', window, limit: INSTALL_PER_MINUTE },
       { prefix: 'n:ip', by: 'ip', window, limit: IP_PER_MINUTE },
+      { prefix: 'n:i', by: 'install', window, limit: INSTALL_PER_MINUTE },
     ]);
 
     await checkAssertion(req, deps, TAG, caller, bytes, mode);

@@ -4,9 +4,9 @@
 // output holds no Yelp content and is safe to paste into a PR.
 //
 // First it checks the gateway: one empty body to each function, with the key
-// on `apikey` only, as the app sends it. A function answers that with its own
-// `bad_request`; a 401 that is not the function's `attest_failed` is the
-// gateway refusing the key, and the run stops there.
+// on `apikey` only, as the app sends it. Only the function's own 400
+// `bad_request` passes; a 401 is the gateway refusing the key, and any other
+// answer proves nothing, so the run stops on both (see `gateway.ts`).
 //
 // Spends real Yelp calls (up to four per dish), so it refuses to run without
 // SMOKE_LIVE=1. It works only while WSIE_ATTEST_MODE is `grace` or `off`,
@@ -19,6 +19,8 @@
 //
 // The default location is Union Square, San Francisco: a public landmark,
 // never your own position.
+
+import { gatewayVerdict } from './gateway.ts';
 
 interface Ladder {
   id: string;
@@ -64,12 +66,6 @@ const LADDERS: Ladder[] = [
 ];
 
 const GAP_MS = 2_100; // stays under the 30-a-minute per-IP limit
-
-/** True when a 401 came from the gateway, not from the function: the
- * function's only 401 is its own `attest_failed` envelope. */
-function gatewayRefused(status: number, json: unknown): boolean {
-  return status === 401 && (json as { error?: unknown } | null)?.error !== 'attest_failed';
-}
 
 /** Posts `body` with the key on `apikey` only: the app sends no
  * `Authorization` header (supabase/README.md, "Contract"). */
@@ -131,11 +127,9 @@ if (import.meta.main) {
   const functions = base.replace(/\/+$/, '');
   for (const name of ['wsie_nearby', 'wsie_event']) {
     const { status, json } = await post(`${functions}/${name}`, anonKey, {});
-    if (gatewayRefused(status, json)) {
-      console.error(
-        `GATEWAY REFUSED the key on apikey for ${name} (HTTP 401). Fallback: verify_jwt = false for both ` +
-          'functions plus a check of the apikey header in code (supabase/README.md, "Contract").',
-      );
+    const verdict = gatewayVerdict(name, status, json);
+    if (verdict) {
+      console.error(verdict);
       Deno.exit(1);
     }
     console.log(`gateway ok for ${name} (HTTP ${status})`);

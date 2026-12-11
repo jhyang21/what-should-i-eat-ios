@@ -1,12 +1,14 @@
 # wsie_nearby smoke run
 
-A hand-run check of the deployed function against real Yelp results. It is not part of CI and the tests never import it.
+A hand-run check of the deployed function against real Yelp results. It is not part of CI and no test imports
+`smoke.ts`; only its gateway rule (`gateway.ts`) is tested.
 
 First it checks the gateway. It posts an empty body to `wsie_nearby` and to `wsie_event` with the key on the `apikey`
-header only, as the app sends it. Each function answers that with its own `bad_request`. A 401 that is not the
-function's `attest_failed` means the gateway refused the key: the script stops with an error naming the fallback
-(`verify_jwt = false` plus a key check in code; see "Contract" in `supabase/README.md`). These two calls spend no Yelp
-call and store nothing.
+header only, as the app sends it. Each function refuses that with its own 400 `bad_request`, and only that answer
+passes. A 401 means the gateway refused the key: the script stops with an error naming the fallback
+(`verify_jwt = false` plus a key check in code; see "Contract" in `supabase/README.md`). Any other answer (a 404 for a
+wrong URL or a function not deployed, a 5xx) proves nothing, and the script stops on it too. `gateway.ts` holds the rule
+and `gateway_test.ts` tests it. These two calls spend no Yelp call and store nothing.
 
 Then it sends about 30 dish ladders (`smoke.ts`, `LADDERS`) and prints one line per dish: the rung that matched
 (`rung 0` is the dish's own name, `none` means every rung came back empty), the place count and the time taken. It

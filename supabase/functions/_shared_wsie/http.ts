@@ -150,8 +150,9 @@ const WINDOW_FORMS: Record<number, { suffix: string; ms: number }> = {
  * (one of the three forms above) ends. */
 function secondsUntilWindowEnds(window: string, now: Date): number {
   const form = WINDOW_FORMS[window.length];
-  const start = form ? Date.parse(window + form.suffix) : Number.NaN;
-  if (!form || Number.isNaN(start)) throw new Error('not a window stamp');
+  if (!form) throw new Error('not a window stamp');
+  const start = Date.parse(window + form.suffix);
+  if (Number.isNaN(start)) throw new Error('not a window stamp');
   return Math.max(1, Math.ceil((start + form.ms - now.getTime()) / 1000));
 }
 

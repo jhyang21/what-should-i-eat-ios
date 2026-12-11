@@ -80,11 +80,11 @@ The older one-word form, `"qualifier": "halal"`, still works; sending both is a 
 owner. Removal condition: drop `qualifier` once every build in use sends `qualifiers` (the client switch is
 `YelpEdgeProvider.qualifierEncoding`).
 
-Each Yelp call (not each request) is paid for three times, in this order: from the caller's IP share of the UTC day,
+Each Yelp call (not each request) is paid for three times, all or nothing: from the caller's IP share of the UTC day,
 from its install share, and from the global daily budget `WSIE_YELP_DAILY_CAP` (default 150; the Yelp trial allows 5,000
-calls in total). A refused caller spends nothing of the global budget. If a payment is refused partway down the ladder,
-the walk stops and the best rung so far is returned if it has places. With nothing to return, a spent share is
-`rate_limited` (until the UTC day ends) and a spent global budget is `upstream`, so the app falls back to Apple Maps
+calls in total). A refused call spends nothing of any of them (see "Rate limits"). If a payment is refused partway down
+the ladder, the walk stops and the best rung so far is returned if it has places. With nothing to return, a spent share
+is `rate_limited` (until the UTC day ends) and a spent global budget is `upstream`, so the app falls back to Apple Maps
 instead of showing a false empty list. See "Yelp shares" below for the numbers.
 
 ```jsonc
@@ -210,10 +210,15 @@ For the metric views to work, the app sets `ms` on `dish_shown` to the time sinc
 | `wsie_event`         | per install, UTC day         | 2,000 events                                            |
 | `wsie_event`         | everyone, UTC day            | 50,000 events                                           |
 
-Each limit is charged before the next is checked, so a refusal has already spent the limits before it. Install limits
-come first, then IP limits, then shared limits: an install refused by its own limit spends nothing of the address it
-shares with other phones, and a refused caller spends nothing of everyone's. All request limits are checked before any
-App Attest key lookup. A batch counts every event in it against the day caps.
+The limits one step checks are charged all or nothing, in one call to `wsie_consume_rates`: if any of them is full, none
+is charged and no counter row is written. So an install refused by its own limit spends nothing of the address it shares
+with other phones, a refused caller spends nothing of everyone's, and a caller who rotates install IDs against a full IP
+limit adds no install rows. When more than one is full, the one reported (and its `Retry-After`) is the first in the
+order IP, install, everyone. The steps: `wsie_event` checks all five of its limits in one call. `wsie_nearby` checks its
+two request limits in one call, before any App Attest key lookup, and then the three Yelp-call limits in one call per
+Yelp call; so a search refused by a Yelp share has already spent its request units (at most 30 a minute per IP, which
+also bounds the install rows a rotating caller can add). Registration checks its two limits in one call. A batch counts
+every event in it against the day caps.
 
 **Privacy.** Our tables hold only HMACs under `WSIE_IP_HASH_KEY`: these functions store neither the address nor the
 install ID, and their log lines hold neither. Supabase's own logs are separate. The function invocation log keeps only
@@ -251,13 +256,43 @@ the SQL together.
 ## Owner setup (not done by any agent)
 
 1. Apply `migrations_reference/20261210120000_wsie_init.sql` once in the SQL editor. It creates `wsie_rate`,
-   `wsie_attest_keys`, `wsie_events`, the `wsie_consume_rate`, `wsie_prune_rate` and `wsie_prune_events` functions, the
+   `wsie_attest_keys`, `wsie_events`, the `wsie_consume_rates`, `wsie_prune_rate` and `wsie_prune_events` functions, the
    five `wsie_metric_*` views and the `wsie-prune-rate` and `wsie-prune-events` cron jobs. All of it is service-role
    only. The cron jobs (and `create extension if not exists pg_cron`, a no-op where another app already enabled it) are
    the one thing outside the `wsie_` prefix: they are rows in the project's `cron.job` table, named `wsie-prune-rate`
    and `wsie-prune-events`. After applying, check that `anon` and `authenticated` hold no EXECUTE:
    `select proname, proacl from pg_proc where proname like 'wsie_%';`. If the table already exists from an earlier draft
-   of this file, drop the three `wsie_` tables first; no data has been written yet.
+   of this file, drop the three `wsie_` tables first; no data has been written yet. Then run this check of the
+   all-or-nothing rate function in the SQL editor. It keeps nothing: its last step raises, which undoes the block, and
+   the editor shows the notice `wsie_consume_rates check passed`. Any other message is a failure; do not deploy.
+
+   ```sql
+   do $$
+   declare
+     r int;
+     n int;
+     k text[] := array['wsie-check:a', 'wsie-check:b'];
+     w text[] := array['2000-01-01', '2000-01-01'];
+   begin
+     begin
+       -- b is full: nothing is charged and no row is written.
+       r := public.wsie_consume_rates(k, w, array[5, 1], array[1, 2]);
+       select count(*) into n from public.wsie_rate where key like 'wsie-check:%';
+       if r <> 2 or n <> 0 then raise exception 'refusal charged: result %, rows %', r, n; end if;
+       -- Both have room: both are charged.
+       r := public.wsie_consume_rates(k, w, array[5, 5], array[1, 2]);
+       select count(*) into n from public.wsie_rate where key like 'wsie-check:%';
+       if r <> 0 or n <> 2 then raise exception 'charge failed: result %, rows %', r, n; end if;
+       -- b would pass its limit: a keeps its count of 1.
+       r := public.wsie_consume_rates(k, w, array[5, 2], array[1, 1]);
+       select count into n from public.wsie_rate where key = 'wsie-check:a' and window_start = '2000-01-01';
+       if r <> 2 or n <> 1 then raise exception 'partial charge: result %, a at %', r, n; end if;
+       raise exception using errcode = 'WR002';
+     exception when sqlstate 'WR002' then
+       raise notice 'wsie_consume_rates check passed';
+     end;
+   end $$;
+   ```
 2. Set the secrets:
 
    ```sh
@@ -313,7 +348,7 @@ the SQL together.
    - `xff_first` changed with the forged header, `cf_connecting_ip` the same in all three: in `clientIp`, read
      `req.headers.get('cf-connecting-ip')` and drop the hop split. Redeploy and run this step again.
    - Else `xff_last` the same in all three (the platform appends after a forged hop): in `clientIp`, read the last hop,
-     `header.split(',').at(-1)`. Redeploy and run this step again.
+     `header.split(',').at(-1)?.trim()`. Redeploy and run this step again.
    - Else `x_real_ip` the same in all three: in `clientIp`, read `req.headers.get('x-real-ip')`. Redeploy and run this
      step again.
    - None the same: no header can be trusted. The per-IP limits stay unrelied on, the global caps stay the control, and
@@ -328,6 +363,9 @@ the SQL together.
   the control. Removed when step 4 passes, with `clientIp` changed if it says so.
 - **Gateway key.** That `verify_jwt = true` lets the key through on `apikey` alone (Supabase's pages disagree; see
   "Contract"). Removed when the smoke run's gateway check passes.
+- **All-or-nothing rate SQL.** `wsie_consume_rates` has not run on Postgres. The handler tests hold the functions to its
+  contract through an in-memory double (`memoryRates` in `functions/_shared_wsie/testing.ts`), and
+  `sql_reference_test.ts` pins its text. Removed when the check in setup step 1 passes.
 
 ## Tests
 

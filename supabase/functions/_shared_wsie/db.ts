@@ -24,19 +24,30 @@ export function serviceClient(): SupabaseClient {
   return cachedClient;
 }
 
+/** `wsie_consume_rates` answers 0 when every charge was added, or the
+ * 1-based position of the first full one. Maps that to `consumeRates`'s
+ * 0-based index or null; anything else is a broken limiter, and throwing
+ * makes the caller fail closed. */
+export function fullChargeIndex(data: unknown, count: number): number | null {
+  if (typeof data !== 'number' || !Number.isInteger(data) || data < 0 || data > count) {
+    throw new Error('bad wsie_consume_rates result');
+  }
+  return data === 0 ? null : data - 1;
+}
+
 export function productionGuardDeps(): GuardDeps {
   return {
     env: (key) => Deno.env.get(key),
     now: () => new Date(),
-    async consumeRate(key, window, limit, cost) {
-      const { data, error } = await serviceClient().rpc('wsie_consume_rate', {
-        p_key: key,
-        p_window: window,
-        p_limit: limit,
-        p_cost: cost,
+    async consumeRates(charges) {
+      const { data, error } = await serviceClient().rpc('wsie_consume_rates', {
+        p_keys: charges.map((c) => c.key),
+        p_windows: charges.map((c) => c.window),
+        p_limits: charges.map((c) => c.limit),
+        p_costs: charges.map((c) => c.cost),
       });
       if (error) throw new Error(error.message);
-      return data === true;
+      return fullChargeIndex(data, charges.length);
     },
   };
 }

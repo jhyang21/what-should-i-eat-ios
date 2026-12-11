@@ -39,34 +39,64 @@ alter table public.wsie_rate enable row level security;
 comment on table public.wsie_rate is
   'WSIE rate-limit counters. key is "<prefix>:<hmac of install ID or IP>", or a bare prefix for a bucket shared by everyone ("n:g" the global daily Yelp-call budget, "e:g" the global daily event cap); window_start is a UTC minute, hour or day stamp. Disposable; pruned after two days. Service-role only.';
 
--- Adds p_cost units to a window unless that would pass p_limit, atomically.
--- The ceiling sits in the ON CONFLICT ... WHERE clause, so the check and the
--- increment are one statement and one row lock (after another app's rate
--- function, with a cost so one call can count a batch of events).
-create or replace function public.wsie_consume_rate(
-  p_key text,
-  p_window text,
-  p_limit int,
-  p_cost int default 1
+-- Charges every counter one request spends, all or nothing. The four arrays
+-- run in parallel, one entry per rule. Returns 0 when every counter had room
+-- and was charged. Otherwise returns the 1-based position of the first rule,
+-- in the order given, that would pass its limit, and charges nothing and
+-- leaves no row behind: a refused request costs no limit anything.
+--
+-- How: every counter is upserted, in key order, so every call takes its row
+-- locks in one order and two calls that share counters cannot deadlock. A
+-- call that races another for the same counter waits on its row lock and
+-- then adds to the committed count. If any counter then passes its limit,
+-- the inner block raises and its savepoint undoes every upsert of this call,
+-- rows it created included. Keys must be distinct within one call.
+create or replace function public.wsie_consume_rates(
+  p_keys text[],
+  p_windows text[],
+  p_limits int[],
+  p_costs int[]
 )
-returns boolean
-language sql
+returns int
+language plpgsql
 set search_path = ''
 as $$
-  with consumed as (
+declare
+  v_full int;
+begin
+  if coalesce(cardinality(p_keys), 0) = 0
+     or cardinality(p_windows) is distinct from cardinality(p_keys)
+     or cardinality(p_limits) is distinct from cardinality(p_keys)
+     or cardinality(p_costs) is distinct from cardinality(p_keys)
+     or exists (select 1 from unnest(p_costs) as c(cost) where c.cost is null or c.cost < 1) then
+    raise exception 'wsie_consume_rates: arrays must be non-empty, of one length, with costs of at least 1';
+  end if;
+
+  begin
     insert into public.wsie_rate as r (key, window_start, count)
-    select p_key, p_window, p_cost
-    where p_cost > 0 and p_cost <= p_limit
+    select t.k, t.w, t.c
+      from unnest(p_keys, p_windows, p_costs) as t(k, w, c)
+     order by t.k, t.w
     on conflict (key, window_start) do update
-      set count = r.count + excluded.count
-      where r.count + excluded.count <= p_limit
-    returning 1
-  )
-  select exists (select 1 from consumed);
+      set count = r.count + excluded.count;
+
+    select min(t.i) into v_full
+      from unnest(p_keys, p_windows, p_limits) with ordinality as t(k, w, l, i)
+      join public.wsie_rate r on r.key = t.k and r.window_start = t.w
+     where r.count > t.l;
+
+    if v_full is not null then
+      raise exception using errcode = 'WR001';
+    end if;
+  exception when sqlstate 'WR001' then
+    return v_full;
+  end;
+  return 0;
+end;
 $$;
 
-comment on function public.wsie_consume_rate(text, text, int, int) is
-  'Atomically adds p_cost units to a WSIE rate-limit window. Returns false, and adds nothing, when that would pass p_limit.';
+comment on function public.wsie_consume_rates(text[], text[], int[], int[]) is
+  'Charges every WSIE rate-limit counter of one request, all or nothing. Returns 0 when all were charged, else the 1-based position of the first rule that would pass its limit; then nothing is charged and no row is written.';
 
 -- Window stamps are `YYYY-MM-DD`, `YYYY-MM-DDTHH` or `YYYY-MM-DDTHH:MI`, all
 -- UTC. They sort in time order as text, and a shorter stamp sorts before any
@@ -301,10 +331,10 @@ revoke all on public.wsie_metric_guided_completion from anon, authenticated;
 revoke all on public.wsie_metric_dish_acceptance from anon, authenticated;
 revoke all on public.wsie_metric_place_engagement from anon, authenticated;
 
-revoke all on function public.wsie_consume_rate(text, text, int, int) from public, anon, authenticated;
+revoke all on function public.wsie_consume_rates(text[], text[], int[], int[]) from public, anon, authenticated;
 revoke all on function public.wsie_prune_rate() from public, anon, authenticated;
 revoke all on function public.wsie_prune_events() from public, anon, authenticated;
-grant execute on function public.wsie_consume_rate(text, text, int, int) to service_role;
+grant execute on function public.wsie_consume_rates(text[], text[], int[], int[]) to service_role;
 
 -- Check after applying; anon and authenticated must not appear in any ACL:
 --   select proname, proacl from pg_proc where proname like 'wsie_%';
