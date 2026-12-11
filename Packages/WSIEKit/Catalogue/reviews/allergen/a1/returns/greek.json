@@ -1,0 +1,157 @@
+{
+ "round": "a1",
+ "cuisine": "greek",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "avgolemono-soup",
+   "fingerprint": "995ef159987ab4afda4569f501cbf13b917514d732591c18833644e9c0d59213",
+   "checked": "Stock base, rice or orzo, egg-lemon liaison, optional butter or starch thickener, wine (not used), nuts, seeds, seafood and red meat in a diner chicken soup.",
+   "findings": []
+  },
+  {
+   "dish": "baklava",
+   "fingerprint": "0cdceb3b4fc04f636ca3beedba2b34fe24f4ea0c1df1054121802f1c4b56207c",
+   "checked": "Phyllo sheets, clarified butter, walnut and pistachio filling, honey syrup flavourings, any egg wash, sesame layers or peanut substitution in bakery baklava.",
+   "findings": []
+  },
+  {
+   "dish": "chicken-souvlaki-plate",
+   "fingerprint": "3085aeaf7fce5b3fcae506dbc7c060e6825cef817b9625140fd6bd6c61ed8a4b",
+   "checked": "Lemon-oregano marinade, grilled pita brand and its allergen line, bought-in tzatziki, rice pilaf with orzo, fries from a shared fryer, and grill sharing.",
+   "findings": [
+    {"class": "egg", "want": "mayContain", "note": "Many gyro and souvlaki shops buy tzatziki rather than make it; some bought sauces use an egg-yolk base (Marzetti Simply Creamy Greek Tzatziki lists egg yolk), so egg should not read absent."},
+    {"class": "sesame", "want": "mayContain", "note": "Kontos, a leading US pocketless pita used by Greek grills, lists sesame among its allergens and sesame flour in the white pita (retailer and Open Food Facts listings); the sesame_free claim is unsafe."}
+   ]
+  },
+  {
+   "dish": "dolmades",
+   "fingerprint": "1bb3e43b2ea7909c7077f3a9cdb212fb6a9956b672a6ef8757d2aae7be015350",
+   "checked": "Canned and house-rolled rice filling, meat version with beef, pine nuts, currants, stock in the braise, egg-lemon sauce on meat dolmades, and any wine or fish.",
+   "findings": []
+  },
+  {
+   "dish": "gigantes",
+   "fingerprint": "e53ac11ce3ccaf908343d94849c358d8f33cdc618dd043b3b2784342bbd6b0ec",
+   "checked": "Bean braise in tomato and oil, any honey, sugar, stock or wine in the sauce, and whether the feta topping can really come off a tray baked ahead.",
+   "findings": [
+    {"class": "dairy", "want": "mayContain", "note": "Gigantes is often baked in a tray hours ahead with feta crumbled over before the last bake; such a portion cannot be made feta-free on request, so the adaptable promise holds only where feta goes on at plating."}
+   ]
+  },
+  {
+   "dish": "greek-frappe",
+   "fingerprint": "0383d809e422dfa356c5b9dc7aec375716f21d54924c68a4b064ce334309fde6",
+   "checked": "Instant coffee, sugar, fresh or evaporated milk, ice cream or flavoured syrup add-ins, and non-dairy creamer swaps at cafés serving the shaken frappé.",
+   "findings": []
+  },
+  {
+   "dish": "greek-salad",
+   "fingerprint": "ad7ce45595741b684d18016a2cb18b06778261b41a4197aa75ba1c38996690a2",
+   "checked": "Vegetables, feta, olives, house or bottled Greek dressing (anchovy, egg, cheese), and what American Greek salads come with: pita wedge, dolmades, croutons.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "American diner and Greek-restaurant salads often arrive with a warm pita wedge on the plate or a stuffed grape leaf on top, so the gluten_free claim and an absent gluten status overstate safety."}
+   ]
+  },
+  {
+   "dish": "greek-yogurt-honey",
+   "fingerprint": "981fbaafbe53e633c2d546eaa38eac1dd942ac2a2591999ea48e2d9e6bd03ab3",
+   "checked": "Strained yogurt brand (gelatin or not), honey, walnut topping, cinnamon, vanilla, granola or spoon-sweet garnishes on a breakfast or dessert yogurt bowl.",
+   "findings": []
+  },
+  {
+   "dish": "grilled-branzino",
+   "fingerprint": "8455503d8fcb6abb190a6e706ff5ffeb05819d8b89c487b90de2541a4ab70281",
+   "checked": "Whole fish on the char-grill, ladolemono dressing, butter baste, flour dusting, wine, and what else Greek kitchens cook on that grill (pita, shrimp).",
+   "findings": [
+    {"class": "gluten", "want": "crossContact", "note": "Greek kitchens warm pita on the same grill as fish and meat; the BIDMC Celiac Center Greek dining guide tells celiacs to ask for the grill to be cleaned, so gluten needs crossContact here."}
+   ]
+  },
+  {
+   "dish": "grilled-octopus",
+   "fingerprint": "66e2c6ca7c6fbeec5cefcf8a16733e75f89ac6ec48e5b2a1e2dae4a0b7cb09b2",
+   "checked": "Wine-braised then charred octopus, vinegar and caper dressing, fava or pita alongside, butter finish, and the shared grill used for pita and other seafood.",
+   "findings": [
+    {"class": "gluten", "want": "crossContact", "note": "Octopus is charred on the grill where pita is toasted for the whole dining room; celiac guidance (BIDMC Greek dining guide, findmeglutenfree reviews) flags this shared surface."}
+   ]
+  },
+  {
+   "dish": "gyro",
+   "fingerprint": "1b19d9500260cf288ebd84c9084d596972bbb9a3727d292578ef637d4ac3adee",
+   "checked": "Beef-lamb cone fillers (breadcrumb, soy protein), pork cones, pita allergen statement, tzatziki versus mayo white sauce, fries inside, and seafood or nut risk.",
+   "findings": [
+    {"class": "sesame", "want": "mayContain", "note": "The pita a US gyro is wrapped in is commonly Kontos-style pocketless bread, whose labels name sesame (sesame flour in the white pita); the dish's sesame_free claim cannot stand."}
+   ]
+  },
+  {
+   "dish": "keftedes",
+   "fingerprint": "5f36d077d1fc7b35895599d0683f83301d81bd68a8e7e092c031f55b455848b2",
+   "checked": "Meat blend, bread or crumb binder, egg, flour dredge, ouzo or wine, frying method and fryer sharing, and the tzatziki served alongside.",
+   "findings": [
+    {"class": "fish", "want": "crossContact", "note": "Restaurant keftedes are often flour-dredged and deep-fried (Food Network recipe from Athena's Greek Cafe uses a 375F deep-fryer); a shared fryer also cooks fried calamari and fish."},
+    {"class": "shellfish", "want": "crossContact", "note": "Greek menus pair fried keftedes with fried calamari and shrimp from the same basket fryer, so shellfish should fail allergy filters by cross-contact."}
+   ]
+  },
+  {
+   "dish": "lamb-chops",
+   "fingerprint": "f2a3f8524d9e1fb8587c90e1f5485405f860aa3b1991861bf706343292666984",
+   "checked": "Chop marinade (mustard, honey, wine), roast potatoes in stock, grill shared with pita and seafood, tzatziki on the side, and any nut or seed garnish.",
+   "findings": []
+  },
+  {
+   "dish": "lemon-potatoes",
+   "fingerprint": "d6f5ae069b05d5e162c23bce7a3a179e04f076b4e5ec5de1f332e9854d3003d3",
+   "checked": "Stock base, butter, mustard, roasting under lamb or chicken, frying finish, and any cheese or wine in the lemon-oregano potato tray.",
+   "findings": []
+  },
+  {
+   "dish": "loukoumades",
+   "fingerprint": "51108dd0e639f8997d8896928ec2065f373b7d2a446d4dbf9b8f63c30f0b3b32",
+   "checked": "Yeast batter (milk, egg), frying oil and fryer sharing, honey syrup, walnut, sesame and chocolate or hazelnut-spread toppings at dessert shops.",
+   "findings": []
+  },
+  {
+   "dish": "moussaka",
+   "fingerprint": "2ff3275fe19ff3c52096c2121dfb52443020f1c637f4f1f940fb7d6e020c1929",
+   "checked": "Fried or roasted eggplant and potato, meat sauce with wine and cinnamon, bechamel with egg and nutmeg, hard cheese rennet, and crumb layer.",
+   "findings": []
+  },
+  {
+   "dish": "pastitsio",
+   "fingerprint": "21fcd97f5a3b73a309d0af447adbd63de0ab6dae72b07142c070947aa65ed9c5",
+   "checked": "Durum tube pasta (egg or not), beef sauce with wine, bechamel thickened with egg, grated cheese type and rennet, and any pork in the mince.",
+   "findings": []
+  },
+  {
+   "dish": "saganaki",
+   "fingerprint": "1969be78a8daa642f6102c63339a8682c01929a5f703064f3b81d13ca5e65eb8",
+   "checked": "Cheese choice and rennet, flour or egg dip, pan oil versus butter, brandy or ouzo flambé, and the bread served with it.",
+   "findings": []
+  },
+  {
+   "dish": "spanakopita",
+   "fingerprint": "e03d4ff24edba9328b83e2a4fd3b47af4dec5be3cb5257f91b622988ede31bd9",
+   "checked": "Phyllo, butter brushing, spinach-feta-egg filling, ricotta or nutmeg extras, seeded tops, and frozen foodservice triangles.",
+   "findings": [
+    {"class": "sesame", "want": "mayContain", "note": "Many bakers scatter sesame seeds over the buttered top before baking (Greek Boston sesame spinach pie recipe; RecipeTin Eats uses white and black sesame), so sesame cannot be absent."}
+   ]
+  },
+  {
+   "dish": "tzatziki-and-pita",
+   "fingerprint": "0606ecc678f7b2d3b942c6e667e8f4b8b4b69ed10ca6b26bf83842b386ed08de",
+   "checked": "Yogurt or sour-cream dip base, bought-in sauces with egg yolk, pita brand allergen lines (soy, sesame), butter or oil on the grilled pita.",
+   "findings": [
+    {"class": "egg", "want": "mayContain", "note": "A share of restaurants serve a bought tzatziki, and some of those are emulsified with egg yolk (Marzetti lists egg); a dip-and-bread plate has nothing else to explain an egg reaction."},
+    {"class": "sesame", "want": "mayContain", "note": "Kontos white pocketless pita carries sesame flour and a sesame allergen line per retailer listings and Open Food Facts; that pita is a foodservice staple for this plate."},
+    {"class": "soy", "want": "mayContain", "note": "The same Kontos pita labels name soy as an allergen alongside wheat and sesame, so the soy_free claim on this plate is not safe."},
+    {"class": null, "want": null, "note": "The pita ingredient record carries only gluten; it needs sesame and soy as may-contains so every pita dish (gyro, souvlaki, dips) inherits them."},
+    {"class": null, "want": null, "note": "The tzatziki ingredient record has no mayContain; egg belongs there because some commercial tzatziki and gyro sauces use egg yolk, which reaches every dish served with it."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "avgolemono-soup", "class": "gluten", "note": "Orzo and rice are both listed, yet many kitchens make this soup with rice alone; gluten could be mayContain rather than contains."},
+  {"dish": "baklava", "class": "alcohol", "note": "Vanilla extract is optional in baklava syrup, which more often uses lemon, cinnamon and clove; alcohol fits mayContain better than contains."},
+  {"dish": "keftedes", "class": "animal_rennet", "note": "Greek cooks bind keftedes with soaked stale bread or plain crumbs; cheese-laced Italian breadcrumbs are not the norm, so rennet fits mayContain."},
+  {"dish": "loukoumades", "class": "alcohol", "note": "Most loukoumades syrups are honey, sugar, water and cinnamon with no vanilla; the alcohol class from extract is a may, not a given."}
+ ]
+}

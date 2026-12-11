@@ -1,0 +1,172 @@
+{
+ "round": "a1",
+ "cuisine": "southern",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "banana-pudding",
+   "fingerprint": "b6ed42b45db572e7d94e40311125576db5f9030d68c8b47b10ec0c7fe32ea6d0",
+   "checked": "Custard or instant pudding base, Nilla-type wafers, whipped topping or meringue, vanilla; looked for nut garnish and gelatin-set toppings.",
+   "findings": []
+  },
+  {
+   "dish": "bbq-ribs",
+   "fingerprint": "680fad5f5825ec2ec42cac81ded2ab30bb1dde5827d098f739a9a3c15c8e39d2",
+   "checked": "Rub, mustard binder, foil-wrap stage, mop and glaze, sauce with Worcestershire; asked whether butter or other dairy enters the wrap.",
+   "findings": [
+    {"class": "dairy", "want": "mayContain", "note": "The 3-2-1 foil wrap is often done with butter, brown sugar and honey (Tuffy Stone's competition ribs, Saveur; Hey Grill Hey 3-2-1 ribs), so the dairy_free claim is unsafe."}
+   ]
+  },
+  {
+   "dish": "biscuits-and-gravy",
+   "fingerprint": "e1ce438b5a62791c66a454c0ee95a10b39b4b99efaa66478ff1b94c50c4a73d5",
+   "checked": "Buttermilk biscuit fat, sausage, scratch versus packet country gravy, egg wash; tested the soy_free claim against foodservice gravy mixes.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Diners often build gravy from Pioneer country gravy mix, whose retailer listings show soy flour and hydrolyzed soy protein; the sausage_gravy record should carry soy as a may-contain."}
+   ]
+  },
+  {
+   "dish": "boiled-peanuts",
+   "fingerprint": "64c2b2c646c4b49c5a9e5ff41a8a4bf4805e605365385c0e1ee1ebc045827e3a",
+   "checked": "Brine, Cajun crab-boil spice, ham hock or crawfish add-ins, shared boil pots; smoked turkey promise weighed as plausible.",
+   "findings": []
+  },
+  {
+   "dish": "cheese-grits",
+   "fingerprint": "2b4956cb9f41952bfa3f9a35ae3d3978659222629ed89815a5936e879c67ef64",
+   "checked": "Stovetop and baked styles, cheese choice, stock or water, bacon fat; probed egg because brunch menus serve baked grits.",
+   "findings": [
+    {"class": "egg", "want": "mayContain", "note": "Baked cheese grits, a common brunch form, are bound with beaten eggs (America's Test Kitchen baked cheese grits; Add a Pinch casserole), so egg_free does not hold for all kitchens."}
+   ]
+  },
+  {
+   "dish": "chicken-and-waffles",
+   "fingerprint": "1267250f1dabbeb606d987f6b0dad774a53ae6c91d5d985f98ba7f70b00eeb0b",
+   "checked": "Dredge and buttermilk soak, fryer oil, waffle mix, griddle spray, syrup or hot honey, pecan butter; no gap left open.",
+   "findings": []
+  },
+  {
+   "dish": "chicken-fried-steak",
+   "fingerprint": "646fa2cc581e2cdfab190b46c3462817a97a80709d7104e78e4bb22dfb94e104",
+   "checked": "Cube steak, egg and buttermilk dip, flour crust, fryer, white gravy source; Worcestershire promise judged fair for most cooks.",
+   "findings": []
+  },
+  {
+   "dish": "coleslaw",
+   "fingerprint": "5bf391a207da1af22b8ba9de23e92d680db857db6d147e935d6e3e6c7fb7b9f3",
+   "checked": "Mayo base, bottled slaw dressing, vinegar, celery seed, buttermilk; searched for hidden gluten, soy or fish in dressings.",
+   "findings": []
+  },
+  {
+   "dish": "collard-greens",
+   "fingerprint": "841586a1e92693deff1e62e1f309d1128d4775924b6c2153ed54f3f5813e073a",
+   "checked": "Pot liquor stock, ham hock versus smoked turkey, pepper vinegar, sugar; nothing beyond pork, poultry and base may-contains found.",
+   "findings": []
+  },
+  {
+   "dish": "cornbread",
+   "fingerprint": "2c74efed204044371fe6724b3001a187294ab5698041ceac06ea52bafe316220",
+   "checked": "Scratch batter, Jiffy and Krusteaz mixes, skillet fat, honey butter; read mix labels for shared-line warnings.",
+   "findings": [
+    {"class": "tree_nut", "want": "crossContact", "note": "Krusteaz honey cornbread mix, widely used in kitchens, warns it may contain tree nuts (retailer listings, HEB and Target); a nut-allergic diner should not see this as safe."},
+    {"class": "soy", "want": "crossContact", "note": "That same Krusteaz mix label also warns of possible soy, beyond the refined soybean oil it lists, so the soy_free claim is too strong."}
+   ]
+  },
+  {
+   "dish": "deviled-eggs",
+   "fingerprint": "323a446ec6e13eda3b06d7a71057ee1cfdce772b9e1cc612cbc7047a4eee623c",
+   "checked": "Yolk filling with mayo, mustard, relish, Worcestershire dash, and restaurant toppings such as bacon, crab, shrimp or roe.",
+   "findings": []
+  },
+  {
+   "dish": "fried-catfish",
+   "fingerprint": "30a8b3a335df3df8477a47a454019a6f49e74bf0166a05556bb2746a13618793",
+   "checked": "Cornmeal dredge, egg or buttermilk dip, shared fish fryer, tartar sauce; lard and bacon fat promises fit restaurant practice.",
+   "findings": []
+  },
+  {
+   "dish": "fried-green-tomatoes",
+   "fingerprint": "f848a246d5a3d47c8f2e2506efab1de516a8662247d98569d186d0b34d7f8e50",
+   "checked": "Crust, skillet or fryer, remoulade contents, shrimp or crab toppings; fryer contact adds nothing past existing fish and shellfish marks.",
+   "findings": []
+  },
+  {
+   "dish": "fried-okra",
+   "fingerprint": "cfd871a3ce5202b2778a5ce028be90cb4c6c98c23a5b7c8c4dcb2090e85fa24a",
+   "checked": "Fresh dredged okra and frozen breaded okra (Pictsweet labels show wheat only), fryer oil and fryer mates.",
+   "findings": []
+  },
+  {
+   "dish": "hush-puppies",
+   "fingerprint": "345a353bf83bbc9c1494cebcdb750ae4fa7b72f53ac1302dc31106beda5fb339",
+   "checked": "Cornmeal batter with onion, scoop-and-fry in the seafood fryer, possible bacon drippings; vegetarian and halal claims rechecked.",
+   "findings": []
+  },
+  {
+   "dish": "mac-and-cheese",
+   "fingerprint": "153fa07bb1e0217b7c5fdc94e21f0dc9dbe0fa3c11ef4abda36171857907b626",
+   "checked": "Roux or custard style, cheese blend, egg, crumb topping; read bought breadcrumb allergen statements.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Progresso plain bread crumbs listings (Instacart, Jewel-Osco) declare soy lecithin and soy; the breadcrumbs ingredient record omits soy though white_bread carries it."},
+    {"class": "sesame", "want": "mayContain", "note": "Those same Progresso crumb listings also declare sesame, so a crumb-topped mac can carry it; the brand page differs, and stricter wins when unsure."}
+   ]
+  },
+  {
+   "dish": "nashville-hot-chicken",
+   "fingerprint": "bc277a076eeeca79217fa360904ecc51916396b83a2f32e18560ee95ff237a36",
+   "checked": "Brine and dredge, hot oil or lard cayenne paste, fryer, white bread and pickles; tested tree nut, beef and alcohol.",
+   "findings": []
+  },
+  {
+   "dish": "peach-cobbler",
+   "fingerprint": "fe0d19d9544ed19889aeb628fdd322954b1adbab2a8cc6b39d82c50cd4d3d38f",
+   "checked": "Crust versus poured batter topping, butter, spices, vanilla, a la mode service; nuts not part of the usual build.",
+   "findings": []
+  },
+  {
+   "dish": "pecan-pie",
+   "fingerprint": "6019a66d1c0b04ca3766091303bdc7198a986e0dead5df68d3a0b8eff59ae178",
+   "checked": "Pecan filling, corn syrup custard, crust fat, bourbon variants, nut-plant peanut contact; all open classes hold.",
+   "findings": []
+  },
+  {
+   "dish": "pulled-pork-sandwich",
+   "fingerprint": "baddc00f268ad19d51cd295c0cdc345c34b584ac2454e4cccbfddd61f07823e7",
+   "checked": "Smoked shoulder, injection, sauce, buttered bun, slaw topping; peanut, tree nut, shellfish, poultry and beef stay out.",
+   "findings": []
+  },
+  {
+   "dish": "shrimp-and-grits",
+   "fingerprint": "d01b864ea0d5e048d1c3bec7593a885af8c296db789bb8268c9d10fd5be19054",
+   "checked": "Pan sauce with wine, stock and flour, bacon or andouille, cheese grits; checked egg and beef against Lowcountry recipes.",
+   "findings": []
+  },
+  {
+   "dish": "smoked-brisket",
+   "fingerprint": "28ef045f5b47a702930c5328da437f05ba6f85d9bfd5950d95e14294379a25da",
+   "checked": "Salt-and-pepper rub, binder, tallow wrap, spritz, shared pit with pork, plate sides; no class missing from the record.",
+   "findings": []
+  },
+  {
+   "dish": "southern-fried-chicken",
+   "fingerprint": "2b44ebb73695a6bc5e0db9d4ee41c36bdf933602e3f80ac69b23907efdf02f2c",
+   "checked": "Buttermilk brine, seasoned flour or chain breading mix, fryer oil and mates; tested the soy_free claim against chain charts.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "KFC's UK allergen chart lists soya for Original Recipe chicken, and seasoned breading mixes often hold hydrolyzed soy protein; soy_free is not safe for chain-style fried chicken."}
+   ]
+  },
+  {
+   "dish": "sweet-tea",
+   "fingerprint": "094fef4fcc36ee47c8ed9e55029411a59abfbdedcf404c7c045a79c30157e25e",
+   "checked": "Brewed black tea, sugar or simple syrup, lemon wedge; no honey or flavored syrup in the standard pour.",
+   "findings": []
+  }
+ ],
+ "overBlock": [
+  {"dish": "chicken-fried-steak", "class": "pork", "note": "Chicken fried steak usually comes under cream gravy built from pan drippings, flour and milk, not sausage gravy; pork fits mayContain, not contains."},
+  {"dish": "mac-and-cheese", "class": "animal_rennet", "note": "Southern baked mac is mostly topped with cheddar, not Italian crumbs, so rennet from crumbs is a sometimes case rather than a sure one."},
+  {"dish": "smoked-brisket", "class": "fish", "note": "Central Texas brisket is rubbed with salt and pepper alone; a Worcestershire binder is one cook's habit, so fish reads better as mayContain."},
+  {"dish": "smoked-brisket", "class": "dairy", "note": "Dairy reaches this plate only through the white bread side, which the diner can leave off; the meat itself carries none."},
+  {"dish": "coleslaw", "class": "dairy", "note": "Plenty of creamy slaws use only mayo, vinegar and sugar with no buttermilk, so dairy could sit at mayContain."}
+ ]
+}
