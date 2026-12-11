@@ -237,38 +237,32 @@
     "olive_oil",
     "aioli"
    ],
-   "sometimes": [
-    "chicken_stock"
-   ],
+   "sometimes": [],
    "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish",
     "meat",
     "pork",
-    "beef"
+    "beef",
+    "gluten",
+    "dairy",
+    "soy",
+    "poultry"
    ],
    "equipment": [
     "fryer"
    ],
-   "adaptable": [
-    {
-     "remove": [
-      "chicken_stock"
-     ],
-     "ask": "kitchen_version",
-     "note": "US tapas bars list bravas as vegetarian.",
-     "sources": [
-      "Barra Oliba, San Diego, CA: https://barraoliba.com/menu: 'Patatas bravas -v,vn,gf'",
-      "Buena Vida Tapas Bar, Atlanta, GA: https://www.buenavidatapas.com/menu: 'PATATAS BRAVAS (V)'"
-     ]
-    }
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_stock"
    ],
-   "absentChecked": [],
    "claims": [
+    "vegetarian",
     "sesame_free",
     "nut_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "patatas bravas",

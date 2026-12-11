@@ -58,7 +58,8 @@
     "egg",
     "sesame",
     "poultry",
-    "pork"
+    "pork",
+    "dairy"
    ],
    "equipment": [
     "wok"
@@ -140,7 +141,9 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "pork"
+    "pork",
+    "meat",
+    "beef"
    ],
    "equipment": [
     "grill"

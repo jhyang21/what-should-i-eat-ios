@@ -698,7 +698,7 @@ def check_dish(d, cuisine, ship, err, ledger):
             err("absent-checked", f"{i!r} is not in ingredients.json")
         if i in ings:
             err("absent-checked", f"{i!r} is both listed and marked absent")
-    # sometimes: ingredients some kitchens add (a dip plated with the dish, lard in the tortillas). Not in every
+    # sometimes: ingredients some kitchens add (a dip plated with the dish, oyster sauce in the marinade). Not in every
     # kitchen's version, so not listed; the dish gets mayContain for their classes and their own mayContain, or
     # adaptable when an adaptable entry names the id.
     so = d.get("sometimes", [])
@@ -910,11 +910,15 @@ def check_dish(d, cuisine, ship, err, ledger):
     # noAbsentCheck names ingredients that define the dish, so absentChecked accounts for none of its ids: a kitchen
     # that leaves one out makes a variant, which goes in sometimes. A sometimes id is never "listed": the group's
     # other ids must still be accounted for. A leave_off item is added at plating, and a rule asks about what is
-    # cooked in, so an item an atPlating ask removes (leave_off) answers no rule, listed or in sometimes.
+    # cooked in, so an item an atPlating ask removes (leave_off) answers no rule, listed or in sometimes. A dish lists
+    # its own side record (SIDE_OF: refried-beans lists refried_beans), since that record is the dish on another plate.
     # accountingExceptions (hidden-ingredients.json) holds dishes allowed past named classes of one record, while a
     # twin stock, a coarse record or a pending review ruling is settled. An exception is in use when it is what accounts
     # for the id in a group that is not listed; it stays in use while the group fails for another id. An unused one fails.
     names = [x for w, x in texts if w != "blurb"]
+    listed = set(ings) - plated
+    if isinstance(d.get("id"), str):
+        listed |= set(SIDE_OF.get(d["id"], []))
     covered = {c for c, s in st_full.items() if s in ("contains", "mayContain")}
     used_ex = set()
 
@@ -935,7 +939,7 @@ def check_dish(d, cuisine, ship, err, ledger):
             continue
         absent_ok = not r.get("noAbsentCheck")
         for g in r["require"]:
-            if set(g) & (set(ings) - plated):
+            if set(g) & listed:
                 continue
             oks = [accounted(i, absent_ok) for i in g]  # every id, so each exception in use is marked
             if all(oks):
@@ -1080,7 +1084,8 @@ def check_dish(d, cuisine, ship, err, ledger):
 
 def approval_errors(d, rv, ledger):
     """(rule, message) for each approval condition the dish fails under review record rv: its facts are the ones
-    approved, an allergen review covered it and left no open finding, and a panel run passed its current facts."""
+    approved, and an allergen review covered it and left no open finding. The panel is no approval condition (owner
+    direction 2026-12-11); a record that names a run, from an approval before that, must still hold against it."""
     fp, did = fingerprint(d), d["id"]
     if rv["fingerprint"] != fp:  # the other conditions are judged again once the dish is reviewed
         return [("review-stale", "the dish, an ingredient it names, a rule it matches or a cuisine default changed "
@@ -1093,6 +1098,8 @@ def approval_errors(d, rv, ledger):
     if not r or not reviewed_at(r, did, fp):
         out.append(("review-findings", f"allergenReview {rv['allergenReview']!r} is not an allergen review of this "
                     "dish's current facts in reviews/findings.json"))
+    if rv["panel"] is None:
+        return out
     res, newest = ledger["results"].get((did, rv["panel"])), newest_run(did, ledger)
     stale = prompt_problem(d, fp, newest, ledger) if newest else None
     if not res or res["result"] != "pass" or res["fingerprint"] != fp:
@@ -1111,17 +1118,17 @@ def approval_errors(d, rv, ledger):
 
 def approval_record(d, ledger):
     """The review --approve writes (commit aside) and the conditions it fails: the latest allergen review that covers
-    the dish, and the newest panel run that judged it."""
+    the dish. It names no panel run: the panel is no approval condition."""
     did, fp = d["id"], fingerprint(d)
     reviews = sorted((r["date"], r["id"]) for r in ledger["reviews"].values() if reviewed_at(r, did, fp))
     rv = {"status": "approved", "commit": None, "fingerprint": fp,
-          "allergenReview": reviews[-1][1] if reviews else None, "panel": newest_run(did, ledger)}
+          "allergenReview": reviews[-1][1] if reviews else None, "panel": None}
     return rv, [m for _, m in approval_errors(d, rv, ledger)]
 
 
 def newest_run(did, ledger):
-    """The newest panel run with a result for the dish (panel.json lists runs in the order they start). Approval rests
-    on it, so an older pass never outlives a later run's findings."""
+    """The newest panel run with a result for the dish (panel.json lists runs in the order they start). A panel pass
+    counts only from it, so an older pass never outlives a later run's findings."""
     return next((run for run in reversed(list(ledger["runs"])) if (did, run) in ledger["results"]), None)
 
 
@@ -1801,8 +1808,8 @@ def git(*args):
 
 
 def uncommitted(path, d):
-    """The HEAD commit and what differs from it: the commit an approval records must hold every vocabulary file, the
-    judge prompt and the dish's facts as reviewed."""
+    """The HEAD commit and what differs from it: the commit an approval records must hold every vocabulary file and the
+    dish's facts as reviewed."""
     head = git("rev-parse", "HEAD")
     if head is None:
         return None, ["not in a git checkout; an approval records the commit it reviewed"]
@@ -1813,9 +1820,6 @@ def uncommitted(path, d):
         except ValueError:
             return None
     out = [f"{name} differs from HEAD; commit it first" for name in VOCAB_SHAPES if at_head(name) != VOCAB[name]]
-    with open(JUDGE_PROMPT, encoding="utf-8") as f:
-        if git("show", "HEAD:./reviews/judge-prompt.md") != f.read():  # both read with universal newlines
-            out.append("reviews/judge-prompt.md differs from HEAD; commit it first")
     rel = os.path.relpath(path, CAT).replace(os.sep, "/")
     old = at_head(rel)
     olds = [x for x in old["dishes"] if isinstance(x, dict) and x.get("id") == d["id"]] if isinstance(old, dict) else []
@@ -1825,8 +1829,8 @@ def uncommitted(path, d):
 
 
 def approve(did, folder=DISHES, reviews=REVIEWS, emit=print):
-    """Approve one dish: the whole catalogue passes, the dish's facts and the vocabulary are committed, an allergen
-    review covers it with no open finding, and a panel run passed its current facts. Writes the review record."""
+    """Approve one dish: the whole catalogue passes, the dish's facts and the vocabulary are committed, and an allergen
+    review covers it with no open finding. Writes the review record."""
     lines = []
     n, dishes = run([folder], emit=lines.append, reviews=reviews)
     if n:
@@ -1847,7 +1851,7 @@ def approve(did, folder=DISHES, reviews=REVIEWS, emit=print):
     if problems:
         return 1
     set_reviews(path, {did: dict(rv, commit=head)})
-    emit(f"approve: {did} approved at {head[:12]}; allergen review {rv['allergenReview']}, panel {rv['panel']}")
+    emit(f"approve: {did} approved at {head[:12]}; allergen review {rv['allergenReview']}")
     return 0
 
 
@@ -1911,6 +1915,11 @@ def _many(*fs):
         for g in fs:
             g(d)
     return f
+
+
+# the refried-beans dish (its id, with the name and recipe its refried_beans twin record allows); [1:] drops the id
+REFRIED_TWIN = (_set(["id"], "refried-beans"), _set(["name"], "Refried test beans"),
+                _set(["imageKey"], "dish/refried-beans"), _set(["ingredients"], ["black_bean", "olive_oil", "lime", "cheddar"]))
 
 
 def _fried_checked(cleared):
@@ -2011,7 +2020,7 @@ BAD = [
     # a check mark that clears fewer classes than the rule shares now (the rule widened after the review) is stale
     ("cross-contact-checked", _fried_checked(FRYER_ALL[:-1])),
     # composite: a name that says a base ingredient must list it, unless the dish already carries all its classes
-    ("composite", _set(["name"], "Veggie bowl with mojo")),
+    ("composite", _set(["name"], "Veggie bowl with chili gravy")),
     ("composite", _set(["name"], "Veggie bowl with sofrito")),  # no classes to carry, so only listing it clears the name
     ("composite", _set(["name"], "Biscuits and sausage gravies")),  # the -ies form of a base name still says it
     # twin: the cornbread record must carry what the dish cornbread derives; brown_rice must state its dish
@@ -2116,6 +2125,8 @@ BAD = [
     # a sometimes id is accounted for but not listed: the group's other ids still need accounting
     ("hidden:soup_stock", _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]),
                                 _set(["sometimes"], SOUP_IDS[:1]))),
+    # a dish lists its own side record only under its own id: this refried bean bowl is not the refried-beans dish
+    ("hidden:refried_beans", _many(*REFRIED_TWIN[1:])),
     # an ingredient match, not the name: whole beans on a Mexican plate need bouillon
     ("hidden:latin_bouillon_ingredients", _many(_set(["cuisines"], ["mexican"]),
                                                 _set(["ingredients"], ["corn_tortilla", "pinto_bean", "avocado"]))),
@@ -2319,7 +2330,8 @@ GOOD_EXTRA = {
                              _set(["crossContact"], [c for c in next(q for q in EQUIPMENT if q["id"] == "wok")["shares"]
                                                      if c not in classes_of(GOOD["ingredients"])])),
     # composite: listed clears it, and so does a dish that already carries every class (cheddar gives butter's dairy)
-    "composite_listed": _many(_set(["name"], "Rice bowl with mojo"), lambda d: d["ingredients"].append("mojo")),
+    "composite_listed": _many(_set(["name"], "Rice bowl with chili gravy"),
+                              lambda d: d["ingredients"].append("chili_gravy")),
     "composite_covered": _set(["name"], "Veggie bowl with butter"),
     # a stock's own mayContain folds into the dish
     "stock_fold": _many(_set(["name"], "Stock test bowl"), _set(["ingredients"], ["brown_rice", "black_bean", "chicken_stock"]),
@@ -2348,16 +2360,18 @@ GOOD_EXTRA["stock_covered"] = _many(_set(["name"], "Avgolemono test bowl"),
                                     _set(["absentChecked"], ["asian_chicken_stock", "chinese_house_stock"]))
 # fattoush's accounting exception carries pita's soy; the dish covers pita's gluten and sesame itself
 GOOD_EXTRA["acc_exception"] = FATTOUSH
+# the refried-beans dish lists its own side record (SIDE_OF), which answers the refried_beans rule
+GOOD_EXTRA["own_side_record"] = _many(*REFRIED_TWIN)
 # a twin side in sometimes, with the US menu read that shows it on the plate
 GOOD_EXTRA["side_source"] = _many(_set(["name"], "Bean test bowl"), _set(["sometimes"], ["cornbread"]),
                                   _set(["sources"], [{"kind": "us_menu", "for": ["cornbread"], "source": ONE_SOURCE[0]}]))
 # a sometimes id may carry the marker: kitchens that add the bacon leave it off on request
 GOOD_EXTRA["sometimes_ask"] = _many(_set(["name"], "Bean test bowl"), _set(["sometimes"], ["bacon"]),
                                     _set(["adaptable"], [{"remove": ["bacon"], "ask": "leave_off", "note": "no bacon"}]))
-# an item whose meat is only its own may-contain (lard in some mojo) can still be left off
-GOOD_EXTRA["sometimes_ask_may"] = _many(_set(["name"], "Bean test bowl"), _set(["sometimes"], ["mojo_dip"]),
-                                        _set(["adaptable"], [{"remove": ["mojo_dip"], "ask": "leave_off",
-                                                              "note": "no mojo"}]))
+# an item whose meat is only its own may-contain (beef in some packaged cold-noodle broth) can still be left off
+GOOD_EXTRA["sometimes_ask_may"] = _many(_set(["name"], "Bean test bowl"), _set(["sometimes"], ["naengmyeon_broth"]),
+                                        _set(["adaptable"], [{"remove": ["naengmyeon_broth"], "ask": "leave_off",
+                                                              "note": "no broth"}]))
 # a base ingredient with kitchen_version and its sources
 GOOD_EXTRA["kitchen_version_base"] = _many(_set(["name"], "Bean test bowl"),
                                            _set(["ingredients"], ["brown_rice", "black_bean", "niter_kibbeh"]),
@@ -2380,7 +2394,7 @@ GOOD_EXTRA_DIETS = {
     "sometimes_fold": {"vegetarian": False, "halal": True, "gluten_free": False, "soy_free": False, "egg_free": True},
     "fryer_cross": {"vegetarian": True, "shellfish_free": False},
     "fryer_inherited": {"vegetarian": True, "gluten_free": False, "shellfish_free": False},
-    "composite_listed": {"vegetarian": False, "halal": False, "gluten_free": True},
+    "composite_listed": {"vegetarian": False, "halal": False, "gluten_free": False},
     "stock_fold": {"gluten_free": False, "soy_free": False, "dairy_free": False, "egg_free": True},
     "kosher_pair_cross": {"kosher": True, "halal": True, "fish_free": False},
     "adaptable_bacon": {"vegan": False, "halal": False},
@@ -2393,7 +2407,7 @@ GOOD_EXTRA_DIETS = {
 GOOD_EXTRA_ASKS = {
     "adaptable_bacon": {"vegetarian": ["bacon"], "vegan": None, "halal": None, "kosher": None},
     "sometimes_ask": {"vegetarian": ["bacon"], "vegan": None},
-    "sometimes_ask_may": {"vegetarian": ["mojo_dip"], "vegan": None},
+    "sometimes_ask_may": {"vegetarian": ["naengmyeon_broth"], "vegan": None},
     "kitchen_version_base": {"vegetarian": None, "vegan": ["niter_kibbeh"]},
     "kitchen_version_many": {"vegetarian": ["fish_sauce", "butter"], "vegan": ["fish_sauce", "butter"]},
 }
@@ -2638,7 +2652,12 @@ GENERIC_TERMS = {
     **dict.fromkeys(["gluten", "wheat", "celiac", "coeliac", "gf"], {"gluten"}),
     **dict.fromkeys(["fowl", "poultry"], {"poultry"}),
     **dict.fromkeys(["alcohol", "booze"], {"alcohol"}),
+    **dict.fromkeys(["isinglass", "fining", "finings"], {"animal_fining"}),
 }
+# Terms that map to exactly these classes. "animal product(s)" stays animal_product alone on purpose: every animal
+# class implies it, so the typed entry excludes what the vegan preset excludes, and like vegan it leaves the fining
+# notice a notice (wine and beer pass).
+EXACT_TERMS = dict.fromkeys(["animal product", "animal products"], {"animal_product"})
 TYPICAL = ("typical recipe", "confirm with the restaurant")
 # Classes a preset must exclude by name, never through a class they imply (meat, fish): other_animal for the four
 # presets that forbid frogs, reptiles, snails and insects ("pescatarian" does the same in GENERIC_TERMS), and every
@@ -2800,6 +2819,9 @@ def enum_errors(e, syn_file):
         lack = need - syn.get(t, set())
         if lack:
             out.append(f"synonym {t!r}: must map to {', '.join(sorted(lack))}")
+    for t, want in EXACT_TERMS.items():
+        if syn.get(t) != want:
+            out.append(f"synonym {t!r}: must map to exactly {', '.join(sorted(want))}")
     return out
 
 
@@ -3180,6 +3202,7 @@ def review_test():
     held_dairy = finding("held", "mayContain")  # GOOD has cheddar: dairy contains ranks above the pin
     cases = [  # (wanted rules, dish, ledger files); [] means the dish passes
         ([], approved, ledger_files(fp)),
+        ([], with_review(panel=None), ledger_files(fp, results=[])),  # the panel is no approval condition
         ([], approved, ledger_files(fp, findings=[finding("closed")])),
         ([], approved, ledger_files(fp, findings=[held_dairy])),
         ([], approved, ledger_files(fp, findings=[finding("held", "contains")])),
@@ -3274,7 +3297,7 @@ def review_test():
         got = rules(d, files)
         if got != want:
             failures.append(f"review rules: want {want}, got {got} for {d['review']} with {str(files)[:160]}")
-    # --approve's record: the latest allergen review and the panel run that passed; refused while a finding is open
+    # --approve's record: the latest allergen review and no panel run, whatever the runs say
     def as_ledger(files):
         led = load_ledger(None, print)
         fdata, pdata, qdata = files
@@ -3284,11 +3307,11 @@ def review_test():
         led["prompts"] = qdata["prompts"]
         return led
     rv, problems = approval_record(GOOD, as_ledger(newer_findings))
-    if rv["panel"] != "panel-2" or not problems:
-        failures.append(f"approval record: takes an older pass over a newer run's findings: {rv} {problems}")
+    if rv["panel"] is not None or problems:
+        failures.append(f"approval record: a panel run's findings block approval: {rv} {problems}")
     led = as_ledger(ledger_files(fp))
     rv, problems = approval_record(GOOD, led)
-    if problems or (rv["allergenReview"], rv["panel"], rv["fingerprint"]) != ("allergen-1", "panel-1", fp):
+    if problems or (rv["allergenReview"], rv["panel"], rv["fingerprint"]) != ("allergen-1", None, fp):
         failures.append(f"approval record: {rv} {problems}")
     # scope entries: counterChoice reads the name and the aliases
     rule = COUNTER["rules"][0]
@@ -3413,26 +3436,16 @@ def review_test():
             failures.append(f"approve with uncommitted facts: exit {rc}: {out[-300:]}")
         with open(dish_file, "w", encoding="utf-8") as f:
             f.write(text)
-        tmp_prompt = os.path.join(tmp, "reviews", "judge-prompt.md")
-        with open(tmp_prompt, encoding="utf-8") as f:
-            prompt_text = f.read()
-        with open(tmp_prompt, "a", encoding="utf-8") as f:
-            f.write("One more line.\n")
-        edited = hashlib.sha256(render(tmp_prompt).encode("utf-8")).hexdigest()
-        ledger(*ledger_files(fp, prompts=[prompt_rec(prompt_sha()), prompt_rec(edited, "judge-2", [])]))
-        rc, out = cli("--approve", GOOD["id"])
-        ledger(*ledger_files(fp))
-        if rc != 1 or "judge-prompt.md differs from HEAD" not in out:
-            failures.append(f"approve with an uncommitted judge prompt: exit {rc}: {out[-300:]}")
-        with open(tmp_prompt, "w", encoding="utf-8", newline="") as f:
-            f.write(prompt_text)
         rc, out = cli("--approve", GOOD["id"])
         rv = review_of()
-        if rc != 0 or rv != dict(approved["review"], commit=head):
+        if rc != 0 or rv != dict(approved["review"], commit=head, panel=None):
             failures.append(f"approve: exit {rc}, review {rv}: {out[-300:]}")
         rc, out = cli(os.path.join(tmp, "dishes"))
         if rc != 0:
             failures.append(f"approved dish fails the checker: {out[-300:]}")
+        tmp_prompt = os.path.join(tmp, "reviews", "judge-prompt.md")
+        with open(tmp_prompt, encoding="utf-8") as f:
+            prompt_text = f.read()
         with open(tmp_prompt, "a", encoding="utf-8") as f:
             f.write("One more line.\n")
         rc, out = cli(os.path.join(tmp, "dishes"))
@@ -3453,7 +3466,7 @@ def review_test():
         rc, out = cli("--demote-stale")
         with open(dish_file, encoding="utf-8") as f:
             after = f.read()
-        if rc != 0 or review_of() != dict(approved["review"], commit=head, status="draft") or after != before.replace(
+        if rc != 0 or review_of() != dict(approved["review"], commit=head, status="draft", panel=None) or after != before.replace(
                 '"status": "approved"', '"status": "draft"'):
             failures.append(f"demote-stale: exit {rc}, review {review_of()}: {out[-300:]}")
     return failures
@@ -3668,6 +3681,10 @@ def self_test():
               fs=lambda syn: [s["classes"].remove("other_animal") for s in syn if s["term"] == "pescatarian"])
     enum_case("synonym 'nuts': must map to tree_nut",
               fs=lambda syn: [s.update(classes=["peanut"]) for s in syn if s["term"] == "nuts"])
+    enum_case("synonym 'finings': must map to animal_fining",
+              fs=lambda syn: [s.update(classes=[]) for s in syn if s["term"] == "finings"])
+    enum_case("synonym 'animal products': must map to exactly animal_product",
+              fs=lambda syn: [s["classes"].append("animal_fining") for s in syn if s["term"] == "animal products"])
     for term, want in (("Peanut", "store the term folded, 'peanut'"), ("jalapeño", "store the term folded, 'jalapeno'"),
                        ("weißwurst", "store the term folded, 'weisswurst'"), ("tree  nut", "store the term folded"),
                        ("x", "under 2 characters"), ("nuts", "listed twice")):

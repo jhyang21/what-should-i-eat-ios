@@ -509,6 +509,110 @@
    ]
   },
   {
+   "id": "veggie-breakfast-burrito",
+   "name": "Egg and veggie breakfast burrito",
+   "aliases": [
+    "veggie breakfast burrito",
+    "vegetarian breakfast burrito"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.4,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "fluffy"
+   ],
+   "proteins": [
+    "egg",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "flour_tortilla",
+    "egg",
+    "potato",
+    "cheddar",
+    "bell_pepper",
+    "onion",
+    "salsa",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "cooking_spray",
+    "sour_cream",
+    "avocado",
+    "refried_beans",
+    "mexican_rice"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "veggie egg breakfast burrito",
+    "alt": [
+     "veggie breakfast burrito",
+     "vegetarian breakfast burrito"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/veggie-breakfast-burrito",
+   "blurb": "Scrambled eggs, potatoes, peppers, onions and cheddar rolled in a flour tortilla",
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "refried_beans",
+      "mexican_rice"
+     ],
+     "source": "Habanero Burrito, Portland, OR: https://places.singleplatform.com/habanero-burrito/menu: Veggie Breakfast Burrito, flour tortilla with refried beans, rice, egg, potatoes, sour cream, cheese, pico de gallo, and avocado"
+    }
+   ],
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
    "id": "bacon-egg-and-cheese",
    "name": "Bacon, egg and cheese sandwich",
    "aliases": [
@@ -725,7 +829,6 @@
     "black_pepper"
    ],
    "sometimes": [
-    "bacon_fat",
     "cooking_spray"
    ],
    "mayContain": [],
@@ -734,7 +837,9 @@
     "egg",
     "peanut",
     "beef",
-    "poultry"
+    "poultry",
+    "meat",
+    "pork"
    ],
    "equipment": [
     "griddle"
@@ -742,12 +847,16 @@
    "adaptable": [],
    "absentChecked": [
     "beef_tallow",
-    "beef_flavoring"
+    "beef_flavoring",
+    "bacon_fat"
    ],
    "claims": [
+    "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free"
+    "sesame_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "home fries",
@@ -809,25 +918,35 @@
     "salt"
    ],
    "sometimes": [
-    "beef_flavoring",
-    "bacon_fat",
     "cooking_spray"
    ],
    "mayContain": [],
    "crossContact": [
     "egg",
     "peanut",
-    "poultry"
+    "poultry",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "griddle"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "beef_flavoring",
+    "bacon_fat",
+    "beef_tallow",
+    "lard"
+   ],
    "claims": [
+    "vegetarian",
+    "gluten_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free"
+    "sesame_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "hash browns",
@@ -2008,7 +2127,6 @@
     "salt"
    ],
    "sometimes": [
-    "beef_flavoring",
     "peanut_oil"
    ],
    "mayContain": [],
@@ -2018,14 +2136,24 @@
     "egg",
     "soy",
     "poultry",
-    "pork"
+    "pork",
+    "dairy",
+    "meat",
+    "beef",
+    "animal_product"
    ],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "beef_tallow",
+    "beef_flavoring"
+   ],
    "claims": [
+    "vegetarian",
+    "vegan",
     "sesame_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "french fries",
@@ -2430,8 +2558,10 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
     "fish_free",
-    "shellfish_free"
+    "shellfish_free",
+    "kosher"
    ],
    "search": {
     "term": "apple pie",
@@ -2665,7 +2795,6 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "beef_flavoring",
     "peanut_oil"
    ],
    "mayContain": [
@@ -2676,16 +2805,26 @@
     "shellfish",
     "egg",
     "poultry",
-    "pork"
+    "pork",
+    "dairy",
+    "meat",
+    "beef",
+    "animal_product"
    ],
    "equipment": [
     "fryer"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "beef_flavoring",
+    "beef_tallow"
+   ],
    "claims": [
+    "vegetarian",
+    "vegan",
     "sesame_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "curly fries",

@@ -419,24 +419,29 @@
     "cheddar",
     "salsa"
    ],
-   "sometimes": [
-    "lard"
-   ],
+   "sometimes": [],
    "mayContain": [],
    "crossContact": [
     "shellfish",
     "fish",
-    "beef"
+    "beef",
+    "meat",
+    "pork"
    ],
    "equipment": [
     "plancha"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard"
+   ],
    "claims": [
+    "vegetarian",
     "soy_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "breakfast taco",
@@ -520,7 +525,8 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "egg"
+    "egg",
+    "pork"
    ],
    "equipment": [
     "grill",
@@ -608,7 +614,9 @@
     "shellfish",
     "egg",
     "fish",
-    "beef"
+    "beef",
+    "meat",
+    "pork"
    ],
    "equipment": [
     "plancha"
@@ -617,7 +625,8 @@
    "absentChecked": [],
    "claims": [
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal"
    ],
    "search": {
     "term": "bean and cheese burrito",
@@ -684,25 +693,30 @@
     "salsa",
     "sour_cream"
    ],
-   "sometimes": [
-    "lard"
-   ],
+   "sometimes": [],
    "mayContain": [],
    "crossContact": [
     "shellfish",
     "egg",
     "fish",
-    "beef"
+    "beef",
+    "meat",
+    "pork"
    ],
    "equipment": [
     "plancha"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard"
+   ],
    "claims": [
+    "vegetarian",
     "soy_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "cheese quesadilla",
@@ -779,7 +793,10 @@
     "egg",
     "fish",
     "shellfish",
-    "beef"
+    "beef",
+    "soy",
+    "meat",
+    "pork"
    ],
    "equipment": [
     "fryer"
@@ -788,7 +805,8 @@
    "absentChecked": [],
    "claims": [
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal"
    ],
    "search": {
     "term": "chicken enchiladas",
@@ -1032,7 +1050,9 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "beef"
+    "beef",
+    "meat",
+    "pork"
    ],
    "equipment": [
     "fryer",
@@ -1042,7 +1062,8 @@
    "absentChecked": [],
    "claims": [
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal"
    ],
    "search": {
     "term": "huevos rancheros",
@@ -1125,7 +1146,8 @@
    "absentChecked": [],
    "claims": [
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal"
    ],
    "search": {
     "term": "chiles rellenos",
@@ -1204,7 +1226,9 @@
    "crossContact": [
     "shellfish",
     "egg",
-    "beef"
+    "beef",
+    "meat",
+    "pork"
    ],
    "equipment": [
     "plancha"
@@ -1213,7 +1237,9 @@
    "absentChecked": [],
    "claims": [
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "vegetable fajitas",
@@ -1613,14 +1639,17 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "poultry",
+    "pork"
    ],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal"
    ],
    "search": {
     "term": "nachos",
@@ -2445,22 +2474,36 @@
     "tomato",
     "onion",
     "garlic",
-    "chicken_bouillon",
     "vegetable_oil",
     "carrot",
-    "pea"
+    "pea",
+    "salt"
    ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_bouillon",
+    "tomato_bouillon",
+    "chicken_stock",
+    "asian_chicken_stock",
+    "chinese_house_stock",
+    "lard"
+   ],
    "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
     "egg_free",
+    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "mexican rice",
@@ -2479,9 +2522,7 @@
     "allergenReview": null,
     "panel": null
    },
-   "sometimes": [
-    "lard"
-   ]
+   "sometimes": []
   },
   {
    "id": "refried-beans",
@@ -2522,7 +2563,7 @@
    "availability": 5,
    "ingredients": [
     "pinto_bean",
-    "lard",
+    "vegetable_oil",
     "onion",
     "garlic",
     "cumin",
@@ -2532,13 +2573,31 @@
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard",
+    "chicken_bouillon",
+    "tomato_bouillon",
+    "mexican_rice",
+    "bacon",
+    "ham",
+    "ham_hock",
+    "chorizo",
+    "spanish_chorizo",
+    "pork",
+    "salt_pork",
+    "linguica"
+   ],
    "claims": [
+    "vegetarian",
+    "gluten_free",
     "egg_free",
+    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "refried beans",
@@ -2556,9 +2615,7 @@
     "allergenReview": null,
     "panel": null
    },
-   "sometimes": [
-    "chicken_bouillon"
-   ]
+   "sometimes": []
   },
   {
    "id": "chips-and-salsa",
@@ -2607,9 +2664,7 @@
     "lime",
     "salt"
    ],
-   "sometimes": [
-    "chicken_bouillon"
-   ],
+   "sometimes": [],
    "mayContain": [],
    "crossContact": [
     "fish",
@@ -2617,15 +2672,25 @@
     "egg",
     "meat",
     "pork",
-    "beef"
+    "beef",
+    "gluten",
+    "dairy",
+    "soy",
+    "poultry",
+    "animal_product"
    ],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_bouillon"
+   ],
    "claims": [
+    "vegetarian",
+    "vegan",
     "sesame_free",
     "nut_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "chips and salsa",

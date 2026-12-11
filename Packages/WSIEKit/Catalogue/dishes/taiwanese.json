@@ -492,9 +492,7 @@
     "vegetable_oil",
     "sweet_chili_sauce"
    ],
-   "sometimes": [
-    "lard"
-   ],
+   "sometimes": [],
    "mayContain": [
     "dairy"
    ],
@@ -512,10 +510,14 @@
     "buttermilk",
     "pancake_batter",
     "waffle_batter",
-    "butter"
+    "butter",
+    "lard"
    ],
    "claims": [
-    "shellfish_free"
+    "vegetarian",
+    "shellfish_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "dan bing",

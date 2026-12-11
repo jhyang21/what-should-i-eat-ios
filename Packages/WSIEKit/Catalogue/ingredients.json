@@ -607,7 +607,7 @@
       "classes": ["gluten", "dairy", "egg", "soy", "animal_product"],
       "notes": "Typical cookie or cookie crumbs: flour, butter, egg, chocolate (soy lecithin)."
     },
-    {"id": "cooking_spray", "name": "Cooking spray", "classes": ["soy"], "base": true, "notes": "Pan release spray for griddles. Every spray read lists soy (soy lecithin or soybean oil): PAM original and olive oil sprays, and PAM Butter (Food Lion page: canola oil, soy lecithin, natural flavor; contains soy). Butter-flavour sprays often add milk: the PAM Buttercoat foodservice spec sheet (Conagra Foodservice: natural butter flavor; contains milk, soy) and the Giant and Stop & Shop store-brand butter sprays (natural flavors (milk); contains milk, soy). So dairy is a may-contain.", "mayContain": ["dairy", "animal_product"]},
+    {"id": "cooking_spray", "name": "Cooking spray", "classes": ["soy"], "base": true, "notes": "Pan release spray for griddles. Every spray read lists soy (soy lecithin or soybean oil): PAM original and olive oil sprays, and PAM Butter (Food Lion page: canola oil, soy lecithin, natural flavor; contains soy). Butter-flavour sprays often add milk: the PAM Buttercoat foodservice spec sheet (Conagra Foodservice: natural butter flavor; contains milk, soy) and the Giant and Stop & Shop store-brand butter sprays (natural flavors (milk); contains milk, soy). Which spray a kitchen buys is kitchen practice, so the record carries soy only (lead ruling and owner direction 2026-12-11)."},
     {
       "id": "cooking_wine",
       "name": "Cooking wine",
@@ -623,9 +623,9 @@
       "id": "cornbread",
       "name": "Cornbread",
       "classes": ["gluten", "dairy", "egg", "animal_product"],
-      "mayContain": ["tree_nut", "soy", "meat", "pork"],
+      "mayContain": ["tree_nut", "soy"],
       "dish": {"id": "cornbread"},
-      "notes": "Most recipes mix wheat flour with cornmeal, buttermilk and egg. Jiffy mix contains lard, and skillet cornbread is often baked in bacon drippings, so pork is a may-contain. Krusteaz Honey Cornbread mix lists soybean oil and says it may contain tree nuts."
+      "notes": "Most recipes mix wheat flour with cornmeal, buttermilk and egg. Jiffy mix contains lard, and skillet cornbread is often baked in bacon drippings. Which fat the kitchen's product uses is kitchen practice, so it is no may-contain (owner direction 2026-12-11). Krusteaz Honey Cornbread mix lists soybean oil and says it may contain tree nuts."
     },
     {"id": "corned_beef", "name": "Corned beef", "classes": ["meat", "beef", "animal_product"]},
     {"id": "cornmeal", "name": "Cornmeal", "classes": []},
@@ -831,8 +831,7 @@
       "id": "flour_tortilla",
       "name": "Flour tortilla",
       "classes": ["gluten"],
-      "mayContain": ["dairy", "meat", "pork", "animal_product"],
-      "notes": "Made with shortening, oil or lard, and a kitchen cannot tell which tortilla it bought. Lard tortillas are sold to US restaurants: Cardona Foods recalled flour tortillas sold to a Texas restaurant chain for undeclared lard and milk (whey) (FDA recall F-1155-2024), and Caramelo and Yoli Tortilleria make theirs with pork fat (America's Test Kitchen, 2025). Mass-market brands say no lard. So pork, meat and dairy are may-contains, whatever fat the dish lists."
+      "notes": "Wheat flour, fat, water and salt. The fat depends on the brand the kitchen buys: mass-market brands say shortening or oil, and some sell lard tortillas to US restaurants (FDA recall F-1155-2024, lard and whey; America's Test Kitchen, 2025). That is kitchen practice, not the dish, so the record carries no pork, meat or dairy, and the standing line covers it (owner direction 2026-12-11)."
     },
     {"id": "focaccia", "name": "Focaccia", "classes": ["gluten"]},
     {"id": "french_fried_onions", "name": "French fried onions", "classes": ["gluten"]},
@@ -841,9 +840,9 @@
       "name": "French fries",
       "classes": [],
       "equipment": ["fryer"],
-      "mayContain": ["gluten", "dairy", "peanut", "meat", "beef", "animal_product"],
+      "mayContain": ["gluten", "peanut"],
       "dish": {"id": "french-fries"},
-      "notes": "Some restaurant fries are coated with wheat batter (McCain SureCrisp Max; McDonald's US fries list wheat), while the big clear-coat lines use rice flour and starch (Lamb Weston Stealth, Simplot Conquest), so gluten is a may-contain. Some chains add beef flavor (wheat, milk and beef) and some fry in peanut oil; the dish french-fries lists both under sometimes, and this record carries them."
+      "notes": "Some restaurant fries are coated with wheat batter (McCain SureCrisp Max; McDonald's US fries list wheat), while the big clear-coat lines use rice flour and starch (Lamb Weston Stealth, Simplot Conquest), so gluten is a may-contain. Some chains fry in peanut oil (the dish lists it under sometimes). Beef flavor or tallow at some chains is kitchen practice, not the dish: the dish checks both absent and the standing line covers it (owner direction 2026-12-11)."
     },
     {"id": "fresh_pasta", "name": "Fresh pasta", "classes": ["gluten", "egg", "animal_product"], "notes": "Fresh pasta is made with egg."},
     {
@@ -1324,10 +1323,9 @@
     {
       "id": "mexican_rice",
       "name": "Mexican rice",
-      "classes": ["gluten", "dairy", "soy", "poultry", "animal_product"],
-      "mayContain": ["meat", "pork"],
+      "classes": [],
       "dish": {"id": "mexican-rice"},
-      "notes": "Restaurant Mexican rice: rice fried in oil, cooked with tomato and chicken or tomato bouillon (Knorr), which carries chicken, wheat, soy and milk; some cook it in lard. List it as a plate side."
+      "notes": "Rice fried in oil and cooked with tomato, onion and garlic. Many kitchens add chicken or tomato bouillon or cook in lard; that is kitchen practice, not the dish, so the dish checks them absent and the standing line covers it (owner direction 2026-12-11). List it as a plate side."
     },
     {"id": "milk", "name": "Milk", "classes": ["dairy", "animal_product"]},
     {"id": "milk_chocolate", "name": "Milk chocolate", "classes": ["dairy", "soy", "animal_product"], "notes": "Milk solids; soy lecithin."},
@@ -1361,15 +1359,13 @@
       "name": "Mojo",
       "classes": [],
       "base": true,
-      "mayContain": ["meat", "pork", "animal_product"],
-      "notes": "Cuban sour-orange and garlic sauce. Most restaurants make it with olive oil; some cooks use lard, so pork is a may-contain."
+      "notes": "Cuban sour-orange and garlic sauce. Most restaurants make it with olive oil; some cooks use lard. Which fat the kitchen's product uses is kitchen practice, so it is no may-contain (owner direction 2026-12-11)."
     },
     {
       "id": "mojo_dip",
       "name": "Mojo dip",
       "classes": [],
-      "mayContain": ["meat", "pork", "animal_product"],
-      "notes": "Mojo served in a cup on the side for dipping. The same sauce as mojo, so lard is a may-contain; it is not cooked in, so a diner can leave it off. No dish names it yet: no US menu read shows it beside tostones."
+      "notes": "Mojo served in a cup on the side for dipping. The same sauce as mojo, so the same holds for lard; it is not cooked in, so a diner can leave it off. No dish names it yet: no US menu read shows it beside tostones."
     },
     {"id": "molasses", "name": "Molasses", "classes": []},
     {
@@ -1392,10 +1388,11 @@
     {
       "id": "muhammara",
       "name": "Muhammara",
-      "classes": ["tree_nut"],
+      "classes": ["gluten", "tree_nut"],
+      "mayContain": ["dairy", "egg", "soy", "sesame", "animal_product", "animal_rennet"],
       "base": true,
       "dish": {"id": "muhammara", "without": ["pita"]},
-      "notes": "Walnuts and red peppers. Many recipes thicken it with breadcrumbs (Wikipedia, Muhammara; Love and Lemons); whether US restaurants do waits on the allergen reviewer, so the dish does not list them and this record, its twin, carries no gluten."
+      "notes": "Walnuts, red peppers and breadcrumbs (Wikipedia, Muhammara; Love and Lemons). Breadcrumbs are part of the dish, so the dish lists them (lead ruling 2026-12-11); the may-contains are the crumbs'."
     },
     {"id": "mung_bean", "name": "Mung bean", "classes": []},
     {"id": "mushroom", "name": "Mushroom", "classes": []},
@@ -1532,7 +1529,7 @@
       "classes": ["gluten", "alcohol"],
       "base": true,
       "equipment": ["fryer"],
-      "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell. Brazilian feira recipes shorten it with lard, but no US pastel shop or US-sold dough label found says so, so it carries no lard may-contain (finding F-0445 lists the search; README, lard_tortilla)."
+      "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell. Brazilian feira recipes shorten it with lard, but no US pastel shop or US-sold dough label found says so, so it carries no lard may-contain (finding F-0445 lists the search; README, ingredientRules)."
     },
     {"id": "pastrami", "name": "Pastrami", "classes": ["meat", "beef", "animal_product"]},
     {
@@ -1596,8 +1593,8 @@
       "name": "Pie crust",
       "classes": ["gluten", "dairy", "animal_product"],
       "base": true,
-      "mayContain": ["meat", "pork", "soy"],
-      "notes": "Butter or shortening crust. Refrigerated crusts (Pillsbury) and some scratch crusts use lard, so pork is a may-contain. Bought frozen shells can list soy flour (Chef Pierre)."
+      "mayContain": ["soy"],
+      "notes": "Butter or shortening crust. Refrigerated crusts (Pillsbury) and some scratch crusts use lard. Which fat the kitchen's product uses is kitchen practice, so it is no may-contain (owner direction 2026-12-11). Bought frozen shells can list soy flour (Chef Pierre)."
     },
     {
       "id": "piloncillo",
@@ -1731,8 +1728,8 @@
       "id": "red_bean_paste",
       "name": "Red bean paste",
       "classes": [],
-      "mayContain": ["dairy", "meat", "pork", "animal_product", "peanut"],
-      "notes": "Sweet red bean paste. US grocery labels read: Wangzhihe (sugar, red bean, water), Akebono (red beans, sugar, water) and Sankio (adds rapeseed and peanut oil; allergens: contains peanut oil), so peanut is a may-contain. Traditional Chinese bakery paste is fried in lard or butter (China Sichuan Food recipe); no US label read lists an animal fat, and the a2 reviewer decides whether those may-contains stay."
+      "mayContain": ["peanut"],
+      "notes": "Sweet red bean paste. US grocery labels read: Wangzhihe (sugar, red bean, water), Akebono (red beans, sugar, water) and Sankio (adds rapeseed and peanut oil; allergens: contains peanut oil), so peanut is a may-contain. Some bakeries fry their own paste in lard or butter (China Sichuan Food recipe), but no US label read lists an animal fat, so the record carries none."
     },
     {
       "id": "red_curry_paste",
@@ -1753,10 +1750,9 @@
     {
       "id": "refried_beans",
       "name": "Refried beans",
-      "classes": ["meat", "pork", "animal_product"],
-      "mayContain": ["gluten", "dairy", "soy", "poultry"],
+      "classes": [],
       "dish": {"id": "refried-beans", "without": ["cheddar"]},
-      "notes": "Lard is traditional and common in US Mexican restaurants. Some kitchens cook the beans with chicken broth or bouillon (America's Test Kitchen; restaurant-style copycat recipes; Salvadoran frijoles for pupusas, Flourish with G)."
+      "notes": "Mashed pinto beans fried in fat. Lard is traditional and many US kitchens use it or add chicken bouillon (America's Test Kitchen; restaurant-style copycat recipes; Flourish with G); others use oil. That is kitchen practice, not the dish, so the dish checks lard and bouillon absent and the standing line covers it (owner direction 2026-12-11)."
     },
     {
       "id": "relajo",

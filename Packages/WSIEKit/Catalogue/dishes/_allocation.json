@@ -27,6 +27,10 @@
     "name": "Breakfast burrito"
    },
    {
+    "id": "veggie-breakfast-burrito",
+    "name": "Egg and veggie breakfast burrito"
+   },
+   {
     "id": "bacon-egg-and-cheese",
     "name": "Bacon, egg and cheese sandwich"
    },

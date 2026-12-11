@@ -358,8 +358,8 @@ VERDICTS = ("absent", "some kitchens", "typically contains", "unsure")
 
 
 def sample_cells(dishes, led, drafts):
-    """Absent cells of dishes ready to ship: approved, or passed at their current facts by their newest panel run
-    under a judge prompt that still covers them (led: the ledger as dish_check loads it). With drafts, every dish
+    """Absent cells of dishes a panel pass vouches for: approved, or passed at their current facts by their newest
+    panel run under a judge prompt that still covers them (led: the ledger as dish_check loads it). With drafts, every dish
     without an open finding (for a trial sheet before approvals exist)."""
     open_dishes = {f["dish"] for f in led["findings"] if f["status"] == "open"}
     cells = []

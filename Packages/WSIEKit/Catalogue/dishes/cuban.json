@@ -589,6 +589,8 @@
     "panel": null
    },
    "claims": [
+    "vegetarian",
+    "vegan",
     "gluten_free",
     "dairy_free",
     "egg_free",
@@ -596,7 +598,9 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ]
   },
   {

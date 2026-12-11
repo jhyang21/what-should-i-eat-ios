@@ -1145,31 +1145,21 @@
     "vegetable_stock",
     "salt"
    ],
-   "sometimes": [
-    "chicken_stock"
-   ],
+   "sometimes": [],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [
-    {
-     "remove": [
-      "chicken_stock"
-     ],
-     "ask": "kitchen_version",
-     "note": "US Lebanese kitchens label lentil soup vegan.",
-     "sources": [
-      "Ya Hala Restaurant, Portland, OR: https://yahalarestaurant.com/menu: 'Lentil Soup (VG, GF)'",
-      "Aladdin's Eatery (chain), Westerville, OH: https://aladdins.com/menu/lentil/: 'Lentil' soup, labelled Vegan"
-     ]
-    }
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_stock"
    ],
-   "absentChecked": [],
    "claims": [
+    "vegetarian",
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "lentil soup",
@@ -2067,6 +2057,7 @@
    "ingredients": [
     "bell_pepper",
     "walnut",
+    "plain_breadcrumbs",
     "pomegranate_molasses",
     "olive_oil",
     "garlic",
@@ -2084,9 +2075,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "halal",

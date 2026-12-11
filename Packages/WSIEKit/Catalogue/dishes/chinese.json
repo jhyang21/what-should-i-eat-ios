@@ -1989,25 +1989,33 @@
     "sesame_seed"
    ],
    "sometimes": [
-    "lard",
     "soy_sauce"
    ],
    "mayContain": [
-    "egg"
+    "egg",
+    "animal_product"
    ],
    "crossContact": [
     "dairy",
     "fish",
     "shellfish",
     "poultry",
-    "beef"
+    "beef",
+    "meat",
+    "pork"
    ],
    "equipment": [
     "fryer"
    ],
    "adaptable": [],
-   "absentChecked": [],
-   "claims": [],
+   "absentChecked": [
+    "lard"
+   ],
+   "claims": [
+    "vegetarian",
+    "halal",
+    "kosher"
+   ],
    "search": {
     "term": "scallion pancake",
     "alt": [
@@ -2166,19 +2174,23 @@
     "cilantro",
     "sesame_seed"
    ],
-   "sometimes": [
-    "chicken_bouillon"
-   ],
+   "sometimes": [],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_bouillon"
+   ],
    "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "cucumber salad",
@@ -2253,7 +2265,11 @@
     "fish",
     "soy",
     "poultry",
-    "beef"
+    "beef",
+    "dairy",
+    "meat",
+    "pork",
+    "animal_product"
    ],
    "equipment": [
     "fryer"
@@ -2262,7 +2278,12 @@
    "absentChecked": [
     "vanilla_extract"
    ],
-   "claims": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "halal",
+    "kosher"
+   ],
    "search": {
     "term": "sesame balls",
     "alt": [

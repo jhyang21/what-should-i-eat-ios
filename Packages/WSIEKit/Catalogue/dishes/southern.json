@@ -386,8 +386,6 @@
     "black_pepper"
    ],
    "sometimes": [
-    "chicken_stock",
-    "bacon_fat",
     "parmesan",
     "egg"
    ],
@@ -395,12 +393,21 @@
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock",
+    "bacon_fat",
+    "lard"
+   ],
    "claims": [
+    "vegetarian",
+    "gluten_free",
+    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "cheese grits",
@@ -624,9 +631,12 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free"
+    "sesame_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "cornbread",
@@ -1206,15 +1216,23 @@
     "shellfish",
     "soy",
     "poultry",
-    "beef"
+    "beef",
+    "meat",
+    "pork"
    ],
    "equipment": [
     "fryer"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard",
+    "bacon_fat"
+   ],
    "claims": [
-    "sesame_free"
+    "vegetarian",
+    "sesame_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "fried okra",
@@ -1233,7 +1251,6 @@
     "panel": null
    },
    "sometimes": [
-    "lard",
     "peanut_oil"
    ]
   },
@@ -1865,10 +1882,12 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "kosher"
    ],
    "search": {
     "term": "peach cobbler",
@@ -1949,8 +1968,10 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
     "fish_free",
-    "shellfish_free"
+    "shellfish_free",
+    "kosher"
    ],
    "search": {
     "term": "pecan pie",
