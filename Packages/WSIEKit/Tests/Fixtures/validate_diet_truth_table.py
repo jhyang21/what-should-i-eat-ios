@@ -27,6 +27,7 @@ import re
 import sys
 import unicodedata
 from collections import Counter
+from itertools import groupby
 
 # This script imports nothing from recompute_diet_truth_table.py, and that
 # script imports nothing from this one: each carries its own reading of the
@@ -147,27 +148,39 @@ def lookup(synonyms, wrappers, typed):
 
 
 def entry_parts(synonyms, wrappers, separators, typed):
-    """Spec steps 1 to 3: [(part, entry, text)], part as the notice quotes it, entry and text as lookup gives them.
+    """Spec steps 0 to 3: [(part, entry, text)], part as the notice quotes it, entry and text as lookup gives them.
 
-    The whole entry is looked up first; only on a miss is it cut at the
-    separators (ASCII case ignored, a space matching any White_Space run).
-    A part also peels the word separators ("and", "or") as prefixes and
-    suffixes. Parts that fold to nothing, to a bare wrapper word or to a bare
-    separator word are dropped. With none left, or with every part under the
-    floors, the entry stays whole."""
+    Format characters (Cf) leave the entry first. The whole entry is looked up
+    first; only on a miss is it cut at the separators (ASCII case ignored, a
+    space matching any White_Space run). A part also peels the word separators
+    ("and", "or") as prefixes and suffixes. Parts that fold to nothing, to a
+    bare wrapper word or to a bare separator word are dropped; with none left
+    the entry stays whole. A part is short when it misses with a peeled text
+    under 3 scalars; each run of consecutive short parts is put back together
+    as typed, separators and all, and looked up again uncut."""
+    typed = "".join(ch for ch in typed if unicodedata.category(ch) != "Cf")
     entry, text = lookup(synonyms, wrappers, typed)
     if entry is None:
         alternatives = [re.escape(s).replace(r"\ ", WS_RUN.pattern)
-                        for s in sorted(separators, key=len, reverse=True)]
+                        for s in separators]
         separator_words = [s.strip(" ") for s in separators if s.startswith(" ")]
         part_wrappers = {"prefixes": wrappers["prefixes"] + separator_words,
                          "suffixes": wrappers["suffixes"] + separator_words}
-        bare = {""} | set(part_wrappers["prefixes"]) | {w[1:] if w[:1] == "-" else w
-                                                        for w in part_wrappers["suffixes"]}
-        pieces = re.split("|".join(alternatives), typed, flags=re.ASCII | re.IGNORECASE)
-        kept = [(trim_ends(p), *lookup(synonyms, part_wrappers, p)) for p in pieces if fold(p) not in bare]
-        if any(hit is not None or len(peeled) >= 3 for _, hit, peeled in kept):
-            return kept
+        bare = {""} | set(part_wrappers["prefixes"]) | {w.removeprefix("-") for w in part_wrappers["suffixes"]}
+        cuts = [m.span() for m in re.finditer("|".join(alternatives), typed, flags=re.ASCII | re.IGNORECASE)]
+        edges = [0, *(x for cut in cuts for x in cut), len(typed)]
+        spans = [s for s in zip(edges[0::2], edges[1::2]) if fold(typed[s[0]:s[1]]) not in bare]
+
+        def look(start, end):
+            return (trim_ends(typed[start:end]), *lookup(synonyms, part_wrappers, typed[start:end]))
+
+        out = []
+        looked = [(span, look(*span)) for span in spans]
+        for short, group in groupby(looked, key=lambda x: x[1][1] is None and len(x[1][2]) < 3):
+            group = list(group)
+            out += [look(group[0][0][0], group[-1][0][1])] if short else [result for _, result in group]
+        if out:
+            return out
     return [(trim_ends(typed), entry, text)]
 
 
@@ -479,12 +492,18 @@ def check_separators_fixture(table, shipped_data):
     # separator would still resolve whole; but each part of a longer list
     # would cut it apart. The catalogue lint keeps separators out; so does this.
     wrappers = shipped_data.get("wrappers") if isinstance(shipped_data.get("wrappers"), dict) else {}
-    held = [e["term"] for e in shipped_data["synonyms"]]
-    held += [w for k in WRAPPER_LISTS if kind_ok(wrappers.get(k), STRS) for w in wrappers[k]]
-    for text in held:
+    terms = [e["term"] for e in shipped_data["synonyms"]]
+    wrapper_words = [w for k in WRAPPER_LISTS if kind_ok(wrappers.get(k), STRS) for w in wrappers[k]]
+    for text in terms + wrapper_words:
         for s in fixture:
             if s in text:
                 err("synonyms.json", f"{text!r} holds the separator {s!r}")
+    # A list part that folds to a bare wrapper or separator word is dropped
+    # before any lookup, so a term equal to one would do nothing inside a list.
+    bare = {s.strip(" ") for s in fixture} | {w.removeprefix("-") for w in wrapper_words}
+    for term in terms:
+        if term in bare:
+            err("synonyms.json", f"term {term!r} is a bare wrapper or separator word")
     return ok
 
 
@@ -641,6 +660,9 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
             order_keys.append((group, vocab.presets.index(n["from"])))
     if order_keys != sorted(order_keys):
         err(where, "notices out of order (restriction, cross-contact, adaptable, miss)")
+    quoted = [n.get("entry") for n in expect["notices"] if isinstance(n, dict) and n.get("key") == "customMiss"]
+    if quoted != list(dict.fromkeys(missing_parts)):
+        err(where, "customMiss notices are not one per distinct missing part, in entry and part order")
 
 
 def check_filter_row(where, dish, row, vocab, texts, words, session):

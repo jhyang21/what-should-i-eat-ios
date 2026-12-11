@@ -31,22 +31,26 @@ runs the filter, and compares:
   item gives the removed ingredient and its note.
 - `disclosures`: keys into `texts`, plus `customDisclosure` (from
   `enums.json`), in the order shown.
-- `customRejected` (when present): entries rejected at input: the whole
-  entry falls under the length floors. They are not active.
+- `customRejected` (when present): entries rejected at input: every result
+  of the entry falls under the length floors. They are not active.
 
 An entry that misses whole may be a list ("dairy, eggs"); custom entries
 step 3 cuts it into parts, and each part also peels the separator words
-("peanuts and/or tree nuts" gives both terms). Each part acts under the
-entry's own label, and a missing part gives a `customMiss` notice that quotes
-that part. When every part is rejected ("PB&J"), the entry goes on whole.
+("peanuts and/or tree nuts" gives both terms). Consecutive parts too short to
+act join back into one part ("PB&J, durian" gives "PB&J" and "durian").
+Each result acts under the entry's own label, and a missing result gives a
+`customMiss` notice that quotes it; a text that two results share gets one
+notice. Step 0 removes format characters (U+200B and the like) before any
+other step.
 
 Rows with an `entry` and no dish (ids `EC`) test `Engine.checkEntry`, which the
 restrictions screen calls when the user enters an entry (custom entries
 step 7). A test calls it on the entry, with no session, and compares
-`expect.parts`, one item per part in order, each with `part` (the part as
-typed, White_Space trimmed; the whole entry unless a cut was kept) and one of
+`expect.parts`, one item per result in order, each with `part` (the result's
+range of the entry as typed, format characters removed, White_Space trimmed)
+and one of
 `{entryCheck: recognised, term}` (the `synonyms.json` term matched),
-`{entryCheck: notRecognised, notice}` (the custom miss text, quoting the part)
+`{entryCheck: notRecognised, notice}` (the custom miss text, quoting the result)
 or `{entryCheck: rejected}`. The filter must resolve each custom entry in the
 dish rows the same way.
 

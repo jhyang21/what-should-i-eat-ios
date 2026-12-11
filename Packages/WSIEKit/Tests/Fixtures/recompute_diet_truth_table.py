@@ -119,16 +119,16 @@ def separator_end(typed, at, sep):
 
 
 def split_parts(typed, separators):
-    """Custom entries step 3: the entry as typed, cut at every separator, left to right."""
-    parts, start, i = [], 0, 0
+    """Custom entries step 3: the (start, end) spans of the parts, cut at every separator, left to right."""
+    spans, start, i = [], 0, 0
     while i < len(typed):
         end = max((separator_end(typed, i, s) for s in separators), default=-1)
         if end > i:
-            parts.append(typed[start:i])
+            spans.append((start, i))
             start = i = end
         else:
             i += 1
-    return parts + [typed[start:]]
+    return spans + [(start, len(typed))]
 
 
 def string_lists_ok(data, keys):
@@ -239,27 +239,51 @@ def resolve(words, typed):
     return None, last
 
 
+def without_format(typed):
+    """The entry as typed with every format character (general category Cf) removed: custom entries step 0."""
+    return "".join(ch for ch in typed if unicodedata.category(ch) != "Cf")
+
+
 def shown(typed):
     """The entry or part as typed, White_Space trimmed at both ends: what the miss notice quotes."""
     return typed.strip("".join(WHITE_SPACE))
 
 
 def resolve_entry(words, typed):
-    """Steps 1 and 2, then step 3 on a miss: [(shown, hit, text)], one item per part.
+    """Custom entries steps 0 to 3: [(shown, hit, text)], one item per result.
 
     Each part also peels the word separators as prefixes and suffixes. A part
     that folds to nothing or to a lone wrapper or separator word is dropped;
-    with no part left, or every part rejected, the entry stays whole."""
+    with no part left the entry stays whole. A part is short when it misses
+    with a peeled text under 3 scalars; each run of consecutive short parts
+    is joined into one result, from its first part's start to its last
+    part's end, and checked again without a cut."""
+    typed = without_format(typed)
     synonyms, wrappers, separators = words
     hit, text = resolve(words, typed)
     if hit is None:
         seps = [s.strip(" ") for s in separators if s.startswith(" ")]
         peels = {"prefixes": wrappers["prefixes"] + seps, "suffixes": wrappers["suffixes"] + seps}
         lone = set(peels["prefixes"]) | {s.removeprefix("-") for s in peels["suffixes"]}
-        parts = [(shown(p), *resolve((synonyms, peels, separators), p))
-                 for p in split_parts(typed, separators) if (f := fold(p)) and f not in lone]
-        if any(h is not None or len(t) >= 3 for _, h, t in parts):
-            return parts
+        spans = [(a, b) for a, b in split_parts(typed, separators)
+                 if (f := fold(typed[a:b])) and f not in lone]
+        if spans:
+            def check(a, b):
+                return (shown(typed[a:b]), *resolve((synonyms, peels, separators), typed[a:b]))
+
+            results = [check(a, b) for a, b in spans]
+            short = [h is None and len(t) < 3 for _, h, t in results] + [False]
+            out, run_start = [], None
+            for n, (a, b) in enumerate(spans):
+                if not short[n]:
+                    out.append(results[n])
+                    continue
+                if run_start is None:
+                    run_start = a
+                if not short[n + 1]:
+                    out.append(check(run_start, b))
+                    run_start = None
+            return out
     return [(shown(typed), hit, text)]
 
 
@@ -365,10 +389,12 @@ def evaluate(v, texts, words, dish, session):
             brought = v.brings(a["remove"]) if a["remove"] in v.ing else set()
             if any(st[c] == "adaptable" and c in excluded for c in brought):
                 notices.append({"key": "adaptableNote", "remove": a["remove"], "text": a["note"]})
+        quoted = []
         for item in active:
-            if item["kind"] == "miss":
-                notices.append({"key": "customMiss", "entry": item["shown"],
-                                "text": texts["customMiss"].replace("{entry}", item["shown"])})
+            if item["kind"] == "miss" and item["shown"] not in quoted:
+                quoted.append(item["shown"])
+        notices += [{"key": "customMiss", "entry": q, "text": texts["customMiss"].replace("{entry}", q)}
+                    for q in quoted]
 
     disclosures = []
     disc_key = {t: k for k, t in texts.items() if k.startswith("disclosure.")}

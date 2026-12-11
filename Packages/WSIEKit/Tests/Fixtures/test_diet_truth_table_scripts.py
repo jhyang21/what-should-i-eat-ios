@@ -189,6 +189,24 @@ FAULTS = [
     ("format_char_kept", "recompute", lambda t: row(t, "CU108")["expect"].update(
         passes=True, failedBy=[], statuses={}, notices=[{"key": "customMiss", "entry": "pea\u200bnuts",
         "text": t["texts"]["customMiss"].replace("{entry}", "pea\u200bnuts")}]), "CU108: passes"),
+    # Short runs join, format characters leave first, one notice per text (custom entries steps 0 and 3).
+    ("short_run_not_joined", "validate", lambda t: row(t, "EC39").update(expect={"parts": [
+        {"part": "PB", "entryCheck": "rejected"}, {"part": "J", "entryCheck": "rejected"},
+        {"part": "durian", "entryCheck": "notRecognised",
+         "notice": t["texts"]["customMiss"].replace("{entry}", "durian")}]}), "row EC39: entry check"),
+    ("short_run_not_joined", "recompute", lambda t: row(t, "CU110")["expect"].update(
+        passes=True, failedBy=[], notices=[{"key": "customMiss", "entry": "durian",
+        "text": t["texts"]["customMiss"].replace("{entry}", "durian")}]), "CU110: passes"),
+    ("format_char_cut_late", "validate", lambda t: row(t, "EC45").update(expect={"parts": [
+        {"part": "peanuts and eggs", "entryCheck": "notRecognised",
+         "notice": t["texts"]["customMiss"].replace("{entry}", "peanuts and eggs")}]}), "row EC45: entry check"),
+    ("format_char_cut_late", "recompute", lambda t: row(t, "CU113")["expect"].update(
+        passes=True, failedBy=[], notices=[{"key": "customMiss", "entry": "peanuts and eggs",
+        "text": t["texts"]["customMiss"].replace("{entry}", "peanuts and eggs")}]), "CU113: passes"),
+    ("repeated_notice", "validate", lambda t: row(t, "CU114")["expect"]["notices"].append(
+        dict(row(t, "CU114")["expect"]["notices"][0])), "not one per distinct missing part"),
+    ("repeated_notice", "recompute", lambda t: row(t, "CU114")["expect"]["notices"].append(
+        dict(row(t, "CU114")["expect"]["notices"][0])), "CU114: notices"),
 ]
 
 
@@ -226,6 +244,9 @@ SYNONYM_CASES = [
     ("separator_in_term", "validate", None, lambda s: s["synonyms"].append(
         {"term": "mac and cheese", "ingredients": [], "classes": ["dairy", "gluten"]}), 1,
      "'mac and cheese' holds the separator ' and '", None),
+    ("term_is_separator_word", "validate", None, lambda s: s["synonyms"].append(
+        {"term": "or", "ingredients": [], "classes": ["gluten"]}), 1, "term 'or' is a bare wrapper or separator word",
+     None),
 ]
 
 # (name, script, change): the script must exit 0.
