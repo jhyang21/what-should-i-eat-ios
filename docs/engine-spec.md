@@ -10,7 +10,7 @@ Source files: `Packages/WSIEKit/Catalogue/dishes/<cuisine>.json`, `enums.json`, 
 
 Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 20–30 dishes; Tier B = 12 × 8–12. Coverage tests, not headcount, guard breadth:
 
-- every meal slot × each of {vegetarian, vegan, gluten-free} has ≥ 12 eligible dishes
+- every meal slot × each of {vegetarian, vegan, gluten-free} has ≥ 12 eligible food dishes: drinks never count; mains, sides and snacks count (in the afternoon, sides, snacks and desserts), each passing strictly or *adaptable* ("Ask without"). The floor, the counted courses and any one-cell exception (a lower floor with an owner and the condition that removes it) live in `enums.json` → `coverage`
 - every slot has ≥ 6 cuisines
 - every Tier A cuisine has ≥ 3 food formats (`drink` not counted), and dishes at price ≤ 2 and ≥ 3
 

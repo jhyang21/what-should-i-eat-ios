@@ -60,6 +60,10 @@ VOCAB_SHAPES = {
         "attributes": [{"id": str, "min": int, "max": int, "scale": str}, ...],
         "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}, ...],
         "asks": [{"id": str, "means": str, "allowsBase": bool, "minSources": int, "manyItems": bool}, ...],
+        "coverage": {"floor": int, "floorPresets": [str, ...], "counts": [str, ...], "slotCounts": {str: [str, ...]},
+                     "cuisinesPerSlot": int, "tierAFormats": int,
+                     "exceptions": [{"slot": str, "preset": str, "floor": int, "owner": str, "condition": str,
+                                     "why": str}]},
         "restrictions": [{"id": str, "label": str, "excludes": [str, ...], "?excludesTogether": [[str]],
                           "adaptableAllowed": bool, "allergy": bool, "searchQualifier": (str, None), "disclosure": str,
                           "?notices": [{"class": str, "text": str}], "?note": str}, ...]},
@@ -1472,26 +1476,56 @@ def similarity(a, b):
             + jaccard(a["proteins"], b["proteins"])) / 4
 
 
-def coverage(dishes, emit=print):
+def coverage(dishes, emit=print, cov=None):
+    """Spec "Coverage tests"; the numbers, counted courses and exceptions come from enums.json coverage (cov replaces
+    it in the self-test). A slot x preset cell counts the food dishes of the slot's counted courses that pass the
+    preset strictly or ask without it; other food courses show apart and drinks never count. An exception lowers one
+    cell's floor and is a ratchet: the cell fails below it, above it (raise it) and once it reaches the floor (delete
+    it)."""
+    cov = cov or E["coverage"]
     ds = [d for _, d in dishes]
     fails = 0
+    floor, exc = cov["floor"], {(x["slot"], x["preset"]): x for x in cov["exceptions"]}
+    inslot = {s: [d for d in ds if d["slots"].get(s, 0) >= SLOT_MIN] for s in SLOTS}
     emit(f"\nCOVERAGE over {len(ds)} dishes (diets counted as if approved; slot counts at weight >= {SLOT_MIN})")
-    emit("slot        all  vegetarian(+ask)  vegan(+ask)  gluten_free  cuisines")
+    emit("slot        all  food  drinks  cuisines")
     for s in SLOTS:
-        inslot = [d for d in ds if d["slots"].get(s, 0) >= SLOT_MIN]
-        row = [len(inslot)]
-        for p in ("vegetarian", "vegan", "gluten_free"):
-            strict = sum(eligible(d, p) for d in inslot)
-            asks = sum(ask_without(d, p) is not None for d in inslot)
-            row.append((strict, asks))
-            if strict < 12:
-                fails += 1
-                emit(f"FAIL {s} x {p}: {strict} eligible dishes, need 12")
-        cus = len({d["cuisines"][0] for d in inslot})
-        if cus < 6:
+        food = sum(d["course"] != "drink" for d in inslot[s])
+        cus = len({d["cuisines"][0] for d in inslot[s]})
+        emit(f"{s:<10} {len(inslot[s]):>4}  {food:>4}  {len(inslot[s]) - food:>6}  {cus:>8}")
+        if cus < cov["cuisinesPerSlot"]:
             fails += 1
-            emit(f"FAIL {s}: {cus} cuisines, need 6")
-        emit(f"{s:<10} {row[0]:>4}  {row[1][0]:>6} (+{row[1][1]})     {row[2][0]:>4} (+{row[2][1]})  {row[3][0]:>6}       {cus:>3}")
+            emit(f"FAIL {s}: {cus} cuisines, need {cov['cuisinesPerSlot']}")
+    counted = {s: set(cov["slotCounts"].get(s, cov["counts"])) for s in SLOTS}
+    emit(f"\nfood dishes per preset: strict+ask counted | apart (courses not counted in the slot). Counted: "
+         f"{', '.join(cov['counts'])}" + "".join(f"; {s}: {', '.join(cs)}" for s, cs in sorted(cov["slotCounts"].items()))
+         + f". Floor {floor} for presets marked *; ~ marks an exception.")
+    emit(f"{'preset':<16}" + "".join(f"{s:>14}" for s in SLOTS) + "  total")
+    lines = []
+    for pid in PRESETS:
+        ok = {d["id"]: (eligible(d, pid), ask_without(d, pid) is not None) for d in ds if d["course"] != "drink"}
+        row = f"{pid + (' *' if pid in cov['floorPresets'] else ''):<16}"
+        for s in SLOTS:
+            mine = [(d["course"] in counted[s], *ok[d["id"]]) for d in inslot[s] if d["id"] in ok]
+            strict = sum(c and st for c, st, _ in mine)
+            asks = sum(c and a for c, _, a in mine)
+            apart = sum(not c and (st or a) for c, st, a in mine)
+            row += f"{strict:>6}+{asks:<3}|{apart:<2}" + ("~" if (s, pid) in exc else " ")
+            if pid not in cov["floorPresets"]:
+                continue
+            n, x = strict + asks, exc.get((s, pid))
+            need = x["floor"] if x else floor
+            if n < need:
+                lines.append(f"FAIL {s} x {pid}: {n} food dishes counted, need {need}"
+                             + (" (exception floor)" if x else ""))
+            elif x and n >= floor:
+                lines.append(f"FAIL {s} x {pid}: stale exception: {n} counted reaches the floor {floor}; delete it")
+            elif x and n > need:
+                lines.append(f"FAIL {s} x {pid}: {n} counted, above the exception floor {need}; raise it to {n}")
+        emit(row + f"{sum(st or a for st, a in ok.values()):>6}")
+    for ln in lines:
+        emit(ln)
+    fails += len(lines)
     for cid, c in sorted(CUISINES.items()):
         if c["tier"] != "A":
             continue
@@ -1499,9 +1533,10 @@ def coverage(dishes, emit=print):
         fm = len({d["format"] for d in mine} - {"drink"})
         lo = sum(d["attr"]["price"] <= 2 for d in mine)
         hi = sum(d["attr"]["price"] >= 3 for d in mine)
-        if fm < 3 or not lo or not hi:
+        if fm < cov["tierAFormats"] or not lo or not hi:
             fails += 1
-            emit(f"FAIL {cid}: {len(mine)} dishes, {fm} formats, {lo} at price <= 2, {hi} at price >= 3")
+            emit(f"FAIL {cid}: {len(mine)} dishes, {fm} formats (need {cov['tierAFormats']}), {lo} at price <= 2, "
+                 f"{hi} at price >= 3")
     # warnings
     by_cuisine = {}
     for d in ds:
@@ -2199,9 +2234,8 @@ TYPICAL = ("typical recipe", "confirm with the restaurant")
 # class of animal Jewish law forbids for kosher.
 BY_NAME = {"vegetarian": {"other_animal"}, "vegan": {"other_animal"}, "halal": {"other_animal"},
            "kosher": {"other_animal", "pork", "shellfish", "blood", "nonkosher_fish", "nonkosher_meat"}}
-# Names the checker reads by literal: the adaptable checks read vegetarian and vegan; the coverage tests read
-# vegetarian, vegan, gluten_free and the price attribute (a scale reaching 3); the temperature checks read temp.
-NEEDED_PRESETS = tuple(BY_NAME) + ("gluten_free",)
+# Names the checker reads by literal: the BY_NAME presets (the adaptable checks also read vegetarian and vegan);
+# the coverage tests read the price attribute (a scale reaching 3); the temperature checks read temp.
 NEEDED_ATTRS = {"temp": 0, "price": 3}  # attribute -> the highest value the checker compares against
 
 
@@ -2265,6 +2299,32 @@ def entry_rule_errors(syn_file, class_ids):
     return out
 
 
+def coverage_vocab_errors(e, presets):
+    """Checks on enums.json coverage: known presets, slots and food courses, and exceptions that lower one cell's
+    floor, each with an owner, a removal condition and a reason."""
+    cov = e["coverage"]
+    out, food, cells = [], set(e["courses"]) - {"drink"}, set()
+    for k in ("floor", "cuisinesPerSlot", "tierAFormats"):
+        if cov[k] < 1:
+            out.append(f"coverage {k}: must be at least 1")
+    out += [f"coverage floorPresets: unknown restriction {p}" for p in cov["floorPresets"] if p not in presets]
+    for where, cs in [("counts", cov["counts"])] + [(f"slotCounts {s}", cs) for s, cs in sorted(cov["slotCounts"].items())]:
+        if not set(cs) <= food:
+            out.append(f"coverage {where}: {', '.join(sorted(set(cs) - food))} is not a food course; drinks never count")
+    out += [f"coverage slotCounts {s}: unknown slot" for s in sorted(set(cov["slotCounts"]) - set(e["slots"]))]
+    for x in cov["exceptions"]:
+        cell = f"{x['slot']} x {x['preset']}"
+        if x["slot"] not in e["slots"] or x["preset"] not in cov["floorPresets"]:
+            out.append(f"coverage exception {cell}: unknown slot, or a preset with no floor")
+        if not 0 <= x["floor"] < cov["floor"]:
+            out.append(f"coverage exception {cell}: floor must be from 0 to below {cov['floor']}")
+        if cell in cells:
+            out.append(f"coverage exception {cell}: listed twice")
+        cells.add(cell)
+        out += [f"coverage exception {cell}: {k} is empty" for k in ("owner", "condition", "why") if not x[k].strip()]
+    return out
+
+
 def enum_errors(e, syn_file):
     """Checks on enums.json and synonyms.json. Every table the checker indexes by class must name known classes, so a
     bad vocabulary reports here instead of crashing a dish check."""
@@ -2281,12 +2341,12 @@ def enum_errors(e, syn_file):
             out.append(f"restriction {p['id']}: each excludesTogether entry is a pair of classes")
         if p["adaptableAllowed"] and p["allergy"]:
             out.append(f"restriction {p['id']}: an allergy never asks without; adaptableAllowed must be false")
-    for pid in NEEDED_PRESETS:
+    for pid, need in BY_NAME.items():
         if pid not in presets:
             out.append(f"restriction {pid}: missing")
-        elif BY_NAME.get(pid, set()) - set(presets[pid]["excludes"]):
-            out.append(f"restriction {pid}: must exclude {', '.join(sorted(BY_NAME[pid] - set(presets[pid]['excludes'])))} "
-                       "by name")
+        elif need - set(presets[pid]["excludes"]):
+            out.append(f"restriction {pid}: must exclude {', '.join(sorted(need - set(presets[pid]['excludes'])))} by name")
+    out += coverage_vocab_errors(e, presets)
     attrs = {a["id"]: a for a in e["attributes"]}
     for a, top in NEEDED_ATTRS.items():
         if a not in attrs:
@@ -2441,6 +2501,9 @@ def _first(files, name, key):
     return files[name][key][0]
 
 
+COV_X = {"slot": "dinner", "preset": "vegan", "floor": 1, "owner": "o", "condition": "c", "why": "w"}
+
+
 def vocab_file_bad():
     """Vocabulary edits the plain dish path must report (exit 1, the wanted line, no traceback): a wrong type, missing
     key, nested list, unknown key, repeated id, empty list or unreadable file in each vocabulary file, then faults of
@@ -2498,7 +2561,21 @@ def vocab_file_bad():
              "miss": 0})),
     ("cuisineMayContain american: unknown class", lambda v: v["enums.json"]["cuisineMayContain"].update(american=["x"])),
     ("crossContactNotice must hold {class}", lambda v: v["enums.json"].update(crossContactNotice="Shared fryer.")),
-    ("restriction gluten_free: missing", lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "gluten_free"))),
+    ("coverage floorPresets: unknown restriction gluten_free",
+     lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "gluten_free"))),
+    ("coverage slotCounts afternoon: drink is not a food course; drinks never count",
+     lambda v: v["enums.json"]["coverage"]["slotCounts"].update(afternoon=["side", "drink"])),
+    ("coverage counts: drink is not a food course", lambda v: v["enums.json"]["coverage"].update(counts=["main", "drink"])),
+    ("coverage slotCounts teatime: unknown slot", lambda v: v["enums.json"]["coverage"]["slotCounts"].update(teatime=["side"])),
+    ("coverage floor: must be at least 1", lambda v: v["enums.json"]["coverage"].update(floor=0)),
+    ("coverage exception dinner x halal: unknown slot, or a preset with no floor", lambda v: v["enums.json"]["coverage"][
+        "exceptions"].append(dict(COV_X, preset="halal"))),
+    ("coverage exception dinner x vegan: floor must be from 0 to below 12", lambda v: v["enums.json"]["coverage"][
+        "exceptions"].append(dict(COV_X, floor=12))),
+    ("coverage exception dinner x vegan: listed twice", lambda v: v["enums.json"]["coverage"]["exceptions"].extend(
+        [COV_X] * 2)),
+    ("coverage exception dinner x vegan: owner is empty", lambda v: v["enums.json"]["coverage"]["exceptions"].append(
+        dict(COV_X, owner=" "))),
     ("attribute price: missing", lambda v: v["enums.json"].update(
         attributes=[a for a in v["enums.json"]["attributes"] if a["id"] != "price"])),
     ("attribute price: the scale must reach 3", lambda v: next(
@@ -2911,6 +2988,45 @@ def runtime_files_test():
     return out
 
 
+def coverage_test():
+    """The floor counts food only, the slot's counted courses only, strict plus ask-without; an exception is a
+    ratchet. Each case lists the dishes in one slot and the words the slot's vegetarian line must hold (None: no line)."""
+    def dish(i, course, slot, base=GOOD):
+        d = copy.deepcopy(base)
+        _many(_set(["id"], f"cov-{i}"), _set(["course"], course), _set(["format"], "drink" if course == "drink" else "bowl"),
+              _set(["slots"], {slot: 1}))(d)
+        return "x", d
+    x0 = {"slot": "breakfast", "preset": "vegetarian", "floor": 2, "owner": "o", "condition": "c", "why": "w"}
+    cfg = dict(E["coverage"], floor=3, floorPresets=["vegetarian"], counts=["main", "side", "snack"],
+               slotCounts={"afternoon": ["side", "snack", "dessert"]}, exceptions=[])
+    asks = copy.deepcopy(GOOD)
+    GOOD_EXTRA["adaptable_bacon"](asks)
+    cases = [
+        ("drinks never count", cfg, [dish(i, "drink", "breakfast") for i in range(3)], "breakfast", "0 food dishes"),
+        ("mains count", cfg, [dish(i, "main", "breakfast") for i in range(3)], "breakfast", None),
+        ("an ask-without dish counts", cfg, [dish(i, "main", "breakfast", asks) for i in range(3)], "breakfast", None),
+        ("desserts do not count at breakfast", cfg, [dish(i, "dessert", "breakfast") for i in range(3)], "breakfast",
+         "0 food dishes"),
+        ("desserts count in the afternoon", cfg, [dish(i, "dessert", "afternoon") for i in range(3)], "afternoon", None),
+        ("below an exception", dict(cfg, exceptions=[x0]), [dish(0, "main", "breakfast")], "breakfast",
+         "need 2 (exception floor)"),
+        ("at an exception", dict(cfg, exceptions=[x0]), [dish(i, "main", "breakfast") for i in range(2)], "breakfast",
+         None),
+        ("above an exception", dict(cfg, floor=4, exceptions=[x0]), [dish(i, "main", "breakfast") for i in range(3)],
+         "breakfast", "raise it to 3"),
+        ("stale exception", dict(cfg, exceptions=[x0]), [dish(i, "main", "breakfast") for i in range(3)], "breakfast",
+         "stale exception"),
+    ]
+    out = []
+    for name, c, ds, slot, want in cases:
+        lines = []
+        coverage(ds, emit=lines.append, cov=c)
+        got = [ln for ln in lines if ln.startswith(f"FAIL {slot} x vegetarian")]
+        if (want is None and got) or (want is not None and not any(want in ln for ln in got)):
+            out.append(f"coverage {name}: got {got}")
+    return out
+
+
 def self_test():
     import tempfile
     failures = []
@@ -3181,6 +3297,7 @@ def self_test():
     lines = []
     if coverage([("x", copy.deepcopy(GOOD))], emit=lines.append) == 0:
         failures.append("coverage passed on one dish")
+    failures += coverage_test()
     print("\n".join(failures) if failures else f"self-test: PASS ({len(BAD)} bad fixtures, {len(GOOD_EXTRA) + 1} good)")
     return 1 if failures else 0
 

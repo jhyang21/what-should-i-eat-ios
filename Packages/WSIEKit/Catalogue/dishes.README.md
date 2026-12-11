@@ -312,7 +312,7 @@ Your drafts folder holds `<cuisine>.json` and, if needed, `<cuisine>.missing.jso
    ```
 
 2. Every dish in your allocation is either in your file or named in `neededBy` in your missing file.
-3. Run coverage over the whole drafts folder and note any failing line your cuisine could help with. Most lines fail until every cuisine is in; do not add dishes to fix them, report them. Lines that start with `warning` are for the vocabulary owner and do not fail the run.
+3. Run coverage over the whole drafts folder and note any failing line your cuisine could help with. Most lines fail until every cuisine is in; do not add dishes to fix them, report them. Lines that start with `warning` are for the vocabulary owner and do not fail the run. Run it once more over your file alone and state, in your hand-off, your cuisine's food count for each preset (the report's `total` column), so a thin preset shows while drafting rather than after.
 
    ```
    python -I "Packages/WSIEKit/Catalogue/tools/dish_check.py" --coverage "$DRAFTS"
