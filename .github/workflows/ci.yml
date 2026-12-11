@@ -30,23 +30,6 @@ jobs:
       - name: Swift version
         run: swift --version
 
-      # Diet truth table (owner: spec owner (diet truth table);
-      # Tests/Fixtures/diet-truth-table.README.md). Shape and fixtures against
-      # the shipped catalogue; a second derivation of every row; every row
-      # dish through the catalogue checker's one-dish lint; then the scripts'
-      # own fault tests. Any difference fails the step.
-      - name: Diet truth table
-        run: |
-          set -eu
-          fixtures=Tests/Fixtures
-          table="$fixtures/diet-truth-table.json"
-          catalogue=Catalogue
-          command -v python3 >/dev/null || { apt-get update -qq && apt-get install -y -qq python3 >/dev/null; }
-          python3 -I -B "$fixtures/validate_diet_truth_table.py" "$table" "$catalogue/enums.json" "$catalogue/ingredients.json" "$catalogue/synonyms.json"
-          python3 -I -B "$fixtures/recompute_diet_truth_table.py" "$table" "$catalogue/enums.json" "$catalogue/synonyms.json"
-          python3 -I -B "$fixtures/lint_diet_truth_table.py" "$table" "$catalogue/tools/dish_check.py"
-          python3 -I -B "$fixtures/test_diet_truth_table_scripts.py"
-
       - name: Build
         run: swift build
 
@@ -64,6 +47,31 @@ jobs:
 
       - name: Check for private names and paths
         run: python3 scripts/ci/check-hygiene.py
+
+  # The catalogue's Python checks. Plain Python on the runner, no container.
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Diet truth table (owner: spec owner (diet truth table);
+      # Packages/WSIEKit/Tests/Fixtures/diet-truth-table.README.md). Shape and
+      # fixtures against the shipped catalogue; a second derivation of every
+      # row; every row dish through the catalogue checker's one-dish lint;
+      # then the scripts' own fault tests. Any difference fails the step.
+      - name: Diet truth table
+        working-directory: Packages/WSIEKit
+        run: |
+          set -eu
+          fixtures=Tests/Fixtures
+          table="$fixtures/diet-truth-table.json"
+          catalogue=Catalogue
+          python3 -I -B "$fixtures/validate_diet_truth_table.py" "$table" "$catalogue/enums.json" "$catalogue/ingredients.json" "$catalogue/synonyms.json"
+          python3 -I -B "$fixtures/recompute_diet_truth_table.py" "$table" "$catalogue/enums.json" "$catalogue/synonyms.json"
+          python3 -I -B "$fixtures/lint_diet_truth_table.py" "$table" "$catalogue/tools/dish_check.py"
+          python3 -I -B "$fixtures/test_diet_truth_table_scripts.py"
 
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).

@@ -104,4 +104,4 @@ python -I -B Tests/Fixtures/test_diet_truth_table_scripts.py
   recompute, and the checker judges those claims on its own. The validator and
   the recompute each carry their own reading of the custom-entry steps.
 
-CI runs all four in the `linux` job.
+CI runs all four in the `catalogue` job, with the runner's own `python3`.
