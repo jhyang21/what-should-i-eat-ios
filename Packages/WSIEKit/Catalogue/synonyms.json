@@ -374,7 +374,7 @@
     {"term": "lamb", "ingredients": ["ground_lamb", "gyro_meat", "lamb"], "classes": []},
     {
       "term": "lard",
-      "ingredients": ["cannoli_shell", "cuban_bread", "lard", "mojo", "red_bean_paste", "refried_beans", "tamale_dough"],
+      "ingredients": ["cannoli_shell", "cuban_bread", "lard", "mojo", "mole_sauce", "red_bean_paste", "refried_beans", "tamale_dough"],
       "classes": []
     },
     {
@@ -436,7 +436,7 @@
     {"term": "milk", "ingredients": [], "classes": ["dairy"]},
     {"term": "milk products", "ingredients": [], "classes": ["dairy"]},
     {"term": "milk-products", "ingredients": [], "classes": ["dairy"]},
-    {"term": "mirin", "ingredients": ["eel_sauce", "mirin", "teriyaki_sauce"], "classes": []},
+    {"term": "mirin", "ingredients": ["ajitama", "chashu", "eel_sauce", "imitation_crab", "inari", "mirin", "ponzu", "seaweed_salad", "tamagoyaki", "tare", "teriyaki_sauce"], "classes": []},
     {"term": "miso", "ingredients": ["miso"], "classes": []},
     {"term": "mollusc", "ingredients": [], "classes": ["shellfish"]},
     {"term": "molluscs", "ingredients": [], "classes": ["shellfish"]},
@@ -503,8 +503,8 @@
     },
     {"term": "organ-meats", "ingredients": ["beef_heart", "beef_tripe", "blood_sausage", "chicken_liver", "duck_blood", "pate", "pork_blood"], "classes": []},
     {"term": "oyster", "ingredients": ["oyster", "oyster_sauce"], "classes": []},
-    {"term": "oyster sauce", "ingredients": ["oyster_sauce"], "classes": []},
-    {"term": "oyster-sauce", "ingredients": ["oyster_sauce"], "classes": []},
+    {"term": "oyster sauce", "ingredients": ["oyster_sauce", "yakisoba_sauce"], "classes": []},
+    {"term": "oyster-sauce", "ingredients": ["oyster_sauce", "yakisoba_sauce"], "classes": []},
     {"term": "oysters", "ingredients": ["oyster", "oyster_sauce"], "classes": []},
     {"term": "pak choi", "ingredients": ["bok_choy"], "classes": []},
     {"term": "pak-choi", "ingredients": ["bok_choy"], "classes": []},
@@ -583,7 +583,7 @@
     {"term": "roe", "ingredients": ["caviar", "fish_roe", "mentaiko", "taramasalata"], "classes": []},
     {"term": "rum", "ingredients": ["rum"], "classes": []},
     {"term": "rye", "ingredients": [], "classes": ["gluten"]},
-    {"term": "sake", "ingredients": ["sake"], "classes": []},
+    {"term": "sake", "ingredients": ["chashu", "imitation_crab", "mentaiko", "sake", "tare", "teriyaki_sauce"], "classes": []},
     {"term": "salami", "ingredients": ["salami"], "classes": []},
     {"term": "salmon", "ingredients": ["salmon", "smoked_salmon"], "classes": []},
     {"term": "sardine", "ingredients": ["sardine"], "classes": []},
@@ -640,8 +640,8 @@
       "ingredients": ["dried_shrimp", "green_curry_paste", "imitation_crab", "kimchi", "massaman_curry_paste", "nam_prik_pao", "okonomiyaki_sauce", "panang_curry_paste", "prawn_crackers", "red_curry_paste", "salted_shrimp", "sambal_belacan", "seafood_stock", "shacha_sauce", "shrimp", "shrimp_paste", "stinky_tofu", "xo_sauce", "yellow_curry_paste"],
       "classes": ["shellfish"]
     },
-    {"term": "shrimp paste", "ingredients": ["sambal_belacan", "shrimp_paste"], "classes": []},
-    {"term": "shrimp-paste", "ingredients": ["sambal_belacan", "shrimp_paste"], "classes": []},
+    {"term": "shrimp paste", "ingredients": ["green_curry_paste", "massaman_curry_paste", "panang_curry_paste", "red_curry_paste", "sambal_belacan", "shrimp_paste", "yellow_curry_paste"], "classes": []},
+    {"term": "shrimp-paste", "ingredients": ["green_curry_paste", "massaman_curry_paste", "panang_curry_paste", "red_curry_paste", "sambal_belacan", "shrimp_paste", "yellow_curry_paste"], "classes": []},
     {
       "term": "shrimps",
       "ingredients": ["dried_shrimp", "green_curry_paste", "imitation_crab", "kimchi", "massaman_curry_paste", "nam_prik_pao", "okonomiyaki_sauce", "panang_curry_paste", "prawn_crackers", "red_curry_paste", "salted_shrimp", "sambal_belacan", "seafood_stock", "shacha_sauce", "shrimp", "shrimp_paste", "stinky_tofu", "xo_sauce", "yellow_curry_paste"],

@@ -1316,8 +1316,8 @@
       "id": "mentaiko",
       "name": "Mentaiko",
       "classes": ["soy", "fish", "alcohol", "animal_product"],
-      "mayContain": ["animal_fining"],
-      "notes": "Seasoned pollock roe; the marinade uses soy sauce and sake."
+      "mayContain": ["gluten", "animal_fining"],
+      "notes": "Seasoned pollock roe; the marinade uses soy sauce and sake. Soy sauce is brewed with wheat, so gluten is a may-contain."
     },
     {"id": "meringue", "name": "Meringue", "classes": ["egg", "animal_product"]},
     {
