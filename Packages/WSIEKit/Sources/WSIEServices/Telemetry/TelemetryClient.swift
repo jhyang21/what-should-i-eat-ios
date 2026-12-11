@@ -331,11 +331,12 @@ public actor TelemetryClient: TelemetryRecording {
             case 200:
                 let answer = try? JSONDecoder().decode(EventBatchAnswer.self, from: responseData)
                 return .stored(answer?.accepted ?? 0)
-            case 400:
+            case EdgeError.badRequest.status:
                 return .refused
-            case 401:
+            case EdgeError.attestFailed.status:
+                // Whatever the body: `wsie_event` has no App Attest.
                 return .keyRefused
-            case 429:
+            case EdgeError.rateLimited.status:
                 return .rateLimited(HTTPTiming.retryAfter(response, now: clock.now()) ?? Self.defaultRetryAfter)
             default:
                 return .serverFailed

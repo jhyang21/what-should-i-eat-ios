@@ -41,6 +41,11 @@ HMAC-SHA256 of it under `WSIE_IP_HASH_KEY`.
 
 Both functions fail closed: if the rate limiter cannot answer, the request is `upstream`, never served unlimited.
 
+`supabase/contract.json` is the contract in data: the error codes and statuses, each request's fields, the diet words,
+the sorts, the event types, modes and sources, and every numeric limit the app must stay inside.
+`functions/_shared_wsie/contract_test.ts` fails if a function's constants differ from it, and the app's
+`ContractTests.swift` fails if the client's do. Change it, both sides and this page in one PR.
+
 ### Errors
 
 One shape for every failure: `{ "error": "<code>" }`. The server's log line for the request also names the check that

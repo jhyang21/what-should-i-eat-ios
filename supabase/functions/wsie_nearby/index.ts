@@ -68,11 +68,13 @@ const MAX_BODY_BYTES = 24 * 1024;
 
 const YELP_TIMEOUT_MS = 8_000;
 /** A rung with at least this many places ends the ladder. */
-const MIN_PLACES = 3;
+export const MIN_PLACES = 3;
 const DEFAULT_LIMIT = 10;
-const MAX_LIMIT = 20;
-const MAX_RADIUS_M = 40_000;
-const MAX_TERMS = 4;
+export const MAX_LIMIT = 20;
+export const MAX_RADIUS_M = 40_000;
+export const MAX_TERMS = 4;
+/** `priceMax` runs 1 ($) to this ($$$$). */
+export const MAX_PRICE = 4;
 
 // Request limits, per minute. They bound how often one caller can invoke the
 // function at all, including searches the Yelp shares below refuse. The day
@@ -132,15 +134,15 @@ function yelpCallRules(cap: number, window: string): RateRule[] {
   ];
 }
 
-const QUALIFIERS = ['halal', 'kosher', 'vegan', 'vegetarian', 'gluten-free'] as const;
+export const QUALIFIERS = ['halal', 'kosher', 'vegan', 'vegetarian', 'gluten-free'] as const;
 type Qualifier = typeof QUALIFIERS[number];
 const isQualifier = (value: unknown): value is Qualifier => (QUALIFIERS as readonly unknown[]).includes(value);
 
 /** Letters (any script, with accents), digits, spaces and light punctuation,
  * up to 60 characters. Enough for "pho", "crème brûlée", "mac & cheese". */
-const TERM_PATTERN = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '&.,\-]{0,59}$/u;
+export const TERM_PATTERN = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '&.,\-]{0,59}$/u;
 
-const NEARBY_FIELDS = [
+export const NEARBY_FIELDS = [
   'installId',
   'lat',
   'lng',
@@ -208,7 +210,7 @@ function parseNearby(body: JsonObject): NearbyRequest {
       new Set(qualifiers).size !== qualifiers.length)
   ) throw bad('qualifiers');
   if (radiusM !== undefined && !(isNumberIn(radiusM, 1, MAX_RADIUS_M))) throw bad('radiusM');
-  if (priceMax !== undefined && !isInt(priceMax, 1, 4)) throw bad('priceMax');
+  if (priceMax !== undefined && !isInt(priceMax, 1, MAX_PRICE)) throw bad('priceMax');
   if (openNow !== undefined && typeof openNow !== 'boolean') throw bad('openNow');
   if (sort !== undefined && !(SORTS as readonly unknown[]).includes(sort)) throw bad('sort');
   if (limit !== undefined && !isInt(limit, 1, MAX_LIMIT)) throw bad('limit');

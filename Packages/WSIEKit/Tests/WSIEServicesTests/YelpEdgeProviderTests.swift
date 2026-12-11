@@ -67,24 +67,6 @@ struct YelpEdgeProviderTests {
         #expect(body["openNow"] as? Bool == true)
     }
 
-    @Test func everyFieldSentIsOneTheContractKnows() async throws {
-        // The function refuses unknown fields, so this list is closed. The
-        // older one-word `qualifier` is left out on purpose: the app never
-        // sends it, and the function refuses it beside `qualifiers`.
-        let known: Set<String> = ["installId", "lat", "lng", "terms", "qualifiers", "radiusM", "priceMax", "openNow", "sort", "limit"]
-        let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
-        // Every optional field set, so each one shows up here.
-        let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["halal", "kosher"])
-        let filters = PlaceFilters(radiusMeters: 99_999, sort: .distance, priceMax: 9, openNow: true, limit: 99)
-        _ = try await provider(transport).search(query(search, filters: filters))
-
-        let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
-        #expect(Set(body.keys) == known)
-        #expect(body["radiusM"] as? Int == 40_000)
-        #expect(body["priceMax"] as? Int == 4)
-        #expect(body["limit"] as? Int == 20)
-    }
-
     @Test func aQualifierTheContractLacksIsNotSentAndIsReported() async throws {
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
         let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["pescatarian"])

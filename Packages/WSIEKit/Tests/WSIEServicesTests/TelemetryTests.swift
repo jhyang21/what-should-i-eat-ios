@@ -117,14 +117,6 @@ struct TelemetryTests {
         #expect(CatalogueDishID.restored(String(repeating: "a", count: 49)) == nil)
     }
 
-    @Test func theEventTypesAreTheServersList() {
-        #expect(TelemetryEventType.allCases.map(\.rawValue) == [
-            "session_started", "question_answered", "dish_shown", "dish_accepted", "dish_rejected",
-            "dish_refined", "guided_completed", "guided_abandoned", "places_shown", "place_opened",
-            "directions_opened", "meal_saved", "meal_confirmed",
-        ])
-    }
-
     @Test func eventsTheServerWouldRefuseCannotBeMade() {
         #expect(TelemetryEvent(.dishShown, at: Self.now) == nil, "mode required")
         #expect(TelemetryEvent(.dishAccepted, at: Self.now) == nil, "mode required")

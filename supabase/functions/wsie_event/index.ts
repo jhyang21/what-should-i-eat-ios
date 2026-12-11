@@ -67,8 +67,17 @@ export const INSTALL_EVENTS_PER_DAY = Math.floor(EVENTS_PER_DAY / 25);
 
 /** How old a queued event may be (the app uploads late when offline) and how
  * far ahead of server time a device clock may run. */
-const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
-const MAX_FUTURE_MS = 5 * 60 * 1000;
+export const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+export const MAX_FUTURE_MS = 5 * 60 * 1000;
+
+/** Ranges of the optional numbers. `ms` is at most a day; `rung` indexes
+ * `wsie_nearby`'s terms, so it ends at that function's `MAX_TERMS - 1`
+ * (contract_test.ts checks the two agree). */
+export const MAX_MS = 86_400_000;
+export const MAX_QUESTIONS = 50;
+export const MAX_RUNG = 3;
+export const MODES = ['guided', 'instant'] as const;
+export const SOURCES = ['yelp', 'apple'] as const;
 
 export const EVENT_TYPES = [
   'session_started',
@@ -88,10 +97,10 @@ export const EVENT_TYPES = [
 export type EventType = typeof EVENT_TYPES[number];
 
 /** The metric views split these by mode, so they must say which. */
-const MODE_REQUIRED: readonly EventType[] = ['dish_shown', 'dish_accepted'];
+export const MODE_REQUIRED: readonly EventType[] = ['dish_shown', 'dish_accepted'];
 
-const BODY_FIELDS = ['installId', 'appVersion', 'batchId', 'events'] as const;
-const EVENT_FIELDS = ['type', 'ts', 'dishId', 'mode', 'ms', 'questions', 'rung', 'source', 'first'] as const;
+export const BODY_FIELDS = ['installId', 'appVersion', 'batchId', 'events'] as const;
+export const EVENT_FIELDS = ['type', 'ts', 'dishId', 'mode', 'ms', 'questions', 'rung', 'source', 'first'] as const;
 
 /** "1.2.3", optionally with the build number: "1.2.3 (45)". */
 const APP_VERSION_PATTERN = /^\d{1,4}(\.\d{1,4}){0,3}( \(\d{1,7}\))?$/;
@@ -125,11 +134,11 @@ export interface EventRow {
   type: EventType;
   ts: string;
   dish_id: string | null;
-  mode: 'guided' | 'instant' | null;
+  mode: typeof MODES[number] | null;
   ms: number | null;
   questions: number | null;
   rung: number | null;
-  source: 'yelp' | 'apple' | null;
+  source: typeof SOURCES[number] | null;
   is_first: boolean | null;
 }
 
@@ -180,12 +189,12 @@ function parseEvent(raw: unknown, seq: number, base: BaseRow, now: Date, dishIds
     if (typeof dishId !== 'string' || !DISH_ID_PATTERN.test(dishId)) throw bad('dishId');
     if (dishIds.size > 0 && !dishIds.has(dishId)) throw bad('dishId');
   }
-  if (mode !== undefined && mode !== 'guided' && mode !== 'instant') throw bad('mode');
+  if (mode !== undefined && !(MODES as readonly unknown[]).includes(mode)) throw bad('mode');
   if (mode === undefined && MODE_REQUIRED.includes(eventType)) throw bad('mode');
-  if (ms !== undefined && !isInt(ms, 0, 86_400_000)) throw bad('ms');
-  if (questions !== undefined && !isInt(questions, 0, 50)) throw bad('questions');
-  if (rung !== undefined && !isInt(rung, 0, 3)) throw bad('rung');
-  if (source !== undefined && source !== 'yelp' && source !== 'apple') throw bad('source');
+  if (ms !== undefined && !isInt(ms, 0, MAX_MS)) throw bad('ms');
+  if (questions !== undefined && !isInt(questions, 0, MAX_QUESTIONS)) throw bad('questions');
+  if (rung !== undefined && !isInt(rung, 0, MAX_RUNG)) throw bad('rung');
+  if (source !== undefined && !(SOURCES as readonly unknown[]).includes(source)) throw bad('source');
   if (first !== undefined && (typeof first !== 'boolean' || eventType !== 'dish_shown')) throw bad('first');
 
   return {

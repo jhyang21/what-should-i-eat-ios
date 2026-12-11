@@ -117,19 +117,20 @@ public struct YelpEdgeProvider: RestaurantProvider {
         switch response.statusCode {
         case 200:
             return try decode(data, ladder: ladder, unappliedQualifiers: unappliedQualifiers)
-        case 400:
+        case EdgeError.badRequest.status:
             throw ProviderFailure.badRequest
-        case 401 where isAttestRefusal(data: data, response: response):
+        case EdgeError.attestFailed.status where isAttestRefusal(data: data, response: response):
             throw ProviderFailure.attestRejected
-        case 401:
-            // The gateway refused the anon key: as good as no key.
+        case EdgeError.attestFailed.status:
+            // A 401 without `attest_failed`: the gateway refused the anon
+            // key. As good as no key.
             throw ProviderFailure.notConfigured
         case 404:
             // The function is not deployed: as good as no key.
             throw ProviderFailure.notConfigured
-        case 429:
+        case EdgeError.rateLimited.status:
             throw ProviderFailure.rateLimited
-        case 503 where (try? JSONDecoder().decode(EdgeErrorBody.self, from: data))?.error == "not_configured":
+        case EdgeError.notConfigured.status where EdgeError.code(in: data) == .notConfigured:
             throw ProviderFailure.notConfigured
         case 500...599:
             throw ProviderFailure.server(status: response.statusCode)
@@ -141,8 +142,7 @@ public struct YelpEdgeProvider: RestaurantProvider {
     /// A 401 `attest_failed`, not the gateway refusing the anon key (also
     /// 401, with another body).
     static func isAttestRefusal(data: Data, response: HTTPURLResponse) -> Bool {
-        response.statusCode == 401
-            && (try? JSONDecoder().decode(EdgeErrorBody.self, from: data))?.error == "attest_failed"
+        response.statusCode == EdgeError.attestFailed.status && EdgeError.code(in: data) == .attestFailed
     }
 
     static func decode(_ data: Data, ladder: [String], unappliedQualifiers: [String]) throws -> ProviderResult {

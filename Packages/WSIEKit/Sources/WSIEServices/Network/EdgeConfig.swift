@@ -62,6 +62,33 @@ struct EdgeErrorBody: Decodable {
     let error: String
 }
 
+/// The only error codes the edge functions return, each with its one status.
+/// `ContractTests` holds them to supabase/contract.json, as the server's
+/// `contract_test.ts` holds `ERROR_STATUS`.
+enum EdgeError: String, CaseIterable, Sendable {
+    case badRequest = "bad_request"
+    case attestFailed = "attest_failed"
+    case rateLimited = "rate_limited"
+    case upstream
+    case notConfigured = "not_configured"
+
+    var status: Int {
+        switch self {
+        case .badRequest: 400
+        case .attestFailed: 401
+        case .rateLimited: 429
+        case .upstream: 502
+        case .notConfigured: 503
+        }
+    }
+
+    /// The code an answer's body names, if it is an error body. The gateway's
+    /// own refusals have another shape, so they give nil.
+    static func code(in data: Data) -> EdgeError? {
+        (try? JSONDecoder().decode(EdgeErrorBody.self, from: data)).flatMap { EdgeError(rawValue: $0.error) }
+    }
+}
+
 /// The app's version as both edge functions accept it: "1.2.3 (45)".
 public enum AppVersion {
     public static func current(bundle: Bundle = .main) -> String {

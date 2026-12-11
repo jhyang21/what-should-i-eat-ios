@@ -94,6 +94,19 @@ built):
   `MKError(_:userInfo:)` built in a test.
 - `Tests/WSIEServicesTests/AppAttestClientTests.swift:9`,
   `NetworkTimingTests.swift:6` — the `.timeLimit(.minutes(1))` suite trait.
+- `Network/EdgeConfig.swift:75-83` — a `switch` expression as a computed
+  property's body; `Places/YelpEdgeProvider.swift:120-133` and the
+  telemetry and registration switches — `case EdgeError.x.status:`
+  expression patterns on an `Int`, some with `where`.
+- `Tests/WSIEServicesTests/ContractTests.swift:13,63` — reads
+  `supabase/contract.json` by `#filePath` from inside the iOS Simulator.
+  Written from memory that a simulator test can read the host's source
+  tree; if CI says the file is missing, the fallback is a bundle resource
+  copied from the repo root by the package manifest. `:147-152` —
+  `FileManager.enumerator(at:includingPropertiesForKeys:)` used as a
+  sequence with `compactMap`, and `String(contentsOf:encoding:)`.
+- `Tests/WSIEServicesTests/TelemetryTests.swift:267` — a parameterized
+  test whose arguments are a static and a raw string literal.
 
 Open (run-time only; CI cannot prove them):
 
