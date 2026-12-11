@@ -260,10 +260,11 @@
   },
   {
    "id": "bibimbap",
-   "name": "Bibimbap",
+   "name": "Beef bibimbap",
    "aliases": [
     "dolsot bibimbap",
-    "korean rice bowl"
+    "korean rice bowl",
+    "bibimbap"
    ],
    "cuisines": [
     "korean"

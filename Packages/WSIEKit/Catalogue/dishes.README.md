@@ -159,13 +159,13 @@ Score how US diners eat the dish, not its home country: congee is breakfast in G
 
 `search` decides what we send to Yelp to find a place.
 
-- `term`: what a person would type into Yelp to find this dish, 1–4 words, specific to the dish: `"pho"`, `"breakfast burrito"`, `"xiao long bao"`, `"chicken tikka masala"`. Not the cuisine (`"thai"` is wrong for pad thai). Prefer the name on US menus; drop words like "authentic" or "the best".
+- `term`: what a person would type into Yelp to find this dish, 1–4 words, specific to the dish: `"pho"`, `"breakfast burrito"`, `"xiao long bao"`, `"chicken tikka masala"`. Not the cuisine (`"thai"` is wrong for pad thai). Prefer the name on US menus; drop words like "authentic" or "the best". Where the counter asks which protein (pad thai, curries, lo mein, burritos; `counterChoice` in `hidden-ingredients.json`), the dish `name` says the protein the record holds ("Chicken pad thai"), and a vegetable or tofu record says it in `term` as well (`"vegetable lo mein"`), so the place Yelp finds makes that version.
 - `alt`: 0–3 other terms people type (`"vietnamese noodle soup"`, a plural, a common spelling).
 - `fallback`: a lower-case cuisine or category to search when the dish finds nothing nearby: `"vietnamese"`, `"breakfast"`, `"bakery"`, `"bubble tea"`, `"dim sum"`.
 
 ## Ingredients and allergens
 
-The engine derives every diet and allergen fact from these fields. Read rules 1–10 in `README.md` ("Rules for dish authors") before you start; the points below are the ones drafters miss most.
+The engine derives every diet and allergen fact from these fields. Read rules 1–11 in `README.md` ("Rules for dish authors") before you start; the points below are the ones drafters miss most.
 
 ### `ingredients`
 
@@ -183,6 +183,8 @@ Ingredient ids that some kitchens add and others do not: lard in the tortillas, 
 - In a hidden-rule group, a `sometimes` id counts as accounted for, never as listed (see `absentChecked`).
 
 Use `sometimes` before a bare class in `mayContain` whenever one ingredient explains the variation.
+
+A variant ordered under another name ("chicken alfredo") or an add-on the diner must ask for (extra bacon, soy milk) is not a `sometimes` ingredient; what some kitchens plate unasked is (README rule 11, base order).
 
 ### `mayContain`
 

@@ -73,7 +73,11 @@ VOCAB_SHAPES = {
                             "shares": [str], "why": str}],
         "ingredientRules": [{"id": str, "why": str, "classes": [str, ...],
                              "census": {"classes": [str], "words": [str, ...]},
-                             "ingredients": [str], "exempt": {str: str}}]},
+                             "ingredients": [str], "exempt": {str: str}}],
+        "counterChoice": {"baseWords": {str: [str]},
+                          "rules": [{"id": str, "why": str, "offers": [str, ...],
+                                     "match": {"?cuisines": [str], "nameKeywords": [str, ...], "?exceptions": [str]}},
+                                    ...]}},
     "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str, ...], ...], "?exceptions": [str]}]},
     "synonyms.json": {"version": int, "wrappers": {"prefixes": [str, ...], "suffixes": [str, ...]},
                       "separators": [str, ...],
@@ -164,6 +168,7 @@ RULES = VOCAB["hidden-ingredients.json"]["rules"]
 EQUIPMENT = VOCAB["hidden-ingredients.json"]["equipmentRules"]
 EQUIPMENT_IDS = {q["id"] for q in EQUIPMENT}
 ING_RULES = VOCAB["hidden-ingredients.json"]["ingredientRules"]
+COUNTER = VOCAB["hidden-ingredients.json"]["counterChoice"]
 BASE_IDS = sorted(i for i, x in INGS.items() if x.get("base"))
 SENTINELS = VOCAB["sentinels.json"]["sentinels"]
 QUESTIONS = VOCAB["questions.json"]["questions"]
@@ -407,6 +412,20 @@ def equipment_matches(q, names, ings):
         hits(n, k, q.get("exceptions", [])) for n in names for k in q.get("nameKeywords", []))
 
 
+def base_words(proteins, counter=None):
+    """Words that name a dish's base protein (counterChoice baseWords). A dish with meat, poultry, fish or shellfish
+    names one of those; any other dish names one of its proteins or a 'none' word (vegetable)."""
+    keys = set(proteins) & FLESH or set(proteins) | {"none"}
+    return sorted({w for k in keys for w in (counter or COUNTER)["baseWords"].get(k, [])})
+
+
+def counter_matches(r, name, cuisines):
+    """A counterChoice rule matches on the dish name alone (the words the diner reads and orders by)."""
+    m = r["match"]
+    return (not ("cuisines" in m and not set(m["cuisines"]) & set(cuisines))
+            and any(hits(name, k, m.get("exceptions", [])) for k in m["nameKeywords"]))
+
+
 def strings(x):
     return [v for v in x if isinstance(v, str)] if isinstance(x, list) else []
 
@@ -441,6 +460,7 @@ DIET_WORDS = [("vegan", "vegan"), ("plant based", "vegan"), ("vegetarian", "vege
 PROTEIN_CLASS = {"beef": "beef", "pork": "pork", "chicken": "poultry", "duck": "poultry", "turkey": "poultry",
                  "lamb": "meat", "goat": "meat", "other_meat": "meat", "fish": "fish", "shellfish": "shellfish", "egg": "egg",
                  "cheese": "dairy", "tofu": "soy"}
+FLESH = {p for p, c in PROTEIN_CLASS.items() if c in NAMED_ONLY}  # proteins a no-meat or no-fish filter turns on
 
 
 def is_num(x):
@@ -780,6 +800,21 @@ def check_dish(d, cuisine, ship, err, ledger):
         c = PROTEIN_CLASS.get(p)
         if c and c not in have:
             err("proteins", f"protein {p!r} but no ingredient gives {c}")
+
+    # counter choice (hidden-ingredients.json counterChoice): where the counter asks which protein, a record that
+    # passes a filter some offered protein would fail says its own protein in the name, so the diner orders the plate
+    # the filter judged; a record with no meat or fish also says it in the search term, so Yelp finds a place that
+    # makes that version (README "Base order")
+    term = srch["term"] if isinstance(srch, dict) and isinstance(srch.get("term"), str) else ""
+    for r in COUNTER["rules"]:
+        open_ = [p for p in r["offers"] if st_full[PROTEIN_CLASS[p]] not in ("contains", "mayContain")]
+        if not open_ or not counter_matches(r, name, cu_list):
+            continue
+        words = base_words(pr)
+        for where, x in [("name", name)] + ([] if set(pr) & FLESH else [("search.term", term)]):
+            if not any(hits(x, w) for w in words):
+                err(f"counter-choice:{r['id']}", f"{where} must say this record's protein ({', '.join(words) or 'none'}); "
+                    f"the counter also offers {', '.join(open_)} ({r['why']})")
 
     # sanity
     temp = at.get("temp") if isinstance(at, dict) else None
@@ -1692,7 +1727,16 @@ BAD = [
 BAD += [(f"equipment:{q['id']}", _set(["name"], f"{q['nameKeywords'][0].capitalize()} test bowl"))
         for q in EQUIPMENT if q.get("nameKeywords")]
 # named fixtures that must pass; claims are filled in from eligibility
+# every counter-choice rule fires on its first keyword when the name does not say the protein
+BAD += [(f"counter-choice:{r['id']}", _many(_set(["name"], f"{r['match']['nameKeywords'][0].capitalize()} test bowl"),
+                                            _set(["cuisines"], r["match"].get("cuisines", ["american"])[:1])))
+        for r in COUNTER["rules"]]
 GOOD_EXTRA = {
+    # a counter-choice name that says the protein: a meat record needs it in the name, a vegetable record in the term too
+    "counter_meat": _many(_set(["name"], "Chicken nachos test bowl"), _set(["proteins"], ["chicken", "legumes"]),
+                          _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "olive_oil", "lime", "cheddar",
+                                                 "chicken"])),
+    "counter_vegetable": _many(_set(["name"], "Vegetable nachos test bowl"), _set(["search", "term"], "vegetable nachos")),
     # frog legs fail every preset that excludes other_animal, halal and kosher included
     "frog_legs": _many(_set(["name"], "Bean test bowl"), _set(["ingredients"], ["brown_rice", "black_bean", "frog_legs"]),
                        _set(["proteins"], ["legumes"])),
@@ -1792,6 +1836,33 @@ TWINS = [("chicken_stock", "asian_chicken_stock"), ("dashi", "dashi_scratch")]
 def census_hit(i, words):
     """An ingredient record a census word names: a word of its id (split at "_") or of its folded name."""
     return bool(set(words) & (set(i["id"].split("_")) | set(norm(i.get("name", "")).split())))
+
+
+def counter_errors(cc):
+    """counterChoice: base words keyed by known proteins, stored as the matcher reads them and never under two proteins;
+    each rule offers meat, poultry, fish or shellfish (the proteins a filter turns on) and names known cuisines."""
+    out, owner = [], {}
+    for k, ws in cc["baseWords"].items():
+        if k not in E["proteins"]:
+            out.append(f"counterChoice baseWords: unknown protein {k!r}")
+        for w in ws:
+            if not w or norm(w) != w:
+                out.append(f"counterChoice baseWords {k}: store {w!r} as {norm(w)!r}")
+            if owner.setdefault(w, k) != k:
+                out.append(f"counterChoice baseWords: {w!r} is under {owner[w]} and {k}")
+    seen = set()
+    for r in cc["rules"]:
+        if r["id"] in seen:
+            out.append(f"counterChoice rule {r['id']}: listed twice")
+        seen.add(r["id"])
+        if not r["offers"] or set(r["offers"]) - FLESH:
+            out.append(f"counterChoice rule {r['id']}: offers must list meat, poultry, fish or shellfish proteins")
+        if set(r["match"].get("cuisines", [])) - set(CUISINES):
+            out.append(f"counterChoice rule {r['id']}: unknown cuisine")
+        for k in r["match"]["nameKeywords"] + r["match"].get("exceptions", []):
+            if norm(k) != k:
+                out.append(f"counterChoice rule {r['id']}: store {k!r} as {norm(k)!r}")
+    return out
 
 
 def vocab_errors(ings, rules, equipment, ing_rules=()):
@@ -2587,6 +2658,25 @@ def self_test():
         enum_case(want, fw=fw)
     enum_case("synonym 'egg allergy': peels to 'egg' but maps differently",
               fs=lambda syn: [s["classes"].append("dairy") for s in syn if s["term"] == "egg allergy"])
+    for want, f in (("unknown protein 'veal'", lambda c: c["baseWords"].update(veal=["veal"])),
+                    ("store 'Pork' as 'pork'", lambda c: c["baseWords"]["pork"].append("Pork")),
+                    ("'pork' is under beef and pork", lambda c: c["baseWords"]["beef"].append("pork")),
+                    ("listed twice", lambda c: c["rules"].append(c["rules"][0])),
+                    ("offers must list meat", lambda c: c["rules"][0]["offers"].append("tofu")),
+                    ("offers must list meat", lambda c: c["rules"][0].update(offers=[])),
+                    ("unknown cuisine", lambda c: c["rules"][0]["match"].update(cuisines=["thai food"])),
+                    ("store 'Pad Thai' as 'pad thai'", lambda c: c["rules"][0]["match"]["nameKeywords"].append("Pad Thai"))):
+        c = copy.deepcopy(COUNTER)
+        f(c)
+        if not any(want in g for g in counter_errors(c)):
+            failures.append(f"counterChoice fixture {want!r}: got {counter_errors(c)}")
+    if counter_errors(COUNTER):
+        failures.append(f"counterChoice fails: {counter_errors(COUNTER)}")
+    # a vegetable record under a counter-choice name says so in the search term too
+    d = copy.deepcopy(GOOD)
+    d["name"] = "Vegetable nachos test bowl"
+    if not any("search.term must say" in ln for ln in run_lines(d)):
+        failures.append("counter-choice: a vegetable record's search term is not checked")
     for ings, rules, equipment, want, *ing_rules in VOCAB_BAD:
         got = vocab_errors(ings, rules, equipment, *ing_rules)
         if not any(want in g for g in got):
@@ -2742,7 +2832,7 @@ def self_test():
 
 def main(argv):
     bad = (enum_errors(E, VOCAB["synonyms.json"]) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
-           + question_errors(QUESTIONS))
+           + question_errors(QUESTIONS) + counter_errors(COUNTER))
     if bad:
         for m in bad:
             print(f"vocabulary: {m}")
