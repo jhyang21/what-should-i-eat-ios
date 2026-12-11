@@ -210,6 +210,19 @@ class Sandbox(unittest.TestCase):
             self.addCleanup(eng.close)
             self.assertEqual(eng.name, "from-the-package")
 
+    def test_an_engine_without_relative_imports_loads_on_its_own(self):
+        """An __init__.py beside it is not run: the engine loads as it did when frozen."""
+        pkg = os.path.join(self.engine_dir, "plain_folder")
+        os.makedirs(pkg)
+        with open(os.path.join(pkg, "__init__.py"), "w", encoding="utf-8") as f:
+            f.write("raise RuntimeError('the package was imported')\n")
+        path = os.path.join(pkg, "entry.py")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("class E:\n    name = __name__\n\ndef make_engine(cat):\n    return E()\n")
+        eng = RemoteEngine(path, DEFAULT_DIR, [self.blocked])
+        self.addCleanup(eng.close)
+        self.assertEqual(eng.name, "engine_under_test")
+
     def test_a_package_named_like_a_library_module_is_refused(self):
         trusted = [os.path.normcase(sys.prefix), os.path.normcase(sys.base_prefix)]
         for folder in ("json", "numpy"):

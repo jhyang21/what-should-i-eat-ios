@@ -286,6 +286,45 @@ passed `{}` instead of None as the previous opener in a user's first
 session (the baseline ignores it; a prototype might not); the repeat-rating
 key draw failed past 1,000 dishes; some rating files were never closed.
 
+## 5c. What the verdict leaves untested (amendment 9)
+
+**No family or truth view written after the freeze.** Section 4 item 4
+first asked for a seventh user family and a second one-shot truth view,
+both written after the prototypes froze, so that no prototype could have
+been shaped to them. Neither was built: the coordinator dropped both and
+had the coded verdict built in their place before any test run. So item 4
+reads only the six families and the one truth view the prototype authors
+could study on dev. The test set holds out personas, not the families'
+rules or the raters (5b); an engine fitted to how these six families
+choose and answer would pass item 4 and could still fail on a kind of user
+none of them describes. Only real people (section 7) can close that gap.
+
+**Lives: unsteady and shift lives (coordinator: acceptable).** The
+bootstrap draws an unsteady life as its own unit, though each of its
+sessions borrows a fresh persona from the pool, and draws a shift life
+with its home persona, though from its shift session on it uses another
+persona's grades. Neither life is independent of the personas it borrows
+from, so intervals for those two families may be a little too narrow.
+
+**attribute_target has no persona.** Its users are synthetic profiles,
+the same profile and rater in every world. Its resampling unit is the
+profile (family and index), so all of a profile's worlds are drawn
+together; it is not per world, which would count one profile 20 times.
+This is the harness owner's reading of the coordinator's ruling ("cluster
+by persona wherever the user has one").
+
+**Two detectable gains.** The detectable gain at the test set's persona
+count is printed twice: from the SE with every unit (one-user units
+included) and from the SE with persona rows only. A one-user unit adds to
+the SE but not to the persona count, so neither figure is exact. The
+verdict and every "not detected" line use the larger (amendment 9).
+
+**Disk reads stay possible (accepted residual risk).** An agent on this
+machine can still read the private folder from disk while it writes an
+engine (5b). The coordinator accepted that as a stated residual risk:
+the controls stay the freeze, the transcript audit and a run from clean
+checkouts; no encryption is planned.
+
 ## 6. Step time on a phone
 
 Python prototypes are gated on step time relative to the Python baseline

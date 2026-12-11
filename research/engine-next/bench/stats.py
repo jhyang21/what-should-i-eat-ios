@@ -19,6 +19,8 @@ import numpy as np
 BOOTSTRAP_REPS = 2000   # 2,000 resamples: percentile CI endpoints stable to about 0.1 point at n >= 1,000
 CI_LEVEL = 0.95
 ALPHA = 0.05            # sections 3, 4 and 8.5: one-sided tests, Holm-adjusted p below this
+WORLD_WINS = 17         # section 4 item 2: positive difference in at least 17 of 20 worlds
+VERDICT_WORLDS = 20
 STEP_RATIO_GATE = 10.0  # section 3 (amendment 3): p95 step time at most 10x the baseline port's; 8.4 applies it
                         # to sessions 51+ of a life
 
@@ -110,7 +112,9 @@ PLANNING_GAINS = (0.04, 0.05)   # gains the owner asked about: personas needed f
 def unit_cluster(persona_id, key):
     """The resampling unit of a user or life (eval review B1): its persona,
     so every user and world of one persona moves together. A user with no
-    persona (attribute_target: a synthetic profile) is its own unit."""
+    persona (attribute_target: a synthetic profile) is its own unit; the
+    key names the profile, not the world, when the profile repeats across
+    worlds."""
     return f"persona:{persona_id}" if persona_id else f"unit:{key}"
 
 
@@ -225,20 +229,39 @@ def planning(n_at, sds=PLANNING_SD, gains=PLANNING_GAINS):
              "personas_needed": {f"{g:g}": personas_needed(sd, 1, g) for g in gains}} for sd in sds]
 
 
-def power_report(draws, d, clusters, n_test):
+def persona_only(cols, skip=("steps", "late_steps")):
+    """The rows of an arm's columns whose unit is a persona cluster (single-unit
+    clusters dropped); per-step columns, which are not rows, are left out."""
+    keep = np.char.startswith(np.asarray(cols["cluster"]).astype(str), "persona:")
+    return {c: v[keep] for c, v in cols.items() if c not in skip}
+
+
+def power_report(draws, d, clusters, n_test, persona_draws):
     """For one paired comparison: the persona count, the bootstrap SE, the
     gain this run could detect (`detectable`) and the gain the test set's
     n_test personas could, the SD per persona that the SE implies (SE x
     sqrt(personas), family weights included) and the variance split of the
-    per-unit difference d (persona_split). The SE also carries the
-    single-unit clusters (users with no persona, unsteady lives) while n
-    counts personas only, so effective_sd and both detectable gains lean
-    high: a cautious approximation, chosen on purpose."""
+    per-unit difference d (persona_split).
+
+    Two figures for the test set (ruling 9), both printed:
+    - `detectable_at_test_all_units`: the SE of the whole comparison, which
+      also carries the single-unit clusters (users with no persona, unsteady
+      lives), scaled as if all of it shrank with personas. It leans high.
+    - `detectable_at_test_personas_only`: the SE of the same comparison on
+      persona-cluster rows alone (persona_draws), scaled the same way.
+    `detectable_at_test` and `effective_sd` are the larger of the two: the
+    conservative figure, the one every planning line and amendment uses."""
     n = clusters_in(clusters)
     se = float(np.nanstd(draws, ddof=1))
-    return {"se": se, "detectable": detectable(se, n) if n else float("nan"),
-            "detectable_at_test": detectable(se, n, n_test) if n else float("nan"), "test_personas": n_test,
-            "effective_sd": se * float(np.sqrt(n)), **persona_split(d, clusters)}
+    se_p = float(np.nanstd(persona_draws, ddof=1))
+    at = {"all_units": detectable(se, n, n_test) if n else float("nan"),
+          "personas_only": detectable(se_p, n, n_test) if n else float("nan")}
+    sd = {"all_units": se * float(np.sqrt(n)), "personas_only": se_p * float(np.sqrt(n))}
+    return {"se": se, "se_personas_only": se_p, "detectable": detectable(se, n) if n else float("nan"),
+            "detectable_at_test": float(np.nanmax(list(at.values()))) if n else float("nan"),
+            **{f"detectable_at_test_{k}": v for k, v in at.items()}, "test_personas": n_test,
+            "effective_sd": float(np.nanmax(list(sd.values()))),
+            **{f"effective_sd_{k}": v for k, v in sd.items()}, **persona_split(d, clusters)}
 
 
 def persona_split(d, clusters):

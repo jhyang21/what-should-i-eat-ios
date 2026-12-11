@@ -69,27 +69,29 @@ ENV_KEEP = ("SYSTEMROOT", "WINDIR", "PATH", "PATHEXT", "COMSPEC", "NUMBER_OF_PRO
 def engine_loader(module_path, trusted):
     """A function that imports the engine's entry file and returns the module.
 
-    An entry file with relative imports, or in a folder with an __init__.py,
-    loads as `folder.module`: the folder becomes a package bound to that exact
-    path, so no other folder of the same name on sys.path can stand in for it
-    and nothing is added to sys.path. Any other entry file loads on its own.
-    A package name already imported, or one the standard library or an
-    installed library (under `trusted`) uses, is refused."""
+    An entry file with relative imports loads as `folder.module`: the folder
+    becomes a package bound to that exact path, so no other folder of the
+    same name on sys.path can stand in for it and nothing is added to
+    sys.path. Any other entry file loads on its own, so a frozen engine
+    without relative imports loads exactly as when it was frozen. A package name already imported, or one the standard library or
+    an installed library (under `trusted`, namespace packages included) uses,
+    is refused."""
     d = os.path.dirname(os.path.abspath(module_path))
     folder, stem = os.path.basename(d), os.path.splitext(os.path.basename(module_path))[0]
     with open(module_path, encoding="utf-8") as f:
         relative = any(isinstance(n, ast.ImportFrom) and n.level for n in ast.walk(ast.parse(f.read())))
-    init = os.path.join(d, "__init__.py")
-    if not (relative or os.path.isfile(init)) or (not relative and not (folder + stem).isidentifier()):
+    if not relative:
         spec = importlib.util.spec_from_file_location("engine_under_test", module_path)
         mod = importlib.util.module_from_spec(spec)
         return lambda: (spec.loader.exec_module(mod), mod)[1]
     if not (folder.isidentifier() and stem.isidentifier()):
         raise ImportError(f"{folder}/{stem} uses relative imports but is not an importable package path")
     found = importlib.util.find_spec(folder)
+    where = [found.origin] if found and found.origin else list(found.submodule_search_locations or []) if found else []
     if (folder in sys.modules or folder in sys.stdlib_module_names
-            or (found and found.origin and _under(_real(found.origin), trusted))):
+            or any(_under(_real(p), trusted) for p in where)):
         raise ImportError(f"engine package {folder!r} has the name of a module the bench or Python uses")
+    init = os.path.join(d, "__init__.py")
     if os.path.isfile(init):
         spec = importlib.util.spec_from_file_location(folder, init, submodule_search_locations=[d])
     else:

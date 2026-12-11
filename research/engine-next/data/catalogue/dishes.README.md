@@ -4,10 +4,10 @@ This guide is for the person or agent who drafts one cuisine file. Read it all o
 
 ## Your job
 
-Drafters do not write in the repo. Two folders matter (the commands below are for Git Bash, which expands `$USERPROFILE` and `$LOCALAPPDATA`):
+Drafters do not write in the repo. Two folders matter; the commands below call them `$CATALOGUE` and `$DRAFTS`, so set both first (Git Bash):
 
-- the vocabulary and checker: `$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue` (read only for you);
-- your drafts folder: `$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts`.
+- the vocabulary and checker, `$CATALOGUE`: `Packages/WSIEKit/Catalogue` in a checkout of the catalogue branch (read only for you);
+- your drafts folder, `$DRAFTS`: the folder your coordinator names, outside the repo.
 
 1. Open `dishes/_allocation.json` in the vocabulary folder. Your cuisine's list gives the id and name of every dish you draft. Draft those and no others. To add, drop or move a dish, ask; do not edit the allocation yourself.
 2. Write `<cuisine>.json` in your drafts folder:
@@ -20,7 +20,7 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
 3. Run the checker until it prints `0 errors` (replace `thai` with your cuisine id):
 
    ```
-   python -I "$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue/tools/dish_check.py" "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts/thai.json"
+   python -I "$CATALOGUE/tools/dish_check.py" "$DRAFTS/thai.json"
    ```
 
    The checker reads the vocabulary and `_allocation.json` from the folder above its own file, so it works on files anywhere. Each error is one line: file, dish id, rule id, message. Fix the dish, not the rule.
@@ -267,12 +267,12 @@ Your drafts folder holds `<cuisine>.json` and, if needed, `<cuisine>.missing.jso
 1. Check both files together; it must print `0 errors` (replace `thai`; leave out the second path if you have no missing file):
 
    ```
-   python -I "$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue/tools/dish_check.py" "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts/thai.json" "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts/thai.missing.json"
+   python -I "$CATALOGUE/tools/dish_check.py" "$DRAFTS/thai.json" "$DRAFTS/thai.missing.json"
    ```
 
 2. Every dish in your allocation is either in your file or named in `neededBy` in your missing file.
 3. Run coverage over the whole drafts folder and note any failing line your cuisine could help with. Most lines fail until every cuisine is in; do not add dishes to fix them, report them. Lines that start with `warning` are for the vocabulary owner and do not fail the run.
 
    ```
-   python -I "$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue/tools/dish_check.py" --coverage "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts"
+   python -I "$CATALOGUE/tools/dish_check.py" --coverage "$DRAFTS"
    ```

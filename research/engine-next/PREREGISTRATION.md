@@ -77,23 +77,38 @@ A prototype is **better than the baseline** only if all of these hold:
    positive, and its Holm-adjusted one-sided p-value over the 4 comparisons
    is below 0.05. Paired bootstrap over personas (amendment 7: every user
    of a persona, in every family, is drawn together; a user with no persona
-   is its own unit), 2,000 resamples, 10,000 users per family. A gain below
-   the detectable gain at the test set's 23 personas (amendment 7) is
-   reported as "not detected", never as "no gain".
+   is its own unit), 2,000 resamples, the full tier's users per family
+   (section 6; amendment 9). A gain below the detectable gain at the test
+   set's 23 personas (amendment 7; the larger of its two figures, amendment
+   9) is reported as "not detected", never as "no gain".
 2. It wins (has a positive point difference) in at least 17 of 20 worlds.
    Worlds are drawn from the ranges in `bench/users.py` (WORLD_RANGES) with
    the verdict seed. The report gives the between-world SD of the difference
    apart from the sampling SE.
 3. Every guardrail in section 3 passes, and every gate passes.
-4. The result holds under all three time models (fast, middle, slow), on
-   every family including the seventh family written after the freeze, and
-   on both truth views (the second truth view is also written after the
-   freeze). "Holds" means a positive point difference in each cell. A
-   result that holds in some cells and not others is reported as "depends
-   on X", not as a win.
+4. The result holds under all three time models (fast, middle, slow), at
+   both answer-noise rates (`flip` and `flip_low`), pooled and on each of
+   the six families. "Holds" means a positive point difference in each of
+   those cells. A result that holds in some cells and not others is
+   reported as "depends on X", not as a win. Items 1 to 3 are read in one
+   cell: the middle time model at `flip`. (Amended 2026-12-10, amendment 9:
+   the seventh family and the second truth view, both to be written after
+   the freeze, were dropped; VALIDITY.md section 5c states what that
+   leaves untested.)
 5. The held-out test set agrees. It runs with a random seed kept in the
    private folder (amendment 5 replaced the seed derived from commit hashes;
    `heldout/README.md`), and at most three times, each run logged.
+
+The verdict is computed by code, `bench/verdict.py`, and by nothing else;
+`heldout/run_final.py` writes it beside the test runs. Its answers are
+"better", "depends on X", "not better" and "no verdict".
+
+**The better next engine.** A prototype is the better next engine only if
+it is "better" under this section **and** "learns better than the baseline"
+under 8.6. Both are needed; neither alone is enough, and nothing else
+counts. Each of the two is also reported on its own. Boredom-only truth
+(8.4) carries no claim and no veto: it is neither a third condition nor a
+way to excuse a failed one, and Guard 2 (8.6) is a label only.
 
 No quality winner is declared from the synthetic catalogues (1,000 and 2,500
 dishes). Those runs measure latency and memory only.
@@ -297,8 +312,9 @@ Every learning result is measured under memoryless truth (no repeat file).
 Beside it the report prints the same table under boredom-only truth (8.3,
 amendment 6), with the number of personas that have a boredom curve (a
 tolerance below 1 at some D): 17 of 37 in the dev life pool, 8 of 18 in
-the test life pool. Boredom-only truth carries no claim and no veto. Its
-bias is stated: it can only punish repetition (no staples, no routines), so
+the test life pool. Boredom-only truth carries no claim and no veto: it
+cannot make, block or replace the learning claim, and it is not part of
+the better-next-engine rule (section 4). Its bias is stated: it can only punish repetition (no staples, no routines), so
 it favours engines that rotate; and it rests on judge opinion, not observed
 behaviour. Its one use is Guard 2 (8.6).
 
@@ -341,8 +357,11 @@ learning table), clairvoyant, and the prototypes.
 
 ### 8.6 What can be said
 
-"Learns better than the baseline" needs, under memoryless truth at answer
-noise `flip`:
+"Learns better than the baseline" is the second of the two parts of the
+better-next-engine rule (section 4): a prototype needs it **and** a
+"better" first-session verdict, and each is also reported alone. It needs,
+under memoryless truth at answer noise `flip`, and nothing under
+boredom-only truth:
 - a positive pooled paired difference against the baseline in buckets
   21-50 and 51+, Holm-adjusted one-sided p below 0.05 in each;
 - Guard 1 (amendment 6): a positive pooled paired difference against the

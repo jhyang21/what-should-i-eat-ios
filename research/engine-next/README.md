@@ -41,7 +41,9 @@ section 2 to 5); the second writes `lives_summary.json` and `lives.md`
 | `bench/freeze.py` | The freeze hash of an engine folder; `heldout/run_final.py` runs only frozen engines. |
 | `bench/lives.py`, `bench/life_stats.py` | Lives: one persona over 100 sessions; learning metrics and H1/H2. |
 | `bench/scaling.py` | Synthetic 1,000 and 2,500 dish catalogues for the step-time gate. |
+| `bench/verdict.py` | The single coded verdict (section 4 and 8.6): first session, learning, better next engine. |
 | `run.py` | The one command: every arm, paired seeds, sanity cards, leaderboard. |
+| `size_study.py` | Picks the smallest users x worlds whose effective SD is within 5% of a larger run (amendment 9). |
 | `truth/tools/` | Judge runs, method audit, repeat ratings (`repeat_truth.py`). |
 | `VALIDITY.md` | What the simulation cannot tell you, and the real-people plan. |
 | `data/catalogue/` | Snapshot of `Packages/WSIEKit/Catalogue`; source commit in `data/SOURCE.json`. |
@@ -53,10 +55,11 @@ Standard library plus numpy (already installed).
 ## Engine interface (v1)
 
 An engine is a Python module with `make_engine(catalogue) -> Engine`.
-A module that uses relative imports (`from .x import y`), or sits in a
-folder with an `__init__.py`, loads as `folder.module`, with the package
-bound to that exact folder; the folder name must be a valid Python name and
-must not be one that Python, an installed library or the bench already uses.
+A module that uses relative imports (`from .x import y`) loads as
+`folder.module`, with the package bound to that exact folder; the folder
+name must be a valid Python name and must not be one that Python, an
+installed library or the bench already uses. Any other module loads on its
+own.
 `catalogue` is a `bench.catalogue.Catalogue`: dishes (dicts, sorted by id,
 every catalogue field kept), questions bank, enums, ingredients, cuisine to
 family map. The engine gets its own copy.
@@ -99,7 +102,10 @@ blob = session.close()                 # optional bytes (<= 64 KiB), returned as
 - Final runs use only engines whose freeze hash is listed in
   `heldout/frozen_engines.json` (`python -I -B bench/freeze.py path/to/engine.py`
   prints yours). Any change to a file in your engine folder changes the
-  hash, untracked files included, so run from a clean checkout.
+  hash, untracked files included. The final runner writes each frozen
+  folder from its commit into a new, empty directory and runs it from
+  there, and refuses to start while the harness folder has uncommitted
+  changes.
 
 ### Questions are the engine's own
 

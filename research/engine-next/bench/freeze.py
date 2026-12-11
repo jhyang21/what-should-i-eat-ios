@@ -73,16 +73,6 @@ def frozen():
         return json.load(f)["engines"]
 
 
-def check(engine_path):
-    """The frozen entry for this engine, or SystemExit naming the hash."""
-    folder, h = engine_hash(engine_path)
-    for e in frozen():
-        if e["hash"] == h:
-            return e
-    raise SystemExit(f"engine {engine_path}: folder hash {h} is not in heldout/frozen_engines.json; "
-                     "the final run takes frozen engines only (PREREGISTRATION.md, amendment 8)")
-
-
 def commit_files(commit, folder):
     """The files of research/engine-next/<folder>/ as committed, read from git."""
     import subprocess

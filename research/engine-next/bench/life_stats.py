@@ -39,17 +39,23 @@ def rates(cols, prefix):
 def bucket_diffs(a, b, prefix):
     """Paired difference a - b per bucket, families equal: (point, lo, hi, one-sided p > 0)."""
     ia, ib = stats.pair(a, b)
+    pa, pb = stats.persona_only(a), stats.persona_only(b)
+    ja, jb = stats.pair(pa, pb)
     res = []
     for i in range(len(BUCKETS)):
         pt, draws = stats.cluster_ratio_bootstrap(a[f"{prefix}_hit_{i}"][ia], b[f"{prefix}_hit_{i}"][ib],
                                                   a["family"][ia], a["cluster"][ia], a[f"{prefix}_n_{i}"][ia],
                                                   b[f"{prefix}_n_{i}"][ib])
+        persona_draws = stats.cluster_ratio_bootstrap(pa[f"{prefix}_hit_{i}"][ja], pb[f"{prefix}_hit_{i}"][jb],
+                                                      pa["family"][ja], pa["cluster"][ja], pa[f"{prefix}_n_{i}"][ja],
+                                                      pb[f"{prefix}_n_{i}"][jb])[1]
         with np.errstate(invalid="ignore", divide="ignore"):
             d = (a[f"{prefix}_hit_{i}"][ia] / a[f"{prefix}_n_{i}"][ia]
                  - b[f"{prefix}_hit_{i}"][ib] / b[f"{prefix}_n_{i}"][ib])
         res.append({"diff": pt, "lo": float(np.nanquantile(draws, 0.025)), "hi": float(np.nanquantile(draws, 0.975)),
                     "p": stats.one_sided_p(draws, 0.0),
-                    "persona_power": stats.power_report(draws, d, a["cluster"][ia], stats.TEST_LIFE_PERSONAS)})
+                    "persona_power": stats.power_report(draws, d, a["cluster"][ia], stats.TEST_LIFE_PERSONAS,
+                                                        persona_draws)})
     return res
 
 

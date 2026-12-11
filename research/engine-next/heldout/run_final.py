@@ -1,27 +1,30 @@
 """The final comparison on the held-out test set. Harness owner and lead only.
 
-    python -I -B heldout/run_final.py PRIVATE_DIR [--engine NAME=path ...] [--jobs N] [--out DIR]
+    python -I -B heldout/run_final.py PRIVATE_DIR [--engine NAME ...] [--jobs N] [--out DIR]
 
 Runs the full tier on the test truth in PRIVATE_DIR/test, with worlds drawn
 from the held-out seed in PRIVATE_DIR/heldout_seed.txt, never the dev seed:
-first sessions under each of the three time models (section 4, item 4), then
-lives. The first run makes the seed file (random, kept private) if it is
-missing; later runs reuse it, so a rerun draws the same worlds. Engines run
-in their own process, and the runner blocks the whole private folder for
-them. Results go to PRIVATE_DIR/final/<part>/ unless --out is given.
+first sessions under each of the three time models at both noise rates
+(section 4, item 4), then lives. Then it writes the single coded verdict
+(bench/verdict.py) beside the runs. The first run makes the seed file
+(random, kept private) if it is missing; later runs reuse it, so a rerun
+draws the same worlds. Engines run in their own process, and the runner
+blocks the whole private folder for them. Results go to PRIVATE_DIR/final/
+unless --out is given.
 
-Run once per prototype set, after every prototype is frozen (PREREGISTRATION
-section 4). Do not tune anything on what it prints. The second truth view
-and the seventh family (section 4, item 4) are written after the freeze and
-are not here yet.
+--engine names frozen engines (heldout/frozen_engines.json); with none, all
+of them run. Run once per prototype set, after every prototype is frozen
+(PREREGISTRATION section 4). Do not tune anything on what it prints.
 
-Guards (amendment 8):
-- every --engine must have its folder hash in heldout/frozen_engines.json
-  (bench/freeze.py); run from a clean checkout of the frozen commit;
+Guards (amendments 8 and 9):
+- the harness folder must have no uncommitted change; its commit is logged;
+- each engine is checked out from its frozen commit into a new, empty
+  folder (never a worktree, so no untracked file can ride along), and its
+  folder hash must equal the frozen hash;
 - every start is logged to PRIVATE_DIR/final_runs.jsonl with the engines'
-  hashes, the seed's SHA-256 and the output folder, whatever --out says, and
-  the run refuses to start once MAX_RUNS starts are logged; the log is the
-  record of how many times the test set was looked at.
+  hashes, the harness commit, the seed's SHA-256 and the output folder,
+  whatever --out says, and the run refuses to start once MAX_RUNS starts are
+  logged; the log is the record of how many times the test set was looked at.
 """
 import argparse
 import datetime
@@ -29,17 +32,21 @@ import hashlib
 import json
 import os
 import secrets
+import shutil
+import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import run  # noqa: E402
-from bench import freeze  # noqa: E402
+from bench import freeze, verdict  # noqa: E402
 
 SEED_FILE = "heldout_seed.txt"
 SEED_BYTES = 16                     # 128 random bits: no one can guess or brute-force the worlds
-TIME_MODELS = ("fast", "middle", "slow")    # section 4, item 4
+TIME_MODELS = verdict.TIME_MODELS           # section 4, item 4
+NOISES = ",".join(verdict.NOISES)
 LIFE_TIME_MODEL = "middle"                  # lives report learning, not the time-model check
 RUN_LOG = "final_runs.jsonl"
 # The reviewer's cap (amendment 8): one run, and at most two restarts after a
@@ -79,11 +86,39 @@ def world_seed(private):
         return f.read().strip()
 
 
+def harness_commit(root=ROOT):
+    """The commit the harness runs from, or SystemExit if the harness folder
+    has any change git can see (modified, staged or untracked)."""
+    def g(*a):
+        return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, check=True).stdout
+    dirty = g("status", "--porcelain", "--untracked-files=all", "--", ".")
+    if dirty.strip():
+        raise SystemExit("the harness folder has uncommitted changes; commit them before a final run:\n" + dirty)
+    return g("rev-parse", "HEAD").strip()
+
+
+def checkout(entry, dest):
+    """Write the engine folder as committed at entry["commit"] into dest and
+    return the entry file's path there; SystemExit unless its hash is the
+    frozen one."""
+    files = list(freeze.commit_files(entry["commit"], entry["folder"]))
+    for rel, data in files:
+        path = os.path.join(dest, entry["folder"], rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(data)
+    h = freeze.digest(freeze.folder_files(os.path.join(dest, entry["folder"])))
+    if h != entry["hash"]:
+        raise SystemExit(f"engine {entry['name']}: the checkout of {entry['commit'][:7]} hashes to {h}, "
+                         f"not the frozen {entry['hash']}")
+    return os.path.join(dest, entry["entry"])
+
+
 def main(argv):
     # Only these options pass: the preregistration fixes everything else.
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)
     ap.add_argument("private")
-    ap.add_argument("--engine", action="append", default=[])
+    ap.add_argument("--engine", action="append", default=[], help="a frozen engine's name; default: all")
     ap.add_argument("--jobs")
     ap.add_argument("--out")
     args = ap.parse_args(argv)
@@ -91,23 +126,30 @@ def main(argv):
     test = os.path.join(private, "test")
     if not os.path.exists(os.path.join(test, "personas.json")):
         raise SystemExit(f"no test truth in {test} (truth/tools/split_truth.py)")
-    engines = []
-    for spec in args.engine:
-        name, sep, path = spec.partition("=")
-        if not sep:
-            raise SystemExit(f"--engine wants NAME=path, got {spec!r}")
-        entry = freeze.check(path)                  # SystemExit if the folder is not frozen
-        engines.append({"name": name, "frozen_as": entry["name"], "commit": entry["commit"], "hash": entry["hash"]})
+    listed = {e["name"]: e for e in freeze.frozen()}
+    unknown = [n for n in args.engine if n not in listed]
+    if unknown:
+        raise SystemExit(f"not in heldout/frozen_engines.json: {', '.join(unknown)}")
+    entries = [listed[n] for n in (args.engine or listed)]
+    commit = harness_commit()
     out = os.path.abspath(args.out or os.path.join(private, "final"))
-    seed = world_seed(private)
-    n = log_start(private, {"time": now(), "engines": engines, "out": out,
-                            "world_seed_sha256": hashlib.sha256(seed.encode()).hexdigest()})
-    extra = [x for e in args.engine for x in ("--engine", e)] + (["--jobs", args.jobs] if args.jobs else [])
-    base = ["--truth", test, "--tier", "full", "--world-seed", seed] + extra
-    for tm in TIME_MODELS:
-        run.main(base + ["--time-model", tm, "--out", os.path.join(out, tm)])
-    run.main(base + ["--lives", "--time-model", LIFE_TIME_MODEL, "--out", os.path.join(out, "lives")])
-    log_end(private, n)
+    work = tempfile.mkdtemp(prefix="wsie-frozen-")
+    try:
+        paths = {e["name"]: checkout(e, work) for e in entries}
+        seed = world_seed(private)
+        n = log_start(private, {"time": now(), "harness_commit": commit, "out": out,
+                                "engines": [{k: e[k] for k in ("name", "commit", "hash")} for e in entries],
+                                "world_seed_sha256": hashlib.sha256(seed.encode()).hexdigest()})
+        extra = [x for name, p in paths.items() for x in ("--engine", f"{name}={p}")]
+        extra += ["--jobs", args.jobs] if args.jobs else []
+        base = ["--truth", test, "--tier", "full", "--world-seed", seed] + extra
+        for tm in TIME_MODELS:
+            run.main(base + ["--time-model", tm, "--noise", NOISES, "--out", os.path.join(out, tm)])
+        run.main(base + ["--lives", "--time-model", LIFE_TIME_MODEL, "--out", os.path.join(out, "lives")])
+        verdict.write(out, list(paths), run.NI_MARGIN)
+        log_end(private, n)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 if __name__ == "__main__":

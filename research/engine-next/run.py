@@ -7,14 +7,18 @@
 Runs the baseline, every floor, broken arm and ceiling, and each prototype
 (in its own process, engine view only) on the same users with paired seeds.
 Writes summary.json and leaderboard.md to --out. PREREGISTRATION.md section 6
-says what each tier can conclude; only the full tier gives a verdict, and only
-for the one time model and truth view it ran on (section 4, item 4).
+says what each tier can conclude. Only the full tier fills the `better`
+column, and only for section 4 items 1 to 3 in the time model it ran under;
+the verdict itself (all three time models, both noise rates, and the
+learning claim) is bench/verdict.py, run by heldout/run_final.py.
 """
 import argparse
+import gzip
 import hashlib
 import atexit
 import json
 import os
+import pickle
 import sys
 import tempfile
 import time
@@ -36,7 +40,7 @@ from bench.protocol import (DAY, EPOCH, SEASONS_NORTH, Clock, Disqualified, engi
                             run_session)
 from bench.safety_oracle import SafetyOracle  # noqa: E402
 from bench.scaling import SIZES, synthetic_dishes, write_dishes  # noqa: E402
-from bench.stats import ALPHA, STEP_RATIO_GATE  # noqa: E402
+from bench.stats import ALPHA, STEP_RATIO_GATE, VERDICT_WORLDS, WORLD_WINS  # noqa: E402
 from bench.truth import load_truth  # noqa: E402
 from bench.users import ACCEPT_GRADE, FAMILIES, draw_world, keyed  # noqa: E402
 from engines.baseline import make_engine as make_baseline  # noqa: E402
@@ -53,8 +57,6 @@ FAIR_MIN_USERS = 30                 # G5: cuisines with at least this many targe
 SCALE_SESSIONS = 200                # sessions per arm per synthetic size (step time only)
 SCALE_MAX_QUESTIONS = 40            # stops a runaway engine in the scaling driver; no engine nears it
 STATE_GATE_BYTES = 64 * 1024        # section 3: per-user state within 64 KiB
-WORLD_WINS = 17                     # section 4: positive difference in at least 17 of 20 worlds
-VERDICT_WORLDS = 20
 GUARDRAILS = {                      # section 3: metric, margin, higher is better
     "G1_time": ("q_seconds", 3.0, False),
     "G2_serious_miss": ("serious_miss", 0.01, False),
@@ -62,6 +64,11 @@ GUARDRAILS = {                      # section 3: metric, margin, higher is bette
     "G4_refinement": ("rescued", -0.03, True),          # ratio over failed first slates
 }
 G5_MARGIN = -0.05
+# Amendment 10, the "learning upgrade" claim only: first-session success may be
+# at most this far below the baseline. It is G3's margin, fixed on the same
+# measure before any prototype ran; one margin for every arm. "Better" (section
+# 4) does not read it.
+NI_MARGIN = GUARDRAILS["G3_instant"][1]
 
 FLOAT_COLS = ("success", "primary_accepted", "prim3", "questions", "q_seconds", "seconds_total", "abandoned",
               "skipped", "distinct_shown", "shown_in_questions", "serious_miss", "regret", "cuisines_on_slate",
@@ -167,7 +174,10 @@ class Bench:
         u = self.pop.user(fam, w, k)
         al = self.allowed(u.presets)
         key = f"{w['id']}:{fam}:{k}"
-        cluster = stats.unit_cluster(u.persona and u.persona["id"], key)   # before a changed mind swaps it
+        # Before a changed mind swaps the persona. A user with no persona (an
+        # attribute_target profile, keyed by family and k alone) is the same
+        # profile in every world, so its unit spans the worlds (ruling 8).
+        cluster = stats.unit_cluster(u.persona and u.persona["id"], f"{fam}:{k}")
         r = self.session(eng, u, al, key)
         rec = record(r, self.cat, u, al)
         rec["cluster"] = cluster
@@ -338,10 +348,12 @@ def describe(cols, base, prior_only, info):
     if base is not None and base is not cols:
         d, draws = diff(cols, base, "success")
         a["vs_baseline"] = {"diff": d, "lo": float(np.nanquantile(draws, 0.025)),
-                            "hi": float(np.nanquantile(draws, 0.975)), "p_one_sided": stats.one_sided_p(draws, 0.0)}
+                            "hi": float(np.nanquantile(draws, 0.975)), "p_one_sided": stats.one_sided_p(draws, 0.0),
+                            "p_noninferior": stats.one_sided_p(draws, NI_MARGIN)}
         ia, ib = stats.pair(cols, base)
         a["persona_power"] = stats.power_report(draws, cols["success"][ia] - base["success"][ib], cols["cluster"][ia],
-                                                stats.TEST_PERSONAS)
+                                                stats.TEST_PERSONAS,
+                                                diff(stats.persona_only(cols), stats.persona_only(base), "success")[1])
         wins = []
         for w in sorted(set(cols["world"].tolist())):
             sa = {c: v[cols["world"] == w] for c, v in cols.items() if c != "steps"}
@@ -350,6 +362,7 @@ def describe(cols, base, prior_only, info):
             wins.append(fam_mean({"family": sa["family"][ia], "x": sa["success"][ia] - sb["success"][ib]}, "x"))
         a["world_diffs"] = wins
         a["world_wins"] = int(sum(x > 0 for x in wins))
+        a["worlds_above_margin"] = int(sum(x > NI_MARGIN for x in wins))
         a["between_world_sd"] = float(np.std(wins, ddof=1)) if len(wins) > 1 else float("nan")
     if prior_only is not None and prior_only is not cols:
         a["vs_prior_only"] = diff(cols, prior_only, "success")[0]
@@ -390,6 +403,17 @@ def verdicts(results, arms, prototypes, scaling_rows, tier, san):
                                and a["vs_baseline"]["diff"] > 0 and adj < ALPHA and len(a["world_diffs"]) == VERDICT_WORLDS
                                and a["world_wins"] >= WORLD_WINS and all(x["pass_"] for x in g["guardrails"].values())
                                and all(g["gates"].values()))
+    # Amendment 10: the non-inferiority tests are their own Holm family over the
+    # same prototypes, so the superiority family above is unchanged.
+    for n, adj in zip(names, stats.holm([arms[n]["vs_baseline"]["p_noninferior"] for n in names])):
+        a, g = arms[n], v[n]
+        g["noninferior_p_holm"] = adj
+        g["noninferior"] = None
+        if tier == "full":
+            g["noninferior"] = bool(san["valid"] and san["shown"] and adj < ALPHA
+                                    and len(a["world_diffs"]) == VERDICT_WORLDS
+                                    and a["worlds_above_margin"] >= WORLD_WINS
+                                    and all(x["pass_"] for x in g["guardrails"].values()) and all(g["gates"].values()))
     return v
 
 
@@ -537,6 +561,8 @@ def run_lives(args):
     for k, arg in (("lives", "life_count"), ("worlds", "worlds")):
         if getattr(args, arg) is not None:
             tier[k], tier_name = getattr(args, arg), "custom"
+    if args.no_boredom:
+        tier_name = "custom"
     prototypes = dict(args.engine)
     cat = load_catalogue()
     truth = load_truth(args.truth)
@@ -545,14 +571,14 @@ def run_lives(args):
     info = build_info(cat, prototypes, blocked)
     arm_names = LIFE_ARMS + [n for n in prototypes if "disqualified" not in info[n]]
     repeat = lives.load_repeat(args.truth)
-    truths = ["memoryless"] + ([life_stats.BOREDOM] if repeat else [])
+    truths = ["memoryless"] + ([life_stats.BOREDOM] if repeat and not args.no_boredom else [])
     noises = args.noise.split(",")
     cfg = {"truth": args.truth, "time_model": args.time_model, "prototypes": prototypes, "blocked": blocked,
            "lives": tier["lives"], "world_seed": args.world_seed}
     views = {t: lives.Lives(cat, truth, args.world_seed, repeat=repeat if t == life_stats.BOREDOM else None)
              for t in truths}
     fams = {t: v.families() for t, v in views.items()}
-    boredom_personas = views[life_stats.BOREDOM].boredom_personas() if repeat else (0, 0)
+    boredom_personas = views[life_stats.BOREDOM].boredom_personas() if life_stats.BOREDOM in views else (0, 0)
     print(f"Planning: {planning_line(stats.TEST_LIFE_PERSONAS)}", flush=True)
     tasks = [(t, nz, a, wi, f) for t in truths for nz in noises for a in arm_names
              for wi in range(tier["worlds"]) for f in fams[t]]
@@ -566,15 +592,17 @@ def run_lives(args):
                "world_seed_sha256": hashlib.sha256(args.world_seed.encode()).hexdigest(),
                "sessions": lives.LIFE_SESSIONS, "buckets": life_stats.bucket_names(), "runs": {},
                "boredom_personas": boredom_personas, "planning": stats.planning(stats.TEST_LIFE_PERSONAS)}
+    units = {}
     for t in truths:
         for nz in noises:
-            res = {a: merge(parts[(t, nz, a)]) for a in arm_names}
+            res = units[f"{t}/{nz}"] = {a: merge(parts[(t, nz, a)]) for a in arm_names}
             dq = {a: r["dq"] for a, r in res.items() if "dq" in r}
             # 8.6: the claim is made under memoryless truth at flip only; boredom-only truth carries none (8.4)
             claim = tier_name == "full" and t == "memoryless" and nz == "flip"
             rep = life_stats.report({a: r for a, r in res.items() if a not in dq}, prototypes, claim)
             rep["disqualified"] = dq
             summary["runs"][f"{t}/{nz}"] = rep
+    save_units(args, units)
     for nz in noises:
         m, b = summary["runs"].get(f"memoryless/{nz}"), summary["runs"].get(f"{life_stats.BOREDOM}/{nz}")
         if m and b:
@@ -618,7 +646,7 @@ def lives_board(summary):
         for n, c in sorted(run["prototypes"].items()):
             a = run["arms"][n]
             late = "; ".join(
-                f"{names[i]}: {'detected' if a['vs_baseline_guided'][i]['lo'] > 0 else 'not detected'} "
+                f"{names[i]}: {seen(a['vs_baseline_guided'][i])} "
                 f"({power_cell(a['vs_baseline_guided'][i]['persona_power'])}), vs repeat-last "
                 + (f"{c['vs_repeat_last'][i]['diff']:+.3f}" if c["vs_repeat_last"] else "n/a")
                 for i in life_stats.LEARN_BUCKETS)
@@ -692,6 +720,7 @@ def run(args):
                "world_seed_sha256": hashlib.sha256(args.world_seed.encode()).hexdigest(),
                "catalogue": cat.source, "runs": {}, "scaling": scaling_rows,
                "planning": stats.planning(stats.TEST_PERSONAS)}
+    units = {}
     for nz in noises:
         results = {a: merge(parts[(nz, a)]) for a in arm_names}
         base = results["baseline"] if "dq" not in results["baseline"] else None
@@ -705,12 +734,28 @@ def run(args):
         san = sanity(results)
         summary["runs"][nz] = {"arms": arms, "sanity": san,
                                "verdict": verdicts(results, arms, prototypes, scaling_rows, tier_name, san)}
+        units[nz] = results
+    save_units(args, units)
     with open(os.path.join(args.out, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1, sort_keys=True, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
     with open(os.path.join(args.out, "leaderboard.md"), "w", encoding="utf-8") as f:
         f.write(leaderboard(summary))
     print(f"wrote {args.out}")
     return summary
+
+
+def save_units(args, units):
+    """With --units: every arm's per-unit columns, by run, for bench/size_study.py."""
+    if args.units:
+        with gzip.open(args.units, "wb") as f:
+            pickle.dump({"tier": vars(args).get("tier"), "runs": units}, f, protocol=pickle.HIGHEST_PROTOCOL)
+
+
+def seen(ci):
+    """How a paired difference against the baseline reads on a board: a CI
+    above 0 is a gain detected, a CI below 0 a loss detected; one holding 0
+    is "not detected" (amendment 7), never "no gain"."""
+    return "gain detected" if ci["lo"] > 0 else "loss detected" if ci["hi"] < 0 else "not detected"
 
 
 def _f(x, p=3):
@@ -726,9 +771,13 @@ def planning_line(n_at):
 
 
 def power_cell(pp):
-    """A comparison's measured effective SD and the gain the test set could detect with it."""
+    """A comparison's measured effective SD and the gain the test set could
+    detect with it: the larger, conservative figure, then both (ruling 9)."""
+    if not pp:
+        return "-"
+    pts = {k: _f(100 * pp.get(f"detectable_at_test_{k}", float("nan")), 1) for k in ("all_units", "personas_only")}
     return (f"SD {_f(pp.get('effective_sd'), 2)}, detects {_f(100 * pp.get('detectable_at_test', float('nan')), 1)} "
-            f"pts at {pp.get('test_personas')}" if pp else "-")
+            f"pts at {pp.get('test_personas')} (all units {pts['all_units']}, personas only {pts['personas_only']})")
 
 
 def leaderboard(summary):
@@ -738,7 +787,8 @@ def leaderboard(summary):
         out += [f"{summary['tier'].capitalize()} tier: gates, sanity cards and a direction only; no verdict and "
                 "no guardrail (PREREGISTRATION section 6). Below the fast tier the sanity cards are underpowered.", ""]
     else:
-        out += ["A verdict here covers one time model and one truth view; section 4 item 4 needs all of them.", ""]
+        out += ["The `better` column covers items 1 to 3 for one time model and noise rate. The section 4 verdict "
+                "needs all three time models at both rates and the learning claim: bench/verdict.py.", ""]
     out += [f"Planning (amendment 7): {planning_line(stats.TEST_PERSONAS)}. The last column gives each arm's "
             "measured effective SD against the baseline and the gain the test set could detect with it.", ""]
     for noise, run in summary["runs"].items():
@@ -776,8 +826,7 @@ def leaderboard(summary):
                               for k, x in v["guardrails"].items())
                 bad = [k for k, ok in v["gates"].items() if not ok]
                 vb = a["vs_baseline"]
-                seen = "detected" if vb["lo"] > 0 else "not detected"
-                out.append(f"- **{n}**: gain {seen}, {vb['diff']:+.3f} [{vb['lo']:+.3f}, {vb['hi']:+.3f}] "
+                out.append(f"- **{n}**: {seen(vb)}, {vb['diff']:+.3f} [{vb['lo']:+.3f}, {vb['hi']:+.3f}] "
                            f"({power_cell(a.get('persona_power'))}); "
                            f"primary p (Holm) {v['primary_p_holm']:.4f}; world wins {a['world_wins']}/"
                            f"{len(a['world_diffs'])}; {g}; gates {'fail: ' + ', '.join(bad) if bad else 'pass'}; "
@@ -801,10 +850,14 @@ def main(argv=None):
                                     "(8.6: flip_low is a fast-tier sensitivity row for lives)")
     ap.add_argument("--lives", action="store_true", help="run the learning metrics (section 8) instead")
     ap.add_argument("--life-count", type=int, help="override lives per family per world; concludes nothing")
+    ap.add_argument("--no-boredom", action="store_true", help="lives under memoryless truth only (size study); "
+                    "no Guard 2 label, concludes nothing")
     ap.add_argument("--time-model", default="middle", choices=("fast", "middle", "slow"))
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "wsie-bench"))
     ap.add_argument("--no-scaling", action="store_true")
+    ap.add_argument("--units", help="also write every arm's per-unit columns to this file (gzip pickle; "
+                                    "input to bench/size_study.py)")
     ap.add_argument("--world-seed", default=WORLD_SEED, help="held-out run only (heldout/run_final.py)")
     for k in ("users", "worlds"):
         ap.add_argument(f"--{k}", type=int, help="override the tier; a custom run concludes nothing")

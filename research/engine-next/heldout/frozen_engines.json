@@ -1,5 +1,5 @@
 {
- "note": "PREREGISTRATION.md amendment 8. hash = bench/freeze.py digest of research/engine-next/<folder>/ at <commit>; check with: python -I -B bench/freeze.py --commit <commit> <folder>. heldout/run_final.py refuses any engine whose folder hash is not here, so run it from a clean checkout of the commit. A new hash needs its writer's transcript scan (heldout/writer_audit.json) before it is listed.",
+ "note": "PREREGISTRATION.md amendment 8. hash = bench/freeze.py digest of research/engine-next/<folder>/ at <commit>; check with: python -I -B bench/freeze.py --commit <commit> <folder>. heldout/run_final.py writes each folder from its commit into a new, empty directory, checks the hash there and runs the engine from it (amendment 9). The hash covers the whole folder, so experiment scripts beside an entry (for example personal/exp_life.py, which engine_personal.py and its wsie_personal package never import) are frozen too, but never run. A new hash needs its writer's transcript scan (heldout/writer_audit.json) before it is listed.",
  "engines": [
   {"name": "bayes", "branch": "engine-next-bayes", "commit": "637e709b68fdad19862c0635d7af405c9853ad44",
    "folder": "bayes", "entry": "bayes/bayes/harness_engine.py", "files": 12,
