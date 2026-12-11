@@ -110,8 +110,9 @@
     {
       "id": "baba_ghanoush",
       "name": "Baba ghanoush",
-      "classes": ["dairy", "sesame", "animal_product"],
-      "notes": "Contains tahini; some versions add yogurt."
+      "classes": ["sesame"],
+      "mayContain": ["dairy", "animal_product"],
+      "notes": "Roasted eggplant with tahini. US tubs and chain recipes list sesame and no milk (a1 review, group D); some kitchens stir in yogurt, so dairy is a may-contain."
     },
     {
       "id": "bacon",
@@ -466,9 +467,10 @@
     {
       "id": "chili_oil",
       "name": "Chili oil",
-      "classes": ["peanut", "soy", "sesame"],
+      "classes": ["soy"],
       "base": true,
-      "notes": "Chili oils and crisps often contain soybeans, peanuts or sesame."
+      "mayContain": ["peanut", "sesame"],
+      "notes": "Chinese chili oils and crisps sold in the US nearly all list soybean oil or fermented soybeans. Sesame is in some (Fly By Jing, Lee Kum Kee Chiu Chow chili crisp, Lee Kum Kee Chili Sesame Oil) and peanut in some (Lao Gan Ma Fried Chili in Oil), so those are may-contains."
     },
     {"id": "chili_pepper", "name": "Chili pepper", "classes": []},
     {
@@ -770,9 +772,10 @@
     {
       "id": "french_fries",
       "name": "French fries",
-      "classes": ["gluten"],
+      "classes": [],
       "equipment": ["fryer"],
-      "notes": "Many restaurant fries are coated with wheat batter; some chains add beef flavor (see beef_tallow rule)."
+      "mayContain": ["gluten"],
+      "notes": "Some restaurant fries are coated with wheat batter (McCain SureCrisp Max; McDonald's US fries list wheat), while the big clear-coat lines use rice flour and starch (Lamb Weston Stealth, Simplot Conquest), so gluten is a may-contain. Some chains add beef flavor (see beef_tallow rule)."
     },
     {"id": "fresh_pasta", "name": "Fresh pasta", "classes": ["gluten", "egg", "animal_product"], "notes": "Fresh pasta is made with egg."},
     {"id": "fried_pita", "name": "Fried pita", "classes": ["gluten"], "equipment": ["fryer"], "notes": "Pita pieces deep-fried crisp, as in fattoush; cooks prefer frying to baking (The Mediterranean Dish, Feasting at Home)."},
@@ -798,8 +801,9 @@
     {
       "id": "furikake",
       "name": "Furikake",
-      "classes": ["gluten", "soy", "fish", "sesame", "animal_product"],
-      "notes": "Sesame and seaweed; many blends add bonito and soy sauce."
+      "classes": ["sesame"],
+      "mayContain": ["gluten", "soy", "fish", "egg", "dairy", "animal_product"],
+      "notes": "Sesame and seaweed. Nori komi blends can be sesame and seaweed only (JFC Nori Komi); others add soy sauce, bonito, egg and milk (Shirakiku Seto Fumi, sold at US grocers: egg, fish, milk, soy, wheat), so those are may-contains."
     },
     {"id": "galangal", "name": "Galangal", "classes": []},
     {"id": "garam_masala", "name": "Garam masala", "classes": []},
@@ -858,9 +862,9 @@
     {
       "id": "granola",
       "name": "Granola",
-      "classes": ["gluten", "dairy", "peanut", "tree_nut", "animal_product"],
-      "mayContain": ["sesame"],
-      "notes": "Honey, oats and nuts; many restaurant granolas contain peanuts or butter, and some add sesame seeds (Grandy Organics classic, Puratos bulk granola)."
+      "classes": ["gluten", "dairy", "tree_nut", "animal_product"],
+      "mayContain": ["peanut", "sesame"],
+      "notes": "Honey, oats and nuts; many restaurant granolas contain butter, and some add sesame seeds (Grandy Organics classic, Puratos bulk granola). Peanut is in peanut butter granola only (Nekter Peanut Butter Granola); Nekter's default, Vitality Bowls, Sambazon and Nature Valley bulk granolas list none, so peanut is a may-contain."
     },
     {"id": "grape", "name": "Grape", "classes": []},
     {"id": "grape_leaves", "name": "Grape leaves", "classes": []},
@@ -931,8 +935,9 @@
     {
       "id": "hoagie_roll",
       "name": "Hoagie roll",
-      "classes": ["gluten", "soy", "sesame"],
-      "notes": "Seeded rolls are common, and bakeries share lines with sesame breads. US commercial breads commonly list soy flour, soybean oil or soy lecithin; marked soy."
+      "classes": ["gluten", "soy"],
+      "mayContain": ["sesame"],
+      "notes": "Philadelphia's plain hoagie rolls list no sesame (Amoroso's spec sheets); seeded rolls are common at some shops (Sarcone's), so sesame is a may-contain. US commercial breads commonly list soy flour, soybean oil or soy lecithin (Liscio's declares soy); marked soy."
     },
     {
       "id": "hoisin",
@@ -1114,10 +1119,11 @@
     {
       "id": "lumpia_wrapper",
       "name": "Lumpia wrapper",
-      "classes": ["gluten", "egg", "animal_product"],
+      "classes": ["gluten"],
       "base": true,
       "equipment": ["fryer"],
-      "notes": "Wheat; some contain egg."
+      "mayContain": ["egg", "soy", "animal_product"],
+      "notes": "Thin wheat spring roll pastry. Wei-Chuan, Spring Home (US pack) and Simex list no egg; Wei-Chuan declares soy. Some cooks use the thicker egg roll wrappers (Panlasang Pinoy compares them), which contain egg, so egg and soy are may-contains."
     },
     {"id": "macadamia", "name": "Macadamia", "classes": ["tree_nut"]},
     {"id": "mackerel", "name": "Mackerel", "classes": ["fish", "animal_product"]},
@@ -1226,9 +1232,10 @@
     {
       "id": "miso",
       "name": "Miso",
-      "classes": ["gluten", "soy"],
+      "classes": ["soy"],
       "base": true,
-      "notes": "Some misos use barley. Added ethanol in some brands is not counted as alcohol (see halal note)."
+      "mayContain": ["gluten"],
+      "notes": "US white and awase misos are rice and soybeans; barley (mugi) miso and some instant miso soups add barley or wheat, so gluten is a may-contain. Added ethanol in some brands is not counted as alcohol (see halal note)."
     },
     {"id": "mitmita", "name": "Mitmita", "classes": []},
     {"id": "mochi", "name": "Mochi", "classes": []},
@@ -1487,6 +1494,13 @@
       "notes": "Plant-only in the typical recipe. Some jarred pizza sauces contain Romano cheese; the dish author adds pecorino or parmesan when known."
     },
     {
+      "id": "plain_breadcrumbs",
+      "name": "Plain breadcrumbs",
+      "classes": ["gluten"],
+      "mayContain": ["dairy", "egg", "soy", "sesame", "animal_product", "animal_rennet"],
+      "notes": "Plain dried crumbs or panko, without cheese. Panko (Kikkoman) and Progresso Plain list wheat only; older-style plain crumbs list whey, milk, soy flour and sesame, some egg (4C, Goya Pan Molido, Cento). Whey keeps the rennet of the cheese it came from, as for ricotta. Italian-style crumbs with cheese are breadcrumbs."
+    },
+    {
       "id": "plant_based_burger",
       "name": "Plant based burger",
       "classes": ["gluten", "soy"],
@@ -1513,7 +1527,7 @@
       "classes": ["meat", "pork", "animal_product"],
       "base": true,
       "mayContain": ["gluten", "dairy", "soy", "sesame"],
-      "notes": "Pork bone broth (tonkotsu, Chinese soups). Foodservice tonkotsu bases list wheat and soy, most add sesame oil (Kikkoman, Lee Kum Kee), and creamy ones add milk (Wakou), so those are may-contains."
+      "notes": "Rich pork bone broth (tonkotsu, Chinese soups and hot pot). Foodservice bases list wheat and soy, most add sesame oil (Kikkoman Tonkotsu; Lee Kum Kee US Japanese Style Pork Bone and Pork Bone Hot Pot bases), and creamy ones add milk (Wakou), so those are may-contains. Plain pork stock outside these cuisines is pork_stock."
     },
     {
       "id": "pork_floss",
@@ -1523,6 +1537,14 @@
     },
     {"id": "pork_ribs", "name": "Pork ribs", "classes": ["meat", "pork", "animal_product"]},
     {"id": "pork_shoulder", "name": "Pork shoulder", "classes": ["meat", "pork", "animal_product"]},
+    {
+      "id": "pork_stock",
+      "name": "Pork stock",
+      "classes": ["meat", "pork", "animal_product"],
+      "base": true,
+      "mayContain": ["gluten", "dairy", "soy"],
+      "notes": "Plain pork bone or rib stock (sinigang, Vietnamese pork soups). US pork bases list wheat and soy and no sesame (Knorr pork bouillon; Minor's Pork Base). Restaurant stock is often made from a base, so gluten, soy and dairy are may-contains, as for the other stocks. Japanese, Chinese and Taiwanese kitchens use pork_bone_broth."
+    },
     {"id": "potato", "name": "Potato", "classes": []},
     {
       "id": "potato_bun",
@@ -1575,8 +1597,9 @@
     {
       "id": "red_bean_paste",
       "name": "Red bean paste",
-      "classes": ["meat", "pork", "animal_product"],
-      "notes": "Chinese bakery red bean paste is traditionally made with lard; canned paste is plant-only."
+      "classes": [],
+      "mayContain": ["dairy", "meat", "pork", "animal_product"],
+      "notes": "Canned and bagged sweet red bean paste is plant-only (US labels list beans, sugar and sometimes vegetable oil). Traditional Chinese bakery paste is fried in lard or butter (China Sichuan Food), so those are may-contains."
     },
     {
       "id": "red_curry_paste",
@@ -1759,6 +1782,14 @@
       "notes": "Taiwanese snow ice: sweetened milk frozen and shaved into ribbons."
     },
     {
+      "id": "shellfish_stock",
+      "name": "Shellfish stock",
+      "classes": ["shellfish", "animal_product"],
+      "base": true,
+      "mayContain": ["gluten", "dairy", "soy", "fish"],
+      "notes": "Stock from crawfish, shrimp or lobster shells. Some cooks add fish frames (Paul Prudhomme's seafood stock), and some bases add cod (Minor's Lobster and Seafood bases), so fish is a may-contain. Minor's shellfish bases add butter and Better Than Bouillon Lobster adds soy. No shellfish base read lists wheat; gluten stays a may-contain under the rule for every stock."
+    },
+    {
       "id": "sherry",
       "name": "Sherry",
       "classes": ["alcohol"],
@@ -1819,6 +1850,13 @@
     },
     {"id": "soybean_sprout", "name": "Soybean sprout", "classes": ["soy"], "notes": "Kongnamul; used in bibimbap, namul and kongnamul guk."},
     {"id": "spam", "name": "Spam", "classes": ["meat", "pork", "animal_product"]},
+    {
+      "id": "spanish_chorizo",
+      "name": "Spanish chorizo",
+      "classes": ["meat", "pork", "animal_product"],
+      "mayContain": ["dairy", "beef"],
+      "notes": "Dry-cured pork chorizo (Palacios, Fermin, Boar's Head Serrano list pork, paprika, garlic and salt). Quijote, a US-made brand, adds nonfat dry milk. Goya chorizos use a collagen casing, which is usually made from beef hide, so dairy and beef are may-contains. Mexican fresh chorizo is chorizo."
+    },
     {
       "id": "sparkling_wine",
       "name": "Sparkling wine",

@@ -44,7 +44,7 @@
    "availability": 4,
    "ingredients": [
     "beef",
-    "beef_bone_broth",
+    "beef_stock",
     "wheat_noodle",
     "bok_choy",
     "pickled_mustard_greens",
@@ -69,7 +69,8 @@
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "shellfish_free"
+    "shellfish_free",
+    "fish_free"
    ],
    "search": {
     "term": "beef noodle soup",

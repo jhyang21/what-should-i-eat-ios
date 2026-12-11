@@ -472,7 +472,7 @@
    "availability": 3,
    "ingredients": [
     "pork_ribs",
-    "pork_bone_broth",
+    "pork_stock",
     "tamarind",
     "tomato",
     "onion",
@@ -496,7 +496,8 @@
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "nut_free"
+    "nut_free",
+    "sesame_free"
    ],
    "search": {
     "term": "sinigang",
@@ -749,7 +750,6 @@
     "shellfish",
     "meat",
     "pork",
-    "soy",
     "poultry",
     "beef"
    ],

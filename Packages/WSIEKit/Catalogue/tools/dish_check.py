@@ -1887,9 +1887,11 @@ BAD = [
     ("sentinel:bacon", _set(["name"], "Veggie bacon bowl")),
     ("sentinel:cheese", _many(_set(["blurb"], "Rice and beans with cheese"),
                               _set(["ingredients"], ["brown_rice", "black_bean"]), _set(["claims"], ["vegetarian"]))),
-    # a Chinese dish on the generic Asian chicken stock instead of the house stock (pork)
-    ("cuisine-id", _many(_set(["cuisines"], ["american", "chinese"]),
-                         lambda d: d["ingredients"].append("asian_chicken_stock"))),
+    # one dish per cuisineIds entry, on the generic record its kitchens replace (house stock with pork, sesame base,
+    # pho base, cheese crumbs, beef Mexican chorizo)
+    *[("cuisine-id", _many(_set(["cuisines"], ["american", cu]), lambda d, i=i: d["ingredients"].append(i)))
+      for cu, i in (("chinese", "asian_chicken_stock"), ("japanese", "pork_stock"), ("vietnamese", "beef_stock"),
+                    ("italian", "plain_breadcrumbs"), ("spanish", "chorizo"))],
     ("hidden:soup_stock", _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]))),
     # absentChecked satisfies a hidden-rule group only when it holds every id in the group
     ("hidden:soup_stock", _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]),
@@ -2143,9 +2145,11 @@ NAME_CLASSES = [
      "Jewish law forbids these animals (Leviticus 11)"),
     (r"(^|_)boar(_|$)", {"pork"}, "a boar is a pig"),
 ]
-# Hidden-rule twins: wherever a rule accepts the first id, it accepts the second.
+# Hidden-rule twins: wherever a rule accepts or matches the first id, it does the second too, so a dish that moves to
+# the narrower record never escapes a rule.
 TWINS = [("chicken_stock", "asian_chicken_stock"), ("asian_chicken_stock", "chinese_house_stock"),
-         ("dashi", "dashi_scratch")]
+         ("dashi", "dashi_scratch"), ("pork_bone_broth", "pork_stock"), ("seafood_stock", "shellfish_stock"),
+         ("breadcrumbs", "plain_breadcrumbs"), ("chorizo", "spanish_chorizo")]
 
 
 def census_hit(i, words):
@@ -2218,11 +2222,11 @@ def vocab_errors(ings, rules, equipment, ing_rules=()):
             if re.search(pat, i["id"]) and lack:
                 out.append(f"ingredient {i['id']}: needs {', '.join(sorted(lack))} in classes or mayContain ({why})")
     for r in rules:
-        for g in r["require"]:
+        m = r.get("match", {})
+        for g in r["require"] + [m.get("ingredientsAny", [])]:
             for x, y in TWINS:
                 if x in g and y not in g:
-                    out.append(f"rule {r['id']}: a group with {x} must also list {y}")
-        m = r.get("match", {})
+                    out.append(f"rule {r['id']}: a group or ingredientsAny with {x} must also list {y}")
         for x in m.get("exceptions", []):
             if not any(spans(norm(x), k) for k in m.get("nameKeywords", [])):
                 out.append(f"rule {r['id']}: exception {x!r} holds none of its keywords")
@@ -2488,7 +2492,10 @@ VOCAB_BAD = [
     # a stock group with chicken_stock but not its twin asian_chicken_stock
     ({}, [{"id": "pilaf", "require": [["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock",
                                                          "vegetable_bouillon"]]}], [],
-     "rule pilaf: a group with chicken_stock must also list asian_chicken_stock"),
+     "rule pilaf: a group or ingredientsAny with chicken_stock must also list asian_chicken_stock"),
+    # a match list with seafood_stock but not its twin shellfish_stock: a dish on the twin would escape the rule
+    ({}, [{"id": "blend", "require": [], "match": {"ingredientsAny": ["seafood_stock"]}}], [],
+     "rule blend: a group or ingredientsAny with seafood_stock must also list shellfish_stock"),
     ({}, [{"id": "pancakes", "require": [["butter"]], "match": {"nameKeywords": ["pancake"], "exceptions": ["waffle fries"]}}],
      [], "rule pancakes: exception 'waffle fries' holds none of its keywords"),
     ({}, [], [{"id": "grill", "shares": ["fish", "gravel"]}], "equipment rule grill: unknown class gravel"),

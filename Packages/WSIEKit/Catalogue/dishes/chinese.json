@@ -1454,7 +1454,6 @@
    "ingredients": [
     "dumpling_wrapper",
     "ground_pork",
-    "gelatin",
     "pork_bone_broth",
     "ginger",
     "scallion",
@@ -1494,7 +1493,8 @@
     "panel": null
    },
    "sometimes": [
-    "chinese_house_stock"
+    "chinese_house_stock",
+    "gelatin"
    ]
   },
   {
@@ -2241,7 +2241,6 @@
     "shellfish",
     "egg",
     "fish",
-    "dairy",
     "soy",
     "poultry",
     "beef"

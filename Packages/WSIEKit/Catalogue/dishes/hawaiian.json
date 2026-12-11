@@ -222,7 +222,6 @@
     "soy_sauce",
     "sugar",
     "mirin",
-    "furikake",
     "vegetable_oil"
    ],
    "mayContain": [],
@@ -231,8 +230,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "shellfish_free",
     "nut_free"
    ],
@@ -251,7 +248,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "furikake"
+   ]
   },
   {
    "id": "kalua-pork-plate",

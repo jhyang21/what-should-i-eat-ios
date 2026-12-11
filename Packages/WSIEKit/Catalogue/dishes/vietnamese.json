@@ -76,7 +76,8 @@
    ],
    "claims": [
     "egg_free",
-    "shellfish_free"
+    "shellfish_free",
+    "sesame_free"
    ],
    "search": {
     "term": "pho",
@@ -96,7 +97,7 @@
     "panel": null
    },
    "sometimes": [
-    "pork_bone_broth"
+    "pork_stock"
    ]
   },
   {
@@ -438,7 +439,7 @@
    "popularity": 0.2,
    "availability": 2,
    "ingredients": [
-    "pork_bone_broth",
+    "pork_stock",
     "rice_vermicelli",
     "crab",
     "ground_pork",
@@ -462,7 +463,9 @@
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [],
+   "claims": [
+    "sesame_free"
+   ],
    "search": {
     "term": "bun rieu",
     "alt": [

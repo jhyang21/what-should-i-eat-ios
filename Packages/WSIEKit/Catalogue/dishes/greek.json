@@ -316,7 +316,7 @@
     "bechamel",
     "egg",
     "kefalograviera",
-    "breadcrumbs"
+    "plain_breadcrumbs"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -1222,7 +1222,7 @@
    "ingredients": [
     "ground_beef",
     "ground_lamb",
-    "breadcrumbs",
+    "plain_breadcrumbs",
     "egg",
     "onion",
     "garlic",

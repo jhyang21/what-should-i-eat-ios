@@ -130,7 +130,6 @@
     "oregano",
     "bay_leaf",
     "white_wine",
-    "beef_bouillon",
     "olive",
     "caper",
     "olive_oil"
@@ -163,6 +162,10 @@
     "shellfish_free",
     "sesame_free",
     "nut_free"
+   ],
+   "sometimes": [
+    "beef_bouillon",
+    "chicken_stock"
    ]
   },
   {

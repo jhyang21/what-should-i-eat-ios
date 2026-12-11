@@ -89,7 +89,7 @@
       "id": "japanese_broth",
       "why": "Japanese soups and noodle broths are built on dashi (bonito); tonkotsu broth can be pork bone alone. Tare and tsuyu are seasoned with mirin or sake, and some cooks add sake to miso soup.",
       "match": {"cuisines": ["japanese"], "formats": ["soup", "noodle_soup"]},
-      "require": [["dashi", "dashi_scratch", "pork_bone_broth"], ["mirin", "sake"]]
+      "require": [["dashi", "dashi_scratch", "pork_bone_broth", "pork_stock"], ["mirin", "sake"]]
     },
     {
       "id": "miso_soup",
@@ -102,7 +102,7 @@
       "why": "Ramen broth is pork, chicken or fish based; noodles are wheat, often with egg; tare is soy sauce or miso.",
       "match": {"nameKeywords": ["ramen", "tonkotsu", "shoyu ramen", "tsukemen"]},
       "require": [
-        ["pork_bone_broth", "chicken_stock", "beef_bone_broth", "dashi", "fish_stock", "seafood_stock", "dashi_scratch", "asian_chicken_stock", "chinese_house_stock"],
+        ["pork_bone_broth", "pork_stock", "chicken_stock", "beef_bone_broth", "dashi", "fish_stock", "seafood_stock", "shellfish_stock", "dashi_scratch", "asian_chicken_stock", "chinese_house_stock"],
         ["ramen_noodle"],
         ["soy_sauce", "miso", "tare"]
       ]
@@ -135,7 +135,7 @@
       "id": "katsu",
       "why": "Katsu: panko, egg, tonkatsu sauce; some cooks marinate the meat in sake or put mirin in the sauce.",
       "match": {"nameKeywords": ["katsu", "tonkatsu", "katsudon"]},
-      "require": [["panko", "breadcrumbs"], ["egg"], ["tonkatsu_sauce"], ["sake", "mirin"]]
+      "require": [["panko", "breadcrumbs", "plain_breadcrumbs"], ["egg"], ["tonkatsu_sauce"], ["sake", "mirin"]]
     },
     {
       "id": "crab_roll",
@@ -370,7 +370,7 @@
         "cuisines": ["mexican", "cuban", "salvadoran", "brazilian", "caribbean"],
         "nameKeywords": ["beans", "frijoles", "charro", "borracho", "feijoada", "moros", "congri", "rice and peas", "peas and rice"]
       },
-      "require": [["bacon", "ham", "ham_hock", "chorizo", "lard", "pork", "salt_pork", "linguica"]]
+      "require": [["bacon", "ham", "ham_hock", "chorizo", "spanish_chorizo", "lard", "pork", "salt_pork", "linguica"]]
     },
     {
       "id": "mole",
@@ -431,7 +431,7 @@
         ["butter"],
         ["parmesan"],
         ["white_wine"],
-        ["chicken_stock", "chicken_bouillon", "vegetable_stock", "seafood_stock", "fish_stock", "asian_chicken_stock", "chinese_house_stock"]
+        ["chicken_stock", "chicken_bouillon", "vegetable_stock", "seafood_stock", "shellfish_stock", "fish_stock", "asian_chicken_stock", "chinese_house_stock"]
       ]
     },
     {
@@ -511,7 +511,7 @@
       "id": "paella",
       "why": "Paella is cooked in chicken, fish or seafood stock.",
       "match": {"nameKeywords": ["paella", "arroz negro", "fideua"]},
-      "require": [["chicken_stock", "chicken_bouillon", "fish_stock", "seafood_stock", "asian_chicken_stock", "chinese_house_stock"]]
+      "require": [["chicken_stock", "chicken_bouillon", "fish_stock", "seafood_stock", "shellfish_stock", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "bravas_aioli",
@@ -704,7 +704,7 @@
       "id": "gumbo_roux",
       "why": "Gumbo and étouffée start from a roux and use stock.",
       "match": {"nameKeywords": ["gumbo", "etouffee", "jambalaya", "sauce piquante"]},
-      "require": [["roux", "wheat_flour", "cajun_roux"], ["chicken_stock", "seafood_stock", "chicken_bouillon", "asian_chicken_stock", "chinese_house_stock"]]
+      "require": [["roux", "wheat_flour", "cajun_roux"], ["chicken_stock", "seafood_stock", "shellfish_stock", "chicken_bouillon", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "cornbread",
@@ -732,7 +732,7 @@
       "why": "Every soup states its stock.",
       "match": {"formats": ["soup", "noodle_soup"]},
       "require": [
-        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "fish_stock", "seafood_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "clam_juice", "asian_chicken_stock", "chinese_house_stock"]
+        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "pork_stock", "fish_stock", "seafood_stock", "shellfish_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "clam_juice", "asian_chicken_stock", "chinese_house_stock"]
       ]
     },
     {
@@ -825,7 +825,7 @@
         "exceptions": ["taiwanese popcorn chicken", "taiwanese fried chicken"]
       },
       "require": [
-        ["wheat_flour", "beer_batter", "breadcrumbs", "panko", "breading_mix", "chicken_nugget"],
+        ["wheat_flour", "beer_batter", "breadcrumbs", "plain_breadcrumbs", "panko", "breading_mix", "chicken_nugget"],
         ["buttermilk", "milk", "egg", "beer_batter", "chicken_nugget"]
       ]
     },
@@ -909,7 +909,7 @@
       "id": "chinese_soup_pork",
       "why": "Chinese soups and Cantonese stocks are often made with pork bones; state it or confirm it is absent.",
       "match": {"cuisines": ["chinese", "taiwanese"], "formats": ["soup", "noodle_soup"]},
-      "require": [["pork_bone_broth"]]
+      "require": [["pork_bone_broth", "pork_stock"]]
     },
     {
       "id": "chinese_bakery",
@@ -929,7 +929,7 @@
       "id": "bound_cakes",
       "why": "Meatloaf, crab cakes and salmon cakes are bound with breadcrumbs and egg.",
       "match": {"nameKeywords": ["meatloaf", "crab cake", "salmon cake", "salmon patty", "fish cake", "croquette", "meatball"]},
-      "require": [["breadcrumbs", "panko", "saltine_cracker", "meatball", "fish_cake"], ["egg", "mayonnaise", "meatball", "fish_cake"]]
+      "require": [["breadcrumbs", "plain_breadcrumbs", "panko", "saltine_cracker", "meatball", "fish_cake"], ["egg", "mayonnaise", "meatball", "fish_cake"]]
     },
     {
       "id": "mayo_salads",
@@ -1047,7 +1047,7 @@
       "match": {
         "nameKeywords": ["hot pot", "hotpot", "malatang", "mala tang"]
       },
-      "require": [["pork", "pork_belly", "pork_bone_broth"]]
+      "require": [["pork", "pork_belly", "pork_bone_broth", "pork_stock"]]
     },
     {
       "id": "congee_stock",
@@ -1117,7 +1117,7 @@
       "id": "beef_broth_pork",
       "why": "Some beef noodle broths simmer pork bones with the beef, and some beef balls carry pork fat.",
       "match": {"nameKeywords": ["pho bo", "beef pho", "beef noodle", "beef noodles", "niu rou mian", "bun bo"]},
-      "require": [["pork_bone_broth", "pork"]]
+      "require": [["pork_bone_broth", "pork_stock", "pork"]]
     },
     {
       "id": "ground_meat_blend",
@@ -1128,7 +1128,7 @@
     {
       "id": "western_stock_blend",
       "why": "Many kitchens cut beef, seafood or vegetable stock with chicken stock, or use chicken stock outright, in braises, etouffee and onion soup.",
-      "match": {"cuisines": ["french", "italian", "cajun_creole", "spanish", "greek", "american", "southern"], "ingredientsAny": ["beef_stock", "seafood_stock", "fish_stock", "vegetable_stock", "beef_bone_broth"]},
+      "match": {"cuisines": ["french", "italian", "cajun_creole", "spanish", "greek", "american", "southern"], "ingredientsAny": ["beef_stock", "seafood_stock", "shellfish_stock", "fish_stock", "vegetable_stock", "beef_bone_broth"]},
       "require": [["chicken_stock", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
@@ -1260,7 +1260,7 @@
       "why": "US smoked sausages are often pork and beef: Johnsonville and Hillshire Farm andouille list both, and Hillshire adds turkey.",
       "classes": ["beef"],
       "census": {"classes": ["pork"], "words": ["andouille", "kielbasa", "chorizo", "pepperoni", "salami", "hot"]},
-      "ingredients": ["andouille", "chorizo", "hot_dog", "kielbasa", "pepperoni", "salami"],
+      "ingredients": ["andouille", "chorizo", "hot_dog", "kielbasa", "pepperoni", "salami", "spanish_chorizo"],
       "exempt": {}
     },
     {
@@ -1524,6 +1524,30 @@
       "replaces": "asian_chicken_stock",
       "cuisines": ["chinese", "taiwanese"],
       "why": "Chinese and Taiwanese kitchens cook with a house stock of chicken and pork bones; the generic Asian chicken stock carries no pork."
+    },
+    {
+      "id": "pork_bone_broth",
+      "replaces": "pork_stock",
+      "cuisines": ["japanese", "chinese", "taiwanese"],
+      "why": "Pork broth in these kitchens is often made from a ramen or hot pot base, and the US bases (Kikkoman Tonkotsu, Lee Kum Kee) add sesame oil; plain pork stock carries no sesame."
+    },
+    {
+      "id": "beef_bone_broth",
+      "replaces": "beef_stock",
+      "cuisines": ["vietnamese"],
+      "why": "Vietnamese beef broth is often made from a pho base, and the US pho bases list fish (Minor's Pho Concentrate; Simply Asia lists anchovy); plain beef stock carries no fish."
+    },
+    {
+      "id": "breadcrumbs",
+      "replaces": "plain_breadcrumbs",
+      "cuisines": ["italian"],
+      "why": "Italian kitchens use Italian-style crumbs with parmesan or Romano; plain crumbs carry no cheese."
+    },
+    {
+      "id": "spanish_chorizo",
+      "replaces": "chorizo",
+      "cuisines": ["spanish"],
+      "why": "Spanish dishes use dry-cured Spanish chorizo; the generic chorizo record is the Mexican fresh sausage."
     }
   ]
 }
