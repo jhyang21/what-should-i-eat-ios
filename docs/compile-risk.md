@@ -250,8 +250,14 @@ element identifier, which the audit policy and waivers read. Probe run
 48773169558 proved that the bar's `.contain` group keeps its identifier.
 Probe runs 48873441880 and 48880883893 traced the audit's findings with no
 element to a hidden number badge and to a layout that swapped its scroll
-view on the text size, which let the `noElement` exception go. The entries left are behavior
-the tour shows but does not test, and the tour changes below that no run has compiled yet.
+view on the text size, which let the `noElement` exception go. CI run
+48893677820 and screenshots run 48893677803 compiled and ran the
+one-scroll-view `WSIEPinnedActionLayout` (`contentMargins`,
+`onGeometryChange`; the end-line check held and the dish findings named
+their element), the UI test target's link to `TourAudit`, the
+`CocoaError` for a missing JSON resource and the Xcode version passed to
+the tour. The entries left are behavior the tour shows but does not test,
+and the tour changes below that no run has compiled yet.
 
 ### Views
 
@@ -268,26 +274,14 @@ the tour shows but does not test, and the tour changes below that no run has com
    build on CI proves they compile; a feature screen that uses them is the
    runtime proof.
 
-7. `Components/States.swift` — `WSIEPinnedActionLayout` keeps one
-   `ScrollView` at every text size and moves only the action: inline at
-   accessibility sizes, else in `.overlay(alignment: .bottom)` with the
-   height kept clear by `.contentMargins(.bottom, barHeight)`, read by
-   `onGeometryChange(for:_:action:)`. The tour's end-line check
-   (`gallery-coveredEnd` must still report, every other page must not)
-   shows whether the margin keeps the last line clear of the bar, and the
-   gallery-dish audit in small-default shows whether its clipped-text
-   findings now name their element.
-
 ### The tour and the TourAudit target
 
-12. `project.yml` — the UI test target links the `TourAudit` package
-    product. Swift tests on Windows build the target; the first macOS run
-    proves the UI test bundle links it.
-13. `UITests/AuditTypes.swift:23` — `CocoaError(.fileNoSuchFile,
-    userInfo: [NSFilePathErrorKey: …])` when a JSON resource is missing.
-14. `UITests/ScreenshotTour.swift` — `xcodebuild -version` parsed in
-    `run_tour.sh` and passed as `TEST_RUNNER_WSIE_TOUR_XCODE`; the tour
-    fails if it arrives empty.
+15. `Sources/TourAudit/AuditLedger.swift` — `AuditFinding.isCut` reads
+    the `CGRect` fields `origin` and `size` only, since this
+    Foundation-only target does not see the CoreGraphics members (`width`,
+    `minX`) on Apple platforms (CI run 48901655245 failed on them).
+    `UITests/ScreenshotTour.swift` — `app.windows.firstMatch.frame` gives
+    the window the frames are measured in.
 
 ### Runtime checks the compiler will not make
 

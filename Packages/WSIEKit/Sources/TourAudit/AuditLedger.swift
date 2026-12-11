@@ -30,10 +30,14 @@ public struct AuditFinding: Sendable, Equatable {
     /// at AX3: stopped 11 pt apart, runs 48884890327 and 48893677803). Screens
     /// overlap, so an element that fits is whole on some screen and judged
     /// there; one larger than the window is never cut.
+    /// Reads only `origin` and `size`: on Apple platforms `width`, `minX` and
+    /// the rest come from CoreGraphics, which this Foundation-only target does
+    /// not import (CI run 48901655245).
     public static func isCut(_ frame: CGRect, window: CGRect) -> Bool {
-        guard frame.width <= window.width, frame.height <= window.height else { return false }
-        return frame.minX < window.minX || frame.maxX > window.maxX
-            || frame.minY < window.minY || frame.maxY > window.maxY
+        let (f, w) = (frame, window)
+        guard f.size.width <= w.size.width, f.size.height <= w.size.height else { return false }
+        return f.origin.x < w.origin.x || f.origin.x + f.size.width > w.origin.x + w.size.width
+            || f.origin.y < w.origin.y || f.origin.y + f.size.height > w.origin.y + w.size.height
     }
 
     public static func == (lhs: AuditFinding, rhs: AuditFinding) -> Bool {
