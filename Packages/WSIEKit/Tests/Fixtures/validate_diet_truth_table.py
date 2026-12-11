@@ -158,7 +158,7 @@ def entry_parts(synonyms, wrappers, separators, typed):
         alternatives = [re.escape(s).replace(r"\ ", WS_RUN.pattern)
                         for s in sorted(separators, key=len, reverse=True)]
         bare = set(wrappers["prefixes"]) | {w[1:] if w[:1] == "-" else w for w in wrappers["suffixes"]}
-        pieces = re.split("|".join(alternatives), typed, flags=re.ASCII | re.IGNORECASE) if alternatives else [typed]
+        pieces = re.split("|".join(alternatives), typed, flags=re.ASCII | re.IGNORECASE)
         kept = [p for p in pieces if fold(p) not in bare | {""}]
         if kept:
             return [(trim_ends(p), *lookup(synonyms, wrappers, p)) for p in kept]
@@ -417,7 +417,7 @@ def check_wrappers_fixture(table, vocab, shipped_data):
         for w in words:
             # The fold trims punctuation, so a suffix's leading "-" is judged apart.
             core = w[1:] if name == "suffixes" and w.startswith("-") else w
-            if core != fold(core) or len(w) < 2 or w.endswith("-") or core.startswith("-"):
+            if core != fold(core) or len(w) < 2:
                 err(where, f"{w!r} must be folded and 2 or more characters; it may not end in a "
                            "hyphen, and only a suffix may start with one")
                 ok = False
@@ -455,12 +455,14 @@ def check_separators_fixture(table, shipped_data):
         return False
     if fixture != sorted(fixture) or len(set(fixture)) != len(fixture):
         err(where, "must be sorted, with no separator twice")
+    ok = True
     for s in fixture:
         word = re.fullmatch(" [a-z]+ ", s)
         mark = len(s) == 1 and s.isascii() and unicodedata.category(s).startswith("P")
         if not (word or mark):
             err(where, f"{s!r} is neither one ASCII punctuation character nor a lower-case word "
                        "with one space each side")
+            ok = False
     shipped = shipped_data.get("separators")
     if not kind_ok(shipped, STRS):
         err(where, "the shipped synonyms.json has no separators list")
@@ -477,7 +479,7 @@ def check_separators_fixture(table, shipped_data):
         for s in fixture:
             if s in text:
                 err("synonyms.json", f"{text!r} holds the separator {s!r}")
-    return True
+    return ok
 
 
 def check_peeled_terms(shipped, wrappers):
@@ -876,7 +878,8 @@ def validate(argv):
     check_synonyms_fixture(table, vocab, shipped_synonyms, listed["synonyms"])
     words = None
     wrappers_ok = check_wrappers_fixture(table, vocab, synonyms_data)
-    if check_separators_fixture(table, synonyms_data) and wrappers_ok:
+    separators_ok = check_separators_fixture(table, synonyms_data)
+    if wrappers_ok and separators_ok:
         words = (table["synonymsFixture"], table["wrappersFixture"], table["separatorsFixture"])
     if wrappers_ok:
         check_peeled_terms(shipped_synonyms, synonyms_data["wrappers"])

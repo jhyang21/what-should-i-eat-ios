@@ -122,7 +122,7 @@ def split_parts(typed, separators):
     """Custom entries step 3: the entry as typed, cut at every separator, left to right."""
     parts, start, i = [], 0, 0
     while i < len(typed):
-        end = max([separator_end(typed, i, s) for s in separators] + [-1])
+        end = max((separator_end(typed, i, s) for s in separators), default=-1)
         if end > i:
             parts.append(typed[start:i])
             start = i = end
@@ -253,7 +253,7 @@ def resolve_entry(words, typed):
     hit, text = resolve(words, typed)
     if hit is None:
         lone = set(wrappers["prefixes"]) | {s.removeprefix("-") for s in wrappers["suffixes"]}
-        parts = [p for p in split_parts(typed, separators) if fold(p) and fold(p) not in lone]
+        parts = [p for p in split_parts(typed, separators) if (f := fold(p)) and f not in lone]
         if parts:
             return [(shown(p), *resolve(words, p)) for p in parts]
     return [(shown(typed), hit, text)]
