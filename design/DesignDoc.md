@@ -498,8 +498,8 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     accessibility sizes) and the reason. Its `id` must be a
     `WSIELineLimitID` value. The tour fails on a clipped-text finding on
     capped text that no entry names, and, in a full run, on an entry that matched
-    nothing in a listed configuration. The lint checks the fields, that a view sets the
-    identifier, and fails past 10 entries; a longer list goes to the design
+    nothing in a listed configuration. The lint checks the fields, that some view passes the
+    id's case to `.wsieLineLimit(…, id:)`, and fails past 10 entries; a longer list goes to the design
     owner first.
   - **Clipped-text findings with no element** fail, with one narrow
     exception, the `noElement` list in the same file. An entry is allowed
@@ -570,8 +570,9 @@ These rules are enforced by checks, not by review.
     `.github/macos.env` names, or a tour copy of the line-limited ids that
     differs from `WSIELineLimitID` (section 9);
   - a malformed entry in `UITests/AuditWaivers.json`: a waiver that lacks a
-    field or has an unknown one, names an id outside `WSIELineLimitID` or
-    an AX configuration, or repeats; a `noElement` entry that lacks a field
+    field or has an unknown one, names an id outside `WSIELineLimitID`, an
+    id no view passes to `.wsieLineLimit(…, id:)` or an AX configuration,
+    or repeats; a `noElement` entry that lacks a field
     or has an unknown one, names an unknown state or configuration, has a
     count below 1 or a probe run that is not a run id, repeats a state and
     configuration, or records another Xcode than `.github/macos.env`; and

@@ -398,7 +398,8 @@ class Waivers(unittest.TestCase):
     CONFIGS = {"large-light": False, "large-dark": False, "small-default": False, "small-ax3": True}
 
     def check(self, waivers):
-        return lint_design.check_waivers(waivers, identifiers={"place.row.name"}, configs=self.CONFIGS)
+        return lint_design.check_waivers(waivers, identifiers={"place.row.name": "placeName"}, configs=self.CONFIGS,
+                                         called={"placeName"})
 
     def test_shipped_waivers_are_well_formed(self):
         self.assertEqual(lint_design.check_waivers(), [])
@@ -426,6 +427,25 @@ class Waivers(unittest.TestCase):
         # A view sets "gallery.title", but only capped text can fail the tour.
         problems = lint_design.check_waivers([dict(self.GOOD, identifier="gallery.title")])
         self.assertTrue(any("not a WSIELineLimitID value" in p for p in problems), problems)
+
+    def test_identifier_without_a_caller_is_caught(self):
+        # The case exists, but no view caps text with it, so the waiver
+        # could never apply.
+        problems = lint_design.check_waivers([dict(self.GOOD)], identifiers={"place.row.name": "placeName"},
+                                             configs=self.CONFIGS, called={"placeMeta"})
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("id: .placeName", problems[0])
+
+    def test_line_limit_callers_are_read_from_code(self):
+        code = lint_design.blank_strings_and_comments(
+            'Text(name)\n    .wsieLineLimit(Self.maxTextLines, id: .placeName)\n'
+            '// .wsieLineLimit(1, id: .placeMeta)\n'
+        )
+        self.assertEqual(lint_design.line_limit_callers([code]), {"placeName"})
+
+    def test_line_limit_ids_map_raw_value_to_case(self):
+        typography = 'public nonisolated enum WSIELineLimitID: String, Sendable {\n    case placeName = "place.row.name"\n}\n'
+        self.assertEqual(lint_design.line_limit_ids(typography), {"place.row.name": "placeName"})
 
     def test_other_audit_types_cannot_be_waived(self):
         problems = self.check([dict(self.GOOD, audit="contrast")])

@@ -36,7 +36,7 @@ and when a view draws a color pair that design/tokens.json does not declare
 check_color_pairs), when the screenshot tour misses a gallery page or its
 copied identifiers drift from the app's, or when a clipped-text waiver
 (UITests/AuditWaivers.json) lacks a field or has an unknown one, names an
-identifier no view sets, names an unknown configuration or one at an
+identifier no view passes to .wsieLineLimit, names an unknown configuration or one at an
 accessibility text size, repeats, or the list grows past MAX_WAIVERS; when
 a noElement entry in the same file lacks a field or has an unknown one,
 names a state the tour lacks or a configuration screenshots.yml lacks, has
@@ -733,21 +733,36 @@ def tour_configs():
     return {config: "Accessibility" in size for config, size in rows}
 
 
+LINE_LIMIT_CALL = re.compile(r"\.wsieLineLimit\s*\([^()]*\bid\s*:\s*\.(\w+)")
+
+
 def line_limit_ids(typography=None):
-    """The WSIELineLimitID raw values: the elements .wsieLineLimit caps."""
+    """The WSIELineLimitID values, raw value to case name: the elements
+    .wsieLineLimit caps."""
     typography = TYPOGRAPHY_FILE.read_text(encoding="utf-8") if typography is None else typography
     enum = re.search(r"enum WSIELineLimitID\b[^{]*\{(.*?)\n\}", typography, re.S)
-    return set(re.findall(r"\bcase\s+\w+\s*=\s*\"([^\"]+)\"", enum.group(1))) if enum else set()
+    if not enum:
+        return {}
+    return {raw: case for case, raw in re.findall(r"\bcase\s+(\w+)\s*=\s*\"([^\"]+)\"", enum.group(1))}
 
 
-def check_waivers(waivers=None, identifiers=None, configs=None):
+def line_limit_callers(sources=None):
+    """The WSIELineLimitID case names some view passes to .wsieLineLimit."""
+    if sources is None:
+        sources = [blank_strings_and_comments(path.read_text(encoding="utf-8")) for path in swift_files()]
+    return {case for code in sources for case in LINE_LIMIT_CALL.findall(code)}
+
+
+def check_waivers(waivers=None, identifiers=None, configs=None, called=None):
     """Every clipped-text waiver has the fields DesignDoc.md section 9 asks
-    for, names a capped element (only those can fail the tour), and lists
-    only configurations that exist and run at default text sizes."""
+    for, names a capped element that some view caps (only those can fail
+    the tour), and lists only configurations that exist and run at default
+    text sizes."""
     if waivers is None:
         waivers = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["waivers"]
     if identifiers is None:
         identifiers = line_limit_ids()
+    called = line_limit_callers() if called is None else called
     configs = tour_configs() if configs is None else configs
     where = "AuditWaivers.json"
     problems = []
@@ -767,6 +782,9 @@ def check_waivers(waivers=None, identifiers=None, configs=None):
         if waiver["identifier"] not in identifiers:
             problems.append(f"{where}: waiver {number} names identifier '{waiver['identifier']}', which is not a "
                             "WSIELineLimitID value; only capped text fails the tour")
+        elif identifiers[waiver["identifier"]] not in called:
+            problems.append(f"{where}: waiver {number} names identifier '{waiver['identifier']}', but no view "
+                            f"calls .wsieLineLimit(..., id: .{identifiers[waiver['identifier']]}); delete the waiver")
         for config in waiver["configs"]:
             if config not in configs:
                 problems.append(f"{where}: waiver {number} names configuration '{config}', which screenshots.yml lacks")
@@ -862,7 +880,7 @@ def check_audit_policy(policy=None, macos_env=None, typography=None):
             problems.append(f"{where}: an exemption was probed on Xcode {probe}, but .github/macos.env names {named}; "
                             "rerun the probe on that Xcode and update reason and probedOnXcode")
 
-    capped = line_limit_ids(typography)
+    capped = set(line_limit_ids(typography))
     copy = re.search(r"\blineLimited:\s*Set<String>\s*=\s*\[([^\]]*)\]", policy)
     copied = set(re.findall(r"\"([^\"]+)\"", copy.group(1))) if copy else set()
     if not capped:
