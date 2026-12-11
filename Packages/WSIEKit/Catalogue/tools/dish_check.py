@@ -1962,6 +1962,7 @@ BAD = [
     ("hidden:chinese_cold_dish_powder", _many(_set(["cuisines"], ["chinese"]), _set(["format"], "salad"))),
     ("hidden:peanut_oil_fryer", _set(["aliases"], ["beignets"])),
     ("hidden:griddle_spray", _set(["aliases"], ["home fries"])),
+    ("hidden:drink_vanilla", _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["aliases"], ["thai tea"]))),
     ("hidden:hawaiian_mac_salad", _many(_set(["cuisines"], ["hawaiian"]),
                                         _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "pasta"]))),
     ("hidden:grits_cheese", _set(["aliases"], ["grits bowl"])),

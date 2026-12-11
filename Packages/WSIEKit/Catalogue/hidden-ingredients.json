@@ -765,6 +765,12 @@
       "require": [["vanilla_extract"]]
     },
     {
+      "id": "drink_vanilla",
+      "why": "Shops that brew their own Thai tea or horchata often add vanilla extract (alcohol), and milkshakes use it too (White On Rice Couple, The Woks of Life; Saveur and Tasting Table horchata). List it in sometimes, or check it absent.",
+      "match": {"courses": ["drink"], "nameKeywords": ["thai tea", "thai iced tea", "thai milk tea", "cha yen", "horchata", "milkshake", "shake"]},
+      "require": [["vanilla_extract"]]
+    },
+    {
       "id": "salad_dressing",
       "why": "Every salad states its dressing.",
       "match": {"formats": ["salad"]},
