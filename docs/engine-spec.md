@@ -38,7 +38,11 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
 | `search` | `{term, alt[], fallback}`; `term` ≤ 4 words and specific; `fallback` a cuisine or category |
 | `imageKey` | `dish/<id>` |
 | `blurb` | ≤ 80 characters |
-| `review` | `{status: draft|approved, allergenReviewer, date}` |
+| `review` | `{status: draft|approved, commit, fingerprint, allergenReview, panel}`; the last four are null on a draft |
+| `sometimes[]` | ingredient ids some kitchens add; their classes and their own `mayContain` give **mayContain** (or **adaptable** when an `adaptable` entry removes them). Optional |
+| `equipment[]` | equipment rule ids (`hidden-ingredients.json` → `equipmentRules`) the dish is cooked on, besides those an ingredient's `equipment` brings (lint rejects a repeat); required, may be empty. For each such rule the dish carries every class it `shares` for the dish's cuisines in its recipe or in `crossContact`, or names the rule in `crossContactChecked`; a rule's name keywords cross-check the list |
+| `crossContactChecked` | `{equipmentId: [class]}`: the author checked that the recipe already carries every class the rule shares. The list must equal the rule's current shares for the dish's cuisines, so widening a rule reopens the check; not allowed when `crossContact` holds any of them. Optional |
+| `alcoholic` | drinks only, and every drink: `true` exactly when a listed ingredient (removable ones included) has `beverageAlcohol: true`, else `false`; lint rule `drink`. A `sometimes` spirit does not make it `true`; its `alcohol` class still filters as mayContain |
 
 ```json
 {"id":"pho-bo","name":"Pho bo","aliases":["beef pho"],"cuisines":["vietnamese"],"course":"main","format":"noodle_soup",
@@ -46,11 +50,11 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
  "attr":{"temp":4,"spice":1,"rich":2,"price":2,"fresh":3,"familiar":3,"speed":3,"comfort":4},
  "textures":["soupy"],"proteins":["beef"],
  "ingredients":["rice_noodle","beef","beef_bone_broth","fish_sauce","thai_basil","lime","bean_sprout"],
- "mayContain":["gluten","soy"],"adaptable":[],"absentChecked":[],"claims":["dairy_free","egg_free","shellfish_free","sesame_free","halal"],
+ "mayContain":["gluten","soy"],"crossContact":[],"equipment":[],"adaptable":[],"absentChecked":[],"claims":["dairy_free","egg_free","shellfish_free","sesame_free","halal"],
  "seasons":{"winter":1.3,"summer":0.8},"popularity":0.8,"availability":4,
  "search":{"term":"pho","alt":["vietnamese noodle soup"],"fallback":"vietnamese"},
  "imageKey":"dish/pho-bo","blurb":"Fragrant beef broth over rice noodles",
- "review":{"status":"approved","allergenReviewer":"agent","date":"2026-12-10"}}
+ "review":{"status":"draft","commit":null,"fingerprint":null,"allergenReview":null,"panel":null}}
 ```
 
 ### Diet and allergen model
@@ -59,11 +63,11 @@ The vocabulary files under `Packages/WSIEKit/Catalogue/` are the source of truth
 
 Authors never set diet flags. Each vocabulary ingredient carries classes, e.g. `fish_sauce → [fish]`, `ghee → [dairy]`, `worcestershire → [fish, gluten]`, `honey → [animal_product]`. An ingredient may also carry `base: true` (stocks, broths, sauces, pastes, fats, doughs, batters): a cook cannot leave it off the plate; only a kitchen that makes the dish without it can (`kitchen_version`).
 
-Classes (18, from `enums.json`): `gluten, dairy, egg, peanut, tree_nut, soy, fish, shellfish, sesame, meat, poultry, pork, beef, alcohol, animal_product, blood, nonkosher_fish, animal_rennet`. `meat` = flesh of any land animal other than poultry, including reptiles, amphibians and insects. Alcohol from natural fermentation (soy sauce, miso, vinegar) is not counted.
+Classes (20, from `enums.json` → `allergenClasses`): `gluten, dairy, egg, peanut, tree_nut, soy, fish, shellfish, sesame, meat, poultry, pork, beef, alcohol, animal_product, blood, nonkosher_fish, nonkosher_meat, animal_rennet, other_animal`. Each ingredient record already carries the parent classes `classImplies` names (pork → meat → animal_product; animal_rennet → dairy); lint checks it, and the engine adds nothing. `meat` = flesh of any land animal other than poultry, including reptiles, amphibians and insects. Alcohol from natural fermentation (soy sauce, miso, vinegar) is not counted.
 
-Per dish and class the status is the first that applies: **contains** (derived from ingredients) → **mayContain** (authored, plus `cuisineMayContain` in `enums.json`, plus any `mayContain` an ingredient carries) → **adaptable** (a class only `adaptable` items bring) → **crossContact** (authored) → **absent** (only when `review.status == approved`) → **unknown**.
+Per dish and class the status is the first that applies: **contains** (derived from ingredients) → **mayContain** (authored, plus `cuisineMayContain` in `enums.json`, plus any `mayContain` an ingredient carries, plus the classes of `sometimes` ingredients) → **adaptable** (a class only `adaptable` items bring) → **crossContact** (authored) → **absent** (only when `review.status == approved`) → **unknown**. A dish with `course: drink` takes no `cuisineMayContain` defaults: they stand for the nuts and seeds a cuisine cooks with. A drink's own ingredients still count.
 
-**mayContain** fails every restriction that excludes the class. **crossContact** fails only restrictions with `allergy: true`; the others pass, and the result carries the `crossContactNotice` from `enums.json` with the class filled in. A class may not sit in both fields of one dish, and neither field may name a class the dish already gets from an ingredient, an ingredient's `mayContain` or a cuisine default; lint enforces both. For `excludesTogether` pairs, crossContact counts as absent under non-allergy restrictions (notice only). **unknown** fails every restriction. `crossContactNotice` is a top-level string in `enums.json` with a `{class}` placeholder, filled with the class label.
+**mayContain** fails every restriction that excludes the class. **crossContact** fails only restrictions with `allergy: true`; the others pass, and the result carries the `crossContactNotice` from `enums.json` with the class filled in. A class may not sit in both fields of one dish, and neither field may name a class the dish already gets from an ingredient, a `sometimes` ingredient, an ingredient's `mayContain` or a cuisine default; lint enforces both. For `excludesTogether` pairs, crossContact counts as absent under non-allergy restrictions (notice only). **unknown** fails every restriction. `crossContactNotice` is a top-level string in `enums.json` with a `{class}` placeholder, filled with the class label.
 
 Restrictions are data (`enums.json` → `restrictions`), 12 presets. The engine hard-codes none of them. Fields:
 
@@ -78,7 +82,11 @@ Restrictions are data (`enums.json` → `restrictions`), 12 presets. The engine 
 | `note` | settings-screen text on what is not counted |
 | `notices[]` | `{class, text}`; shown when the picked dish contains that class; never filters (vegetarian, halal and kosher + `animal_rennet`; kosher + `alcohol`) |
 
-Presets: vegetarian, vegan, gluten_free, dairy_free, egg_free, soy_free, fish_free, shellfish_free, sesame_free, nut_free, halal, kosher. Halal and kosher never claim certification; no string says "halal" or "kosher" about a dish.
+Presets: vegetarian, vegan, gluten_free, dairy_free, egg_free, soy_free, fish_free, shellfish_free, sesame_free, nut_free, halal, kosher.
+
+**Certification.** The catalogue never states or denies certification. A `halal` or `kosher` claim means only that the typical recipe passes that preset's classes. No name, alias, blurb or search term says "certified", "halal" or "kosher" (lint `copy`), and a review finding that asks for certification is rejected (`certification_outside_catalogue` in `reviews/findings.json`). Halal and kosher exclude by class only, like every preset, and carry standing text: halal's `disclosure` says meat is halal only if the restaurant says so, kosher's says meat, wine and cheese are kosher only if certified, and kosher's `alcohol` notice says wine and grape products need certification.
+
+An ingredient's `beverageAlcohol: true` marks alcohol sold and drunk as a drink and needs the class `alcohol`; flavourings and cooking products (extracts, cocktail bitters such as angostura, mirin, salted cooking wine) leave it off.
 
 **Ask without.** The status `adaptable` never passes a restriction, and claims ignore it. For a restriction with `adaptableAllowed` (vegetarian, vegan), a dish that fails is *adaptable* when removing the items of one `adaptable` entry (from `ingredients` and `sometimes`) makes it pass, judged as above while every other entry's classes still fail. The result carries the first such entry in record order. Vegetarian and vegan show *adaptable* dishes by default, with the ask line. The app shows, beside the standing "typical recipe; confirm with the restaurant": for `leave_off`, "Usually made with {item}. Ask for it without." ("Sometimes made with" when the item is a `sometimes` id); for `kitchen_version`, "Ask for the {restriction} version." No output calls an *adaptable* dish vegetarian or vegan. A dish that needs two entries is not *adaptable* (lint keeps that from the data). Allergy presets, halal, kosher and custom entries never ask.
 
@@ -101,7 +109,7 @@ When any restriction is active the result carries each active restriction's `dis
 2. Every ingredient id exists.
 3. Every `claims` entry matches the derived status ("vegan" + `fish_sauce` is an error).
 4. Sentinel words: if name, aliases or blurb contains shrimp, prawn, bacon, anchovy, paneer, butter, cheese, satay, katsuobushi, lard, ghee and the other words in `sentinels.json`, the matching class must be present.
-5. Hidden-ingredient table (`hidden-ingredients.json`): Thai curry → fish sauce or shrimp paste; Japanese broth → dashi; kimchi → fish; Caesar → anchovy; refried beans → lard; etc. The dish must list the ingredient or name it in `absentChecked`.
+5. Hidden-ingredient table (`hidden-ingredients.json`): Thai curry → fish sauce or shrimp paste; Japanese broth → dashi; kimchi → fish; Caesar → anchovy; refried beans → lard; etc. Each `require` group passes when the dish lists one of its ids as an ingredient, or when every id in the group is accounted for: named in `absentChecked` or `sometimes`, or every class the id carries (less `animal_product`, unless that is its only class, as for honey) is already in the dish through its ingredients that no `adaptable` entry removes, its `sometimes` ingredients or the dish's own `mayContain` field (not cuisine defaults, not an ingredient's own `mayContain`). An id with no classes is accounted for only by name. A rule with `noAbsentCheck: true` names an ingredient that defines the dish (gazpacho's bread, pho's broth): `absentChecked` accounts for none of its ids; put the ingredient in `sometimes` when some kitchens leave it out. Full rule: Catalogue `README.md`, `hidden-ingredients.json`.
 6. Shipped dishes have `review.status == approved`.
 7. Search term rules.
 8. Sanity: soups `temp ≥ 3`; frozen desserts `temp == 0`.

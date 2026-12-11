@@ -9,6 +9,8 @@ Usage:
     python -I dish_check.py --demote-stale              set every approved dish whose facts changed back to draft
     python -I dish_check.py --lint-dish < rows.json     lint dish objects from stdin against the vocabulary alone
     python -I dish_check.py --self-test                 run the fixture tests
+    --no-spec (with any of the above) skips the check of docs/engine-spec.md; the self-test's temporary catalogue
+    copies use it, since they have no spec beside them
 
 Reads the vocabulary and the review ledger (reviews/) from the Catalogue folder above this file. Standard library
 only; --approve also runs git.
@@ -1572,9 +1574,14 @@ def jaccard(x, y):
     return len(x & y) / len(x | y) if x | y else 1.0
 
 
+NEAR_DUPLICATE = 0.95  # spec lint 9; owner and removal condition as for similarity() below
+
+
 def similarity(a, b):
-    """Spec section 3: cosine over attr plus Jaccard on cuisine, format and protein.
-    Equal weights here; the engine's weights replace these once DishEngine has them."""
+    """Spec section 3: cosine over attr plus Jaccard on cuisine, format and protein. Placeholder: equal weights, and
+    textures, slots and ingredients ignored, so cosine over 0-4 attrs runs high and dishes that share cuisine, format
+    and protein warn (smoked-brisket and chicken-fried-steak score 0.99). Owner: engine (DishEngine similarity weights).
+    Removed when DishEngine's weights exist and this function reads them instead."""
     ks = sorted(ATTRS)
     va, vb = [a["attr"][k] for k in ks], [b["attr"][k] for k in ks]
     dot = sum(x * y for x, y in zip(va, vb))
@@ -1653,7 +1660,7 @@ def coverage(dishes, emit=print, cov=None):
         for i, a in enumerate(mine):
             for b in mine[i + 1:]:
                 s = similarity(a, b)
-                if s > 0.95:
+                if s > NEAR_DUPLICATE:
                     emit(f"warning: near-duplicate: {a['id']} and {b['id']} similarity {s:.2f}")
     names = {}
     for d in ds:
@@ -2335,6 +2342,24 @@ def keyword_errors(where, m):
     return out
 
 
+SPEC = os.path.join(CAT, "..", "..", "..", "docs", "engine-spec.md")
+
+
+def spec_class_errors(text, classes):
+    """docs/engine-spec.md states the classes on one line, "Classes (N, from `enums.json` ...): `a, b, ...`". N and the
+    list must be exactly enums.json allergenClasses, in order, so the spec cannot go stale when a class is added."""
+    m = re.search(r"^Classes \((\d+), from `enums.json`[^)]*\): `([^`]*)`", text, re.M)
+    if not m:
+        return ["engine-spec.md: no line 'Classes (N, from `enums.json` ...): `...`'"]
+    listed = [c.strip() for c in m.group(2).split(",")]
+    out = []
+    if int(m.group(1)) != len(classes):
+        out.append(f"engine-spec.md: says {m.group(1)} classes; enums.json has {len(classes)}")
+    if listed != list(classes):
+        out.append(f"engine-spec.md: class list must be {', '.join(classes)}")
+    return out
+
+
 def sentinel_errors(xs):
     """Each sentinel's word and exceptions pass the keyword check; a word appears once."""
     out, seen = [], set()
@@ -2749,7 +2774,7 @@ def run_with_vocab(edit):
                 f.write(data if isinstance(data, str) else json.dumps(data))
         with open(os.path.join(tmp, "dishes", "american.json"), "w", encoding="utf-8") as f:
             json.dump({"cuisine": "american", "dishes": [GOOD]}, f)
-        r = subprocess.run([sys.executable, "-B", "-I", os.path.join(tmp, "tools", "dish_check.py"),
+        r = subprocess.run([sys.executable, "-B", "-I", os.path.join(tmp, "tools", "dish_check.py"), "--no-spec",
                             os.path.join(tmp, "dishes")], capture_output=True, text=True, encoding="utf-8")
         return r.returncode, r.stdout + r.stderr
 
@@ -3158,7 +3183,7 @@ def review_test():
                     json.dump(data, f)
 
         def cli(*args):
-            r = subprocess.run([sys.executable, "-B", "-I", os.path.join(tmp, "tools", "dish_check.py"), *args],
+            r = subprocess.run([sys.executable, "-B", "-I", os.path.join(tmp, "tools", "dish_check.py"), "--no-spec", *args],
                                capture_output=True, text=True, encoding="utf-8")
             return r.returncode, r.stdout + r.stderr
 
@@ -3467,6 +3492,14 @@ def self_test():
             failures.append(f"twin fixture {want!r}: got {twin_errors(d)}")
     if not twin_dish_errors({"x": {"dish": {"id": "no-such-dish"}}}, {GOOD["id"]}):
         failures.append("twin: a dish field naming no dish is not reported")
+    spec_line = "Classes (2, from `enums.json` → `allergenClasses`): `gluten, dairy`. Rest."
+    for want, text, cs in (("says 2 classes; enums.json has 3", spec_line, ["gluten", "dairy", "egg"]),
+                           ("class list must be dairy, gluten", spec_line, ["dairy", "gluten"]),
+                           ("no line", "Classes: gluten", ["gluten"])):
+        if not any(want in g for g in spec_class_errors(text, cs)):
+            failures.append(f"spec class fixture {want!r}: got {spec_class_errors(text, cs)}")
+    if spec_class_errors(spec_line, ["gluten", "dairy"]):
+        failures.append(f"spec class fixture: a matching line fails: {spec_class_errors(spec_line, ['gluten', 'dairy'])}")
     for want, xs in (("store 'Shrimp' as 'shrimp'", [{"word": "Shrimp", "require": [["shellfish"]]}]),
                      ("'butter beans' is a form of 'butter bean'",
                       [{"word": "butter", "require": [["dairy"]], "exceptions": ["butter bean", "butter beans"]}]),
@@ -3644,6 +3677,12 @@ def main(argv):
     bad = (enum_errors(E, VOCAB["synonyms.json"]) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
            + question_errors(QUESTIONS) + counter_errors(COUNTER) + cuisine_id_errors(CUISINE_IDS)
            + other_dish_name_errors(OTHER_DISH_LIST) + sentinel_errors(SENTINELS))
+    if "--no-spec" not in argv:
+        if not os.path.exists(SPEC):
+            bad.append(f"engine-spec.md: not found at {os.path.normpath(SPEC)}; pass --no-spec only for a copied catalogue")
+        else:
+            with open(SPEC, encoding="utf-8") as f:
+                bad += spec_class_errors(f.read(), CLASSES)
     al = load_allocation(ALLOCATION)  # None: run's check_allocation reports it
     if al:
         bad += [f"twin: {m}" for m in twin_dish_errors(INGS, {x.get("id") for v in al["cuisines"].values() for x in v})]
