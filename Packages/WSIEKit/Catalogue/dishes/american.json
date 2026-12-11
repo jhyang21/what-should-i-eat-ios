@@ -1364,7 +1364,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -2554,7 +2553,9 @@
     "beef_flavoring",
     "peanut_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
    "crossContact": [
     "fish",
     "shellfish",
@@ -2563,7 +2564,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "sesame_free",
     "halal"
    ],

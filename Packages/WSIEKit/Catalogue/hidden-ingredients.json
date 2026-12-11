@@ -1273,6 +1273,17 @@
       }
     },
     {
+      "id": "bottled_dressing_soy",
+      "why": "Wing and salad kitchens often pour creamy dressings from foodservice jugs, whose labels can declare soy in the natural flavor (sources in each record's note). Refined soybean oil alone is not soy.",
+      "classes": ["soy"],
+      "census": {"classes": ["dairy", "egg"], "words": ["dressing"]},
+      "ingredients": ["blue_cheese_dressing", "ranch_dressing"],
+      "exempt": {
+        "caesar_dressing": "Ken's Caesar labels declare milk, egg and fish (anchovy), no soy",
+        "green_goddess_dressing": "Annie's Organic, 365 and Gotham Greens green goddess labels declare milk and egg, no soy"
+      }
+    },
+    {
       "id": "rennet_cheese",
       "why": "Cheese is set with rennet, and some is still set with animal rennet by rule (parmesan, pecorino), by custom (Greek feta, Cypriot halloumi, Italian provolone) or by brand (Cacique cotija lists animal enzymes; Président feta uses animal lipase). Every cheese record states which: it carries animal_rennet in classes or mayContain, or its exemption gives the reason.",
       "classes": ["animal_rennet"],

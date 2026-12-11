@@ -234,7 +234,7 @@
       "notes": "Morcilla, boudin noir, black pudding. Pork blood; many contain oats, barley or bread."
     },
     {"id": "blue_cheese", "name": "Blue cheese", "classes": ["dairy", "animal_product"], "mayContain": ["animal_rennet"], "notes": "French AOP blues such as Roquefort are set with animal rennet; US blues vary by maker."},
-    {"id": "blue_cheese_dressing", "name": "Blue cheese dressing", "classes": ["dairy", "egg", "animal_product"], "mayContain": ["animal_rennet"], "notes": "Made with blue cheese, which may be set with animal rennet."},
+    {"id": "blue_cheese_dressing", "name": "Blue cheese dressing", "classes": ["dairy", "egg", "animal_product"], "mayContain": ["animal_rennet", "soy"], "notes": "Made with blue cheese, which may be set with animal rennet. Kitchens often pour it bottled: a Ken's Chunky Blue Cheese listing declares soybeans (Open Food Facts); Marzetti declares only egg and milk."},
     {"id": "blueberry", "name": "Blueberry", "classes": []},
     {"id": "bok_choy", "name": "Bok choy", "classes": []},
     {"id": "bolillo", "name": "Bolillo", "classes": ["gluten"], "notes": "Mexican roll; some bakeries use lard. Dish authors decide."},
@@ -1464,7 +1464,7 @@
       "classes": ["gluten", "egg", "animal_product"],
       "notes": "Wheat with kansui; some brands add egg."
     },
-    {"id": "ranch_dressing", "name": "Ranch dressing", "classes": ["dairy", "egg", "animal_product"], "notes": "Buttermilk and mayonnaise."},
+    {"id": "ranch_dressing", "name": "Ranch dressing", "classes": ["dairy", "egg", "animal_product"], "mayContain": ["soy"], "notes": "Buttermilk and mayonnaise. Kitchens often pour it bottled: Hidden Valley foodservice ranch (natural flavor from soybean) and Kraft Heinz foodservice ranch declare soy; Litehouse does not."},
     {
       "id": "rayu",
       "name": "Rayu (Japanese chili oil)",
