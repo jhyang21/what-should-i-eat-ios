@@ -32,6 +32,7 @@ SCRIPTS = {
     "recompute": ("recompute_diet_truth_table.py", [ENUMS, SYNONYMS]),
     "lint": ("lint_diet_truth_table.py", [CHECKER]),
 }
+ALLOWED_EDGES = {("lint", "recompute")}
 
 
 def run(script, table_path):
@@ -166,11 +167,13 @@ def main():
         base = json.load(f)
     failures = []
 
-    validator, recompute = (SCRIPTS[s][0][:-3] for s in ("validate", "recompute"))
-    if recompute in imports_of(os.path.join(HERE, SCRIPTS["validate"][0])):
-        failures.append("independence: the validator imports the recompute")
-    if validator in imports_of(os.path.join(HERE, SCRIPTS["recompute"][0])):
-        failures.append("independence: the recompute imports the validator")
+    # Independence: the only import between the scripts is lint -> recompute
+    # (the checker judges the claims the harness takes from the recompute).
+    modules = {s: name[:-3] for s, (name, _) in SCRIPTS.items()}
+    edges = {(a, b) for a, (name, _) in SCRIPTS.items()
+             for b in SCRIPTS if b != a and modules[b] in imports_of(os.path.join(HERE, name))}
+    if edges != ALLOWED_EDGES:
+        failures.append(f"independence: script imports {sorted(edges)}, allowed {sorted(ALLOWED_EDGES)}")
 
     def check(label, script, table_path, want):
         got = run(script, table_path)
@@ -193,7 +196,7 @@ def main():
         for name, script, table_path in files:
             check(name, script, table_path, 1)
 
-    total = 2 + len(cases) + len(files)
+    total = 1 + len(cases) + len(files)
     for f in failures:
         print("FAIL", f)
     print(f"{total - len(failures)} of {total} cases passed")

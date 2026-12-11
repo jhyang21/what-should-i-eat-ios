@@ -30,6 +30,10 @@ import sys
 
 # -I leaves the script's own folder off the path; the sibling module is ours.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# The one allowed edge between the scripts (the import test enforces it). The
+# recompute builds only the claims this harness sends; the checker judges those
+# claims itself (claims, claims-unclaimed), so a wrong recompute cannot agree
+# with itself here.
 from recompute_diet_truth_table import Vocab, claims, load, table_shape  # noqa: E402
 
 DIET_FIELDS = ("cuisines", "ingredients", "sometimes", "mayContain", "crossContact",

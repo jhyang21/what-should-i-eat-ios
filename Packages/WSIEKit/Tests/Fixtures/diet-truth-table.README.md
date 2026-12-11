@@ -98,9 +98,10 @@ python -I -B Tests/Fixtures/test_diet_truth_table_scripts.py
   `tools/dish_check.py --lint-dish` and requires exactly the rule ids the row
   names.
 - The test script feeds the first three faulty tables and files, and fails
-  unless each fault exits 1 without a traceback. It also fails if the
-  validator and the recompute import each other: each carries its own reading
-  of the custom-entry steps. The lint script imports the recompute only for
-  the claims it sends the checker, which the checker then judges on its own.
+  unless each fault exits 1 with a named error: no traceback, and not the
+  validator's last guard. It also fails on any import between the scripts but
+  one: the lint script takes the claims it sends the checker from the
+  recompute, and the checker judges those claims on its own. The validator and
+  the recompute each carry their own reading of the custom-entry steps.
 
 CI runs all four in the `linux` job.
