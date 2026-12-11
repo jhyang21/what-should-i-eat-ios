@@ -70,8 +70,10 @@
    "blurb": "Griddled corn pocket stuffed with pork, beans and cheese, with curtido and salsa",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "egg_free",
@@ -148,8 +150,10 @@
    "blurb": "Griddled corn pocket stuffed with refried beans and melting cheese, with curtido",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "egg_free",
@@ -230,8 +234,10 @@
    "blurb": "Roast chicken in a seasoned tomato sauce on a crusty roll with greens",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "shellfish_free",
@@ -307,8 +313,10 @@
    "blurb": "Fried cassava with fried pork pieces, curtido and salsa",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "egg_free",
@@ -382,8 +390,10 @@
    "blurb": "Sweet fried plantains with refried beans and cool, tangy crema",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "egg_free",
@@ -455,8 +465,10 @@
    "blurb": "Rice and red beans fried together with onion, pepper and cilantro",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "egg_free",
@@ -529,8 +541,10 @@
    "blurb": "Lightly pickled cabbage, carrot and onion with oregano and vinegar",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
@@ -614,8 +628,10 @@
    "blurb": "Steamed sweet corn tamale in a husk, served with a spoon of crema",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
@@ -697,8 +713,10 @@
    "blurb": "Dense sweet cheese cake with sesame seeds on top; eaten with coffee",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",

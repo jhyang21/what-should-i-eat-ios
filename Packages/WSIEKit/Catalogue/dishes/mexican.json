@@ -82,8 +82,10 @@
    "blurb": "Spiced pork with pineapple, onion and cilantro on corn tortillas",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -164,8 +166,10 @@
    "blurb": "Grilled marinated steak with onion and cilantro on corn tortillas",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -243,8 +247,10 @@
    "blurb": "Beer-battered fried fish with cabbage and white sauce on corn tortillas",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -329,8 +335,10 @@
    "blurb": "Chile-braised beef and melted cheese in crisped tortillas, with broth",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -407,8 +415,10 @@
    "blurb": "Scrambled egg and fried potato with cheese in a flour tortilla",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -493,8 +503,10 @@
    "blurb": "Grilled steak, rice, beans, cheese and salsa in a flour tortilla",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -573,8 +585,10 @@
    "blurb": "Refried beans and melted cheese rolled in a flour tortilla with rice and salsa",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -651,8 +665,10 @@
    "blurb": "Flour tortilla griddled with melted cheese, served with salsa and sour cream",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -730,8 +746,10 @@
    "blurb": "Corn tortillas rolled around chicken, covered in red sauce and melted cheese",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -806,8 +824,10 @@
    "blurb": "Corn tortillas rolled around melted cheese, covered in red sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -886,8 +906,10 @@
    "blurb": "Tortilla chips simmered in salsa, topped with egg, cheese and crema",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -960,8 +982,10 @@
    "blurb": "Fried eggs on corn tortillas with refried beans and ranchero salsa",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1038,8 +1062,10 @@
    "blurb": "Poblano stuffed with cheese, fried in egg batter, in tomato sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1119,8 +1145,10 @@
    "blurb": "Sizzling peppers, onion, zucchini and mushroom with tortillas and toppings",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1196,8 +1224,10 @@
    "blurb": "Steamed corn masa wrapped around chile-braised pork, with salsa",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1278,8 +1308,10 @@
    "blurb": "Red chile pork and hominy soup with cabbage, radish and lime",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1361,8 +1393,10 @@
    "blurb": "Red chile broth with beef tripe and hominy, onion, oregano and lime",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1429,8 +1463,10 @@
    "blurb": "Chicken in a dark sauce of chiles, chocolate, nuts and spices, with sesame seeds",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1511,8 +1547,10 @@
    "blurb": "Chips piled with seasoned beef, beans, melted cheese and toppings",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1595,8 +1633,10 @@
    "blurb": "Mashed avocado with onion, lime and cilantro, with warm tortilla chips",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1677,8 +1717,10 @@
    "blurb": "Grilled corn on the cob with mayo, cotija, chile powder and lime",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1763,8 +1805,10 @@
    "blurb": "Cut mango, watermelon, jicama and cucumber with lime and chile salt",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1836,8 +1880,10 @@
    "blurb": "Fried dough sticks rolled in cinnamon sugar, with a chocolate dip",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1911,8 +1957,10 @@
    "blurb": "Sponge cake soaked in three milks and topped with whipped cream",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1987,8 +2035,10 @@
    "blurb": "Chilled baked custard with a soft caramel top",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2065,8 +2115,10 @@
    "blurb": "Chilled cinnamon rice milk, sweet and creamy",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2145,8 +2197,10 @@
    "blurb": "Chilled fresh watermelon blended with lime and sugar",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2225,8 +2279,10 @@
    "blurb": "Tequila, orange liqueur and lime over ice with a salted rim",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2300,8 +2356,10 @@
    "blurb": "Rice cooked with tomato, onion and garlic, light and fluffy",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2372,8 +2430,10 @@
    "blurb": "Mashed pinto beans cooked down with onion and garlic, topped with melted cheese",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2449,8 +2509,10 @@
    "blurb": "Warm tortilla chips with a blended red table salsa",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2531,8 +2593,10 @@
    "blurb": "Pork slow-cooked in lard until tender and crisp, on corn tortillas",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2614,8 +2678,10 @@
    "blurb": "Slow-simmered beef tongue, chopped and seared, on corn tortillas",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2692,8 +2758,10 @@
    "blurb": "Beef tripe simmered, then fried crisp in lard, on corn tortillas",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2771,8 +2839,10 @@
    "blurb": "Tequila and grapefruit soda with lime over ice, salted rim",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

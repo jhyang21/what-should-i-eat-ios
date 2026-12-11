@@ -4,9 +4,14 @@ Usage:
     python -I dish_check.py <file-or-dir>...            check dish files; exit 1 on any error
     python -I dish_check.py --ship <file-or-dir>...     also fail dishes not yet approved
     python -I dish_check.py --coverage <dir>            also print the spec's coverage tests and catalogue warnings
+    python -I dish_check.py --gate <dir>                ship-gate counts: coverage over approved dishes; fails on none
+    python -I dish_check.py --approve <dish id>         approve one dish once every approval condition holds
+    python -I dish_check.py --demote-stale              set every approved dish whose facts changed back to draft
+    python -I dish_check.py --lint-dish < rows.json     lint dish objects from stdin against the vocabulary alone
     python -I dish_check.py --self-test                 run the fixture tests
 
-Reads the vocabulary from the Catalogue folder above this file. Standard library only.
+Reads the vocabulary and the review ledger (reviews/) from the Catalogue folder above this file. Standard library
+only; --approve also runs git.
 Each error prints as one line: file: dish id: rule id: message. Warnings start with "warning".
 Rules follow docs/engine-spec.md section 1 and Catalogue/README.md; dishes.README.md explains them to authors.
 
@@ -16,6 +21,7 @@ fails only allergy presets. Claims must equal exactly the presets the dish passe
 """
 import copy
 import functools
+import hashlib
 import json
 import os
 import re
@@ -33,8 +39,9 @@ def load(name):
 
 # ---------------------------------------------------------------- vocabulary shape (README "Vocabulary shape")
 # The shape of every vocabulary file, checked before anything is derived from it. A record lists its keys ("?" marks
-# an optional one; any other key is a fault), [T] is a list of T, {str: T} a map with string keys, a tuple any one of
-# its shapes, None a JSON null, float any number, and a function a shape that nests (question matches).
+# an optional one; any other key is a fault), [T] is a list of T, [T, ...] a list of T that may not be empty, {str: T}
+# a map with string keys, a tuple any one of its shapes, None a JSON null, float any number, and a function a shape
+# that nests (question matches). A list the checker or the engine cannot work without is marked non-empty.
 
 
 def _match():
@@ -45,31 +52,32 @@ MATCH = ({"attr": str, "table": [float]}, {"in": str, "values": [str], "hit": fl
          {"mean": [_match]}, {"min": [_match]}, {"max": [_match]}, {"not": _match}, {"const": float})
 VOCAB_SHAPES = {
     "enums.json": {
-        "version": int, "courses": [str], "formats": [str], "slots": [str], "textures": [str], "proteins": [str],
-        "seasons": [str], "cuisines": [{"id": str, "label": str, "tier": str, "family": str}],
-        "cuisineFamilies": [{"id": str, "label": str}], "cuisineMayContain": {str: [str]},
-        "crossContactNotice": str, "customDisclosure": str, "classImplies": {str: [str]},
-        "attributes": [{"id": str, "min": int, "max": int, "scale": str}],
-        "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}],
-        "restrictions": [{"id": str, "label": str, "excludes": [str], "?excludesTogether": [[str]],
+        "version": int, "courses": [str, ...], "formats": [str, ...], "slots": [str, ...], "textures": [str, ...],
+        "proteins": [str, ...], "seasons": [str, ...],
+        "cuisines": [{"id": str, "label": str, "tier": str, "family": str}, ...],
+        "cuisineFamilies": [{"id": str, "label": str}, ...], "cuisineMayContain": {str: [str]},
+        "crossContactNotice": str, "customDisclosure": str, "classImplies": {str: [str, ...]},
+        "attributes": [{"id": str, "min": int, "max": int, "scale": str}, ...],
+        "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}, ...],
+        "restrictions": [{"id": str, "label": str, "excludes": [str, ...], "?excludesTogether": [[str]],
                           "adaptableAllowed": bool, "allergy": bool, "searchQualifier": (str, None), "disclosure": str,
-                          "?notices": [{"class": str, "text": str}], "?note": str}]},
+                          "?notices": [{"class": str, "text": str}], "?note": str}, ...]},
     "ingredients.json": {"version": int, "ingredients": [{"id": str, "name": str, "classes": [str],
-                                                          "?mayContain": [str], "?base": bool, "?notes": str}]},
+                                                          "?mayContain": [str], "?base": bool, "?notes": str}, ...]},
     "hidden-ingredients.json": {
         "version": int,
         "rules": [{"id": str, "match": {"?cuisines": [str], "?courses": [str], "?formats": [str],
                                         "?ingredientsAny": [str], "?nameKeywords": [str], "?exceptions": [str]},
-                   "require": [[str]], "why": str}],
+                   "require": [[str, ...], ...], "why": str}, ...],
         "equipmentRules": [{"id": str, "?ingredientsAny": [str], "?nameKeywords": [str], "?exceptions": [str],
                             "why": str}]},
-    "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str]], "?exceptions": [str]}]},
+    "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str, ...], ...], "?exceptions": [str]}]},
     "synonyms.json": {"version": int, "synonyms": [{"term": str, "ingredients": [str], "classes": [str],
-                                                    "?preset": str}]},
+                                                    "?preset": str}, ...]},
     "questions.json": {"version": int, "questions": [{
         "id": str, "kind": str, "axis": str, "stage": str, "prompt": str, "imageKey": str, "reliability": float,
         "?dynamicOptions": bool, "options": [{"id": str, "role": str, "label": str, "match": MATCH + (None,),
-                                              "reasonPhrase": (str, None), "?imageKey": str}]}]},
+                                              "reasonPhrase": (str, None), "?imageKey": str}, ...]}, ...]},
 }
 TYPE_NAMES = {str: "a string", int: "a whole number", float: "a number", bool: "true or false"}
 
@@ -97,6 +105,8 @@ def shape_faults(v, s, path=""):
     if isinstance(s, list):
         if not isinstance(v, list):
             return [(path, f"must be a list, not {json_kind(v)}")]
+        if s[1:] == [...] and not v:
+            return [(path, "must not be empty")]
         out, seen = [], set()
         for n, x in enumerate(v):
             key = x.get("id") if isinstance(x, dict) and isinstance(x.get("id"), str) else None
@@ -170,6 +180,12 @@ OPTIONAL = {"seasons", "sometimes", "crossContactChecked"}
 NAMED_ONLY = {"meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+REVIEW_KEYS = ("status", "commit", "fingerprint", "allergenReview", "panel")
+# Part of every fingerprint. Raise it when statuses(), passes() or fingerprint() change what they read, so that every
+# approval goes stale on purpose and each dish is reviewed against the new derivation (README "Approval").
+CHECKER_SCHEMA = 1
 SLOT_MIN = 0.5  # a dish counts for a slot at this weight or more
 
 
@@ -307,6 +323,42 @@ def eligible(d, preset_id, opt_in=False):
     """Pass as if approved: the state the dish will be in once an allergen reviewer signs it off."""
     return passes(PRESETS[preset_id], statuses(d, True), opt_in)
 
+
+def rule_matches(m, d, names, ings, cuisines):
+    """A hidden rule's match: every field it has must hold for the dish."""
+    return not (("cuisines" in m and not set(m["cuisines"]) & set(cuisines))
+                or ("formats" in m and d.get("format") not in m["formats"])
+                or ("courses" in m and d.get("course") not in m["courses"])
+                or ("ingredientsAny" in m and not set(m["ingredientsAny"]) & set(ings))
+                or ("nameKeywords" in m and not any(hits(n, k, m.get("exceptions", []))
+                                                    for n in names for k in m["nameKeywords"])))
+
+
+def equipment_matches(q, names, ings):
+    """An equipment rule matches on a name keyword (outside its exceptions) or on any of its ingredients."""
+    return bool(set(q.get("ingredientsAny", [])) & set(ings)) or any(
+        hits(n, k, q.get("exceptions", [])) for n in names for k in q.get("nameKeywords", []))
+
+
+def strings(x):
+    return [v for v in x if isinstance(v, str)] if isinstance(x, list) else []
+
+
+def fingerprint(d):
+    """sha256 over the facts an approval rests on: the dish without its review, every ingredient record it names, the
+    hidden and equipment rules it matches, its cuisines' defaults and CHECKER_SCHEMA. Any other vocabulary edit
+    (synonyms, classImplies, a rule the dish does not match) leaves it alone."""
+    names = strings([d.get("name")]) + strings(d.get("aliases"))
+    ings, cus = strings(d.get("ingredients")), strings(d.get("cuisines"))
+    named = set(ings) | set(strings(d.get("sometimes"))) | set(strings(d.get("absentChecked")))
+    facts = {"schema": CHECKER_SCHEMA, "dish": {k: v for k, v in d.items() if k != "review"},
+             "ingredients": {i: INGS.get(i) for i in sorted(named)},
+             "rules": [r for r in RULES if rule_matches(r["match"], d, names, ings, cus)],
+             "equipment": [q for q in EQUIPMENT if equipment_matches(q, names, ings)],
+             "cuisineMayContain": {c: MAYC.get(c) for c in sorted(set(cus))}}
+    return hashlib.sha256(json.dumps(facts, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+                          .encode("utf-8")).hexdigest()
+
 # ---------------------------------------------------------------- per-dish checks
 
 
@@ -332,11 +384,14 @@ def is_int(x):
     return isinstance(x, int) and not isinstance(x, bool)
 
 
+DERIVE = object()  # lint_dish puts this in claims when a row has none; no JSON value can equal it
+
+
 def str_list(x):
     return isinstance(x, list) and all(isinstance(v, str) for v in x)
 
 
-def check_dish(d, cuisine, ship, err):
+def check_dish(d, cuisine, ship, err, ledger):
     if not isinstance(d, dict):
         return err("schema", "dish is not an object")
     missing = KEYS - OPTIONAL - set(d)
@@ -511,8 +566,9 @@ def check_dish(d, cuisine, ship, err):
             if RANK[st_full[need]] < RANK[st_full[c]]:
                 err("implied-class", f"{c!r} is {st_full[c]} but {need!r} is {st_full[need]}; every {c} is also {need} "
                     "(enums.json classImplies)")
-    # adaptable: each removal must change a status some opt-in preset reads; crossContact may not name a class only a
-    # removable ingredient brings (holding the ingredient would leave a shared-equipment class the dish never had)
+    # adaptable: each removal must change a status some opt-in preset reads. crossContact may name a class a removable
+    # ingredient brings: without the opt-in the class is adaptable (the ingredient is there); with it, crossContact
+    # (the kitchen holds the ingredient but cooks on the same grill).
     opt_presets = [p for p in PRESETS.values() if p["adaptableAllowed"]]
     read = {c for p in opt_presets for c in p["excludes"]} | {c for p in opt_presets
                                                              for pair in p.get("excludesTogether", []) for c in pair}
@@ -522,11 +578,6 @@ def check_dish(d, cuisine, ship, err):
             if all(without[c] == st_full[c] for c in read):
                 err("adaptable-no-effect", f"removing {r!r} changes no status that " + ", ".join(
                     p["id"] for p in opt_presets) + " read; another ingredient keeps its classes")
-    held = [i for i in ings if i in removed]
-    held_classes = classes_of(held) | may_of(held)
-    for c in cc:
-        if c in held_classes:
-            err("cross-contact-removable", f"{c!r} comes from a removable ingredient; drop it from crossContact")
     if removed and all(r in ings for r in removed):
         rest = dict(clean, ingredients=fixed, adaptable=[])
         st = statuses(rest, True)
@@ -535,6 +586,8 @@ def check_dish(d, cuisine, ship, err):
         if not passes(PRESETS[target], st):
             err("adaptable-pass", f"after removing {', '.join(removed)} the dish still fails {target}")
     cl = d.get("claims", [])
+    if cl is DERIVE:  # lint_dish on a row without claims: claims are what the ingredients derive
+        cl = [p for p in PRESETS if passes(PRESETS[p], st_full)]
     if not str_list(cl) or len(set(cl)) != len(cl):
         err("claims", "claims must be a list of preset ids without repeats")
         cl = []
@@ -609,16 +662,7 @@ def check_dish(d, cuisine, ship, err):
         k = k - {"animal_product"} or k
         return i in ab or i in so or (k and k <= covered)
     for r in RULES:
-        m = r["match"]
-        if "cuisines" in m and not set(m["cuisines"]) & set(cu_list):
-            continue
-        if "formats" in m and d.get("format") not in m["formats"]:
-            continue
-        if "courses" in m and d.get("course") not in m["courses"]:
-            continue
-        if "ingredientsAny" in m and not set(m["ingredientsAny"]) & set(ings):
-            continue
-        if "nameKeywords" in m and not any(hits(n, k, m.get("exceptions", [])) for n in names for k in m["nameKeywords"]):
+        if not rule_matches(r["match"], d, names, ings, cu_list):
             continue
         for g in r["require"]:
             if set(g) & set(ings) or all(accounted(i) for i in g):
@@ -636,8 +680,7 @@ def check_dish(d, cuisine, ship, err):
         if x not in EQUIPMENT_IDS:
             err("cross-contact-checked", f"unknown equipment rule {x!r}")
     for q in EQUIPMENT:
-        hit = bool(set(q.get("ingredientsAny", [])) & set(ings)) or any(
-            hits(n, k, q.get("exceptions", [])) for n in names for k in q.get("nameKeywords", []))
+        hit = equipment_matches(q, names, ings)
         if hit and not cc and q["id"] not in cx:
             err(f"equipment:{q['id']}", f"set crossContact for what else the {q['id']} cooks, or put {q['id']!r} in "
                 f"crossContactChecked when the dish already carries it all ({q['why']})")
@@ -677,19 +720,171 @@ def check_dish(d, cuisine, ship, err):
         if d.get("course") in ("dessert", "drink") and frozen and temp != 0:
             err("frozen-temp", "frozen desserts and drinks need temp 0")
 
-    # review
+    # review (README "Approval")
     rv = d.get("review")
-    if not isinstance(rv, dict) or set(rv) != {"status", "allergenReviewer", "date"}:
-        err("review", "review must be {status, allergenReviewer, date}")
-    else:
-        if rv["status"] not in ("draft", "approved"):
-            err("review", "review.status must be draft or approved")
-        if not isinstance(rv["date"], str) or not DATE.match(rv["date"]):
-            err("review", "review.date must be YYYY-MM-DD")
-        if rv["status"] == "approved" and not (isinstance(rv["allergenReviewer"], str) and rv["allergenReviewer"].strip()):
-            err("review", "an approved dish names its allergen reviewer")
-        if ship and rv["status"] != "approved":
-            err("review-approved", "shipped dishes must be approved")
+    if not isinstance(rv, dict) or set(rv) != set(REVIEW_KEYS):
+        return err("review", "review must be {" + ", ".join(REVIEW_KEYS) + "}")
+    bad = []
+    if rv["status"] not in ("draft", "approved"):
+        bad.append("review.status must be draft or approved")
+    if rv["commit"] is not None and not (isinstance(rv["commit"], str) and COMMIT.match(rv["commit"])):
+        bad.append("review.commit must be a git commit id (7 to 40 lower-case hex digits) or null")
+    if rv["fingerprint"] is not None and not (isinstance(rv["fingerprint"], str) and SHA256.match(rv["fingerprint"])):
+        bad.append("review.fingerprint must be 64 lower-case hex digits or null")
+    for k in ("allergenReview", "panel"):
+        if rv[k] is not None and not (isinstance(rv[k], str) and rv[k].strip()):
+            bad.append(f"review.{k} must be an id or null")
+    if rv["status"] == "approved" and not bad and (rv["commit"] is None or rv["fingerprint"] is None):
+        bad.append("an approved dish records its commit and fingerprint; approve with --approve")
+    for m in bad:
+        err("review", m)
+    if rv["status"] == "approved" and not bad:
+        for rule, m in approval_errors(d, rv, ledger):
+            err(rule, m)
+    if ship and rv["status"] != "approved":
+        err("review-approved", "shipped dishes must be approved")
+
+
+def approval_errors(d, rv, ledger):
+    """(rule, message) for each approval condition the dish fails under review record rv: its facts are the ones
+    approved, an allergen review covered it and left no open finding, and a panel run passed its current facts."""
+    fp, did = fingerprint(d), d["id"]
+    if rv["fingerprint"] != fp:  # the other conditions are judged again once the dish is reviewed
+        return [("review-stale", "the dish, an ingredient it names, a rule it matches or a cuisine default changed "
+                 "since approval; run --demote-stale and review it again")]
+    out = []
+    opened = sorted(f["id"] for f in ledger["findings"] if f["dish"] == did and f["status"] == "open")
+    if opened:
+        out.append(("review-findings", "open findings in reviews/findings.json: " + ", ".join(opened)))
+    r = ledger["reviews"].get(rv["allergenReview"])
+    if not r or r["kind"] != "allergen" or did not in r["dishes"]:
+        out.append(("review-findings", f"allergenReview {rv['allergenReview']!r} is not an allergen review of this "
+                    "dish in reviews/findings.json"))
+    res = ledger["results"].get((did, rv["panel"]))
+    if not res or res["result"] != "pass" or res["fingerprint"] != fp:
+        out.append(("review-panel", f"panel run {rv['panel']!r} has no pass for this dish's current facts in "
+                    "reviews/panel.json"))
+    return out
+
+
+def approval_record(d, ledger):
+    """The review --approve writes (commit aside) and the conditions it fails: the latest allergen review that covers
+    the dish, and the latest panel run that passed its current facts."""
+    did, fp = d["id"], fingerprint(d)
+    reviews = sorted((r["date"], r["id"]) for r in ledger["reviews"].values()
+                     if r["kind"] == "allergen" and did in r["dishes"])
+    runs = sorted((ledger["runs"][run]["date"], run) for (x, run), res in ledger["results"].items()
+                  if x == did and run in ledger["runs"] and res["result"] == "pass" and res["fingerprint"] == fp)
+    rv = {"status": "approved", "commit": None, "fingerprint": fp,
+          "allergenReview": reviews[-1][1] if reviews else None, "panel": runs[-1][1] if runs else None}
+    return rv, [m for _, m in approval_errors(d, rv, ledger)]
+
+# ---------------------------------------------------------------- review ledger (reviews/README.md)
+
+
+REVIEWS = os.path.join(CAT, "reviews")
+REVIEW_KINDS = ("allergen", "editor")
+FINDING_STATES = ("open", "held", "closed")
+LEDGER_SHAPES = {
+    "findings.json": {
+        "version": int,
+        "reviews": [{"id": str, "kind": str, "date": str, "by": str, "dishes": [str], "note": str}],
+        "findings": [{"id": str, "dish": str, "class": (str, None), "source": str, "status": str, "note": str,
+                      "resolution": (str, None), "commit": (str, None), "?holds": [str]}]},
+    "panel.json": {
+        "version": int,
+        "runs": [{"id": str, "date": str, "judges": [{"model": str, "vendor": str}], "prompt": str, "scorer": str,
+                  "note": str}],
+        "results": [{"dish": str, "run": str, "input": str, "fingerprint": str, "result": str}]},
+}
+EMPTY_LEDGER = {"reviews": {}, "findings": [], "runs": {}, "results": {}}
+
+
+def load_ledger(folder, emit):
+    """The review ledger in folder (None: an empty one). Each fault is emitted; a file with a shape fault counts as
+    empty, so no approval rests on it."""
+    led = copy.deepcopy(EMPTY_LEDGER)
+    if folder is None:
+        return led
+    for name, shape in LEDGER_SHAPES.items():
+        path = os.path.join(folder, name)
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError) as ex:
+            emit(f"{path}: -: review-ledger: cannot read: {ex}")
+            continue
+        faults = shape_faults(data, shape)
+        for p, w in faults:
+            emit(f"{path}: -: review-ledger: {p or '(file)'}: {w}")
+        if faults:
+            continue
+        if name == "findings.json":
+            led["reviews"] = {r["id"]: r for r in data["reviews"]}
+            led["findings"] = data["findings"]
+            continue
+        led["runs"] = {r["id"]: r for r in data["runs"]}
+        for r in data["results"]:
+            if (r["dish"], r["run"]) in led["results"]:
+                emit(f"{path}: {r['dish']}: review-ledger: two results for run {r['run']!r}")
+            led["results"][(r["dish"], r["run"])] = r
+    return led
+
+
+def check_ledger(led, folder, known, clean, emit):
+    """Ledger rules that need the dishes: known is every dish id the ledger may name, clean the loaded dishes without
+    errors by id. A held finding's presets must stay failed: an open question never loosens a verdict."""
+    fpath, ppath = (os.path.join(folder or "reviews", n) for n in LEDGER_SHAPES)
+
+    def err(path, who, rule, msg):
+        emit(f"{path}: {who}: {rule}: {msg}")
+    for r in led["reviews"].values():
+        if r["kind"] not in REVIEW_KINDS:
+            err(fpath, r["id"], "review-ledger", f"kind must be one of {', '.join(REVIEW_KINDS)}")
+        if not DATE.match(r["date"]):
+            err(fpath, r["id"], "review-ledger", "date must be YYYY-MM-DD")
+        for x in sorted(set(r["dishes"]) - known):
+            err(fpath, r["id"], "review-ledger", f"unknown dish {x!r}")
+    sources = set(led["reviews"]) | set(led["runs"])
+    for f in led["findings"]:
+        who, st, holds = f["id"], f["status"], f.get("holds")
+        if f["dish"] not in known:
+            err(fpath, who, "review-ledger", f"unknown dish {f['dish']!r}")
+        if f["class"] is not None and f["class"] not in CLASSES:
+            err(fpath, who, "review-ledger", f"unknown class {f['class']!r}")
+        if f["source"] not in sources:
+            err(fpath, who, "review-ledger", f"source {f['source']!r} names no review in findings.json or run in panel.json")
+        if st not in FINDING_STATES:
+            err(fpath, who, "review-ledger", f"status must be one of {', '.join(FINDING_STATES)}")
+        elif st == "closed" and not (f["resolution"] and f["resolution"].strip() and f["commit"] and COMMIT.match(f["commit"])):
+            err(fpath, who, "review-ledger", "a closed finding records its resolution and the commit that made it")
+        elif st != "closed" and (f["resolution"] is not None or f["commit"] is not None):
+            err(fpath, who, "review-ledger", "only a closed finding has a resolution and commit")
+        if (st == "held") != (holds is not None) or holds == []:
+            err(fpath, who, "review-ledger", "a held finding, and only a held finding, lists the presets it holds back")
+        for p in holds or []:
+            if p not in PRESETS:
+                err(fpath, who, "review-ledger", f"holds unknown preset {p!r}")
+            elif st == "held" and f["dish"] in clean and eligible(clean[f["dish"]], p):
+                err(fpath, who, "review-held", f"{f['dish']} passes {p}, which this open question holds back; an open "
+                    "question never loosens a verdict")
+    for r in led["runs"].values():
+        if not DATE.match(r["date"]):
+            err(ppath, r["id"], "review-ledger", "date must be YYYY-MM-DD")
+        if len(r["judges"]) < 2:
+            err(ppath, r["id"], "review-ledger", "a panel run has two judges or more")
+        for k in ("prompt", "scorer"):
+            if not SHA256.match(r[k]):
+                err(ppath, r["id"], "review-ledger", f"{k} must be a sha256")
+    for (did, run), r in sorted(led["results"].items()):
+        if did not in known:
+            err(ppath, did, "review-ledger", "unknown dish")
+        if run not in led["runs"]:
+            err(ppath, did, "review-ledger", f"unknown run {run!r}")
+        if not (SHA256.match(r["input"]) and SHA256.match(r["fingerprint"])):
+            err(ppath, did, "review-ledger", "input and fingerprint must be sha256s")
+        if r["result"] not in ("pass", "findings"):
+            err(ppath, did, "review-ledger", "result must be pass or findings")
 
 # ---------------------------------------------------------------- files
 
@@ -773,9 +968,9 @@ def check_missing_file(path, alloc, emit):
                 err("missing", f"neededBy {did!r} is not in _allocation.json for {cuisine}")
 
 
-def run(paths, ship=False, emit=print, allocation=ALLOCATION):
-    """Returns (error count, dishes by file). The allocation is the one beside the vocabulary, wherever the dish
-    files are; None skips allocation checks (self-test only)."""
+def run(paths, ship=False, emit=print, allocation=ALLOCATION, reviews=REVIEWS):
+    """Returns (error count, dishes by file). The allocation and the review ledger are the ones beside the vocabulary,
+    wherever the dish files are; None skips allocation checks or reads an empty ledger (self-test only)."""
     n = [0]
     seen = {}
     loaded = []
@@ -787,6 +982,8 @@ def run(paths, ship=False, emit=print, allocation=ALLOCATION):
     if allocation is not None:
         check_allocation(allocation, out)
         alloc = load_allocation(allocation)
+    ledger = load_ledger(reviews, out)
+    clean = {}  # dishes without errors, by id
     for path in dish_files(paths):
         if path.endswith(".missing.json"):
             check_missing_file(path, alloc, out)
@@ -811,14 +1008,73 @@ def run(paths, ship=False, emit=print, allocation=ALLOCATION):
 
             def err(rule, msg, did=did, path=path):
                 out(f"{path}: {did}: {rule}: {msg}")
-            check_dish(d, cuisine, ship, err)
+            before = n[0]
+            check_dish(d, cuisine, ship, err, ledger)
             if did in seen:
                 err("id-unique", f"id also used in {seen[did]}")
             seen[did] = path
             if planned is not None and did not in planned:
                 err("allocation", f"{did!r} is not in _allocation.json for {cuisine}; add dishes there first")
+            if n[0] == before:
+                clean[did] = d
             loaded.append((path, d))
+    known = {x.get("id") for v in alloc["cuisines"].values() for x in v} if alloc else set(seen)
+    check_ledger(ledger, reviews, known, clean, out)
     return n[0], loaded
+
+# A one-dish lint for callers outside the dish files (the engine's truth table): the diet fields come from the row,
+# the rest from this neutral dish, which no name, equipment, sentinel or composite rule matches.
+LINT_TEMPLATE = {
+    "id": "lint-row", "name": "Lint row", "aliases": [], "cuisines": ["american"], "course": "main", "format": "bowl",
+    "slots": {"lunch": 1}, "attr": {"temp": 3, "spice": 1, "rich": 2, "fresh": 3, "familiar": 3, "speed": 3,
+                                    "comfort": 2, "price": 2},
+    "textures": ["tender"], "proteins": ["legumes"], "popularity": 0.5, "availability": 3,
+    "ingredients": [], "mayContain": [], "crossContact": [], "adaptable": [], "absentChecked": [],
+    "search": {"term": "lint row", "alt": [], "fallback": "american"}, "blurb": "Lint row",
+}
+DRAFT_REVIEW = {"status": "draft", "commit": None, "fingerprint": None, "allergenReview": None, "panel": None}
+
+
+def lint_dish(row):
+    """[(rule id, message)] for one dish object, checked against the vocabulary alone (no dish files, no ledger).
+    Fields the row lacks come from LINT_TEMPLATE; a row without claims is held to the claims its ingredients derive;
+    review is always a draft, since approval rests on the ledger and git (see reviews/README.md)."""
+    if not isinstance(row, dict):
+        return [("schema", "dish is not an object")]
+    d = dict(copy.deepcopy(LINT_TEMPLATE), **row)
+    if "id" in row and "imageKey" not in row:
+        d["imageKey"] = f"dish/{row['id']}"
+    d.setdefault("imageKey", "dish/" + LINT_TEMPLATE["id"])
+    d.setdefault("claims", DERIVE)
+    d["review"] = dict(DRAFT_REVIEW)
+    cu = d.get("cuisines")
+    cuisine = cu[0] if isinstance(cu, list) and cu and isinstance(cu[0], str) else ""
+    out = []
+    check_dish(d, cuisine, False, lambda rule, msg: out.append((rule, msg)), EMPTY_LEDGER)
+    return out
+
+
+def lint_main(text, emit=print):
+    """--lint-dish: stdin holds one dish object or a list of them. A row may carry a "row" label, which is not linted.
+    Prints <label>: <rule id>: <message> per error (label: the row's "row", else its list index); exit 1 on any error,
+    2 when the input is not JSON of that shape."""
+    try:
+        rows = json.loads(text)
+    except ValueError as e:
+        emit(f"-: file: cannot read: {e}")
+        return 2
+    rows = [rows] if isinstance(rows, dict) else rows
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        emit("-: file: expected a dish object or a list of dish objects")
+        return 2
+    n = 0
+    for k, r in enumerate(rows):
+        r = dict(r)
+        label = r.pop("row", k)
+        for rule, msg in lint_dish(r):
+            emit(f"{label}: {rule}: {msg}")
+            n += 1
+    return 1 if n else 0
 
 # ---------------------------------------------------------------- coverage and catalogue warnings
 
@@ -930,6 +1186,107 @@ def coverage(dishes, emit=print):
     emit("coverage: " + ("PASS" if not fails else f"{fails} FAIL"))
     return fails
 
+# ---------------------------------------------------------------- approval commands (README "Approval")
+
+
+DISHES = os.path.join(CAT, "dishes")
+
+
+def gate(dishes, emit=print):
+    """Ship-gate counts: the coverage tests over approved dishes only. Fails when no dish is approved."""
+    ok = [(p, d) for p, d in dishes if d["review"]["status"] == "approved"]
+    emit(f"gate: {len(ok)} approved of {len(dishes)} dishes")
+    if not ok:
+        emit("gate: FAIL: no dish is approved; the shipped bundle would be empty")
+        return 1
+    return 1 if coverage(ok, emit) else 0
+
+
+def set_reviews(path, reviews):
+    """Write review records (dish id -> record) into a dish file, keeping its layout: indent 1, UTF-8, LF."""
+    with open(path, encoding="utf-8", newline="") as f:
+        raw = f.read()
+    doc = json.loads(raw)
+    for d in doc["dishes"]:
+        if d.get("id") in reviews:
+            d["review"] = reviews[d["id"]]
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(json.dumps(doc, indent=1, ensure_ascii=False) + ("\n" if raw.endswith("\n") else ""))
+
+
+def git(*args):
+    import subprocess
+    try:
+        r = subprocess.run(["git", "-C", CAT, *args], capture_output=True, text=True, encoding="utf-8")
+    except OSError:
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def uncommitted(path, d):
+    """The HEAD commit and what differs from it: the commit an approval records must hold every vocabulary file and
+    the dish's facts as reviewed."""
+    head = git("rev-parse", "HEAD")
+    if head is None:
+        return None, ["not in a git checkout; an approval records the commit it reviewed"]
+
+    def at_head(rel):
+        try:
+            return json.loads(git("show", f"HEAD:./{rel}") or "null")
+        except ValueError:
+            return None
+    out = [f"{name} differs from HEAD; commit it first" for name in VOCAB_SHAPES if at_head(name) != VOCAB[name]]
+    rel = os.path.relpath(path, CAT).replace(os.sep, "/")
+    old = at_head(rel)
+    olds = [x for x in old["dishes"] if isinstance(x, dict) and x.get("id") == d["id"]] if isinstance(old, dict) else []
+    if [{k: v for k, v in x.items() if k != "review"} for x in olds] != [{k: v for k, v in d.items() if k != "review"}]:
+        out.append(f"{d['id']} in {rel} differs from HEAD; commit it first")
+    return head.strip(), out
+
+
+def approve(did, folder=DISHES, reviews=REVIEWS, emit=print):
+    """Approve one dish: the whole catalogue passes, the dish's facts and the vocabulary are committed, an allergen
+    review covers it with no open finding, and a panel run passed its current facts. Writes the review record."""
+    lines = []
+    n, dishes = run([folder], emit=lines.append, reviews=reviews)
+    if n:
+        for ln in lines:
+            emit(ln)
+        emit(f"approve: refused; the checker reports {n} errors above")
+        return 1
+    found = [(p, d) for p, d in dishes if d["id"] == did]
+    if not found:
+        emit(f"approve: refused; no dish {did!r}")
+        return 1
+    path, d = found[0]
+    rv, problems = approval_record(d, load_ledger(reviews, lines.append))
+    head, diff = uncommitted(path, d)
+    problems += diff
+    for m in problems:
+        emit(f"approve: refused: {m}")
+    if problems:
+        return 1
+    set_reviews(path, {did: dict(rv, commit=head)})
+    emit(f"approve: {did} approved at {head[:12]}; allergen review {rv['allergenReview']}, panel {rv['panel']}")
+    return 0
+
+
+def demote_stale(folder=DISHES, reviews=REVIEWS, emit=print):
+    """Set every approved dish whose fingerprint no longer matches back to draft. The other review fields stay as the
+    record of the last approval. The only bulk write to review status, and it only lowers it."""
+    _, dishes = run([folder], emit=lambda ln: None, reviews=reviews)
+    stale = {}
+    for path, d in dishes:
+        rv = d.get("review") if isinstance(d, dict) else None
+        if isinstance(rv, dict) and rv.get("status") == "approved" and rv.get("fingerprint") != fingerprint(d):
+            stale.setdefault(path, {})[d.get("id")] = dict(rv, status="draft")
+    for path, recs in sorted(stale.items()):
+        set_reviews(path, recs)
+        for did in sorted(recs):
+            emit(f"demoted {did}")
+    emit(f"demote-stale: {sum(map(len, stale.values()))} dishes set to draft")
+    return 0
+
 # ---------------------------------------------------------------- self-test
 
 # the soup_stock rule's ids; empty (and the soup fixtures fail) if the rule is gone
@@ -947,7 +1304,7 @@ GOOD = {
                "halal", "kosher"],
     "search": {"term": "grain bowl", "alt": ["rice bowl"], "fallback": "american"},
     "imageKey": "dish/veggie-test-bowl", "blurb": "Rice, black beans and avocado with lime",
-    "review": {"status": "draft", "allergenReviewer": None, "date": "2026-12-10"},
+    "review": {"status": "draft", "commit": None, "fingerprint": None, "allergenReview": None, "panel": None},
 }
 
 
@@ -1045,9 +1402,6 @@ BAD = [
     # butter keeps the dairy, so holding the cheddar changes nothing an opt-in preset reads
     ("adaptable-no-effect", _many(_set(["ingredients"], ["brown_rice", "black_bean", "cheddar", "butter"]),
                                   _set(["adaptable"], [{"remove": "cheddar", "note": "no cheese"}]))),
-    ("cross-contact-removable", _many(_set(["ingredients"], ["brown_rice", "black_bean", "bacon"]), _set(["claims"], []),
-                                      _set(["adaptable"], [{"remove": "bacon", "note": "hold the bacon"}]),
-                                      _set(["crossContact"], ["pork"]))),
     ("search", _set(["search", "term"], "big bowl of rice and beans")),
     ("search", _set(["search", "term"], "american")),
     ("search", _set(["search", "fallback"], "")),
@@ -1083,8 +1437,11 @@ BAD = [
                           _set(["ingredients"], ["ice_cream"]), _set(["claims"], ["vegetarian"]))),
     ("drink", _set(["course"], "drink")),
     ("drink", _set(["format"], "drink")),
-    ("review", _set(["review", "date"], "Dec 10")),
+    ("review", _set(["review", "commit"], "Dec 10")),
+    ("review", _set(["review", "fingerprint"], "abc")),
+    ("review", _set(["review", "panel"], " ")),
     ("review", _set(["review", "status"], "approved")),
+    ("review", lambda d: d["review"].pop("panel")),
 ]
 # named fixtures that must pass; claims are filled in from eligibility
 GOOD_EXTRA = {
@@ -1215,6 +1572,10 @@ GENERIC_TERMS = {
 TYPICAL = ("typical recipe", "confirm with the restaurant")
 # Presets that exclude other_animal by name, never through meat; "pescatarian" does the same in GENERIC_TERMS.
 OTHER_ANIMAL_PRESETS = ("vegetarian", "vegan", "halal", "kosher")
+# Names the checker reads by literal: the adaptable checks read vegetarian and vegan; the coverage tests read
+# vegetarian, vegan, gluten_free and the price attribute (a scale reaching 3); the temperature checks read temp.
+NEEDED_PRESETS = OTHER_ANIMAL_PRESETS + ("gluten_free",)
+NEEDED_ATTRS = {"temp": 0, "price": 3}  # attribute -> the highest value the checker compares against
 
 
 def enum_errors(e, synonyms):
@@ -1231,11 +1592,17 @@ def enum_errors(e, synonyms):
             out.append(f"restriction {p['id']}: unknown class {', '.join(sorted(used - ids))}")
         if any(len(pair) != 2 for pair in p.get("excludesTogether", [])):
             out.append(f"restriction {p['id']}: each excludesTogether entry is a pair of classes")
-    for pid in OTHER_ANIMAL_PRESETS:  # the adaptable checks also read vegetarian and vegan
+    for pid in NEEDED_PRESETS:
         if pid not in presets:
             out.append(f"restriction {pid}: missing")
-        elif "other_animal" not in presets[pid]["excludes"]:
+        elif pid in OTHER_ANIMAL_PRESETS and "other_animal" not in presets[pid]["excludes"]:
             out.append(f"restriction {pid}: must exclude other_animal by name")
+    attrs = {a["id"]: a for a in e["attributes"]}
+    for a, top in NEEDED_ATTRS.items():
+        if a not in attrs:
+            out.append(f"attribute {a}: missing")
+        elif not attrs[a]["min"] <= top <= attrs[a]["max"]:
+            out.append(f"attribute {a}: the scale must reach {top}")
     for cu, cs in e["cuisineMayContain"].items():
         if not set(cs) <= ids:
             out.append(f"cuisineMayContain {cu}: unknown class")
@@ -1300,6 +1667,7 @@ VOCAB_BAD = [
                                                          "vegetable_bouillon"]]}], [],
      "rule pilaf: a group with chicken_stock must also list asian_chicken_stock"),
     ({}, [], [{"id": "fryer", "ingredientsAny": ["unicorn_batter"]}], "equipment rule fryer: unknown ingredient"),
+    ({"tofu_x": {"id": "tofu_x", "classes": ["soy", "red_meat"]}}, [], [], "ingredient tofu_x: unknown class red_meat"),
 ]
 
 
@@ -1333,12 +1701,16 @@ def _first(files, name, key):
     return files[name][key][0]
 
 
-ING0, RULE0, Q0 = next(iter(INGS)), RULES[0]["id"], QUESTIONS[0]["id"]
-OPT0, CLASS0, CUISINE0 = QUESTIONS[0]["options"][0]["id"], CLASSES[0], E["cuisines"][0]["id"]
-# Vocabulary edits the plain dish path must report (exit 1, the wanted line, no traceback): a wrong type, missing key,
-# nested list, unknown key, repeated id or unreadable file in each vocabulary file, then faults of the right shape that
-# later code would trip on.
-VOCAB_FILE_BAD = [
+def vocab_file_bad():
+    """Vocabulary edits the plain dish path must report (exit 1, the wanted line, no traceback): a wrong type, missing
+    key, nested list, unknown key, repeated id, empty list or unreadable file in each vocabulary file, then faults of
+    the right shape that later code would trip on. Built here, not at load: nothing at load reads a list's first item."""
+    ING0, RULE0, Q0 = next(iter(INGS)), RULES[0]["id"], QUESTIONS[0]["id"]
+    OPT0, CLASS0, CUISINE0 = QUESTIONS[0]["options"][0]["id"], CLASSES[0], E["cuisines"][0]["id"]
+
+    def match0(m):
+        return lambda v: _first(v, "questions.json", "questions")["options"][0].update(match=m)
+    return [
     ("enums.json: classImplies.pork: must be a list, not a number",
      lambda v: v["enums.json"]["classImplies"].update(pork=5)),
     ("enums.json: classImplies.pork[0]: must be a string, not a list",
@@ -1366,9 +1738,27 @@ VOCAB_FILE_BAD = [
     ("restriction vegetarian: missing", lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "vegetarian"))),
     ("restriction kosher: each excludesTogether entry is a pair",
      lambda v: _preset(v, "kosher")["excludesTogether"].append(["meat", "dairy", "fish"])),
-    (f"question {Q0}.{OPT0}: unknown attribute 'tempo'",
-     lambda v: _first(v, "questions.json", "questions")["options"][0].update(match={"attr": "tempo", "table": [0]})),
-]
+    (f"question {Q0}.{OPT0}: unknown attribute 'tempo'", match0({"attr": "tempo", "table": [0]})),
+    (f"question {Q0}.{OPT0}: table for temp needs", match0({"attr": "temp", "table": [0]})),
+    (f"question {Q0}.{OPT0}: cannot match on 'colour'", match0({"in": "colour", "values": ["x"], "hit": 1, "miss": 0})),
+    *[(f"question {Q0}.{OPT0}: {k} needs at least one match", match0({k: []})) for k in ("mean", "min", "max")],
+    ("cuisineMayContain american: unknown class", lambda v: v["enums.json"]["cuisineMayContain"].update(american=["x"])),
+    ("crossContactNotice must hold {class}", lambda v: v["enums.json"].update(crossContactNotice="Shared fryer.")),
+    ("restriction gluten_free: missing", lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "gluten_free"))),
+    ("attribute price: missing", lambda v: v["enums.json"].update(
+        attributes=[a for a in v["enums.json"]["attributes"] if a["id"] != "price"])),
+    ("attribute price: the scale must reach 3", lambda v: next(
+        a for a in v["enums.json"]["attributes"] if a["id"] == "price").update(max=2)),
+    ("questions.json: questions: must not be empty", lambda v: v["questions.json"].update(questions=[])),
+    (f"questions.json: questions[{Q0}].options: must not be empty",
+     lambda v: _first(v, "questions.json", "questions").update(options=[])),
+    ("ingredients.json: ingredients: must not be empty", lambda v: v["ingredients.json"].update(ingredients=[])),
+    ("hidden-ingredients.json: rules: must not be empty", lambda v: v["hidden-ingredients.json"].update(rules=[])),
+    ("enums.json: allergenClasses: must not be empty", lambda v: v["enums.json"].update(allergenClasses=[])),
+    ("enums.json: cuisines: must not be empty", lambda v: v["enums.json"].update(cuisines=[])),
+    ]
+
+
 JUNK = [[1.5]]  # a value no vocabulary shape accepts
 
 
@@ -1394,6 +1784,246 @@ def shape_locations(v, s, path=(), form=(), seen=None):
         yield from shape_locations(v[k], ks, path + (k,), form + (f,), seen)
 
 
+def ledger_files(fp, reviews=None, findings=(), results=None):
+    """A review ledger for the GOOD dish: one allergen review and one panel run that passed fingerprint fp."""
+    did = GOOD["id"]
+    run_rec = {"id": "panel-1", "date": "2026-12-10", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}],
+               "prompt": "0" * 64, "scorer": "0" * 64, "note": "test"}
+    return ({"version": 1, "findings": list(findings), "reviews": reviews if reviews is not None else [
+                {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "test", "dishes": [did], "note": "t"}]},
+            {"version": 1, "runs": [run_rec], "results": results if results is not None else [
+                {"dish": did, "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "result": "pass"}]})
+
+
+def finding(status, holds=None, **kw):
+    f = {"id": "F-1", "dish": GOOD["id"], "class": "dairy", "source": "allergen-1", "status": status, "note": "t",
+         "resolution": "fixed" if status == "closed" else None, "commit": "abcdef1" if status == "closed" else None}
+    if holds is not None:
+        f["holds"] = holds
+    f.update(kw)
+    return f
+
+
+def review_test():
+    """Approval rules, the ledger, the fingerprint and the approval commands. Returns failures."""
+    import shutil
+    import subprocess
+    import tempfile
+    failures = []
+    fp = fingerprint(GOOD)
+    approved = copy.deepcopy(GOOD)
+    approved["review"] = {"status": "approved", "commit": "abcdef1", "fingerprint": fp, "allergenReview": "allergen-1",
+                          "panel": "panel-1"}
+
+    def rules(d, files):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, data in zip(LEDGER_SHAPES, files):
+                with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                    f.write(data if isinstance(data, str) else json.dumps(data))
+            p = os.path.join(tmp, "american.json")
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump({"cuisine": "american", "dishes": [d]}, f)
+            lines = []
+            run([p], emit=lines.append, allocation=None, reviews=tmp)
+            return sorted({ln.split(": ")[2] for ln in lines})
+
+    def with_review(**kw):
+        d = copy.deepcopy(approved)
+        d["review"].update(kw)
+        return d
+    held_vegan = finding("held", ["vegan"])  # GOOD has cheddar, so it fails vegan: the hold is kept
+    cases = [  # (wanted rules, dish, ledger files); [] means the dish passes
+        ([], approved, ledger_files(fp)),
+        ([], approved, ledger_files(fp, findings=[finding("closed")])),
+        ([], approved, ledger_files(fp, findings=[held_vegan])),
+        (["review-stale"], with_review(fingerprint="f" * 64), ledger_files("f" * 64)),
+        (["review-stale"], dict(approved, blurb="Rice and black beans"), ledger_files(fp)),
+        (["review-findings"], approved, ledger_files(fp, findings=[finding("open")])),
+        (["review-findings"], with_review(allergenReview="allergen-2"), ledger_files(fp)),
+        (["review-findings"], approved, ledger_files(fp, reviews=[
+            {"id": "allergen-1", "kind": "editor", "date": "2026-12-10", "by": "t", "dishes": [GOOD["id"]], "note": "t"}])),
+        (["review-panel"], approved, ledger_files(fp, results=[])),
+        (["review-panel"], approved, ledger_files("e" * 64)),
+        (["review-panel"], approved, ledger_files(fp, results=[
+            {"dish": GOOD["id"], "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "result": "findings"}])),
+        (["review"], with_review(commit=None), ledger_files(fp)),
+        (["review-held"], approved, ledger_files(fp, findings=[finding("held", ["vegetarian"])])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("closed", commit=None)])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", source="nowhere")])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", dish="no-such-dish")])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", ["vegan"])])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("held", [])])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", **{"class": "red_meat"})])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[{k: v for k, v in finding("open").items() if k != "note"}])),
+        (["review-findings", "review-ledger", "review-panel"], approved, ("{not json", "[]")),
+    ]
+    one_judge = ledger_files(fp)
+    one_judge[1]["runs"][0]["judges"].pop()
+    bad_hash = ledger_files(fp, results=[{"dish": GOOD["id"], "run": "panel-1", "input": "x", "fingerprint": fp,
+                                          "result": "pass"}])
+    two_results = ledger_files(fp)
+    two_results[1]["results"] *= 2
+    cases += [(["review-ledger"], GOOD, one_judge), (["review-ledger"], GOOD, bad_hash),
+              (["review-ledger"], GOOD, two_results)]
+    for want, d, files in cases:
+        got = rules(d, files)
+        if got != want:
+            failures.append(f"review rules: want {want}, got {got} for {d['review']} with {str(files)[:160]}")
+    # --approve's record: the latest allergen review and the panel run that passed; refused while a finding is open
+    led = load_ledger(None, print)
+    fdata, pdata = ledger_files(fp)
+    led["reviews"] = {r["id"]: r for r in fdata["reviews"]}
+    led["runs"] = {r["id"]: r for r in pdata["runs"]}
+    led["results"] = {(r["dish"], r["run"]): r for r in pdata["results"]}
+    rv, problems = approval_record(GOOD, led)
+    if problems or (rv["allergenReview"], rv["panel"], rv["fingerprint"]) != ("allergen-1", "panel-1", fp):
+        failures.append(f"approval record: {rv} {problems}")
+    led["findings"] = [finding("open")]
+    if not approval_record(GOOD, led)[1]:
+        failures.append("approval record ignores an open finding")
+    # the fingerprint covers each fact it lists and nothing else
+    global CHECKER_SCHEMA
+    fried = dict(GOOD, name="Fried test stew")  # meets the fryer equipment rule and a stew hidden rule
+
+    def matched(d):
+        return [r for r in RULES if rule_matches(r["match"], d, [d["name"]] + d["aliases"], d["ingredients"], d["cuisines"])]
+    hidden = next((r["id"] for r in matched(fried)), None)
+    unmatched = next(r["id"] for r in RULES if r not in matched(GOOD))
+
+    def touch_rule(rid):  # looked up at call time: each case restores RULES with fresh copies
+        return lambda: next(r for r in RULES if r["id"] == rid).update(why="x")
+    other_ing = next(i for i in INGS if i not in GOOD["ingredients"])
+    edits = [  # (what, dish, edit to the module data, whether the fingerprint must change)
+        ("a dish field", dict(GOOD, popularity=0.6), None, True),
+        ("a listed ingredient's record", GOOD, lambda: INGS["cheddar"].update(notes="x"), True),
+        ("a sometimes ingredient's record", dict(GOOD, sometimes=[other_ing]), lambda: INGS[other_ing].update(notes="x"), True),
+        ("an absentChecked ingredient's record", dict(GOOD, absentChecked=[other_ing]),
+         lambda: INGS[other_ing].update(notes="x"), True),
+        ("a matched equipment rule", fried, lambda: EQUIPMENT[0].update(why="x"), True),
+        ("a cuisine default", GOOD, lambda: MAYC.update(american=MAYC.get("american", []) + ["x"]), True),
+        ("CHECKER_SCHEMA", GOOD, lambda: globals().update(CHECKER_SCHEMA=CHECKER_SCHEMA + 1), True),
+        ("the review", dict(GOOD, review=approved["review"]), None, False),
+        ("an unnamed ingredient", GOOD, lambda: INGS[other_ing].update(notes="x"), False),
+        ("an unmatched hidden rule", GOOD, touch_rule(unmatched), False),
+        ("an unmatched equipment rule", GOOD, lambda: EQUIPMENT[0].update(why="x"), False),
+    ]
+    if hidden:
+        edits.append(("a matched hidden rule", fried, touch_rule(hidden), True))
+    else:
+        failures.append("fingerprint: no hidden rule matches the fried fixture; it needs one")
+    saved = copy.deepcopy((INGS, MAYC, RULES, EQUIPMENT)), CHECKER_SCHEMA
+    for what, d, edit, changes in edits:
+        before = fingerprint(fried if d is fried else GOOD)
+        if edit:
+            edit()
+        after = fingerprint(d)
+        for live, old in zip((INGS, MAYC), saved[0][:2]):
+            live.clear()
+            live.update(copy.deepcopy(old))
+        for live, old in zip((RULES, EQUIPMENT), saved[0][2:]):
+            live[:] = copy.deepcopy(old)
+        CHECKER_SCHEMA = saved[1]
+        if (before != after) != changes:
+            failures.append(f"fingerprint: {what} {'does not change' if changes else 'changes'} it")
+    # the commands end to end, in a scratch git checkout of the vocabulary and one dish
+    if not shutil.which("git"):
+        return failures + ["approval commands: git not found"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in VOCAB_SHAPES:
+            shutil.copy(os.path.join(CAT, name), tmp)
+        for sub in ("tools", "dishes", "reviews"):
+            os.mkdir(os.path.join(tmp, sub))
+        shutil.copy(os.path.abspath(__file__), os.path.join(tmp, "tools"))
+        dish_file = os.path.join(tmp, "dishes", "american.json")
+        with open(dish_file, "w", encoding="utf-8") as f:
+            f.write(json.dumps({"cuisine": "american", "dishes": [GOOD]}, indent=1, ensure_ascii=False) + "\n")
+        with open(os.path.join(tmp, "dishes", "_allocation.json"), "w", encoding="utf-8") as f:
+            json.dump({"cuisines": {"american": [{"id": GOOD["id"], "name": GOOD["name"]}]}}, f)
+
+        def ledger(*files):
+            for name, data in zip(LEDGER_SHAPES, files):
+                with open(os.path.join(tmp, "reviews", name), "w", encoding="utf-8") as f:
+                    json.dump(data, f)
+
+        def cli(*args):
+            r = subprocess.run([sys.executable, "-B", "-I", os.path.join(tmp, "tools", "dish_check.py"), *args],
+                               capture_output=True, text=True, encoding="utf-8")
+            return r.returncode, r.stdout + r.stderr
+
+        def git_in(*args):
+            subprocess.run(["git", "-C", tmp, "-c", "user.name=test", "-c", "user.email=test@example.invalid", *args],
+                           capture_output=True, check=True)
+
+        def review_of():
+            with open(dish_file, encoding="utf-8") as f:
+                return json.load(f)["dishes"][0]["review"]
+        ledger(*ledger_files(fp, findings=[finding("open")]))
+        git_in("init", "-q")
+        git_in("add", "-A")
+        git_in("commit", "-q", "-m", "test")
+        head = subprocess.run(["git", "-C", tmp, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        rc, out = cli("--approve", GOOD["id"])
+        if rc != 1 or "open findings" not in out:
+            failures.append(f"approve with an open finding: exit {rc}: {out[-300:]}")
+        ledger(*ledger_files(fp))
+        with open(dish_file, encoding="utf-8") as f:
+            text = f.read()
+        with open(dish_file, "w", encoding="utf-8") as f:
+            f.write(text.replace('"popularity": 0.5', '"popularity": 0.6'))
+        rc, out = cli("--approve", GOOD["id"])
+        if rc != 1 or "differs from HEAD" not in out:
+            failures.append(f"approve with uncommitted facts: exit {rc}: {out[-300:]}")
+        with open(dish_file, "w", encoding="utf-8") as f:
+            f.write(text)
+        rc, out = cli("--approve", GOOD["id"])
+        rv = review_of()
+        if rc != 0 or rv != dict(approved["review"], commit=head):
+            failures.append(f"approve: exit {rc}, review {rv}: {out[-300:]}")
+        rc, out = cli(os.path.join(tmp, "dishes"))
+        if rc != 0:
+            failures.append(f"approved dish fails the checker: {out[-300:]}")
+        with open(os.path.join(tmp, "ingredients.json"), encoding="utf-8") as f:
+            ings = json.load(f)
+        next(i for i in ings["ingredients"] if i["id"] == "cheddar")["notes"] = "changed"
+        with open(os.path.join(tmp, "ingredients.json"), "w", encoding="utf-8") as f:
+            json.dump(ings, f)
+        rc, out = cli(os.path.join(tmp, "dishes"))
+        if rc != 1 or ": review-stale: " not in out:
+            failures.append(f"an ingredient edit does not stale the approval: exit {rc}: {out[-300:]}")
+        with open(dish_file, encoding="utf-8") as f:
+            before = f.read()
+        rc, out = cli("--demote-stale")
+        with open(dish_file, encoding="utf-8") as f:
+            after = f.read()
+        if rc != 0 or review_of() != dict(approved["review"], commit=head, status="draft") or after != before.replace(
+                '"status": "approved"', '"status": "draft"'):
+            failures.append(f"demote-stale: exit {rc}, review {review_of()}: {out[-300:]}")
+    return failures
+
+
+def rule_id_test():
+    """The rule ids in README.md (between the rule-ids markers) equal the ids this file emits: err() and emit()
+    literals, approval tuples and the BAD fixtures' ids (which cover rules a loop names). "x:<...>" is one id."""
+    with open(os.path.abspath(__file__), encoding="utf-8") as f:
+        src = f.read()
+    body = src[:src.index("\nGOOD = {")]
+    found = {m.group(1) + (":<…>" if m.group(2) else "") for m in re.finditer(
+        r'\berr\((?:[\w.]+(?:\[[^\]]*\])?,\s*)*f?"([a-z][a-z0-9-]*)(:\{)?', body)}
+    found |= set(re.findall(r'\(\s*"(review-[a-z]+)",', body))
+    found |= set(re.findall(r'\{path\}: [^:"]*: ([a-z][a-z0-9-]*):', body))
+    found |= {w.split(":")[0] + ":<…>" if ":" in w else w for w, _ in BAD}
+    with open(os.path.join(CAT, "README.md"), encoding="utf-8") as f:
+        text = f.read()
+    block = text[text.index("<!-- rule-ids -->"):text.index("<!-- /rule-ids -->")]
+    listed = set(re.findall(r"`([a-z][a-z0-9:<…>-]*)`", block))
+    out = []
+    if found - listed:
+        out.append(f"README.md rule ids lack {sorted(found - listed)}")
+    if listed - found:
+        out.append(f"README.md lists rule ids the checker never emits: {sorted(listed - found)}")
+    return out
+
+
 def self_test():
     import tempfile
     failures = []
@@ -1404,7 +2034,7 @@ def self_test():
             with open(p, "w", encoding="utf-8") as f:
                 json.dump({"cuisine": "american", "dishes": [d]}, f)
             lines = []
-            run([p], ship=False, emit=lines.append, allocation=None)
+            run([p], ship=False, emit=lines.append, allocation=None, reviews=None)
             return lines
 
     def run_one(d):
@@ -1460,6 +2090,37 @@ def self_test():
         r = run_one(d)
         if want not in r:
             failures.append(f"BAD {want}: got {r}")
+    # lint_dish gives the dish path's errors for every fixture that keeps every field (lint_dish fills a missing one),
+    # less review (lint_dish always checks a draft) and the file's-cuisine check (it takes the row's first cuisine as
+    # the file's); a diet-only row needs nothing else
+    for want, f in [("good", lambda d: None)] + BAD:
+        d = copy.deepcopy(GOOD)
+        f(d)
+        if not isinstance(d, dict) or set(GOOD) - set(d):
+            continue
+        got = sorted(r for r, _ in lint_dish(d))
+        exp = sorted(r for r, m in (ln.split(": ", 3)[2:] for ln in run_lines(d))
+                     if r != "review" and "be the file's cuisine" not in m)
+        if got != exp:
+            failures.append(f"lint_dish {want}: got {got}, dish path {exp}")
+    diet = {k: GOOD[k] for k in ("ingredients", "mayContain", "crossContact", "adaptable", "absentChecked")}
+    if lint_dish(diet) or lint_dish(dict(diet, claims=GOOD["claims"])):
+        failures.append(f"lint_dish on a diet-only row: {lint_dish(diet)}")
+    if [r for r, _ in lint_dish(dict(diet, claims=["vegan"]))] != ["claims", "claims-unclaimed"]:
+        failures.append("lint_dish does not check given claims")
+    # a removable ingredient's class may also be shared equipment: adaptable without the opt-in, crossContact with it
+    d = dict(diet, ingredients=["brown_rice", "black_bean", "bacon"], crossContact=["pork", "meat", "animal_product"],
+             adaptable=[{"remove": "bacon", "note": "hold the bacon"}])
+    st = statuses(d, True)
+    if lint_dish(d) or st["pork"] != "adaptable" or not passes(PRESETS["vegetarian"], st, True):
+        failures.append(f"removable class in crossContact: {lint_dish(d)}")
+    rows = json.dumps([dict(diet, row="ok"), dict(diet, row="bad", ingredients=["unicorn_x"])])
+    for text, code, line in ((rows, 1, "bad: ingredient-unknown: "), ("[1]", 2, "-: file: "), ("{", 2, "-: file: ")):
+        lines = []
+        if lint_main(text, lines.append) != code or not lines or not lines[0].startswith(line):
+            failures.append(f"--lint-dish {text[:20]!r}: {lines}")
+    # the README rule-id list matches the ids the source emits
+    failures += rule_id_test()
     # one error per cause: a removal a per-entry rule reports is not also reported as adaptable-no-effect
     d = copy.deepcopy(GOOD)
     d["ingredients"] = ["brown_rice", "black_bean", "bourbon"]
@@ -1467,8 +2128,9 @@ def self_test():
     got = [r for r in run_one(d) if r.startswith("adaptable")]
     if got != ["adaptable-diet-only"]:
         failures.append(f"one error per adaptable cause: got {got}")
+    failures += review_test()
     # a bad vocabulary reports and exits 1 on the plain dish path; it never crashes
-    for want, edit in VOCAB_FILE_BAD:
+    for want, edit in vocab_file_bad():
         rc, text = run_with_vocab(edit)
         if rc != 1 or "Traceback" in text or "vocabulary: " + want not in text:
             failures.append(f"bad vocabulary {want!r}: exit {rc}, output {text[-400:]!r}")
@@ -1522,7 +2184,7 @@ def self_test():
             with open(os.path.join(tmp, c + ".json"), "w", encoding="utf-8") as f:
                 json.dump({"cuisine": c, "dishes": [d]}, f)
         lines = []
-        run([tmp], ship=True, emit=lines.append, allocation=None)
+        run([tmp], ship=True, emit=lines.append, allocation=None, reviews=None)
         got = [ln.split(": ")[2] for ln in lines]
         for want in ("id-unique", "review-approved"):
             if want not in got:
@@ -1533,7 +2195,7 @@ def self_test():
         with open(alloc, "w", encoding="utf-8") as f:
             json.dump({"cuisines": {"american": [{"id": "x-1", "name": "X"}], "southern": [{"id": "x-1", "name": "X"}]}}, f)
         lines = []
-        run([tmp], emit=lines.append, allocation=alloc)
+        run([tmp], emit=lines.append, allocation=alloc, reviews=None)
         if not any(": allocation: listed under" in ln for ln in lines):
             failures.append("allocation duplicate not caught")
         if not any(": allocation: 'veggie-test-bowl' is not in" in ln for ln in lines):
@@ -1543,14 +2205,14 @@ def self_test():
                 {"id": "cheddar", "name": "Cheddar", "classes": ["dairy"], "note": "x", "neededBy": ["veggie-test-bowl"]},
                 {"id": "BadId", "name": "x", "classes": ["dairy"], "note": "x", "neededBy": []}]}, f)
         lines = []
-        run([tmp], emit=lines.append, allocation=alloc)
+        run([tmp], emit=lines.append, allocation=alloc, reviews=None)
         got = [ln for ln in lines if ": missing: " in ln]
         if len(got) != 3:  # exists, not snake_case, neededBy not in allocation
             failures.append(f"missing-ingredient file: got {got}")
         with open(os.path.join(tmp, "american.json"), "w", encoding="utf-8") as f:
             f.write('{"dishes": []}')
         lines = []
-        run([os.path.join(tmp, "american.json")], emit=lines.append, allocation=None)
+        run([os.path.join(tmp, "american.json")], emit=lines.append, allocation=None, reviews=None)
         if "file" not in [ln.split(": ")[2] for ln in lines]:
             failures.append("file shape not enforced")
     # coverage runs on a tiny set and reports failures
@@ -1570,16 +2232,29 @@ def main(argv):
         return 1
     if "--self-test" in argv:
         return self_test()
+    if "--lint-dish" in argv:
+        return lint_main(sys.stdin.read())
+    if "--approve" in argv:
+        i = argv.index("--approve")
+        if i + 1 == len(argv):
+            print(__doc__)
+            return 2
+        return approve(argv[i + 1])
+    if "--demote-stale" in argv:
+        return demote_stale()
     ship = "--ship" in argv
     cov = "--coverage" in argv
+    gated = "--gate" in argv
     paths = [a for a in argv if not a.startswith("--")]
     if not paths:
         print(__doc__)
         return 2
     n, dishes = run(paths, ship)
     fails = 0
-    if cov and n:
+    if (cov or gated) and n:
         print("coverage: skipped until the errors above are fixed")
+    elif gated:
+        fails = gate(dishes)
     elif cov:
         fails = coverage(dishes)
     print(f"{len(dishes)} dishes, {n} errors")

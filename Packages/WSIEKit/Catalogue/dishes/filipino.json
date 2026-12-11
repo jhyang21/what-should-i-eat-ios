@@ -78,8 +78,10 @@
    "blurb": "Chicken braised in soy sauce, vinegar, garlic and bay leaf until sticky",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -159,8 +161,10 @@
    "blurb": "Stir-fried rice noodles with chicken, pork, shrimp and vegetables",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -239,8 +243,10 @@
    "blurb": "Boiled then deep-fried pork belly with a crackling skin, served with liver sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -319,8 +325,10 @@
    "blurb": "Chopped pork and liver on a sizzling plate with onion, chili and egg",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -401,8 +409,10 @@
    "blurb": "Oxtail and tripe in a thick peanut sauce with vegetables",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -484,8 +494,10 @@
    "blurb": "Pork ribs and vegetables in a sour tamarind broth",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -568,8 +580,10 @@
    "blurb": "Sweet-salty cured beef with garlic fried rice and a fried egg",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -652,8 +666,10 @@
    "blurb": "Thin crisp rolls of seasoned ground pork and carrot with sweet chili sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -732,8 +748,10 @@
    "blurb": "Banana and jackfruit in a thin wrapper, fried with caramelised brown sugar",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -822,8 +840,10 @@
    "blurb": "Shaved ice and milk with sweet beans, fruit, jelly, flan and ube ice cream",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

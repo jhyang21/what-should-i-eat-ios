@@ -89,8 +89,10 @@
    "blurb": "Dark roux stew with shrimp, crab, oysters and sausage over rice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -176,8 +178,10 @@
    "blurb": "Spiced rice cooked with chicken, andouille sausage and shrimp",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -258,8 +262,10 @@
    "blurb": "Crawfish tails smothered in a buttery roux gravy over rice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -345,8 +351,10 @@
    "blurb": "Slow-simmered red beans with sausage and ham hock over white rice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -428,8 +436,10 @@
    "blurb": "Crisp fried shrimp, remoulade and lettuce on French bread",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -506,8 +516,10 @@
    "blurb": "Catfish fillet seared in a smoky spice crust with lemon butter",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -591,8 +603,10 @@
    "blurb": "Spicy boiled crawfish with corn, potatoes and sausage, eaten by hand",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -669,8 +683,10 @@
    "blurb": "Pork and rice sausage seasoned with onion, peppers and Cajun spice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -747,8 +763,10 @@
    "blurb": "Square fried dough puffs buried in powdered sugar",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -824,8 +842,10 @@
    "blurb": "Bananas in warm rum caramel sauce over vanilla ice cream",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

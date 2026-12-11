@@ -72,8 +72,10 @@
    "blurb": "Grilled sirloin cap with rice, farofa and tomato vinaigrette",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -160,8 +162,10 @@
    "blurb": "Black beans stewed with pork, sausage and dried beef; rice, greens, farofa",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -241,8 +245,10 @@
    "blurb": "Fish and shrimp stewed in coconut milk and palm oil, with rice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -316,8 +322,10 @@
    "blurb": "Warm, chewy cheese rolls made with tapioca starch",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -389,8 +397,10 @@
    "blurb": "Teardrop fritter of shredded chicken and cream cheese in a crisp crust",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -465,8 +475,10 @@
    "blurb": "Crisp fried pastry filled with seasoned ground beef, olive and egg",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -540,8 +552,10 @@
    "blurb": "Fudgy chocolate truffles of condensed milk, rolled in sprinkles",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -615,8 +629,10 @@
    "blurb": "Limes blended with sugar and sweetened condensed milk, served iced",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -688,8 +704,10 @@
    "blurb": "Cachaça muddled with lime and sugar over ice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

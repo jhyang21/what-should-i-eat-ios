@@ -67,8 +67,10 @@
    "blurb": "Roast pork, ham, Swiss, pickle and mustard on pressed Cuban bread",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "soy_free",
@@ -148,8 +150,10 @@
    "blurb": "Shredded beef stewed in a tomato, pepper and wine sauce with olives",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "egg_free",
@@ -222,8 +226,10 @@
    "blurb": "Pork shoulder marinated in garlic and sour orange, slow roasted",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "gluten_free",
@@ -306,8 +312,10 @@
    "blurb": "Ground beef simmered with tomato, olives and raisins; sweet, salty, savory",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "dairy_free",
@@ -381,8 +389,10 @@
    "blurb": "Ripe plantain slices fried until caramelized and soft",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
@@ -460,8 +470,10 @@
    "blurb": "Green plantain smashed and twice fried into salted, crisp rounds",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
@@ -533,8 +545,10 @@
    "blurb": "Boiled cassava tossed in warm garlic and sour orange sauce with onion",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "gluten_free",
@@ -610,8 +624,10 @@
    "blurb": "Flaky puff pastry filled with sweet guava paste and cream cheese",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "fish_free",
@@ -679,8 +695,10 @@
    "blurb": "Strong sweet espresso whipped with sugar into a foam, served in a small cup",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
@@ -759,8 +777,10 @@
    "blurb": "Rum, muddled mint, lime and sugar topped with soda water",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
