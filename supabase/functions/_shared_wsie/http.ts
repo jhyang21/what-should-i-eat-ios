@@ -61,7 +61,8 @@ export class WsieError extends Error {
 
 /** `rate_limited` for one full window. `Retry-After` is the seconds until that
  * window ends, so a client that waits is not refused again by the same window.
- * `detail` names the window's bucket prefix, never its key. */
+ * `detail` is a fixed label (the bucket prefix when `enforceRates` throws),
+ * never a key. */
 export class RateLimited extends WsieError {
   readonly retryAfter: number;
   constructor(window: string, now: Date, detail: string) {
@@ -104,11 +105,14 @@ export async function servePost(
     if (req.method !== 'POST') throw new WsieError('bad_request', 'method');
     response = await handle(fields);
   } catch (error) {
-    if (!(error instanceof WsieError)) {
+    let failure: WsieError;
+    if (error instanceof WsieError) {
+      failure = error;
+    } else {
       // Only the error's class name: a message could carry request content.
       logError(tag, { event: 'unhandled', error: errorName(error) });
+      failure = new WsieError('upstream');
     }
-    const failure = error instanceof WsieError ? error : new WsieError('upstream');
     fields.code = failure.code;
     if (failure.detail !== undefined) fields.detail = failure.detail;
     response = errorResponse(failure);
@@ -134,17 +138,21 @@ export function dayKey(now: Date): string {
   return now.toISOString().slice(0, 10); // 2026-12-10
 }
 
-const WINDOW_LENGTH_MS: Record<number, number> = { 16: 60_000, 13: 3_600_000, 10: 86_400_000 };
+/** Each window stamp's form, by its length: what completes it to an ISO
+ * time, and how long the window lasts. */
+const WINDOW_FORMS: Record<number, { suffix: string; ms: number }> = {
+  16: { suffix: 'Z', ms: 60_000 },
+  13: { suffix: ':00Z', ms: 3_600_000 },
+  10: { suffix: 'T00:00Z', ms: 86_400_000 },
+};
 
 /** Whole seconds, at least 1, from `now` until the window stamped `window`
  * (one of the three forms above) ends. */
-export function secondsUntilWindowEnds(window: string, now: Date): number {
-  const length = WINDOW_LENGTH_MS[window.length];
-  const start = Date.parse(
-    window.length === 10 ? `${window}T00:00Z` : window.length === 13 ? `${window}:00Z` : `${window}Z`,
-  );
-  if (length === undefined || Number.isNaN(start)) throw new Error('not a window stamp');
-  return Math.max(1, Math.ceil((start + length - now.getTime()) / 1000));
+function secondsUntilWindowEnds(window: string, now: Date): number {
+  const form = WINDOW_FORMS[window.length];
+  const start = form ? Date.parse(window + form.suffix) : Number.NaN;
+  if (!form || Number.isNaN(start)) throw new Error('not a window stamp');
+  return Math.max(1, Math.ceil((start + form.ms - now.getTime()) / 1000));
 }
 
 // ---------------------------------------------------------------------------
@@ -174,10 +182,19 @@ export async function hmacHex(secret: string, message: string): Promise<string> 
   return hex(await crypto.subtle.sign('HMAC', key, encoder.encode(message)));
 }
 
-/** First hop of X-Forwarded-For. Observed live for another app on the same
- * project on 2026-09-03: the platform put the real client address there,
- * whatever the caller sent. Supabase's docs do not promise it, so setup step
- * 4 in supabase/README.md checks it again on this function after deploy. */
+/**
+ * The client's address: the one place that picks the header and the hop.
+ *
+ * UNPROVEN. It reads the first hop of X-Forwarded-For. A Supabase maintainer
+ * said in 2022 that the platform fills that header with the client IP, and
+ * on 2026-09-03 another app on the same project saw the real address there
+ * whatever the caller sent. But no Supabase page says the platform replaces
+ * a forged hop rather than appending after it, and one user report says it
+ * appends, which would let a caller choose its own bucket. Until setup step 4
+ * in supabase/README.md passes on the deployed function, the per-IP limits
+ * are not relied on; the global caps are the control. That step names the
+ * change to make here for each outcome.
+ */
 export function clientIp(req: Request): string | null {
   const header = req.headers.get('x-forwarded-for');
   if (!header) return null;

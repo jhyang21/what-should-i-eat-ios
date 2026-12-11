@@ -10,8 +10,8 @@
 // goes back to the app (see yelp.ts). The database holds only rate counters,
 // keyed by HMACs of the install ID and of the caller's IP.
 //
-// Spend: every Yelp call, not every request, counts against the caller's IP
-// and install shares of the day and then against one global daily budget
+// Spend: every Yelp call, not every request, counts against the caller's
+// install and IP shares of the day and then against one global daily budget
 // (WSIE_YELP_DAILY_CAP); see `yelpShares`. Once the global budget is spent the
 // function answers `upstream` and the app falls back to Apple search.
 //
@@ -26,20 +26,22 @@
 //                        `not_configured`; any other value is `enforce`.
 //   WSIE_YELP_DAILY_CAP  Yelp calls a UTC day, across all callers. Unset or
 //                        not a whole number means 150.
+//   WSIE_IP_PROBE        `on` only during the post-deploy header check
+//                        (supabase/README.md, setup step 4).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected by the platform.
 
 import {
   type AttestDeps,
+  attestMode,
   type Caller,
   checkAssertion,
   enforceRates,
+  firstFullRule,
   type GuardDeps,
   identify,
   parseRegistration,
-  rateKey,
   type RateRule,
   registerKey,
-  withinRate,
 } from '../_shared_wsie/guard.ts';
 import {
   dayKey,
@@ -74,7 +76,8 @@ const MAX_TERMS = 4;
 
 // Request limits, per minute. They bound how often one caller can invoke the
 // function at all, including searches the Yelp shares below refuse. The day
-// limits count Yelp calls, not requests: see `yelpShares`.
+// limits count Yelp calls, not requests: see `yelpShares`. Install before IP,
+// so a spent install spends nothing of its address (see `firstFullRule`).
 export const INSTALL_PER_MINUTE = 10;
 export const IP_PER_MINUTE = 30;
 
@@ -82,6 +85,8 @@ export const IP_PER_MINUTE = 30;
  * month at most. */
 export const YELP_DAILY_CAP_DEFAULT = 150;
 export const YELP_BUDGET_KEY = 'n:g';
+const INSTALL_SHARE_KEY = 'n:id';
+const IP_SHARE_KEY = 'n:ipd';
 
 function yelpDailyCap(raw: string | undefined): number {
   return raw !== undefined && /^\d{1,9}$/.test(raw) ? Number(raw) : YELP_DAILY_CAP_DEFAULT;
@@ -102,7 +107,8 @@ function yelpDailyCap(raw: string | undefined): number {
  *
  * Owner: the edge-function owner. What changes them: a paid Yelp plan, which
  * raises WSIE_YELP_DAILY_CAP (the shares follow it), or logs showing real
- * users refused with `yelp_stopped: caller_share`.
+ * users refused by a share: `yelp_stopped: caller_share` (results came back
+ * short) or `detail: yelp_caller_share` (a 429).
  */
 export function yelpShares(cap: number): { install: number; ip: number } {
   return {
@@ -114,19 +120,15 @@ export function yelpShares(cap: number): { install: number; ip: number } {
 /** Why a ladder walk stopped before its next Yelp call. */
 type YelpStop = 'caller_share' | 'budget';
 
-/** Takes one Yelp call from the caller's IP share, install share and then the
- * global budget, in that order, so a refused caller spends nothing of
- * everyone's. Null when the call may go ahead. */
-async function spendYelpCall(deps: Deps, caller: Caller, cap: number, window: string): Promise<YelpStop | null> {
+/** What one Yelp call spends, in order: the install's share, the IP's share,
+ * then the global budget (see `firstFullRule` for why that order). */
+function yelpCallRules(cap: number, window: string): RateRule[] {
   const shares = yelpShares(cap);
-  const callerRules: RateRule[] = [
-    { prefix: 'n:ipd', by: 'ip', window, limit: shares.ip },
-    { prefix: 'n:id', by: 'install', window, limit: shares.install },
+  return [
+    { prefix: INSTALL_SHARE_KEY, by: 'install', window, limit: shares.install },
+    { prefix: IP_SHARE_KEY, by: 'ip', window, limit: shares.ip },
+    { prefix: YELP_BUDGET_KEY, window, limit: cap },
   ];
-  for (const rule of callerRules) {
-    if (!(await withinRate(deps, TAG, rateKey(rule, caller), window, rule.limit))) return 'caller_share';
-  }
-  return (await withinRate(deps, TAG, YELP_BUDGET_KEY, window, cap)) ? null : 'budget';
 }
 
 const QUALIFIERS = ['halal', 'kosher', 'vegan', 'vegetarian', 'gluten-free'] as const;
@@ -290,7 +292,7 @@ async function searchOnce(
  * YELP_TIMEOUT_MS. Any failed call fails the whole search: the app then falls
  * back to Apple search, which beats a thin partial answer.
  *
- * Each call is first paid for by `spendYelpCall`. When it is refused the walk
+ * Each call is first paid for under `yelpCallRules`. When it is refused the walk
  * stops, and the best rung so far is returned if it has places. Otherwise
  * the search fails rather than show an empty list that is not true: with
  * `rate_limited` (until the UTC day ends) when the caller's share is spent,
@@ -304,9 +306,9 @@ async function walkLadder(
   caller: Caller,
 ): Promise<{ result: NearbyResponse; calls: number; stopped: YelpStop | null }> {
   const threshold = Math.min(MIN_PLACES, request.filters.limit);
-  const cap = yelpDailyCap(deps.env('WSIE_YELP_DAILY_CAP'));
   const now = deps.now();
   const dayWindow = dayKey(now);
+  const callRules = yelpCallRules(yelpDailyCap(deps.env('WSIE_YELP_DAILY_CAP')), dayWindow);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), deps.yelpTimeoutMs ?? YELP_TIMEOUT_MS);
   let best: { rung: number; places: Place[] } | null = null;
@@ -320,8 +322,11 @@ async function walkLadder(
       if (seen.has(term.toLowerCase())) continue;
       seen.add(term.toLowerCase());
 
-      stopped = await spendYelpCall(deps, caller, cap, dayWindow);
-      if (stopped) break;
+      const full = await firstFullRule(deps, TAG, caller, callRules);
+      if (full) {
+        stopped = full.by ? 'caller_share' : 'budget';
+        break;
+      }
       const query = [...request.qualifiers, term].join(' ');
       calls++;
       const places = await searchOnce(deps, apiKey, query, request.filters, controller.signal);
@@ -362,7 +367,7 @@ export function handleRequest(req: Request, deps: Deps): Promise<Response> {
       if (json.op !== 'attest') throw new WsieError('bad_request', 'op');
       fields.op = 'attest';
       const registration = parseRegistration(json);
-      const caller = await identify(req, deps, registration.installId);
+      const caller = await identify(req, deps, registration.installId, fields);
       fields.user = caller.tag;
       await registerKey(deps, TAG, caller, registration);
       return new Response(null, { status: 204 });
@@ -370,20 +375,23 @@ export function handleRequest(req: Request, deps: Deps): Promise<Response> {
 
     const request = parseNearby(json);
 
+    // Every secret is read before any rate unit is spent, so a deploy missing
+    // one costs callers nothing.
     const apiKey = deps.env('YELP_API_KEY');
     if (!apiKey) throw new WsieError('not_configured', 'YELP_API_KEY');
-    const caller = await identify(req, deps, request.installId);
+    const mode = attestMode(deps.env('WSIE_ATTEST_MODE'));
+    const caller = await identify(req, deps, request.installId, fields);
     fields.user = caller.tag;
 
     // Limits before App Attest, so made-up key IDs cannot buy unlimited key
-    // lookups; IP before install, so a refused IP spends no install budget.
+    // lookups.
     const window = minuteKey(deps.now());
     await enforceRates(deps, TAG, caller, [
-      { prefix: 'n:ip', by: 'ip', window, limit: IP_PER_MINUTE },
       { prefix: 'n:i', by: 'install', window, limit: INSTALL_PER_MINUTE },
+      { prefix: 'n:ip', by: 'ip', window, limit: IP_PER_MINUTE },
     ]);
 
-    await checkAssertion(req, deps, TAG, caller, bytes);
+    await checkAssertion(req, deps, TAG, caller, bytes, mode);
 
     let outcome: Awaited<ReturnType<typeof walkLadder>>;
     try {

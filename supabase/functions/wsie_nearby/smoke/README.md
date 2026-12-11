@@ -2,9 +2,15 @@
 
 A hand-run check of the deployed function against real Yelp results. It is not part of CI and the tests never import it.
 
-It sends about 30 dish ladders (`smoke.ts`, `LADDERS`) and prints one line per dish: the rung that matched (`rung 0` is
-the dish's own name, `none` means every rung came back empty), the place count and the time taken. It prints no names,
-addresses or ratings.
+First it checks the gateway. It posts an empty body to `wsie_nearby` and to `wsie_event` with the key on the `apikey`
+header only, as the app sends it. Each function answers that with its own `bad_request`. A 401 that is not the
+function's `attest_failed` means the gateway refused the key: the script stops with an error naming the fallback
+(`verify_jwt = false` plus a key check in code; see "Contract" in `supabase/README.md`). These two calls spend no Yelp
+call and store nothing.
+
+Then it sends about 30 dish ladders (`smoke.ts`, `LADDERS`) and prints one line per dish: the rung that matched
+(`rung 0` is the dish's own name, `none` means every rung came back empty), the place count and the time taken. It
+prints no names, addresses or ratings.
 
 ## Before you run it
 
@@ -23,7 +29,7 @@ addresses or ratings.
 ```sh
 SMOKE_LIVE=1 \
 WSIE_FUNCTIONS_URL=https://<project-ref>.supabase.co/functions/v1 \
-WSIE_ANON_KEY=<publishable anon key> \
+WSIE_ANON_KEY=<anon or publishable key> \
 deno run --allow-net --allow-env supabase/functions/wsie_nearby/smoke/smoke.ts
 ```
 

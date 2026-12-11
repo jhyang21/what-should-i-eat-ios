@@ -3,12 +3,17 @@
 // back. Nothing else is printed: no names, no addresses, no ratings, so the
 // output holds no Yelp content and is safe to paste into a PR.
 //
+// First it checks the gateway: one empty body to each function, with the key
+// on `apikey` only, as the app sends it. A function answers that with its own
+// `bad_request`; a 401 that is not the function's `attest_failed` is the
+// gateway refusing the key, and the run stops there.
+//
 // Spends real Yelp calls (up to four per dish), so it refuses to run without
 // SMOKE_LIVE=1. It works only while WSIE_ATTEST_MODE is `grace` or `off`,
 // because it sends no App Attest assertion.
 //
 //   SMOKE_LIVE=1 WSIE_FUNCTIONS_URL=https://<ref>.supabase.co/functions/v1 \
-//   WSIE_ANON_KEY=<publishable anon key> \
+//   WSIE_ANON_KEY=<anon or publishable key> \
 //   deno run --allow-net --allow-env supabase/functions/wsie_nearby/smoke/smoke.ts \
 //     [--lat 37.7880 --lng -122.4075] [--id pho --id tacos]
 //
@@ -60,6 +65,24 @@ const LADDERS: Ladder[] = [
 
 const GAP_MS = 2_100; // stays under the 30-a-minute per-IP limit
 
+/** True when a 401 came from the gateway, not from the function: the
+ * function's only 401 is its own `attest_failed` envelope. */
+function gatewayRefused(status: number, json: unknown): boolean {
+  return status === 401 && (json as { error?: unknown } | null)?.error !== 'attest_failed';
+}
+
+/** Posts `body` with the key on `apikey` only: the app sends no
+ * `Authorization` header (supabase/README.md, "Contract"). */
+async function post(url: string, key: string, body: unknown): Promise<{ status: number; json: unknown }> {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: key },
+    body: JSON.stringify(body),
+  });
+  const json = await response.json().catch(() => null);
+  return { status: response.status, json };
+}
+
 interface Args {
   lat: number;
   lng: number;
@@ -105,7 +128,20 @@ if (import.meta.main) {
   const ceiling = ladders.reduce((sum, ladder) => sum + ladder.terms.length, 0);
   console.log(`${ladders.length} ladders, at most ${ceiling} Yelp calls`);
 
-  const endpoint = `${base.replace(/\/+$/, '')}/wsie_nearby`;
+  const functions = base.replace(/\/+$/, '');
+  for (const name of ['wsie_nearby', 'wsie_event']) {
+    const { status, json } = await post(`${functions}/${name}`, anonKey, {});
+    if (gatewayRefused(status, json)) {
+      console.error(
+        `GATEWAY REFUSED the key on apikey for ${name} (HTTP 401). Fallback: verify_jwt = false for both ` +
+          'functions plus a check of the apikey header in code (supabase/README.md, "Contract").',
+      );
+      Deno.exit(1);
+    }
+    console.log(`gateway ok for ${name} (HTTP ${status})`);
+  }
+
+  const endpoint = `${functions}/wsie_nearby`;
   const rungs = new Map<string, number>();
   let failures = 0;
 
@@ -122,16 +158,14 @@ if (import.meta.main) {
     const started = Date.now();
     let row: string;
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${anonKey}`, apikey: anonKey },
-        body: JSON.stringify(body),
-      });
-      const json = await response.json();
+      const { status, json } = await post(endpoint, anonKey, body) as {
+        status: number;
+        json: { error?: string; rung: number | null; places: unknown[] } | null;
+      };
       const ms = Date.now() - started;
-      if (!response.ok) {
+      if (status !== 200 || json === null) {
         failures++;
-        row = `${ladder.id.padEnd(22)} HTTP ${response.status} ${json?.error ?? ''} ${ms}ms`;
+        row = `${ladder.id.padEnd(22)} HTTP ${status} ${json?.error ?? ''} ${ms}ms`;
       } else {
         const rung = json.rung === null ? 'none' : `rung ${json.rung}`;
         rungs.set(rung, (rungs.get(rung) ?? 0) + 1);

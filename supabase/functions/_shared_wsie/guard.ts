@@ -80,15 +80,60 @@ export interface Caller {
  * the hashes with, so the request is `not_configured`; without a client IP
  * there is no per-IP limit to apply, so it is a `bad_request`. Both fail
  * closed: an unlimited caller is the failure this guards against.
+ *
+ * With WSIE_IP_PROBE=on it also puts `ip_probe` (see `ipProbe`) into the log
+ * `fields`, for the post-deploy header check in supabase/README.md.
  */
-export async function identify(req: Request, deps: GuardDeps, installId: string): Promise<Caller> {
+export async function identify(
+  req: Request,
+  deps: GuardDeps,
+  installId: string,
+  fields: Record<string, unknown>,
+): Promise<Caller> {
   const secret = deps.env('WSIE_IP_HASH_KEY');
   if (!secret) throw new WsieError('not_configured', 'WSIE_IP_HASH_KEY');
+  if (deps.env('WSIE_IP_PROBE') === 'on') fields.ip_probe = await ipProbe(req, secret);
   const raw = clientIp(req);
-  const bucket = raw === null ? null : ipBucket(raw);
-  if (!bucket) throw new WsieError('bad_request', 'no client ip');
+  if (raw === null) throw new WsieError('bad_request', 'no client ip');
+  const bucket = ipBucket(raw);
+  if (!bucket) throw new WsieError('bad_request', 'client ip not an address');
   const install = await hmacHex(secret, `install:${installId}`);
-  return { install, ip: await hmacHex(secret, `ip:${bucket}`), tag: install.slice(0, 12) };
+  return { install, ip: await ipHash(secret, bucket), tag: install.slice(0, 12) };
+}
+
+function ipHash(secret: string, bucket: string): Promise<string> {
+  return hmacHex(secret, `ip:${bucket}`);
+}
+
+/** How many characters of an IP bucket's hash the probe logs. */
+const PROBE_HASH_CHARS = 8;
+
+/**
+ * For each header that might carry the client's address, what the probe
+ * saw: `absent`, `not_ip`, or the first characters of the bucket's HMAC,
+ * the same hash the rate keys use. Never the address. Comparing the probe
+ * across a plain request and requests with forged headers shows which
+ * header the platform sets and which the caller can choose; `clientIp`
+ * names the one in use.
+ */
+export async function ipProbe(req: Request, secret: string): Promise<Record<string, string | number>> {
+  const hops = (req.headers.get('x-forwarded-for') ?? '').split(',').map((hop) => hop.trim()).filter(Boolean);
+  const candidates: Record<string, string | undefined> = {
+    xff_first: hops[0],
+    xff_last: hops[hops.length - 1],
+    x_real_ip: req.headers.get('x-real-ip') ?? undefined,
+    cf_connecting_ip: req.headers.get('cf-connecting-ip') ?? undefined,
+  };
+  const probe: Record<string, string | number> = { xff_hops: hops.length };
+  for (const [name, value] of Object.entries(candidates)) {
+    const bucket = value === undefined ? null : ipBucket(value);
+    probe[name] = value === undefined
+      ? 'absent'
+      : bucket === null
+      ? 'not_ip'
+      : (await ipHash(secret, bucket)).slice(0, PROBE_HASH_CHARS);
+  }
+  return probe;
 }
 
 const IPV4 = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
@@ -107,8 +152,12 @@ export function ipBucket(raw: string): string | null {
   if (IPV4.test(value)) return value;
   const hextets = ipv6Hextets(value.replace(/%.*$/, ''));
   if (!hextets) return null;
-  const mapped = hextets.slice(0, 6).join(':') === '0:0:0:0:0:ffff';
-  if (mapped) return hextets.slice(6).flatMap((h) => [parseInt(h, 16) >> 8, parseInt(h, 16) & 255]).join('.');
+  if (hextets.slice(0, 6).join(':') === '0:0:0:0:0:ffff') {
+    return hextets.slice(6).flatMap((h) => {
+      const n = parseInt(h, 16);
+      return [n >> 8, n & 255];
+    }).join('.');
+  }
   return `${hextets.slice(0, 4).join(':')}::/64`;
 }
 
@@ -168,21 +217,42 @@ export interface RateRule {
   cost?: number;
 }
 
-export function rateKey(rule: RateRule, caller: Caller): string {
+function rateKey(rule: RateRule, caller: Caller): string {
   if (rule.by === undefined) return rule.prefix;
   return `${rule.prefix}:${rule.by === 'install' ? caller.install : caller.ip}`;
 }
 
-/** Consumes each rule in order and throws `rate_limited` at the first full
- * one, with `Retry-After` set to when that window ends. Callers list IP
- * rules first, so a refused IP spends no install budget, and shared buckets
- * last, so a refused caller spends nothing of everyone's. */
-export async function enforceRates(deps: GuardDeps, tag: string, caller: Caller, rules: RateRule[]): Promise<void> {
+/**
+ * Consumes each rule in order and returns the first full one, or null when
+ * every rule had room. A rule is charged before the next is looked at, so a
+ * refusal has already spent every rule before it. Callers therefore list
+ * the narrowest owner first: install rules, then IP rules, then shared
+ * buckets. A caller refused by its own install limit then spends nothing of
+ * the address it shares with other phones, and a refused caller spends
+ * nothing of everyone's.
+ */
+export async function firstFullRule(
+  deps: GuardDeps,
+  tag: string,
+  caller: Caller,
+  rules: readonly RateRule[],
+): Promise<RateRule | null> {
   for (const rule of rules) {
-    if (!(await withinRate(deps, tag, rateKey(rule, caller), rule.window, rule.limit, rule.cost))) {
-      throw new RateLimited(rule.window, deps.now(), rule.prefix);
-    }
+    if (!(await withinRate(deps, tag, rateKey(rule, caller), rule.window, rule.limit, rule.cost))) return rule;
   }
+  return null;
+}
+
+/** `firstFullRule`, throwing `rate_limited` at the full rule, with
+ * `Retry-After` set to when its window ends. */
+export async function enforceRates(
+  deps: GuardDeps,
+  tag: string,
+  caller: Caller,
+  rules: readonly RateRule[],
+): Promise<void> {
+  const full = await firstFullRule(deps, tag, caller, rules);
+  if (full) throw new RateLimited(full.window, deps.now(), full.prefix);
 }
 
 // ---------------------------------------------------------------------------
@@ -213,13 +283,6 @@ function rejectionReason(error: unknown): string {
  * alphabet is accepted on the way in; see `canonicalKeyId`. */
 const KEY_ID_PATTERN = /^[A-Za-z0-9+/\-_]{43}=$/;
 
-/** Apple gives key IDs in standard base64, but a client may URL-encode one,
- * and both spellings decode to the same key. Every key ID is stored and
- * looked up in standard base64, so one key has one row and one counter; two
- * rows would let each assertion be spent once per spelling. */
-export function canonicalKeyId(keyId: string): string {
-  return keyId.replaceAll('-', '+').replaceAll('_', '/');
-}
 const MAX_ATTESTATION_CHARS = 16_000;
 const MAX_ASSERTION_CHARS = 4_000;
 export const ATTESTS_PER_HOUR = 5;
@@ -228,8 +291,18 @@ const MAX_ATTESTATION_SKEW_SECONDS = 300;
 const KEY_ID_HEADER = 'x-wsie-key-id';
 const ASSERTION_HEADER = 'x-wsie-assertion';
 
+/** Apple gives key IDs in standard base64, but a client may URL-encode one,
+ * and both spellings decode to the same key. Every key ID is stored and
+ * looked up in standard base64, so one key has one row and one counter; two
+ * rows would let each assertion be spent once per spelling. */
+function canonicalKeyId(keyId: string): string {
+  return keyId.replaceAll('-', '+').replaceAll('_', '/');
+}
+
 /**
- * Checks the assertion headers on a request, per the attest mode.
+ * Checks the assertion headers on a request, per `mode` (read with
+ * `attestMode` before any rate unit is spent, so a deploy missing
+ * WSIE_ATTEST_MODE costs callers nothing).
  *
  * The caller runs this after the rate limits, so a flood of made-up key IDs
  * cannot buy unlimited key lookups. Throws `attest_failed` on a bad, replayed
@@ -243,8 +316,8 @@ export async function checkAssertion(
   tag: string,
   caller: Caller,
   bodyBytes: Uint8Array,
+  mode: AttestMode,
 ): Promise<void> {
-  const mode = attestMode(deps.env('WSIE_ATTEST_MODE'));
   if (mode === 'off') return;
 
   const keyIdHeader = req.headers.get(KEY_ID_HEADER);
@@ -350,8 +423,8 @@ export async function registerKey(
   const now = deps.now();
 
   await enforceRates(deps, tag, caller, [
-    { prefix: 'attest:ip', by: 'ip', window: hourKey(now), limit: ATTESTS_PER_HOUR },
     { prefix: 'attest:i', by: 'install', window: hourKey(now), limit: ATTESTS_PER_HOUR },
+    { prefix: 'attest:ip', by: 'ip', window: hourKey(now), limit: ATTESTS_PER_HOUR },
   ]);
 
   if (Math.abs(Math.floor(now.getTime() / 1000) - timestamp) > MAX_ATTESTATION_SKEW_SECONDS) {

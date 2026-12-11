@@ -57,13 +57,6 @@ jobs:
           for v in IOS_SUPABASE_URL IOS_SUPABASE_ANON_KEY; do
             if [ -z "${!v}" ]; then echo "Missing repo secret: $v" >&2; exit 1; fi
           done
-          # The edge functions keep verify_jwt = true, which reads only the
-          # legacy JWT anon key (supabase/config.toml); a publishable key
-          # would be refused on every call.
-          if [[ ! "$IOS_SUPABASE_ANON_KEY" =~ ^eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$ ]]; then
-            echo "IOS_SUPABASE_ANON_KEY must be the legacy JWT anon key (see supabase/config.toml)." >&2
-            exit 1
-          fi
           ESCAPED_URL=$(printf '%s' "$IOS_SUPABASE_URL" | sed 's~://~:/$()/~')
           cat > Config/Secrets.xcconfig <<EOF
           SUPABASE_URL = $ESCAPED_URL

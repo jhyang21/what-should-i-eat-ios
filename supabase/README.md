@@ -14,10 +14,26 @@ the team) and the production database wiring. Every module is import-safe; produ
 
 ## Contract
 
-Both functions take `POST` with a JSON body, the anon key in `Authorization: Bearer` and `apikey`, and answer JSON with
-`Cache-Control: no-store`. Every field is checked; an unknown field is a `bad_request`. The client IP is the first hop
-of `x-forwarded-for`; a request without one, or with one that is not an IP address, is a `bad_request` (fail closed).
-Setup step 4 checks on the live function that a caller cannot forge it.
+Both functions take `POST` with a JSON body and answer JSON with `Cache-Control: no-store`. Every field is checked; an
+unknown field is a `bad_request`.
+
+The app sends the project's anon (or publishable) key on the `apikey` header only. It sends no `Authorization` header:
+there are no user accounts, so there is no user token to send, and the key must never go as a bearer token. Supabase's
+pages disagree on what the gateway does with a publishable key sent as `Authorization: Bearer`:
+[Authorization headers](https://supabase.com/docs/guides/functions/auth-headers) says `verify_jwt` accepts it on either
+header, while
+[Migrating to publishable and secret API keys](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys)
+says it is rejected as `Invalid JWT`. Both functions keep `verify_jwt = true`, which the first page says lets the key
+through on `apikey`. That gate does not authenticate the caller (the same page: "The check alone doesn't authenticate a
+caller that sends only an API key"); the key ships in the app. The install ID, the rate limits and App Attest inside
+each function are the controls. The smoke run (setup step 5) proves the gateway takes the key on `apikey` alone. If it
+refuses it, the fallback is `verify_jwt = false` for both functions plus a check of the `apikey` header in code, as
+[Securing Edge Functions](https://supabase.com/docs/guides/functions/auth) describes.
+
+The client IP comes from `clientIp` in `functions/_shared_wsie/http.ts`, the one place that picks the header and the
+hop: today the first hop of `x-forwarded-for`. A request without one, or with one that is not an IP address, is a
+`bad_request` (fail closed). Whether a caller can forge that hop is not proven (see "Not proven"); until setup step 4
+passes, the per-IP limits are not relied on and the global caps are the control.
 
 `installId` is a lowercase UUID with no prefix (`UUID().uuidString.lowercased()` in Swift), for example
 `abcdef12-3456-4789-8abc-def012345678`. The functions never store it: rate keys, App Attest rows and event rows hold
@@ -194,12 +210,19 @@ For the metric views to work, the app sets `ms` on `dish_shown` to the time sinc
 | `wsie_event`         | per install, UTC day         | 2,000 events                                            |
 | `wsie_event`         | everyone, UTC day            | 50,000 events                                           |
 
-IP limits are checked before install limits, so a refused IP spends no install budget, and shared limits last, so a
-refused caller spends nothing of everyone's. All request limits are checked before any App Attest key lookup. A batch
-counts every event in it against the day caps. IP and install keys are HMACs under `WSIE_IP_HASH_KEY`; these functions
-store neither the address nor the install ID and log neither. Supabase's own request logs for Edge Functions are another
-matter: their logged headers include `cf-connecting-ip`, so the platform keeps each caller's address for its log
-retention period. This code cannot turn that off; the app's privacy details must allow for it.
+Each limit is charged before the next is checked, so a refusal has already spent the limits before it. Install limits
+come first, then IP limits, then shared limits: an install refused by its own limit spends nothing of the address it
+shares with other phones, and a refused caller spends nothing of everyone's. All request limits are checked before any
+App Attest key lookup. A batch counts every event in it against the day caps.
+
+**Privacy.** Our tables hold only HMACs under `WSIE_IP_HASH_KEY`: these functions store neither the address nor the
+install ID, and their log lines hold neither. Supabase's own logs are separate. The function invocation log keeps only
+the `accept`, `content-length`, `host` and `user-agent` request headers, so no IP
+([Edge Functions logging](https://supabase.com/docs/guides/functions/logging)). The API gateway log (`edge_logs`) has
+fields for `cf_connecting_ip`, `x_real_ip` and the caller's country and city
+([Logs field reference](https://supabase.com/docs/guides/observability/log-field-reference)), so it may hold client IPs
+for the plan's log retention (1 day on Free, 7 on Pro, 28 on Team, 90 on Enterprise; the pricing page lists this for
+"API & Database" logs). This code cannot turn that off; the app's privacy details must allow for it.
 
 An IPv4 caller is one address. An IPv6 caller is its /64 network: one home or phone is handed a whole /64 and can pick a
 fresh address for every request, so counting addresses would hand out fresh limits for free. An IPv4-mapped IPv6 address
@@ -210,8 +233,8 @@ may spend a tenth of the day's cap and an IP a fifth (an address can hold severa
 carrier's shared address), so at least ten installs, or five addresses, must take part to drain the budget. Neither
 share drops below one full ladder of 4 calls, so a caller's first search can always finish; below a cap of 40 that floor
 wins. Owner: the edge-function owner. What changes them: a paid Yelp plan, which raises `WSIE_YELP_DAILY_CAP` (the
-shares follow it with no code change), or logs showing real users refused with `detail: yelp_caller_share` or
-`n:ipd`/`n:id` refusals.
+shares follow it with no code change), or logs showing real users refused by a share: `yelp_stopped: caller_share`
+(results came back short) or `detail: yelp_caller_share` (a 429).
 
 **Event caps.** `EVENTS_PER_DAY` in `functions/wsie_event/index.ts` is the global cap, and the IP (a tenth) and install
 (a twenty-fifth) caps derive from it. At about 200 bytes a row, 50,000 events is some 10 MB a day, the most a flood
@@ -254,12 +277,6 @@ the SQL together.
 
    `WSIE_ATTEST_MODE` must be set: unset, every search is `not_configured`. Start with `grace`.
 
-   Both functions keep `verify_jwt = true` (`config.toml`), and the gateway's check reads only the legacy JWT anon key.
-   The new `sb_publishable_…` keys are not JWTs, so the gateway refuses them with a 401 before the function runs. The
-   app must ship the legacy anon key (`IOS_SUPABASE_ANON_KEY`, which starts `eyJ`); the TestFlight workflow refuses any
-   other shape. If the project retires legacy keys, set `verify_jwt = false` for both functions in the same change; the
-   key is public either way, and the guards that matter (install ID, rate limits, App Attest) run inside the function.
-
    Move `WSIE_ATTEST_MODE` to `enforce` once every build in use attests. Before that release, set the app's attest
    back-off (`AppAttestClient.rejectionBackoff`) from one day to one hour. Under `enforce` a device in back-off gets no
    Yelp results, only Apple Maps, so a day is too long a penalty for a lost key or a refused assertion. One hour is one
@@ -271,31 +288,46 @@ the SQL together.
    npx supabase functions deploy wsie_event --project-ref <project-ref>
    ```
 
-4. Check that a caller cannot pick its own IP bucket. The per-IP limits read the first hop of `x-forwarded-for`.
-   Supabase's docs do not say whether the platform replaces a hop the caller sends or passes it on, so this is checked
-   once on the live function, before any build ships. Send the same junk key registration twice, once plain and once
-   with a forged header; both answer `attest_failed` after spending one unit of the hourly `attest:ip` window, and
-   nothing else is stored and no Yelp call is made:
+4. Find out which header carries the true client address. `clientIp` reads the first hop of `x-forwarded-for`, and no
+   Supabase page says whether a caller can forge it. Set `WSIE_IP_PROBE=on`; each request's log line then carries
+   `ip_probe`: for the first and last `x-forwarded-for` hops, `x-real-ip` and `cf-connecting-ip`, whether the header is
+   `absent`, `not_ip`, or the first 8 characters of its bucket's HMAC (the hash the rate keys use, never the address),
+   and the number of `x-forwarded-for` hops. Send the same junk key registration three times: plain, with a forged
+   `x-forwarded-for` and with a forged `x-real-ip`. Each answers `attest_failed` after one unit of the hourly `attest:i`
+   and `attest:ip` windows; nothing is stored and no Yelp call is made.
 
    ```sh
    URL=https://<project-ref>.supabase.co/functions/v1/wsie_nearby
    BODY='{"op":"attest","installId":"00000000-0000-4000-8000-000000000000","keyId":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","attestation":"AAAA","timestamp":'"$(date +%s)"'}'
-   curl -s -X POST "$URL" -H "Authorization: Bearer <anon key>" -H "apikey: <anon key>" -H 'Content-Type: application/json' -d "$BODY"
-   curl -s -X POST "$URL" -H "Authorization: Bearer <anon key>" -H "apikey: <anon key>" -H 'Content-Type: application/json' -H 'x-forwarded-for: 198.51.100.77' -d "$BODY"
+   H=(-H "apikey: <anon key>" -H 'Content-Type: application/json')
+   curl -s -X POST "$URL" "${H[@]}" -d "$BODY"
+   curl -s -X POST "$URL" "${H[@]}" -H 'x-forwarded-for: 198.51.100.77' -d "$BODY"
+   curl -s -X POST "$URL" "${H[@]}" -H 'x-real-ip: 198.51.100.78' -d "$BODY"
    ```
 
-   Then, in the SQL editor:
+   Read the three `wsie_nearby` log lines with `op: attest`, then set `WSIE_IP_PROBE=off`. A candidate is trusted when
+   it is present and the same in all three lines. Then:
 
-   ```sql
-   select key, count from public.wsie_rate
-    where key like 'attest:ip:%'
-      and window_start = to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24');
-   ```
+   - `xff_first` the same in all three: the code is right. The per-IP limits are relied on from now; strike the item
+     from "Not proven".
+   - `xff_first` changed with the forged header, `cf_connecting_ip` the same in all three: in `clientIp`, read
+     `req.headers.get('cf-connecting-ip')` and drop the hop split. Redeploy and run this step again.
+   - Else `xff_last` the same in all three (the platform appends after a forged hop): in `clientIp`, read the last hop,
+     `header.split(',').at(-1)`. Redeploy and run this step again.
+   - Else `x_real_ip` the same in all three: in `clientIp`, read `req.headers.get('x-real-ip')`. Redeploy and run this
+     step again.
+   - None the same: no header can be trusted. The per-IP limits stay unrelied on, the global caps stay the control, and
+     the owner decides whether to ship.
+5. The live smoke run in `functions/wsie_nearby/smoke/`. Its first step calls each function with the key on `apikey`
+   only and stops with an error if the gateway refuses it; see "Contract" for the fallback.
 
-   Pass: one row with `count` 2 (both requests landed in one bucket). Fail: two rows with `count` 1 each; the forged hop
-   chose the bucket, so any caller can dodge every per-IP limit. On a fail, ship nothing: change `clientIp` in
-   `functions/_shared_wsie/http.ts` to a header the platform sets, and run this check again.
-5. Optional: the live smoke run in `functions/wsie_nearby/smoke/`.
+## Not proven
+
+- **Client IP header.** Which header carries the true client address, and whether a caller can forge it. Until setup
+  step 4 passes, the per-IP limits are not relied on and the global caps (`WSIE_YELP_DAILY_CAP`, `EVENTS_PER_DAY`) are
+  the control. Removed when step 4 passes, with `clientIp` changed if it says so.
+- **Gateway key.** That `verify_jwt = true` lets the key through on `apikey` alone (Supabase's pages disagree; see
+  "Contract"). Removed when the smoke run's gateway check passes.
 
 ## Tests
 

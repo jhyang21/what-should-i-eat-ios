@@ -17,7 +17,7 @@ import {
 import { type AttestKeyRow, ATTESTS_PER_HOUR } from '../_shared_wsie/guard.ts';
 import { APP_IDS, AttestError, sha256 } from '../_shared_wsie/attest.ts';
 import { hmacHex } from '../_shared_wsie/http.ts';
-import { captureLogs, type RateCall } from '../_shared_wsie/testing.ts';
+import { captureLogs, DAY_LEFT, FIXED_NOW, HOUR_LEFT, MINUTE_LEFT, type RateCall } from '../_shared_wsie/testing.ts';
 import yelpFixture from './fixtures/yelp_search_pho.json' with { type: 'json' };
 
 const INSTALL = 'abcdef12-3456-4789-8abc-def012345678';
@@ -25,10 +25,6 @@ const OTHER_INSTALL = 'fedcba98-7654-4321-8fed-cba987654321';
 const YELP_KEY = 'yelp-SECRET-key-do-not-leak-0123456789';
 const IP_HASH_KEY = 'test-ip-hash-secret';
 const CLIENT_IP = '203.0.113.7';
-const FIXED_NOW = new Date('2026-12-10T14:03:22.000Z');
-/** Seconds from FIXED_NOW to the end of its minute and of its UTC day. */
-const MINUTE_LEFT = '38';
-const DAY_LEFT = String(9 * 3600 + 56 * 60 + 38);
 const LAT = 37.78373;
 const LNG = -122.41721;
 
@@ -489,12 +485,12 @@ Deno.test('the older single qualifier goes on every rung but not into matchedTer
 const budgetCalls = (calls: RateCall[]) => calls.filter((c) => c.key === YELP_BUDGET_KEY);
 const DEFAULT_SHARES = yelpShares(YELP_DAILY_CAP_DEFAULT);
 
-Deno.test('every Yelp call, not every request, spends the IP share, the install share, then the global cap', async () => {
+Deno.test('every Yelp call, not every request, spends the install share, the IP share, then the global cap', async () => {
   const { calls } = await call(searchBody(), { yelp: [() => Promise.resolve(yelpOk(0))] });
   assertEquals(calls.yelp.length, 3);
   const perCall = [
-    { key: `n:ipd:${IP_HASH}`, window: '2026-12-10', limit: DEFAULT_SHARES.ip, cost: 1 },
     { key: `n:id:${INSTALL_HASH}`, window: '2026-12-10', limit: DEFAULT_SHARES.install, cost: 1 },
+    { key: `n:ipd:${IP_HASH}`, window: '2026-12-10', limit: DEFAULT_SHARES.ip, cost: 1 },
     { key: 'n:g', window: '2026-12-10', limit: YELP_DAILY_CAP_DEFAULT, cost: 1 },
   ];
   assertEquals(calls.rate.slice(2), [...perCall, ...perCall, ...perCall]);
@@ -515,7 +511,13 @@ Deno.test('the shares follow the cap: an install a tenth, an IP a fifth, never u
 
 Deno.test('the shares are taken from WSIE_YELP_DAILY_CAP, not from the default', async () => {
   const { calls } = await call(searchBody(), { env: { ...DEFAULT_ENV, WSIE_YELP_DAILY_CAP: '1000' } });
-  assertEquals(calls.rate.slice(2, 5).map((c) => c.limit), [200, 100, 1000]);
+  assertEquals(calls.rate.slice(2, 5).map((c) => c.limit), [100, 200, 1000]);
+});
+
+Deno.test("a spent install share spends nothing of its address's share", async () => {
+  const { response, calls } = await call(searchBody(), { rate: (c) => Promise.resolve(!c.key.startsWith('n:id:')) });
+  assertEquals(response.status, 429);
+  assertFalse(calls.rate.some((c) => c.key.startsWith('n:ipd:')));
 });
 
 for (const prefix of ['n:ipd:', 'n:id:']) {
@@ -857,41 +859,67 @@ Deno.test('every stored rate key holds hashes, never the raw install ID or IP', 
 // Rate limits
 // ---------------------------------------------------------------------------
 
-Deno.test('the IP request limit runs before the install one, with the right keys, windows and ceilings', async () => {
+Deno.test('the install request limit runs before the IP one, with the right keys, windows and ceilings', async () => {
   const { calls } = await call(searchBody());
   assertEquals(calls.rate.slice(0, 2), [
-    { key: `n:ip:${IP_HASH}`, window: '2026-12-10T14:03', limit: IP_PER_MINUTE, cost: 1 },
     { key: `n:i:${INSTALL_HASH}`, window: '2026-12-10T14:03', limit: INSTALL_PER_MINUTE, cost: 1 },
+    { key: `n:ip:${IP_HASH}`, window: '2026-12-10T14:03', limit: IP_PER_MINUTE, cost: 1 },
   ]);
   assertEquals([IP_PER_MINUTE, INSTALL_PER_MINUTE], [30, 10]);
 });
 
+/** The per-minute IP rate key a search spent under `forwarded`. */
+async function ipKey(forwarded: string): Promise<string> {
+  const { calls } = await call(searchBody(), {}, { 'x-forwarded-for': forwarded });
+  return calls.rate.find((c) => c.key.startsWith('n:ip:'))!.key;
+}
+
 Deno.test('the IP bucket is the first forwarded hop, stable for one address and different for another', async () => {
-  const a = await call(searchBody(), {}, { 'x-forwarded-for': '198.51.100.1' });
-  const b = await call(searchBody(), {}, { 'x-forwarded-for': '198.51.100.1, 10.0.0.9' });
-  const c = await call(searchBody(), {}, { 'x-forwarded-for': '198.51.100.2' });
-  assertEquals(a.calls.rate[0].key, b.calls.rate[0].key);
-  assert(a.calls.rate[0].key !== c.calls.rate[0].key);
+  assertEquals(await ipKey('198.51.100.1'), await ipKey('198.51.100.1, 10.0.0.9'));
+  assert(await ipKey('198.51.100.1') !== await ipKey('198.51.100.2'));
 });
 
 Deno.test('an IPv6 caller is bucketed by its /64, so a fresh address is not a fresh limit', async () => {
-  const sameNetwork = ['2001:db8:0:1::1', '2001:DB8:0:1:ffff:ffff:ffff:ffff', '2001:db8::1:abcd:0:0:7'];
-  const keys = [];
-  for (const ip of sameNetwork) keys.push((await call(searchBody(), {}, { 'x-forwarded-for': ip })).calls.rate[0].key);
-  assertEquals(new Set(keys).size, 1);
-  const otherNetwork = await call(searchBody(), {}, { 'x-forwarded-for': '2001:db8:0:2::1' });
-  assert(otherNetwork.calls.rate[0].key !== keys[0]);
-  // An IPv4 address written as IPv4-mapped IPv6 is the same caller.
-  const mapped = await call(searchBody(), {}, { 'x-forwarded-for': `::ffff:${CLIENT_IP}` });
-  assertEquals(mapped.calls.rate[0].key, `n:ip:${IP_HASH}`);
+  // The address forms themselves are tested in guard_test.ts; this proves the
+  // handler keys its limits by the bucket.
+  assertEquals(await ipKey('2001:db8:0:1::1'), await ipKey('2001:db8:0:1:ffff:ffff:ffff:ffff'));
+  assert(await ipKey('2001:db8:0:1::1') !== await ipKey('2001:db8:0:2::1'));
+  assertEquals(await ipKey(`::ffff:${CLIENT_IP}`), `n:ip:${IP_HASH}`);
 });
 
-Deno.test('a forwarded value that is not an IP address is a bad request', async () => {
+Deno.test('a forwarded value that is not an IP address is a bad request, logged apart from a missing one', async () => {
   for (const value of ['junk', '256.1.1.1', '1.2.3.4:80', '1::2::3', '1:2:3:4:5:6:7:8:9']) {
-    const { response, calls } = await call(searchBody(), {}, { 'x-forwarded-for': value });
+    const { result: { response, calls }, logs } = await captureLogs(() =>
+      call(searchBody(), {}, { 'x-forwarded-for': value })
+    );
     assertEquals(response.status, 400, value);
     assertEquals(calls.rate.length, 0);
+    assertStringIncludes(logs, '"detail":"client ip not an address"');
   }
+});
+
+Deno.test('with WSIE_IP_PROBE=on the log line says which address headers came, as hash prefixes only', async () => {
+  const headers = { 'x-forwarded-for': '198.51.100.9, 203.0.113.7', 'cf-connecting-ip': '203.0.113.7' };
+  const { logs } = await captureLogs(() =>
+    call(searchBody(), { env: { ...DEFAULT_ENV, WSIE_IP_PROBE: 'on' } }, headers)
+  );
+  const line = JSON.parse(logs.split('\n').find((l) => l.includes('ip_probe'))!);
+  const real = IP_HASH.slice(0, 8);
+  const forged = (await hmacHex(IP_HASH_KEY, 'ip:198.51.100.9')).slice(0, 8);
+  assertEquals(line.ip_probe, {
+    xff_hops: 2,
+    xff_first: forged,
+    xff_last: real,
+    x_real_ip: 'absent',
+    cf_connecting_ip: real,
+  });
+  assertFalse(logs.includes('198.51.100.9'));
+  assertFalse(logs.includes(CLIENT_IP));
+});
+
+Deno.test('without WSIE_IP_PROBE the log line carries no probe', async () => {
+  const { logs } = await captureLogs(() => call(searchBody()));
+  assertFalse(logs.includes('ip_probe'));
 });
 
 for (const prefix of ['n:ip:', 'n:i:']) {
@@ -906,9 +934,9 @@ for (const prefix of ['n:ip:', 'n:i:']) {
   });
 }
 
-Deno.test('a refused IP spends no install budget', async () => {
-  const { calls } = await call(searchBody(), { rate: (c) => Promise.resolve(!c.key.startsWith('n:ip:')) });
-  assertEquals(calls.rate.map((c) => c.key.split(':')[1]), ['ip']);
+Deno.test('a refused install spends nothing of its address', async () => {
+  const { calls } = await call(searchBody(), { rate: (c) => Promise.resolve(!c.key.startsWith('n:i:')) });
+  assertEquals(calls.rate.map((c) => c.key.split(':')[1]), ['i']);
 });
 
 Deno.test('without the hash secret the function is not_configured, not unlimited', async () => {
@@ -971,7 +999,13 @@ Deno.test('enforce refuses an unattested search before Yelp, after the rate limi
   assertEquals(json, { error: 'attest_failed' });
   assertEquals(calls.yelp.length, 0);
   // The two request limits, and no Yelp share or budget.
-  assertEquals(calls.rate.map((c) => c.key.split(':')[1]), ['ip', 'i']);
+  assertEquals(calls.rate.map((c) => c.key.split(':')[1]), ['i', 'ip']);
+});
+
+Deno.test('an unset mode costs no rate units: it is read before any limit', async () => {
+  const { response, calls } = await call(searchBody(), { attestMode: null });
+  assertEquals(response.status, 503);
+  assertEquals(calls.rate.length, 0);
 });
 
 Deno.test('a full rate window stops a key lookup: made-up key IDs cannot buy free database reads', async () => {
@@ -1181,8 +1215,8 @@ Deno.test('a valid registration stores the key against the hashed install and an
   assertEquals(JSON.parse(row.public_key), STUB_JWK);
   assertEquals(calls.yelp.length, 0);
   assertEquals(calls.rate, [
-    { key: `attest:ip:${IP_HASH}`, window: '2026-12-10T14', limit: ATTESTS_PER_HOUR, cost: 1 },
     { key: `attest:i:${INSTALL_HASH}`, window: '2026-12-10T14', limit: ATTESTS_PER_HOUR, cost: 1 },
+    { key: `attest:ip:${IP_HASH}`, window: '2026-12-10T14', limit: ATTESTS_PER_HOUR, cost: 1 },
   ]);
 });
 
@@ -1286,12 +1320,13 @@ Deno.test('a key store that will not write is an outage, not a bad key', async (
   assertFalse(logs.includes('db down'), `log leaked the database message: ${logs}`);
 });
 
-Deno.test('registration is limited per IP and per install', async () => {
+Deno.test('registration is limited per IP and per install, until the hour ends', async () => {
   for (const prefix of ['attest:ip:', 'attest:i:']) {
     const { response, keys } = await call(registration(), {
       rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
     });
     assertEquals(response.status, 429, prefix);
+    assertEquals(response.headers.get('retry-after'), HOUR_LEFT, prefix);
     assertEquals(keys.size, 0);
   }
 });

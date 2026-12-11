@@ -452,6 +452,8 @@ interface Spoil {
   aaguid?: Uint8Array;
   /** The credential ID in the auth data is not the key ID. */
   wrongCredentialId?: boolean;
+  /** When the chain is judged; defaults to a time inside its validity. */
+  now?: Date;
 }
 
 /** A root, an intermediate and a leaf over a fresh device key, laid out the
@@ -522,7 +524,7 @@ async function makeAttestation(spoil: Spoil = {}) {
       keyId: bytesToBase64(spoil.wrongKeyId ? new Uint8Array(32).fill(9) : keyIdBytes),
       attestation: bytesToBase64(object),
       clientDataHash: ATTEST_CLIENT_DATA_HASH,
-      now: CHAIN_NOW,
+      now: spoil.now ?? CHAIN_NOW,
     },
   };
 }
@@ -540,10 +542,10 @@ Deno.test("by default only Apple's root is trusted, so a chain under any other r
   await assertRejects(() => verifyAttestation(input), AttestError, 'bad_certificate_chain');
 });
 
-const ATTESTATION_FAILURES: [string, Spoil | 'expired', string][] = [
+const ATTESTATION_FAILURES: [string, Spoil, string][] = [
   ['an intermediate the root never signed', { strangerSignsIntermediate: true }, 'bad_certificate_chain'],
   ['a leaf the intermediate never signed', { strangerSignsLeaf: true }, 'bad_certificate_chain'],
-  ['a chain judged after it expired', 'expired', 'bad_certificate_chain'],
+  ['a chain judged after it expired', { now: new Date('2027-02-01T00:00:00Z') }, 'bad_certificate_chain'],
   ['a nonce over other client data', { wrongNonce: true }, 'nonce_mismatch'],
   ['a key ID that is not the hash of the key', { wrongKeyId: true }, 'key_id_mismatch'],
   ['another App ID', { appId: 'SUFCW5V2QV.com.example.other' }, 'rp_id_mismatch'],
@@ -554,9 +556,8 @@ const ATTESTATION_FAILURES: [string, Spoil | 'expired', string][] = [
 
 for (const [what, spoil, code] of ATTESTATION_FAILURES) {
   Deno.test(`an attestation with ${what} is rejected as ${code}`, async () => {
-    const { root, input } = await makeAttestation(spoil === 'expired' ? {} : spoil);
-    const judged = spoil === 'expired' ? { ...input, now: new Date('2027-02-01T00:00:00Z') } : input;
-    await assertRejects(() => verifyAttestation(judged, root), AttestError, code);
+    const { root, input } = await makeAttestation(spoil);
+    await assertRejects(() => verifyAttestation(input, root), AttestError, code);
   });
 }
 

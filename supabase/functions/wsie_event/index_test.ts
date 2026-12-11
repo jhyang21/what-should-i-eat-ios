@@ -10,6 +10,7 @@ import {
   EVENT_TYPES,
   type EventRow,
   EVENTS_PER_DAY,
+  GLOBAL_EVENTS_KEY,
   handleRequest,
   INSTALL_EVENTS_PER_DAY,
   INSTALL_PER_MINUTE,
@@ -19,12 +20,11 @@ import {
   normalizeTs,
 } from './index.ts';
 import { hmacHex } from '../_shared_wsie/http.ts';
-import { captureLogs, type RateCall } from '../_shared_wsie/testing.ts';
+import { captureLogs, DAY_LEFT, FIXED_NOW, MINUTE_LEFT, type RateCall } from '../_shared_wsie/testing.ts';
 
 const INSTALL = 'abcdef12-3456-4789-8abc-def012345678';
 const IP_HASH_KEY = 'test-ip-hash-secret';
 const CLIENT_IP = '203.0.113.7';
-const FIXED_NOW = new Date('2026-12-10T14:03:22.000Z');
 const TS = '2026-12-10T14:01:00Z';
 const TS_STORED = '2026-12-10T14:01:00.000Z';
 const BATCH_ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
@@ -374,40 +374,36 @@ Deno.test('a body that declares more than 64 KB is refused before it is read', a
 // Rate limits
 // ---------------------------------------------------------------------------
 
-Deno.test('IP limits, then install limits, then the global cap; day caps count events, not requests', async () => {
+Deno.test('install limits, then IP limits, then the global cap; day caps count events, not requests', async () => {
   const events = Array(7).fill({ type: 'question_answered', ts: TS });
   const { calls } = await call(batch(events));
   assertEquals(calls.rate, [
-    { key: `e:ip:${IP_HASH}`, window: '2026-12-10T14:03', limit: IP_PER_MINUTE, cost: 1 },
-    { key: `e:ipd:${IP_HASH}`, window: '2026-12-10', limit: IP_EVENTS_PER_DAY, cost: 7 },
     { key: `e:i:${INSTALL_HASH}`, window: '2026-12-10T14:03', limit: INSTALL_PER_MINUTE, cost: 1 },
     { key: `e:id:${INSTALL_HASH}`, window: '2026-12-10', limit: INSTALL_EVENTS_PER_DAY, cost: 7 },
-    { key: 'e:g', window: '2026-12-10', limit: EVENTS_PER_DAY, cost: 7 },
+    { key: `e:ip:${IP_HASH}`, window: '2026-12-10T14:03', limit: IP_PER_MINUTE, cost: 1 },
+    { key: `e:ipd:${IP_HASH}`, window: '2026-12-10', limit: IP_EVENTS_PER_DAY, cost: 7 },
+    { key: GLOBAL_EVENTS_KEY, window: '2026-12-10', limit: EVENTS_PER_DAY, cost: 7 },
   ]);
   assertEquals([EVENTS_PER_DAY, IP_EVENTS_PER_DAY, INSTALL_EVENTS_PER_DAY], [50_000, 5_000, 2_000]);
 });
 
-Deno.test('no single caller can fill the global event cap', () => {
-  assert(IP_EVENTS_PER_DAY * 10 <= EVENTS_PER_DAY);
-  assert(INSTALL_EVENTS_PER_DAY * 25 <= EVENTS_PER_DAY);
-});
+/** Each rate bucket and the `Retry-After` it answers when full. */
+const FULL_WINDOWS = [
+  ['e:i:', MINUTE_LEFT],
+  ['e:id:', DAY_LEFT],
+  ['e:ip:', MINUTE_LEFT],
+  ['e:ipd:', DAY_LEFT],
+  [GLOBAL_EVENTS_KEY, DAY_LEFT],
+] as const;
 
-/** Seconds from FIXED_NOW to the end of its minute and of its UTC day. */
-const RETRY_AFTER: Record<string, string> = { minute: '38', day: String(9 * 3600 + 56 * 60 + 38) };
-
-for (
-  const [prefix, window] of [['e:ip:', 'minute'], ['e:ipd:', 'day'], ['e:i:', 'minute'], ['e:id:', 'day'], [
-    'e:g',
-    'day',
-  ]]
-) {
-  Deno.test(`a full ${prefix} window is 429 until its ${window} ends and stores nothing`, async () => {
+for (const [prefix, retryAfter] of FULL_WINDOWS) {
+  Deno.test(`a full ${prefix} window is 429 until it ends and stores nothing`, async () => {
     const { response, json, calls } = await call(batch([{ type: 'session_started', ts: TS }]), {
       rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
     });
     assertEquals(response.status, 429);
     assertEquals(json, { error: 'rate_limited' });
-    assertEquals(response.headers.get('retry-after'), RETRY_AFTER[window]);
+    assertEquals(response.headers.get('retry-after'), retryAfter);
     assertEquals(calls.inserted.length, 0);
   });
 }
@@ -417,23 +413,17 @@ Deno.test('a refused caller spends nothing of the global event cap', async () =>
     const { calls } = await call(batch([{ type: 'session_started', ts: TS }]), {
       rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
     });
-    assertFalse(calls.rate.some((c) => c.key === 'e:g'), prefix);
+    assertFalse(calls.rate.some((c) => c.key === GLOBAL_EVENTS_KEY), prefix);
   }
 });
 
-Deno.test('an IPv6 caller is bucketed by its /64 here too', async () => {
-  const a = await call(batch([{ type: 'session_started', ts: TS }]), {}, { 'x-forwarded-for': '2001:db8:0:1::1' });
-  const b = await call(batch([{ type: 'session_started', ts: TS }]), {}, { 'x-forwarded-for': '2001:db8:0:1::2' });
-  const c = await call(batch([{ type: 'session_started', ts: TS }]), {}, { 'x-forwarded-for': '2001:db8:0:2::1' });
-  assertEquals(a.calls.rate[0].key, b.calls.rate[0].key);
-  assert(a.calls.rate[0].key !== c.calls.rate[0].key);
-});
-
-Deno.test('a refused IP spends no install budget', async () => {
-  const { calls } = await call(batch([{ type: 'session_started', ts: TS }]), {
-    rate: (c) => Promise.resolve(!c.key.startsWith('e:ip:')),
-  });
-  assertEquals(calls.rate.length, 1);
+Deno.test('a refused install spends nothing of its address', async () => {
+  for (const prefix of ['e:i:', 'e:id:']) {
+    const { calls } = await call(batch([{ type: 'session_started', ts: TS }]), {
+      rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
+    });
+    assertFalse(calls.rate.some((c) => c.key.startsWith('e:ip')), prefix);
+  }
 });
 
 Deno.test('a broken rate limiter fails closed with upstream and stores nothing', async () => {

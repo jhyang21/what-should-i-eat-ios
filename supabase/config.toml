@@ -12,12 +12,13 @@
 # explicitly as --project-ref.
 project_id = "wsie"
 
-# verify_jwt = true makes the gateway check the anon key, and that check reads
-# only the legacy JWT anon key: an sb_publishable_ key is not a JWT and gets a
-# 401. So the app ships the legacy key (testflight.yml checks its shape). If
-# the project retires legacy keys, set both to false in the same change. The
-# key is public either way; the real guards are the install ID, the
-# per-install and per-IP rate limits and App Attest inside each function.
+# verify_jwt = true: the gateway lets the anon or publishable key through on
+# the apikey header, which is the only place the app sends it. That does not
+# authenticate a caller (the key ships in the app); the real guards are the
+# install ID, the rate limits and App Attest inside each function. The smoke
+# run checks the gateway takes the key; if it does not, the fallback is
+# verify_jwt = false plus a key check in code (see supabase/README.md,
+# "Contract").
 [functions.wsie_nearby]
 verify_jwt = true
 

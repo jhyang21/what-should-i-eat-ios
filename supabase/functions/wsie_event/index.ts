@@ -60,8 +60,8 @@ export const IP_PER_MINUTE = 60;
  */
 export const EVENTS_PER_DAY = 50_000;
 export const GLOBAL_EVENTS_KEY = 'e:g';
-export const IP_EVENTS_PER_DAY = EVENTS_PER_DAY / 10;
-export const INSTALL_EVENTS_PER_DAY = EVENTS_PER_DAY / 25;
+export const IP_EVENTS_PER_DAY = Math.floor(EVENTS_PER_DAY / 10);
+export const INSTALL_EVENTS_PER_DAY = Math.floor(EVENTS_PER_DAY / 25);
 
 /** How old a queued event may be (the app uploads late when offline) and how
  * far ahead of server time a device clock may run. */
@@ -245,18 +245,18 @@ export function handleRequest(req: Request, deps: Deps): Promise<Response> {
     const { json } = await readBody(req, MAX_BODY_BYTES);
     const now = deps.now();
     const batch = parseEnvelope(json);
-    const caller = await identify(req, deps, batch.installId);
+    const caller = await identify(req, deps, batch.installId, fields);
     fields.user = caller.tag;
     const rows = parseEvents(batch, caller.install, now, deps.dishIds);
 
-    // IP before install, so a refused IP spends no install budget, and the
-    // global cap last, so a refused caller spends none of it. Day caps count
-    // events.
+    // Install before IP, so a spent install spends nothing of its address,
+    // and the global cap last, so a refused caller spends none of it (see
+    // `firstFullRule`). Day caps count events.
     await enforceRates(deps, TAG, caller, [
-      { prefix: 'e:ip', by: 'ip', window: minuteKey(now), limit: IP_PER_MINUTE },
-      { prefix: 'e:ipd', by: 'ip', window: dayKey(now), limit: IP_EVENTS_PER_DAY, cost: rows.length },
       { prefix: 'e:i', by: 'install', window: minuteKey(now), limit: INSTALL_PER_MINUTE },
       { prefix: 'e:id', by: 'install', window: dayKey(now), limit: INSTALL_EVENTS_PER_DAY, cost: rows.length },
+      { prefix: 'e:ip', by: 'ip', window: minuteKey(now), limit: IP_PER_MINUTE },
+      { prefix: 'e:ipd', by: 'ip', window: dayKey(now), limit: IP_EVENTS_PER_DAY, cost: rows.length },
       { prefix: GLOBAL_EVENTS_KEY, window: dayKey(now), limit: EVENTS_PER_DAY, cost: rows.length },
     ]);
 
