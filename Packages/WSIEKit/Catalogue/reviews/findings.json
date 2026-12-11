@@ -6415,10 +6415,17 @@
    "dish": "pastel",
    "class": "pork",
    "source": "a1-brazilian",
-   "status": "open",
+   "status": "closed",
    "note": "Wants mayContain: Feira-style pastel dough is often shortened with banha de porco (TudoGostoso Dona Jura and basic dough recipes), and some beef fillings add bacon.",
-   "resolution": null,
-   "commit": null
+   "resolution": "Not adopted (lead ruling): a kitchen-made dough carries a lard may-contain only where a US source shows the practice; none was found for pastel dough. e771141 added it anyway; the commit named here takes it back.",
+   "commit": "561e392",
+   "reason": "no_us_evidence",
+   "searched": [
+    "a1 hold search, 2026-12-11: Brazilian home recipes only (TudoGostoso), no US pastel shop or US-sold dough label",
+    "Casa do Pastel, Pompano Beach, DoorDash listing (snippet): fillings named, no dough fat",
+    "US-sold frozen turnover dough: Goya Discos para Empanadas (snippet lists vegetable shortening); El Sembrador Masa para Empanadas at Food Lion shows no ingredients",
+    "No US-sold massa para pastel label found"
+   ]
   },
   {
    "id": "F-0446",

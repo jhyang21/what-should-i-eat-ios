@@ -1532,7 +1532,7 @@
       "classes": ["gluten", "alcohol"],
       "base": true,
       "equipment": ["fryer"],
-      "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell. Brazilian feira recipes shorten it with lard, but no US pastel shop or US-sold dough label found says so, so it carries no lard may-contain (README, lard_tortilla)."
+      "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell. Brazilian feira recipes shorten it with lard, but no US pastel shop or US-sold dough label found says so, so it carries no lard may-contain (finding F-0445 lists the search; README, lard_tortilla)."
     },
     {"id": "pastrami", "name": "Pastrami", "classes": ["meat", "beef", "animal_product"]},
     {
