@@ -4,6 +4,9 @@ Research only. Nothing here ships in the app, and nothing here changes app
 code. One writer: the harness owner on branch `engine-next-harness`.
 Prototype authors read this branch and work on their own branches.
 
+**Stopped 2026-12-10.** Read `STATUS.md` first: what is built, the dev
+results, what was ruled but not written, and how to resume.
+
 Status: interface v1, the stub, the baseline port (proven identical to the
 Swift engine, `parity/README.md`), the engine host, the user model, the
 floors and ceilings, and the answer and time rules (PREREGISTRATION.md
