@@ -213,12 +213,13 @@ For the metric views to work, the app sets `ms` on `dish_shown` to the time sinc
 The limits one step checks are charged all or nothing, in one call to `wsie_consume_rates`: if any of them is full, none
 is charged and no counter row is written. So an install refused by its own limit spends nothing of the address it shares
 with other phones, a refused caller spends nothing of everyone's, and a caller who rotates install IDs against a full IP
-limit adds no install rows. When more than one is full, the one reported (and its `Retry-After`) is the first in the
-order IP, install, everyone. The steps: `wsie_event` checks all five of its limits in one call. `wsie_nearby` checks its
-two request limits in one call, before any App Attest key lookup, and then the three Yelp-call limits in one call per
-Yelp call; so a search refused by a Yelp share has already spent its request units (at most 30 a minute per IP, which
-also bounds the install rows a rotating caller can add). Registration checks its two limits in one call. A batch counts
-every event in it against the day caps.
+limit adds no install rows at that step. When more than one is full, the one reported (and its `Retry-After`) is the
+first in the order IP, install, everyone. The steps: `wsie_event` checks all five of its limits in one call.
+`wsie_nearby` checks its two request limits in one call, before any App Attest key lookup, and then the three Yelp-call
+limits in one call per Yelp call; so a search refused by a Yelp share has already spent its request units and written
+its install's minute row (at most 30 such searches a minute per IP, which bounds the rows a rotating caller can add; the
+prune clears them after two days). Registration checks its two limits in one call. A batch counts every event in it
+against the day caps.
 
 **Privacy.** Our tables hold only HMACs under `WSIE_IP_HASH_KEY`: these functions store neither the address nor the
 install ID, and their log lines hold neither. Supabase's own logs are separate. The function invocation log keeps only
