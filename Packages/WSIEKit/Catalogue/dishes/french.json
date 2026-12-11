@@ -44,16 +44,19 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "peanut",
+    "sesame"
    ],
-   "equipment": [],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -119,16 +122,19 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "peanut",
+    "sesame"
    ],
-   "equipment": [],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -856,16 +862,18 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "peanut"
+    "peanut",
+    "sesame"
    ],
-   "equipment": [],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {

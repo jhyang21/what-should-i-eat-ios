@@ -1318,7 +1318,7 @@
       "why": "Restaurant fryers are shared: the same oil cooks breaded and egg-battered items, fish, shrimp, cheese items (mozzarella sticks, crab rangoon, cheese fritters), chicken tenders and wings, pork and beef. Wendy's fries share a fryer with its chicken and fish (FARE ingredient notice); Olive Garden has no separate fryer, so fried items may touch wheat, shellfish, dairy, soy and egg; breaded chicken tenders carry soy protein (Tyson Foodservice labels). Few restaurants keep a dedicated allergen-free fryer.",
       "shares": ["gluten", "dairy", "egg", "soy", "fish", "shellfish", "meat", "poultry", "pork", "beef"],
       "nameKeywords": ["fried", "fries", "frites", "tempura", "katsu", "croquette", "croqueta", "fritter", "pakora", "samosa", "rangoon", "egg roll", "spring roll", "lumpia", "churro", "hush puppy", "hush puppies", "tostones", "wings", "nuggets", "karaage", "chicharron", "calamari", "falafel", "doughnut", "donut", "beignet", "chimichanga", "taquito", "arancini", "kibbeh", "youtiao", "sesame balls", "onion rings", "fish and chips", "corn dog", "chicken parmesan", "chicken parm", "eggplant parmesan", "eggplant parm", "parmigiana", "vada", "maduros", "padron"],
-      "exceptions": ["fried rice", "pan fried", "stir fried", "fresh spring roll", "fresh spring rolls", "summer roll", "summer rolls", "home fries"]
+      "exceptions": ["fried rice", "pan fried", "stir fried", "fresh spring roll", "fresh spring rolls", "home fries"]
     },
     {
       "id": "tandoor",
@@ -1332,7 +1332,7 @@
       "shares": ["fish", "shellfish", "meat", "poultry", "pork", "beef"],
       "sharesByCuisine": {"korean": ["dairy", "egg"], "greek": ["gluten"]},
       "nameKeywords": ["grilled", "grill", "souvlaki", "yakitori", "kebab", "kebabs", "kabob", "kabobs", "lamb chops", "ribeye", "steak", "branzino", "octopus", "teriyaki", "picanha", "churrasco", "galbi", "kalbi", "satay", "suya", "blackened", "asada", "pollo a la brasa"],
-      "exceptions": ["grilled cheese", "cheesesteak", "cheese steak", "steak sandwich", "chicken fried steak", "country fried steak"]
+      "exceptions": ["grilled cheese", "cheese steak", "steak sandwich", "chicken fried steak", "country fried steak"]
     },
     {
       "id": "plancha",
@@ -1343,9 +1343,9 @@
     },
     {
       "id": "griddle",
-      "why": "Breakfast flat-tops cook fried and scrambled eggs beside the potatoes, pancakes and scrambles. American diner griddles also cook bacon, sausage and ham, and peanut-butter pancakes (IHOP's Reese's pancakes, 2021 and 2024), and American burger flat-tops cook every patty on one surface (Johnny Rockets told the Vegetarian Resource Group it cooks all products on the same flat-top, so beef, chicken or turkey protein may be present). Southern and Cajun-Creole breakfast griddles cook bacon, sausage and ham too. Filipino silog griddles cook beef tapa, pork tocino and longganisa and milkfish side by side (Tselogs, Daly City, in Tasting Table); squid sisig is a common sisig variant (Wikipedia, Sisig), but no US source found for shellfish; searched US Filipino menus and reviews for squid or seafood sisig. Creperies cook smoked salmon and shrimp crepes on the same griddle (Crepevine menus). Tuna is a usual dan bing filling (Wikipedia, Danbing; Wandercooks), but no US source found; searched US Taiwanese breakfast menus for tuna dan bing.",
+      "why": "Breakfast flat-tops cook fried and scrambled eggs beside the potatoes, pancakes and scrambles. American diner griddles also cook bacon, sausage and ham, and peanut-butter pancakes (IHOP's Reese's pancakes, 2021 and 2024), and American burger flat-tops cook beef, chicken and turkey patties on one surface (Johnny Rockets told the Vegetarian Resource Group it cooks all products on the same flat-top, so beef, chicken or turkey protein may be present). Southern and Cajun-Creole breakfast griddles cook bacon, sausage and ham too. Filipino silog griddles cook beef tapa, pork tocino and longganisa and milkfish side by side (Tselogs, Daly City, in Tasting Table); squid sisig is a common sisig variant (Wikipedia, Sisig), but no US source found for shellfish; searched US Filipino menus and reviews for squid or seafood sisig. Creperies cook smoked salmon and shrimp crepes on the same griddle (Crepevine menus). Tuna is a usual dan bing filling (Wikipedia, Danbing; Wandercooks), but no US source found; searched US Taiwanese breakfast menus for tuna dan bing.",
       "shares": ["egg"],
-      "sharesByCuisine": {"american": ["peanut", "meat", "pork", "beef"], "southern": ["peanut", "meat", "pork"], "cajun_creole": ["peanut", "meat", "pork"], "filipino": ["shellfish", "meat", "pork"], "french": ["fish", "shellfish"], "taiwanese": ["fish"]},
+      "sharesByCuisine": {"american": ["peanut", "meat", "poultry", "pork", "beef"], "southern": ["peanut", "meat", "pork"], "cajun_creole": ["peanut", "meat", "pork"], "filipino": ["shellfish", "meat", "pork"], "french": ["fish", "shellfish"], "taiwanese": ["fish"]},
       "nameKeywords": ["hash browns", "hashbrowns", "home fries", "pancake", "pancakes", "hotcakes", "scramble", "omelet", "omelette", "french toast"],
       "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake", "seafood pancake"]
     },
@@ -1379,6 +1379,39 @@
       "why": "Sushi bars roll every order on the same mats, boards and knives as fish and shellfish, tamago and spicy mayo (egg) and cream-cheese Philadelphia rolls (dairy); FARE's cross-contact poster names shared cutting boards and knives.",
       "shares": ["dairy", "egg", "fish", "shellfish"],
       "nameKeywords": ["sushi", "maki", "avocado roll", "cucumber roll", "kappa", "futomaki", "temaki", "hand roll", "inari", "nigiri", "sashimi", "chirashi"]
+    },
+    {
+      "id": "bakery_case",
+      "why": "Bakery and pastry cases hold every item on shared racks and trays and serve them with the same tongs, knives and boxes, beside peanut-butter pies and cookies, nut pastries and seeded breads. Dunkin' says its products may have been processed on shared equipment that may have come in contact with peanuts, sesame and tree nuts, and marks its plain butter croissant may contain sesame and tree nuts (Dunkin' allergen and ingredient guide, 2026). Village Inn restaurants sell pies whole from in-restaurant cases and by the slice, and recalled French Silk Pie because Caramel Pecan Silk Supreme pies may have been packed in its tins (FDA recall notice, Legendary Baking, 2020). Le Pain Quotidien's US allergen statement lists peanuts, tree nuts and sesame among the allergens in its kitchens and says it cannot guarantee any freshly prepared dish is free of them.",
+      "shares": ["peanut", "tree_nut", "sesame"],
+      "nameKeywords": ["croissant", "pain au chocolat", "macaron", "cheesecake", "cannoli", "cannolo", "baklava", "pastelito de guayaba", "pastelitos de guayaba", "guava pastry", "alfajor", "brigadeiro", "egg tart", "dan tat", "kunafa", "knafeh", "kanafeh", "apple pie", "pecan pie"]
+    },
+    {
+      "id": "bagel_counter",
+      "why": "Bagel counters slice every bagel with the same slicer and knives, keep seeded and egg bagels in shared bins, and spread plain, nut and lox cream cheeses with shared spreaders. Einstein Bros. Bagels sells Nova lox (cold-smoked salmon), honey almond shmear and sesame and everything bagels, and says common equipment may handle foods with any of the major allergens (Einstein Bros. nutrition and allergen guides, 2023 and 2024). Dunkin' marks its plain bagel may contain milk, egg and tree nuts (walnuts) and lists an everything bagel with sesame (Dunkin' allergen and ingredient guide, 2026).",
+      "shares": ["tree_nut", "fish", "egg", "sesame"],
+      "nameKeywords": ["bagel", "schmear", "shmear"],
+      "exceptions": ["bagel seasoning", "bagel chips", "bagel bites"]
+    },
+    {
+      "id": "scoop_well",
+      "why": "Scoop shops and dessert stations dip shared scoops in one dipping well between tubs, nut and peanut-butter flavors included. Baskin-Robbins says any of its products may contain, or may have been further processed on shared equipment with, peanuts, sesame and tree nuts (Baskin-Robbins FAQ).",
+      "shares": ["peanut", "tree_nut", "sesame"],
+      "nameKeywords": ["ice cream", "gelato", "sorbet", "sherbet", "sundae", "banana split", "halo halo"],
+      "exceptions": ["mochi ice cream", "ice cream mochi"]
+    },
+    {
+      "id": "pizza_deck",
+      "why": "Pizzerias top, bake, cut and serve every pie on one make line, deck, peel and cutter, anchovy pies and nut toppings included. MOD Pizza says its items are prepared on one shared serving line, so cross-contact can happen, and lists anchovies (fish) and a plant-based cheese with tree nuts among its toppings (MOD Pizza allergen page). Round Table Pizza's allergen chart marks tree nut and fish as present in manufacturing for its cheese and pepperoni pizzas and lists anchovies as a topping (Round Table Pizza allergen information, 2022).",
+      "shares": ["tree_nut", "fish"],
+      "nameKeywords": ["pizza", "calzone", "stromboli", "garlic knot"],
+      "exceptions": ["armenian pizza", "turkish pizza", "japanese pizza", "pizza rolls"]
+    },
+    {
+      "id": "boba_shaker",
+      "why": "Boba shops make fruit teas and milk teas with the same shakers, scoops and pitchers and top drinks with egg pudding and milk foam from the same counter. Boba Guys says it cannot guarantee any product is free of milk or egg because it uses shared equipment to store, prepare and serve them (Boba Guys allergen page); Kung Fu Tea says its pudding topping contains egg and dairy (Kung Fu Tea FAQ).",
+      "shares": ["dairy", "egg"],
+      "nameKeywords": ["boba", "bubble tea", "pearl milk tea"]
     }
   ],
   "counterChoice": {

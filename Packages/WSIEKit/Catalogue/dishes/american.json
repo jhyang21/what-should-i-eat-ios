@@ -138,7 +138,8 @@
     "peanut",
     "meat",
     "pork",
-    "beef"
+    "beef",
+    "poultry"
    ],
    "equipment": [
     "griddle"
@@ -230,7 +231,8 @@
     "peanut",
     "meat",
     "pork",
-    "beef"
+    "beef",
+    "poultry"
    ],
    "equipment": [],
    "adaptable": [],
@@ -317,7 +319,8 @@
     "peanut",
     "meat",
     "pork",
-    "beef"
+    "beef",
+    "poultry"
    ],
    "equipment": [
     "griddle"
@@ -552,14 +555,17 @@
     "butter"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "bagel_counter"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
-    "nut_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "bacon egg and cheese",
@@ -636,7 +642,8 @@
     "peanut",
     "meat",
     "pork",
-    "beef"
+    "beef",
+    "poultry"
    ],
    "equipment": [
     "griddle"
@@ -726,7 +733,8 @@
     "gluten",
     "egg",
     "peanut",
-    "beef"
+    "beef",
+    "poultry"
    ],
    "equipment": [
     "griddle"
@@ -809,7 +817,8 @@
    "mayContain": [],
    "crossContact": [
     "egg",
-    "peanut"
+    "peanut",
+    "poultry"
    ],
    "equipment": [
     "griddle"
@@ -880,17 +889,20 @@
     "cream_cheese"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "egg",
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "bagel_counter"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
-    "fish_free",
     "shellfish_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -1310,7 +1322,8 @@
     "peanut",
     "meat",
     "pork",
-    "beef"
+    "beef",
+    "poultry"
    ],
    "equipment": [
     "griddle"
@@ -1752,7 +1765,8 @@
     "fish",
     "meat",
     "pork",
-    "beef"
+    "beef",
+    "poultry"
    ],
    "equipment": [
     "griddle"
@@ -2078,10 +2092,12 @@
    "crossContact": [
     "gluten",
     "peanut",
-    "tree_nut"
+    "tree_nut",
+    "sesame"
    ],
    "equipment": [
-    "blender"
+    "blender",
+    "scoop_well"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -2089,7 +2105,6 @@
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -2398,15 +2413,18 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "peanut",
+    "sesame"
    ],
-   "equipment": [],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
-    "shellfish_free",
-    "sesame_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "apple pie",
@@ -2475,16 +2493,20 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {

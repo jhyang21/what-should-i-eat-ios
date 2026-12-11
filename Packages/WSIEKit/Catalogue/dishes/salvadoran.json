@@ -725,8 +725,13 @@
    "mayContain": [
     "soy"
    ],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -750,7 +755,6 @@
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "nut_free",
     "kosher"
    ]
   }

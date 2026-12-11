@@ -641,8 +641,14 @@
     "lard"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -664,9 +670,7 @@
    },
    "claims": [
     "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "shellfish_free"
    ]
   },
   {

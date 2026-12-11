@@ -1758,8 +1758,12 @@
     "pistachio"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "peanut"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [
     "honey",

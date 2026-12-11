@@ -2333,7 +2333,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "equipment": [],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2357,7 +2359,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "bakery_case"
+   ]
   }
  ]
 }

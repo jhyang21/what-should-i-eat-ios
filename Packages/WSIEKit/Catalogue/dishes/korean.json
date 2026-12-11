@@ -1775,7 +1775,9 @@
     "tree_nut"
    ],
    "crossContact": [],
-   "equipment": [],
+   "equipment": [
+    "scoop_well"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1803,6 +1805,9 @@
    },
    "sometimes": [
     "peanut"
+   ],
+   "crossContactChecked": [
+    "scoop_well"
    ]
   }
  ]

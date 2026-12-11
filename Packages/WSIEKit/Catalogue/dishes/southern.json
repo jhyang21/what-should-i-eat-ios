@@ -1940,15 +1940,17 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "peanut"
+    "peanut",
+    "sesame"
    ],
-   "equipment": [],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
-    "shellfish_free",
-    "sesame_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "pecan pie",

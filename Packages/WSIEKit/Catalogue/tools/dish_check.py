@@ -2186,6 +2186,9 @@ def vocab_errors(ings, rules, equipment, ing_rules=()):
             if set(extra) - set(CLASSES) or len(set(extra)) != len(extra) or set(extra) & set(q.get("shares", [])):
                 out.append(f"equipment rule {q['id']}: sharesByCuisine[{cu}] must be known classes, without repeats "
                            f"and not already in shares")
+        for x in q.get("exceptions", []):
+            if not any(spans(norm(x), k) for k in q.get("nameKeywords", [])):
+                out.append(f"equipment rule {q['id']}: exception {x!r} holds none of its keywords")
     known = {q["id"] for q in equipment}
     for i in ings.values():
         x = i.get("equipment", [])
@@ -2438,6 +2441,8 @@ VOCAB_BAD = [
                                                          "vegetable_bouillon"]]}], [],
      "rule pilaf: a group with chicken_stock must also list asian_chicken_stock"),
     ({}, [], [{"id": "grill", "shares": ["fish", "gravel"]}], "equipment rule grill: unknown class gravel"),
+    ({}, [], [{"id": "grill", "shares": ["fish"], "nameKeywords": ["grilled"], "exceptions": ["grill cheese"]}],
+     "equipment rule grill: exception 'grill cheese' holds none of its keywords"),
     ({}, [], [{"id": "grill", "shares": ["fish"], "sharesByCuisine": {"atlantean": ["egg"]}}],
      "equipment rule grill: sharesByCuisine has unknown cuisine 'atlantean'"),
     ({}, [], [{"id": "grill", "shares": ["fish"], "sharesByCuisine": {"korean": ["fish"]}}],
@@ -3058,6 +3063,12 @@ def self_test():
         for p, w in want.items():
             if eligible(extras[i], p) != w:
                 failures.append(f"GOOD_EXTRA[{i}] {p}: expected {w}")
+    # every equipment rule leaves a dish named by one of its exceptions alone (a seafood pancake is not on the griddle);
+    # other rules may still fire on the name
+    for q in EQUIPMENT:
+        for x in q.get("exceptions", []):
+            if f"equipment:{q['id']}" in run_one(dict(GOOD, name=f"{x.capitalize()} test bowl")):
+                failures.append(f"equipment rule {q['id']}: the exception {x!r} still fires the rule")
     for i, want in GOOD_EXTRA_ASKS.items():
         for p, w in want.items():
             a = ask_without(extras[i], p)

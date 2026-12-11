@@ -637,8 +637,13 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "peanut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -646,7 +651,6 @@
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {

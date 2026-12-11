@@ -47,8 +47,13 @@
     "olive_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
    "adaptable": [],
    "absentChecked": [
     "white_wine",
@@ -57,10 +62,8 @@
    "claims": [
     "vegetarian",
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -130,8 +133,13 @@
     "olive_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
    "adaptable": [],
    "absentChecked": [
     "white_wine",
@@ -139,10 +147,8 @@
    ],
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "pepperoni pizza",
@@ -1528,17 +1534,20 @@
     "marinara"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -1773,14 +1782,18 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "peanut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
-    "shellfish_free",
-    "sesame_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "cannoli",
@@ -1849,16 +1862,18 @@
    "crossContact": [
     "gluten",
     "peanut",
-    "tree_nut"
+    "tree_nut",
+    "sesame"
    ],
-   "equipment": [],
+   "equipment": [
+    "scoop_well"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {

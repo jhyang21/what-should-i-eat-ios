@@ -661,14 +661,17 @@
    "mayContain": [
     "soy"
    ],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "egg"
+   ],
+   "equipment": [
+    "boba_shaker"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "gluten_free",
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -747,8 +750,13 @@
     "fruit_ice"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
+   "crossContact": [
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "boba_shaker"
+   ],
    "adaptable": [],
    "absentChecked": [
     "milk",
@@ -759,8 +767,6 @@
    "claims": [
     "vegetarian",
     "gluten_free",
-    "dairy_free",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",

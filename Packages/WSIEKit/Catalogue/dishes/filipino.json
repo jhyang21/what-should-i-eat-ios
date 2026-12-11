@@ -847,15 +847,18 @@
     "gluten"
    ],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "peanut",
+    "sesame"
    ],
-   "equipment": [],
+   "equipment": [
+    "scoop_well"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
-    "shellfish_free",
-    "sesame_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "halo halo",
