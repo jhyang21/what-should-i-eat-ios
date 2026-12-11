@@ -80,11 +80,26 @@ def load(path):
         return None, f"cannot read {path}: {e}"
 
 
+# A run of Unicode White_Space (PropList.txt); not Python's str.split(), which
+# also splits on U+001C-U+001F.
+WS_RUN = re.compile("[\t\n\v\f\r \x85\xa0  -     　]+")
+
+
+def trim(text):
+    """Spec step 1's trim: White_Space off both ends, each inner run one space."""
+    return WS_RUN.sub(" ", text).strip(" ")
+
+
+def trim_ends(text):
+    """The entry as typed with White_Space off both ends only (the miss notice)."""
+    return re.sub(f"^{WS_RUN.pattern}|{WS_RUN.pattern}$", "", text)
+
+
 def fold(text):
     """Spec custom entries step 1: case-fold, NFKD, drop Mn marks, trim, one space inside."""
     text = unicodedata.normalize("NFKD", text.casefold())
     text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
-    return " ".join(text.split())
+    return trim(text)
 
 
 LEADING_NO = "no "
@@ -99,7 +114,7 @@ def lookup(synonyms, typed):
     if text.startswith(LEADING_NO):
         text = text[len(LEADING_NO):]
     suffix = next((s for s in SUFFIXES if text.endswith(s)), "")
-    text = " ".join(text[:len(text) - len(suffix)].split())
+    text = trim(text[:len(text) - len(suffix)])
     return synonyms.get(text) if len(text) >= 2 else None
 
 
@@ -231,8 +246,12 @@ def shipped_ingredients(data):
     return {i["id"]: i for i in data["ingredients"]}
 
 
-def check_differences(table, row_ids):
-    """deliberateDifferences: known lists, one entry per id, each with a reason. Returns {list: ids}."""
+def check_differences(table, row_ids, rules):
+    """deliberateDifferences: known lists, one entry per id, each with a reason. Returns {list: ids}.
+
+    A checkerRows entry also names the exact rule ids the checker prints for
+    that row, so a new error on a listed row still fails the lint script.
+    """
     out = {name: set() for name in DIFFERENCE_LISTS}
     diffs = table["deliberateDifferences"]
     for name in diffs:
@@ -245,8 +264,14 @@ def check_differences(table, row_ids):
             continue
         for n, e in enumerate(entries):
             where = f"deliberateDifferences.{name}[{n}]"
-            if not check_keys(where, e, {key: STR, "reason": STR}, (key, "reason")):
+            shape = {key: STR, "reason": STR, **({"rules": STRS} if name == "checkerRows" else {})}
+            if not check_keys(where, e, shape, tuple(shape)):
                 continue
+            for rule in e.get("rules", []):
+                if not known_rule(rule, rules):
+                    err(where, f"rule id {rule!r} is not in the checker's one-dish rule-id list")
+            if "rules" in e and not e["rules"]:
+                err(where, "a checker row lists the rule ids it gets; none is listed")
             if not e["reason"].strip():
                 err(where, "reason is empty")
             if e[key] in out[name]:
@@ -419,7 +444,7 @@ def check_notices(where, dish, expect, session, vocab, texts, synonyms):
             order_keys.append((group, 0))
         elif key == "customMiss":
             entry = n.get("entry")
-            if set(n) != {"key", "entry", "text"} or entry not in [c.strip() for c in session["custom"]]:
+            if set(n) != {"key", "entry", "text"} or entry not in [trim_ends(c) for c in session["custom"]]:
                 err(where, "customMiss entry is not a trimmed session entry")
             elif n.get("text") != texts["customMiss"].replace("{entry}", entry):
                 err(where, "customMiss text is wrong")
@@ -660,7 +685,7 @@ def validate(argv):
     if errors:
         return report(None)
     row_ids = {r["id"] for r in table["rows"] if isinstance(r, dict) and isinstance(r.get("id"), str)}
-    listed = check_differences(table, row_ids)
+    listed = check_differences(table, row_ids, rules)
     check_ingredients_fixture(table, vocab, shipped_ings, listed["ingredients"], used_ingredients(table))
     check_synonyms_fixture(table, vocab, shipped_synonym_entries(synonyms_data), listed["synonyms"])
     order = check_rows(table, vocab, rules)

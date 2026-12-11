@@ -123,8 +123,14 @@ FAULTS = [
     ("custom_rejected", "recompute",
      lambda t: first(t, lambda r: "customRejected" in r["expect"])["expect"].pop("customRejected")),
     ("notice_dropped", "recompute", lambda t: row(t, "RJ01")["expect"]["notices"].pop(0)),
+    ("python_split_reading", "recompute",
+     lambda t: row(t, "CU70")["expect"].update(notices=[], disclosures=[], customRejected=["no\u001f"])),
     # Lint rules (checker harness).
     ("lint_rules", "lint", lambda t: row(t, "LT01")["expect"].update(rules=["claims"])),
+    ("lint_reads_name", "lint", lambda t: row(t, "SS01")["dish"].update(name="Home fries")),
+    ("checker_row_rules", "lint",
+     lambda t: t["deliberateDifferences"]["checkerRows"][0].update(rules=["implied-class", "claims"])),
+    ("checker_row_no_rules", "validate", lambda t: t["deliberateDifferences"]["checkerRows"][0].pop("rules")),
 ]
 
 # (name, script, change): the script must exit 0.

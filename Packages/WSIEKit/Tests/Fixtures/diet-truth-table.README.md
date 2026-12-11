@@ -65,8 +65,9 @@ whose results move, in the same commit.
 - `synonyms`: fixture-only terms (today "wheat free", for the first lookup).
 - `synonymRows`: rows whose result differs when computed with the shipped
   `synonyms.json`; every other custom row must agree with it.
-- `checkerRows`: rows the catalogue checker is not asked to agree with, with
-  the reason (child-only data on purpose).
+- `checkerRows`: rows the catalogue checker rejects on purpose (child-only
+  data), each with the exact rule ids it prints and the reason. Any other
+  rule id on such a row fails the lint script.
 
 ## Decisions
 
@@ -94,9 +95,10 @@ python -I -B Tests/Fixtures/test_diet_truth_table_scripts.py
 - The recompute is a second derivation: it applies the spec rules to each
   row's dish and session and compares every expected value. Custom rows run
   twice, with `synonymsFixture` and with the shipped `synonyms.json`.
-- The lint script sends every row dish through
+- The lint script sends every row dish, with its name and aliases, through
   `tools/dish_check.py --lint-dish` and requires exactly the rule ids the row
-  names.
+  names. The name matters: the hidden-ingredient, sentinel and equipment rules
+  read it, so a row dish needs a name those rules accept.
 - The test script feeds the first three faulty tables and files, and fails
   unless each fault exits 1 with a named error: no traceback, and not the
   validator's last guard. It also fails on any import between the scripts but

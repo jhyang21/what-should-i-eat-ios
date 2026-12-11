@@ -5,8 +5,10 @@ Usage:
 
 CHECKER is Packages/WSIEKit/Catalogue/tools/dish_check.py, run as a black box
 with --lint-dish (Catalogue/README.md, "Linting one dish"). Each row dish goes
-in with its diet fields only, labelled with the row id; the checker prints one
-line per error, "<row id>: <rule id>: <message>".
+in with its name, aliases and diet fields, labelled with the row id, so the
+name rules (hidden ingredients, sentinels, equipment) run too; the checker
+prints one line per error, "<row id>: <rule id>: <message>". The review record
+is not sent: one-dish lint treats every dish as a draft (Catalogue/README.md).
 
 What each row must get, exactly:
     - a lint row (expect.lint): expect.rules when "error", nothing when "ok";
@@ -15,9 +17,9 @@ What each row must get, exactly:
 
 Every row is sent with claims. A row dish without claims gets the claims
 recompute_diet_truth_table.py derives from the shipped vocabulary, so the
-checker's claims rules cross-check the two derivations. Rows listed in
-deliberateDifferences.checkerRows are skipped with their reason; the script
-fails when a listed row would in fact agree.
+checker's claims rules cross-check the two derivations. A row listed in
+deliberateDifferences.checkerRows must get exactly the rule ids its entry
+lists; the script fails when a listed row would in fact agree.
 
 Exit status 0 when every row agrees, 1 otherwise.
 """
@@ -36,7 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # with itself here.
 from recompute_diet_truth_table import Vocab, claims, load, table_shape  # noqa: E402
 
-DIET_FIELDS = ("cuisines", "ingredients", "sometimes", "mayContain", "crossContact",
+DIET_FIELDS = ("name", "aliases", "cuisines", "ingredients", "sometimes", "mayContain", "crossContact",
                "crossContactChecked", "adaptable", "absentChecked", "claims")
 LINE = re.compile(r"^(?P<label>[^:]+): (?P<rule>\S+?): ")
 
@@ -70,8 +72,8 @@ def main(argv):
             print("ERROR", f)
         return 1
     vocab = Vocab(enums, {i["id"]: i for i in ingredients["ingredients"]})
-    skipped = {d.get("row"): d.get("reason")
-               for d in table["deliberateDifferences"].get("checkerRows", [])}
+    listed = {d["row"]: d for d in table["deliberateDifferences"].get("checkerRows", [])
+              if isinstance(d, dict) and isinstance(d.get("row"), str)}
 
     rows = [r for r in table["rows"] if isinstance(r, dict) and isinstance(r.get("dish"), dict)]
     batch = [lint_input({**table["dishDefaults"], **r["dish"]}, r["id"], vocab) for r in rows]
@@ -90,15 +92,19 @@ def main(argv):
 
     for row in rows:
         rid, want, have = row["id"], expected_rules(row), got[row["id"]]
-        if rid in skipped:
+        if rid in listed:
+            entry = listed[rid]
             if have == want:
                 problems.append(f"{rid}: listed in deliberateDifferences.checkerRows "
-                                f"({skipped[rid]}) but the checker agrees; drop the entry")
+                                f"({entry.get('reason')}) but the checker agrees; drop the entry")
+            elif have != set(entry.get("rules") or []):
+                problems.append(f"{rid}: checker rules {sorted(have)}, deliberateDifferences.checkerRows "
+                                f"lists {sorted(entry.get('rules') or [])}")
         elif have != want:
             problems.append(f"{rid}: checker rules {sorted(have)}, table expects {sorted(want)}")
     for p in problems:
         print("MISMATCH", p)
-    print(f"{len(rows)} row dishes linted ({len(skipped)} listed as deliberate differences), "
+    print(f"{len(rows)} row dishes linted ({len(listed)} listed as deliberate differences), "
           f"{len(problems)} mismatch(es)")
     return 1 if problems else 0
 

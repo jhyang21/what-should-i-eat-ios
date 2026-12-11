@@ -40,11 +40,30 @@ def load(path):
         return None, f"cannot read {path}: {e}"
 
 
+# Unicode White_Space (PropList.txt). Python's str.split() also splits on
+# U+001C-U+001F, which are not White_Space, so the spec's trim is spelled out.
+WHITE_SPACE = frozenset(map(chr, [*range(0x09, 0x0E), 0x20, 0x85, 0xA0, 0x1680, *range(0x2000, 0x200B),
+                                  0x2028, 0x2029, 0x202F, 0x205F, 0x3000]))
+
+
+def squeeze(text):
+    """Trim White_Space at both ends; each inner run becomes one space."""
+    words, word = [], ""
+    for ch in text + " ":
+        if ch in WHITE_SPACE:
+            if word:
+                words.append(word)
+            word = ""
+        else:
+            word += ch
+    return " ".join(words)
+
+
 def fold(text):
-    """Case-fold, NFKD, drop nonspacing marks, trim and collapse whitespace."""
+    """Case-fold, NFKD, drop nonspacing marks, trim and collapse White_Space."""
     decomposed = unicodedata.normalize("NFKD", text.casefold())
     plain = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
-    return " ".join(plain.split())
+    return squeeze(plain)
 
 
 def strip_entry(text):
@@ -55,7 +74,7 @@ def strip_entry(text):
         if text.endswith(suffix):
             text = text[: -len(suffix)]
             break
-    return " ".join(text.split())
+    return squeeze(text)
 
 
 def shipped_synonyms(data):
@@ -178,7 +197,7 @@ def evaluate(v, texts, synonyms, dish, session):
                 rejected.append(typed)
             else:
                 active.append({"label": label, "kind": "miss", "needle": stripped,
-                               "shown": typed.strip()})
+                               "shown": typed.strip("".join(WHITE_SPACE))})
             continue
         if "preset" in hit:
             active.append({"label": label, "kind": "preset", "preset": hit["preset"],
