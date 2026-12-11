@@ -13,6 +13,8 @@ public enum TelemetryFlushOutcome: Sendable, Hashable {
     case nothingToSend
     case disabled
     case offline
+    /// No Supabase URL or anon key in this build, or the gateway refused the
+    /// key (a 401); the queue is kept.
     case notConfigured
     /// The server or network failed; the batch waits for the next flush.
     case deferred
@@ -26,7 +28,8 @@ public enum TelemetryFlushOutcome: Sendable, Hashable {
 ///   events too old for the server are dropped before sending.
 /// - A batch keeps its `batchId` across retries, so a retry after a lost
 ///   answer is not stored twice. After `maxBatchAttempts` server failures it
-///   is dropped; a 429 stops sending for its `Retry-After`.
+///   is dropped; a 429 stops sending for its `Retry-After`; a 401 (the
+///   gateway refusing the anon key) keeps it and does not count.
 /// - Event times are clamped to the server's clock (its `Date` header) when
 ///   the phone's clock runs ahead, since one future time gets the whole
 ///   batch refused.
@@ -46,8 +49,8 @@ public actor TelemetryClient: TelemetryRecording {
     static let timeout: TimeInterval = 15
     /// Server failures (5xx and other unexpected answers) a batch may get
     /// before it is dropped, so a batch the server cannot take does not hold
-    /// back every later event. Network failures and 429 do not count: they
-    /// say nothing about the batch.
+    /// back every later event. Network failures, 401 and 429 do not count:
+    /// they say nothing about the batch.
     ///
     /// Owner: services. Provisional: five flushes span more than one launch,
     /// which covers a short outage. Removal condition: when `wsie_event`
@@ -63,12 +66,14 @@ public actor TelemetryClient: TelemetryRecording {
     ///
     /// `wsie_event`'s longest window is the UTC day and its `Retry-After` is
     /// the seconds until that window ends, so a true one never runs past the
-    /// day's end on the server's clock. The client reads that clock from the
-    /// `Date` header, which is whole seconds and read across a network trip;
-    /// without one, the phone's clock stands in for the server's. Five
-    /// minutes is how far `wsie_event` lets a phone clock run ahead
-    /// (`MAX_FUTURE_MS`). A wait cut short by a clock further off costs one
-    /// refused request, which brings a fresh `Retry-After`.
+    /// day's end on the server's clock. The client only estimates that
+    /// clock: the `Date` header is whole seconds, stamped after the server
+    /// computed `Retry-After`, and missing it the phone's clock stands in,
+    /// which may run ahead. The margin keeps those errors from cutting a
+    /// true wait short. Its size matters little either way: it only binds a
+    /// `Retry-After` past the day's end, which is a bad header, so five
+    /// minutes extra costs nothing; and a wait cut short costs one refused
+    /// request, which charges no limit and brings a fresh `Retry-After`.
     ///
     /// Owner: services. Changes when `wsie_event` gets a window longer than
     /// a UTC day.
@@ -93,8 +98,8 @@ public actor TelemetryClient: TelemetryRecording {
     private var queue: [TelemetryEvent]
     private var pending: TelemetryBatch?
     private var isFlushing = false
-    /// Set by a 429: no request before this time.
-    private var retryNotBefore: Date?
+    /// Set by a 429: no request in this span.
+    private var rateLimit: RateLimitWait?
     /// Device clock minus server clock, from the last `Date` header seen.
     private var serverClockLead: TimeInterval?
 
@@ -207,8 +212,11 @@ public actor TelemetryClient: TelemetryRecording {
                 return finish(.deferred)
             case .rateLimited(let wait):
                 let now = clock.now()
-                retryNotBefore = now.addingTimeInterval(min(wait, longestWait(at: now)))
+                rateLimit = RateLimitWait(from: now, until: now.addingTimeInterval(min(wait, longestWait(at: now))))
                 return finish(.deferred)
+            case .keyRefused:
+                // About the build's key, not this batch: keep it, uncounted.
+                return finish(.notConfigured)
             case .offline:
                 return finish(.offline)
             }
@@ -216,13 +224,13 @@ public actor TelemetryClient: TelemetryRecording {
         return finish(.nothingToSend)
     }
 
-    /// A 429's wait still holds. A wait that now runs past the longest one
-    /// obeyed means the clock moved back to an earlier day, which ends it.
+    /// A 429's wait still holds. A wait is a span from the 429, not a time
+    /// of day: a clock moved back before the 429 ends it, so it can never
+    /// last longer than the server asked.
     private var isRateLimited: Bool {
-        guard let retryNotBefore else { return false }
+        guard let rateLimit else { return false }
         let now = clock.now()
-        let wait = retryNotBefore.timeIntervalSince(now)
-        return wait > 0 && wait <= longestWait(at: now)
+        return rateLimit.from <= now && now < rateLimit.until
     }
 
     /// The longest 429 wait obeyed at `now`: until the server's UTC day ends,
@@ -269,12 +277,16 @@ public actor TelemetryClient: TelemetryRecording {
     private enum SendOutcome {
         case stored(Int)
         case refused
-        /// An answer other than 200, 400 or 429; counts against the batch.
+        /// An answer other than 200, 400, 401 or 429; counts against the
+        /// batch.
         case serverFailed
         /// No answer (a network failure other than offline); does not count.
         case retryLater
         /// A 429, with the seconds to wait.
         case rateLimited(TimeInterval)
+        /// A 401. `wsie_event` has no App Attest, so only the gateway sends
+        /// one: it refused the anon key. Says nothing about the batch.
+        case keyRefused
         case offline
     }
 
@@ -321,6 +333,8 @@ public actor TelemetryClient: TelemetryRecording {
                 return .stored(answer?.accepted ?? 0)
             case 400:
                 return .refused
+            case 401:
+                return .keyRefused
             case 429:
                 return .rateLimited(HTTPTiming.retryAfter(response, now: clock.now()) ?? Self.defaultRetryAfter)
             default:
@@ -331,6 +345,12 @@ public actor TelemetryClient: TelemetryRecording {
         }
     }
 
+}
+
+/// A 429's wait: nothing is sent from `from` until `until`.
+struct RateLimitWait: Sendable, Equatable {
+    let from: Date
+    let until: Date
 }
 
 /// One batch for `wsie_event`. `batchID` stays with it across retries and

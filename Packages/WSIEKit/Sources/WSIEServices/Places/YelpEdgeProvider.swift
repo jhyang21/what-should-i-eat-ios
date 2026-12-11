@@ -52,7 +52,10 @@ public struct YelpEdgeProvider: RestaurantProvider {
         return try await Self.gate.run {
             var headers = await attestor.assertionHeaders(for: body, installID: installID)
             var (data, response) = try await post(body, headers: headers, config: config)
-            if response.statusCode == 401 && !headers.isEmpty {
+            // Only the function's own `attest_failed` is about the key. A
+            // gateway 401 (the anon key refused) leaves the key alone: it
+            // would refuse a fresh key the same way.
+            if !headers.isEmpty && Self.isAttestRefusal(data: data, response: response) {
                 await attestor.invalidate()
                 // Under grace, a key the server no longer knows should not
                 // cost the person Yelp results: ask once more without one.
@@ -116,8 +119,11 @@ public struct YelpEdgeProvider: RestaurantProvider {
             return try decode(data, ladder: ladder, unappliedQualifiers: unappliedQualifiers)
         case 400:
             throw ProviderFailure.badRequest
-        case 401:
+        case 401 where isAttestRefusal(data: data, response: response):
             throw ProviderFailure.attestRejected
+        case 401:
+            // The gateway refused the anon key: as good as no key.
+            throw ProviderFailure.notConfigured
         case 404:
             // The function is not deployed: as good as no key.
             throw ProviderFailure.notConfigured

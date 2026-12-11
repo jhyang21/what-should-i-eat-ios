@@ -161,14 +161,16 @@ public actor AppAttestClient: AppAttesting {
         )
         guard let body = try? EdgeJSON.encode(payload) else { return .retryLater }
         let request = config.request(function: YelpEdgeProvider.functionName, body: body, timeout: Self.registrationTimeout)
-        // A 204 with no body: only the status matters.
-        guard let response = try? await transport.send(request).1 else { return .retryLater }
+        guard let (data, response) = try? await transport.send(request) else { return .retryLater }
 
         switch response.statusCode {
         case 204:
             return .registered
         case 429:
             // Minting another key would spend another registration.
+            return .retryLater
+        case 401 where !YelpEdgeProvider.isAttestRefusal(data: data, response: response):
+            // The gateway refused the anon key; the key was never looked at.
             return .retryLater
         case 400..<500:
             return .rejected

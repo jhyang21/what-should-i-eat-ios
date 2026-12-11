@@ -228,6 +228,12 @@ enum TestValues {
     {"source":"yelp","matchedTerm":null,"rung":null,"places":[],"attribution":{"text":"Results from Yelp","url":"https://www.yelp.com"}}
     """#
 
+    /// What the Supabase gateway answers when it refuses the anon key: a
+    /// 401 whose body is not the functions' `{ "error": ... }` envelope.
+    static let gatewayRefusalBody = #"{"code":401,"message":"Missing authorization header"}"#
+    static let gatewayRefusal = StubTransport.status(401, json: gatewayRefusalBody)
+    static let attestFailed = StubTransport.status(401, json: #"{"error":"attest_failed"}"#)
+
     /// The names, lowercased, of every header whose value holds the anon
     /// key. The contract allows `apikey` alone (supabase/README.md,
     /// "Contract"), so a bearer header, or the key in any other header,

@@ -153,12 +153,21 @@ Contract notes (not compile risks)
 
 - Both functions get the anon key on the `apikey` header only, never as
   `Authorization: Bearer` (supabase/README.md, "Contract").
-  `EdgeConfig.request` builds every edge request; the tests fail if any
-  other header carries the key.
+  `EdgeConfig.request` builds every edge request. The search (signed and
+  headerless retry), telemetry and registration tests fail if any header
+  but `apikey` carries the key, and `ContractTests` fails if `URLRequest(`
+  appears in `WSIEServices` outside `EdgeConfig.swift`.
+- A 401 is about the attest key only when its body is
+  `{"error":"attest_failed"}`. Any other 401 is the gateway refusing the
+  anon key: search throws `notConfigured` (Apple Maps), registration keeps
+  the key with no back-off, and telemetry keeps the batch without counting
+  an attempt. `wsie_event` has no App Attest, so every 401 it sends is the
+  gateway's. No build with search reaches testers before the smoke run's
+  gateway check passes (supabase/README.md, setup step 5).
 - `wsie_nearby` takes every diet word as `qualifiers: [String]`. The client
   sends each active word the function accepts, in catalogue preset order,
-  and reports the rest in `unappliedQualifiers`. It never sends the older
-  one-word `qualifier`.
+  and reports the rest in `unappliedQualifiers`. The function no longer
+  takes a one-word `qualifier`; no build ever sent one.
 - `wsie_nearby` 429: the provider reads no `Retry-After`. The search
   falls back to Apple, and each later search asks `wsie_nearby` again, so
   a spent day share costs one refused request per search until the UTC
@@ -171,12 +180,30 @@ Contract notes (not compile risks)
   plus 4 minutes (`TelemetryClient.futureAllowance`). If a 400 arrives and
   the clock lead it carried changes the clamped body, the batch is resent
   once with the same `batchId`.
-- `wsie_event` failures: a 5xx (or any status but 200, 400 and 429)
+- `wsie_event` failures: a 5xx (or any status but 200, 400, 401 and 429)
   counts toward `TelemetryClient.maxBatchAttempts` (5); at the cap the
   batch is dropped. Network errors do not count. A 429 waits for its
   full `Retry-After` (default 60 s), up to the end of the server's UTC day
   plus `TelemetryClient.dayEndMargin` (5 min); a day window's 429 is not
-  retried before the day ends.
+  retried before the day ends. The wait is a span from the 429: a clock
+  moved back before the 429 ends it.
+- The 429 wait lives in memory, so after a day window's 429 each launch
+  sends one request that is refused (a refusal charges nothing). Owner:
+  Phase 8 (app shell), with telemetry queue storage (docs/PROGRESS.md,
+  2026-12-10): when the composition root passes a lasting
+  `TelemetryQueueStoring`, store the wait beside the queue.
+- Telemetry obeys an IP-day 429 (`e:ipd`) to the end of the UTC day even
+  after the phone changes network, where that share no longer applies;
+  and a full batch refused by a nearly spent day share waits the day even
+  if a smaller batch would fit. Delay only, never loss. Not changed: the
+  client sees no network change (`ReachabilityProviding` has only
+  `isOnline()`), and the 429 does not say which window refused. Owner:
+  services. Revisit when Reachability reports path changes, or when the
+  server names the refusing window, or when logs show `e:ipd` refusals.
+- A global-cap 429 (`e:g`) sends every refused install back in the same
+  second after UTC midnight; no jitter. Harmless at today's scale. Owner:
+  services. Add a random spread of up to a minute when logs show `e:g`
+  refusals or installs near the global cap.
 - `wsie_event` checks `dishId` against `dish_ids.json`, which ships empty
   (`[]`). For the edge-function owner: fill it from the catalogue, or every
   event that carries a dish is refused once the check is on.
@@ -188,5 +215,5 @@ Contract notes (not compile risks)
   for grace mode. Once a headerless search has come back 401
   `{"error":"attest_failed"}` — only enforce mode answers that — it stops
   the headerless retry for the life of the provider
-  (`Places/YelpEdgeProvider.swift:68`). A gateway 401 (bad JWT) has a
-  different body and does not count.
+  (`YelpEdgeProvider.search`, `noteEnforced`). A gateway 401 has another
+  body: it neither drops the key nor counts as enforce.

@@ -272,6 +272,55 @@ struct TelemetryTests {
         #expect(Set(ids).count == 1)
     }
 
+    @Test(arguments: [TestValues.gatewayRefusalBody, #"{"error":"attest_failed"}"#])
+    func a401KeepsTheBatchWithoutCountingIt(_ body: String) async throws {
+        // `wsie_event` has no App Attest, so any 401 is the gateway refusing
+        // the anon key, whatever its body.
+        let failures = Array(repeating: StubTransport.status(401, json: body), count: TelemetryClient.maxBatchAttempts + 1)
+        let transport = StubTransport(failures, fallback: Self.ok)
+        let telemetry = client(transport: transport)
+        await telemetry.record(event())
+        for _ in 0...TelemetryClient.maxBatchAttempts {
+            #expect(await telemetry.flush() == .notConfigured)
+        }
+        #expect(await telemetry.queuedCount == 1)
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        let ids = try transport.requests.map { try TestValues.jsonObject($0.httpBody)["batchId"] as? String }
+        #expect(Set(ids).count == 1)
+    }
+
+    @Test func aRateLimitWithoutRetryAfterWaitsAMinute() async {
+        let clock = FixedClock(Self.now)
+        let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#)
+        let transport = StubTransport([limited], fallback: Self.ok)
+        let telemetry = client(transport: transport, clock: clock)
+        await telemetry.record(event())
+        #expect(await telemetry.flush() == .deferred)
+
+        clock.advance(by: TelemetryClient.defaultRetryAfter - 1)
+        #expect(await telemetry.flush() == .deferred)
+        #expect(transport.callCount == 1)
+        clock.advance(by: 2)
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        #expect(TelemetryClient.defaultRetryAfter == 60)
+    }
+
+    @Test func aClockMovedBackWithinTheDayEndsAShortWait() async {
+        // A minute window's 429, then the clock goes back an hour: the wait
+        // was a minute from the 429, so it is over, not an hour longer.
+        let clock = FixedClock(Self.now)
+        let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: [
+            "Retry-After": "60", "Date": "Fri, 15 Jan 2027 08:00:00 GMT",
+        ])
+        let transport = StubTransport([limited], fallback: Self.ok)
+        let telemetry = client(transport: transport, clock: clock)
+        await telemetry.record(event())
+        #expect(await telemetry.flush() == .deferred)
+
+        clock.advance(by: -60 * 60)
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+    }
+
     @Test func aRateLimitWaitsForRetryAfter() async {
         let clock = FixedClock(Self.now)
         let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": "120"])

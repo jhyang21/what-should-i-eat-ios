@@ -14,9 +14,13 @@ struct AppAttestClientTests {
     /// Registration (`op: "attest"`) answers `attestStatus`; a search gets
     /// the Yelp fixture.
     static func edge(attestStatus: Int) -> StubTransport.Responder {
+        edge(registration: StubTransport.status(attestStatus))
+    }
+
+    static func edge(registration: @escaping StubTransport.Responder) -> StubTransport.Responder {
         { request in
             let answer = isRegistration(request)
-                ? StubTransport.status(attestStatus)
+                ? registration
                 : StubTransport.status(200, json: TestValues.nearbyFixtureJSON)
             return try answer(request)
         }
@@ -54,6 +58,31 @@ struct AppAttestClientTests {
         #expect(Self.isRegistration(request))
         #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
         #expect(TestValues.headersCarryingTheKey(request) == ["apikey"])
+    }
+
+    @Test func anAttestFailedRegistrationDropsTheKeyAndBacksOff() async throws {
+        let transport = StubTransport([Self.edge(registration: TestValues.attestFailed)], fallback: Self.edge(attestStatus: 204))
+        let keys = StubAttestKeys()
+        let attestor = client(transport, keys: keys)
+
+        await attestor.prepare(installID: Self.installID)
+        await attestor.prepare(installID: Self.installID)
+        #expect(transport.callCount == 1, "no registration during the back-off")
+        #expect(keys.generatedCount == 1)
+    }
+
+    @Test func aGatewayRefusalOfTheRegistrationKeepsTheKeyWithoutABackoff() async throws {
+        // The gateway refused the anon key; the attest key was never looked at.
+        let transport = StubTransport([Self.edge(registration: TestValues.gatewayRefusal)], fallback: Self.edge(attestStatus: 204))
+        let keys = StubAttestKeys()
+        let attestor = client(transport, keys: keys)
+
+        await attestor.prepare(installID: Self.installID)
+        await attestor.prepare(installID: Self.installID)
+        #expect(transport.callCount == 2, "tried again at the next launch")
+        #expect(keys.generatedCount == 1, "the same key")
+        let headers = await attestor.assertionHeaders(for: Data("body".utf8), installID: Self.installID)
+        #expect(headers[AttestHeaders.keyID] == "key-1")
     }
 
     @Test func aRejectedRegistrationIsNotRetriedBySearchesOrRelaunches() async throws {
