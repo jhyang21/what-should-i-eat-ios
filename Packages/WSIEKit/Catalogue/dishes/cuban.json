@@ -304,7 +304,9 @@
    "mayContain": [],
    "crossContact": [
     "dairy",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "poultry"
    ],
    "equipment": [
     "fryer"
@@ -329,7 +331,6 @@
     "panel": null
    },
    "claims": [
-    "soy_free",
     "sesame_free",
     "nut_free"
    ]
@@ -381,7 +382,12 @@
     "gluten",
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -407,7 +413,6 @@
    },
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -465,7 +470,12 @@
     "gluten",
     "fish",
     "shellfish",
-    "dairy"
+    "dairy",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -491,7 +501,6 @@
    },
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",

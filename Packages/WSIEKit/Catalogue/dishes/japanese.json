@@ -51,14 +51,15 @@
     "fish_roe"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy"
+   ],
    "equipment": [
     "sushi_bar"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free"
    ],
    "search": {
@@ -77,10 +78,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "sushi_bar"
-   ]
+   }
   },
   {
    "id": "spicy-tuna-roll",
@@ -135,7 +133,8 @@
     "soy"
    ],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "dairy"
    ],
    "equipment": [
     "sushi_bar"
@@ -143,7 +142,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free",
     "halal",
     "kosher"
@@ -212,7 +210,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "dairy",
+    "egg"
    ],
    "equipment": [
     "sushi_bar"
@@ -220,8 +220,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "nut_free",
     "kosher"
    ],
@@ -297,15 +295,16 @@
     "soy_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg"
+   ],
    "equipment": [
     "sushi_bar"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "nut_free",
     "halal"
    ],
@@ -325,10 +324,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "sushi_bar"
-   ]
+   }
   },
   {
    "id": "avocado-roll",
@@ -379,7 +375,9 @@
    "crossContact": [
     "shellfish",
     "animal_product",
-    "fish"
+    "fish",
+    "dairy",
+    "egg"
    ],
    "equipment": [
     "sushi_bar"
@@ -389,8 +387,6 @@
    "claims": [
     "vegetarian",
     "vegan",
-    "dairy_free",
-    "egg_free",
     "nut_free",
     "halal",
     "kosher"
@@ -735,11 +731,13 @@
     "scallion"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
-   "crossContactChecked": [
-    "fryer"
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -817,7 +815,8 @@
     "shellfish",
     "meat",
     "pork",
-    "dairy"
+    "dairy",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -983,7 +982,10 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -1137,11 +1139,13 @@
     "daikon"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [],
-   "crossContactChecked": [
-    "fryer"
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1215,7 +1219,11 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
@@ -1386,7 +1394,8 @@
     "shellfish",
     "meat",
     "pork",
-    "dairy"
+    "dairy",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -1463,7 +1472,10 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -1548,7 +1560,12 @@
     "nori"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
    "equipment": [
     "grill"
    ],
@@ -1574,10 +1591,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "agedashi-tofu",
@@ -1631,7 +1645,11 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "egg"
+    "egg",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -2178,7 +2196,12 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "egg",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -2186,7 +2209,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "nut_free"
    ],
    "search": {

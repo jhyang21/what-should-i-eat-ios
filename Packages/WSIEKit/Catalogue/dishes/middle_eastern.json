@@ -57,7 +57,11 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "fish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -66,7 +70,6 @@
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "fish_free",
     "halal"
    ],
    "search": {
@@ -238,7 +241,10 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -329,7 +335,11 @@
    "crossContact": [
     "meat",
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -338,7 +348,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "halal",
     "kosher"
    ],
@@ -417,7 +426,10 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -507,7 +519,8 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "pork"
    ],
    "equipment": [
     "grill"
@@ -602,7 +615,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "pork"
    ],
    "equipment": [
     "grill"
@@ -688,14 +702,18 @@
    "crossContact": [
     "egg",
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "halal",
     "kosher"
    ],
@@ -1355,7 +1373,10 @@
    "crossContact": [
     "egg",
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "poultry",
+    "pork"
    ],
    "equipment": [
     "fryer"
@@ -1363,7 +1384,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "halal"
    ],
    "search": {
@@ -1436,7 +1456,11 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -1611,14 +1635,18 @@
    "crossContact": [
     "egg",
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "halal",
     "kosher"
    ],

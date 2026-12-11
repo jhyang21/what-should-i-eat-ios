@@ -531,7 +531,9 @@
     "sesame_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "beef"
+   ],
    "equipment": [
     "grill"
    ],
@@ -554,10 +556,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "tofu-banh-mi",
@@ -618,7 +617,11 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -723,7 +726,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy"
+    "dairy",
+    "poultry",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -747,10 +752,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "com-tam",
@@ -813,7 +815,10 @@
     "condensed_milk"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry",
+    "beef"
+   ],
    "equipment": [
     "grill"
    ],
@@ -836,10 +841,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "lemongrass-chicken",
@@ -898,18 +900,19 @@
     "oyster_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [
-    "wok"
+   "crossContact": [
+    "dairy",
+    "egg",
+    "meat",
+    "pork",
+    "beef"
    ],
-   "crossContactChecked": [
+   "equipment": [
     "wok"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -985,7 +988,11 @@
    "mayContain": [],
    "crossContact": [
     "dairy",
-    "egg"
+    "egg",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer",
@@ -1416,7 +1423,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy"
+    "dairy",
+    "poultry",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
@@ -1499,7 +1508,8 @@
     "meat",
     "pork",
     "egg",
-    "dairy"
+    "dairy",
+    "beef"
    ],
    "equipment": [
     "fryer"

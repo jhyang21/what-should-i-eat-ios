@@ -371,7 +371,11 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -379,7 +383,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -456,7 +459,9 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "poultry"
    ],
    "equipment": [
     "fryer"
@@ -464,7 +469,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "sesame_free",
     "nut_free"
    ],

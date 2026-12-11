@@ -230,7 +230,11 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "egg",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -238,8 +242,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free"
+    "dairy_free"
    ],
    "search": {
     "term": "three cup chicken",
@@ -318,7 +321,8 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "poultry"
    ],
    "equipment": [],
    "adaptable": [],
@@ -404,7 +408,8 @@
     "shellfish",
     "meat",
     "pork",
-    "dairy"
+    "dairy",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -483,7 +488,9 @@
    "mayContain": [
     "dairy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "fish"
+   ],
    "equipment": [
     "griddle"
    ],
@@ -498,7 +505,6 @@
     "butter"
    ],
    "claims": [
-    "fish_free",
     "shellfish_free"
    ],
    "search": {
@@ -517,10 +523,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "griddle"
-   ]
+   }
   },
   {
    "id": "soy-milk-and-youtiao",
@@ -570,7 +573,11 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "dairy"
+    "dairy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],

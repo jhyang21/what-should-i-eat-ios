@@ -135,7 +135,10 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -471,7 +474,9 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -551,7 +556,12 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "gluten",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -562,7 +572,6 @@
     "red_wine"
    ],
    "claims": [
-    "gluten_free",
     "egg_free",
     "soy_free",
     "sesame_free",
@@ -639,7 +648,12 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "gluten",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -647,7 +661,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
     "soy_free",
@@ -1224,7 +1237,9 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "poultry"
    ],
    "equipment": [
     "fryer"
@@ -1232,7 +1247,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1558,7 +1572,12 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -1567,7 +1586,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "kosher"
    ],
    "search": {

@@ -134,7 +134,11 @@
     "gluten"
    ],
    "crossContact": [
-    "egg"
+    "egg",
+    "peanut",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "griddle"
@@ -150,7 +154,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -223,7 +226,11 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "peanut",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
@@ -254,9 +261,6 @@
    },
    "sometimes": [
     "cooking_spray"
-   ],
-   "crossContactChecked": [
-    "griddle"
    ]
   },
   {
@@ -309,7 +313,12 @@
     "pecan"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "meat",
+    "pork",
+    "beef"
+   ],
    "equipment": [
     "griddle"
    ],
@@ -337,10 +346,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "griddle"
-   ]
+   }
   },
   {
    "id": "eggs-benedict",
@@ -468,7 +474,8 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "fish"
+    "fish",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -635,7 +642,12 @@
    "mayContain": [
     "gluten"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "meat",
+    "pork",
+    "beef"
+   ],
    "equipment": [
     "griddle"
    ],
@@ -646,7 +658,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -669,9 +680,6 @@
    },
    "sometimes": [
     "cooking_spray"
-   ],
-   "crossContactChecked": [
-    "griddle"
    ]
   },
   {
@@ -726,7 +734,9 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "egg"
+    "egg",
+    "peanut",
+    "beef"
    ],
    "equipment": [
     "griddle"
@@ -740,8 +750,7 @@
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "home fries",
@@ -809,7 +818,8 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "egg"
+    "egg",
+    "peanut"
    ],
    "equipment": [
     "griddle"
@@ -819,8 +829,7 @@
    "claims": [
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "hash browns",
@@ -1307,11 +1316,13 @@
    "mayContain": [
     "tree_nut"
    ],
-   "crossContact": [],
-   "equipment": [
-    "griddle"
+   "crossContact": [
+    "peanut",
+    "meat",
+    "pork",
+    "beef"
    ],
-   "crossContactChecked": [
+   "equipment": [
     "griddle"
    ],
    "adaptable": [],
@@ -1400,7 +1411,10 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -1567,7 +1581,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -1740,18 +1757,19 @@
    "mayContain": [
     "sesame"
    ],
-   "crossContact": [],
-   "equipment": [
-    "griddle"
+   "crossContact": [
+    "peanut",
+    "fish",
+    "meat",
+    "pork",
+    "beef"
    ],
-   "crossContactChecked": [
+   "equipment": [
     "griddle"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -1819,7 +1837,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "poultry",
+    "pork"
    ],
    "equipment": [
     "grill"
@@ -1988,13 +2008,15 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "soy",
+    "poultry",
+    "pork"
    ],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -2539,14 +2561,18 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -2629,7 +2655,9 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "poultry",
+    "pork"
    ],
    "equipment": [
     "fryer"
@@ -2795,7 +2823,9 @@
     "tree_nut"
    ],
    "crossContact": [
-    "peanut"
+    "peanut",
+    "gluten",
+    "soy"
    ],
    "equipment": [
     "blender"
@@ -2804,9 +2834,7 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",

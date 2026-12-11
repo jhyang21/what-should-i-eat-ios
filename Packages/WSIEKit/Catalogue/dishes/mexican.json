@@ -61,7 +61,10 @@
     "soy"
    ],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -69,8 +72,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -151,7 +152,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "poultry"
    ],
    "equipment": [
     "grill",
@@ -160,7 +163,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "sesame_free",
     "nut_free"
    ],
@@ -235,7 +237,12 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -245,7 +252,6 @@
     "lard"
    ],
    "claims": [
-    "soy_free",
     "sesame_free",
     "nut_free",
     "kosher"
@@ -328,7 +334,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "fish",
+    "pork"
    ],
    "equipment": [
     "plancha"
@@ -338,8 +347,6 @@
     "lard"
    ],
    "claims": [
-    "egg_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -417,7 +424,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "fish",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -426,7 +435,6 @@
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -511,7 +519,8 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg"
    ],
    "equipment": [
     "grill",
@@ -520,7 +529,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "sesame_free",
     "nut_free"
    ],
@@ -597,7 +605,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -605,8 +616,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -680,7 +689,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -688,9 +700,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -768,7 +778,8 @@
    "crossContact": [
     "egg",
     "fish",
-    "shellfish"
+    "shellfish",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -850,7 +861,8 @@
    "crossContact": [
     "egg",
     "fish",
-    "shellfish"
+    "shellfish",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -934,7 +946,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
@@ -1016,7 +1029,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "beef"
    ],
    "equipment": [
     "fryer",
@@ -1186,7 +1200,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -1194,7 +1210,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1596,7 +1611,8 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "poultry"
    ],
    "equipment": [],
    "adaptable": [],
@@ -1676,14 +1692,18 @@
     "gluten",
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -1931,7 +1951,11 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
@@ -2571,7 +2595,10 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
@@ -2653,7 +2680,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -2661,9 +2691,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -2744,7 +2772,9 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "shellfish"
+    "shellfish",
+    "egg",
+    "fish"
    ],
    "equipment": [
     "plancha"
@@ -2757,9 +2787,7 @@
    ],
    "claims": [
     "dairy_free",
-    "egg_free",
     "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -2835,7 +2863,9 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "shellfish"
+    "shellfish",
+    "egg",
+    "fish"
    ],
    "equipment": [
     "plancha"
@@ -2848,9 +2878,7 @@
    ],
    "claims": [
     "dairy_free",
-    "egg_free",
     "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],

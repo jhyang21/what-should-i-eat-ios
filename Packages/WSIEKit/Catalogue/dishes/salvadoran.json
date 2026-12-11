@@ -55,7 +55,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -81,8 +84,6 @@
     "panel": null
    },
    "claims": [
-    "egg_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ]
@@ -139,7 +140,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
    ],
    "equipment": [
     "plancha"
@@ -165,8 +169,6 @@
     "panel": null
    },
    "claims": [
-    "egg_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ]
@@ -307,7 +309,8 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -387,7 +390,8 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "beef"
    ],
    "equipment": [
     "fryer"

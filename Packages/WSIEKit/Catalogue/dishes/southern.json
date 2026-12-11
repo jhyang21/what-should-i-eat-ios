@@ -53,7 +53,9 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -61,7 +63,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "sesame_free"
    ],
    "search": {
@@ -218,7 +219,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -936,7 +938,12 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -947,7 +954,6 @@
     "bacon_fat"
    ],
    "claims": [
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -1021,7 +1027,12 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -1033,7 +1044,6 @@
    ],
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1108,17 +1118,17 @@
     "remoulade"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [
-    "fryer"
+   "crossContact": [
+    "soy",
+    "poultry",
+    "beef"
    ],
-   "crossContactChecked": [
+   "equipment": [
     "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "sesame_free"
    ],
    "search": {
@@ -1194,7 +1204,10 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "poultry",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -1202,7 +1215,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "sesame_free"
    ],
    "search": {
@@ -1366,7 +1378,8 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "poultry"
    ],
    "equipment": [
     "fryer"

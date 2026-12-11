@@ -199,15 +199,15 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "peanut"
+    "peanut",
+    "fish",
+    "shellfish"
    ],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "kosher"
    ],
@@ -522,7 +522,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "soy",
+    "pork"
    ],
    "equipment": [
     "grill"
@@ -532,7 +534,6 @@
     "beef_flavoring"
    ],
    "claims": [
-    "soy_free",
     "sesame_free"
    ],
    "search": {
@@ -608,7 +609,9 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "soy",
+    "poultry"
    ],
    "equipment": [],
    "adaptable": [],
@@ -616,7 +619,6 @@
     "beef_flavoring"
    ],
    "claims": [
-    "soy_free",
     "sesame_free"
    ],
    "search": {

@@ -1315,8 +1315,8 @@
   "equipmentRules": [
     {
       "id": "fryer",
-      "why": "Restaurant fryers are shared: the same oil cooks breaded and egg-battered items, fish, shrimp, cheese items (mozzarella sticks, crab rangoon, cheese fritters) and often pork. Few restaurants keep a dedicated allergen-free fryer.",
-      "shares": ["gluten", "dairy", "egg", "fish", "shellfish"],
+      "why": "Restaurant fryers are shared: the same oil cooks breaded and egg-battered items, fish, shrimp, cheese items (mozzarella sticks, crab rangoon, cheese fritters), chicken tenders and wings, pork and beef. Wendy's fries share a fryer with its chicken and fish (FARE ingredient notice); Olive Garden has no separate fryer, so fried items may touch wheat, shellfish, dairy, soy and egg; breaded chicken tenders carry soy protein (Tyson Foodservice labels). Few restaurants keep a dedicated allergen-free fryer.",
+      "shares": ["gluten", "dairy", "egg", "soy", "fish", "shellfish", "meat", "poultry", "pork", "beef"],
       "nameKeywords": ["fried", "fries", "frites", "tempura", "katsu", "croquette", "croqueta", "fritter", "pakora", "samosa", "rangoon", "egg roll", "spring roll", "lumpia", "churro", "hush puppy", "hush puppies", "tostones", "wings", "nuggets", "karaage", "chicharron", "calamari", "falafel", "doughnut", "donut", "beignet", "chimichanga", "taquito", "arancini", "kibbeh", "youtiao", "sesame balls", "onion rings", "fish and chips", "corn dog", "chicken parmesan", "chicken parm", "eggplant parmesan", "eggplant parm", "parmigiana", "vada", "maduros", "padron"],
       "exceptions": ["fried rice", "pan fried", "stir fried", "fresh spring roll", "fresh spring rolls", "summer roll", "summer rolls", "home fries"]
     },
@@ -1328,41 +1328,44 @@
     },
     {
       "id": "grill",
-      "why": "Grills and grates are shared: Greek, Middle Eastern, Japanese and steakhouse grills also cook whole fish, octopus and shrimp skewers.",
-      "shares": ["fish", "shellfish"],
+      "why": "Grills and grates are shared: Greek, Middle Eastern, Japanese and steakhouse grills also cook whole fish, octopus and shrimp skewers, and chicken, pork and beef go on the same grates (Burger King cooks its plant patty on the broiler it uses for beef and chicken). Korean barbecue grills ring the meat with steamed egg and corn cheese (Voice of OC on US KBBQ houses). Greek grills warm pita beside the fish and meat (BIDMC Celiac Center Greek dining guide; Find Me Gluten Free reviews of US Greek grills).",
+      "shares": ["fish", "shellfish", "meat", "poultry", "pork", "beef"],
+      "sharesByCuisine": {"korean": ["dairy", "egg"], "greek": ["gluten"]},
       "nameKeywords": ["grilled", "grill", "souvlaki", "yakitori", "kebab", "kebabs", "kabob", "kabobs", "lamb chops", "ribeye", "steak", "branzino", "octopus", "teriyaki", "picanha", "churrasco", "galbi", "kalbi", "satay", "suya", "blackened", "asada", "pollo a la brasa"],
       "exceptions": ["grilled cheese", "cheesesteak", "cheese steak", "steak sandwich", "chicken fried steak", "country fried steak"]
     },
     {
       "id": "plancha",
-      "why": "Taqueria flat-tops sear shrimp fillings and warm flour tortillas on the same surface as every other taco and burrito.",
-      "shares": ["gluten", "shellfish"],
+      "why": "Taqueria flat-tops sear asada, chorizo and eggs, fish and shrimp fillings and warm flour tortillas on the same surface as every other taco and burrito; health-department cross-contact posters give fish and chicken on one flat-top grill as their example (Alabama Department of Public Health; FARE).",
+      "shares": ["gluten", "egg", "fish", "shellfish", "meat", "pork", "beef"],
       "nameKeywords": ["taco", "tacos", "burrito", "burritos", "quesadilla", "quesadillas", "fajita", "fajitas", "torta", "huarache", "sope", "sopes", "gordita"],
       "exceptions": ["quesadilla salvadorena"]
     },
     {
       "id": "griddle",
-      "why": "Breakfast flat-tops cook fried and scrambled eggs beside the potatoes, pancakes and scrambles.",
+      "why": "Breakfast flat-tops cook fried and scrambled eggs beside the potatoes, pancakes and scrambles. American diner griddles also cook bacon, sausage and ham, and peanut-butter pancakes (IHOP's Reese's pancakes, 2021 and 2024), and American burger flat-tops cook every patty on one surface (Johnny Rockets told the Vegetarian Resource Group it cooks all products on the same flat-top, so beef, chicken or turkey protein may be present). Southern and Cajun-Creole breakfast griddles cook bacon, sausage and ham too. Filipino silog griddles cook beef tapa, pork tocino and longganisa and milkfish side by side (Tselogs, Daly City, in Tasting Table); squid sisig is a common sisig variant (Wikipedia, Sisig), but no US source found for shellfish; searched US Filipino menus and reviews for squid or seafood sisig. Creperies cook smoked salmon and shrimp crepes on the same griddle (Crepevine menus). Tuna is a usual dan bing filling (Wikipedia, Danbing; Wandercooks), but no US source found; searched US Taiwanese breakfast menus for tuna dan bing.",
       "shares": ["egg"],
+      "sharesByCuisine": {"american": ["peanut", "meat", "pork", "beef"], "southern": ["peanut", "meat", "pork"], "cajun_creole": ["peanut", "meat", "pork"], "filipino": ["shellfish", "meat", "pork"], "french": ["fish", "shellfish"], "taiwanese": ["fish"]},
       "nameKeywords": ["hash browns", "hashbrowns", "home fries", "pancake", "pancakes", "hotcakes", "scramble", "omelet", "omelette", "french toast"],
       "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake", "seafood pancake"]
     },
     {
       "id": "wok",
-      "why": "Restaurant woks are wiped, not washed, between orders, and the next order may be a fish-sauce or seafood stir-fry.",
-      "shares": ["fish", "shellfish"],
+      "why": "Restaurant woks are wiped, not washed, between orders, and the next order may be a fish-sauce or seafood stir-fry, an egg fried rice or a beef, pork or chicken stir-fry; Panda Express says it cooks with shared equipment, so allergens could be in any entree (Vegetarian Resource Group). Peruvian chifa woks season arroz chaufa with toasted sesame oil (The Splendid Table); Vietnamese shaking beef is finished with butter in the wok (Saveur, Charles Phan).",
+      "shares": ["egg", "fish", "shellfish", "meat", "poultry", "pork", "beef"],
+      "sharesByCuisine": {"peruvian": ["sesame"], "vietnamese": ["dairy"]},
       "nameKeywords": ["fried rice", "stir fried", "stir fry", "stir-fry", "lo mein", "chow mein", "chow fun", "mapo", "kung pao", "garlic edamame", "pad thai", "pad see ew", "pad kra pao", "drunken noodles", "larb", "general tso", "orange chicken", "sweet and sour", "beef and broccoli", "mongolian beef", "buddha's delight", "buddhas delight", "dry fried", "garlic green beans"]
     },
     {
       "id": "steamer",
-      "why": "Dim sum steamer baskets are shared with shrimp and crab dumplings.",
-      "shares": ["shellfish"],
+      "why": "Dim sum steamer baskets are shared with shrimp and crab dumplings, pork siu mai and buns, and chicken feet and chicken buns. No US source found for the pork and chicken; searched US allergen guidance, Find Me Gluten Free dim sum reviews and the Vegetarian Resource Group for shared dim sum steamers.",
+      "shares": ["shellfish", "meat", "poultry", "pork"],
       "nameKeywords": ["xiao long bao", "soup dumplings", "dim sum", "siu mai", "shumai", "har gow", "gua bao", "char siu bao", "baozi", "steamed buns"]
     },
     {
       "id": "blender",
-      "why": "Smoothie and shake blenders are rinsed between orders, and peanut butter is a common add-in.",
-      "shares": ["peanut"],
+      "why": "Smoothie and shake blenders are rinsed between orders, and peanut butter, oats, granola, soy milk and soy protein are common add-ins; Smoothie King does not label its smoothies gluten-free because of shared equipment (Tasting Table).",
+      "shares": ["gluten", "peanut", "soy"],
       "nameKeywords": ["smoothie", "smoothies", "milkshake", "shake", "smoothie bowl", "acai bowl", "lassi"]
     },
     {
@@ -1373,8 +1376,8 @@
     },
     {
       "id": "sushi_bar",
-      "why": "Sushi bars roll every order on the same mats, boards and knives as fish and shellfish.",
-      "shares": ["fish", "shellfish"],
+      "why": "Sushi bars roll every order on the same mats, boards and knives as fish and shellfish, tamago and spicy mayo (egg) and cream-cheese Philadelphia rolls (dairy); FARE's cross-contact poster names shared cutting boards and knives.",
+      "shares": ["dairy", "egg", "fish", "shellfish"],
       "nameKeywords": ["sushi", "maki", "avocado roll", "cucumber roll", "kappa", "futomaki", "temaki", "hand roll", "inari", "nigiri", "sashimi", "chirashi"]
     }
   ],

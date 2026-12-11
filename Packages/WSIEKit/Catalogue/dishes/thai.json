@@ -60,7 +60,11 @@
     "lime"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
    "equipment": [
     "wok"
    ],
@@ -87,10 +91,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "pad-see-ew",
@@ -146,7 +147,11 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
    "equipment": [
     "wok"
    ],
@@ -173,10 +178,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "drunken-noodles",
@@ -236,7 +238,11 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
    "equipment": [
     "wok"
    ],
@@ -263,10 +269,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "green-curry",
@@ -908,7 +911,11 @@
     "lime"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
    "equipment": [
     "wok"
    ],
@@ -935,10 +942,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "pineapple-fried-rice",
@@ -1001,7 +1005,9 @@
     "pork_floss"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "beef"
+   ],
    "equipment": [
     "wok"
    ],
@@ -1026,10 +1032,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "pad-krapow",
@@ -1088,7 +1091,11 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
    "equipment": [
     "wok"
    ],
@@ -1115,10 +1122,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "larb",
@@ -1172,7 +1176,11 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -1182,7 +1190,6 @@
    "claims": [
     "gluten_free",
     "dairy_free",
-    "egg_free",
     "soy_free",
     "sesame_free",
     "halal"
@@ -1342,7 +1349,11 @@
     "red_curry_paste"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
    "equipment": [
     "grill"
    ],
@@ -1370,10 +1381,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "fried-tofu-sweet-chili",
@@ -1428,7 +1436,11 @@
    ],
    "crossContact": [
     "shellfish",
-    "dairy"
+    "dairy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -1521,7 +1533,10 @@
     "tomato"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry",
+    "pork"
+   ],
    "equipment": [
     "grill"
    ],
@@ -1549,10 +1564,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "crispy-whole-fish",
@@ -1611,7 +1623,11 @@
     "egg"
    ],
    "crossContact": [
-    "dairy"
+    "dairy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"

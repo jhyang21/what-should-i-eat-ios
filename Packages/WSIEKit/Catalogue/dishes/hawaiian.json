@@ -402,11 +402,12 @@
     "imitation_crab"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [
-    "grill"
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
    ],
-   "crossContactChecked": [
+   "equipment": [
     "grill"
    ],
    "adaptable": [],
@@ -652,7 +653,12 @@
    "crossContact": [
     "tree_nut",
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -661,7 +667,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "kosher"
    ],

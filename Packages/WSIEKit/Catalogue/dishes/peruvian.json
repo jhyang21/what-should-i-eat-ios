@@ -56,7 +56,10 @@
    "crossContact": [
     "fish",
     "egg",
-    "dairy"
+    "dairy",
+    "sesame",
+    "poultry",
+    "pork"
    ],
    "equipment": [
     "wok"
@@ -64,7 +67,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -138,7 +140,10 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "grill"
@@ -390,7 +395,9 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "poultry",
+    "pork"
    ],
    "equipment": [
     "grill"
@@ -549,7 +556,12 @@
     "fish",
     "shellfish",
     "peanut",
-    "dairy"
+    "dairy",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -560,7 +572,6 @@
    ],
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "halal",
     "kosher"

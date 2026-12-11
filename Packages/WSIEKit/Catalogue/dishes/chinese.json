@@ -59,7 +59,8 @@
     "fish",
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -152,7 +153,8 @@
    "crossContact": [
     "fish",
     "meat",
-    "pork"
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -236,7 +238,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -313,7 +318,8 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "pork"
    ],
    "equipment": [
     "wok"
@@ -477,7 +483,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -556,7 +565,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -636,7 +648,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -713,7 +728,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -1046,7 +1064,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "dairy"
+    "dairy",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
@@ -1125,7 +1144,9 @@
     "shellfish",
     "meat",
     "pork",
-    "dairy"
+    "dairy",
+    "poultry",
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
@@ -1209,7 +1230,9 @@
    "mayContain": [],
    "crossContact": [
     "meat",
-    "pork"
+    "pork",
+    "poultry",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -1372,11 +1395,12 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
-   "equipment": [
-    "steamer"
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork"
    ],
-   "crossContactChecked": [
+   "equipment": [
     "steamer"
    ],
    "adaptable": [],
@@ -1626,7 +1650,9 @@
     "egg"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry"
+   ],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1649,10 +1675,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "steamer"
-   ]
+   }
   },
   {
    "id": "peking-duck",
@@ -1972,7 +1995,9 @@
    "crossContact": [
     "dairy",
     "fish",
-    "shellfish"
+    "shellfish",
+    "poultry",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -2057,7 +2082,10 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "wok"
@@ -2223,7 +2251,10 @@
     "shellfish",
     "egg",
     "fish",
-    "dairy"
+    "dairy",
+    "soy",
+    "poultry",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -2232,9 +2263,7 @@
    "absentChecked": [
     "vanilla_extract"
    ],
-   "claims": [
-    "soy_free"
-   ],
+   "claims": [],
    "search": {
     "term": "sesame balls",
     "alt": [

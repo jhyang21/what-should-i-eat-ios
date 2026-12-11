@@ -61,16 +61,18 @@
     "pine_nut"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "poultry",
+    "pork"
+   ],
    "equipment": [
     "grill"
    ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "egg_free"
-   ],
+   "claims": [],
    "search": {
     "term": "galbi",
     "alt": [
@@ -87,10 +89,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "samgyeopsal",
@@ -145,7 +144,12 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "poultry",
+    "beef"
+   ],
    "equipment": [
     "grill"
    ],
@@ -155,8 +159,6 @@
     "mirin"
    ],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "nut_free"
    ],
    "search": {
@@ -175,10 +177,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "bulgogi",
@@ -238,18 +237,18 @@
     "mirin"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "equipment": [
-    "grill"
+   "crossContact": [
+    "dairy",
+    "egg",
+    "poultry",
+    "pork"
    ],
-   "crossContactChecked": [
+   "equipment": [
     "grill"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "nut_free"
    ],
    "search": {
@@ -426,7 +425,10 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
    "equipment": [
     "fryer"
@@ -780,7 +782,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "poultry"
    ],
    "equipment": [
     "wok"
@@ -869,7 +872,10 @@
     "spam"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry",
+    "beef"
+   ],
    "equipment": [
     "wok"
    ],
@@ -893,10 +899,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "naengmyeon",
@@ -1500,7 +1503,8 @@
    "crossContact": [
     "dairy",
     "fish",
-    "shellfish"
+    "shellfish",
+    "poultry"
    ],
    "equipment": [
     "fryer"
