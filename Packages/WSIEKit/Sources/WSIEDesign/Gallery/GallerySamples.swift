@@ -74,6 +74,12 @@ nonisolated enum WSIEGallerySample {
         WSIEChipItem(id: "openNow", title: "Open now", isSelected: true),
         WSIEChipItem(id: "cheaper", title: "Cheaper", isSelected: false),
     ]
+
+    /// A label longer than the small phone's row at AX3, beside a short one.
+    static let longChips = [
+        WSIEChipItem(id: "short", title: "Closer"),
+        WSIEChipItem(id: "long", title: "Takes reservations for large groups tonight", isSelected: true),
+    ]
 }
 
 #endif

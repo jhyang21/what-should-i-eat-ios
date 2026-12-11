@@ -182,6 +182,11 @@ struct WSIEGalleryChipsPage: View {
                 WSIEChipRow(label: "Places", items: Array(WSIEGallerySample.refineChips.prefix(2))) { _ in }
                     .padding(.horizontal, -WSIESize.screenMargin)
             }
+            // At AX3 the long chip takes its own line and wraps between words.
+            WSIEGallerySection(title: "Long chip label") {
+                WSIEChipRow(label: "Long", items: WSIEGallerySample.longChips) { _ in }
+                    .padding(.horizontal, -WSIESize.screenMargin)
+            }
         }
     }
 }
@@ -317,14 +322,14 @@ struct WSIEGalleryRevealPage: View {
     }
 
     private func beats(_ plan: WSIERevealTimeline, title: String) -> some View {
-        let lines = plan.beats.map { "\($0.event.rawValue) at \($0.time.formatted(.number.precision(.fractionLength(2)))) s" }
+        let lines = plan.beats.map { "\($0.event.rawValue) at \($0.time.formatted(.number.precision(.fractionLength(2))))\u{00A0}s" }
         let total = plan.totalDuration.formatted(.number.precision(.fractionLength(2)))
         return VStack(alignment: .leading, spacing: WSIESpace.s1) {
             Text(title)
                 .wsieText(WSIEType.headline)
             Text(lines.joined(separator: "\n"))
                 .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-            Text("Done after \(total) s")
+            Text("Done after \(total)\u{00A0}s")
                 .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
@@ -362,7 +367,7 @@ struct WSIEGalleryPlacesPage: View {
             WSIEGallerySection(title: "Apple Maps source") {
                 WSIESourceHeader("From Apple Maps")
                 WSIEPlaceRow(
-                    number: 1, name: "Corner Noodle House", meta: "0.5 mi · 10 min walk",
+                    number: 1, name: "Corner Noodle House", meta: "0.5\u{00A0}mi · 10\u{00A0}min walk",
                     isNearest: true, directionsLabel: "Directions to Corner Noodle House", onDirections: {}
                 ) { EmptyView() }
             }
@@ -392,20 +397,20 @@ struct WSIEGalleryPlaceRows: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             WSIEPlaceRow(
-                number: 1, name: "Thai Basil Kitchen", meta: "0.3 mi · 6 min walk · $$",
+                number: 1, name: "Thai Basil Kitchen", meta: "0.3\u{00A0}mi · 6\u{00A0}min walk · $$",
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
                 isNearest: true, directionsLabel: "Directions to Thai Basil Kitchen", onDirections: {}
             ) { rating("128 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
-                number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8 mi · 4 min drive · $",
+                number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8\u{00A0}mi · 4\u{00A0}min drive · $",
                 metaAccessibilityLabel: "0.8 miles, 4 minute drive, inexpensive",
                 isNearest: false, directionsLabel: "Directions to Siam Street Food and Noodle Bar on the Corner", onDirections: {},
                 save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
             ) { rating("42 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
-                number: 3, name: "Lotus Thai", meta: "1.1 mi · 5 min drive · $$$",
+                number: 3, name: "Lotus Thai", meta: "1.1\u{00A0}mi · 5\u{00A0}min drive · $$$",
                 closedLabel: "Closed now",
                 isNearest: false, directionsLabel: "Directions to Lotus Thai", onDirections: {}
             ) { rating("9 reviews") }

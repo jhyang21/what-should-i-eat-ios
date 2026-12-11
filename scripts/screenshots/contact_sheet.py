@@ -29,12 +29,13 @@ MISSING_COLOR = (220, 214, 204)
 
 
 def scan(shots):
-    """{config: {state: [png paths in screen order]}} and the audit logs."""
+    """{config: {state: [png paths in screen order]}}, the failing audit logs
+    and the report-only audit logs (AuditPolicy.swift)."""
     configs = sorted(
         (p for p in shots.iterdir() if p.is_dir()),
         key=lambda p: (CONFIG_ORDER.index(p.name) if p.name in CONFIG_ORDER else len(CONFIG_ORDER), p.name),
     )
-    table, audits = {}, {}
+    table, audits, reported = {}, {}, {}
     for folder in configs:
         states = {}
         for png in sorted(folder.glob("*.png")):
@@ -46,19 +47,23 @@ def scan(shots):
             log.name[: -len(".audit.txt")]: log.read_text(encoding="utf-8").strip()
             for log in folder.glob("*.audit.txt")
         }
-    return table, audits
+        reported[folder.name] = {
+            log.name[: -len(".reported.txt")]: log.read_text(encoding="utf-8").strip()
+            for log in folder.glob("*.reported.txt")
+        }
+    return table, audits, reported
 
 
-def audit_result(text):
+def audit_result(text, clean="no issues"):
     """'ok', or the number of issue lines; None when there is no log."""
     if text is None:
         return None
-    if text == "no issues":
+    if text == clean:
         return "ok"
     return str(len([line for line in text.splitlines() if line.strip()]))
 
 
-def summarize(table, audits):
+def summarize(table, audits, reported):
     """Markdown summary and the list of problems."""
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
@@ -66,7 +71,8 @@ def summarize(table, audits):
     lines = [
         "## Screenshot tour",
         "",
-        "Screens per state and accessibility audit issues (ok = none). Contact sheets are in the `contact-sheets` artifact.",
+        "Screens per state, failing accessibility audit issues (ok = none) and report-only findings, "
+        "which never fail the tour (UITests/AuditPolicy.swift). Contact sheets are in the `contact-sheets` artifact.",
         "",
         "| State | " + " | ".join(configs) + " |",
         "|---|" + "---|" * len(configs),
@@ -82,7 +88,11 @@ def summarize(table, audits):
                 problems.append(f"{config}: no audit log for {state}")
             elif result != "ok":
                 problems.append(f"{config}: {result} audit issue(s) on {state}")
-            cells.append(f"{screens} screens, audit {result or 'missing'}")
+            cell = f"{screens} screens, audit {result or 'missing'}"
+            noted = audit_result(reported[config].get(state), clean="none")
+            if noted not in (None, "ok"):
+                cell += f", {noted} reported"
+            cells.append(cell)
         lines.append(f"| {state} | " + " | ".join(cells) + " |")
     lines.append("")
     if problems:
@@ -133,11 +143,11 @@ def main():
         print(f"error: {shots} is not a folder", file=sys.stderr)
         return 1
     out.mkdir(parents=True, exist_ok=True)
-    table, audits = scan(shots)
+    table, audits, reported = scan(shots)
     if not table:
         print(f"error: no configuration folders in {shots}", file=sys.stderr)
         return 1
-    summary, problems = summarize(table, audits)
+    summary, problems = summarize(table, audits, reported)
     states = sorted({state for per_config in table.values() for state in per_config})
     for state in states:
         sheet(state, table).save(out / f"contact-{state}.png", optimize=True)

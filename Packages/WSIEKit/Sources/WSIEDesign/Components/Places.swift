@@ -7,8 +7,9 @@ import SwiftUI
 /// every size, so the name column keeps its width; at accessibility sizes the
 /// two buttons stack in that trailing column.
 public struct WSIEPlaceRow<Rating: View>: View {
-    /// Name and meta wrap to at most this many lines (DesignDoc.md, Place
-    /// row): the name then ends in an ellipsis, and VoiceOver still reads it whole.
+    /// At default text sizes name and meta wrap to at most this many lines
+    /// (DesignDoc.md, Place row): the name then ends in an ellipsis, and
+    /// VoiceOver still reads it whole. At accessibility sizes they wrap in full.
     private static var maxTextLines: Int { 2 }
 
     private let number: Int
@@ -59,13 +60,12 @@ public struct WSIEPlaceRow<Rating: View>: View {
             VStack(alignment: .leading, spacing: WSIESpace.s1) {
                 Text(name)
                     .wsieText(WSIEType.headline)
-                    .lineLimit(Self.maxTextLines)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .wsieLineLimit(Self.maxTextLines)
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier(WSIEPlaceRowID.name)
                 Text(meta)
                     .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                    .lineLimit(Self.maxTextLines)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .wsieLineLimit(Self.maxTextLines)
                     .accessibilityLabel(metaAccessibilityLabel ?? meta)
                 if let closedLabel {
                     HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
@@ -93,6 +93,12 @@ public struct WSIEPlaceRow<Rating: View>: View {
         .padding(.vertical, WSIESpace.s3)
         .accessibilityElement(children: .contain)
     }
+}
+
+/// Accessibility identifiers on a place row. The tour's clipped-text
+/// waivers name the place name by this (UITests/AuditWaivers.json).
+public nonisolated enum WSIEPlaceRowID {
+    public static let name = "place.row.name"
 }
 
 /// What the bookmark on a place row shows and does.
@@ -180,7 +186,7 @@ public struct WSIEPlaceRowSkeleton: View {
                     block(WSIEType.callout, words: "00")
                     VStack(alignment: .leading, spacing: WSIESpace.s1) {
                         block(WSIEType.headline, words: "A place to eat")
-                        block(WSIEType.footnote, words: "0.0 mi · 0 min walk · $$")
+                        block(WSIEType.footnote, words: "0.0\u{00A0}mi · 0\u{00A0}min walk · $$")
                     }
                     Spacer(minLength: 0)
                 }
@@ -194,7 +200,7 @@ public struct WSIEPlaceRowSkeleton: View {
     /// A block the size of `words` in `style`, so it scales with Dynamic Type.
     private func block(_ style: WSIETextStyle, words: String) -> some View {
         Text(verbatim: words)
-            .wsieText(style)
+            .wsieText(style) // design-lint: allow hidden text; it only sizes the block
             .hidden()
             .background(WSIEColor.skeleton, in: Capsule())
     }

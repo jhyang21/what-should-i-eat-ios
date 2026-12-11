@@ -124,7 +124,11 @@ this"; "Closer", "Cheaper", "Open now", "Another place").
 | Working | After a one-shot chip is tapped, its label stays and the result area shows the change; the chip does not spin. |
 
 Chips sit in one horizontal scrolling row with `screenMargin` insets. At
-accessibility sizes they wrap instead (section 6). VoiceOver: each chip is
+accessibility sizes they wrap instead (section 6). A chip label never
+breaks inside a word: when a chip is wider than the row, it takes the row
+and its label wraps between words. `WSIEFlowLayout` holds this rule, so no
+screen sets it; a chip group gets the whole row width, and anything beside
+it goes above or below it at accessibility sizes. VoiceOver: each chip is
 a button; toggle chips add the `.isSelected` trait.
 
 ### Answer card (question screen)
@@ -194,9 +198,11 @@ Directions is primary; others are secondary.
 
 Every row in a list has this one layout at every size, so the name column
 keeps its width; at accessibility sizes the bookmark and Directions stack
-in the trailing column. The name wraps to two lines at most, never breaking
-inside a word, then ends in an ellipsis; VoiceOver reads it whole. The meta
-line wraps to a second line rather than cut a figure in half.
+in the trailing column. At default sizes the name wraps to two lines at
+most, never breaking inside a word, then ends in an ellipsis; VoiceOver
+reads it whole. At accessibility sizes it wraps to as many lines as it
+needs. The meta line follows the same rule, and a figure never splits from
+its unit (section 6).
 
 | State | Look |
 |---|---|
@@ -369,10 +375,19 @@ Haptics setting turns them all off; there is no in-app switch.
   between targets is at least `s2` (8 pt).
 - All text uses `WSIEType`, so it scales with Dynamic Type. Never set a fixed
   frame height on anything with text; use `minHeight`.
-- Never truncate a dish name or diet note. Let them wrap. A place name
-  wraps to two lines, then ends in an ellipsis (section 2, Place row); its
-  full text stays the accessibility label. The meta line of a place row
-  wraps to two lines, with the words in full in the accessibility label.
+- Never truncate a dish name or diet note. Let them wrap. At default sizes
+  a place name and the meta line of a place row wrap to two lines, then end
+  in an ellipsis at a word break where the system allows (section 2, Place
+  row); the full text stays the accessibility label.
+- At accessibility sizes nothing truncates: every text wraps to as many
+  lines as it needs. Limit lines only with `.wsieLineLimit(n)`, which caps
+  at default sizes and lifts the cap at accessibility sizes; the design
+  lint refuses `.lineLimit` and `.truncationMode` outside `Typography.swift`.
+- A figure never splits from its unit: join them with a non-breaking space
+  (`\u{00A0}`), so "6 min walk" breaks only before "6". The lint fails on a
+  figure and a unit joined by a plain space in copy.
+- No chip or button label breaks inside a word. At large sizes a chip takes
+  the row and its group wraps (section 2, Chip).
 - Support every size through AX3 with a real layout, not just bigger text.
   When `dynamicTypeSize.isAccessibilitySize` is true:
   - Answer card pairs stack vertically; their glyphs drop to `glyphInline`.
@@ -422,21 +437,38 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
 
 ## 9. Accessibility checklist per state
 
-- Passes `performAccessibilityAudit()` in the tour. Fix in a component
-  every finding that names an element: contrast, clipped text, text that
-  does not scale (only fixed-size art may be exempt), "potentially
-  inaccessible text". What cannot be fixed there goes in one data file,
-  `UITests/AuditWaivers.json`, never in code comments. Each entry gives the
-  audit type, the tour states, the element's label (or "none named"), the
-  configurations if not all, the reason, the owner, and the condition that
-  removes it. The tour fails on a finding no entry names and on an entry
-  that matched nothing in its run. The lint checks the fields and fails
-  past 10 entries; a longer list goes to the design owner first.
+- Passes `performAccessibilityAudit` in the tour under the audit policy,
+  which is data in `UITests/AuditPolicy.swift`, not a waiver per finding:
+  - **Failing types:** clipped text, element description, hit region,
+    traits, Dynamic Type, and element detection ("potentially inaccessible
+    text"). Fix each finding in a component. A finding with no element is
+    traced to its elements and fixed, or taken to the design owner; never
+    excluded blind.
+  - **Contrast is report-only.** Our own math gates contrast (next item).
+    The audit's contrast check samples pixels at a scroll position it picks,
+    flags pairs we compute at 7 to 15:1, and changes between runs. Its
+    findings are saved per state as `<state>.reported.txt` and counted in
+    the run summary, but do not fail the tour. Owner: design module. It
+    goes back to failing after two consecutive tour runs whose contrast
+    findings match each other and name no pair above its threshold.
+  - **Clipped-text waivers** live in one data file,
+    `UITests/AuditWaivers.json`, never in code comments, and only for an
+    element that truncates by design at default sizes (a place name at two
+    lines). Each entry gives the element's accessibility identifier, the
+    tour configurations (default text sizes only; nothing truncates at
+    accessibility sizes) and the reason. The tour fails on a clipped-text
+    finding no entry names, and, in a full run, on an entry that matched
+    nothing in a listed configuration. The lint checks the fields, that a view sets the
+    identifier, and fails past 10 entries; a longer list goes to the design
+    owner first.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the
   colors around it, not only the page. Skeleton rows (`shape`) need
-  1.25:1: they carry no information, but must be seen.
+  1.25:1: they carry no information, but must be seen. The design lint
+  makes this math a gate: it fails on any color pair a view draws that
+  `tokens.json` does not declare (section 10). Do not change a token to
+  please the audit's contrast report; change it only when our math fails.
   Placemats are decorative (1.7-3.2:1 against the page); never put text on
   a placemat.
 - Glyphs are hidden from VoiceOver; the dish or cuisine name is always
@@ -461,7 +493,14 @@ These rules are enforced by checks, not by review.
 - **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
   generated files), WSIEFeatures and `App/`. It fails on:
   - colors built from numbers, color literals, asset or system colors;
-  - any `.font` or built font outside `Typography.swift`;
+  - any `.font` or built font outside `Typography.swift`, and any
+    `.lineLimit` or `.truncationMode` there too (section 6);
+  - a color pair `tokens.json` does not declare: text in a color on the
+    page grounds (`contrastGrounds.page`) or on a fill around it, a
+    `.background` or `.fill` a pair does not name the view in (`views`), or
+    a stroke that is not an edge in `contrastEdges` or a decorative ground;
+    and a `views` claim the view no longer draws;
+  - a figure and its unit joined by a plain space in copy (section 6);
   - numbers other than 0 and 1 in size, spacing, radius, offset, opacity,
     duration and similar arguments;
   - `withAnimation`, named animation curves and any Reduce Motion read
@@ -480,7 +519,12 @@ These rules are enforced by checks, not by review.
   if a gallery name is in the app.
 - **Tour.** `UITests/TourRegistry.swift` lists one line per state. The tour
   launches each state, saves a PNG and the accessibility tree, and runs
-  `performAccessibilityAudit()` against the waiver list (section 9). It
+  `performAccessibilityAudit` once per audit type under the audit policy
+  (section 9), saving `<state>.audit.txt` (failing findings) and
+  `<state>.reported.txt` (report-only and waived findings). One call per
+  type, because a single call for every type timed out on the longest page
+  (screenshots run 48714540114) while each type alone takes under 6 s
+  (run 48719310864). It
   scrolls each page until a drag leaves the `tour.end` line in place,
   measuring each step from where the screen was shown (the audit can
   scroll the page and leave it moved), then

@@ -12,17 +12,23 @@ Fails (exit 1) when a view file:
     (use WSIEMotion with wsieAnimation or withWSIEAnimation),
   - sets or builds a font outside Typography.swift and the generated tokens
     (use .wsieText, or .wsieStressed for a bold run inside a line),
+  - sets a line limit or truncation outside Typography.swift (use
+    .wsieLineLimit, which lifts the limit at accessibility sizes),
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
   - has copy (a string literal) that makes a diet claim: "safe", "free
-    from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety),
+    from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), or
+    joins a figure to its unit with a plain space ("6 min"; use U+00A0),
   - is a gallery file with a line of code outside a `#if DEBUG` block, or
     names a gallery symbol outside a `#if DEBUG` block, so no gallery code
     reaches Release,
 
-and when the screenshot tour misses a gallery page, its copied identifiers
-drift from the app's, or an audit waiver (UITests/AuditWaivers.json) lacks
-a field, names an unknown audit type, state or configuration, or the list
-grows past MAX_WAIVERS.
+and when a view draws a color pair that design/tokens.json does not declare
+(so gen_tokens.py's contrast math covers every pair that ships; see
+check_color_pairs), when the screenshot tour misses a gallery page or its
+copied identifiers drift from the app's, or when a clipped-text waiver
+(UITests/AuditWaivers.json) lacks a field, names an identifier no view sets,
+names an unknown configuration or one at an accessibility text size, or the
+list grows past MAX_WAIVERS.
 
 Scanned: Swift files in WSIEDesign (not *.generated.swift), WSIEFeatures and
 App/. String literals and comments are blanked for the code rules, so copy
@@ -49,9 +55,9 @@ GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = SOURCES / "WSIEDesign" / "Components" / "States.swift"
 AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
-AUDIT_WAIVERS_SWIFT = ROOT / "UITests" / "AuditWaivers.swift"
 SCREENSHOTS_WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
-WAIVER_FIELDS = ("audit", "states", "element", "reason", "owner", "removeWhen")
+TOKENS = ROOT / "design" / "tokens.json"
+WAIVER_FIELDS = ("identifier", "configs", "reason")
 # The design owner reviews the list once it passes this many entries
 # (DesignDoc.md, section 9). Raise it only with that review on record.
 MAX_WAIVERS = 10
@@ -66,6 +72,8 @@ SYSTEM_COLORS = (
 
 # Only Typography.swift may do this (the generated tokens are not scanned).
 FONT_OUTSIDE_TYPOGRAPHY = "font set outside Typography.swift; use .wsieText or .wsieStressed"
+LINES_OUTSIDE_TYPOGRAPHY = "line limit set outside Typography.swift; use .wsieLineLimit, which lifts it at accessibility sizes"
+TYPOGRAPHY_ONLY = {FONT_OUTSIDE_TYPOGRAPHY, LINES_OUTSIDE_TYPOGRAPHY}
 
 # (pattern, message). Run on text with strings and comments blanked.
 FORBIDDEN = [
@@ -84,7 +92,13 @@ FORBIDDEN = [
     # Weight, design and width changes skip the Bold Text face swap too.
     (re.compile(r"\.(?:fontWeight|fontDesign|fontWidth|bold|italic)\s*\("), FONT_OUTSIDE_TYPOGRAPHY),
     (re.compile(r"\bUIFont\s*\.\s*(?:systemFont|boldSystemFont)\b"), "system font; use .wsieText"),
+    # A line cap must lift at accessibility sizes (DesignDoc.md, section 6).
+    (re.compile(r"\.(?:lineLimit|truncationMode)\s*\("), LINES_OUTSIDE_TYPOGRAPHY),
 ]
+
+# Run on string literal contents only. A figure and its unit joined by a
+# plain space can break apart at the end of a line (DesignDoc.md, section 6).
+SPLIT_UNIT = re.compile(r"(?:\d|\))[ ](?:mi|km|m|ft|min|mins|h|hr|hrs|s|ms)\b")
 
 # Run on string literal contents only. Diet lines come from catalogue data
 # and always say "typical recipe; confirm with the restaurant".
@@ -230,7 +244,7 @@ def lint_file(path):
             problems.append((line_no, message))
 
     for pattern, message in FORBIDDEN:
-        if message == FONT_OUTSIDE_TYPOGRAPHY and path == TYPOGRAPHY_FILE:
+        if message in TYPOGRAPHY_ONLY and path == TYPOGRAPHY_FILE:
             continue
         for match in pattern.finditer(code):
             report(match.start(), message)
@@ -250,6 +264,9 @@ def lint_file(path):
         for claim in DIET_CLAIM.finditer(text):
             report(start + claim.start(), f"diet claim \"{claim.group(0)}\" in copy; diet lines come from the catalogue "
                           "and say \"typical recipe; confirm with the restaurant\"")
+        for split in SPLIT_UNIT.finditer(text):
+            report(start + split.start(), f"figure and unit \"{split.group(0)}\" joined by a plain space; "
+                                          "use a non-breaking space (\\u{00A0}) so they stay on one line")
 
     if GALLERY_DIR in path.parents:
         problems.extend(check_debug_wrap(code))
@@ -323,46 +340,263 @@ def check_tour():
     return problems
 
 
-def tour_state_names(registry):
-    names = re.findall(r"\bname:\s*\"([\w-]+)\"", registry)
-    return set(names) | {f"gallery-{page}" for page in re.findall(r"\.gallery\(\s*\"(\w+)\"", registry)}
+def tour_configs():
+    """{config: True when it runs at an accessibility text size} from the
+    screenshots.yml matrix."""
+    rows = re.findall(r"\bconfig:\s*([\w-]+)[^}\n]*?\btext_size:\s*\"?(\w*)", SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8"))
+    return {config: "Accessibility" in size for config, size in rows}
 
 
-def check_waivers(waivers=None):
-    """Every audit waiver has the fields DesignDoc.md section 9 asks for and
-    names only audit types, tour states and configurations that exist."""
+def view_identifiers():
+    """Every string literal in the scanned Swift files: the identifiers a
+    view can set."""
+    found = set()
+    for path in swift_files():
+        strings = []
+        blank_strings_and_comments(path.read_text(encoding="utf-8"), strings)
+        found.update(text for _, text in strings)
+    return found
+
+
+def check_waivers(waivers=None, identifiers=None):
+    """Every clipped-text waiver has the fields DesignDoc.md section 9 asks
+    for, names an identifier a view sets, and lists only configurations that
+    exist and run at default text sizes."""
     if waivers is None:
         waivers = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["waivers"]
-    audits = set(re.findall(r"\(\"(\w+)\",\s*\.\w+\)", AUDIT_WAIVERS_SWIFT.read_text(encoding="utf-8")))
-    states = tour_state_names(TOUR_REGISTRY.read_text(encoding="utf-8"))
-    configs = set(re.findall(r"\bconfig:\s*([\w-]+)", SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8")))
+    if identifiers is None:
+        identifiers = view_identifiers()
+    configs = tour_configs()
     where = "AuditWaivers.json"
     problems = []
     if len(waivers) > MAX_WAIVERS:
         problems.append(f"{where}: {len(waivers)} waivers, more than {MAX_WAIVERS}; send the list for design review")
     seen = set()
     for number, waiver in enumerate(waivers, 1):
+        unknown = sorted(set(waiver) - set(WAIVER_FIELDS))
+        if unknown:
+            problems.append(f"{where}: waiver {number} has unknown field {', '.join(unknown)}; only textClipped "
+                            "findings can be waived, keyed by identifier and configs")
         missing = [field for field in WAIVER_FIELDS if not waiver.get(field)]
         if missing:
+            # An empty configs list would apply nowhere and never be reported unused.
             problems.append(f"{where}: waiver {number} has no {', '.join(missing)}")
             continue
-        if waiver["audit"] not in audits:
-            problems.append(f"{where}: waiver {number} names audit '{waiver['audit']}'; use one of {sorted(audits)}")
-        if waiver["states"] != ["*"]:
-            for state in waiver["states"]:
-                if state not in states:
-                    problems.append(f"{where}: waiver {number} names tour state '{state}', which TourRegistry.swift lacks")
-        if waiver.get("configs") == []:
-            # The tour would apply it nowhere and never report it unused.
-            problems.append(f"{where}: waiver {number} has an empty configs list; leave configs out for every configuration")
-        for config in waiver.get("configs") or []:
+        if waiver["identifier"] not in identifiers:
+            problems.append(f"{where}: waiver {number} names identifier '{waiver['identifier']}', which no view sets")
+        for config in waiver["configs"]:
             if config not in configs:
                 problems.append(f"{where}: waiver {number} names configuration '{config}', which screenshots.yml lacks")
-        key = (waiver["audit"], waiver["element"], tuple(waiver["states"]), tuple(waiver.get("configs") or []))
-        if key in seen:
-            problems.append(f"{where}: waiver {number} repeats an earlier entry")
-        seen.add(key)
+            elif configs[config]:
+                problems.append(f"{where}: waiver {number} names {config}, an accessibility text size; "
+                                "nothing truncates there, so fix the view")
+            key = (waiver["identifier"], config)
+            if key in seen:
+                problems.append(f"{where}: waiver {number} repeats {waiver['identifier']} in {config}")
+            seen.add(key)
     return problems
+
+
+# ---------------------------------------------------------------- color pairs
+
+COLOR_TOKEN = re.compile(r"\bWSIEColor\s*\.\s*(\w+)")
+COLOR_VIEW = re.compile(r"\{?\s*WSIEColor\s*\.\s*\w+\s*\}?")
+STRUCT = re.compile(r"\bstruct\s+(\w+)[^{]*\{")
+# The call a color sits in says what the color does there.
+FILL_CALLS = {"background", "fill", "presentationBackground"}
+EDGE_CALLS = {"strokeBorder", "stroke", "overlay"}
+MARK_CALLS = {"WSIESymbol", "tint"}
+TEXT_CALL = re.compile(r"\.wsieText\s*\(")
+PRESS_STYLE = re.compile(r"\bWSIEPressStyle\s*\(")
+PRESS_FILE = SOURCES / "WSIEDesign" / "Components" / "PressStyle.swift"
+# Draws the pressable surfaces; their fills count where WSIEPressStyle is used.
+PRESS_BODY = "WSIEPressBody"
+# The pair kinds that cover each use: text needs a text pair; a symbol or
+# spinner (mark) a UI pair or better. Fills and edges are checked apart.
+COVERS = {"text": {"text"}, "mark": {"text", "ui"}}
+
+
+def enclosing_call(code, index):
+    """The name before the innermost open parenthesis around `index`, or ''."""
+    depth = 0
+    i = index - 1
+    while i >= 0:
+        ch = code[i]
+        if ch in ")]}":
+            depth += 1
+        elif ch in "([{":
+            if depth == 0:
+                if ch != "(":
+                    return ""
+                name = re.search(r"(\w+)\s*$", code[:i])
+                return name.group(1) if name else ""
+            depth -= 1
+        i -= 1
+    return ""
+
+
+def scopes(code):
+    """(name, start, end) for each struct body, innermost found by span."""
+    found = []
+    for match in STRUCT.finditer(code):
+        start = match.end() - 1
+        depth, i = 0, start
+        while i < len(code):
+            if code[i] == "{":
+                depth += 1
+            elif code[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        found.append((match.group(1), start, i))
+    return found
+
+
+def scope_of(found, index, fallback):
+    inside = [s for s in found if s[1] <= index <= s[2]]
+    return min(inside, key=lambda s: s[2] - s[1])[0] if inside else fallback
+
+
+def press_surfaces(code):
+    """{surface case: fill roles} from WSIEPressBody's `background`, or None
+    when the file no longer has the shape this reads, so the check fails
+    instead of dropping the press fills without a word."""
+    body = re.search(r"private var background\b(.*?)\n    }\n", code, re.S)
+    resting = re.search(r"private var restingFill\b(.*?)\n    }\n", code, re.S)
+    if not body or not resting:
+        return None
+    resting_roles = COLOR_TOKEN.findall(resting.group(1))
+    surfaces = {}
+    parts = re.split(r"\bcase\s+\.(\w+)", body.group(1))
+    for name, text in zip(parts[1::2], parts[2::2]):
+        roles = [m.group(1) for m in COLOR_TOKEN.finditer(text) if enclosing_call(text, m.start()) in FILL_CALLS]
+        if "restingFill" in text:
+            roles += resting_roles
+        surfaces[name] = set(roles)
+    return surfaces
+
+
+def color_uses(path, surfaces):
+    """[(scope, role, use, line)] where use is text, mark, fill or edge."""
+    raw = path.read_text(encoding="utf-8")
+    code = blank_strings_and_comments(raw)
+    raw_lines = raw.splitlines()
+    found = scopes(code)
+    fallback = f"<{path.name}>"
+    uses = []
+
+    def add(index, role, use):
+        line_no = line_of(code, index)
+        if ALLOW.search(raw_lines[line_no - 1] if line_no - 1 < len(raw_lines) else ""):
+            return
+        scope = scope_of(found, index, fallback)
+        if scope != PRESS_BODY:
+            uses.append((scope, role, use, line_no))
+
+    code_lines = code.split("\n")
+    for match in COLOR_TOKEN.finditer(code):
+        call = enclosing_call(code, match.start())
+        # A color alone on its line is a view: it fills the space it is given.
+        alone = COLOR_VIEW.fullmatch(code_lines[line_of(code, match.start()) - 1].strip())
+        use = ("fill" if call in FILL_CALLS or alone else "edge" if call in EDGE_CALLS
+               else "mark" if call in MARK_CALLS else "text")
+        add(match.start(), match.group(1), use)
+    for match in TEXT_CALL.finditer(code):
+        if "color:" not in argument_after(code, match.end(), whole_call=True):
+            add(match.start(), "textPrimary", "text")
+    for match in PRESS_STYLE.finditer(code):
+        argument = argument_after(code, match.end(), whole_call=True)
+        for name in re.findall(r"\.(\w+)", argument):
+            for role in sorted(surfaces.get(name, ())):
+                add(match.start(), role, "fill")
+    return uses
+
+
+def check_color_pairs(tokens=None, files=None):
+    """Every color a view draws is a declared pair (tokens.json), so the
+    contrast math in gen_tokens.py covers what ships:
+
+      - text and symbols in a view with no fill of its own beyond the page
+        grounds must be declared on every page ground;
+      - a view that draws its own non-page fill (a pin, a diet box, a primary
+        button) names itself in the `views` of each pair it draws, and every
+        such fill is in one of those pairs;
+      - an edge is an edge in contrastEdges or a decorative color;
+      - every `views` entry is a view that still draws that pair."""
+    if tokens is None:
+        tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
+    if files is None:
+        files = list(swift_files())
+    roles = set(tokens["color"]["light"])
+    grounds = tokens["contrastGrounds"]
+    page = set(grounds["page"])
+    decorative = {entry["color"] for entry in grounds["decorative"]}
+    edges = {edge["edge"] for edge in tokens["contrastEdges"]["edges"]}
+    # gen_tokens.py checks each edge against its fills and surroundings as
+    # UI pairs, so a symbol in an edge color on those grounds is covered too.
+    pairs = tokens["contrastPairs"] + [
+        {"fg": edge["edge"], "bg": bg, "kind": "ui"}
+        for edge in tokens["contrastEdges"]["edges"] for bg in [*edge["fills"], *edge["around"]]
+    ]
+    problems = []
+    surfaces = press_surfaces(blank_strings_and_comments(PRESS_FILE.read_text(encoding="utf-8")))
+    if not surfaces:
+        problems.append(f"{PRESS_FILE.name}: no `background` switch or `restingFill` found; "
+                        "update press_surfaces in lint_design.py so press fills stay checked")
+        surfaces = {}
+
+    views = {}
+    for path in files:
+        where = path.relative_to(ROOT).as_posix() if ROOT in path.parents else path.name
+        for scope, role, use, line_no in color_uses(path, surfaces):
+            if role in roles:
+                views.setdefault(scope, []).append((role, use, f"{where}:{line_no}"))
+
+    def kinds(fg, bg, claimed_by=None):
+        return {p["kind"] for p in pairs if p["fg"] == fg and p["bg"] == bg
+                and (claimed_by is None or claimed_by in p.get("views", []))}
+
+    for scope, used in sorted(views.items()):
+        fills = {role for role, use, _ in used if use == "fill"}
+        own = fills - page - decorative
+        claims = [p for p in pairs if scope in p.get("views", [])]
+        claimed_fg = {p["fg"] for p in claims}
+        for role, use, where in used:
+            if use == "edge":
+                if role not in edges and role not in decorative:
+                    problems.append(f"{where}: {role} drawn as an edge; add it to contrastEdges")
+                continue
+            if use == "fill":
+                if role in page or role in decorative:
+                    continue
+                if not any(p["bg"] == role or p["fg"] == role for p in claims):
+                    problems.append(f"{where}: {scope} fills with {role} but names no pair on it; "
+                                    f"add {scope} to the views of a contrastPairs entry")
+                continue
+            need = COVERS[use]
+            if role in claimed_fg:
+                if not any(kinds(role, bg, scope) & need for bg in fills | page):
+                    problems.append(f"{where}: {scope} claims {role} only on grounds it does not draw on, "
+                                    f"or with a pair too weak for {use}")
+                continue
+            if own:
+                problems.append(f"{where}: {scope} draws {role} {use} and fills {', '.join(sorted(own))}; "
+                                f"name the pair it sits on with views: [\"{scope}\"]")
+                continue
+            missing = [bg for bg in sorted(page) if not kinds(role, bg) & need]
+            if missing:
+                problems.append(f"{where}: {role} {use} on the page grounds needs a {'/'.join(sorted(need))} pair "
+                                f"on {', '.join(missing)}")
+        drawn = {role for role, use, _ in used if use != "edge"}
+        for pair in claims:
+            if pair["fg"] not in drawn or (pair["bg"] not in fills and pair["bg"] not in page):
+                problems.append(f"tokens.json: {pair['fg']} on {pair['bg']} names {scope}, which no longer draws it")
+    for pair in pairs:
+        for scope in pair.get("views", []):
+            if scope not in views:
+                problems.append(f"tokens.json: {pair['fg']} on {pair['bg']} names {scope}, which draws no color")
+    return sorted(set(problems))
 
 
 def main():
@@ -372,13 +606,13 @@ def main():
         for line_no, message in lint_file(path):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_tour(), *check_waivers()]:
+    for message in [*check_tour(), *check_waivers(), *check_color_pairs(files=files)]:
         print(message)
         failures += 1
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every gallery page is on the tour; audit waivers well formed")
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers well formed")
     return 0
 
 

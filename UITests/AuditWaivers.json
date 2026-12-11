@@ -1,4 +1,10 @@
 {
-  "_rule": "Accessibility audit findings the screenshot tour accepts (DesignDoc.md, section 9). Fix in a component anything that names an element; list here only what cannot be fixed there. Each entry: audit (a type name from UITests/AuditWaivers.swift), states (tour state names, or [\"*\"]), element (its label, or \"none named\"), optional configs, reason, owner, removeWhen. The tour fails on a finding no entry names and on an entry that matched nothing in its run. scripts/lint_design.py checks the fields.",
-  "waivers": []
+  "_rule": "textClipped findings the screenshot tour accepts, on elements that truncate by design at default text sizes (DesignDoc.md, section 9). No other audit type can be waived; the audit policy is UITests/AuditPolicy.swift. Each entry: identifier (the element's accessibility identifier), configs (tour configurations at default text sizes, never small-ax3), reason. The tour fails on a textClipped finding no entry names and, in a full run, on an entry that matched nothing in a listed configuration. scripts/lint_design.py checks the fields.",
+  "waivers": [
+    {
+      "identifier": "place.row.name",
+      "configs": ["large-light", "large-dark", "small-default"],
+      "reason": "A place name stops at two lines with an ellipsis at default text sizes, so every row in the list keeps one height (DesignDoc.md, Place row); VoiceOver reads it whole, and at accessibility sizes it wraps in full."
+    }
+  ]
 }

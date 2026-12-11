@@ -57,6 +57,10 @@ class Flags(unittest.TestCase):
         'Text("Allergy friendly")',
         "let v = WSIEComponentGallery(route: r)",
         "#if DEBUG\n#else\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
+        "x.lineLimit(2)",
+        "x.truncationMode(.middle)",
+        'Text("0.3 mi · 6 min walk")',
+        'Text("Done after \\(total) s")',
     ]
 
     def test_each_case_is_flagged(self):
@@ -82,7 +86,9 @@ class Passes(unittest.TestCase):
         'Text("Ready in 30 minutes, serves 2")',
         "// .padding(16) in a comment",
         "ForEach(1...3) { n in WSIEMapPin(number: n) }",
-        "x.lineLimit(2)",
+        "x.wsieLineLimit(2)",
+        'Text("0.3\\u{00A0}mi · 6\\u{00A0}min walk")',
+        'Text("Rated 5 stars by 2 most recent")',
         "x.padding(13) // design-lint: allow matches the system list inset",
         "Text(x).wsieStressed(WSIEType.footnote)",
         "x.safeAreaInset(edge: .bottom) { }",
@@ -204,42 +210,117 @@ class Repository(unittest.TestCase):
 
 
 class Waivers(unittest.TestCase):
-    GOOD = {
-        "audit": "contrast", "states": ["gallery-map"], "element": "none named", "configs": ["large-dark"],
-        "reason": "r", "owner": "o", "removeWhen": "w",
-    }
+    GOOD = {"identifier": "place.row.name", "configs": ["large-dark"], "reason": "r"}
+
+    def check(self, waivers):
+        return lint_design.check_waivers(waivers, identifiers={"place.row.name"})
 
     def test_shipped_waivers_are_well_formed(self):
         self.assertEqual(lint_design.check_waivers(), [])
 
     def test_good_waiver_passes(self):
-        self.assertEqual(lint_design.check_waivers([dict(self.GOOD)]), [])
-        self.assertEqual(lint_design.check_waivers([dict(self.GOOD, states=["*"])]), [])
+        self.assertEqual(self.check([dict(self.GOOD)]), [])
 
     def test_missing_field_is_caught(self):
         for field in lint_design.WAIVER_FIELDS:
             waiver = dict(self.GOOD)
             del waiver[field]
-            problems = lint_design.check_waivers([waiver])
+            problems = self.check([waiver])
             self.assertTrue(any(field in p for p in problems), (field, problems))
 
+    def test_empty_configs_is_caught(self):
+        problems = self.check([dict(self.GOOD, configs=[])])
+        self.assertTrue(any("no configs" in p for p in problems), problems)
+
     def test_unknown_names_are_caught(self):
-        for key, value in (("audit", "colour"), ("states", ["gallery-nowhere"]), ("configs", ["huge-light"])):
-            problems = lint_design.check_waivers([dict(self.GOOD, **{key: value})])
+        for key, value in (("identifier", "place.nowhere"), ("configs", ["huge-light"])):
+            problems = self.check([dict(self.GOOD, **{key: value})])
             self.assertEqual(len(problems), 1, (key, problems))
 
-    def test_empty_configs_is_caught(self):
-        problems = lint_design.check_waivers([dict(self.GOOD, configs=[])])
-        self.assertTrue(any("empty configs" in p for p in problems), problems)
+    def test_other_audit_types_cannot_be_waived(self):
+        problems = self.check([dict(self.GOOD, audit="contrast")])
+        self.assertTrue(any("only textClipped" in p for p in problems), problems)
+
+    def test_accessibility_size_cannot_be_waived(self):
+        problems = self.check([dict(self.GOOD, configs=["small-ax3"])])
+        self.assertTrue(any("accessibility text size" in p for p in problems), problems)
 
     def test_repeat_is_caught(self):
-        problems = lint_design.check_waivers([dict(self.GOOD), dict(self.GOOD)])
+        problems = self.check([dict(self.GOOD), dict(self.GOOD, configs=["large-light", "large-dark"])])
         self.assertTrue(any("repeats" in p for p in problems), problems)
 
     def test_long_list_goes_to_review(self):
-        waivers = [dict(self.GOOD, element=f"e{n}") for n in range(lint_design.MAX_WAIVERS + 1)]
-        problems = lint_design.check_waivers(waivers)
+        waivers = [dict(self.GOOD) for _ in range(lint_design.MAX_WAIVERS + 1)]
+        problems = self.check(waivers)
         self.assertTrue(any("design review" in p for p in problems), problems)
+
+
+class ColorPairs(unittest.TestCase):
+    """The lint fails a view that draws a color pair tokens.json does not
+    declare, so gen_tokens.py's contrast math covers what ships."""
+
+    TOKENS = {
+        "color": {"light": {r: "#000000" for r in (
+            "background", "surface", "textPrimary", "accentText", "pin", "onPin", "edge", "hairline")}},
+        "contrastGrounds": {"page": ["background", "surface"], "decorative": [{"color": "hairline", "reason": "r"}]},
+        "contrastEdges": {"edges": [{"edge": "edge", "fills": ["surface"], "around": ["background"]}]},
+        "contrastPairs": [
+            {"fg": "textPrimary", "bg": "background", "kind": "text"},
+            {"fg": "textPrimary", "bg": "surface", "kind": "text"},
+            {"fg": "accentText", "bg": "background", "kind": "text"},
+        ],
+    }
+    PIN_CLAIM = {"fg": "onPin", "bg": "pin", "kind": "text", "views": ["Pin"]}
+
+    def check(self, source, claim=False):
+        tokens = dict(self.TOKENS, contrastPairs=self.TOKENS["contrastPairs"] + ([self.PIN_CLAIM] if claim else []))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "View.swift"
+            path.write_text(source, encoding="utf-8")
+            return lint_design.check_color_pairs(tokens, [path])
+
+    def test_repository_pairs_are_declared(self):
+        self.assertEqual(lint_design.check_color_pairs(), [])
+
+    def test_press_style_shape_is_read(self):
+        code = lint_design.blank_strings_and_comments(lint_design.PRESS_FILE.read_text(encoding="utf-8"))
+        self.assertTrue(lint_design.press_surfaces(code))
+        self.assertIsNone(lint_design.press_surfaces("struct WSIEPressBody {}\n"))
+
+    def test_declared_text_on_the_page_passes(self):
+        self.assertEqual(self.check("struct A: View { var body: some View { Text(x).wsieText(s) } }\n"), [])
+
+    def test_text_missing_a_page_ground_is_caught(self):
+        problems = self.check("struct A: View { var body: some View { Text(x).wsieText(s, color: WSIEColor.accentText) } }\n")
+        self.assertTrue(any("accentText" in p and "surface" in p for p in problems), problems)
+
+    def test_claimed_fill_passes(self):
+        source = ("struct Pin: View { var body: some View {\n"
+                  "Text(n).wsieText(s, color: WSIEColor.onPin).background(WSIEColor.pin, in: Circle()) } }\n")
+        self.assertEqual(self.check(source, claim=True), [])
+
+    def test_unclaimed_fill_is_caught(self):
+        source = ("struct Badge: View { var body: some View {\n"
+                  "Text(n).wsieText(s, color: WSIEColor.onPin).background(WSIEColor.pin, in: Circle()) } }\n")
+        problems = self.check(source)
+        self.assertTrue(any("Badge fills with pin" in p for p in problems), problems)
+
+    def test_undeclared_edge_is_caught(self):
+        problems = self.check("struct A: View { var body: some View { Circle().strokeBorder(WSIEColor.accentText) } }\n")
+        self.assertTrue(any("as an edge" in p for p in problems), problems)
+
+    def test_declared_and_decorative_edges_pass(self):
+        source = ("struct A: View { var body: some View {\n"
+                  "Circle().strokeBorder(WSIEColor.edge).overlay(Circle().stroke(WSIEColor.hairline)) } }\n")
+        self.assertEqual(self.check(source), [])
+
+    def test_stale_claim_is_caught(self):
+        problems = self.check("struct Pin: View { var body: some View { Text(n).wsieText(s) } }\n", claim=True)
+        self.assertTrue(any("no longer draws it" in p for p in problems), problems)
+
+    def test_allow_comment_skips_a_line(self):
+        source = "struct A: View { var body: some View { Text(x).wsieText(s, color: WSIEColor.accentText) // design-lint: allow r\n } }\n"
+        self.assertEqual(self.check(source), [])
 
 
 if __name__ == "__main__":

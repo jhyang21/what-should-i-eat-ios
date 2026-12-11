@@ -3,9 +3,11 @@ import XCTest
 /// Visits every `TourRegistry` state. For each it saves a PNG per screen
 /// (scrolling until a drag leaves `tour.end` in place, then checking that it
 /// is on screen and clear of the pinned action bar), the accessibility tree,
-/// and the result of `performAccessibilityAudit()`. A finding fails the tour
-/// unless an entry in `AuditWaivers.json` names it; an entry that matched
-/// nothing in the run fails it too (DesignDoc.md, section 9).
+/// and the accessibility audit, one call per type in `AuditPolicy.types`.
+/// A finding of a failing type fails the tour unless it is a textClipped
+/// finding an `AuditWaivers.json` entry names; a waiver that matched nothing
+/// in a full run fails it too. Findings of a report-only type, and waived
+/// ones, go to `<state>.reported.txt` (DesignDoc.md, section 9).
 ///
 /// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
 /// `TEST_RUNNER_WSIE_TOUR_OUT` through), so the plain CI test run skips it.
@@ -28,11 +30,6 @@ final class ScreenshotTour: XCTestCase {
     /// Points the end line may overlap the pinned bar and still count as
     /// clear of it: rounding, not a covered line.
     private static let coverTolerance: CGFloat = 1
-    /// XCTest's code for "Audit failed to complete in time". On the 3-core
-    /// CI simulator two of 36 audits hit XCTest's own time limit (screenshots
-    /// run 48669187392); the tour runs such an audit once more.
-    private static let auditErrorDomain = "com.apple.xcode.xctest.accessibilityAudit"
-    private static let auditTimedOutCode = -56
     /// How long a state may take to appear after launch.
     private static let readyTimeout: TimeInterval = 20
     /// One scroll step: drag from this share of the screen height to the next.
@@ -76,8 +73,12 @@ final class ScreenshotTour: XCTestCase {
                 visit(state, config: config, extraArguments: extraArguments, folder: folder, ledger: ledger)
             }
         }
-        for waiver in ledger.unused(visited: states.map(\.name)) {
-            XCTFail("AuditWaivers.json: the \(waiver.audit) waiver for '\(waiver.element)' in \(waiver.states) matched nothing in \(config); remove or narrow it")
+        // A part run may skip the page a waiver is for, so only a full run
+        // can call a waiver unused.
+        if only == nil {
+            for waiver in ledger.unused {
+                XCTFail("AuditWaivers.json: the waiver for '\(waiver.identifier)' matched no textClipped finding in \(config); remove it or drop \(config) from it")
+            }
         }
     }
 
@@ -97,9 +98,10 @@ final class ScreenshotTour: XCTestCase {
         state.check?(app)
 
         let end = app.descendants(matching: .any)[TourID.end]
-        var auditLog: [String] = []
-        // Kept apart from auditLog: contact_sheet.py counts every line of
+        var failed: [String] = []
+        // Kept apart from `failed`: contact_sheet.py counts every line of
         // <state>.audit.txt as an audit issue.
+        var reported: [String] = []
         var scrollLog: [String] = []
         var reachedBottom = false
         for screen in 1...Self.maxScreensPerState {
@@ -113,7 +115,7 @@ final class ScreenshotTour: XCTestCase {
             add(attachment)
 
             let shownY = end.exists ? end.frame.minY : nil
-            auditLog += audit(app, state: state.name, screen: stem, ledger: ledger)
+            audit(app, screen: stem, ledger: ledger, failed: &failed, reported: &reported)
             // No end line: one screen is enough to show the page; the
             // failure is reported below.
             guard let shownY else { break }
@@ -147,8 +149,10 @@ final class ScreenshotTour: XCTestCase {
         }
 
         save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
-        let summary = auditLog.isEmpty ? ["no issues"] : auditLog
-        save(summary.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).audit.txt"))
+        save((failed.isEmpty ? ["no issues"] : failed).joined(separator: "\n") + "\n",
+             to: folder.appendingPathComponent("\(state.name).audit.txt"))
+        save((reported.isEmpty ? ["none"] : reported).joined(separator: "\n") + "\n",
+             to: folder.appendingPathComponent("\(state.name).reported.txt"))
         save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
     }
 
@@ -192,28 +196,43 @@ final class ScreenshotTour: XCTestCase {
         return nil
     }
 
-    /// Runs the full audit on what is on screen. A finding that a waiver
-    /// names is logged as waived; any other fails the test. Returns the
-    /// findings for the audit log.
+    /// Audits what is on screen, one call per type in `AuditPolicy.types`.
+    /// A finding of a failing type that no waiver names goes to `failed` and
+    /// fails the test (the handler returns false); report-only and waived
+    /// findings go to `reported`.
     @MainActor
-    private func audit(_ app: XCUIApplication, state: String, screen: String, ledger: AuditLedger, isRetry: Bool = false) -> [String] {
-        var found: [String] = []
-        do {
-            try app.performAccessibilityAudit(for: .all) { issue in
-                let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier) frame=\($0.frame)" } ?? "no element"
-                let waived = ledger.waive(audit: issue.auditType, element: issue.element?.label, state: state)
-                found.append("\(screen): \(waived ? "waived: " : "")[\(AuditWaivers.name(of: issue.auditType))] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)")
-                return waived
+    private func audit(_ app: XCUIApplication, screen: String, ledger: AuditLedger, failed: inout [String], reported: inout [String]) {
+        for (name, type, rule) in AuditPolicy.types {
+            let isFailing = rule.failsTour
+            var fails: [String] = []
+            var reports: [String] = []
+            do {
+                try app.performAccessibilityAudit(for: type) { issue in
+                    let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier) frame=\($0.frame)" } ?? "no element"
+                    let line = "\(screen): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
+                    if !isFailing {
+                        reports.append(line)
+                        return true
+                    }
+                    if ledger.waive(issue.auditType, identifier: issue.element?.identifier) {
+                        reports.append("\(screen): waived: [\(name)] \(issue.compactDescription) | \(element)")
+                        return true
+                    }
+                    fails.append(line)
+                    return false
+                }
+            } catch {
+                let line = "\(screen): [\(name)] audit did not run: \(error)"
+                if isFailing {
+                    fails.append(line)
+                    XCTFail(line)
+                } else {
+                    reports.append(line)
+                }
             }
-        } catch {
-            let nsError = error as NSError
-            if !isRetry, nsError.domain == Self.auditErrorDomain, nsError.code == Self.auditTimedOutCode {
-                return audit(app, state: state, screen: screen, ledger: ledger, isRetry: true)
-            }
-            found.append("\(screen): audit did not run: \(error)")
-            XCTFail("\(screen): audit did not run: \(error)")
+            failed += fails
+            reported += reports
         }
-        return found
     }
 
     private func save(_ text: String, to url: URL) {

@@ -6,6 +6,27 @@ public extension View {
     func wsieText(_ style: WSIETextStyle, color: Color = WSIEColor.textPrimary) -> some View {
         modifier(WSIETextModifier(style: style, color: color))
     }
+
+    /// Caps text at `lines` with a tail ellipsis at default text sizes. At
+    /// accessibility sizes the cap lifts and the text wraps to as many lines
+    /// as it needs: at the size where someone needs larger text, nothing
+    /// truncates (DesignDoc.md, section 6). The only way to limit lines;
+    /// the design lint refuses `.lineLimit` elsewhere.
+    func wsieLineLimit(_ lines: Int) -> some View {
+        modifier(WSIELineLimitModifier(lines: lines))
+    }
+}
+
+struct WSIELineLimitModifier: ViewModifier {
+    let lines: Int
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        content
+            .lineLimit(WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize) ? nil : lines)
+            .truncationMode(.tail)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 }
 
 struct WSIETextModifier: ViewModifier {

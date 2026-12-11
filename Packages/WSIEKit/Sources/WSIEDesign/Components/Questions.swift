@@ -221,7 +221,9 @@ public struct WSIESoFarRow: View {
     }
 
     public var body: some View {
-        HStack(alignment: .center, spacing: WSIESpace.s2) {
+        // Undo goes under the stickers at accessibility sizes, so the flow
+        // keeps the full row (WSIEFlowLayout).
+        WSIEAdaptiveStack(horizontalAlignment: .leading, verticalAlignment: .center, spacing: WSIESpace.s2) {
             WSIEFlowLayout() {
                 Text(title)
                     .wsieText(WSIEType.eyebrow, color: WSIEColor.textSecondary)

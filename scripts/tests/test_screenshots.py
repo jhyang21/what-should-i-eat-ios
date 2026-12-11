@@ -85,7 +85,7 @@ class PickSimulator(unittest.TestCase):
 
 
 class ContactSheet(unittest.TestCase):
-    def make_shots(self, root, audit_text="no issues", skip=None):
+    def make_shots(self, root, audit_text="no issues", reported_text="none", skip=None):
         for config in ("small-ax3", "large-light"):
             folder = root / config
             folder.mkdir(parents=True)
@@ -95,11 +95,12 @@ class ContactSheet(unittest.TestCase):
                 for screen in (1, 2):
                     (folder / f"{state}-{screen:02d}.png").write_bytes(b"")
                 (folder / f"{state}.audit.txt").write_text(audit_text + "\n", encoding="utf-8")
+                (folder / f"{state}.reported.txt").write_text(reported_text + "\n", encoding="utf-8")
 
     def test_configs_keep_the_fixed_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            table, _ = contact_sheet.scan(Path(tmp))
+            table, _, _ = contact_sheet.scan(Path(tmp))
         self.assertEqual(list(table), ["large-light", "small-ax3"])
         self.assertEqual(len(table["large-light"]["gallery-chips"]), 2)
 
@@ -115,6 +116,13 @@ class ContactSheet(unittest.TestCase):
             self.make_shots(Path(tmp), audit_text="gallery-chips-01: Contrast failed\ngallery-chips-02: Hit region too small")
             _, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
         self.assertTrue(any("2 audit issue(s)" in p for p in problems), problems)
+
+    def test_reported_findings_show_but_do_not_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), reported_text="gallery-chips-01: [contrast] Contrast nearly passed")
+            summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+        self.assertEqual(problems, [])
+        self.assertIn("| gallery-chips | 2 screens, audit ok, 1 reported | 2 screens, audit ok, 1 reported |", summary)
 
     def test_missing_state_is_a_problem(self):
         with tempfile.TemporaryDirectory() as tmp:

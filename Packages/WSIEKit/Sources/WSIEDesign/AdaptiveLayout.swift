@@ -82,6 +82,14 @@ public nonisolated enum WSIEFlowSolver {
 }
 
 /// A wrapping row: refine chips at accessibility sizes, So far stickers.
+///
+/// The chip rule (DesignDoc.md, section 6): a chip or sticker label never
+/// breaks inside a word. Each item gets its ideal width up to the row; one
+/// wider than the row takes a line of its own and wraps between words. So the
+/// flow must get the whole row: a sibling beside it narrows every line until
+/// a short word splits ("Noodle / s" in the So far row at AX3, screenshots run
+/// 48708700729). Put siblings above or below it at accessibility sizes
+/// (`WSIEAdaptiveStack`).
 public nonisolated struct WSIEFlowLayout: Layout {
     public var spacing: CGFloat
     public var lineSpacing: CGFloat
