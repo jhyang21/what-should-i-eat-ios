@@ -73,7 +73,7 @@ NOTICE_GROUP = {"notice.animal_rennet": 0, "notice.kosher_alcohol": 0, "crossCon
 INGREDIENT_FIELDS = ("name", "classes", "mayContain", "base")
 DIFFERENCE_LISTS = {"ingredients": "id", "synonyms": "term", "synonymRows": "row",
                     "checkerRows": "row"}
-ID_RE = re.compile(r"^[A-Z]{2}[0-9]{2}$")
+ID_RE = re.compile(r"^[A-Z]{2}(?:[0-9]{2}|[1-9][0-9]{2})$")  # two letters, then two digits or 100 to 999
 RULE_LIST = re.compile(r"<!-- rule-ids -->(.*?)<!-- /rule-ids -->", re.S)
 
 errors = []
@@ -112,9 +112,9 @@ def trim_ends(text):
 
 
 def fold(text):
-    """Spec custom entries step 1: case-fold, NFKD, drop Mn marks, trim, one space inside."""
+    """Spec custom entries step 1: case-fold, NFKD, drop Mn marks and Cf format characters, trim, one space inside."""
     text = unicodedata.normalize("NFKD", text.casefold())
-    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+    text = "".join(ch for ch in text if unicodedata.category(ch) not in ("Mn", "Cf"))
     return trim(text)
 
 
@@ -151,17 +151,23 @@ def entry_parts(synonyms, wrappers, separators, typed):
 
     The whole entry is looked up first; only on a miss is it cut at the
     separators (ASCII case ignored, a space matching any White_Space run).
-    Parts that fold to nothing or to a bare wrapper word are dropped; with
-    none left the entry stays whole."""
+    A part also peels the word separators ("and", "or") as prefixes and
+    suffixes. Parts that fold to nothing, to a bare wrapper word or to a bare
+    separator word are dropped. With none left, or with every part under the
+    floors, the entry stays whole."""
     entry, text = lookup(synonyms, wrappers, typed)
     if entry is None:
         alternatives = [re.escape(s).replace(r"\ ", WS_RUN.pattern)
                         for s in sorted(separators, key=len, reverse=True)]
-        bare = set(wrappers["prefixes"]) | {w[1:] if w[:1] == "-" else w for w in wrappers["suffixes"]}
+        separator_words = [s.strip(" ") for s in separators if s.startswith(" ")]
+        part_wrappers = {"prefixes": wrappers["prefixes"] + separator_words,
+                         "suffixes": wrappers["suffixes"] + separator_words}
+        bare = {""} | set(part_wrappers["prefixes"]) | {w[1:] if w[:1] == "-" else w
+                                                        for w in part_wrappers["suffixes"]}
         pieces = re.split("|".join(alternatives), typed, flags=re.ASCII | re.IGNORECASE)
-        kept = [p for p in pieces if fold(p) not in bare | {""}]
-        if kept:
-            return [(trim_ends(p), *lookup(synonyms, wrappers, p)) for p in kept]
+        kept = [(trim_ends(p), *lookup(synonyms, part_wrappers, p)) for p in pieces if fold(p) not in bare]
+        if any(hit is not None or len(peeled) >= 3 for _, hit, peeled in kept):
+            return kept
     return [(trim_ends(typed), entry, text)]
 
 

@@ -172,6 +172,23 @@ FAULTS = [
      "CU86: notices"),
     ("rejected_part_rejects_entry", "recompute",
      lambda t: row(t, "CU91")["expect"].update(customRejected=["peanuts, ox"]), "CU91: customRejected"),
+    # Separator words, all-rejected entries, format characters (custom entries steps 1 and 3).
+    ("separator_word_kept", "validate", lambda t: row(t, "EC28").update(expect={"parts": [
+        {"part": p, "entryCheck": "notRecognised", "notice": t["texts"]["customMiss"].replace("{entry}", p)}
+        for p in ("peanuts and", "or tree nuts")]}), "row EC28: entry check"),
+    ("separator_word_kept", "recompute", lambda t: row(t, "CU96")["expect"].update(
+        passes=True, failedBy=[], statuses={}, notices=[]), "CU96: passes"),
+    ("all_rejected_refused", "validate", lambda t: row(t, "EC33").update(expect={"parts": [
+        {"part": "PB", "entryCheck": "rejected"}, {"part": "J", "entryCheck": "rejected"}]}),
+     "row EC33: entry check"),
+    ("all_rejected_refused", "recompute", lambda t: row(t, "CU101")["expect"].update(
+        notices=[], disclosures=[], customRejected=["PB&J"]), "CU101: notices"),
+    ("format_char_kept", "validate", lambda t: row(t, "EC37").update(expect={"parts": [
+        {"part": "pea\u200bnuts", "entryCheck": "notRecognised",
+         "notice": t["texts"]["customMiss"].replace("{entry}", "pea\u200bnuts")}]}), "row EC37: entry check"),
+    ("format_char_kept", "recompute", lambda t: row(t, "CU108")["expect"].update(
+        passes=True, failedBy=[], statuses={}, notices=[{"key": "customMiss", "entry": "pea\u200bnuts",
+        "text": t["texts"]["customMiss"].replace("{entry}", "pea\u200bnuts")}]), "CU108: passes"),
 ]
 
 

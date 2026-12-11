@@ -31,18 +31,20 @@ runs the filter, and compares:
   item gives the removed ingredient and its note.
 - `disclosures`: keys into `texts`, plus `customDisclosure` (from
   `enums.json`), in the order shown.
-- `customRejected` (when present): entries rejected at input, because every
-  part is rejected. They are not active.
+- `customRejected` (when present): entries rejected at input: the whole
+  entry falls under the length floors. They are not active.
 
 An entry that misses whole may be a list ("dairy, eggs"); custom entries
-step 3 cuts it into parts. Each part acts under the entry's own label, and a
-missing part gives a `customMiss` notice that quotes that part.
+step 3 cuts it into parts, and each part also peels the separator words
+("peanuts and/or tree nuts" gives both terms). Each part acts under the
+entry's own label, and a missing part gives a `customMiss` notice that quotes
+that part. When every part is rejected ("PB&J"), the entry goes on whole.
 
 Rows with an `entry` and no dish (ids `EC`) test `Engine.checkEntry`, which the
 restrictions screen calls when the user enters an entry (custom entries
 step 7). A test calls it on the entry, with no session, and compares
 `expect.parts`, one item per part in order, each with `part` (the part as
-typed, trimmed; the whole entry unless it was cut) and one of
+typed, White_Space trimmed; the whole entry unless a cut was kept) and one of
 `{entryCheck: recognised, term}` (the `synonyms.json` term matched),
 `{entryCheck: notRecognised, notice}` (the custom miss text, quoting the part)
 or `{entryCheck: rejected}`. The filter must resolve each custom entry in the
@@ -99,7 +101,7 @@ whose results move, in the same commit.
 
 ## Decisions
 
-`decisions` lists each point found open (A01 to A35), the decision now in the
+`decisions` lists each point found open (A01 to A37), the decision now in the
 spec, and the rows that test it. C1 to C3 began as choices made where the
 decisions were silent; the coordinator accepted them. `openQuestions` lists
 what is still open; it is empty now.

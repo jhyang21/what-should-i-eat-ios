@@ -79,9 +79,9 @@ def trim(text):
 
 
 def fold(text):
-    """Case-fold, NFKD, drop nonspacing marks, trim (White_Space and punctuation) and collapse."""
+    """Case-fold, NFKD, drop nonspacing marks and format characters, trim (White_Space and punctuation), collapse."""
     decomposed = unicodedata.normalize("NFKD", text.casefold())
-    plain = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    plain = "".join(ch for ch in decomposed if unicodedata.category(ch) not in ("Mn", "Cf"))
     return trim(plain)
 
 
@@ -247,15 +247,19 @@ def shown(typed):
 def resolve_entry(words, typed):
     """Steps 1 and 2, then step 3 on a miss: [(shown, hit, text)], one item per part.
 
-    A part that folds to nothing or to a lone wrapper word is dropped; with no
-    part left the entry stays whole."""
-    _, wrappers, separators = words
+    Each part also peels the word separators as prefixes and suffixes. A part
+    that folds to nothing or to a lone wrapper or separator word is dropped;
+    with no part left, or every part rejected, the entry stays whole."""
+    synonyms, wrappers, separators = words
     hit, text = resolve(words, typed)
     if hit is None:
-        lone = set(wrappers["prefixes"]) | {s.removeprefix("-") for s in wrappers["suffixes"]}
-        parts = [p for p in split_parts(typed, separators) if (f := fold(p)) and f not in lone]
-        if parts:
-            return [(shown(p), *resolve(words, p)) for p in parts]
+        seps = [s.strip(" ") for s in separators if s.startswith(" ")]
+        peels = {"prefixes": wrappers["prefixes"] + seps, "suffixes": wrappers["suffixes"] + seps}
+        lone = set(peels["prefixes"]) | {s.removeprefix("-") for s in peels["suffixes"]}
+        parts = [(shown(p), *resolve((synonyms, peels, separators), p))
+                 for p in split_parts(typed, separators) if (f := fold(p)) and f not in lone]
+        if any(h is not None or len(t) >= 3 for _, h, t in parts):
+            return parts
     return [(shown(typed), hit, text)]
 
 
