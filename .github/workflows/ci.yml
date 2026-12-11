@@ -46,7 +46,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check for private names and paths
-        run: python3 scripts/ci/check-hygiene.py
+        run: |
+          python3 scripts/ci/check-hygiene.py --self-test
+          python3 scripts/ci/check-hygiene.py
 
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).

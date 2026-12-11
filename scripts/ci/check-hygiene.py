@@ -10,6 +10,7 @@ hash of it joined to the next word ("Foo Bar" -> "foobar"), is listed.
 
   python3 scripts/ci/check-hygiene.py              check every tracked file
   python3 scripts/ci/check-hygiene.py --hash WORD  print the hash to add
+  python3 scripts/ci/check-hygiene.py --self-test  check the rules themselves
 
 To guard a new word, add its hash to BLOCKED_WORD_HASHES with a note on the
 kind of word it is (never the word itself).
@@ -37,6 +38,10 @@ BLOCKED_PATTERNS = [
     (re.compile(r"(?<![\w.])/Users/[^/\s]+/"), "macOS user path"),
     (re.compile(r"(?<![\w.])/home/[^/\s]+/"), "Linux home path"),
     (re.compile(r"~[\\/](Documents|Desktop|Downloads|projects)\b", re.I), "home-relative path"),
+    # The same folders reached through a home variable, in any shell's spelling.
+    (re.compile(r"(\$\{?(HOME|USERPROFILE)\}?|%USERPROFILE%|\$env:USERPROFILE)"
+                r"[\\/]+(Documents|Desktop|Downloads|projects|AppData)\b", re.I),
+     "home-variable path"),
     # A real Supabase project ref. Read the URL and ref from an env var or a
     # secret, never a literal.
     (re.compile(r"\b[a-z0-9]{20}\.supabase\.(co|com|in)\b"), "Supabase project URL"),
@@ -71,10 +76,55 @@ def check_line(line: str) -> list[str]:
     return found
 
 
+# One line per pattern label that must be caught, and lines that must pass.
+# main() skips this file, so the samples may spell the paths out. A new
+# pattern needs a sample here: the self-test fails for a label without one.
+MUST_FAIL = [
+    ("Windows user path", r"C:\Users\someone\repo"),
+    ("Windows user path", "c:/Users/someone/repo"),
+    ("macOS user path", "open /Users/someone/repo"),
+    ("Linux home path", "cd /home/someone/repo"),
+    ("home-relative path", "~/Documents/notes"),
+    ("home-variable path", "$USERPROFILE/Documents/x"),
+    ("home-variable path", "${HOME}/projects/x"),
+    ("home-variable path", r"%USERPROFILE%\AppData\Local"),
+    ("home-variable path", r"$env:USERPROFILE\Desktop"),
+    ("Supabase project URL", "https://abcdefghij0123456789.supabase.co"),
+    ("Supabase project ref", "--project-ref abcdefghij0123456789"),
+]
+MUST_PASS = [
+    "Packages/WSIEKit/Sources/Users/File.swift",
+    "$HOME/.cache/tool",
+    "https://example.supabase.co",
+    "$IOS_SUPABASE_URL/functions/v1/wsie_nearby",
+    "--project-ref \"$SUPABASE_PROJECT_REF\"",
+]
+
+
+def self_test() -> int:
+    faults = []
+    for label, line in MUST_FAIL:
+        if label not in check_line(line):
+            faults.append(f"not caught as {label}: {line}")
+    for line in MUST_PASS:
+        if check_line(line):
+            faults.append(f"wrongly caught {check_line(line)}: {line}")
+    sampled = {label for label, _ in MUST_FAIL}
+    for _, label in BLOCKED_PATTERNS:
+        if label not in sampled:
+            faults.append(f"pattern '{label}' has no MUST_FAIL sample")
+    for fault in faults:
+        print(f"::error::{fault}")
+    print("Hygiene self-test " + ("FAILED." if faults else "passed."))
+    return 1 if faults else 0
+
+
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--hash":
         print(digest(sys.argv[2]))
         return 0
+    if sys.argv[1:] == ["--self-test"]:
+        return self_test()
 
     problems = 0
     for path in tracked_files():
