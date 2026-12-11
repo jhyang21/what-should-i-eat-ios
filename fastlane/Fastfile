@@ -16,13 +16,17 @@ platform :ios do
       is_key_content_base64: true
     )
 
+    # Read-only unless the TestFlight run sets create_profile. Use that once
+    # to mint this app's profile; routine runs never write to the shared
+    # certificates repo.
     match(
       type: "appstore",
-      readonly: false,
+      readonly: ENV["MATCH_CREATE_PROFILE"] != "true",
       git_basic_authorization: Base64.strict_encode64("x-access-token:#{ENV['MATCH_GIT_TOKEN']}")
     )
 
-    build_number = ENV["BUILD_NUMBER"] || Time.now.strftime("%Y%m%d%H%M")
+    build_number = ENV["BUILD_NUMBER"].to_s
+    UI.user_error!("BUILD_NUMBER is not set; testflight.yml passes github.run_number.") if build_number.empty?
 
     # project.yml regenerates WhatShouldIEat.xcodeproj on every CI run, so
     # the build number can't be set with agvtool (the next `xcodegen

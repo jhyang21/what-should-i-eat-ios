@@ -4,11 +4,11 @@ import PackageDescription
 // Layering (each target may import only the ones to its left):
 //   DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
 //
-// DishCatalogue, DishEngine, WSIESim, their tests and the three CLIs are Foundation-only
-// and build everywhere: Windows (local tests), Linux (the `linux` CI job) and
-// macOS. Everything else needs Apple SDKs or GRDB, so it is added only when
-// the manifest is evaluated on macOS (xcodebuild), where the full graph is
-// present.
+// DishCatalogue, DishEngine, WSIESim, their tests and the three CLIs are
+// Foundation-only and also build on Windows (the native toolchain via
+// scripts\swiftw.cmd) and Linux (the `linux` CI job). Everything else needs
+// Apple SDKs or GRDB, so it is added only when the manifest is evaluated on
+// macOS, the host xcodebuild uses for iOS builds.
 
 var products: [Product] = [
     .library(name: "DishCatalogue", targets: ["DishCatalogue"]),
@@ -62,7 +62,7 @@ targets += [
     ),
     .target(
         name: "WSIEServices",
-        dependencies: ["DishEngine", "WSIEData"]
+        dependencies: ["DishEngine"]
     ),
     .target(
         name: "WSIEDesign",

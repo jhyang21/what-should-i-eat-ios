@@ -1,0 +1,26 @@
+# What Should I Eat?'s slice of the Supabase project it shares with other
+# apps on the team.
+#
+# This file exists so `supabase functions deploy wsie_nearby` and
+# `supabase functions deploy wsie_event` know each function's JWT setting. It
+# declares nothing else: another app's repo owns the project's auth config,
+# database migrations and other functions, and a second config.toml
+# describing any of that would be a second source of truth waiting to
+# overwrite the first.
+#
+# project_id names the local dev stack only. The real target is always passed
+# explicitly as --project-ref.
+project_id = "wsie"
+
+# verify_jwt = true: the gateway lets the anon or publishable key through on
+# the apikey header, which is the only place the app sends it. That does not
+# authenticate a caller (the key ships in the app); the real guards are the
+# install ID, the rate limits and App Attest inside each function. The smoke
+# run checks the gateway takes the key; if it does not, the fallback is
+# verify_jwt = false plus a key check in code (see supabase/README.md,
+# "Contract").
+[functions.wsie_nearby]
+verify_jwt = true
+
+[functions.wsie_event]
+verify_jwt = true
