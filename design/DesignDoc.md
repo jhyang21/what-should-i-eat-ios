@@ -374,7 +374,9 @@ Haptics setting turns them all off; there is no in-app switch.
 - Every tap target is at least 44 x 44 pt. Chips are 44 pt tall; spacing
   between targets is at least `s2` (8 pt).
 - All text uses `WSIEType`, so it scales with Dynamic Type. Never set a fixed
-  frame height on anything with text; use `minHeight`.
+  frame height on anything with text; use `minHeight`. The lint fails a
+  `height:` or a finite `maxHeight:` in `.frame` unless the view it sizes
+  is a shape, image, symbol, color, divider or spacer.
 - Never truncate a dish name or diet note. Let them wrap. At default sizes
   a place name and the meta line of a place row wrap to two lines, then end
   in an ellipsis at a word break where the system allows (section 2, Place
@@ -383,6 +385,8 @@ Haptics setting turns them all off; there is no in-app switch.
   lines as it needs. Limit lines only with `.wsieLineLimit(n)`, which caps
   at default sizes and lifts the cap at accessibility sizes; the design
   lint refuses `.lineLimit` and `.truncationMode` outside `Typography.swift`.
+  Each capped element takes an id from `WSIELineLimitID`, which the tour's
+  audit policy copies (section 9).
 - A figure never splits from its unit: join them with a non-breaking space
   (`\u{00A0}`), so "6 min walk" breaks only before "6". The lint fails on a
   figure and a unit joined by a plain space in copy.
@@ -439,25 +443,44 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
 
 - Passes `performAccessibilityAudit` in the tour under the audit policy,
   which is data in `UITests/AuditPolicy.swift`, not a waiver per finding:
-  - **Failing types:** clipped text, element description, hit region,
-    traits, Dynamic Type, and element detection ("potentially inaccessible
-    text"). Fix each finding in a component. A finding with no element is
-    traced to its elements and fixed, or taken to the design owner; never
-    excluded blind.
+  - **Failing types:** element description, hit region, traits, Dynamic
+    Type, and element detection ("potentially inaccessible text"). Fix
+    each finding in a component. A finding with no element is traced to
+    its elements and fixed, or taken to the design owner; never excluded
+    blind.
+  - Each exemption below records its reason, the gate that replaces the
+    audit, its owner (design module), when it goes back to failing, and
+    the Xcode it was probed on. The lint fails when
+    `.github/macos.env` names another Xcode, until someone reruns the
+    probe there and updates the record.
   - **Contrast is report-only.** Our own math gates contrast (next item).
     The audit's contrast check samples pixels at a scroll position it picks,
     flags pairs we compute at 7 to 15:1, and changes between runs. Its
     findings are saved per state as `<state>.reported.txt` and counted in
-    the run summary, but do not fail the tour. Owner: design module. It
-    goes back to failing after two consecutive tour runs whose contrast
-    findings match each other and name no pair above its threshold.
+    the run summary, but do not fail the tour. It goes back to failing
+    after two consecutive tour runs whose contrast findings match each
+    other and name no pair above its threshold.
+  - **Clipped text fails only on capped text.** A finding fails when it
+    names no element, or an element `.wsieLineLimit` caps in that
+    configuration (an id in `WSIELineLimitID`, at default text sizes).
+    Findings on other text are reported. The audit predicts clipping; the
+    tour measures it. It flagged uncapped text that wraps in full at AX3
+    and fits its frame at default sizes, and a probe (screenshots run
+    48734451280) showed the flag follows the string, not its position,
+    font or grouping, and clears with tracking or uppercase off while
+    other strings in the same style pass. The gate instead: the AX3 tour
+    configuration, the lint refusing `.lineLimit`, `.truncationMode` and
+    fixed heights on text (section 6), and the PNG inspection each pull
+    request body lists. It goes back to failing when a probe on a newer
+    Xcode shows no finding on uncapped text that the PNGs show whole.
   - **Clipped-text waivers** live in one data file,
     `UITests/AuditWaivers.json`, never in code comments, and only for an
     element that truncates by design at default sizes (a place name at two
     lines). Each entry gives the element's accessibility identifier, the
     tour configurations (default text sizes only; nothing truncates at
-    accessibility sizes) and the reason. The tour fails on a clipped-text
-    finding no entry names, and, in a full run, on an entry that matched
+    accessibility sizes) and the reason. Its `id` must be a
+    `WSIELineLimitID` value. The tour fails on a clipped-text finding on
+    capped text that no entry names, and, in a full run, on an entry that matched
     nothing in a listed configuration. The lint checks the fields, that a view sets the
     identifier, and fails past 10 entries; a longer list goes to the design
     owner first.
@@ -495,6 +518,11 @@ These rules are enforced by checks, not by review.
   - colors built from numbers, color literals, asset or system colors;
   - any `.font` or built font outside `Typography.swift`, and any
     `.lineLimit` or `.truncationMode` there too (section 6);
+  - a fixed `height:` or finite `maxHeight:` on a view that may hold text
+    (section 6);
+  - an audit exemption probed on an Xcode other than the one
+    `.github/macos.env` names, or a tour copy of the line-limited ids that
+    differs from `WSIELineLimitID` (section 9);
   - a color pair `tokens.json` does not declare: text in a color on the
     page grounds (`contrastGrounds.page`) or on a fill around it, a
     `.background` or `.fill` a pair does not name the view in (`views`), or

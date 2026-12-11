@@ -4,17 +4,47 @@ import XCTest
 /// audit type. The policy is data in `AuditPolicy.types`, not a waiver per
 /// finding (DesignDoc.md, section 9).
 enum AuditRule {
-    /// Every finding fails the tour. The one exception: a textClipped
-    /// finding that an `AuditWaivers.json` entry names.
+    /// Every finding fails the tour.
     case failing
     /// Findings go to `<state>.reported.txt` in the tour artifact and never
     /// fail the tour.
-    case reportOnly(reason: String, owner: String, removeWhen: String)
+    case reportOnly(AuditExemption)
+    /// A finding fails, as under `.failing`, when it names no element or an
+    /// element whose lines are capped in this configuration
+    /// (`AuditPolicy.lineLimited`, at default text sizes; `.wsieLineLimit`
+    /// lifts the cap at accessibility sizes), unless an `AuditWaivers.json`
+    /// entry names it. Findings on any other text are reported, as under
+    /// `.reportOnly`.
+    case reportOnlyUnlessCapped(AuditExemption)
 
-    var failsTour: Bool {
-        if case .failing = self { return true }
-        return false
+    /// Whether a finding fails the tour (before any waiver). `identifier`
+    /// is the element's accessibility identifier, nil when the finding
+    /// names no element.
+    func fails(identifier: String?, accessibilitySize: Bool) -> Bool {
+        switch self {
+        case .failing:
+            return true
+        case .reportOnly:
+            return false
+        case .reportOnlyUnlessCapped:
+            guard let identifier else { return true }
+            return !accessibilitySize && AuditPolicy.lineLimited.contains(identifier)
+        }
     }
+}
+
+/// Why an audit type does not fail the tour, what gates the same risk
+/// instead, and when it goes back to failing.
+struct AuditExemption {
+    let reason: String
+    /// The checks that fail instead of the audit.
+    let gate: String
+    let owner: String
+    let removeWhen: String
+    /// The Xcode whose audit showed the behavior in `reason`. The design lint
+    /// fails when `.github/macos.env` names another XCODE_VERSION, until
+    /// someone reruns the probe on it and updates this.
+    let probedOnXcode: String
 }
 
 enum AuditPolicy {
@@ -24,27 +54,55 @@ enum AuditPolicy {
     /// (screenshots run 48714540114); type by type, every call on that page
     /// ended in under 6 s in all four (run 48719310864).
     static let types: [(name: String, type: XCUIAccessibilityAuditType, rule: AuditRule)] = [
-        ("contrast", .contrast, .reportOnly(
+        ("contrast", .contrast, .reportOnly(AuditExemption(
             reason: """
-                Contrast is gated by our own math: gen_tokens.py checks every declared color pair \
-                (text 4.5:1, edges and marks 3:1) and the design lint fails a view that draws an \
-                undeclared pair. This audit samples pixels at a scroll position it picks, flags pairs \
-                we compute at 7 to 15:1, and its findings change between runs (screenshots runs \
-                48708700729 and 48714540114).
+                This audit samples pixels at a scroll position it picks, flags pairs we compute at \
+                7 to 15:1, and its findings change between runs (screenshots runs 48708700729 and \
+                48714540114).
+                """,
+            gate: """
+                gen_tokens.py --check on every declared color pair (text 4.5:1, edges and marks 3:1); \
+                the design lint fails a view that draws an undeclared pair.
                 """,
             owner: "design module",
             removeWhen: """
                 two consecutive tour runs whose contrast findings match each other and name no pair \
                 above its threshold
-                """
-        )),
+                """,
+            probedOnXcode: "27.2"
+        ))),
         ("elementDetection", .elementDetection, .failing),
         ("hitRegion", .hitRegion, .failing),
         ("sufficientElementDescription", .sufficientElementDescription, .failing),
         ("dynamicType", .dynamicType, .failing),
-        ("textClipped", .textClipped, .failing),
+        ("textClipped", .textClipped, .reportOnlyUnlessCapped(AuditExemption(
+            reason: """
+                The audit predicts clipping at larger sizes; the tour measures it. It flags uncapped \
+                text that wraps in full at AX3 and fits its frame at default sizes (shaped widths \
+                equal the frames). Probe in screenshots run 48734451280: the same eyebrow string is \
+                flagged in any position, in the system font, and as its own element, and clears with \
+                tracking or uppercase off, while other strings in the same style are not flagged. \
+                Every element flagged in run 48723806209 has nonzero tracking, but most tracked text \
+                is not flagged.
+                """,
+            gate: """
+                the AX3 configuration of this tour; the design lint refusing .lineLimit, \
+                .truncationMode and fixed heights on text containers; the PNG inspection listed in \
+                the pull request body.
+                """,
+            owner: "design module",
+            removeWhen: """
+                a probe on a newer Xcode shows no finding on uncapped text that the PNGs show whole
+                """,
+            probedOnXcode: "27.2"
+        ))),
         ("trait", .trait, .failing),
     ]
+
+    /// Identifiers of the elements `.wsieLineLimit` caps at default text
+    /// sizes: a copy of `WSIELineLimitID` in WSIEDesign, which the UI tests
+    /// do not import. The design lint checks that the two match.
+    static let lineLimited: Set<String> = ["place.row.meta", "place.row.name"]
 }
 
 /// One entry of `AuditWaivers.json`: a textClipped finding the tour accepts

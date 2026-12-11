@@ -60,12 +60,11 @@ public struct WSIEPlaceRow<Rating: View>: View {
             VStack(alignment: .leading, spacing: WSIESpace.s1) {
                 Text(name)
                     .wsieText(WSIEType.headline)
-                    .wsieLineLimit(Self.maxTextLines)
+                    .wsieLineLimit(Self.maxTextLines, id: .placeName)
                     .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier(WSIEPlaceRowID.name)
                 Text(meta)
                     .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                    .wsieLineLimit(Self.maxTextLines)
+                    .wsieLineLimit(Self.maxTextLines, id: .placeMeta)
                     .accessibilityLabel(metaAccessibilityLabel ?? meta)
                 if let closedLabel {
                     HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
@@ -93,12 +92,6 @@ public struct WSIEPlaceRow<Rating: View>: View {
         .padding(.vertical, WSIESpace.s3)
         .accessibilityElement(children: .contain)
     }
-}
-
-/// Accessibility identifiers on a place row. The tour's clipped-text
-/// waivers name the place name by this (UITests/AuditWaivers.json).
-public nonisolated enum WSIEPlaceRowID {
-    public static let name = "place.row.name"
 }
 
 /// What the bookmark on a place row shows and does.

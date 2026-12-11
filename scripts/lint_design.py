@@ -14,6 +14,10 @@ Fails (exit 1) when a view file:
     (use .wsieText, or .wsieStressed for a bold run inside a line),
   - sets a line limit or truncation outside Typography.swift (use
     .wsieLineLimit, which lifts the limit at accessibility sizes),
+  - sets a fixed `height:` or a finite `maxHeight:` in `.frame` on a view
+    that may hold text (anything but a shape, image, symbol, color, divider
+    or spacer; use
+    minHeight),
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
   - has copy (a string literal) that makes a diet claim: "safe", "free
     from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), or
@@ -28,7 +32,10 @@ check_color_pairs), when the screenshot tour misses a gallery page or its
 copied identifiers drift from the app's, or when a clipped-text waiver
 (UITests/AuditWaivers.json) lacks a field, names an identifier no view sets,
 names an unknown configuration or one at an accessibility text size, or the
-list grows past MAX_WAIVERS.
+list grows past MAX_WAIVERS; and when the audit policy
+(UITests/AuditPolicy.swift) records a probe on an Xcode that
+.github/macos.env no longer names, or its copy of the line-limited
+identifiers drifts from WSIELineLimitID.
 
 Scanned: Swift files in WSIEDesign (not *.generated.swift), WSIEFeatures and
 App/. String literals and comments are blanked for the code rules, so copy
@@ -55,6 +62,8 @@ GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = SOURCES / "WSIEDesign" / "Components" / "States.swift"
 AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
+AUDIT_POLICY = ROOT / "UITests" / "AuditPolicy.swift"
+MACOS_ENV = ROOT / ".github" / "macos.env"
 SCREENSHOTS_WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
 TOKENS = ROOT / "design" / "tokens.json"
 WAIVER_FIELDS = ("identifier", "configs", "reason")
@@ -95,6 +104,20 @@ FORBIDDEN = [
     # A line cap must lift at accessibility sizes (DesignDoc.md, section 6).
     (re.compile(r"\.(?:lineLimit|truncationMode)\s*\("), LINES_OUTSIDE_TYPOGRAPHY),
 ]
+
+# A fixed or capped height on a view with text clips the text when it grows
+# (DesignDoc.md, section 6). `.infinity` is a fill, not a cap.
+FRAME_CALL = re.compile(r"\.frame\s*\(")
+FIXED_HEIGHT = re.compile(r"(?<!\w)(?:height|maxHeight)\s*:\s*([^,]+)")
+# Chain heads that cannot hold text. Anything else (Text, a stack, a scroll
+# view, a custom view) may.
+TEXT_FREE_HEADS = {
+    "Circle", "Rectangle", "RoundedRectangle", "UnevenRoundedRectangle", "Capsule", "Ellipse",
+    "Image", "WSIESymbol", "Color", "WSIEColor", "Divider", "Spacer",
+}
+FIRST_WORD = re.compile(r"\s*(\w*)")
+MODIFIER_LINE = re.compile(r"[ \t]*\.")
+FIXED_HEIGHT_MESSAGE = "fixed height on a view that may hold text; use minHeight so the text can grow"
 
 # Run on string literal contents only. A figure and its unit joined by a
 # plain space can break apart at the end of a line (DesignDoc.md, section 6).
@@ -195,6 +218,26 @@ def line_of(code, index):
     return code.count("\n", 0, index) + 1
 
 
+def chain_head(code, index):
+    """The first word of the view a modifier at `index` applies to: walks
+    back over `.modifier` lines and bracketed blocks to the line that starts
+    the chain, or to the bracket the chain sits in."""
+    depth = 0
+    i = index - 1
+    while i >= 0:
+        ch = code[i]
+        if ch in ")]}":
+            depth += 1
+        elif ch in "([{":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch == "\n" and depth == 0 and not MODIFIER_LINE.match(code, i + 1):
+            break
+        i -= 1
+    return FIRST_WORD.match(code, i + 1).group(1)
+
+
 IF_DEBUG = re.compile(r"#if\s+DEBUG")
 
 
@@ -253,6 +296,12 @@ def lint_file(path):
         for pattern, message in MOTION_ONLY:
             for match in pattern.finditer(code):
                 report(match.start(), message)
+
+    for match in FRAME_CALL.finditer(code):
+        argument = argument_after(code, match.end(), whole_call=True)
+        capped = any(value.strip() != ".infinity" for value in FIXED_HEIGHT.findall(argument))
+        if capped and chain_head(code, match.start()) not in TEXT_FREE_HEADS:
+            report(match.start(), FIXED_HEIGHT_MESSAGE)
 
     for match in MEASURE.finditer(code):
         argument = argument_after(code, match.end(), whole_call=match.group(0).endswith("("))
@@ -347,25 +396,21 @@ def tour_configs():
     return {config: "Accessibility" in size for config, size in rows}
 
 
-def view_identifiers():
-    """Every string literal in the scanned Swift files: the identifiers a
-    view can set."""
-    found = set()
-    for path in swift_files():
-        strings = []
-        blank_strings_and_comments(path.read_text(encoding="utf-8"), strings)
-        found.update(text for _, text in strings)
-    return found
+def line_limit_ids(typography=None):
+    """The WSIELineLimitID raw values: the elements .wsieLineLimit caps."""
+    typography = TYPOGRAPHY_FILE.read_text(encoding="utf-8") if typography is None else typography
+    enum = re.search(r"enum WSIELineLimitID\b[^{]*\{(.*?)\n\}", typography, re.S)
+    return set(re.findall(r"\bcase\s+\w+\s*=\s*\"([^\"]+)\"", enum.group(1))) if enum else set()
 
 
 def check_waivers(waivers=None, identifiers=None):
     """Every clipped-text waiver has the fields DesignDoc.md section 9 asks
-    for, names an identifier a view sets, and lists only configurations that
-    exist and run at default text sizes."""
+    for, names a capped element (only those can fail the tour), and lists
+    only configurations that exist and run at default text sizes."""
     if waivers is None:
         waivers = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["waivers"]
     if identifiers is None:
-        identifiers = view_identifiers()
+        identifiers = line_limit_ids()
     configs = tour_configs()
     where = "AuditWaivers.json"
     problems = []
@@ -383,7 +428,8 @@ def check_waivers(waivers=None, identifiers=None):
             problems.append(f"{where}: waiver {number} has no {', '.join(missing)}")
             continue
         if waiver["identifier"] not in identifiers:
-            problems.append(f"{where}: waiver {number} names identifier '{waiver['identifier']}', which no view sets")
+            problems.append(f"{where}: waiver {number} names identifier '{waiver['identifier']}', which is not a "
+                            "WSIELineLimitID value; only capped text fails the tour")
         for config in waiver["configs"]:
             if config not in configs:
                 problems.append(f"{where}: waiver {number} names configuration '{config}', which screenshots.yml lacks")
@@ -394,6 +440,35 @@ def check_waivers(waivers=None, identifiers=None):
             if key in seen:
                 problems.append(f"{where}: waiver {number} repeats {waiver['identifier']} in {config}")
             seen.add(key)
+    return problems
+
+
+def check_audit_policy(policy=None, macos_env=None, typography=None):
+    """Every report-only audit rule was probed on the Xcode that
+    .github/macos.env names, and the policy's copy of the line-limited
+    identifiers matches WSIELineLimitID."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    macos_env = MACOS_ENV.read_text(encoding="utf-8") if macos_env is None else macos_env
+    where = "AuditPolicy.swift"
+    problems = []
+
+    xcode = re.search(r"^XCODE_VERSION=(\S+)", macos_env, re.M)
+    named = xcode.group(1) if xcode else "no XCODE_VERSION"
+    probes = re.findall(r"\bprobedOnXcode:\s*\"([^\"]*)\"", policy)
+    if not probes:
+        problems.append(f"{where}: no probedOnXcode found; every AuditExemption records the Xcode it was probed on")
+    for probe in sorted(set(probes)):
+        if probe != named:
+            problems.append(f"{where}: an exemption was probed on Xcode {probe}, but .github/macos.env names {named}; "
+                            "rerun the probe on that Xcode and update reason and probedOnXcode")
+
+    capped = line_limit_ids(typography)
+    copy = re.search(r"\blineLimited:\s*Set<String>\s*=\s*\[([^\]]*)\]", policy)
+    copied = set(re.findall(r"\"([^\"]+)\"", copy.group(1))) if copy else set()
+    if not capped:
+        problems.append("Typography.swift: WSIELineLimitID not found or empty")
+    if capped != copied:
+        problems.append(f"{where}: lineLimited {sorted(copied)} must equal WSIELineLimitID's values {sorted(capped)}")
     return problems
 
 
@@ -606,13 +681,13 @@ def main():
         for line_no, message in lint_file(path):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_tour(), *check_waivers(), *check_color_pairs(files=files)]:
+    for message in [*check_tour(), *check_waivers(), *check_audit_policy(), *check_color_pairs(files=files)]:
         print(message)
         failures += 1
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers well formed")
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers and policy well formed")
     return 0
 
 

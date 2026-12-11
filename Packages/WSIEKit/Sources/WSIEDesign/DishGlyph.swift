@@ -103,7 +103,7 @@ public struct WSIEDishGlyph: View {
             ForEach(layers.toppings.indices, id: \.self) { slot in
                 let topping = layers.toppings[slot]
                 layer(topping.assetName)
-                    .frame(width: topping.side, height: topping.side)
+                    .frame(width: topping.side, height: topping.side) // design-lint: allow a glyph image; no text
                     .rotationEffect(.degrees(topping.rotation))
                     .offset(topping.offset)
                     .wsieRevealStep(.topping(slot), of: timeline, isRevealed: isRevealed)
@@ -114,7 +114,7 @@ public struct WSIEDishGlyph: View {
                     .wsieRevealStep(.vesselFront, of: timeline, isRevealed: isRevealed)
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: size, height: size) // design-lint: allow glyph layers only; no text
         .accessibilityHidden(true)
     }
 

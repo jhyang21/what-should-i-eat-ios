@@ -4,10 +4,10 @@ import XCTest
 /// (scrolling until a drag leaves `tour.end` in place, then checking that it
 /// is on screen and clear of the pinned action bar), the accessibility tree,
 /// and the accessibility audit, one call per type in `AuditPolicy.types`.
-/// A finding of a failing type fails the tour unless it is a textClipped
-/// finding an `AuditWaivers.json` entry names; a waiver that matched nothing
-/// in a full run fails it too. Findings of a report-only type, and waived
-/// ones, go to `<state>.reported.txt` (DesignDoc.md, section 9).
+/// A finding that its rule fails and no `AuditWaivers.json` entry names
+/// fails the tour (only textClipped findings can be waived); a waiver that matched nothing
+/// in a full run fails it too. Findings a rule reports, and waived ones, go
+/// to `<state>.reported.txt` (DesignDoc.md, section 9).
 ///
 /// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
 /// `TEST_RUNNER_WSIE_TOUR_OUT` through), so the plain CI test run skips it.
@@ -57,9 +57,13 @@ final class ScreenshotTour: XCTestCase {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
         var extraArguments: [String] = []
-        if let size = env["WSIE_TOUR_TEXT_SIZE"], !size.isEmpty {
-            extraArguments += ["-UIPreferredContentSizeCategoryName", size]
+        let textSize = env["WSIE_TOUR_TEXT_SIZE"] ?? ""
+        if !textSize.isEmpty {
+            extraArguments += ["-UIPreferredContentSizeCategoryName", textSize]
         }
+        // The raw values of the AX sizes all contain "Accessibility"; the
+        // design lint reads screenshots.yml the same way.
+        let accessibilitySize = textSize.contains("Accessibility")
         // run_tour.sh always passes the variable; empty means every state.
         let only = env["WSIE_TOUR_ONLY"].flatMap { $0.isEmpty ? nil : Set($0.split(separator: ",").map(String.init)) }
 
@@ -70,7 +74,8 @@ final class ScreenshotTour: XCTestCase {
         let ledger = AuditLedger(waivers: try AuditWaivers.load(), config: config)
         for state in states {
             XCTContext.runActivity(named: state.name) { _ in
-                visit(state, config: config, extraArguments: extraArguments, folder: folder, ledger: ledger)
+                visit(state, config: config, extraArguments: extraArguments, accessibilitySize: accessibilitySize,
+                      folder: folder, ledger: ledger)
             }
         }
         // A part run may skip the page a waiver is for, so only a full run
@@ -83,7 +88,8 @@ final class ScreenshotTour: XCTestCase {
     }
 
     @MainActor
-    private func visit(_ state: TourState, config: String, extraArguments: [String], folder: URL, ledger: AuditLedger) {
+    private func visit(_ state: TourState, config: String, extraArguments: [String], accessibilitySize: Bool,
+                       folder: URL, ledger: AuditLedger) {
         let app = XCUIApplication()
         app.launchArguments = state.launchArguments + extraArguments
         app.launch()
@@ -115,7 +121,7 @@ final class ScreenshotTour: XCTestCase {
             add(attachment)
 
             let shownY = end.exists ? end.frame.minY : nil
-            audit(app, screen: stem, ledger: ledger, failed: &failed, reported: &reported)
+            audit(app, screen: stem, accessibilitySize: accessibilitySize, ledger: ledger, failed: &failed, reported: &reported)
             // No end line: one screen is enough to show the page; the
             // failure is reported below.
             guard let shownY else { break }
@@ -197,20 +203,20 @@ final class ScreenshotTour: XCTestCase {
     }
 
     /// Audits what is on screen, one call per type in `AuditPolicy.types`.
-    /// A finding of a failing type that no waiver names goes to `failed` and
-    /// fails the test (the handler returns false); report-only and waived
+    /// A finding its rule fails and no waiver names goes to `failed` and
+    /// fails the test (the handler returns false); reported and waived
     /// findings go to `reported`.
     @MainActor
-    private func audit(_ app: XCUIApplication, screen: String, ledger: AuditLedger, failed: inout [String], reported: inout [String]) {
+    private func audit(_ app: XCUIApplication, screen: String, accessibilitySize: Bool, ledger: AuditLedger,
+                       failed: inout [String], reported: inout [String]) {
         for (name, type, rule) in AuditPolicy.types {
-            let isFailing = rule.failsTour
             var fails: [String] = []
             var reports: [String] = []
             do {
                 try app.performAccessibilityAudit(for: type) { issue in
                     let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier) frame=\($0.frame)" } ?? "no element"
                     let line = "\(screen): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
-                    if !isFailing {
+                    if !rule.fails(identifier: issue.element?.identifier, accessibilitySize: accessibilitySize) {
                         reports.append(line)
                         return true
                     }
@@ -223,7 +229,8 @@ final class ScreenshotTour: XCTestCase {
                 }
             } catch {
                 let line = "\(screen): [\(name)] audit did not run: \(error)"
-                if isFailing {
+                // A rule that can fail a finding fails a call that did not run.
+                if rule.fails(identifier: nil, accessibilitySize: accessibilitySize) {
                     fails.append(line)
                     XCTFail(line)
                 } else {

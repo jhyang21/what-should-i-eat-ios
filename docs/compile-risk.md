@@ -198,7 +198,10 @@ path. Run 48708700729 proved the AX3 launch argument, the end-line
 frame check, the pinned bar's frame (the `gallery-coveredEnd` fixture
 reported its covered line in all four configurations), the audit type
 names, the waiver file as a bundle resource, the map card's height,
-glyph images from the package bundle and the four font names. The
+glyph images from the package bundle and the four font names. Runs
+48719310864 and 48723806209 proved one audit call per type
+(`performAccessibilityAudit(for:)` with a single type) and the issue's
+element identifier, which the audit policy and waivers read. The
 entries left are behavior the tour shows but does not test.
 
 ### Views
@@ -214,7 +217,9 @@ entries left are behavior the tour shows but does not test.
    If text looks too loose or tight in the tour, compare one paragraph
    against `design/directions/a/`.
 9. **Tracking and line spacing are fixed points** and do not scale with
-   Dynamic Type. The largest is 1 pt.
+   Dynamic Type. The largest is 1 pt. Every element the textClipped audit
+   flagged in run 48723806209 has nonzero tracking, though none is
+   clipped in the PNGs (UITests/AuditPolicy.swift, textClipped reason).
 10. **Glyph SVGs.** Asset-catalog SVG import with "Preserve Vector Data"
     may not support group `opacity`. If a glyph renders wrong on the
     gallery glyph page, bake opacity into fills in `design/glyphs/`.

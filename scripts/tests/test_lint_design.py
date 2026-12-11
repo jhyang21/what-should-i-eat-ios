@@ -61,6 +61,11 @@ class Flags(unittest.TestCase):
         "x.truncationMode(.middle)",
         'Text("0.3 mi · 6 min walk")',
         'Text("Done after \\(total) s")',
+        "Text(x).frame(height: WSIESize.row)",
+        "Text(x)\n    .padding(WSIESpace.s2)\n    .frame(maxHeight: h)",
+        "VStack {\n    Text(x)\n}\n.frame(width: w, height: h)",
+        "ScrollView {\n    card\n}\n.frame(maxHeight: h)",
+        "HStack { Text(x).frame(height: h) }",
     ]
 
     def test_each_case_is_flagged(self):
@@ -86,7 +91,13 @@ class Passes(unittest.TestCase):
         'Text("Ready in 30 minutes, serves 2")',
         "// .padding(16) in a comment",
         "ForEach(1...3) { n in WSIEMapPin(number: n) }",
-        "x.wsieLineLimit(2)",
+        "x.wsieLineLimit(2, id: .placeName)",
+        "Text(x).frame(minHeight: WSIESize.minTapTarget)",
+        "x.frame(maxWidth: .infinity, maxHeight: .infinity)",
+        "Rectangle()\n    .fill(WSIEColor.hairline)\n    .frame(height: WSIESize.hairlineWidth)",
+        "HStack {\n    Circle()\n        .frame(width: s, height: s)\n    Text(x)\n}",
+        "x.overlay { Image(n).frame(width: s, height: s) }",
+        "x.frame(height: h) // design-lint: allow a glyph; no text",
         'Text("0.3\\u{00A0}mi · 6\\u{00A0}min walk")',
         'Text("Rated 5 stars by 2 most recent")',
         "x.padding(13) // design-lint: allow matches the system list inset",
@@ -237,6 +248,11 @@ class Waivers(unittest.TestCase):
             problems = self.check([dict(self.GOOD, **{key: value})])
             self.assertEqual(len(problems), 1, (key, problems))
 
+    def test_uncapped_identifier_cannot_be_waived(self):
+        # A view sets "gallery.title", but only capped text can fail the tour.
+        problems = lint_design.check_waivers([dict(self.GOOD, identifier="gallery.title")])
+        self.assertTrue(any("not a WSIELineLimitID value" in p for p in problems), problems)
+
     def test_other_audit_types_cannot_be_waived(self):
         problems = self.check([dict(self.GOOD, audit="contrast")])
         self.assertTrue(any("only textClipped" in p for p in problems), problems)
@@ -253,6 +269,37 @@ class Waivers(unittest.TestCase):
         waivers = [dict(self.GOOD) for _ in range(lint_design.MAX_WAIVERS + 1)]
         problems = self.check(waivers)
         self.assertTrue(any("design review" in p for p in problems), problems)
+
+
+class AuditPolicy(unittest.TestCase):
+    POLICY = 'probedOnXcode: "27.2"\nprobedOnXcode: "27.2"\nstatic let lineLimited: Set<String> = ["a.b", "c.d"]\n'
+    ENV = "MACOS_RUNNER=xcode-27\nXCODE_VERSION=27.2\n"
+    TYPOGRAPHY = 'enum WSIELineLimitID: String {\n    case one = "a.b"\n    case two = "c.d"\n}\n'
+
+    def check(self, policy=POLICY, env=ENV, typography=TYPOGRAPHY):
+        return lint_design.check_audit_policy(policy, env, typography)
+
+    def test_shipped_policy_is_well_formed(self):
+        self.assertEqual(lint_design.check_audit_policy(), [])
+
+    def test_matching_policy_passes(self):
+        self.assertEqual(self.check(), [])
+
+    def test_new_xcode_needs_a_new_probe(self):
+        problems = self.check(env="XCODE_VERSION=27.3\n")
+        self.assertTrue(any("rerun the probe" in p for p in problems), problems)
+
+    def test_fallback_without_a_version_needs_a_new_probe(self):
+        problems = self.check(env="MACOS_RUNNER=macos-26\nXCODE_SERIES=26\n")
+        self.assertTrue(any("no XCODE_VERSION" in p for p in problems), problems)
+
+    def test_missing_probe_is_caught(self):
+        problems = self.check(policy='static let lineLimited: Set<String> = ["a.b", "c.d"]\n')
+        self.assertTrue(any("no probedOnXcode" in p for p in problems), problems)
+
+    def test_drifted_line_limited_copy_is_caught(self):
+        problems = self.check(typography=self.TYPOGRAPHY.replace('"c.d"', '"e.f"'))
+        self.assertTrue(any("lineLimited" in p for p in problems), problems)
 
 
 class ColorPairs(unittest.TestCase):

@@ -106,7 +106,7 @@ public struct WSIEMapCardShell<MapContent: View, Card: View>: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: cardHeight)
+            .frame(maxHeight: cardHeight) // design-lint: allow capped at its content's measured height; past that it scrolls
             .background(
                 WSIEColor.surface,
                 in: UnevenRoundedRectangle(

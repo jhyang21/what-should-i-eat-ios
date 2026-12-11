@@ -12,9 +12,23 @@ public extension View {
     /// as it needs: at the size where someone needs larger text, nothing
     /// truncates (DesignDoc.md, section 6). The only way to limit lines;
     /// the design lint refuses `.lineLimit` elsewhere.
-    func wsieLineLimit(_ lines: Int) -> some View {
+    ///
+    /// Sets `id` as the accessibility identifier: the screenshot tour fails
+    /// a clipped-text finding on a capped element at default text sizes
+    /// unless a waiver names it, and reports one on uncapped text
+    /// (UITests/AuditPolicy.swift).
+    func wsieLineLimit(_ lines: Int, id: WSIELineLimitID) -> some View {
         modifier(WSIELineLimitModifier(lines: lines))
+            .accessibilityIdentifier(id.rawValue)
     }
+}
+
+/// Every element whose lines are capped at default text sizes. The tour's
+/// `AuditPolicy.lineLimited` copies these values, and the design lint
+/// checks the copy and that every waiver names one of them.
+public nonisolated enum WSIELineLimitID: String, Sendable {
+    case placeName = "place.row.name"
+    case placeMeta = "place.row.meta"
 }
 
 struct WSIELineLimitModifier: ViewModifier {
