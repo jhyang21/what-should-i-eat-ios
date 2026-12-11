@@ -1,57 +1,69 @@
-"""Check the shape of diet-truth-table.json and that every id it uses exists.
+"""Check the shape of diet-truth-table.json, its ids, and its fixtures against the catalogue.
 
 Usage:
-    python -I -B validate_diet_truth_table.py TABLE ENUMS [INGREDIENTS] [--allow-missing-fields]
+    python -I -B validate_diet_truth_table.py TABLE ENUMS INGREDIENTS SYNONYMS
 
-TABLE is diet-truth-table.json and ENUMS the catalogue's enums.json. The
-script checks shape and vocabulary only; recompute_diet_truth_table.py checks
-the expected results.
+TABLE is diet-truth-table.json; ENUMS, INGREDIENTS and SYNONYMS are the
+catalogue's shipped enums.json, ingredients.json and synonyms.json. The rule
+ids a row may name come from the rule-id list in the README.md beside ENUMS.
+The script checks shape and vocabulary only; recompute_diet_truth_table.py
+checks the expected results and lint_diet_truth_table.py the lint rules.
 
-Ingredient ids and data come from the table's ingredientsFixture. INGREDIENTS,
-the shipped ingredients.json, is optional: when given, each fixture record is
-compared with the shipped one, and every difference is printed as a drift
-warning, never an error. The spec owner refreshes the fixture when a spec
-example changes (see diet-truth-table.README.md).
+ingredientsFixture and synonymsFixture must equal the shipped records. Each
+difference is an error unless deliberateDifferences lists the id or term with
+a reason; a listed entry that equals the shipped record is an error too.
 
-Rows tagged needsField depend on vocabulary fields the catalogue owner adds
-(allergenClasses[].sentenceLabel, top-level classImplies, top-level
-customDisclosure). A missing field is an error; --allow-missing-fields turns it
-into a warning. The flag belongs to the catalogue merge: the PR that lands
-these fields removes the flag and its use in CI.
+The script never raises: a missing file, broken JSON or a malformed row or
+entry prints as ERROR and the run exits 1.
 """
 
 import json
 import os
 import re
 import sys
+import unicodedata
 from collections import Counter
 
+# This script imports nothing from recompute_diet_truth_table.py, and that
+# script imports nothing from this one: each carries its own reading of the
+# custom-entry steps, so one misreading cannot agree with itself in both.
+# test_diet_truth_table_scripts.py fails if either imports the other.
+
 STATUSES = {"contains", "mayContain", "adaptable", "crossContact", "absent", "unknown"}
-ROW_KEYS = {"id", "area", "spec", "about", "dish", "session", "expect", "assumes",
-            "lintInvalid", "openQuestion", "needsField", "unknownIdOnPurpose"}
-DISH_KEYS = {"name", "aliases", "cuisines", "ingredients", "mayContain", "crossContact",
-             "adaptable", "review", "claims"}
-SESSION_KEYS = {"presets", "custom", "adaptableOptIn"}
+TOP_KEYS = {"version": int, "derivedFrom": dict, "statusValues": list, "dishDefaults": dict,
+            "sessionDefaults": dict, "texts": dict, "textsFromVocabulary": dict,
+            "specSections": dict, "readings": list, "synonymsFixture": dict,
+            "ingredientsFixture": dict, "deliberateDifferences": dict, "rows": list,
+            "decisions": list, "openQuestions": list}
+STR, STRS, BOOL, DICT, LIST = "a string", "a list of strings", "a boolean", "an object", "a list"
+ROW_KEYS = {"id": STR, "area": STR, "spec": STRS, "about": STR, "dish": DICT, "session": DICT,
+            "expect": DICT, "assumes": STRS, "lintInvalid": STRS, "openQuestion": STR,
+            "unknownIdOnPurpose": STRS}
+ROW_REQUIRED = {"id", "area", "spec", "about", "dish", "expect"}
+DISH_KEYS = {"name": STR, "aliases": STRS, "cuisines": STRS, "ingredients": STRS,
+             "sometimes": STRS, "mayContain": STRS, "crossContact": STRS,
+             "crossContactChecked": STRS, "absentChecked": STRS, "adaptable": LIST,
+             "review": DICT, "claims": STRS}
+DEFAULT_DISH_KEYS = {"name", "aliases", "cuisines", "ingredients", "sometimes", "mayContain",
+                     "crossContact", "adaptable", "review"}
+REVIEW_KEYS = {"status", "commit", "fingerprint", "allergenReview", "panel"}
+SESSION_KEYS = {"presets": STRS, "custom": STRS, "adaptableOptIn": BOOL}
 FILTER_EXPECT_KEYS = {"passes", "failedBy", "statuses", "otherClasses", "notices",
                       "disclosures", "customRejected"}
-LINT_CODES = {"unknown-ingredient", "claims", "may-and-cross", "field-repeats-derived",
-              "remove-not-listed", "remove-base", "adaptable-pointless"}
-SENTENCE_LABEL = "allergenClasses[].sentenceLabel"
 CUSTOM_DISCLOSURE = "customDisclosure"
-PARENTS = "classImplies"
-FIELDS = {SENTENCE_LABEL, PARENTS, CUSTOM_DISCLOSURE}
 DISCLOSURE_ORDER = ["disclosure.typical", "disclosure.soy_free", "disclosure.halal",
                     "disclosure.kosher", CUSTOM_DISCLOSURE]
+PRESET_TEXTS = (("vegetarian", "disclosure.typical"), ("soy_free", "disclosure.soy_free"),
+                ("halal", "disclosure.halal"), ("kosher", "disclosure.kosher"))
 NOTICE_GROUP = {"notice.animal_rennet": 0, "notice.kosher_alcohol": 0, "crossContact": 1,
                 "adaptableNote": 2, "customMiss": 3}
-TOP_KEYS = ("version", "derivedFrom", "statusValues", "dishDefaults", "sessionDefaults",
-            "texts", "textsFromVocabulary", "specSections", "readings", "synonymsFixture",
-            "ingredientsFixture", "rows", "decisions", "openQuestions")
 INGREDIENT_FIELDS = ("name", "classes", "mayContain", "base")
+DIFFERENCE_LISTS = {"ingredients": "id", "synonyms": "term", "synonymRows": "row",
+                    "checkerRows": "row"}
 ID_RE = re.compile(r"^[A-Z]{2}[0-9]{2}$")
+RULE_LIST = re.compile(r"<!-- rule-ids -->(.*?)<!-- /rule-ids -->", re.S)
 
 errors = []
-warnings = []
 
 
 def err(where, msg):
@@ -59,180 +71,401 @@ def err(where, msg):
 
 
 def load(path):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    """Return (data, error); never raises."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f), None
+    except (OSError, ValueError) as e:
+        return None, f"cannot read {path}: {e}"
 
 
-def check_ingredients_fixture(table, vocab):
+def fold(text):
+    """Spec custom entries step 1: case-fold, NFKD, drop Mn marks, trim, one space inside."""
+    text = unicodedata.normalize("NFKD", text.casefold())
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+    return " ".join(text.split())
+
+
+LEADING_NO = "no "
+SUFFIXES = (" allergy", " intolerance", "-free", " free")
+
+
+def lookup(synonyms, typed):
+    """Spec steps 2 and 3: the synonym entry a typed custom entry resolves to, or None."""
+    text = fold(typed)
+    if len(text) >= 2 and text in synonyms:
+        return synonyms[text]
+    if text.startswith(LEADING_NO):
+        text = text[len(LEADING_NO):]
+    suffix = next((s for s in SUFFIXES if text.endswith(s)), "")
+    text = " ".join(text[:len(text) - len(suffix)].split())
+    return synonyms.get(text) if len(text) >= 2 else None
+
+
+def shipped_synonym_entries(data):
+    """synonyms.json as {term: entry}; an empty list means the same as a missing key."""
+    return {e["term"]: {k: v for k, v in e.items() if k != "term" and v != []}
+            for e in data["synonyms"]}
+
+
+def kind_ok(value, kind):
+    if kind == STRS:
+        return isinstance(value, list) and all(isinstance(x, str) for x in value)
+    return isinstance(value, {STR: str, BOOL: bool, DICT: dict, LIST: list}[kind])
+
+
+def check_keys(where, obj, shape, required=()):
+    """Unknown, missing and wrongly typed keys. True when the object is safe to read."""
+    if not isinstance(obj, dict):
+        err(where, "not an object")
+        return False
+    ok = True
+    for k, v in obj.items():
+        if k not in shape:
+            err(where, f"unknown key {k!r}")
+            ok = False
+        elif not kind_ok(v, shape[k]):
+            err(where, f"{k} must be {shape[k]}")
+            ok = False
+    for k in sorted(set(required) - set(obj)):
+        err(where, f"missing {k!r}")
+        ok = False
+    return ok
+
+
+def read_rule_ids(enums_path):
+    """(rule ids, id prefixes) from the checker README's rule-id list, full-run-only ids left out."""
+    path = os.path.join(os.path.dirname(os.path.abspath(enums_path)), "README.md")
+    try:
+        with open(path, encoding="utf-8") as f:
+            block = RULE_LIST.search(f.read())
+    except OSError as e:
+        return None, f"cannot read {path}: {e}"
+    if not block:
+        return None, f"{path} has no rule-id list"
+    ids, prefixes = set(), set()
+    for line in block.group(1).splitlines():
+        if "Full run only" in line:
+            continue
+        for rule in re.findall(r"`([^`]+)`", line):
+            if rule.endswith(":<…>"):
+                prefixes.add(rule[:-3])
+            else:
+                ids.add(rule)
+    return (ids, prefixes), None
+
+
+def known_rule(rule, rules):
+    ids, prefixes = rules
+    return rule in ids or any(rule.startswith(p) and len(rule) > len(p) for p in prefixes)
+
+
+class Vocab:
+    def __init__(self, enums):
+        self.class_order = [c["id"] for c in enums["allergenClasses"]]
+        self.classes = set(self.class_order)
+        self.presets = [r["id"] for r in enums["restrictions"]]
+        self.preset_by_id = {r["id"]: r for r in enums["restrictions"]}
+        self.cuisines = {c["id"] for c in enums["cuisines"]}
+        self.parents = enums["classImplies"]
+        self.ingredients = set()
+        self.shipped_ids = set()
+
+    def close(self, classes):
+        out, todo = set(), list(classes)
+        while todo:
+            c = todo.pop()
+            if c not in out:
+                out.add(c)
+                todo.extend(self.parents.get(c, []))
+        return out
+
+    def named(self, pid):
+        """Classes a preset names in excludes or a pair."""
+        rule = self.preset_by_id[pid]
+        out = set(rule.get("excludes", []))
+        for pair in rule.get("excludesTogether") or []:
+            out |= set(pair)
+        return out
+
+
+def enums_faults(enums):
+    """Shape faults in the enums fields this script reads; empty when it is safe to read."""
+    if not isinstance(enums, dict):
+        return ["enums.json is not an object"]
+    faults = []
+    for key in ("allergenClasses", "restrictions", "cuisines"):
+        items = enums.get(key)
+        if not (isinstance(items, list) and items
+                and all(isinstance(i, dict) and isinstance(i.get("id"), str) for i in items)):
+            faults.append(f"enums.json {key} must be a non-empty list of objects with an id")
+    implies = enums.get("classImplies")
+    if not (isinstance(implies, dict) and all(kind_ok(v, STRS) for v in implies.values())):
+        faults.append("enums.json classImplies must map a class to a list of classes")
+    for key in ("crossContactNotice", CUSTOM_DISCLOSURE):
+        if not isinstance(enums.get(key), str) or not enums[key]:
+            faults.append(f"enums.json lacks {key}")
+    if faults:
+        return faults
+    for r in enums["restrictions"]:
+        if not (kind_ok(r.get("excludes", []), STRS) and isinstance(r.get("disclosure"), str)
+                and isinstance(r.get("notices", []), list)
+                and all(isinstance(n, dict) and isinstance(n.get("text"), str)
+                        for n in r.get("notices", []))):
+            faults.append(f"enums.json restrictions[{r['id']}] has a malformed excludes, "
+                          "disclosure or notices")
+        pairs = r.get("excludesTogether") or []
+        if not (isinstance(pairs, list) and all(kind_ok(p, STRS) for p in pairs)):
+            faults.append(f"enums.json restrictions[{r['id']}].excludesTogether is malformed")
+    for c in enums["allergenClasses"]:
+        if not isinstance(c.get("sentenceLabel"), str) or not c["sentenceLabel"]:
+            faults.append(f"enums.json allergenClasses[{c['id']}] lacks sentenceLabel")
+    return faults
+
+
+def shipped_ingredients(data):
+    if not (isinstance(data, dict) and isinstance(data.get("ingredients"), list)
+            and all(isinstance(i, dict) and isinstance(i.get("id"), str) for i in data["ingredients"])):
+        return None
+    return {i["id"]: i for i in data["ingredients"]}
+
+
+def check_differences(table, row_ids):
+    """deliberateDifferences: known lists, one entry per id, each with a reason. Returns {list: ids}."""
+    out = {name: set() for name in DIFFERENCE_LISTS}
+    diffs = table["deliberateDifferences"]
+    for name in diffs:
+        if name not in DIFFERENCE_LISTS:
+            err("deliberateDifferences", f"unknown list {name!r}")
+    for name, key in DIFFERENCE_LISTS.items():
+        entries = diffs.get(name, [])
+        if not isinstance(entries, list):
+            err(f"deliberateDifferences.{name}", "must be a list")
+            continue
+        for n, e in enumerate(entries):
+            where = f"deliberateDifferences.{name}[{n}]"
+            if not check_keys(where, e, {key: STR, "reason": STR}, (key, "reason")):
+                continue
+            if not e["reason"].strip():
+                err(where, "reason is empty")
+            if e[key] in out[name]:
+                err(where, f"{e[key]!r} listed twice")
+            out[name].add(e[key])
+            if key == "row" and e[key] not in row_ids:
+                err(where, f"row {e[key]!r} does not exist")
+    return out
+
+
+def check_ingredients_fixture(table, vocab, shipped, listed, used):
     fixture = table["ingredientsFixture"]
     if list(fixture) != sorted(fixture):
         err("ingredientsFixture", "ids not sorted")
+    shape = {"name": STR, "classes": STRS, "mayContain": STRS, "base": BOOL}
     for iid, rec in fixture.items():
         where = f"ingredientsFixture[{iid}]"
-        if set(rec) - set(INGREDIENT_FIELDS) or not {"name", "classes"} <= set(rec):
-            err(where, f"keys {sorted(rec)}; name and classes required, mayContain and base optional")
+        if not check_keys(where, rec, shape, ("name", "classes")):
             continue
-        if not isinstance(rec["name"], str) or not rec["name"]:
-            err(where, "name must be a non-empty string")
         for field in ("classes", "mayContain"):
             for c in rec.get(field, []):
-                if c not in vocab["classes"]:
+                if c not in vocab.classes:
                     err(where, f"{field} class {c!r} not in vocabulary")
-        if "base" in rec and rec["base"] is not True:
-            err(where, "base is true or absent")
-    used, on_purpose = set(), set()
-    for item in table["rows"] + table["decisions"] + table["openQuestions"]:
-        holder = item if "dish" in item else item.get("case", {})
-        used |= set(holder.get("dish", {}).get("ingredients", []))
-        on_purpose |= set(holder.get("unknownIdOnPurpose", []))
-    for entry in table["synonymsFixture"].values():
-        used |= set(entry.get("ingredients", []))
+        mine = {k: rec[k] for k in INGREDIENT_FIELDS if k in rec}
+        theirs = {k: shipped[iid][k] for k in INGREDIENT_FIELDS if k in shipped.get(iid, {})}
+        if iid in listed and iid in shipped and mine == theirs:
+            err(where, "listed in deliberateDifferences.ingredients but equals the shipped "
+                       "record; drop the entry")
+        elif iid not in listed and iid not in shipped:
+            err(where, "not in the shipped ingredients.json and not listed in "
+                       "deliberateDifferences.ingredients")
+        elif iid not in listed and mine != theirs:
+            for field in INGREDIENT_FIELDS:
+                if mine.get(field) != theirs.get(field):
+                    err(where, f"{field} is {json.dumps(mine.get(field))}, shipped "
+                               f"{json.dumps(theirs.get(field))}; refresh the fixture or list it")
     for iid in sorted(set(fixture) - used):
         err(f"ingredientsFixture[{iid}]", "no row, case or synonym uses it")
-    for iid in sorted(set(fixture) & on_purpose):
-        err(f"ingredientsFixture[{iid}]", "listed as unknownIdOnPurpose, so it must stay out")
+    for iid in sorted(listed - set(fixture)):
+        err("deliberateDifferences.ingredients", f"{iid!r} is not in ingredientsFixture")
 
 
-def ingredient_drift(fixture, shipped_path):
-    """Differences between the fixture and the shipped records. Warnings only."""
-    shipped = {i["id"]: i for i in load(shipped_path)["ingredients"]}
-    drift = []
-    for iid, rec in fixture.items():
-        if iid not in shipped:
-            drift.append(f"{iid}: not in the shipped ingredients.json")
+def check_synonyms_fixture(table, vocab, shipped, listed):
+    synonyms = table["synonymsFixture"]
+    if list(synonyms) != sorted(synonyms):
+        err("synonymsFixture", "keys not sorted")
+    shape = {"ingredients": STRS, "classes": STRS, "preset": STR}
+    for term, entry in synonyms.items():
+        where = f"synonymsFixture[{term}]"
+        if not check_keys(where, entry, shape):
             continue
-        for field in INGREDIENT_FIELDS:
-            mine, theirs = rec.get(field), shipped[iid].get(field)
-            if mine != theirs:
-                drift.append(f"{iid}.{field}: fixture {json.dumps(mine)}, shipped {json.dumps(theirs)}")
-    return drift
+        if term != fold(term):
+            err(where, "key is not folded")
+        if len(term) < 2:
+            err(where, "key is shorter than the 2-character lookup floor, so it never matches")
+        for ing in entry.get("ingredients", []):
+            if ing not in vocab.ingredients:
+                err(where, f"ingredient {ing!r} not in ingredientsFixture")
+        classes = entry.get("classes", [])
+        for c in classes:
+            if c not in vocab.classes:
+                err(where, f"class {c!r} not in vocabulary")
+        if classes != [c for c in vocab.class_order if c in classes]:
+            err(where, "classes not in class order")
+        if "preset" in entry and entry["preset"] not in vocab.presets:
+            err(where, f"preset {entry['preset']!r} not in vocabulary")
+        if term in listed and shipped.get(term) == entry:
+            err(where, "listed in deliberateDifferences.synonyms but equals the shipped entry; "
+                       "drop the entry")
+        elif term not in listed and shipped.get(term) != entry:
+            err(where, f"differs from the shipped entry {json.dumps(shipped.get(term))}; "
+                       "refresh the fixture or list it")
+    for term in sorted(listed - set(synonyms)):
+        err("deliberateDifferences.synonyms", f"{term!r} is not in synonymsFixture")
 
 
-def check_dish(where, dish, vocab, allowed_unknown=()):
-    if not isinstance(dish, dict):
-        err(where, "dish is not an object")
-        return
-    for k in dish:
-        if k not in DISH_KEYS:
-            err(where, f"unknown dish key {k!r}")
-    for ing in dish.get("ingredients", []):
-        if ing not in vocab["ingredients"] and ing not in allowed_unknown:
-            err(where, f"ingredient {ing!r} not in vocabulary")
+def check_dish(where, dish, vocab, on_purpose, lint_row):
+    """dish is the row dish over dishDefaults; its keys are already shape-checked.
+
+    Returns True when review is well formed, so a filter check may read its status."""
+    for field in ("ingredients", "sometimes"):
+        for ing in dish.get(field, []):
+            if ing not in vocab.ingredients and ing not in on_purpose:
+                err(where, f"{field} id {ing!r} not in ingredientsFixture")
+    # absentChecked is read by lint only, which reads the shipped records.
+    for ing in dish.get("absentChecked", []):
+        if ing not in vocab.shipped_ids:
+            err(where, f"absentChecked id {ing!r} not in the shipped ingredients.json")
+    for ing in on_purpose:
+        if ing in vocab.ingredients:
+            err(where, f"{ing!r} is listed as unknownIdOnPurpose, so it must stay out of the fixture")
     for field in ("mayContain", "crossContact"):
         for c in dish.get(field, []):
-            if c not in vocab["classes"]:
+            if c not in vocab.classes:
                 err(where, f"{field} class {c!r} not in vocabulary")
     for c in dish.get("cuisines", []):
-        if c not in vocab["cuisines"]:
+        if c not in vocab.cuisines:
             err(where, f"cuisine {c!r} not in vocabulary")
     for p in dish.get("claims", []):
-        if p not in vocab["presets"]:
+        if p not in vocab.presets:
             err(where, f"claim {p!r} not a preset")
     for a in dish.get("adaptable", []):
-        if set(a) != {"remove", "note"}:
-            err(where, f"adaptable entry keys {sorted(a)}")
-        elif a["remove"] not in dish.get("ingredients", []):
+        if not check_keys(f"{where} adaptable", a, {"remove": STR, "note": STR}, ("remove", "note")):
+            continue
+        # A lint row may break this on purpose; the checker judges it there.
+        if not lint_row and a["remove"] not in dish.get("ingredients", []):
             err(where, f"adaptable remove {a['remove']!r} not in the dish's ingredients")
-    if dish.get("review", "approved") not in {"approved", "draft"}:
-        err(where, f"review {dish.get('review')!r}")
+    review = dish.get("review")
+    if not check_keys(f"{where} review", review, {k: STR for k in REVIEW_KEYS}, ("status",)):
+        return False
+    if review["status"] not in {"approved", "draft"}:
+        err(where, f"review status {review['status']!r}")
+        return False
+    return True
 
 
 def check_session(where, session, vocab):
-    if not isinstance(session, dict):
-        err(where, "session is not an object")
-        return
-    for k in session:
-        if k not in SESSION_KEYS:
-            err(where, f"unknown session key {k!r}")
+    if not check_keys(where, session, SESSION_KEYS):
+        return False
     for p in session.get("presets", []):
-        if p not in vocab["presets"]:
+        if p not in vocab.presets:
             err(where, f"preset {p!r} not in vocabulary")
-    if not all(isinstance(c, str) for c in session.get("custom", [])):
-        err(where, "custom entries must be strings")
-    if not isinstance(session.get("adaptableOptIn", False), bool):
-        err(where, "adaptableOptIn must be a boolean")
+    return True
 
 
-def check_notices(where, row, expect, session, vocab, texts, synonyms):
+def check_notices(where, dish, expect, session, vocab, texts, synonyms):
+    if not isinstance(expect["notices"], list):
+        err(where, "notices must be a list or null")
+        return
     if not expect["passes"]:
         err(where, "a failing row asserts no notices (use null)")
-    notes = {a["remove"]: a["note"] for a in row["dish"].get("adaptable", [])}
-    reachable = set(session.get("presets", []))
-    for typed in session.get("custom", []):
-        hit = synonyms.get(" ".join(typed.lower().split()))
+    notes = {a["remove"]: a["note"] for a in dish["adaptable"]}
+    reachable = set(session["presets"])
+    for typed in session["custom"]:
+        hit = lookup(synonyms, typed)
         if hit and "preset" in hit:
             reachable.add(hit["preset"])
+    reachable &= set(vocab.presets)
+    named = set().union(*(vocab.named(p) for p in reachable)) if reachable else set()
+    cross = vocab.close(dish["crossContact"])
     order_keys = []
     for n in expect["notices"]:
-        key = n.get("key")
+        key = n.get("key") if isinstance(n, dict) else None
         if key not in NOTICE_GROUP:
-            err(where, f"unknown notice key {key!r}")
+            err(where, f"unknown notice {n!r}")
             continue
         group = NOTICE_GROUP[key]
         if key == "crossContact":
-            if set(n) != {"key", "class"}:
-                err(where, "crossContact notice keys must be key and class")
-            if expect["statuses"].get(n.get("class")) != "crossContact":
-                err(where, f"crossContact notice for {n.get('class')!r} without that status")
-            if SENTENCE_LABEL not in row.get("needsField", []):
-                err(where, f"crossContact notice needs needsField {SENTENCE_LABEL}")
-            order_keys.append((group, vocab["class_order"].index(n["class"])))
+            c = n.get("class")
+            if set(n) != {"key", "class"} or c not in vocab.classes:
+                err(where, "a crossContact notice is {key, class} with a known class")
+                continue
+            status = expect["statuses"].get(c)
+            # A class passed through the opt-in is judged again after removal (S-REJUDGE).
+            rejudged = status == "adaptable" and session["adaptableOptIn"] and c in cross
+            if status != "crossContact" and not rejudged:
+                err(where, f"crossContact notice for {c!r}, which is neither crossContact nor "
+                           "adaptable and in the dish's crossContact with the opt-in on")
+            if c not in named:
+                err(where, f"crossContact notice for {c!r}, which no active preset names")
+            order_keys.append((group, vocab.class_order.index(c)))
         elif key == "adaptableNote":
-            if notes.get(n.get("remove")) != n.get("text"):
+            if set(n) != {"key", "remove", "text"} or notes.get(n.get("remove")) != n.get("text"):
                 err(where, "adaptableNote does not match a dish adaptable entry")
             order_keys.append((group, 0))
         elif key == "customMiss":
-            if n.get("entry") not in [c.strip() for c in session.get("custom", [])]:
+            entry = n.get("entry")
+            if set(n) != {"key", "entry", "text"} or entry not in [c.strip() for c in session["custom"]]:
                 err(where, "customMiss entry is not a trimmed session entry")
-            elif n.get("text") != texts["customMiss"].replace("{entry}", n["entry"]):
+            elif n.get("text") != texts["customMiss"].replace("{entry}", entry):
                 err(where, "customMiss text is wrong")
             order_keys.append((group, 0))
         else:
-            if n.get("from") not in reachable:
-                err(where, f"notice {key} from an inactive preset")
+            if set(n) != {"key", "from", "class"} or n.get("from") not in reachable:
+                err(where, f"notice {key} is not {{key, from, class}} from an active preset")
+                continue
             if expect["statuses"].get(n.get("class")) is None:
                 err(where, f"notice {key} for a class the row leaves absent")
-            order_keys.append((group, vocab["presets"].index(n["from"])
-                               if n.get("from") in vocab["presets"] else 0))
+            order_keys.append((group, vocab.presets.index(n["from"])))
     if order_keys != sorted(order_keys):
         err(where, "notices out of order (restriction, cross-contact, adaptable, miss)")
 
 
-def check_filter_row(where, row, vocab, texts, synonyms):
+def check_filter_row(where, dish, row, vocab, texts, synonyms, session):
     expect = row["expect"]
-    session = row.get("session", {})
-    check_session(where, session, vocab)
     if set(expect) - FILTER_EXPECT_KEYS or not (FILTER_EXPECT_KEYS - {"customRejected"}) <= set(expect):
         err(where, f"expect keys {sorted(expect)}")
         return
-    if not isinstance(expect["passes"], bool):
-        err(where, "passes must be a boolean")
+    shapes = {"passes": BOOL, "failedBy": STRS, "statuses": DICT, "otherClasses": STR,
+              "disclosures": STRS, "customRejected": STRS}
+    bad = [k for k, kind in shapes.items() if k in expect and not kind_ok(expect[k], kind)]
+    for k in bad:
+        err(where, f"expect.{k} must be {shapes[k]}")
+    if bad:
+        return
     if expect["passes"] != (expect["failedBy"] == []):
         err(where, "passes and failedBy disagree")
-    active = set(session.get("presets", [])) | {f"custom:{c}" for c in session.get("custom", [])}
+    active = set(session["presets"]) | {f"custom:{c}" for c in session["custom"]}
     for f in expect["failedBy"]:
         if f not in active:
             err(where, f"failedBy {f!r} is not an active restriction or entry")
     fb_presets = [f for f in expect["failedBy"] if not f.startswith("custom:")]
-    if fb_presets != [p for p in vocab["presets"] if p in fb_presets]:
+    if fb_presets != [p for p in vocab.presets if p in fb_presets]:
         err(where, "failedBy presets not in preset order")
     if expect["failedBy"] != fb_presets + [f for f in expect["failedBy"] if f.startswith("custom:")]:
         err(where, "failedBy: presets first, then custom entries")
     for c, s in expect["statuses"].items():
-        if c not in vocab["classes"]:
+        if c not in vocab.classes:
             err(where, f"status class {c!r} not in vocabulary")
         if s not in STATUSES - {"absent", "unknown"}:
             err(where, f"status {s!r} must be a non-default status")
     if expect["otherClasses"] not in {"absent", "unknown"}:
         err(where, "otherClasses must be absent or unknown")
-    review = row["dish"].get("review", "approved")
-    if (expect["otherClasses"] == "unknown") != (review == "draft"):
+    if (expect["otherClasses"] == "unknown") != (dish["review"]["status"] == "draft"):
         err(where, "otherClasses must be unknown exactly for draft dishes")
     for c in expect.get("customRejected", []):
-        if c not in session.get("custom", []):
+        if c not in session["custom"]:
             err(where, f"customRejected {c!r} is not a session entry")
     if expect["notices"] is not None:
-        check_notices(where, row, expect, session, vocab, texts, synonyms)
+        check_notices(where, dish, expect, session, vocab, texts, synonyms)
     elif expect["passes"]:
         err(where, "a passing row must state its notices")
     for d in expect["disclosures"]:
@@ -240,186 +473,216 @@ def check_filter_row(where, row, vocab, texts, synonyms):
             err(where, f"disclosure {d!r} unknown")
     if expect["disclosures"] != [k for k in DISCLOSURE_ORDER if k in expect["disclosures"]]:
         err(where, "disclosures out of order")
-    if (CUSTOM_DISCLOSURE in expect["disclosures"]) != (CUSTOM_DISCLOSURE in row.get("needsField", [])):
-        err(where, f"needsField {CUSTOM_DISCLOSURE} must match its use in disclosures")
 
 
-def main(argv):
-    allow_missing = "--allow-missing-fields" in argv
-    args = [a for a in argv if a != "--allow-missing-fields"]
-    if len(args) not in (3, 4):
-        print(__doc__)
-        return 2
-    table = load(args[1])
-    enums = load(args[2])
+def check_lint_or_load(where, row, rules):
+    expect = row["expect"]
+    if "session" in row:
+        err(where, "lint and load rows take no session")
+    if "lint" in expect:
+        if expect["lint"] not in {"error", "clean"} or set(expect) - {"lint", "rules"}:
+            err(where, "lint expect is {lint: error|clean, rules}")
+            return
+        listed = expect.get("rules", [])
+        if not kind_ok(listed, STRS) or (expect["lint"] == "error") != bool(listed):
+            err(where, "an error row lists its rule ids; a clean row lists none")
+            return
+        for rule in listed:
+            if not known_rule(rule, rules):
+                err(where, f"rule id {rule!r} is not in the checker's one-dish rule-id list")
+    elif expect != {"load": "error"}:
+        err(where, "load expect is {load: error}")
 
-    vocab = {
-        "classes": {c["id"] for c in enums["allergenClasses"]},
-        "class_order": [c["id"] for c in enums["allergenClasses"]],
-        "presets": [r["id"] for r in enums["restrictions"]],
-        "cuisines": {c["id"] for c in enums["cuisines"]},
-        "ingredients": set(table["ingredientsFixture"]),
-    }
-    drift = ingredient_drift(table["ingredientsFixture"], args[3]) if len(args) == 4 else []
+
+def check_texts(table, enums):
     texts = table["texts"]
-    synonyms = table["synonymsFixture"]
-
-    # Vocabulary fields the rows depend on.
-    present = {
-        SENTENCE_LABEL: all(isinstance(c.get("sentenceLabel"), str) and c["sentenceLabel"]
-                            for c in enums["allergenClasses"]),
-        PARENTS: isinstance(enums.get("classImplies"), dict)
-        and all(child in vocab["classes"] and isinstance(parents, list)
-                and all(p in vocab["classes"] and p != child for p in parents)
-                for child, parents in enums["classImplies"].items()),
-        CUSTOM_DISCLOSURE: isinstance(enums.get("customDisclosure"), str)
-        and bool(enums["customDisclosure"]),
-    }
-    for field, ok in present.items():
-        if not ok:
-            msg = f"enums.json lacks {field}"
-            if allow_missing:
-                warnings.append(msg)
-            else:
-                err("vocabulary", msg)
-
-    for key in TOP_KEYS:
-        if key not in table:
-            err("table", f"missing top-level key {key!r}")
-    for key in table:
-        if key not in TOP_KEYS:
-            err("table", f"unknown top-level key {key!r}")
-    if set(table["statusValues"]) != STATUSES:
-        err("table", "statusValues differ from the six statuses")
-    check_ingredients_fixture(table, vocab)
-
+    for key in [k for _, k in PRESET_TEXTS] + ["notice.animal_rennet", "notice.kosher_alcohol",
+                                                 "crossContact", "customMiss"]:
+        if not isinstance(texts.get(key), str):
+            err("texts", f"{key} missing")
+    if errors:
+        return False
     by_id = {r["id"]: r for r in enums["restrictions"]}
-    for pid, key in (("vegetarian", "disclosure.typical"), ("soy_free", "disclosure.soy_free"),
-                     ("halal", "disclosure.halal"), ("kosher", "disclosure.kosher")):
-        if by_id[pid]["disclosure"] != texts[key]:
+    for pid, key in PRESET_TEXTS:
+        if pid not in by_id or by_id[pid]["disclosure"] != texts[key]:
             err("texts", f"{key} differs from enums.json {pid} disclosure")
     notice_texts = {n["text"] for r in enums["restrictions"] for n in r.get("notices", [])}
     for key in ("notice.animal_rennet", "notice.kosher_alcohol"):
         if texts[key] not in notice_texts:
             err("texts", f"{key} not found among enums.json notices")
-    if texts["crossContact"] != enums.get("crossContactNotice"):
+    if texts["crossContact"] != enums["crossContactNotice"]:
         err("texts", "crossContact differs from enums.json crossContactNotice")
+    if "{entry}" not in texts["customMiss"]:
+        err("texts", "customMiss lacks {entry}")
+    return True
 
-    for word, entry in synonyms.items():
-        where = f"synonymsFixture[{word}]"
-        if word != " ".join(word.lower().split()):
-            err(where, "key is not normalized")
-        if len(word) < 2:
-            err(where, "key is shorter than the 2-character lookup floor, so it can never match")
-        for ing in entry.get("ingredients", []):
-            if ing not in vocab["ingredients"]:
-                err(where, f"ingredient {ing!r} not in vocabulary")
-        classes = entry.get("classes", [])
-        for c in classes:
-            if c not in vocab["classes"]:
-                err(where, f"class {c!r} not in vocabulary")
-        if classes != [c for c in vocab["class_order"] if c in classes]:
-            err(where, "classes not in class order")
-        if "preset" in entry and entry["preset"] not in vocab["presets"]:
-            err(where, f"preset {entry['preset']!r} not in vocabulary")
-    if list(synonyms) != sorted(synonyms):
-        err("synonymsFixture", "keys not sorted")
 
-    readings = {r["id"] for r in table["readings"]}
-    open_ids = [q["id"] for q in table["openQuestions"]]
-    decision_ids = [d["id"] for d in table["decisions"]]
-
-    seen = set()
-    order = []
-    for row in table["rows"]:
-        rid = row.get("id", "?")
+def check_rows(table, vocab, rules):
+    """Row shape, ids and per-row checks. Returns the row ids in table order."""
+    readings = {r.get("id") for r in table["readings"] if isinstance(r, dict)}
+    open_ids = {q.get("id") for q in table["openQuestions"] if isinstance(q, dict)}
+    defaults = table["dishDefaults"]
+    session_defaults = table["sessionDefaults"]
+    order, seen = [], set()
+    for n, row in enumerate(table["rows"]):
+        rid = row.get("id") if isinstance(row, dict) and isinstance(row.get("id"), str) else f"rows[{n}]"
         where = f"row {rid}"
+        if not check_keys(where, row, ROW_KEYS, ROW_REQUIRED):
+            continue
         if not ID_RE.match(rid):
             err(where, "id format")
         if rid in seen:
             err(where, "duplicate id")
         seen.add(rid)
         order.append(rid)
-        for k in row:
-            if k not in ROW_KEYS:
-                err(where, f"unknown row key {k!r}")
-        for k in ("area", "spec", "about", "dish", "expect"):
-            if k not in row:
-                err(where, f"missing {k!r}")
-        for s in row.get("spec", []):
+        for s in row["spec"]:
             if s not in table["specSections"]:
                 err(where, f"spec key {s!r} not defined")
         for r in row.get("assumes", []):
             if r not in readings:
                 err(where, f"reading {r!r} not defined")
-        for code in row.get("lintInvalid", []):
-            if code not in LINT_CODES:
-                err(where, f"lint code {code!r} unknown")
+        for rule in row.get("lintInvalid", []):
+            if not known_rule(rule, rules):
+                err(where, f"lintInvalid {rule!r} is not in the checker's one-dish rule-id list")
         if "openQuestion" in row and row["openQuestion"] not in open_ids:
             err(where, f"openQuestion {row['openQuestion']!r} not listed")
-        needs = row.get("needsField", [])
-        if needs != sorted(set(needs)) or not set(needs) <= FIELDS:
-            err(where, f"needsField {needs}")
-        check_dish(where, row.get("dish"), vocab, row.get("unknownIdOnPurpose", ()))
-        expect = row.get("expect", {})
-        if "lint" in expect or "load" in expect:
-            if "session" in row:
-                err(where, "lint and load rows take no session")
-            if "lint" in expect:
-                if expect["lint"] not in {"error", "clean"} or set(expect) - {"lint", "rules"}:
-                    err(where, "lint expect is {lint: error|clean, rules}")
-                rules = expect.get("rules", [])
-                if (expect["lint"] == "error") != bool(rules) or not set(rules) <= LINT_CODES:
-                    err(where, "an error row lists its rules; a clean row lists none")
-            elif expect != {"load": "error"}:
-                err(where, "load expect is {load: error}")
+        if not check_keys(f"{where} dish", row["dish"], DISH_KEYS):
             continue
-        check_filter_row(where, row, vocab, texts, synonyms)
-
+        dish = {**defaults, **row["dish"]}
+        special = "lint" in row["expect"] or "load" in row["expect"]
+        review_ok = check_dish(where, dish, vocab, set(row.get("unknownIdOnPurpose", [])), special)
+        if special:
+            check_lint_or_load(where, row, rules)
+            continue
+        if not check_session(f"{where} session", row.get("session", {}), vocab) or not review_ok:
+            continue
+        session = {**session_defaults, **row.get("session", {})}
+        check_filter_row(where, dish, row, vocab, table["texts"], table["synonymsFixture"], session)
     for prev, cur in zip(order, order[1:]):
-        if prev[:2] == cur[:2] and int(cur[2:]) != int(prev[2:]) + 1:
+        if ID_RE.match(prev) and ID_RE.match(cur) and prev[:2] == cur[:2] \
+                and int(cur[2:]) != int(prev[2:]) + 1:
             err(f"row {cur}", f"not numbered after {prev}")
     prefixes = [rid[:2] for rid in order]
     blocks = [p for i, p in enumerate(prefixes) if i == 0 or prefixes[i - 1] != p]
     if len(set(blocks)) != len(blocks):
         err("rows", "an area prefix appears in two separate blocks")
+    return order
 
-    for name, ids in (("decisions", decision_ids), ("openQuestions", open_ids)):
-        if len(set(ids)) != len(ids):
-            err(name, "duplicate ids")
-    for entry in table["decisions"] + table["openQuestions"]:
-        where = entry["id"]
-        for rid in entry.get("rows", []):
-            if rid not in seen:
-                err(where, f"row {rid!r} does not exist")
-        case = entry.get("case", {})
-        if "dish" in case:
-            check_dish(where, case["dish"], vocab, case.get("unknownIdOnPurpose", ()))
-        if "session" in case:
-            check_session(where, case["session"], vocab)
 
-    for w in warnings:
-        print("WARNING", w)
-    # Drift never fails the run: the rows test rules against the fixture.
-    # On GitHub Actions each line becomes a warning annotation.
-    prefix = ("::warning title=Diet truth table ingredient drift::"
-              if os.environ.get("GITHUB_ACTIONS") == "true" else "DRIFT ")
-    for d in drift:
-        print(prefix + d)
-    if drift:
-        print(f"{len(drift)} difference(s) between ingredientsFixture and the shipped "
-              "ingredients.json; the spec owner decides whether a spec example changes")
+def check_entries(table, vocab, row_ids):
+    """decisions, openQuestions and readings: ids unique, rows exist, cases well formed."""
+    shapes = {
+        "decisions": ({"id": STR, "status": STR, "topic": STR, "decision": STR, "rows": STRS},
+                      ("id", "status", "topic", "decision")),
+        "openQuestions": ({"id": STR, "status": STR, "topic": STR, "case": DICT, "note": STR,
+                           "rows": STRS}, ("id", "status", "topic", "note")),
+        "readings": ({"id": STR, "status": STR, "text": STR}, ("id", "text")),
+    }
+    for name, (shape, required) in shapes.items():
+        ids = []
+        for n, entry in enumerate(table[name]):
+            where = f"{name}[{n}]"
+            if not check_keys(where, entry, shape, required):
+                continue
+            ids.append(entry["id"])
+            for rid in entry.get("rows", []):
+                if rid not in row_ids:
+                    err(entry["id"], f"row {rid!r} does not exist")
+            case = entry.get("case", {})
+            if "dish" in case and check_keys(f"{entry['id']} case dish", case["dish"], DISH_KEYS):
+                check_dish(entry["id"], {**table["dishDefaults"], **case["dish"]}, vocab,
+                           set(case.get("unknownIdOnPurpose", [])), False)
+            if "session" in case:
+                check_session(f"{entry['id']} case session", case["session"], vocab)
+        for rid, count in Counter(ids).items():
+            if count > 1:
+                err(name, f"{rid} listed {count} times")
+
+
+def used_ingredients(table):
+    used = set()
+    holders = [r for r in table["rows"] if isinstance(r, dict)]
+    holders += [q.get("case", {}) for q in table["openQuestions"] if isinstance(q, dict)]
+    for h in holders:
+        dish = h.get("dish") if isinstance(h.get("dish"), dict) else {}
+        for field in ("ingredients", "sometimes"):
+            if kind_ok(dish.get(field, []), STRS):
+                used |= set(dish.get(field, []))
+    for entry in table["synonymsFixture"].values():
+        if isinstance(entry, dict) and kind_ok(entry.get("ingredients", []), STRS):
+            used |= set(entry.get("ingredients", []))
+    return used
+
+
+def validate(argv):
+    if len(argv) != 5:
+        print(__doc__)
+        return 2
+    loaded = [load(p) for p in argv[1:5]]
+    faults = [e for _, e in loaded if e]
+    table, enums, ingredients_data, synonyms_data = (d for d, _ in loaded)
+    rules, e = (None, None) if faults else read_rule_ids(argv[2])
+    if not faults:
+        faults = enums_faults(enums) + ([e] if e else [])
+        if not isinstance(table, dict):
+            faults.append("the table is not a JSON object")
+        else:
+            faults += [f"top-level {k!r} missing or not a {kind.__name__}"
+                       for k, kind in TOP_KEYS.items() if not isinstance(table.get(k), kind)]
+            faults += [f"unknown top-level key {k!r}" for k in table if k not in TOP_KEYS]
+        shipped_ings = shipped_ingredients(ingredients_data)
+        if shipped_ings is None:
+            faults.append("ingredients.json has no list of ingredients with ids")
+        if not (isinstance(synonyms_data, dict) and isinstance(synonyms_data.get("synonyms"), list)
+                and all(isinstance(s, dict) and isinstance(s.get("term"), str)
+                        for s in synonyms_data["synonyms"])):
+            faults.append("synonyms.json has no list of entries with terms")
+    if faults:
+        for f in faults:
+            print("ERROR", f)
+        return 1
+
+    vocab = Vocab(enums)
+    vocab.ingredients = set(table["ingredientsFixture"])
+    vocab.shipped_ids = set(shipped_ings)
+    if set(table["statusValues"]) != STATUSES:
+        err("table", "statusValues differ from the six statuses")
+    if check_keys("dishDefaults", table["dishDefaults"], DISH_KEYS, DEFAULT_DISH_KEYS):
+        check_dish("dishDefaults", table["dishDefaults"], vocab, set(), False)
+    check_keys("sessionDefaults", table["sessionDefaults"], SESSION_KEYS, set(SESSION_KEYS))
+    texts_ok = check_texts(table, enums)
+    if errors or not texts_ok:
+        return report(None)
+    row_ids = {r["id"] for r in table["rows"] if isinstance(r, dict) and isinstance(r.get("id"), str)}
+    listed = check_differences(table, row_ids)
+    check_ingredients_fixture(table, vocab, shipped_ings, listed["ingredients"], used_ingredients(table))
+    check_synonyms_fixture(table, vocab, shipped_synonym_entries(synonyms_data), listed["synonyms"])
+    order = check_rows(table, vocab, rules)
+    check_entries(table, vocab, set(order))
+    return report((table, order))
+
+
+def report(done):
     if errors:
         for e in errors:
             print("ERROR", e)
         print(f"{len(errors)} error(s)")
         return 1
-    counts = Counter(rid[:2] for rid in order)
-    needing = {f: sum(f in r.get("needsField", []) for r in table["rows"]) for f in sorted(FIELDS)}
-    print(f"OK: {len(order)} rows, {len(decision_ids)} decisions, {len(open_ids)} open questions")
-    print(" ".join(f"{k}={v}" for k, v in counts.items()))
-    print("rows waiting on a field: " + ", ".join(f"{k} {v}" for k, v in needing.items()))
+    table, order = done
+    print(f"OK: {len(order)} rows, {len(table['decisions'])} decisions, "
+          f"{len(table['openQuestions'])} open questions")
+    print(" ".join(f"{k}={v}" for k, v in Counter(rid[:2] for rid in order).items()))
     return 0
+
+
+def main(argv):
+    try:
+        return validate(argv)
+    except Exception as e:  # last guard: a shape the checks above missed is still an ERROR line
+        for line in errors:
+            print("ERROR", line)
+        print(f"ERROR validator fault, please report: {type(e).__name__}: {e}")
+        return 1
 
 
 if __name__ == "__main__":

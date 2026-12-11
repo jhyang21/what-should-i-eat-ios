@@ -3,10 +3,14 @@
 `diet-truth-table.json` lists expected results for the diet and allergen
 hard filter and the diet rules of catalogue-lint. The rows were written by
 hand from `docs/engine-spec.md` ("Diet and allergen model" and
-"catalogue-lint") and from the catalogue vocabulary (`enums.json`, and
-`ingredients.json` through a frozen copy; see "Ingredient fixture"). The author read no implementation, oracle or unit test.
-A filter, its oracle and its tests can share one misreading of the spec; this
-table is meant to catch that.
+"catalogue-lint") and from the catalogue vocabulary (`enums.json`,
+`synonyms.json`, and `ingredients.json` through a copy; see "Fixtures"). The
+author read no implementation, oracle or unit test, and ran the catalogue
+checker only as a black box from its README. A filter, its oracle and its
+tests can share one misreading of the spec; this table is meant to catch that.
+
+Owner: the spec owner (diet truth table). A change to the diet rules in the
+spec changes the rows in the same commit.
 
 ## Using it
 
@@ -30,68 +34,73 @@ runs the filter, and compares:
 - `customRejected` (when present): entries rejected at input. They are not
   active.
 
-Rows with `expect.lint` are catalogue-lint cases: the dish gives only diet
-fields, and the harness fills the other required schema fields with valid
-values. `rules` names the broken rules. Filter rows on a dish that lint
-rejects carry `lintInvalid` and still state the filter result. The row with
-`expect.load` must fail to load. `unknownIdOnPurpose` names an id that is
-meant to be missing.
+A dish's `review` is `{status}`: the engine reads only `review.status`
+(`approved` or `draft`). `sometimes` lists ingredients some kitchens add;
+`crossContactChecked` and `absentChecked` are read by lint only.
 
-`needsField` names a vocabulary field the row depends on that the catalogue
-does not have yet. `openQuestion` points at an entry in `openQuestions`.
+Rows with `expect.lint` are catalogue-lint cases; `rules` names the checker's
+rule ids they must get, and nothing else. Filter rows on a dish that lint
+rejects carry `lintInvalid` (rule ids) and still state the filter result. The
+row with `expect.load` must fail to load. `unknownIdOnPurpose` names an id that
+is meant to be missing.
 
-Custom-entry rows use `synonymsFixture` as the synonyms table (reading R4).
-
-## Ingredient fixture
+## Fixtures
 
 Every row reads ingredient data (`name`, `classes`, `mayContain`, `base`)
-from `ingredientsFixture`, not from the shipped `ingredients.json` (reading
-R5). The rows test rules, so they must not move when ingredient data moves.
-A test feeds the filter these records. The fixture holds exactly the
-ingredients that rows, decision cases and `synonymsFixture` use, copied from
-`ingredients.json` at the commit named in `derivedFrom.ingredientsFixture`.
+from `ingredientsFixture`, and custom entries resolve through
+`synonymsFixture` (readings R4 and R5). Each holds exactly what the rows use,
+copied from the shipped files at the commit named in `derivedFrom`.
 
-When the shipped records differ from the fixture, the validator prints one
-drift warning per difference and still passes. The spec owner reads them and
-refreshes the fixture when a spec example changes, or when a row needs a new
-ingredient: copy the records again from the shipped file, update the commit in
-`derivedFrom.ingredientsFixture`, rerun both scripts, and fix the spec example
-and its rows in the same commit. Drift alone does not call for a refresh.
+The fixtures must equal the shipped records. Any difference fails the
+validator, unless `deliberateDifferences` lists the ingredient id or synonym
+term with a reason; a listed entry that equals the shipped record fails too.
+So a data change that would move a row fails CI, and the spec owner decides:
+copy the records again (`derivedFrom` names the new commit), and fix the rows
+whose results move, in the same commit.
 
-## Decisions and open questions
+`deliberateDifferences` has four lists:
 
-`decisions` lists each point the first version found open (A01 to A24), the
-decision now in the spec, and the rows that test it. C1 to C3 began as
-choices made where the decisions were silent; the coordinator accepted them.
-`openQuestions` lists what is still open: A26, where BD04 asserts the literal
-reading while the question is raised.
+- `ingredients`: fixture-only records (today `fixture_beef_child`, which lists
+  only child classes so PR10 and PR11 test the engine's own closure).
+- `synonyms`: fixture-only terms (today "wheat free", for the first lookup).
+- `synonymRows`: rows whose result differs when computed with the shipped
+  `synonyms.json`; every other custom row must agree with it.
+- `checkerRows`: rows the catalogue checker is not asked to agree with, with
+  the reason (child-only data on purpose).
+
+## Decisions
+
+`decisions` lists each point found open (A01 to A31), the decision now in the
+spec, and the rows that test it. C1 to C3 began as choices made where the
+decisions were silent; the coordinator accepted them. `openQuestions` lists
+what is still open; it is empty now.
 
 ## Checking the file
 
+From `Packages/WSIEKit`:
+
 ```
-git show origin/catalogue-foundations:Packages/WSIEKit/Catalogue/enums.json > enums.json
-git show origin/catalogue-foundations:Packages/WSIEKit/Catalogue/ingredients.json > ingredients.json
-python -I -B validate_diet_truth_table.py diet-truth-table.json enums.json ingredients.json
-python -I -B recompute_diet_truth_table.py diet-truth-table.json enums.json
+python -I -B Tests/Fixtures/validate_diet_truth_table.py Tests/Fixtures/diet-truth-table.json Catalogue/enums.json Catalogue/ingredients.json Catalogue/synonyms.json
+python -I -B Tests/Fixtures/recompute_diet_truth_table.py Tests/Fixtures/diet-truth-table.json Catalogue/enums.json Catalogue/synonyms.json
+python -I -B Tests/Fixtures/lint_diet_truth_table.py Tests/Fixtures/diet-truth-table.json Catalogue/tools/dish_check.py
+python -I -B Tests/Fixtures/test_diet_truth_table_scripts.py
 ```
 
-The validator checks shape, id order, that every ingredient is in the
-fixture and every fixture record is used, that every class, preset and
-cuisine exists, that texts match `enums.json`, notice order, and that the
-vocabulary has every field a `needsField` names:
-`allergenClasses[].sentenceLabel`, top-level `classImplies` and top-level
-`customDisclosure`. `catalogue-foundations` has all three since 0cfcf67.
-Against an older vocabulary, `--allow-missing-fields` turns the missing-field
-errors into warnings. The flag belongs to the catalogue merge: the PR that
-brings the vocabulary to `main` deletes the flag, here and in CI. The
-`ingredients.json` argument is optional and feeds only the drift warnings.
+- The validator checks shape, ids and order, that every id, class, preset and
+  cuisine exists, that texts match `enums.json`, notice order and the
+  fixtures against the shipped files. Rule ids must be in the checker's
+  one-dish rule-id list (`Catalogue/README.md`). It never raises: a malformed
+  file, row or entry prints as `ERROR`.
+- The recompute is a second derivation: it applies the spec rules to each
+  row's dish and session and compares every expected value. Custom rows run
+  twice, with `synonymsFixture` and with the shipped `synonyms.json`.
+- The lint script sends every row dish through
+  `tools/dish_check.py --lint-dish` and requires exactly the rule ids the row
+  names.
+- The test script feeds the first three faulty tables and files, and fails
+  unless each fault exits 1 without a traceback. It also fails if the
+  validator and the recompute import each other: each carries its own reading
+  of the custom-entry steps. The lint script imports the recompute only for
+  the claims it sends the checker, which the checker then judges on its own.
 
-The recompute script is a second derivation: it applies the spec rules to
-each row's dish and session and compares every expected value. It reads only
-`enums.json` and the table's inputs, the ingredient fixture included. While `enums.json` has no
-`classImplies`, it skips the rows tagged with that field and prints how many;
-the same catalogue merge removes that skip.
-
-CI runs both scripts in the `linux` job against the vocabulary checked out
-with the branch, and prints a note and skips while that vocabulary is not on
-`main` yet.
+CI runs all four in the `linux` job.

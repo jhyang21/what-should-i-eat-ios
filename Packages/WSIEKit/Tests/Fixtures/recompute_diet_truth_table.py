@@ -1,27 +1,24 @@
-"""Recompute every expected result in diet-truth-table.json from the spec rules.
+"""Recompute every filter result in diet-truth-table.json from the spec rules.
 
 Usage:
-    python -I -B recompute_diet_truth_table.py TABLE ENUMS
+    python -I -B recompute_diet_truth_table.py TABLE ENUMS SYNONYMS
 
 A second derivation of the table. It applies the rules in docs/engine-spec.md
-("Diet and allergen model" and catalogue-lint item 11, claims item 3) to each
-row's dish and session, using only enums.json and the table's own inputs
-(dishDefaults, sessionDefaults, synonymsFixture, ingredientsFixture, texts).
-Ingredient data comes from ingredientsFixture, never from the shipped
-ingredients.json, so rows do not move when ingredient data moves; the
-validator reports that drift. It never reads a row's expect block until the
-comparison, and it reads no engine code.
+("Diet and allergen model") to each row's dish and session, using only
+enums.json and the table's own inputs (dishDefaults, sessionDefaults,
+synonymsFixture, ingredientsFixture, texts). Ingredient data comes from
+ingredientsFixture; the validator holds that fixture to the shipped
+ingredients.json. It reads a row's expect block only to compare, and it reads
+no engine or checker code.
 
-Lint rules it can compute: unknown ingredient ids, claims (only when the dish
-carries a claims key) and item 11. Other lint items (sentinels, hidden
-ingredients, search terms) need files the table does not use.
+SYNONYMS is the shipped synonyms.json. Every row with custom entries is
+computed twice, once with synonymsFixture and once with the shipped table. The
+two must agree, except for rows listed in deliberateDifferences.synonymRows,
+which must differ.
 
-Class parents come from enums.json classImplies (direct edges; this script
-takes the closure). While that field is absent, rows tagged needsField
-classImplies are skipped with a printed count, and every other row is
-computed without parents (those rows must not depend on the relation). The
-catalogue merge that lands the field removes this skip, together with the
-validator's --allow-missing-fields flag.
+Lint is not computed here: lint_diet_truth_table.py runs every row dish
+through the catalogue checker, which owns the lint rules. That script imports
+this file for the claims each row dish passes.
 
 Exit status 0 when every row agrees, 1 otherwise.
 """
@@ -31,28 +28,40 @@ import sys
 import unicodedata
 
 PARENTS = "classImplies"
+TABLE_SHAPE = {"rows": list, "texts": dict, "dishDefaults": dict, "sessionDefaults": dict,
+               "synonymsFixture": dict, "ingredientsFixture": dict, "deliberateDifferences": dict}
 
 
 def load(path):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    """Return (data, error); never raises on a missing or broken file."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f), None
+    except (OSError, ValueError) as e:
+        return None, f"cannot read {path}: {e}"
 
 
 def fold(text):
-    """Lower-case, fold accents, trim and collapse inner spaces."""
-    decomposed = unicodedata.normalize("NFKD", text)
-    plain = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
-    return " ".join(plain.lower().split())
+    """Case-fold, NFKD, drop nonspacing marks, trim and collapse whitespace."""
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    plain = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    return " ".join(plain.split())
 
 
 def strip_entry(text):
+    """One leading 'no ' and one trailing suffix, then trim again."""
     if text.startswith("no "):
         text = text[3:]
     for suffix in (" allergy", " intolerance", "-free", " free"):
         if text.endswith(suffix):
             text = text[: -len(suffix)]
             break
-    return text
+    return " ".join(text.split())
+
+
+def shipped_synonyms(data):
+    """The shipped synonyms.json as {term: entry}, empty lists dropped."""
+    return {e["term"]: {k: v for k, v in e.items() if k != "term" and v} for e in data["synonyms"]}
 
 
 class Vocab:
@@ -62,9 +71,7 @@ class Vocab:
         self.preset_order = [r["id"] for r in enums["restrictions"]]
         self.cuisine_may = enums["cuisineMayContain"]
         self.ing = ingredients
-        self.adapt_presets = [r for r in enums["restrictions"] if r.get("adaptableAllowed")]
-        self.has_parents = PARENTS in enums
-        self.parents = enums.get(PARENTS, {})
+        self.parents = enums[PARENTS]
 
     def close(self, classes):
         """The classes plus their parents, transitively."""
@@ -81,22 +88,30 @@ class Vocab:
         return self.close(rec.get("classes", [])) | self.close(rec.get("mayContain", []))
 
 
+def is_approved(dish):
+    """The engine reads review.status only."""
+    return dish["review"]["status"] == "approved"
+
+
 def statuses(v, dish):
     removable = {a["remove"] for a in dish["adaptable"]}
-    kept = [i for i in dish["ingredients"] if i not in removable and i in v.ing]
-    contains = set()
+    contains, adapt = set(), set()
     may = v.close(dish["mayContain"])
-    for i in kept:
-        contains |= v.close(v.ing[i].get("classes", []))
-        may |= v.close(v.ing[i].get("mayContain", []))
+    for i in dish["ingredients"]:
+        if i not in v.ing:
+            continue
+        if i in removable:
+            adapt |= v.brings(i)
+        else:
+            contains |= v.close(v.ing[i].get("classes", []))
+            may |= v.close(v.ing[i].get("mayContain", []))
+    for i in dish["sometimes"]:
+        if i in v.ing:
+            may |= v.brings(i)
     for c in dish["cuisines"]:
         may |= v.close(v.cuisine_may.get(c, []))
-    adapt = set()
-    for i in dish["ingredients"]:
-        if i in removable and i in v.ing:
-            adapt |= v.brings(i)
     cross = v.close(dish["crossContact"])
-    approved = dish["review"] == "approved"
+    approved = is_approved(dish)
     out = {}
     for c in v.classes:
         if c in contains:
@@ -124,38 +139,46 @@ def rule_passes(st, rule, opt_in):
 
 def preset_rule(v, pid):
     r = v.presets[pid]
-    return {"excludes": r.get("excludes", []), "pairs": r.get("excludesTogether", []) or [],
+    return {"excludes": r.get("excludes", []), "pairs": r.get("excludesTogether") or [],
             "allergy": bool(r.get("allergy")), "adapt_ok": bool(r.get("adaptableAllowed"))}
 
 
-def evaluate(v, table, dish, session):
-    """Return the filter result for one dish and session, as the table states it."""
-    synonyms = table["synonymsFixture"]
-    texts = table["texts"]
+def claims(v, dish):
+    """The presets the dish passes with the opt-in off, read as approved (lint item 3)."""
+    st = statuses(v, dict(dish, review={"status": "approved"}))
+    return [p for p in v.preset_order if rule_passes(st, preset_rule(v, p), False)]
+
+
+def resolve(synonyms, typed):
+    """Return (hit, stripped) for one custom entry; hit is None on a miss."""
+    norm = fold(typed)
+    hit = synonyms.get(norm) if len(norm) >= 2 else None
+    if hit is not None:
+        return hit, norm
+    stripped = strip_entry(norm)
+    return (synonyms.get(stripped) if len(stripped) >= 2 else None), stripped
+
+
+def evaluate(v, texts, synonyms, dish, session):
+    """Return (result, problems) for one dish and session, as the table states it."""
+    problems = []
     st = statuses(v, dish)
     opt_in = session["adaptableOptIn"]
-    draft = dish["review"] != "approved"
+    draft = not is_approved(dish)
 
     # Each active item has a label and a kind: preset or classes (both carry a
     # rule), ingredients, or miss.
-    active = []
-    rejected = []
+    active, rejected = [], []
     for pid in session["presets"]:
         active.append({"label": pid, "kind": "preset", "preset": pid, "rule": preset_rule(v, pid)})
     for typed in session["custom"]:
         label = f"custom:{typed}"
-        norm = fold(typed)
-        hit = synonyms.get(norm)
-        stripped = norm
-        if hit is None:
-            stripped = strip_entry(norm)
-            hit = synonyms.get(stripped)
+        hit, stripped = resolve(synonyms, typed)
         if hit is None and len(stripped) < 3:
             rejected.append(typed)
             continue
         if hit is None:
-            active.append({"label": label, "kind": "miss", "needle": stripped,
-                           "shown": typed.strip()})
+            active.append({"label": label, "kind": "miss", "needle": stripped, "shown": typed.strip()})
             continue
         if "preset" in hit:
             active.append({"label": label, "kind": "preset", "preset": hit["preset"],
@@ -167,6 +190,7 @@ def evaluate(v, table, dish, session):
         if hit.get("ingredients"):
             active.append({"label": label, "kind": "ingredients", "ids": hit["ingredients"]})
 
+    carried = dish["ingredients"] + dish["sometimes"]
     failed = []
     for item in active:
         if draft:
@@ -174,17 +198,16 @@ def evaluate(v, table, dish, session):
         elif item["kind"] in ("preset", "classes"):
             ok = rule_passes(st, item["rule"], opt_in)
         elif item["kind"] == "ingredients":
-            ok = not any(i in dish["ingredients"] for i in item["ids"])
+            ok = not any(i in carried for i in item["ids"])
         else:
             hay = [fold(dish["name"])] + [fold(a) for a in dish["aliases"]]
-            hay += [fold(v.ing[i]["name"]) for i in dish["ingredients"] if i in v.ing]
+            hay += [fold(v.ing[i]["name"]) for i in carried if i in v.ing]
             ok = not any(item["needle"] in h for h in hay)
         if not ok and item["label"] not in failed:
             failed.append(item["label"])
 
     preset_labels = [p for p in v.preset_order if p in failed]
-    custom_labels = [f for f in failed if f.startswith("custom:")]
-    failed_by = preset_labels + custom_labels
+    failed_by = preset_labels + [f for f in failed if f.startswith("custom:")]
     passes = not failed_by
 
     active_presets = {i["preset"] for i in active if i["kind"] == "preset"}
@@ -199,17 +222,23 @@ def evaluate(v, table, dish, session):
             for n in v.presets[pid].get("notices", []):
                 if st[n["class"]] != "absent" and n["text"] not in seen_texts:
                     seen_texts.add(n["text"])
-                    notices.append({"key": text_key.get(n["text"], "?" + n["text"]),
-                                    "from": pid, "class": n["class"]})
+                    if n["text"] not in text_key:
+                        problems.append(f"texts lacks the {pid} notice {n['text']!r}")
+                    notices.append({"key": text_key.get(n["text"]), "from": pid, "class": n["class"]})
         named, excluded = set(), set()
         for item in active:
-            if item["kind"] in ("preset", "classes"):
-                excluded |= set(item["rule"]["excludes"])
+            if item["kind"] == "preset":
+                named |= set(item["rule"]["excludes"])
                 for a, b in item["rule"]["pairs"]:
                     named |= {a, b}
-        named |= excluded
+            if item["kind"] in ("preset", "classes"):
+                excluded |= set(item["rule"]["excludes"])
+        cross = v.close(dish["crossContact"])
         for c in v.classes:
-            if st[c] == "crossContact" and c in named:
+            # An adaptable class the dish passed through the opt-in is judged
+            # again after removal: crossContact when the dish names it there.
+            rejudged = st[c] == "adaptable" and opt_in and c in cross
+            if c in named and (st[c] == "crossContact" or rejudged):
                 notices.append({"key": "crossContact", "class": c})
         for a in dish["adaptable"]:
             brought = v.brings(a["remove"]) if a["remove"] in v.ing else set()
@@ -224,113 +253,99 @@ def evaluate(v, table, dish, session):
     disc_key = {t: k for k, t in texts.items() if k.startswith("disclosure.")}
     for pid in v.preset_order:
         if pid in active_presets:
-            key = disc_key.get(v.presets[pid]["disclosure"], "?" + pid)
-            if key not in disclosures:
-                disclosures.append(key)
+            text = v.presets[pid]["disclosure"]
+            if text not in disc_key:
+                problems.append(f"texts lacks the {pid} disclosure {text!r}")
+            elif disc_key[text] not in disclosures:
+                disclosures.append(disc_key[text])
     if any(i["kind"] in ("classes", "ingredients", "miss") for i in active):
         disclosures.append("customDisclosure")
 
-    return {
+    result = {
         "passes": passes,
         "failedBy": failed_by,
         "statuses": {c: s for c, s in st.items() if s not in ("absent", "unknown")},
         "otherClasses": "unknown" if draft else "absent",
         "notices": notices,
         "disclosures": disclosures,
-        "customRejected": rejected,
     }
+    if rejected:
+        result["customRejected"] = rejected
+    return result, problems
 
 
-def lint(v, dish):
-    """Return the sorted lint codes the dish breaks (diet rules only)."""
-    codes = set()
-    listed = dish["ingredients"]
-    known = [i for i in listed if i in v.ing]
-    if len(known) != len(listed):
-        codes.add("unknown-ingredient")
-    may, cross = set(dish["mayContain"]), set(dish["crossContact"])
-    if may & cross:
-        codes.add("may-and-cross")
-    derived = set()
-    for i in known:
-        derived |= v.brings(i)
-    for c in dish["cuisines"]:
-        derived |= v.close(v.cuisine_may.get(c, []))
-    if (may | cross) & derived:
-        codes.add("field-repeats-derived")
-    # Lint reads a draft dish's classes as if it were approved.
-    as_approved = dict(dish, review="approved")
-    st = statuses(v, as_approved)
-
-    def passes_preset(statuses_now, pid, opt_in):
-        return rule_passes(statuses_now, preset_rule(v, pid), opt_in)
-
-    for a in dish["adaptable"]:
-        if a["remove"] not in listed:
-            codes.add("remove-not-listed")
-            continue
-        if a["remove"] not in v.ing:
-            continue
-        if v.ing[a["remove"]].get("base"):
-            codes.add("remove-base")
-        kept_dish = dict(as_approved, adaptable=[b for b in dish["adaptable"] if b is not a])
-        st_kept = statuses(v, kept_dish)
-        if not any(passes_preset(st, r["id"], True) and not passes_preset(st_kept, r["id"], True)
-                   for r in v.adapt_presets):
-            codes.add("adaptable-pointless")
-    if "claims" in dish:
-        passed = {p for p in v.preset_order if passes_preset(st, p, False)}
-        if set(dish["claims"]) != passed:
-            codes.add("claims")
-    return sorted(codes)
+def differences(want, got):
+    """Keys where the table and the recompute differ, extra keys on either side included."""
+    return [f"{k} table={json.dumps(want.get(k))} recompute={json.dumps(got.get(k))}"
+            for k in sorted(set(want) | set(got)) if want.get(k) != got.get(k)]
 
 
-def compare(rid, want, got, problems):
-    for key, value in got.items():
-        expected = want.get(key, [] if key == "customRejected" else None)
-        if expected != value:
-            problems.append(f"{rid}: {key} table={json.dumps(expected)} recompute={json.dumps(value)}")
+def table_shape(table):
+    """Faults that stop the run before any row is read."""
+    if not isinstance(table, dict):
+        return ["the table is not a JSON object"]
+    return [f"top-level {key!r} missing or not a {kind.__name__}"
+            for key, kind in TABLE_SHAPE.items() if not isinstance(table.get(key), kind)]
+
+
+def row_dish(table, row):
+    return {**table["dishDefaults"], **row["dish"]}
 
 
 def main(argv):
-    if len(argv) != 3:
+    if len(argv) != 4:
         print(__doc__)
         return 2
-    table, enums = load(argv[1]), load(argv[2])
+    (table, e1), (enums, e2), (shipped, e3) = load(argv[1]), load(argv[2]), load(argv[3])
+    faults = [e for e in (e1, e2, e3) if e]
+    if not faults:
+        faults = table_shape(table)
+        if not isinstance(enums, dict) or PARENTS not in enums:
+            faults.append(f"enums.json lacks {PARENTS}")
+        if not isinstance(shipped, dict) or not isinstance(shipped.get("synonyms"), list):
+            faults.append("synonyms.json has no synonyms list")
+    if faults:
+        for f in faults:
+            print("ERROR", f)
+        return 1
     v = Vocab(enums, table["ingredientsFixture"])
-    problems = []
-    checked = 0
-    skipped = 0
-    for row in table["rows"]:
-        rid = row["id"]
-        if PARENTS in row.get("needsField", []) and not v.has_parents:
-            skipped += 1
+    shipped = shipped_synonyms(shipped)
+    expected_to_differ = {d.get("row") for d in table["deliberateDifferences"].get("synonymRows", [])}
+    problems, checked, both = [], 0, 0
+    for n, row in enumerate(table["rows"]):
+        rid = row.get("id") if isinstance(row, dict) else None
+        rid = rid if isinstance(rid, str) else f"rows[{n}]"
+        if not (isinstance(row, dict) and isinstance(row.get("dish"), dict)
+                and isinstance(row.get("expect"), dict)):
+            problems.append(f"{rid}: needs a dish object and an expect object")
+            continue
+        dish, want = row_dish(table, row), row["expect"]
+        if "lint" in want:
             continue
         checked += 1
-        dish = {**table["dishDefaults"], **row["dish"]}
-        want = row["expect"]
-        codes = lint(v, dish)
-        if "lint" in want:
-            got_lint = "error" if codes else "clean"
-            if want["lint"] != got_lint or want.get("rules", []) != codes:
-                problems.append(f"{rid}: lint table={want['lint']} {want.get('rules', [])} "
-                                f"recompute={got_lint} {codes}")
-            continue
         if "load" in want:
-            unknown = [i for i in dish["ingredients"] if i not in v.ing]
+            unknown = [i for i in dish["ingredients"] + dish["sometimes"] if i not in v.ing]
             if (want["load"] == "error") != bool(unknown):
                 problems.append(f"{rid}: load table={want['load']} recompute unknown={unknown}")
             continue
-        if row.get("lintInvalid", []) != codes:
-            problems.append(f"{rid}: lintInvalid table={row.get('lintInvalid', [])} recompute={codes}")
         session = {**table["sessionDefaults"], **row.get("session", {})}
-        compare(rid, want, evaluate(v, table, dish, session), problems)
+        got, notes = evaluate(v, table["texts"], table["synonymsFixture"], dish, session)
+        problems += [f"{rid}: {p}" for p in notes]
+        problems += [f"{rid}: {d}" for d in differences(want, got)]
+        if session["custom"]:
+            both += 1
+            with_shipped, notes = evaluate(v, table["texts"], shipped, dish, session)
+            problems += [f"{rid}: {p}" for p in notes]
+            differs = differences(want, with_shipped)
+            if rid in expected_to_differ and not differs:
+                problems.append(f"{rid}: listed in deliberateDifferences.synonymRows but agrees "
+                                "with the shipped synonyms.json; drop the entry")
+            elif rid not in expected_to_differ:
+                problems += [f"{rid}: with shipped synonyms.json, {d}" for d in differs]
     for p in problems:
         print("MISMATCH", p)
-    if skipped:
-        print(f"NOTE {skipped} row(s) skipped: enums.json lacks {PARENTS}; the catalogue merge "
-              "that adds it removes this skip")
-    print(f"{checked} rows recomputed, {len(problems)} mismatch(es)")
+    print(f"{checked} rows recomputed ({both} also with the shipped synonyms.json), "
+          f"{len(problems)} mismatch(es)")
     return 1 if problems else 0
 
 

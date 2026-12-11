@@ -1,0 +1,197 @@
+"""Tests for the diet truth table scripts: each fault must fail its script, cleanly.
+
+Usage:
+    python -I -B test_diet_truth_table_scripts.py
+
+Each case changes the table in memory, writes it to a temporary file and runs
+one script on it as a subprocess. A fault case passes when the script exits 1
+and prints no Python traceback; a good case passes when it exits 0. The
+scripts and the shipped catalogue files are found from this file's folder.
+
+Exit status 0 when every case passes, 1 otherwise.
+"""
+
+import ast
+import copy
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CATALOGUE = os.path.normpath(os.path.join(HERE, "..", "..", "Catalogue"))
+TABLE = os.path.join(HERE, "diet-truth-table.json")
+ENUMS = os.path.join(CATALOGUE, "enums.json")
+INGREDIENTS = os.path.join(CATALOGUE, "ingredients.json")
+SYNONYMS = os.path.join(CATALOGUE, "synonyms.json")
+CHECKER = os.path.join(CATALOGUE, "tools", "dish_check.py")
+SCRIPTS = {
+    "validate": ("validate_diet_truth_table.py", [ENUMS, INGREDIENTS, SYNONYMS]),
+    "recompute": ("recompute_diet_truth_table.py", [ENUMS, SYNONYMS]),
+    "lint": ("lint_diet_truth_table.py", [CHECKER]),
+}
+
+
+def run(script, table_path):
+    name, rest = SCRIPTS[script]
+    return subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, name), table_path, *rest],
+                          capture_output=True, text=True, encoding="utf-8")
+
+
+def row(t, rid):
+    return next(r for r in t["rows"] if r["id"] == rid)
+
+
+def first(t, test):
+    return next(r for r in t["rows"] if test(r))
+
+
+def passing(r):
+    return r["expect"].get("passes") is True
+
+
+def two_notice_groups(r):
+    keys = [n["key"] for n in r["expect"].get("notices") or []]
+    return len(keys) >= 2 and keys[0] != keys[-1]
+
+
+def add_unused_fixture_ingredient(t):
+    with open(INGREDIENTS, encoding="utf-8") as f:
+        shipped = json.load(f)["ingredients"]
+    rec = next(i for i in shipped if i["id"] not in t["ingredientsFixture"])
+    t["ingredientsFixture"][rec["id"]] = {k: rec[k] for k in ("name", "classes", "mayContain", "base")
+                                          if k in rec}
+    t["ingredientsFixture"] = dict(sorted(t["ingredientsFixture"].items()))
+
+
+def no_kosher(t):
+    """NT03 with the custom entry "no kosher" in place of the kosher preset."""
+    r = row(t, "NT03")
+    r["session"] = {"custom": ["no kosher"]}
+
+
+# (name, script, change): the script must exit 1 with no traceback.
+FAULTS = [
+    # Shape and ids (validator).
+    ("unknown_top", "validate", lambda t: t.update(extra=1)),
+    ("row_gap", "validate", lambda t: row(t, "SC02").update(id="SC99")),
+    ("bad_rowref", "validate", lambda t: t["decisions"][0]["rows"].append("ZZ99")),
+    ("dup_decision", "validate", lambda t: t["decisions"].append(copy.deepcopy(t["decisions"][0]))),
+    ("extra_fixture", "validate", add_unused_fixture_ingredient),
+    ("bad_notice_key", "validate", lambda t: row(t, "NT03")["expect"]["notices"][0].update(key="notice.nope")),
+    ("notice_order", "validate", lambda t: first(t, two_notice_groups)["expect"]["notices"].reverse()),
+    ("cc_text", "validate", lambda t: t["texts"].update(crossContact=t["texts"]["crossContact"] + " x")),
+    ("failedby_extra", "validate",
+     lambda t: first(t, lambda r: r["expect"].get("passes") is False)["expect"]["failedBy"].append("vegan")),
+    ("flip_pass", "validate", lambda t: first(t, passing)["expect"].update(passes=False)),
+    ("otherclasses", "validate", lambda t: first(t, passing)["expect"].update(otherClasses="unknown")),
+    ("lint_rule_id", "validate", lambda t: row(t, "LT01")["expect"].update(rules=["not-a-rule"])),
+    ("cc_notice_not_named", "validate",
+     lambda t: row(t, "RJ01")["session"].update(presets=["dairy_free"])),
+    # Fixture drift (validator).
+    ("d1_ingredient_drift", "validate",
+     lambda t: t["ingredientsFixture"]["pasta"].update(classes=["gluten", "egg", "animal_product"])),
+    ("d2_synonym_drift", "validate", lambda t: t["synonymsFixture"].update(kosher={"preset": "halal"})),
+    ("d3_listed_ingredient_agrees", "validate",
+     lambda t: t["deliberateDifferences"]["ingredients"].append({"id": "pasta", "reason": "x"})),
+    ("d4_listed_synonym_agrees", "validate",
+     lambda t: t["deliberateDifferences"]["synonyms"].append({"term": "kosher", "reason": "x"})),
+    ("d5_fixture_only_unlisted", "validate", lambda t: t["deliberateDifferences"].update(ingredients=[])),
+    # Malformed input: an ERROR line, never a traceback (validator).
+    ("row_not_object", "validate", lambda t: t["rows"].__setitem__(0, "oops")),
+    ("dish_not_object", "validate", lambda t: t["rows"][1].update(dish=[])),
+    ("review_string", "validate", lambda t: t["rows"][2]["dish"].update(review="approved")),
+    ("notices_string", "validate", lambda t: first(t, passing)["expect"].update(notices="none")),
+    ("presets_string", "validate", lambda t: first(t, lambda r: "session" in r)["session"].update(presets="vegan")),
+    ("differences_string", "validate", lambda t: t["deliberateDifferences"].update(ingredients="x")),
+    ("synonym_not_object", "validate", lambda t: t["synonymsFixture"].update(x="y")),
+    ("fixture_record_list", "validate", lambda t: t["ingredientsFixture"].update(pasta=[])),
+    ("texts_empty", "validate", lambda t: t.update(texts={})),
+    ("adaptable_string", "validate", lambda t: first(t, lambda r: r["dish"].get("adaptable"))["dish"]
+     .update(adaptable=["bacon"])),
+    ("unknown_preset", "validate", lambda t: row(t, "NT03")["session"].update(presets=["nope"])),
+    # Results (recompute).
+    ("statuses", "recompute", lambda t: row(t, "NT03")["expect"]["statuses"].update(gluten="mayContain")),
+    ("custom_rejected", "recompute",
+     lambda t: first(t, lambda r: "customRejected" in r["expect"])["expect"].pop("customRejected")),
+    ("notice_dropped", "recompute", lambda t: row(t, "RJ01")["expect"]["notices"].pop(0)),
+    # Lint rules (checker harness).
+    ("lint_rules", "lint", lambda t: row(t, "LT01")["expect"].update(rules=["claims"])),
+]
+
+# (name, script, change): the script must exit 0.
+GOOD = [
+    ("table_as_shipped_validate", "validate", None),
+    ("table_as_shipped_recompute", "recompute", None),
+    ("table_as_shipped_lint", "lint", None),
+    ("nt03_no_kosher_validate", "validate", no_kosher),
+    ("nt03_no_kosher_recompute", "recompute", no_kosher),
+]
+
+
+def file_cases(tmp):
+    """Whole-file faults for every script: missing, not JSON, not an object."""
+    broken = os.path.join(tmp, "broken.json")
+    with open(broken, "w", encoding="utf-8") as f:
+        f.write("{not json")
+    as_list = os.path.join(tmp, "list.json")
+    with open(as_list, "w", encoding="utf-8") as f:
+        f.write("[]")
+    missing = os.path.join(tmp, "missing.json")
+    return [(f"{label}_{script}", script, path) for script in SCRIPTS
+            for label, path in (("missing_file", missing), ("broken_json", broken), ("table_list", as_list))]
+
+
+def imports_of(path):
+    with open(path, encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module)
+    return names
+
+
+def main():
+    with open(TABLE, encoding="utf-8") as f:
+        base = json.load(f)
+    failures = []
+
+    validator, recompute = (SCRIPTS[s][0][:-3] for s in ("validate", "recompute"))
+    if recompute in imports_of(os.path.join(HERE, SCRIPTS["validate"][0])):
+        failures.append("independence: the validator imports the recompute")
+    if validator in imports_of(os.path.join(HERE, SCRIPTS["recompute"][0])):
+        failures.append("independence: the recompute imports the validator")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "table.json")
+        cases = [(n, s, c, 1) for n, s, c in FAULTS] + [(n, s, c, 0) for n, s, c in GOOD]
+        for name, script, change, want in cases:
+            t = copy.deepcopy(base)
+            if change:
+                change(t)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(t, f, ensure_ascii=False)
+            got = run(script, path)
+            out = got.stdout + got.stderr
+            if got.returncode != want or "Traceback" in out:
+                tail = out.strip().splitlines()[-3:]
+                failures.append(f"{name} ({script}): exit {got.returncode}, want {want}: {tail}")
+        for name, script, table_path in file_cases(tmp):
+            got = run(script, table_path)
+            out = got.stdout + got.stderr
+            if got.returncode != 1 or "Traceback" in out:
+                failures.append(f"{name}: exit {got.returncode}, want 1: {out.strip().splitlines()[-3:]}")
+
+    total = 2 + len(FAULTS) + len(GOOD) + 3 * len(SCRIPTS)
+    for f in failures:
+        print("FAIL", f)
+    print(f"{total - len(failures)} of {total} cases passed")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
