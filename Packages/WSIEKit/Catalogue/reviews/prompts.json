@@ -11,6 +11,42 @@
      "kind": "all"
     }
    ]
+  },
+  {
+   "id": "judge-2",
+   "sha256": "66624d3e8d79f9918a60355db683c471319d8729a91a1ba783e624715b21b0bd",
+   "date": "2026-12-10",
+   "changed": "States the base-order rule (catalogue README rule 11): judge the plate a diner gets by saying only the name, and the version the name says when it names a protein, even where an other name leaves it out; a version sold under another name and an add-on the diner must ask for are not counted; what a fair share of kitchens plate unasked is. some_kitchens now reads 'a common version under the same name'.",
+   "rejudge": [
+    {
+     "kind": "dishes",
+     "dishes": [
+      "bibimbap",
+      "breakfast-burrito",
+      "drunken-noodles",
+      "green-curry",
+      "katsu-curry",
+      "kimchi-fried-rice",
+      "larb",
+      "loaded-nachos",
+      "massaman-curry",
+      "pad-see-ew",
+      "pad-thai",
+      "panang-curry",
+      "pineapple-fried-rice",
+      "red-curry",
+      "thai-fried-rice",
+      "tom-yum-soup"
+     ]
+    },
+    {
+     "kind": "counterChoice"
+    },
+    {
+     "kind": "changedSince",
+     "round": "a1"
+    }
+   ]
   }
  ]
 }
