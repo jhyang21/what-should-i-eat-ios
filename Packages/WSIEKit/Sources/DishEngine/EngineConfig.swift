@@ -18,7 +18,7 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public var wDow: Double = 0.3
     public var wWeather: Double = 0.5
     public var lambdaRep: Double = 1.5
-    /// Not in the spec: weight of the 12-hour penalty for dishes shown and
+    /// Weight of the 12-hour penalty for dishes shown and
     /// not acted on.
     public var lambdaShown: Double = 0.5
     public var slotFloor: Double = 0.05
@@ -51,7 +51,7 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public var wildcardMinMatch: Double = 0.5
     public var citeMinMatch: Double = 0.6
     public var citeMax: Int = 2
-    /// Not in the spec: the smallest attribute gap a contrast line names;
+    /// The smallest attribute gap a contrast line names;
     /// smaller gaps read "Same feel".
     public var contrastMinDelta: Int = 2
     public var similarity: SimilarityWeights = .standard
@@ -59,10 +59,10 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     // Refinement (spec section 5).
     public var notThisPenalty: Double = 1.0
     public var refineEpsilon: Double = 0.05
-    /// Not in the spec: slope s of the refinement match.
+    /// Slope s of the refinement match.
     public var refineSlope: Double = 2.0
     public var refineWorseFactor: Double = 0.1
-    /// Not in the spec: η for "more like this".
+    /// η for "more like this".
     public var moreLikeEta: Double = 2.0
     public var moreLikeMaxSimilarity: Double = 0.95
     /// The attribute and direction of each directional refinement, keyed by
@@ -97,7 +97,7 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public var historyMax: Int = 1000
     public var historyDays: Double = 365
     public var favouriteEaten: Int = 2
-    /// Not in the spec: a dish last eaten longer ago than this counts as
+    /// A dish last eaten longer ago than this counts as
     /// "not had in a while" in reasons.
     public var whileDays: Double = 30
 

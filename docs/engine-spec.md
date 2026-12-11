@@ -1,6 +1,6 @@
 # Dish engine spec
 
-The contract for `DishCatalogue`, `DishEngine`, `catalogue-lint` and `wsie-sim` in `Packages/WSIEKit`. Foundation only. Nothing reads the system clock or system RNG: the caller passes `now`, `TimeZone`, region and a seed (`SplitMix64`). Sort dictionary keys before iterating. Same inputs and seed → byte-identical trace.
+The contract for `DishCatalogue`, `DishEngine`, `catalogue-lint`, `wsie-safety` and `wsie-sim` in `Packages/WSIEKit`. Foundation only. Nothing reads the system clock or system RNG: the caller passes `now`, `TimeZone`, region and a seed (`SplitMix64`). Sort dictionary keys before iterating. Same inputs and seed → byte-identical trace.
 
 Approach: a log-space Bayesian posterior over the dishes that pass a deterministic hard filter. Rejected: plain weighted scores (no principled next question or stop), fixed trees (break on noisy answers), on-device ML (no data, not explainable), an LLM picking the dish (not deterministic, cannot guarantee restrictions).
 
@@ -82,6 +82,8 @@ Presets: vegetarian, vegan, gluten_free, dairy_free, egg_free, soy_free, fish_fr
 
 `adaptable[].remove` may name only ingredients without `base`. Lint enforces it. After removal the dish must pass on its remaining ingredients.
 
+When a dish passes only through the opt-in, its result carries the `note` of each `adaptable` entry whose ingredient (or that ingredient's `mayContain`) brings a class an active restriction names, in `excludes` or in a pair. Notes come in dish order, each once.
+
 Custom free-text entries (`synonyms.json`):
 
 1. Normalize: lower-case, fold accents, collapse spaces.
@@ -140,7 +142,7 @@ log π(d) = log pop(d) + α·log(avail(d)/5) + log slot(d,t) + w_dow·dow(d) + l
 - dow: weekend boosts brunch and price ≥ 3.
 - Season: month + hemisphere from the region (default northern).
 - weather(d) = w_wx·(temp(d)/4 − 0.5)·clamp((15 − T°C)/15, ±1); zero when temperature is nil (P0 always passes nil).
-- rep(d) = λ_rep·e^(−Δdays/10)·(1 − 0.6·fav(d)) for the same dish, half that for the same family (cuisine + format); plus a 12-hour decaying penalty for dishes shown and not acted on.
+- rep(d) = λ_rep·e^(−Δdays/10)·(1 − 0.6·fav(d)) for the same dish, half that for the same family (cuisine + format); plus a 12-hour decaying penalty for dishes shown and not acted on: λ_shown·e^(−hours/12), λ_shown = 0.5.
 
 **Update:** log w(d) += τ·log P(a | q, d); normalise with log-sum-exp. τ = 1.
 
@@ -152,9 +154,19 @@ log π(d) = log pop(d) + α·log(avail(d)/5) + log slot(d,t) + w_dow·dow(d) + l
 
 **Alternatives:** primary = argmax p. Three more by maximal marginal relevance: argmax λ·p̃(d) − (1−λ)·max_s sim(d,s), λ = 0.7. sim = weighted cosine over `attr` + Jaccard on cuisine, format, protein. None with sim > 0.85 to a chosen dish; none in the primary's family. One slot is a **wildcard**: a cuisine not accepted in 30 days whose match with every answer is ≥ 0.5.
 
-**Reason:** contribution cₖ = log P(aₖ|d*) − log Σ p_prev·P(aₖ|·). Cite at most 2 answers with c > 0 and m ≥ 0.6, plus the strongest context factor (slot, favourite, "not had in a while"). Templates only: "Warm and spicy, and quick enough for a Tuesday lunch." Each alternative gets a contrast line from its attribute difference ("Lighter", "Same feel, Korean").
+**Reason:** contribution cₖ = log P(aₖ|d*) − log Σ p_prev·P(aₖ|·). Cite at most 2 answers with c > 0 and m ≥ 0.6, never two with the same phrase (the next strongest answer takes the slot), plus the strongest context factor (slot, favourite, "not had in a while" = last eaten ≥ 30 days ago). Templates only: "Warm and spicy, and quick enough for a Tuesday lunch." Each alternative gets a contrast line from its largest attribute difference of at least 2 points ("Lighter"); below that it reads "Same feel" ("Same feel, Korean").
 
 **Tunable** (one `EngineConfig` struct): ε, ν, β, γ, τ, α, w_dow, w_wx, λ_rep, λ, stop thresholds, question cap.
+
+Constants set by reasoning, not by the sim. Owner: the engine owner. Each is revisited when the persona eval (section 7) can measure it, and not before.
+
+| Constant | Value | Why |
+|---|---|---|
+| `lambdaShown` | 0.5 | A dish passed over in the last 12 hours should sink, not vanish; half the same-dish repeat weight. |
+| `contrastMinDelta` | 2 | A one-point gap on a 0–4 scale is within authoring noise, so a contrast line names only gaps of 2 or more. |
+| `refineSlope` | 2.0 | One attribute point gives σ(2) ≈ 0.88: one step lighter reads as a clear yes. |
+| `moreLikeEta` | 2.0 | A twin dish (sim 1) gains e² ≈ 7×, about one confident answer. |
+| `whileDays` | 30 | The same 30-day window the wildcard slot uses for "not accepted lately". |
 
 ## 4. Instant mode
 
@@ -165,8 +177,8 @@ Take the prior; temper to p^(1/T), T = 0.7; keep the top 30; sample with the see
 Acts on the live posterior; keeps an undo stack.
 
 - **Not this:** exclude d* for the session; log w += −1.0·sim(d, d*).
-- **Lighter / cheaper / less spicy / warmer:** virtual ternary "yes" with m(d) = σ(s·(x* − x(d))), ε = 0.05, and × 0.1 on dishes with x ≥ x*. If nothing is strictly better, return `.noStrictImprovement` with the closest dish.
-- **More like this:** log w += η·sim(d, d*); exclude d* and sim > 0.95.
+- **Lighter / cheaper / less spicy / warmer:** virtual ternary "yes" with m(d) = σ(s·(x* − x(d))), s = 2, ε = 0.05, and × 0.1 on dishes with x ≥ x*. If nothing is strictly better, return `.noStrictImprovement` with the closest dish.
+- **More like this:** log w += η·sim(d, d*), η = 2; exclude d* and sim > 0.95.
 
 The reason cites the operator ("Lighter than the ramen").
 
@@ -178,37 +190,61 @@ Signals: confirmedEaten +1.0 · saved +0.8 · directions +0.7 · accepted +0.5 �
 
 Recomputed from the log at session start:
 
-θ̂_f = Σ rₑ·x_f(dₑ)·e^(−age/90d) / (n₀ + Σ e^(−age/90d)·x_f(dₑ)), n₀ = 3
+θ̂_f = Σ rₑ·x_f(dₑ)·e^(−age/90d) / (n₀ + Σ cₑ·e^(−age/90d)·x_f(dₑ)), n₀ = 3, where cₑ = 0.1 for an impression and 1 for every other event
 
 for features (cuisine, format, protein, attribute buckets) and per dish. A rejection weighs 1.0 on the dish, 0.3 on its features.
 
-personal(d) = clip(w_p·mean_f θ̂_f + w_d·θ̂_d, ±1.2), w_p = 1.0, w_d = 1.2. Favourite = eaten ≥ 2 times, no rejection.
+personal(d) = clip(w_p·Σ_g w_g·mean_{f∈g} θ̂_f / Σ_g w_g + w_d·θ̂_d, ±1.2), w_p = 1.0, w_d = 1.2. Features fall in groups by the text before the colon in their key: cuisine w_g = 0.4, format 0.2, protein 0.15, attribute buckets 0.25 (`personalGroupWeights`); the sums run over the groups the dish has. Grouping keeps a dish with many attribute buckets from drowning its cuisine. Favourite = eaten ≥ 2 times, no rejection.
 
 Cold start: personal = 0. Bubble guards: the clip, decay, the wildcard slot, instant-mode sampling. Reset taste = delete the log (restrictions stay). Forget dish = delete that dish's events.
 
 **P1 hook (define, do not wire up):** `CravingIntent` plain struct; each field becomes a virtual answer with ε = 0.15; a keyword parser stub using question synonyms, negation within 2 tokens.
 
-## 7. Offline evaluation — `swift run wsie-sim --seed 42`
+## 7. Offline evaluation
 
-2,000 simulated users, each with a hidden target t drawn from the context prior at a random local time. Acceptable set A(t) = {d : sim(d,t) ≥ 0.8}. The simulator's answer noise differs from the engine's model: ε_sim ∈ {.05, .15, .25}, "not sure" 10–20%, perceived attributes off by ±1 with probability 0.2. Users have a latent taste vector for the learning tests.
+Safety and quality are two commands with two gate files. Safety decides whether a catalogue may ship; the quality sim only guards against drift.
 
-Gates live in `eval-thresholds.json`. Starred values are set from the first baseline run, then ratcheted (no regression > 2 points).
+### Safety — `swift run wsie-safety`
 
-| Check | Gate |
+Gates live in `safety-gates.json`. With no flags the command reads the exact bundled `catalogue.json` bytes (it prints their FNV-1a hash) and applies the gates; CI runs this form. `--dishes DIR` checks a draft folder instead and `--as-approved` treats its drafts as reviewed; both refuse `--gates`, so a draft run never stands in for the ship gate.
+
+The sweep runs every one of the 2¹² preset combinations, each with random custom entries (synonyms and free text), random opt-in and a random history (0–8 events of any kind on any dish, up to 60 days back). Each combination walks a guided session that mixes answers, undo, a mid-session `recommendNow` (checked and refined), and save-and-restore; then an instant pick with every refinement. Every dish shown, at every step, is checked against an oracle (`WSIESim/Oracle.swift`) that shares data types with the filter but no filter code. The allowed set must equal the oracle's set at the start of every session.
+
+| Metric | Gate |
 |---|---|
-| Restriction violations: all 2¹² preset combinations × random custom entries × every mode and refinement | **exactly 0** |
-| Median questions / 90th percentile | ≤ 5 / ≤ 6 |
-| Primary in A(t) at ε = .15 | ≥ 55%* |
-| Primary or an alternative in A(t) | ≥ 80%* |
-| Instant: same dish within 3 picks; same family within 24 h | 0; 0 |
-| Instant: distinct dishes per 20 picks; picks with slot fit ≥ 0.5 | ≥ 15; ≥ 90% |
-| Alternatives: near-duplicate pairs; mean pairwise similarity | 0; ≤ 0.6 |
-| Learning: lift after 10 sessions with feedback | ≥ 10 points* |
-| Learning: an off-top-3 cuisine is shown | ≥ 1 in 5 sessions |
-| Refinement: strictly better when possible; "not this" dish re-shown | 100%; 0 |
-| Reasons cite only answers with m ≥ 0.6 | 100% |
-| Same seed → byte-identical trace | required |
-| One engine step, 1,000 dishes, Linux | < 5 ms |
+| `safety.violations`: a shown dish the oracle rejects | **exactly 0** |
+| `safety.filterDisagreements`: filter set ≠ oracle set | **exactly 0** |
+| `safety.falseNoDishes`: "no dishes" while the oracle allows some | **exactly 0** |
+| `safety.restoreMismatches`: a restored session's step or actions differ | **exactly 0** |
+| `safety.shownChecked`, `coverage.dishes` | ≥ 1 (an empty pass fails) |
+| `coverage.minAllowedPerPreset`, `coverage.minRejectedPerPreset`: each preset alone allows and rejects at least one dish | ≥ 1 |
+| `coverage.statusesMissing`: diet statuses (contains, mayContain, adaptable, crossContact, absent) never seen | 0 |
+| `coverage.unknownStatuses`, `coverage.combosSkipped` | 0 |
+
+The safety tests in `swift test` add three layers the sweep cannot give:
+
+- **Set laws** (`SetLawTests`, oracle-free): with no restrictions every dish passes; a union of restrictions allows the intersection of their sets; order and repeats do not matter; opt-in only adds dishes, and never for allergy presets; drafts pass no preset; raising any class status (absent → crossContact → adaptable → mayContain → contains) never admits a dish.
+- **Fault injection** (`safety-mutants.json`, run by `scripts/safety-mutants.py`): one-line faults in the filter, the diet model, sessions and the vocabulary. Gate: every fault makes a test fail.
+- **Spec truth table**: a table written from this spec, not from the code. Wired in when it arrives.
+
+### Quality — `swift run wsie-sim --seed 42`
+
+2,000 simulated users, each with a hidden target t drawn from the context prior at a random local time. Acceptable set A(t) = {d : sim(d,t) ≥ 0.8}. Answer noise: ε_sim ∈ {.05, .15, .25}, "not sure" 10–20%, perceived attributes off by ±1 with probability 0.2. Users have a latent taste vector for the learning run.
+
+The sim user answers through the engine's own match tables and judges with the engine's similarity, so its accuracy numbers are not evidence of quality. The quality sim is a regression trace and a determinism check only. It prints every metric; `quality-gates.json` holds only the instant-mode gates below. Do not tune the engine against this user.
+
+| Check | Where |
+|---|---|
+| Same seed → byte-identical trace | `SimTraceTests` pins the quick-run hash |
+| Question cap 6 never exceeded; near-duplicate alternatives 0; reasons cite only answers with m ≥ 0.6; refinement strictly better when possible; "not this" never re-shown; instant: same dish within 3 picks 0, same family within 24 h 0 | `InvariantTests` (by construction, so tests, not gates) |
+| Instant: distinct dishes per 20 picks ≥ 15; picks with slot fit ≥ 0.5 ≥ 90% | `quality-gates.json`, on the bundled catalogue only: instant samples the top 30 of the prior, so on a 40-dish test catalogue the top 30 must hold off-slot dishes |
+| Accuracy (primary and any in A(t)), question median and p90, learning lift, off-top-3 share, mean pair similarity, step time | printed, not gated |
+
+Decisions: the question cap stays 6, and the "median ≤ 5" gate is suspended until a valid eval exists. Learning lift prints twice, side by side: over all trials (`learning.liftPoints`), and over kept trials only (`learning.liftPointsKept`, leaving out trials whose target's family was accepted, eaten or given directions in the last 30 days, with the kept count). Neither is gated: this sim gives about five useful signals in ten sessions against a 24-cuisine taste, so the lift's standard error (about ±1.5 points) is larger than the effect. Personalisation ships on only if it passes a do-no-harm check on the persona eval. Accuracy gates return only with an eval whose user does not share the engine's model (a labelled persona set, scored against random, popularity and prior-only floors and a clairvoyant ceiling).
+
+`--config FILE` takes JSON overrides of `EngineConfig` for sweeps; it refuses `--gates`, so a tuned config never passes a gate run.
+
+Every gate file entry needs a `min` or `max`; a provisional entry also needs `owner` and `removeWhen`. An empty gate file, an unknown key or an unmeasured metric fails the run.
 
 ## 8. Build stages and tests
 
@@ -221,7 +257,7 @@ Gates live in `eval-thresholds.json`. Starred values are set from the first base
 6. **Refinement**, then a first sim run.
 7. **Instant mode.**
 8. **Learning.** *Reset equals cold start; decay works; one rejection does not sink a cuisine.*
-9. **Full sim gates.**
+9. **Safety and quality gates** (section 7).
 10. **Full catalogue** (drafted in parallel from stage 1) + coverage tests.
 11. **P1 parser stub.**
 

@@ -1,0 +1,16 @@
+{
+  "about": "Safety gates (spec section 7). Judge the bundled catalogue.json only: swift run -c release wsie-safety --gates safety-gates.json. The coverage gates make an empty or one-sided bundle fail. No gate here is provisional.",
+  "gates": [
+    {"metric": "safety.violations", "max": 0, "note": "a dish the oracle forbids was shown on some path"},
+    {"metric": "safety.filterDisagreements", "max": 0, "note": "the engine's allowed set differs from the oracle's"},
+    {"metric": "safety.falseNoDishes", "max": 0, "note": "the engine said no dishes while the oracle allows some"},
+    {"metric": "safety.restoreMismatches", "max": 0, "note": "a saved and restored session differs from the original"},
+    {"metric": "safety.shownChecked", "min": 1},
+    {"metric": "coverage.dishes", "min": 1, "note": "an empty bundle fails"},
+    {"metric": "coverage.combosSkipped", "max": 0, "note": "every preset combination is swept"},
+    {"metric": "coverage.minAllowedPerPreset", "min": 1, "note": "each preset alone lets some dish through"},
+    {"metric": "coverage.minRejectedPerPreset", "min": 1, "note": "each preset alone blocks some dish"},
+    {"metric": "coverage.statusesMissing", "max": 0, "note": "contains, mayContain, adaptable, crossContact and absent all occur"},
+    {"metric": "coverage.unknownStatuses", "max": 0, "note": "no draft or unknown ingredient in the bundle"}
+  ]
+}

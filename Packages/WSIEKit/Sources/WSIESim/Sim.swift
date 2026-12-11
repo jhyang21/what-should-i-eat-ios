@@ -3,8 +3,10 @@ import DishCatalogue
 import Foundation
 
 /// The offline evaluation (spec section 7). Every run writes trace lines;
-/// the same seed must give the same bytes on every platform.
-struct Simulator {
+/// the same seed must give the same bytes on every platform. The quality
+/// runs answer through the engine's own match tables and score with its
+/// Similarity, so they are a regression trace, not a measure of quality.
+public struct Simulator {
     let engine: Engine
     let vocabulary: Vocabulary
     let oracle: Oracle
@@ -13,10 +15,10 @@ struct Simulator {
     let byId: [String: Dish]
     let questions: [String: Question]
     let seed: UInt64
-    var trace: [String] = []
-    var metrics: [String: Double] = [:]
+    public internal(set) var trace: [String] = []
+    public internal(set) var metrics: [String: Double] = [:]
 
-    init(catalogue: Catalogue, config: EngineConfig, seed: UInt64) {
+    public init(catalogue: Catalogue, config: EngineConfig, seed: UInt64) {
         engine = Engine(catalogue: catalogue, config: config)
         vocabulary = catalogue.vocabulary
         oracle = Oracle(catalogue.vocabulary, dishes: catalogue.dishes)
@@ -168,7 +170,7 @@ struct Simulator {
         }
     }
 
-    mutating func runGuided(users: Int) {
+    public mutating func runGuided(users: Int) {
         var questionsAsked: [Int] = []
         var hit = [0.05: 0, 0.15: 0, 0.25: 0]
         var anyHit = [0.05: 0, 0.15: 0, 0.25: 0]
@@ -218,6 +220,7 @@ struct Simulator {
         }
         let sorted = questionsAsked.sorted()
         metrics["questions.median"] = Double(sorted.isEmpty ? 0 : sorted[(sorted.count - 1) / 2])
+        metrics["questions.max"] = Double(sorted.last ?? 0)
         metrics["questions.p90"] = Double(sorted.isEmpty ? 0 : sorted[Swift.min(sorted.count - 1, Int(Double(sorted.count) * 0.9))])
         for e in [0.05, 0.15, 0.25] {
             let n = Double(Swift.max(count[e]!, 1))
@@ -230,56 +233,11 @@ struct Simulator {
         metrics["reasons.repeatedPhrase"] = Double(repeatedPhrases)
         metrics["refine.strictlyBetterWhenPossible"] = tally.possible == 0 ? 1 : Double(tally.strict) / Double(tally.possible)
         metrics["refine.notThisReshown"] = Double(tally.notThisReshown)
-        metrics["guided.restrictionViolations"] = Double(tally.violations)
-    }
-
-    // MARK: Restriction sweep
-
-    mutating func runSweep(every: Int = 1) {
-        let presets = vocabulary.restrictions.map(\.id)
-        let customs = vocabulary.synonyms.map(\.term).sorted() + [
-            "dragonfruit", "Mushroom", "cilantro allergy", "no pork", "shellfish-free", "Kosher", "coconut",
-            "tomato intolerance", "jalapeño", "bacon", "  SESAME  free ", "milk",
-        ]
-        var t = RefineTally()
-        var falseEmpty = 0
-        var disagree = 0
-        for combo in Swift.stride(from: 0, to: 1 << presets.count, by: every) {
-            var rng = SplitMix64(seed: SplitMix64.derive(seed, UInt64(5_000_000 + combo)))
-            let chosen = presets.indices.filter { combo & (1 << $0) != 0 }.map { presets[$0] }
-            var custom: [String] = []
-            while rng.nextDouble() < 0.45 && custom.count < 3 { custom.append(customs[rng.nextInt(below: customs.count)]) }
-            let r = RestrictionSettings(presets: chosen, custom: custom, adaptableOptIn: rng.nextDouble() < 0.5)
-            let ctx = randomContext(&rng, restrictions: r)
-            let oracleSet = Set(byId.keys.filter { oracle.allows($0, r) })
-            let allowedCount = oracleSet.count
-            // The engine's allowed set is the support of its prior.
-            if Set(engine.priorView(context: ctx).probability.keys) != oracleSet { disagree += 1 }
-            // Guided with a random answerer.
-            var s = engine.startSession(context: ctx)
-            while case let .ask(q) = s.nextStep { s = s.answering(q.answer(q.options[rng.nextInt(below: q.options.count)].id)) }
-            if case .noDishes = s.nextStep, allowedCount > 0 { falseEmpty += 1 }
-            checkShown(s, r, &t)
-            refineAll(s, r, &t)
-            // Instant, then every refinement on the instant pick.
-            let inst = engine.startSession(context: ctx).recommendNow()
-            checkShown(inst, r, &t)
-            refineAll(inst, r, &t)
-            var line = "r \(combo) n=\(allowedCount)"
-            if case let .recommend(rec) = s.nextStep { line += " g=" + rec.primary.dish.id }
-            if case let .recommend(rec) = inst.nextStep { line += " i=" + rec.primary.dish.id }
-            trace.append(line)
-        }
-        metrics["restrictions.violations"] = Double(t.violations)
-        metrics["restrictions.dishesChecked"] = Double(t.checks)
-        metrics["restrictions.falseNoDishes"] = Double(falseEmpty)
-        metrics["restrictions.filterDisagreements"] = Double(disagree)
-        metrics["refine.notThisReshown"] = (metrics["refine.notThisReshown"] ?? 0) + Double(t.notThisReshown)
     }
 
     // MARK: Instant mode
 
-    mutating func runInstant(users: Int, picks: Int = 20) {
+    public mutating func runInstant(users: Int, picks: Int = 20) {
         var sameDish = 0
         var sameFamily = 0
         var distinct: [Int] = []
@@ -319,23 +277,19 @@ struct Simulator {
 
     // MARK: Learning
 
-    /// Lift leaves out trials whose target, or a dish of its family, was
-    /// taken within this many days: there the repeat penalty (time constant
-    /// 10 days) pushes it down on purpose. At 30 days it is under 5%.
-    static let repeatWindowDays = 30.0
-
-    mutating func runLearning(users: Int, sessions: Int = 10, trials: Int = 5) {
+    public mutating func runLearning(users: Int, sessions: Int = 10, trials: Int = 5) {
         let cuisines = vocabulary.cuisines.map(\.id)
         var withHits = 0
         var coldHits = 0
         var trialsRun = 0
-        var allWith = 0
-        var allCold = 0
-        var allTrials = 0
         var offTop3 = 0
         var laterSessions = 0
         var priorLift = 0.0
         var eatenTargets = 0
+        var keptRun = 0
+        var keptWithHits = 0
+        var keptColdHits = 0
+        let signals: Set<HistoryEvent.Kind> = [.accepted, .confirmedEaten, .directions]
         for u in 0..<users {
             var rng = SplitMix64(seed: SplitMix64.derive(seed, UInt64(3_000_000 + u)))
             var taste: [String: Double] = [:]
@@ -392,16 +346,7 @@ struct Simulator {
                 guard case let .recommend(rw) = sw.nextStep, case let .recommend(rc) = sc.nextStep else { continue }
                 let hitW = sim(rw.primary.dish.id, t.id) >= 0.8
                 let hitC = sim(rc.primary.dish.id, t.id) >= 0.8
-                allTrials += 1
-                if hitW { allWith += 1 }
-                if hitC { allCold += 1 }
-                let repeated = history.contains { e in
-                    (e.type == .accepted || e.type == .confirmedEaten || e.type == .directions)
-                        && byId[e.dishId]!.family == t.family
-                        && ctx.now.timeIntervalSince(e.timestamp) < Self.repeatWindowDays * 86_400
-                }
-                trace.append("l \(u) t=\(t.id) with=\(rw.primary.dish.id) cold=\(rc.primary.dish.id)\(repeated ? " repeat" : "")")
-                if repeated { continue }
+                trace.append("l \(u) t=\(t.id) with=\(rw.primary.dish.id) cold=\(rc.primary.dish.id)")
                 trialsRun += 1
                 let pw = engine.priorView(context: ctx).probability[t.id] ?? 1e-9
                 let pc = engine.priorView(context: cold).probability[t.id] ?? 1e-9
@@ -409,11 +354,25 @@ struct Simulator {
                 if history.contains(where: { $0.dishId == t.id && $0.type == .confirmedEaten }) { eatenTargets += 1 }
                 if hitW { withHits += 1 }
                 if hitC { coldHits += 1 }
+                // Kept: the target's family drew no accept, meal or
+                // directions in the last 30 days, so a hit is not a repeat.
+                let recent = history.contains {
+                    signals.contains($0.type) && ctx.now.timeIntervalSince($0.timestamp) < 30 * 86_400
+                        && byId[$0.dishId]!.family == t.family
+                }
+                if !recent {
+                    keptRun += 1
+                    if hitW { keptWithHits += 1 }
+                    if hitC { keptColdHits += 1 }
+                }
             }
         }
+        // Over every paired trial, repeats included: a do-no-harm check,
+        // not a measure of lift.
         metrics["learning.liftPoints"] = trialsRun == 0 ? 0 : 100 * Double(withHits - coldHits) / Double(trialsRun)
         metrics["learning.liftTrials"] = Double(trialsRun)
-        metrics["learning.liftPointsAllTrials"] = allTrials == 0 ? 0 : 100 * Double(allWith - allCold) / Double(allTrials)
+        metrics["learning.liftPointsKept"] = keptRun == 0 ? 0 : 100 * Double(keptWithHits - keptColdHits) / Double(keptRun)
+        metrics["learning.liftTrialsKept"] = Double(keptRun)
         metrics["learning.priorLogLift"] = trialsRun == 0 ? 0 : priorLift / Double(trialsRun)
         metrics["learning.targetEatenBefore"] = trialsRun == 0 ? 0 : Double(eatenTargets) / Double(trialsRun)
         metrics["learning.offTop3Share"] = laterSessions == 0 ? 0 : Double(offTop3) / Double(laterSessions)

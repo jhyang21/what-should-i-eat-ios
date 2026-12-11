@@ -4,13 +4,13 @@ import Foundation
 
 /// The 1,000-dish timing run: clones of the catalogue's dishes with
 /// shifted attributes, timed one engine step at a time.
-enum Timing {
-    struct Result {
-        var mean: Double
-        var max: Double
+public enum Timing {
+    public struct Result: Sendable {
+        public var mean: Double
+        public var max: Double
     }
 
-    static func run(_ catalogue: Catalogue, seed: UInt64, sessions: Int) -> Result {
+    public static func run(_ catalogue: Catalogue, seed: UInt64, sessions: Int) -> Result {
         let src = catalogue.dishes
         guard !src.isEmpty else { return Result(mean: 0, max: 0) }
         var rng = SplitMix64(seed: SplitMix64.derive(seed, 9_000_000))
@@ -51,33 +51,45 @@ enum Timing {
     }
 }
 
-/// Reads `eval-thresholds.json` and lists every gate the run misses.
-enum Gates {
+/// Reads a gate file (`safety-gates.json`, `quality-gates.json`) and lists
+/// every gate the run misses. A file with no gates fails: an empty check
+/// must never pass.
+public enum Gates {
     struct Gate: Decodable {
         let metric: String
         let min: Double?
         let max: Double?
         let provisional: Bool?
         let note: String?
+        /// Required on a provisional gate: who resets it, and the condition
+        /// that ends it.
+        let owner: String?
+        let removeWhen: String?
     }
 
     struct File: Decodable {
         let gates: [Gate]
     }
 
-    static func check(_ url: URL, metrics: [String: Double], timing: Timing.Result) -> [String] {
+    public static func check(_ url: URL, metrics: [String: Double]) -> [String] {
         let file: File
         do {
             file = try JSONDecoder().decode(File.self, from: Data(contentsOf: url))
         } catch {
             return ["cannot read \(url.path): \(error)"]
         }
-        var all = metrics
-        all["timing.stepMeanMs"] = timing.mean
-        all["timing.stepMaxMs"] = timing.max
+        return check(file.gates, metrics: metrics)
+    }
+
+    static func check(_ gates: [Gate], metrics: [String: Double]) -> [String] {
+        if gates.isEmpty { return ["no gates"] }
         var out: [String] = []
-        for g in file.gates {
-            guard let v = all[g.metric] else {
+        for g in gates {
+            if g.min == nil && g.max == nil { out.append("\(g.metric): gate has no min or max") }
+            if g.provisional == true && ((g.owner ?? "").isEmpty || (g.removeWhen ?? "").isEmpty) {
+                out.append("\(g.metric): a provisional gate needs owner and removeWhen")
+            }
+            guard let v = metrics[g.metric] else {
                 out.append("\(g.metric): not measured")
                 continue
             }

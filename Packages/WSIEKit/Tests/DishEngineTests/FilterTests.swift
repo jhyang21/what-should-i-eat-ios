@@ -263,6 +263,10 @@ struct ReferenceDiet {
 
     @Test func unknownPresetFailsClosed() {
         #expect(allowed(.init(presets: ["no_such_preset"])).isEmpty)
+        // A known preset beside it must not reopen the filter.
+        #expect(!allowed(.init(presets: ["dairy_free"])).isEmpty)
+        #expect(allowed(.init(presets: ["dairy_free", "no_such_preset"])).isEmpty)
+        #expect(allowed(.init(presets: ["no_such_preset"], custom: ["sesame"])).isEmpty)
     }
 }
 

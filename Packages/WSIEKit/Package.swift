@@ -4,7 +4,7 @@ import PackageDescription
 // Layering (each target may import only the ones to its left):
 //   DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
 //
-// DishCatalogue, DishEngine, their tests and the two CLIs are Foundation-only
+// DishCatalogue, DishEngine, WSIESim, their tests and the three CLIs are Foundation-only
 // and build everywhere: Windows (local tests), Linux (the `linux` CI job) and
 // macOS. Everything else needs Apple SDKs or GRDB, so it is added only when
 // the manifest is evaluated on macOS (xcodebuild), where the full graph is
@@ -15,6 +15,7 @@ var products: [Product] = [
     .library(name: "DishEngine", targets: ["DishEngine"]),
     .executable(name: "catalogue-lint", targets: ["catalogue-lint"]),
     .executable(name: "wsie-sim", targets: ["wsie-sim"]),
+    .executable(name: "wsie-safety", targets: ["wsie-safety"]),
 ]
 
 var dependencies: [Package.Dependency] = []
@@ -23,9 +24,14 @@ var targets: [Target] = [
     .target(name: "DishCatalogue", resources: [.copy("Resources/catalogue.json")]),
     .target(name: "DishEngine", dependencies: ["DishCatalogue"]),
     .executableTarget(name: "catalogue-lint", dependencies: ["DishCatalogue"]),
-    .executableTarget(name: "wsie-sim", dependencies: ["DishCatalogue", "DishEngine"]),
+    // The offline evaluation: the oracle, the sim user and the sweeps.
+    // Never linked into the app.
+    .target(name: "WSIESim", dependencies: ["DishCatalogue", "DishEngine"]),
+    .executableTarget(name: "wsie-sim", dependencies: ["DishCatalogue", "DishEngine", "WSIESim"]),
+    .executableTarget(name: "wsie-safety", dependencies: ["DishCatalogue", "DishEngine", "WSIESim"]),
     .testTarget(name: "DishCatalogueTests", dependencies: ["DishCatalogue"]),
     .testTarget(name: "DishEngineTests", dependencies: ["DishEngine", "DishCatalogue"]),
+    .testTarget(name: "WSIESimTests", dependencies: ["WSIESim", "DishEngine", "DishCatalogue"]),
 ]
 
 #if os(macOS)

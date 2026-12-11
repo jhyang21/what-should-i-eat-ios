@@ -102,7 +102,7 @@ Create the public GitHub repo · install Swift in WSL · push branches, open and
 
 ## Verification (end to end)
 
-- Engine: `swift run wsie-sim --seed 42` passes every gate in `eval-thresholds.json`; `catalogue-lint` clean.
+- Engine: `swift run wsie-safety` passes every gate in `safety-gates.json` on the bundled catalogue; `swift run wsie-sim --seed 42` passes `quality-gates.json`; `catalogue-lint` clean.
 - Edge: `deno test`; one hand-run smoke call per deploy.
 - App: full CI green; screenshot tour over the matrix, including `nearby.locationDenied`, `nearby.offline`, `nearby.yelpDown`; accessibility audit clean.
 - Device: the owner's phone pass against a short script: guided pick, instant pick, refine dish, refine place, save, history confirm, airplane mode, location off.

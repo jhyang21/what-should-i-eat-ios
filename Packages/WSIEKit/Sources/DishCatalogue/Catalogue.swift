@@ -17,10 +17,15 @@ public struct Catalogue: Codable, Sendable {
 
     /// The catalogue shipped in the `DishCatalogue` resources.
     public static func bundled() throws -> Catalogue {
+        try decode(bundledData())
+    }
+
+    /// The exact bytes of the shipped `catalogue.json`.
+    public static func bundledData() throws -> Data {
         guard let url = Bundle.module.url(forResource: "catalogue", withExtension: "json") else {
             throw CatalogueError.missingResource
         }
-        return try decode(Data(contentsOf: url))
+        return try Data(contentsOf: url)
     }
 
     public static func decode(_ data: Data) throws -> Catalogue {
