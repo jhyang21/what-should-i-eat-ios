@@ -885,6 +885,182 @@
     "salt_cod",
     "salt_pork"
    ]
+  },
+  {
+   "id": "ital-stew",
+   "name": "Ital stew",
+   "aliases": [
+    "rasta ital stew",
+    "jamaican vegetable stew"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy",
+    "creamy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "pumpkin",
+    "carrot",
+    "sweet_potato",
+    "kidney_bean",
+    "okra",
+    "coconut_milk",
+    "onion",
+    "garlic",
+    "scallion",
+    "thyme",
+    "scotch_bonnet",
+    "allspice",
+    "salt"
+   ],
+   "sometimes": [
+    "plantain",
+    "wheat_flour",
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "ital stew",
+    "alt": [
+     "jamaican vegetable stew",
+     "ital food"
+    ],
+    "fallback": "jamaican"
+   },
+   "imageKey": "dish/ital-stew",
+   "blurb": "Pumpkin, root vegetables and red peas simmered in coconut milk with thyme",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "mangu",
+   "name": "Mangú",
+   "aliases": [
+    "mangu",
+    "dominican mashed plantains",
+    "mashed green plantains"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.4,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "plantain",
+    "butter",
+    "salt"
+   ],
+   "sometimes": [
+    "onion",
+    "white_vinegar",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "mangu",
+    "alt": [
+     "dominican breakfast",
+     "mashed plantains"
+    ],
+    "fallback": "dominican"
+   },
+   "imageKey": "dish/mangu",
+   "blurb": "Green plantains boiled and mashed smooth with butter, often with vinegar onions",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

@@ -2272,6 +2272,190 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "bhel-puri",
+   "name": "Bhel puri",
+   "aliases": [
+    "bhel",
+    "bhelpuri"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "snack",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 3,
+   "ingredients": [
+    "puffed_rice",
+    "sev",
+    "onion",
+    "potato",
+    "tomato",
+    "tamarind_chutney",
+    "green_chutney",
+    "cilantro",
+    "lemon",
+    "chili_pepper",
+    "salt"
+   ],
+   "sometimes": [
+    "puri",
+    "peanut",
+    "chickpea"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "ghee",
+    "butter",
+    "cream",
+    "yogurt",
+    "milk"
+   ],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "bhel puri",
+    "alt": [
+     "chaat",
+     "bhel"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/bhel-puri",
+   "blurb": "Puffed rice tossed with sev, onion, potato and tamarind chutney",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "sev-puri",
+   "name": "Sev puri",
+   "aliases": [
+    "sev batata puri"
+   ],
+   "cuisines": [
+    "indian"
+   ],
+   "course": "snack",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 1,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 3,
+   "ingredients": [
+    "puri",
+    "potato",
+    "onion",
+    "sev",
+    "tamarind_chutney",
+    "green_chutney",
+    "chili_pepper",
+    "cilantro",
+    "lemon",
+    "salt"
+   ],
+   "sometimes": [
+    "chickpea"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "ghee",
+    "butter",
+    "cream",
+    "yogurt",
+    "milk"
+   ],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "sev puri",
+    "alt": [
+     "chaat"
+    ],
+    "fallback": "indian"
+   },
+   "imageKey": "dish/sev-puri",
+   "blurb": "Crisp puris topped with potato, onion, chutneys and a heap of sev",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

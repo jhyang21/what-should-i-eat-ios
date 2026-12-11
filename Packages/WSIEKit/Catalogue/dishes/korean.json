@@ -2116,6 +2116,100 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "patjuk",
+   "name": "Patjuk (red bean porridge)",
+   "aliases": [
+    "pat juk",
+    "korean red bean porridge",
+    "red bean juk"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.5,
+    "brunch": 0.4,
+    "lunch": 0.7,
+    "afternoon": 0.4,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 0,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "chewy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.4,
+    "autumn": 1.1,
+    "summer": 0.7
+   },
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "adzuki_bean",
+    "white_rice",
+    "sweet_rice_flour",
+    "salt"
+   ],
+   "sometimes": [
+    "sugar",
+    "honey"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "asian_chicken_stock",
+    "chinese_house_stock",
+    "chicken_stock",
+    "chicken"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "korean porridge",
+    "alt": [
+     "patjuk",
+     "red bean porridge"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/patjuk",
+   "blurb": "Thick adzuki bean porridge with rice and chewy glutinous rice balls",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

@@ -45,6 +45,7 @@
       "classes": ["meat", "animal_product", "other_animal"],
       "notes": "A reptile: meat (any land animal other than poultry) and other_animal."
     },
+    {"id": "allspice", "name": "Allspice (pimento)", "classes": [], "notes": "Dried berries of the pimento tree, whole or ground; Jamaican recipes call it pimento."},
     {"id": "almond", "name": "Almond", "classes": ["tree_nut"]},
     {
       "id": "almond_extract",
@@ -955,6 +956,7 @@
     {"id": "grapefruit", "name": "Grapefruit", "classes": []},
     {"id": "grapefruit_soda", "name": "Grapefruit soda", "classes": [], "notes": "Grapefruit soda (Jarritos toronja, Squirt)."},
     {"id": "green_bean", "name": "Green bean", "classes": []},
+    {"id": "green_chutney", "name": "Green chutney", "classes": [], "mayContain": ["dairy", "animal_product"], "notes": "Cilantro, mint, green chili and lemon ground together. The chaat recipes read have no yogurt, but one (Piping Pot Curry) says restaurants mostly serve the yogurt version, so dairy is a may-contain."},
     {
       "id": "green_curry_paste",
       "name": "Green curry paste",
@@ -1695,6 +1697,7 @@
       "base": true,
       "notes": "Butter puff pastry, or the common frozen sheets made with soybean oil and soy lecithin."
     },
+    {"id": "puffed_rice", "name": "Puffed rice", "classes": [], "notes": "Murmura or kurmura."},
     {"id": "pumpkin", "name": "Pumpkin", "classes": []},
     {"id": "pumpkin_seed", "name": "Pumpkin seed", "classes": []},
     {
@@ -1908,6 +1911,7 @@
     {"id": "sesame_oil", "name": "Sesame oil", "classes": ["sesame"], "base": true},
     {"id": "sesame_paste", "name": "Sesame paste", "classes": ["sesame"], "base": true, "notes": "Chinese toasted sesame paste."},
     {"id": "sesame_seed", "name": "Sesame seed", "classes": ["sesame"]},
+    {"id": "sev", "name": "Sev", "classes": [], "notes": "Thin fried noodles of chickpea flour. US label read (Raju Nylon Sev): gram flour, vegetable oil, salt; its shared-machinery line counts as nothing."},
     {
       "id": "shacha_sauce",
       "name": "Shacha sauce",
@@ -2117,6 +2121,7 @@
       "notes": "Often wheat-free, but some brands contain wheat and restaurants rarely say which."
     },
     {"id": "tamarind", "name": "Tamarind", "classes": [], "base": true},
+    {"id": "tamarind_chutney", "name": "Tamarind chutney", "classes": [], "notes": "Tamarind with dates and jaggery, cooked with spices; the recipe read (Ministry of Curry) has no ghee."},
     {
       "id": "tandoori_masala",
       "name": "Tandoori masala",

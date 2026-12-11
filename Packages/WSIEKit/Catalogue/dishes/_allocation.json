@@ -165,6 +165,10 @@
    {
     "id": "italian-ice",
     "name": "Italian ice"
+   },
+   {
+    "id": "egg-and-cheese",
+    "name": "Egg and cheese sandwich"
    }
   ],
   "southern": [
@@ -877,6 +881,10 @@
    {
     "id": "gamja-jeon",
     "name": "Gamja jeon (potato pancake)"
+   },
+   {
+    "id": "patjuk",
+    "name": "Patjuk (red bean porridge)"
    }
   ],
   "thai": [
@@ -1151,6 +1159,14 @@
    {
     "id": "masala-chai",
     "name": "Masala chai"
+   },
+   {
+    "id": "bhel-puri",
+    "name": "Bhel puri"
+   },
+   {
+    "id": "sev-puri",
+    "name": "Sev puri"
    }
   ],
   "greek": [
@@ -1693,6 +1709,14 @@
    {
     "id": "steamed-callaloo",
     "name": "Steamed callaloo"
+   },
+   {
+    "id": "ital-stew",
+    "name": "Ital stew"
+   },
+   {
+    "id": "mangu",
+    "name": "Mangú"
    }
   ],
   "cuban": [

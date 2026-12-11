@@ -3474,6 +3474,93 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "egg-and-cheese",
+   "name": "Egg and cheese sandwich",
+   "aliases": [
+    "egg and cheese on a bagel",
+    "egg and cheese bagel"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "egg",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "bagel",
+    "egg",
+    "american_cheese",
+    "butter"
+   ],
+   "sometimes": [
+    "cooking_spray"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "tree_nut",
+    "fish",
+    "peanut",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "bagel_counter",
+    "griddle"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "egg and cheese sandwich",
+    "alt": [
+     "egg and cheese roll",
+     "breakfast sandwich"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/egg-and-cheese",
+   "blurb": "A fried egg and melted American cheese on a toasted bagel",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }
