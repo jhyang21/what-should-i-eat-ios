@@ -253,10 +253,15 @@
    ],
    "adaptable": [
     {
-     "remove": "chicken_stock",
+     "remove": [
+      "chicken_stock"
+     ],
      "ask": "kitchen_version",
-     "note": "One US tapas bar lists bravas as vegetarian and vegan; weak evidence.",
-     "source": "Catalan Tapas Bar, Cary, NC, https://order.toasttab.com/online/catalan-tapas-bar-4214-nw-cary-parkway"
+     "note": "US tapas bars list bravas as vegetarian.",
+     "sources": [
+      "Barra Oliba, San Diego, CA: https://barraoliba.com/menu: 'Patatas bravas -v,vn,gf'",
+      "Buena Vida Tapas Bar, Atlanta, GA: https://www.buenavidatapas.com/menu: 'PATATAS BRAVAS (V)'"
+     ]
     }
    ],
    "absentChecked": [],
@@ -341,18 +346,7 @@
    "equipment": [
     "plancha"
    ],
-   "adaptable": [
-    {
-     "remove": "serrano_ham",
-     "ask": "leave_off",
-     "note": "Laid on top of the tomato bread; US menus list it as optional (Destapas, San Francisco)."
-    },
-    {
-     "remove": "anchovy",
-     "ask": "leave_off",
-     "note": "Fillets laid on top of the tomato bread; hold the anchovies. No US menu found that lists them as optional."
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",

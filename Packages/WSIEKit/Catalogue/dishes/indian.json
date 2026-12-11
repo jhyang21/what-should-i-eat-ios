@@ -1229,10 +1229,15 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "ghee",
+     "remove": [
+      "ghee"
+     ],
      "ask": "kitchen_version",
      "note": "US South Indian kitchens sell idli and sambar as vegan; ghee is added at the end.",
-     "source": "Mylapore, Fremont, CA, https://logs.happycow.net/reviews/mylapore-fremont-491422; House of Tiffins, San Jose, CA, https://www.happycow.net/reviews/house-of-tiffins-san-jose-499434"
+     "sources": [
+      "Ananda, New York, NY: https://theanandanyc.com/menu: 'Idli in Sambar or Rasam bowl', 'Vegan and gluten-free.'",
+      "SPICE ROOM, Arvada, CO: https://denverspiceroom.com/south-indian-food/: 'Idli' with sambar, tagged Vegan"
+     ]
     }
    ],
    "absentChecked": [
@@ -1340,10 +1345,15 @@
    ],
    "adaptable": [
     {
-     "remove": "ghee",
+     "remove": [
+      "ghee"
+     ],
      "ask": "kitchen_version",
      "note": "Vada is fried in oil; US South Indian kitchens list it as vegan.",
-     "source": "Mylapore, Fremont, CA, https://logs.happycow.net/reviews/mylapore-fremont-491422; Chups, Anaheim, CA, https://www.happycow.net/reviews/chups-anaheim-512635"
+     "sources": [
+      "Ananda, New York, NY: https://theanandanyc.com/menu: 'Medhu Vada', 'Vegan and gluten-free.'",
+      "SPICE ROOM, Arvada, CO: https://denverspiceroom.com/south-indian-food/: 'Medu Vada', tagged Vegan"
+     ]
     }
    ],
    "absentChecked": [
@@ -1802,14 +1812,7 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [
-    {
-     "remove": "ghee",
-     "ask": "kitchen_version",
-     "note": "US chaat shops list pani puri as vegan.",
-     "source": "Masala Kraft Cafe, Hartsdale, NY, https://www.toasttab.com/local/order/masala-kraft-cafe-206-e-hartsdale-ave; Currywala, Levittown, NY, https://www.happycow.net/reviews/currywala-indian-cuisine-levittown-480169"
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [
     "butter",
     "cream",

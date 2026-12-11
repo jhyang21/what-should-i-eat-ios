@@ -261,22 +261,17 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "fish_sauce",
+     "remove": [
+      "fish_sauce",
+      "oyster_sauce",
+      "asian_chicken_stock"
+     ],
      "ask": "kitchen_version",
-     "note": "US pho shops sell vegan pho on vegetable broth; at one the broth was not vegan, so ask.",
-     "source": "Pho Factory, Lincoln, NE, https://happycow.net/reviews/pho-factory-lincoln-189315; Pho 175, Woodinville, WA, https://happycow.net/reviews/pho-175-woodinville-268206"
-    },
-    {
-     "remove": "oyster_sauce",
-     "ask": "kitchen_version",
-     "note": "US pho shops sell vegan pho, which rules out oyster sauce in the broth.",
-     "source": "Pho Factory, Lincoln, NE, https://happycow.net/reviews/pho-factory-lincoln-189315; Pho 175, Woodinville, WA, https://happycow.net/reviews/pho-175-woodinville-268206"
-    },
-    {
-     "remove": "asian_chicken_stock",
-     "ask": "kitchen_version",
-     "note": "US pho shops list a vegetable broth for vegetable pho; common but not universal.",
-     "source": "Pho Factory, Lincoln, NE, https://happycow.net/reviews/pho-factory-lincoln-189315; Xuan Saigon, Leesburg, VA, https://happycow.net/reviews/xuan-saigon-leesburg-63935"
+     "note": "US pho shops sell vegan pho on a vegetable broth with no fish or oyster sauce.",
+     "sources": [
+      "Pho Skyline, Philadelphia, PA: https://phoskyline.com/menu: 'S1. Pho Chay (GF) Vegan Pho'",
+      "The Pho, Stockton, CA: https://thephostockton.com/c/vegan/: 'Vegan Pho / Pho Chay', '100% veggie broth'"
+     ]
     }
    ],
    "absentChecked": [
@@ -647,10 +642,17 @@
    ],
    "adaptable": [
     {
-     "remove": "fish_sauce",
+     "remove": [
+      "fish_sauce",
+      "butter",
+      "mayonnaise"
+     ],
      "ask": "kitchen_version",
-     "note": "US banh mi shops sell a vegan tofu banh mi.",
-     "source": "Ba Le Sandwiches, Rockville, MD, https://balesandwich.com; Banh Mi DC, Falls Church, VA, https://www.happycow.net/reviews/banh-mi-d-c-falls-church-278182"
+     "note": "US banh mi shops sell a vegetarian tofu banh mi, vegan with vegan mayo.",
+     "sources": [
+      "Pho Skyline, Philadelphia, PA: https://phoskyline.com/menu: 'H6. Banh Mi Dau Hu - Vegetarian Tofu Banh Mi | Optional : Vegan'",
+      "Lucy's Vietnamese, Ridgewood, Queens, NY: https://ridgewood.lucysvietnamese.com/product/lemongrass-tofu-banh-mi/83: 'Vegan option available with vegan mayo'"
+     ]
     }
    ],
    "absentChecked": [
@@ -1024,20 +1026,7 @@
     "fryer",
     "wok"
    ],
-   "adaptable": [
-    {
-     "remove": "fish_sauce",
-     "ask": "kitchen_version",
-     "note": "US Vietnamese kitchens make the tofu dish without fish sauce on request.",
-     "source": "Pho Capital, Montpelier, VT, https://happycow.net/reviews/pho-capital-montpelier-278556; Green Bamboo Noodle House, Memphis, TN, https://happycow.net/reviews/green-bamboo-noodle-house-memphis-307293"
-    },
-    {
-     "remove": "oyster_sauce",
-     "ask": "kitchen_version",
-     "note": "US Vietnamese kitchens make the tofu dish without oyster sauce on request; weaker evidence than for fish sauce.",
-     "source": "Green Bamboo Noodle House, Memphis, TN, https://happycow.net/reviews/green-bamboo-noodle-house-memphis-307293; Sai Gon Cafe, Lancaster, PA, https://www.happycow.net/reviews/sai-gon-cafe-lancaster-224301"
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [
     "nuoc_cham",
     "shrimp_paste"

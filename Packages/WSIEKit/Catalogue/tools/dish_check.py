@@ -59,7 +59,7 @@ VOCAB_SHAPES = {
         "crossContactNotice": str, "customDisclosure": str, "classImplies": {str: [str, ...]},
         "attributes": [{"id": str, "min": int, "max": int, "scale": str}, ...],
         "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}, ...],
-        "asks": [{"id": str, "means": str}, ...],
+        "asks": [{"id": str, "means": str, "allowsBase": bool, "minSources": int, "manyItems": bool}, ...],
         "restrictions": [{"id": str, "label": str, "excludes": [str, ...], "?excludesTogether": [[str]],
                           "adaptableAllowed": bool, "allergy": bool, "searchQualifier": (str, None), "disclosure": str,
                           "?notices": [{"class": str, "text": str}], "?note": str}, ...]},
@@ -181,9 +181,9 @@ PRESETS = {r["id"]: r for r in E["restrictions"]}
 ATTRS = {a["id"]: a for a in E["attributes"]}
 SLOTS = E["slots"]
 MAYC = E["cuisineMayContain"]
-ADAPT_CLASSES = {c for p in PRESETS.values() if p["adaptableAllowed"] and not p["allergy"] for c in p["excludes"]}
-ASKS = {a["id"] for a in E["asks"]}
-SOURCED_ASK = "kitchen_version"  # the ask that needs a named US source; a base ingredient takes no other
+ADAPT_CLASSES = {c for p in PRESETS.values() if p["adaptableAllowed"] for c in p["excludes"]}
+ASKS = {a["id"]: a for a in E["asks"]}  # each ask's rules: allowsBase, minSources, manyItems
+BASE_ASKS = " or ".join(k for k, v in ASKS.items() if v["allowsBase"]) or "no ask"
 
 KEYS = {"id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures", "proteins", "seasons",
         "popularity", "availability", "ingredients", "mayContain", "crossContact", "adaptable", "absentChecked", "claims", "search",
@@ -337,7 +337,8 @@ def statuses(d, approved):
     adaptable when the dish's adaptable entries name it."""
     ings = [i for i in d.get("ingredients", []) if isinstance(i, str)]
     some = [i for i in d.get("sometimes", []) if isinstance(i, str)]
-    removable = {a.get("remove") for a in d.get("adaptable", []) if isinstance(a, dict)}
+    removable = {r for a in d.get("adaptable", []) if isinstance(a, dict) and str_list(a.get("remove"))
+                 for r in a["remove"]}
     fixed = [i for i in ings if i not in removable]
     some_fixed = [i for i in some if i not in removable]
     held = [i for i in ings + some if i in removable]
@@ -364,7 +365,7 @@ def statuses(d, approved):
 
 def ok_statuses(preset):
     """Statuses a preset accepts. crossContact (shared fryer, grill, wok) fails only allergy presets; the app shows
-    enums.json crossContactNotice for it. adaptable never passes; ask_without is a separate status."""
+    enums.json crossContactNotice for it. adaptable never passes (see ask_without)."""
     ok = {"absent"}
     if not preset["allergy"]:
         ok.add("crossContact")
@@ -383,19 +384,19 @@ def eligible(d, preset_id):
     return passes(PRESETS[preset_id], statuses(d, True))
 
 
+def without(d, ids):
+    """The dish with ids taken out of ingredients and sometimes."""
+    return dict(d, ingredients=[i for i in d.get("ingredients", []) if i not in ids],
+                sometimes=[i for i in d.get("sometimes", []) if i not in ids])
+
+
 def ask_without(d, preset_id):
-    """The adaptable entry whose single removal makes the dish pass preset_id strictly (as if approved), or None.
-    Only presets with adaptableAllowed (vegetarian, vegan) ask; a dish that passes already, or that needs two or more
-    removals, gets None."""
+    """The first adaptable entry whose removal alone makes the dish pass preset_id strictly (as if approved), or None.
+    Only presets with adaptableAllowed (vegetarian, vegan) ask; a dish that passes already gets None. Lint makes every
+    entry work alone (adaptable-pass), so a dish never needs two entries."""
     if not PRESETS[preset_id]["adaptableAllowed"] or eligible(d, preset_id):
         return None
-    for a in d.get("adaptable", []):
-        r = a["remove"]
-        rest = dict(d, ingredients=[i for i in d.get("ingredients", []) if i != r],
-                    sometimes=[i for i in d.get("sometimes", []) if i != r])
-        if eligible(rest, preset_id):
-            return a
-    return None
+    return next((a for a in d.get("adaptable", []) if eligible(without(d, a["remove"]), preset_id)), None)
 
 
 def rule_matches(m, d, names, ings, cuisines):
@@ -606,7 +607,8 @@ def check_dish(d, cuisine, ship, err, ledger):
         if i in ings:
             err("absent-checked", f"{i!r} is both listed and marked absent")
     # sometimes: ingredients some kitchens add (a dip plated with the dish, lard in the tortillas). Not in every
-    # kitchen's version, so not listed; the dish gets mayContain for their classes and their own mayContain.
+    # kitchen's version, so not listed; the dish gets mayContain for their classes and their own mayContain, or
+    # adaptable when an adaptable entry names the id.
     so = d.get("sometimes", [])
     if not str_list(so) or len(set(so)) != len(so):
         err("sometimes", "sometimes must be a list of ingredient ids without repeats")
@@ -623,29 +625,38 @@ def check_dish(d, cuisine, ship, err, ledger):
     if not isinstance(ad, list):
         err("adaptable", "adaptable must be a list")
         ad = []
-    removed, flagged = [], set()  # flagged: removals a per-entry rule already reported
+    removed, entries, flagged = [], [], set()  # entries: each entry's ids; flagged: ids a per-id rule reported
     for a in ad:
-        keys = {"remove", "ask", "note"} | ({"source"} if isinstance(a, dict) and a.get("ask") == SOURCED_ASK else set())
-        if (not isinstance(a, dict) or not {"remove", "ask", "note"} <= set(a) <= keys
-                or not all(isinstance(v, str) and v.strip() for v in a.values())):
-            err("adaptable", "each adaptable entry is {remove, ask, note}, plus source when ask is " + SOURCED_ASK)
+        if (not isinstance(a, dict) or not {"remove", "ask", "note"} <= set(a) <= {"remove", "ask", "note", "sources"}
+                or not all(str_list(a[k]) and a[k] and len(set(a[k])) == len(a[k]) for k in {"remove", "sources"} & set(a))
+                or not all(isinstance(a[k], str) and a[k].strip() for k in ("ask", "note"))):
+            err("adaptable", "each adaptable entry is {remove: [ids], ask, note}, plus sources: [strings] when the ask "
+                "needs them; lists hold no repeats")
             continue
-        r = a["remove"]
-        removed.append(r)
-        if a["ask"] not in ASKS:
+        rs, ask, src = a["remove"], ASKS.get(a["ask"]), a.get("sources", [])
+        removed += rs
+        entries.append(rs)
+        if ask is None:
             err("adaptable-ask", f"ask {a['ask']!r} is not in enums.json asks")
-        elif a["ask"] == SOURCED_ASK and "source" not in a:
-            err("adaptable-ask", f"{SOURCED_ASK} needs a source: a named US menu or shop that makes the version")
-        if r not in ings and r not in so:
-            err("adaptable-missing", f"adaptable removes {r!r}, which the dish neither lists nor has in sometimes")
-        elif INGS.get(r, {}).get("base") and a["ask"] != SOURCED_ASK:
-            err("adaptable-base", f"{r!r} is a base ingredient (cooked in); a cook cannot leave it off, only make a "
-                f"{SOURCED_ASK} without it")
-        elif not classes_of([r]) & ADAPT_CLASSES:
-            err("adaptable-diet-only", f"removing {r!r} does not help vegetarian or vegan; adaptable never helps an allergy")
-        else:
-            continue
-        flagged.add(r)
+        elif not ask["minSources"] and src:
+            err("adaptable-ask", f"{a['ask']} takes no sources")
+        elif len(src) < ask["minSources"] or not all(re.search(r"https?://\S", s) for s in src):
+            err("adaptable-ask", f"{a['ask']} needs {ask['minSources']} sources: different US restaurants (a chain "
+                "counts once), each with its city and the address of its own menu or site showing the whole version")
+        elif len(rs) > 1 and not ask["manyItems"]:
+            err("adaptable-ask", f"{a['ask']} removes one item; give each item its own entry")
+        for r in rs:
+            if r not in ings and r not in so:
+                err("adaptable-missing", f"adaptable removes {r!r}, which the dish neither lists nor has in sometimes")
+            elif INGS.get(r, {}).get("base") and not (ask or {}).get("allowsBase"):
+                err("adaptable-base", f"{r!r} is a base ingredient (cooked in); a cook cannot leave it off, only a "
+                    f"{BASE_ASKS} can go without it")
+            elif not classes_of([r]) & ADAPT_CLASSES:
+                err("adaptable-diet-only", f"removing {r!r} does not help vegetarian or vegan; adaptable never helps an "
+                    "allergy")
+            else:
+                continue
+            flagged.add(r)
     if len(set(removed)) != len(removed):
         err("adaptable", "an ingredient is removed twice")
     # mayContain: some kitchens' recipe has the class. crossContact: shared equipment. Neither repeats a derived class.
@@ -681,32 +692,29 @@ def check_dish(d, cuisine, ship, err, ledger):
         err("cross-contact", f"{c!r} is in both mayContain and crossContact; keep it in mayContain only")
     # statuses read only fields checked above, so a malformed dish reports errors instead of crashing
     clean = {"ingredients": ings, "cuisines": cu_list, "mayContain": mc, "crossContact": cc, "sometimes": so,
-             "adaptable": [{"remove": r} for r in removed]}
+             "adaptable": [{"remove": removed}]}
     st_full = statuses(clean, True)
     for c in CLASSES:
         for need in sorted(IMPLIES.get(c, ())):
             if RANK[st_full[need]] < RANK[st_full[c]]:
                 err("implied-class", f"{c!r} is {st_full[c]} but {need!r} is {st_full[need]}; every {c} is also {need} "
                     "(enums.json classImplies)")
-    # adaptable: each removal must change the status of a class an asking preset (adaptableAllowed) excludes. crossContact may
-    # name a class a removable item brings (the kitchen holds the item but cooks on the same grill). The status stays
-    # adaptable; only ask_without judges the class again after the removal, as crossContact. Every other preset fails it.
-    ask_presets = [p for p in PRESETS.values() if p["adaptableAllowed"]]
-    read = {c for p in ask_presets for c in p["excludes"]} | {c for p in ask_presets
-                                                             for pair in p.get("excludesTogether", []) for c in pair}
-    for r in removed:
-        if r not in flagged:
-            without = statuses(dict(clean, adaptable=[{"remove": x} for x in removed if x != r]), True)
-            if all(without[c] == st_full[c] for c in read):
-                err("adaptable-no-effect", f"removing {r!r} changes the status of no class " + " or ".join(
-                    p["id"] for p in ask_presets) + " excludes; another ingredient keeps its classes")
-    if removed and all(r in ings or r in so for r in removed):
-        rest = dict(clean, ingredients=fixed, sometimes=so_fixed, adaptable=[])
-        st = statuses(rest, True)
-        veg_only = any(not classes_of([r]) & set(PRESETS["vegetarian"]["excludes"]) for r in removed)
-        target = "vegan" if veg_only else "vegetarian"
-        if not passes(PRESETS[target], st):
-            err("adaptable-pass", f"after removing {', '.join(removed)} the dish still fails {target}")
+    # adaptable: each entry alone must make the dish pass a preset that asks (adaptableAllowed): ask_without shows one
+    # entry, so an entry that helps only beside another never shows. Every id of an entry must be needed for that.
+    # crossContact may name a class a removable item brings (the kitchen holds the item but cooks on the same grill):
+    # the status stays adaptable, and after the removal the asking preset judges the class as crossContact.
+    fails = [p for p in PRESETS if PRESETS[p]["adaptableAllowed"] and not passes(PRESETS[p], st_full)]
+    for rs in entries:
+        if any(r in flagged for r in rs):
+            continue
+        helps = [p for p in fails if eligible(without(clean, rs), p)]
+        if not helps:
+            err("adaptable-pass", f"with only {', '.join(rs)} removed the dish still fails {' and '.join(fails)}; "
+                "another ingredient or entry keeps the classes")
+            continue
+        for r in rs if len(rs) > 1 else ():
+            if all(eligible(without(clean, [x for x in rs if x != r]), p) for p in helps):
+                err("adaptable-no-effect", f"{r!r} is not needed: without it the entry still passes {', '.join(helps)}")
     cl = d.get("claims", [])
     if cl is DERIVE:  # lint_dish on a row without claims: claims are what the ingredients derive
         cl = [p for p in PRESETS if passes(PRESETS[p], st_full)]
@@ -1670,6 +1678,8 @@ def _many(*fs):
     return f
 
 
+TWO_SOURCES = ["A Place, Austin, TX: https://a.example/menu", "B Place, Denver, CO: https://b.example/menu"]
+ONE_SOURCE = TWO_SOURCES[:1]
 BAD = [
     ("schema", _set(["vegan"], True)),
     ("schema", lambda d: d.pop("blurb")),
@@ -1763,29 +1773,50 @@ BAD = [
     ("claims", _many(_set(["ingredients"], ["brown_rice", "beef", "cheddar"]), _set(["proteins"], ["beef"]),
                      _set(["claims"], ["kosher"]))),
     ("adaptable-base", _many(_set(["ingredients"], ["brown_rice", "black_bean", "chicken_stock"]),
-                             _set(["claims"], []), _set(["adaptable"], [{"remove": "chicken_stock", "ask": "leave_off", "note": "x"}]))),
-    ("adaptable-missing", _set(["adaptable"], [{"remove": "bacon", "ask": "leave_off", "note": "hold the bacon"}])),
+                             _set(["claims"], []), _set(["adaptable"], [{"remove": ["chicken_stock"], "ask": "leave_off", "note": "x"}]))),
+    ("adaptable-missing", _set(["adaptable"], [{"remove": ["bacon"], "ask": "leave_off", "note": "hold the bacon"}])),
     ("adaptable-diet-only", _many(_set(["ingredients"], ["brown_rice", "black_bean", "peanut"]),
-                                  _set(["adaptable"], [{"remove": "peanut", "ask": "leave_off", "note": "no peanuts"}]))),
+                                  _set(["adaptable"], [{"remove": ["peanut"], "ask": "leave_off", "note": "no peanuts"}]))),
     ("adaptable-pass", _many(_set(["ingredients"], ["brown_rice", "black_bean", "bacon", "chicken"]),
                              _set(["claims"], []), _set(["proteins"], ["pork"]),
-                             _set(["adaptable"], [{"remove": "bacon", "ask": "leave_off", "note": "hold the bacon"}]))),
-    ("adaptable", _set(["adaptable"], [{"remove": "cheddar"}])),
-    # the ask must be in enums.json asks; kitchen_version needs a source, and only kitchen_version takes one
-    ("adaptable-ask", _set(["adaptable"], [{"remove": "cheddar", "ask": "hold_it", "note": "no cheese"}])),
-    ("adaptable-ask", _set(["adaptable"], [{"remove": "cheddar", "ask": "kitchen_version", "note": "no cheese"}])),
-    ("adaptable", _set(["adaptable"], [{"remove": "cheddar", "ask": "leave_off", "note": "no cheese",
-                                        "source": "a US menu"}])),
-    # a base ingredient (stock, sauce base, fat) is cooked in: kitchen_version only
+                             _set(["adaptable"], [{"remove": ["bacon"], "ask": "leave_off", "note": "hold the bacon"}]))),
+    ("adaptable", _set(["adaptable"], [{"remove": ["cheddar"]}])),
+    ("adaptable", _set(["adaptable"], [{"remove": "cheddar", "ask": "leave_off", "note": "no cheese"}])),
+    ("adaptable", _set(["adaptable"], [{"remove": [], "ask": "leave_off", "note": "no cheese"}])),
+    # the ask must be in enums.json asks; its minSources says whether it takes sources; leave_off holds one item
+    ("adaptable-ask", _set(["adaptable"], [{"remove": ["cheddar"], "ask": "hold_it", "note": "no cheese"}])),
+    ("adaptable-ask", _set(["adaptable"], [{"remove": ["cheddar"], "ask": "kitchen_version", "note": "no cheese"}])),
+    ("adaptable-ask", _set(["adaptable"], [{"remove": ["cheddar"], "ask": "leave_off", "note": "no cheese",
+                                            "sources": ONE_SOURCE}])),
+    ("adaptable-ask", _many(_set(["ingredients"], ["brown_rice", "black_bean", "niter_kibbeh"]),
+                            _set(["adaptable"], [{"remove": ["niter_kibbeh"], "ask": "kitchen_version", "note": "x",
+                                                  "sources": ONE_SOURCE}]))),
+    ("adaptable-ask", _many(_set(["ingredients"], ["brown_rice", "black_bean", "niter_kibbeh"]),
+                            _set(["adaptable"], [{"remove": ["niter_kibbeh"], "ask": "kitchen_version", "note": "x",
+                                                  "sources": ["A Place, Austin, TX", "B Place, Denver, CO"]}]))),
+    ("adaptable", _set(["adaptable"], [{"remove": ["cheddar"], "ask": "leave_off", "note": "no cheese",
+                                        "sources": "a US menu"}])),
+    ("adaptable-ask", _many(_set(["ingredients"], ["brown_rice", "black_bean", "bacon", "ham"]), _set(["proteins"], ["pork"]),
+                            _set(["adaptable"], [{"remove": ["bacon", "ham"], "ask": "leave_off", "note": "no meat"}]))),
+    # a base ingredient (stock, sauce base, fat) is cooked in: only an ask with allowsBase (kitchen_version)
     ("adaptable-base", _many(_set(["ingredients"], ["brown_rice", "black_bean", "fish_sauce"]),
-                             _set(["adaptable"], [{"remove": "fish_sauce", "ask": "leave_off", "note": "x"}]))),
-    # a marked sometimes id whose classes a fixed ingredient also brings: chorizo keeps the pork
-    ("adaptable-no-effect", _many(_set(["ingredients"], ["brown_rice", "black_bean", "chorizo"]), _set(["proteins"], ["pork"]),
-                                  _set(["sometimes"], ["bacon"]),
-                                  _set(["adaptable"], [{"remove": "bacon", "ask": "leave_off", "note": "no bacon"}]))),
-    # butter keeps the dairy, so holding the cheddar changes nothing an asking preset reads
-    ("adaptable-no-effect", _many(_set(["ingredients"], ["brown_rice", "black_bean", "cheddar", "butter"]),
-                                  _set(["adaptable"], [{"remove": "cheddar", "ask": "leave_off", "note": "no cheese"}]))),
+                             _set(["adaptable"], [{"remove": ["fish_sauce"], "ask": "leave_off", "note": "x"}]))),
+    # each entry must work alone: chorizo keeps the pork a marked sometimes bacon brings
+    ("adaptable-pass", _many(_set(["ingredients"], ["brown_rice", "black_bean", "chorizo"]), _set(["proteins"], ["pork"]),
+                             _set(["sometimes"], ["bacon"]),
+                             _set(["adaptable"], [{"remove": ["bacon"], "ask": "leave_off", "note": "no bacon"}]))),
+    # butter keeps the dairy, so holding the cheddar passes nothing
+    ("adaptable-pass", _many(_set(["ingredients"], ["brown_rice", "black_bean", "cheddar", "butter"]),
+                             _set(["adaptable"], [{"remove": ["cheddar"], "ask": "leave_off", "note": "no cheese"}]))),
+    # two entries that pass vegan only together: the cheddar entry alone leaves the bacon
+    ("adaptable-pass", _many(_set(["ingredients"], ["brown_rice", "black_bean", "bacon", "cheddar"]),
+                             _set(["proteins"], ["pork"]),
+                             _set(["adaptable"], [{"remove": ["bacon"], "ask": "leave_off", "note": "no bacon"},
+                                                  {"remove": ["cheddar"], "ask": "leave_off", "note": "no cheese"}]))),
+    # every id of a many-item entry must be needed: with the cheddar kept, vegan never passes, so the butter adds nothing
+    ("adaptable-no-effect", _many(_set(["ingredients"], ["brown_rice", "black_bean", "fish_sauce", "butter", "cheddar"]),
+                                  _set(["adaptable"], [{"remove": ["fish_sauce", "butter"], "ask": "kitchen_version",
+                                                        "note": "x", "sources": TWO_SOURCES}]))),
     ("search", _set(["search", "term"], "big bowl of rice and beans")),
     ("search", _set(["search", "term"], "american")),
     ("search", _set(["search", "fallback"], "")),
@@ -1930,7 +1961,7 @@ GOOD_EXTRA = {
     # adaptable bacon: vegetarian asks for it without; the cheddar keeps vegan from asking
     "adaptable_bacon": _many(_set(["name"], "Bean test bowl"),
                              _set(["ingredients"], ["brown_rice", "black_bean", "bacon", "cheddar"]),
-                             _set(["adaptable"], [{"remove": "bacon", "ask": "leave_off", "note": "hold the bacon"}])),
+                             _set(["adaptable"], [{"remove": ["bacon"], "ask": "leave_off", "note": "hold the bacon"}])),
     # hidden-rule exception: Yorkshire pudding is no custard
     "yorkshire_pudding": _set(["aliases"], ["yorkshire pudding bowl"]),
     # sentinel exception: "cauliflower wings" needs no poultry (the wings sauce rule still applies)
@@ -1998,17 +2029,18 @@ BAD += [(f"equipment:{BY_CUISINE['id']}", _many(_set(["cuisines"], [next(iter(BY
                                                 _set(["crossContact"], BY_CUISINE_BASE)))]
 # a sometimes id may carry the marker: kitchens that add the bacon leave it off on request
 GOOD_EXTRA["sometimes_ask"] = _many(_set(["name"], "Bean test bowl"), _set(["sometimes"], ["bacon"]),
-                                    _set(["adaptable"], [{"remove": "bacon", "ask": "leave_off", "note": "no bacon"}]))
-# a base ingredient with kitchen_version and a source
+                                    _set(["adaptable"], [{"remove": ["bacon"], "ask": "leave_off", "note": "no bacon"}]))
+# a base ingredient with kitchen_version and its sources
 GOOD_EXTRA["kitchen_version_base"] = _many(_set(["name"], "Bean test bowl"),
                                            _set(["ingredients"], ["brown_rice", "black_bean", "niter_kibbeh"]),
-                                           _set(["adaptable"], [{"remove": "niter_kibbeh", "ask": "kitchen_version",
-                                                                 "note": "fasting version", "source": "a US menu"}]))
-# two marked items: vegetarian asks for one, vegan would need both and gets no ask
-GOOD_EXTRA["two_marked"] = _many(_set(["name"], "Bean test bowl"),
-                                 _set(["ingredients"], ["brown_rice", "black_bean", "bacon", "cheddar"]),
-                                 _set(["adaptable"], [{"remove": "bacon", "ask": "leave_off", "note": "no bacon"},
-                                                      {"remove": "cheddar", "ask": "leave_off", "note": "no cheese"}]))
+                                           _set(["adaptable"], [{"remove": ["niter_kibbeh"], "ask": "kitchen_version",
+                                                                 "note": "fasting version", "sources": TWO_SOURCES}]))
+# a kitchen version without two items: one entry, one ask; vegetarian and vegan both ask for it
+GOOD_EXTRA["kitchen_version_many"] = _many(_set(["name"], "Bean test bowl"),
+                                           _set(["ingredients"], ["brown_rice", "black_bean", "fish_sauce", "butter"]),
+                                           _set(["adaptable"], [{"remove": ["fish_sauce", "butter"],
+                                                                 "ask": "kitchen_version", "note": "vegan version",
+                                                                 "sources": TWO_SOURCES}]))
 GOOD_EXTRA["by_cuisine_other"] = _many(_set(["equipment"], [BY_CUISINE["id"]]), _set(["crossContact"], BY_CUISINE_BASE))
 # fixture name -> {preset: expected eligibility}
 GOOD_EXTRA_DIETS = {
@@ -2023,17 +2055,16 @@ GOOD_EXTRA_DIETS = {
     "composite_listed": {"vegetarian": False, "halal": False, "gluten_free": True},
     "stock_fold": {"gluten_free": False, "soy_free": False, "dairy_free": False, "egg_free": True},
     "kosher_pair_cross": {"kosher": True, "halal": True, "fish_free": False},
-    "adaptable_bacon": {"vegetarian": False, "vegan": False, "halal": False},
-    "sometimes_ask": {"vegetarian": False, "halal": False, "kosher": False},
-    "kitchen_version_base": {"vegetarian": True, "vegan": False, "dairy_free": False},
-    "two_marked": {"vegetarian": False, "vegan": False, "dairy_free": False},
+    "adaptable_bacon": {"vegan": False, "halal": False},
+    "sometimes_ask": {"halal": False, "kosher": False},
+    "kitchen_version_base": {"vegetarian": True, "dairy_free": False},
 }
-# fixture name -> {preset: the item ask_without names, or None}. Only vegetarian and vegan ask, and only for one item.
+# fixture name -> {preset: the items of the entry ask_without names, or None}. Only vegetarian and vegan ask.
 GOOD_EXTRA_ASKS = {
-    "adaptable_bacon": {"vegetarian": "bacon", "vegan": None, "halal": None, "kosher": None},
-    "sometimes_ask": {"vegetarian": "bacon", "vegan": None, "halal": None, "kosher": None},
-    "kitchen_version_base": {"vegetarian": None, "vegan": "niter_kibbeh", "dairy_free": None},
-    "two_marked": {"vegetarian": "bacon", "vegan": None, "dairy_free": None},
+    "adaptable_bacon": {"vegetarian": ["bacon"], "vegan": None, "halal": None, "kosher": None},
+    "sometimes_ask": {"vegetarian": ["bacon"], "vegan": None},
+    "kitchen_version_base": {"vegetarian": None, "vegan": ["niter_kibbeh"]},
+    "kitchen_version_many": {"vegetarian": ["fish_sauce", "butter"], "vegan": ["fish_sauce", "butter"]},
 }
 
 
@@ -2248,6 +2279,8 @@ def enum_errors(e, syn_file):
             out.append(f"restriction {p['id']}: unknown class {', '.join(sorted(used - ids))}")
         if any(len(pair) != 2 for pair in p.get("excludesTogether", [])):
             out.append(f"restriction {p['id']}: each excludesTogether entry is a pair of classes")
+        if p["adaptableAllowed"] and p["allergy"]:
+            out.append(f"restriction {p['id']}: an allergy never asks without; adaptableAllowed must be false")
     for pid in NEEDED_PRESETS:
         if pid not in presets:
             out.append(f"restriction {pid}: missing")
@@ -2448,6 +2481,10 @@ def vocab_file_bad():
     ("classImplies pork: unknown class red_meat", lambda v: v["enums.json"]["classImplies"].update(pork=["red_meat"])),
     ("restriction vegan: unknown class red_meat", lambda v: _preset(v, "vegan")["excludes"].append("red_meat")),
     ("restriction vegetarian: missing", lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "vegetarian"))),
+    ("restriction nut_free: an allergy never asks without", lambda v: _preset(v, "nut_free").update(adaptableAllowed=True)),
+    # a new ask must state its rules; the checker hard-codes no ask id
+    ("enums.json: asks[hold_it].allowsBase: missing",
+     lambda v: v["enums.json"]["asks"].append({"id": "hold_it", "means": "x"})),
     ("restriction kosher: each excludesTogether entry is a pair",
      lambda v: _preset(v, "kosher")["excludesTogether"].append(["meat", "dairy", "fish"])),
     (f"question {Q0}.{OPT0}: unknown attribute 'tempo'", match0({"attr": "tempo", "table": [0]})),
@@ -3031,13 +3068,12 @@ def self_test():
     if [r for r, _ in lint_dish(dict(diet, claims=["vegan"]))] != ["claims", "claims-unclaimed"]:
         failures.append("lint_dish does not check given claims")
     # a removable ingredient's class may also be shared equipment: the status stays adaptable; vegetarian asks for
-    # it without (and passes it as crossContact after the removal); halal and kosher never ask
+    # it without (and passes it as crossContact after the removal)
     d = dict(diet, ingredients=["brown_rice", "black_bean", "bacon"], crossContact=["pork", "meat", "animal_product"],
-             adaptable=[{"remove": "bacon", "ask": "leave_off", "note": "hold the bacon"}])
+             adaptable=[{"remove": ["bacon"], "ask": "leave_off", "note": "hold the bacon"}])
     st = statuses(d, True)
-    if (lint_dish(d) or st["pork"] != "adaptable" or passes(PRESETS["vegetarian"], st)
-            or (ask_without(d, "vegetarian") or {}).get("remove") != "bacon"
-            or any(ask_without(d, p) for p in ("halal", "kosher"))):
+    if (lint_dish(d) or st["pork"] != "adaptable"
+            or (ask_without(d, "vegetarian") or {}).get("remove") != ["bacon"]):
         failures.append(f"removable class in crossContact: {lint_dish(d)}")
     rows = json.dumps([dict(diet, row="ok"), dict(diet, row="bad", ingredients=["unicorn_x"])])
     for text, code, line in ((rows, 1, "bad: ingredient-unknown: "), ("[1]", 2, "-: file: "), ("{", 2, "-: file: ")):
@@ -3047,10 +3083,10 @@ def self_test():
     # the README rule-id list matches the ids the source emits
     failures += rule_id_test()
     failures += runtime_files_test()
-    # one error per cause: a removal a per-entry rule reports is not also reported as adaptable-no-effect
+    # one error per cause: an item a per-item rule reports is not also reported by adaptable-pass or adaptable-no-effect
     d = copy.deepcopy(GOOD)
     d["ingredients"] = ["brown_rice", "black_bean", "bourbon"]
-    d["adaptable"] = [{"remove": "bourbon", "ask": "leave_off", "note": "no bourbon"}]
+    d["adaptable"] = [{"remove": ["bourbon"], "ask": "leave_off", "note": "no bourbon"}]
     got = [r for r in run_one(d) if r.startswith("adaptable")]
     if got != ["adaptable-diet-only"]:
         failures.append(f"one error per adaptable cause: got {got}")

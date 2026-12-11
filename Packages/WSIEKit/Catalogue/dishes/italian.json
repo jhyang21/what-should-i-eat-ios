@@ -1354,7 +1354,9 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "parmesan",
+     "remove": [
+      "parmesan"
+     ],
      "ask": "leave_off",
      "note": "Shaved over the finished toasts on US menus (Blu Basil Cafe); hold the parmesan. A version baked under the tomato cannot be undone."
     }

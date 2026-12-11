@@ -227,7 +227,9 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "anchovy",
+     "remove": [
+      "anchovy"
+     ],
      "ask": "leave_off",
      "note": "Laid on top of the salad (Dengeos; Grecian Kitchen lets the diner pick dolmades or anchovies); hold the anchovy."
     }
@@ -829,7 +831,9 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "feta",
+     "remove": [
+      "feta"
+     ],
      "ask": "leave_off",
      "note": "Most places will leave out the feta."
     }

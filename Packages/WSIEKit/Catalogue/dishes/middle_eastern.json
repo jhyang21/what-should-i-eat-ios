@@ -344,18 +344,7 @@
    "equipment": [
     "fryer"
    ],
-   "adaptable": [
-    {
-     "remove": "tzatziki",
-     "ask": "leave_off",
-     "note": "One of several sauces chosen at assembly (UC Riverside Dining); ask for tahini only."
-    },
-    {
-     "remove": "toum",
-     "ask": "leave_off",
-     "note": "Garlic sauce is a choice at assembly (UC Riverside Dining); ask for tahini only."
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -723,10 +712,15 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "butter",
+     "remove": [
+      "butter"
+     ],
      "ask": "kitchen_version",
      "note": "US Lebanese kitchens label mujaddara vegan.",
-     "source": "Aladdin's Eatery, Hudson, OH, https://www.allmenus.com/oh/hudson/15545-aladdins-eatery/menu/; Habibi, Portland, OR, https://www.happycow.net/reviews/habibi-portland-321871"
+     "sources": [
+      "Olive Tree, Milford, CT: https://www.olivetree-milford.com/: 'Mujadara Platter', 'Vegan'",
+      "Aladdin's Eatery (chain), Westerville, OH: https://aladdins.com/menu/mujadara-plate/: 'Mujadara Plate', labelled Vegan"
+     ]
     }
    ],
    "absentChecked": [],
@@ -978,7 +972,9 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "labneh",
+     "remove": [
+      "labneh"
+     ],
      "ask": "leave_off",
      "note": "Spread or dolloped on the baked flatbread (Manakish, Walnut Creek); hold the labneh."
     }
@@ -1161,10 +1157,15 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "chicken_stock",
+     "remove": [
+      "chicken_stock"
+     ],
      "ask": "kitchen_version",
      "note": "US Lebanese kitchens label lentil soup vegan.",
-     "source": "Aladdin's Eatery, Hudson, OH, https://www.allmenus.com/oh/hudson/15545-aladdins-eatery/menu/; Habibi, Portland, OR, https://www.happycow.net/reviews/habibi-portland-321871"
+     "sources": [
+      "Ya Hala Restaurant, Portland, OR: https://yahalarestaurant.com/menu: 'Lentil Soup (VG, GF)'",
+      "Aladdin's Eatery (chain), Westerville, OH: https://aladdins.com/menu/lentil/: 'Lentil' soup, labelled Vegan"
+     ]
     }
    ],
    "absentChecked": [],
@@ -1676,7 +1677,9 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "feta",
+     "remove": [
+      "feta"
+     ],
      "ask": "leave_off",
      "note": "Crumbled over the finished salad (Le Kabob); hold the feta."
     }

@@ -482,7 +482,9 @@
    ],
    "adaptable": [
     {
-     "remove": "mayonnaise",
+     "remove": [
+      "mayonnaise"
+     ],
      "ask": "leave_off",
      "note": "Mayo-ketchup is a dip served on the side (Mayo Ketchup, St. Louis); ask for it without."
     }

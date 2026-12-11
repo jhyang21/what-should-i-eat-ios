@@ -187,8 +187,8 @@
     }
   ],
   "asks": [
-    {"id": "leave_off", "means": "The cook adds the item at plating and leaves it off on request: a garnish, topping or side sauce. Never a base ingredient."},
-    {"id": "kitchen_version", "means": "The kitchen commonly makes the dish without the item, under the same name (Ethiopian lentils cooked in oil instead of niter kibbeh for fasting). The entry's source names a US menu or shop that does."}
+    {"id": "leave_off", "means": "The cook adds the item at plating and leaves it off on request: a garnish, topping or side sauce. One item, never a base ingredient.", "allowsBase": false, "minSources": 0, "manyItems": false},
+    {"id": "kitchen_version", "means": "Kitchens commonly make the dish without the items, under the same name (Ethiopian lentils cooked in oil instead of niter kibbeh for fasting; pho with vegetable broth and no fish sauce). The entry's sources name two US restaurants, each with its city and its own menu or site showing that whole version.", "allowsBase": true, "minSources": 2, "manyItems": true}
   ],
   "restrictions": [
     {

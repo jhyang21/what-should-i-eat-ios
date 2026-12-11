@@ -694,7 +694,9 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "parmesan",
+     "remove": [
+      "parmesan"
+     ],
      "ask": "leave_off",
      "note": "Grated or shaved over the served stew where used; hold the cheese. No US restaurant menu found."
     }

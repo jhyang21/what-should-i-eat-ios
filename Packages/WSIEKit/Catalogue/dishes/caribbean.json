@@ -671,20 +671,7 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [
-    {
-     "remove": "chicken_bouillon",
-     "ask": "kitchen_version",
-     "note": "US Jamaican kitchens sell vegan rice and peas; one review found butter in a vegan menu's rice, so ask.",
-     "source": "Tru Jamaica, Waco, TX, https://happycow.net/reviews/tru-jamaica-restaurant-waco-333275; One Love, Toledo, OH, https://www.happycow.net/reviews/one-love-toledo-354453"
-    },
-    {
-     "remove": "salt_pork",
-     "ask": "kitchen_version",
-     "note": "Salt pork cooks in the pot, but US Jamaican kitchens sell a vegan rice and peas without it.",
-     "source": "Tru Jamaica, Waco, TX, https://happycow.net/reviews/tru-jamaica-restaurant-waco-333275; One Love, Toledo, OH, https://www.happycow.net/reviews/one-love-toledo-354453"
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [
     "chorizo"
    ],

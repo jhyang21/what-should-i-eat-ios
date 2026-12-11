@@ -228,24 +228,28 @@ Ingredient ids you have checked are **not** in the typical recipe, written so th
 
 ### `adaptable`
 
-For vegetarian and vegan only. Each entry names an item a diner can ask the kitchen to go without, and how:
+For vegetarian and vegan only. Each entry names the items a diner can ask the kitchen to go without, and how:
 
 ```json
-"adaptable": [{"remove": "bacon", "ask": "leave_off", "note": "Most places will leave out the bacon."},
-              {"remove": "niter_kibbeh", "ask": "kitchen_version", "note": "Many places cook a fasting version in oil.",
-               "source": "<US restaurant, city: the menu line or page that offers it>"}]
+"adaptable": [{"remove": ["bacon"], "ask": "leave_off", "note": "Most places will leave out the bacon."},
+              {"remove": ["fish_sauce", "oyster_sauce", "asian_chicken_stock"], "ask": "kitchen_version",
+               "note": "US pho shops sell vegan pho on a vegetable broth.",
+               "sources": ["<US restaurant, city, ST: its own menu address: the menu line>", "<a second one>"]}]
 ```
 
-- `ask` is `leave_off` (a garnish, topping or side sauce the cook adds at plating) or `kitchen_version` (the kitchen commonly makes the dish without the item, under the same name). `kitchen_version` needs `source`: a named US menu or shop that makes that version, not a home recipe. Only `kitchen_version` takes a `source` (`adaptable-ask`, `adaptable`).
-- `remove` must be listed in `ingredients` or in `sometimes` (`adaptable-missing`).
-- `leave_off` cannot name a `base` ingredient (stocks, bouillons, fish and oyster sauce, other sauce bases, fats, doughs, batters): those are cooked in and cannot be held (`adaptable-base`). A base item can only be a `kitchen_version`.
-- Removing it must matter to vegetarian or vegan. It never helps an allergy: "hold the peanuts" is not adaptable, because the kitchen still handles peanuts (`adaptable-diet-only`).
-- No other, unmarked source may keep the item's classes: removing it must change the status of a class vegetarian or vegan excludes (`adaptable-no-effect`); a notice class such as `animal_rennet` does not count. Holding the cheese changes nothing when the butter keeps the dairy.
-- One error per cause: when one of the rules above already reports a removal (not listed, base, diet-only), `adaptable-no-effect` stays quiet about it.
+- `ask` comes from `enums.json` `asks`, and each ask carries its rules there: `allowsBase`, `minSources`, `manyItems`. `leave_off`: the cook adds the item at plating and leaves it off on request (a garnish, topping or side sauce). `kitchen_version`: kitchens commonly make the dish without the items, under the same name; a version sold under its own name ("veggie burrito") is a separate dish record, not an entry (`adaptable-ask`).
+- `remove` is a list. `leave_off` holds exactly one item; give each held item its own entry. `kitchen_version` may hold several, when the version leaves out all of them (pho with vegetable broth and no fish or oyster sauce).
+- `sources` (`kitchen_version` only, and required there): at least two different US restaurants, each with its city and the address of its own menu or site, showing the whole version (every removed item gone). A chain counts once. A review site, a listing (HappyCow, Yelp, allmenus) or a search snippet does not count, and neither does a place whose whole menu already meets the restriction (an all-vegan place for a vegan version). Fewer than two: no entry (`adaptable-ask` checks the count and the addresses; the reviewer checks the rest).
+- Every item must be listed in `ingredients` or in `sometimes` (`adaptable-missing`).
+- `leave_off` cannot name a `base` ingredient (stocks, bouillons, fish and oyster sauce, other sauce bases, fats, doughs, batters): those are cooked in and cannot be held (`adaptable-base`).
+- Removing an item must matter to vegetarian or vegan. It never helps an allergy: "hold the peanuts" is not adaptable, because the kitchen still handles peanuts (`adaptable-diet-only`).
+- Each entry alone must make the dish pass vegetarian or vegan: the app shows one entry, so an entry that helps only beside another never shows (`adaptable-pass`). Holding the cheese passes nothing while the butter keeps the dairy; holding the tzatziki passes nothing while the toum stays.
+- Every item of a many-item entry must be needed: drop it and the entry no longer passes what it passed (`adaptable-no-effect`).
+- One error per cause: when a per-item rule (not listed, base, diet-only) reports an item, the entry rules stay quiet about it.
 - A class only marked items bring is `adaptable`, never `contains` or `mayContain`. When the kitchen holds the item but still cooks the dish on the same grill or in the same fryer, also put the class in `crossContact` ("hold the bacon" on a shared flat-top): after the removal vegetarian and vegan judge it as `crossContact`, and the app shows both notices.
-- With every entry's item removed, the rest of the dish must pass vegetarian, and vegan too when any entry removes egg, dairy or honey: holding the butter is no use while the mayonnaise stays (`adaptable-pass`).
+- Evidence for `leave_off`: a US menu or source showing the item on top or on the side. An entry whose only evidence is a recipe may be drafted but cannot be approved.
 
-`adaptable` never passes a preset and never counts toward a claim. The checker's `ask_without` gives the derived status: a dish that fails vegetarian or vegan is *adaptable* for it when removing exactly one entry's item makes it pass. A dish that needs two removals is not shown that way, though each entry stays true. The app then shows "Usually made with butter. Ask for it without." (`leave_off`) or "Ask for the vegan version." (`kitchen_version`) beside "typical recipe; confirm with the restaurant", and never calls the dish vegan or vegetarian (`docs/engine-spec.md`, "Ask without"). Allergy presets, halal, kosher and custom entries never ask.
+Diet presets show an *adaptable* dish by default, with the ask line; the engine works it out (`docs/engine-spec.md`, "Ask without").
 
 ### `claims`
 
@@ -288,7 +292,7 @@ The checker validates this file too: the id must be new and snake_case, the clas
  "ingredients": ["flour_tortilla", "egg", "bacon", "potato", "cheddar", "salsa", "vegetable_oil"],
  "mayContain": [],
  "crossContact": [],
- "adaptable": [{"remove": "bacon", "ask": "leave_off", "note": "Most places will leave out the bacon."}],
+ "adaptable": [{"remove": ["bacon"], "ask": "leave_off", "note": "Most places will leave out the bacon."}],
  "absentChecked": [],
  "claims": ["soy_free", "fish_free", "shellfish_free", "sesame_free", "nut_free"],
  "search": {"term": "breakfast burrito", "alt": ["breakfast burritos"], "fallback": "breakfast"},

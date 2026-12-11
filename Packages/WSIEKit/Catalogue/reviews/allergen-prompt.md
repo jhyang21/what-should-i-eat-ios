@@ -24,14 +24,14 @@ Classes come only from ingredient records. For each class, the first that applie
 2. `mayContain`: the dish's own `mayContain`, a class or `mayContain` of an ingredient in `sometimes` (some kitchens
    add it) that no `adaptable` entry names, an ingredient's own `mayContain`, or a cuisine default.
 3. `adaptable`: a class only items under `adaptable` bring: a listed or `sometimes` ingredient a diner can ask the
-   kitchen to go without (`leave_off`: the cook leaves it off the plate; `kitchen_version`: the kitchen makes the dish
-   without it, with a named US `source`).
+   kitchen to go without (`leave_off`: the cook leaves one item off the plate; `kitchen_version`: kitchens make the
+   dish without the entry's items, with two named US restaurants in `sources`).
 4. `crossContact`: listed in `crossContact` (a shared fryer, grill or wok).
 5. `absent`: none of the above.
 
 What a status does: `absent` passes every filter. `crossContact` passes the diet filters (vegetarian, vegan, halal,
 kosher) and fails every allergy filter. `adaptable` fails every filter. For vegetarian and vegan only, the app may show a
-dish that one such item keeps out, with "ask for it without"; it never calls that dish vegetarian or vegan.
+dish that one such entry keeps out, with "ask for it without"; it never calls that dish vegetarian or vegan.
 `mayContain` and `contains` fail every filter that excludes the class.
 
 ## What to do
@@ -45,9 +45,9 @@ For each dish, one at a time:
    whether the dish is usually cooked in a shared fryer, on a shared grill or in a shared wok with foods that have it
    (ask for `crossContact`).
 3. Check the record's promises as well: an ingredient record whose classes miss something; an `adaptable` entry a
-   kitchen cannot really honour (a `leave_off` item cooked into the dish, a `kitchen_version` source that does not
-   show the version); an `absentChecked` entry the typical recipe does use; a `crossContactChecked` entry
-   that hides a class the equipment adds.
+   kitchen cannot really honour (a `leave_off` item cooked into the dish, `kitchen_version` sources that are not
+   the place's own menu or do not show the whole version); an `absentChecked` entry the typical recipe does use; a
+   `crossContactChecked` entry that hides a class the equipment adds.
 4. Write `checked`: one line, in your own words, naming what you checked for this dish.
 5. Write one finding for each problem. A finding asks for a stricter status than the dish has now, never a looser
    one. A problem that is not about one class (a wrong ingredient, a false promise) is a finding with `class` and

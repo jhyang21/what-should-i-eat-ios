@@ -141,10 +141,15 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "niter_kibbeh",
+     "remove": [
+      "niter_kibbeh"
+     ],
      "ask": "kitchen_version",
      "note": "US Ethiopian kitchens cook the lentils in oil for the fasting (vegan) version.",
-     "source": "Lucy Ethiopian Restaurant, Silver Spring, MD, https://places.singleplatform.com/lucy-ethiopian-restaurant/menu; Makeda Ethiopian, Alexandria, VA, https://places.singleplatform.com/makeda-ethiopian-restaurant-0/menu"
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#2. Misir Wot' under 'Vegetarian | Vegan'",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Misir' under 'Vegan'"
+     ]
     }
    ],
    "absentChecked": [],
@@ -234,10 +239,15 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "niter_kibbeh",
+     "remove": [
+      "niter_kibbeh"
+     ],
      "ask": "kitchen_version",
      "note": "US Ethiopian kitchens cook shiro in oil for the fasting (vegan) version.",
-     "source": "Lucy Ethiopian Restaurant, Silver Spring, MD, https://places.singleplatform.com/lucy-ethiopian-restaurant/menu; Makeda Ethiopian, Alexandria, VA, https://places.singleplatform.com/makeda-ethiopian-restaurant-0/menu"
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#3. Shiro Wot' under 'Vegetarian | Vegan'",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Shekla Shiro' under 'Vegan'"
+     ]
     }
    ],
    "absentChecked": [],
@@ -331,10 +341,15 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "niter_kibbeh",
+     "remove": [
+      "niter_kibbeh"
+     ],
      "ask": "kitchen_version",
-     "note": "US Ethiopian kitchens sell a vegan combination cooked in oil; one reviewer was unsure, so ask.",
-     "source": "Lucy Ethiopian Restaurant, Silver Spring, MD, https://places.singleplatform.com/lucy-ethiopian-restaurant/menu; Nile Ethiopian, Aurora, CO, https://www.happycow.net/reviews/nile-ethiopian-restaurant-aurora-471761"
+     "note": "US Ethiopian kitchens sell a vegan combination cooked in oil.",
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#1. Vegetarian/Vegan Combo', dishes #1-6",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Vegan Platter' under 'Combo Plates'"
+     ]
     }
    ],
    "absentChecked": [],
@@ -575,10 +590,15 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "niter_kibbeh",
+     "remove": [
+      "niter_kibbeh"
+     ],
      "ask": "kitchen_version",
      "note": "US Ethiopian kitchens cook the greens in oil for the fasting (vegan) version.",
-     "source": "Lucy Ethiopian Restaurant, Silver Spring, MD, https://places.singleplatform.com/lucy-ethiopian-restaurant/menu; Ahadu Ethiopian, Seattle, WA, https://www.happycow.net/reviews/ahadu-ethiopian-restaurant-seattle-518263"
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#5. Gomen' under 'Vegetarian | Vegan'",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Gomen' under 'Vegan'"
+     ]
     }
    ],
    "absentChecked": [],

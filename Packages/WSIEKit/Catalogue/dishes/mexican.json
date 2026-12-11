@@ -1702,7 +1702,9 @@
    "equipment": [],
    "adaptable": [
     {
-     "remove": "cotija",
+     "remove": [
+      "cotija"
+     ],
      "ask": "leave_off",
      "note": "Crumbled over the finished guacamole (Cactus, Seattle; Tortazo, New York); hold the cotija."
     }
