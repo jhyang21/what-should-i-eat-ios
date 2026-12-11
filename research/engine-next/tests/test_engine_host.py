@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
 from bench.catalogue import DEFAULT_DIR  # noqa: E402
-from bench.engine_host import RemoteEngine  # noqa: E402
+from bench.engine_host import RemoteEngine, engine_loader  # noqa: E402
 
 SECRET = "grade-of-a-test-persona"
 
@@ -106,6 +106,10 @@ def bump(memo={"n": 0}):                     # a mutable default
 class Mood(enum.Enum):                      # members refuse reassignment
     A = 1
 
+@dataclass
+class Q:                                    # its generated __init__ holds a library sentinel as a default
+    xs: list = field(default_factory=list)
+
 class S:
     def __init__(self, e):
         global COUNT
@@ -121,7 +125,7 @@ class S:
         @dataclass
         class P:
             x: int = field(default=3)
-        self.n = (e.started, COUNT, E.shared["n"], bump(), n, Mood.A.value, P().x)
+        self.n = (e.started, COUNT, E.shared["n"], bump(), n, Mood.A.value, P().x, len(Q().xs))
     def step(self):
         return self.n
     def close(self):
@@ -186,7 +190,31 @@ class Sandbox(unittest.TestCase):
         attribute and a mutable default sees 1 every time, and may not write the file
         it would count in: no state crosses sessions or users."""
         eng = self._engine(COUNTER)
-        self.assertEqual([eng.start(None).step() for _ in range(3)], [(1, 1, 1, 1, "refused", 1, 3)] * 3)
+        self.assertEqual([eng.start(None).step() for _ in range(3)], [(1, 1, 1, 1, "refused", 1, 3, 0)] * 3)
+
+    def _package(self, folder):
+        pkg = os.path.join(self.engine_dir, folder)
+        os.makedirs(pkg)
+        with open(os.path.join(pkg, "helper.py"), "w", encoding="utf-8") as f:
+            f.write("NAME = 'from-the-package'\n")
+        path = os.path.join(pkg, "entry.py")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("from .helper import NAME\n\nclass E:\n    name = NAME\n\ndef make_engine(cat):\n    return E()\n")
+        return path
+
+    def test_an_engine_with_relative_imports_loads_as_its_own_package(self):
+        """"truth" is also a folder in the bench root, which comes first on the
+        child's path: the engine still gets its own folder, not that one."""
+        for folder in ("made_up_engine_pkg", "truth"):
+            eng = RemoteEngine(self._package(folder), DEFAULT_DIR, [self.blocked])
+            self.addCleanup(eng.close)
+            self.assertEqual(eng.name, "from-the-package")
+
+    def test_a_package_named_like_a_library_module_is_refused(self):
+        trusted = [os.path.normcase(sys.prefix), os.path.normcase(sys.base_prefix)]
+        for folder in ("json", "numpy"):
+            with self.assertRaisesRegex(ImportError, "has the name of a module"):
+                engine_loader(self._package(folder), trusted)
 
 
 if __name__ == "__main__":

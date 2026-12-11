@@ -53,6 +53,10 @@ Standard library plus numpy (already installed).
 ## Engine interface (v1)
 
 An engine is a Python module with `make_engine(catalogue) -> Engine`.
+A module that uses relative imports (`from .x import y`), or sits in a
+folder with an `__init__.py`, loads as `folder.module`, with the package
+bound to that exact folder; the folder name must be a valid Python name and
+must not be one that Python, an installed library or the bench already uses.
 `catalogue` is a `bench.catalogue.Catalogue`: dishes (dicts, sorted by id,
 every catalogue field kept), questions bank, enums, ingredients, cuisine to
 family map. The engine gets its own copy.

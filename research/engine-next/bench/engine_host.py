@@ -26,8 +26,11 @@ excludes the pipe.
 side fails the run. Other hits (SUSPECT) are advisory: they are listed for a
 human to read and fail nothing; the audit hook is the guard.
 """
+import ast
 import copy
 import enum
+import importlib.machinery
+import importlib.util
 import json
 import os
 import re
@@ -61,6 +64,45 @@ PATHLESS_EVENTS = frozenset(("builtins.id", "sys._getframe", "sys._getframemodul
 # that could name a folder of the bench's.
 ENV_KEEP = ("SYSTEMROOT", "WINDIR", "PATH", "PATHEXT", "COMSPEC", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE",
             "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
+
+
+def engine_loader(module_path, trusted):
+    """A function that imports the engine's entry file and returns the module.
+
+    An entry file with relative imports, or in a folder with an __init__.py,
+    loads as `folder.module`: the folder becomes a package bound to that exact
+    path, so no other folder of the same name on sys.path can stand in for it
+    and nothing is added to sys.path. Any other entry file loads on its own.
+    A package name already imported, or one the standard library or an
+    installed library (under `trusted`) uses, is refused."""
+    d = os.path.dirname(os.path.abspath(module_path))
+    folder, stem = os.path.basename(d), os.path.splitext(os.path.basename(module_path))[0]
+    with open(module_path, encoding="utf-8") as f:
+        relative = any(isinstance(n, ast.ImportFrom) and n.level for n in ast.walk(ast.parse(f.read())))
+    init = os.path.join(d, "__init__.py")
+    if not (relative or os.path.isfile(init)) or (not relative and not (folder + stem).isidentifier()):
+        spec = importlib.util.spec_from_file_location("engine_under_test", module_path)
+        mod = importlib.util.module_from_spec(spec)
+        return lambda: (spec.loader.exec_module(mod), mod)[1]
+    if not (folder.isidentifier() and stem.isidentifier()):
+        raise ImportError(f"{folder}/{stem} uses relative imports but is not an importable package path")
+    found = importlib.util.find_spec(folder)
+    if (folder in sys.modules or folder in sys.stdlib_module_names
+            or (found and found.origin and _under(_real(found.origin), trusted))):
+        raise ImportError(f"engine package {folder!r} has the name of a module the bench or Python uses")
+    if os.path.isfile(init):
+        spec = importlib.util.spec_from_file_location(folder, init, submodule_search_locations=[d])
+    else:
+        spec = importlib.machinery.ModuleSpec(folder, None, is_package=True)
+        spec.submodule_search_locations = [d]
+
+    def load():
+        pkg = importlib.util.module_from_spec(spec)
+        sys.modules[folder] = pkg
+        if spec.loader:                   # an __init__.py; without one the package is empty
+            spec.loader.exec_module(pkg)
+        return importlib.import_module(f"{folder}.{stem}")
+    return load
 
 
 def static_scan(path):
@@ -214,12 +256,21 @@ class Pristine:
     session sees what an earlier session or user left behind. Values that
     cannot be deep-copied stay shared, and state kept elsewhere (closures,
     the standard library's modules) is not reset: the order gate in run.py
-    catches what this misses."""
+    catches what this misses.
+
+    `shared`: the other loaded modules (standard library, numpy). Their
+    top-level objects are never copied, so a library sentinel the engine
+    holds (dataclasses' MISSING in a generated __init__'s defaults, say)
+    keeps its identity. The same goes for the attributes of their classes.
+    The cost: a mutable library object the engine holds (a registry dict,
+    say) is shared across sessions on purpose and never reset."""
 
     CODE = (type, types.ModuleType, types.FunctionType, types.BuiltinFunctionType, staticmethod, classmethod,
             property)
 
-    def __init__(self, engine, modules):
+    def __init__(self, engine, modules, shared=()):
+        top = [v for m in shared for v in vars(m).values()]
+        self.keep = {id(v): v for v in top + [a for c in top if isinstance(c, type) for a in vars(c).values()]}
         def data(ns):
             out = {}
             for k, v in ns.items():
@@ -263,7 +314,7 @@ class Pristine:
                     values.append(getattr(f, attr))
 
     def fresh(self):
-        engine, values = copy.deepcopy(self.data)          # one memo: shared objects stay shared
+        engine, values = copy.deepcopy(self.data, dict(self.keep))   # one memo: shared objects stay shared
         for ns, keys in self.keys:                          # names added since the build go
             names = vars(ns) if isinstance(ns, type) else ns
             for k in [k for k in names if k not in keys and not k.startswith("__")]:
@@ -274,7 +325,6 @@ class Pristine:
 
 
 def _child():
-    import importlib.util
     import time
     import traceback
     import tracemalloc
@@ -295,12 +345,11 @@ def _child():
     module_path = init["module"]
     del init
 
-    spec = importlib.util.spec_from_file_location("engine_under_test", module_path)
-    mod = importlib.util.module_from_spec(spec)
+    load = engine_loader(module_path, [_real(r) for r in trusted])
     sys.addaudithook(hook)
     tracemalloc.start()
     t = time.perf_counter()
-    spec.loader.exec_module(mod)
+    mod = load()
     engine = mod.make_engine(cat)
     dt = time.perf_counter() - t
     mem = tracemalloc.get_traced_memory()[1]          # peak Python heap while building the engine
@@ -308,7 +357,9 @@ def _child():
     roots = [_real(r) for r in trusted]
     own = [m for name, m in sorted(sys.modules.items()) if name != "__main__" and getattr(m, "__file__", None)
            and not _under(_real(m.__file__), roots)]
-    pristine = Pristine(engine, [mod] + own)
+    own_ids = {id(m) for m in own} | {id(mod)}
+    shared = [m for m in list(sys.modules.values()) if id(m) not in own_ids]
+    pristine = Pristine(engine, [mod] + [m for m in own if m is not mod], shared)
 
     def send(obj):
         proto.write(json.dumps(obj) + "\n")
