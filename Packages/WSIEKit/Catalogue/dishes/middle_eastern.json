@@ -1845,7 +1845,9 @@
     "fish_free",
     "shellfish_free",
     "halal",
-    "kosher"
+    "kosher",
+    "sesame_free",
+    "nut_free"
    ],
    "search": {
     "term": "turkish coffee",
@@ -1921,7 +1923,9 @@
     "fish_free",
     "shellfish_free",
     "halal",
-    "kosher"
+    "kosher",
+    "sesame_free",
+    "nut_free"
    ],
    "search": {
     "term": "mint tea",

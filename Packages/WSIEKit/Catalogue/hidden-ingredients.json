@@ -1463,8 +1463,8 @@
     },
     {
       "id": "boba_shaker",
-      "why": "Boba shops make fruit teas and milk teas with the same shakers, scoops and pitchers and top drinks with egg pudding and milk foam from the same counter. Boba Guys says it cannot guarantee any product is free of milk or egg because it uses shared equipment to store, prepare and serve them (Boba Guys allergen page); Kung Fu Tea says its pudding topping contains egg and dairy (Kung Fu Tea FAQ).",
-      "shares": ["dairy", "egg"],
+      "why": "Boba shops make fruit teas and milk teas with the same shakers, scoops and pitchers and top drinks with egg pudding and milk foam from the same counter. Boba Guys says it cannot guarantee any product is free of milk, egg, soy, tree nuts or wheat because it uses shared equipment to store, prepare and serve them (Boba Guys allergen page); Kung Fu Tea says its pudding topping contains egg and dairy (Kung Fu Tea FAQ) and sells an almond milk tea (Kung Fu Tea menu).",
+      "shares": ["dairy", "egg", "tree_nut", "soy", "gluten"],
       "nameKeywords": ["boba", "bubble tea", "pearl milk tea"]
     }
   ],

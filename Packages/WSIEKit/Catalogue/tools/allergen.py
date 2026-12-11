@@ -62,7 +62,7 @@ def packet_entry(d):
     return {"dish": d["id"], "fingerprint": dc.fingerprint(d),
             "record": {k: v for k, v in d.items() if k != "review"},
             "ingredients": {i: dc.INGS[i] for i in named},
-            "cuisineMayContain": {c: dc.MAYC.get(c, []) for c in sorted(set(cus))},
+            "cuisineMayContain": dc.cuisine_defaults(d),
             "rules": [f"hidden:{r['id']}" for r in dc.RULES if dc.rule_matches(r["match"], d, names, ings, cus)]
             + [f"equipment:{q['id']}" for q in dc.equipment_rules(d, names)],
             "statuses": dc.statuses(d, True)}

@@ -666,7 +666,9 @@
     "soy"
    ],
    "crossContact": [
-    "egg"
+    "gluten",
+    "egg",
+    "tree_nut"
    ],
    "equipment": [
     "boba_shaker"
@@ -675,11 +677,11 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "fish_free",
     "shellfish_free",
     "halal",
-    "kosher"
+    "kosher",
+    "sesame_free"
    ],
    "search": {
     "term": "boba milk tea",
@@ -755,8 +757,11 @@
    ],
    "mayContain": [],
    "crossContact": [
+    "gluten",
     "dairy",
-    "egg"
+    "egg",
+    "tree_nut",
+    "soy"
    ],
    "equipment": [
     "boba_shaker"
@@ -770,12 +775,11 @@
    ],
    "claims": [
     "vegetarian",
-    "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
-    "kosher"
+    "kosher",
+    "sesame_free"
    ],
    "search": {
     "term": "fruit tea boba",
@@ -922,7 +926,9 @@
     "sugar"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "sesame"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -951,7 +957,8 @@
     "fish_free",
     "shellfish_free",
     "halal",
-    "kosher"
+    "kosher",
+    "nut_free"
    ],
    "equipment": []
   },

@@ -2047,7 +2047,8 @@
     "fish_free",
     "shellfish_free",
     "halal",
-    "kosher"
+    "kosher",
+    "sesame_free"
    ],
    "search": {
     "term": "matcha latte",
@@ -2293,7 +2294,8 @@
     "fish_free",
     "shellfish_free",
     "nut_free",
-    "kosher"
+    "kosher",
+    "sesame_free"
    ],
    "search": {
     "term": "hot sake",

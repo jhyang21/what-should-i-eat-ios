@@ -74,7 +74,7 @@ and run it rests on. It approves one dish per call; there is no bulk approval.
 
 The fingerprint is a sha256 over the dish without its review, every ingredient record it names (`ingredients`,
 `sometimes`, `absentChecked`), the hidden rules it matches, the equipment rules it states, inherits or matches, its
-cuisines' `cuisineMayContain` and `CHECKER_SCHEMA`. Synonyms and `classImplies` are left out: neither feeds a dish's statuses. `classImplies` is a
+cuisines' `cuisineMayContain` (none for a drink) and `CHECKER_SCHEMA`. Synonyms and `classImplies` are left out: neither feeds a dish's statuses. `classImplies` is a
 check that runs on every dish, so an edit to it that a dish no longer meets fails the checker instead. Raise `CHECKER_SCHEMA` in
 `tools/dish_check.py` when `statuses()`, `passes()` or `fingerprint()` change what they read; every approval then
 goes stale on purpose.

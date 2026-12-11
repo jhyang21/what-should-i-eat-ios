@@ -192,7 +192,7 @@ Allergen classes (not ingredients) that some kitchens put in the recipe and othe
 
 Do not repeat a class the dish already gets another way; the checker rejects it. Classes come in four other ways:
 
-- `enums.json` → `cuisineMayContain` adds them for your cuisine.
+- `enums.json` → `cuisineMayContain` adds them for your cuisine, unless the dish is a drink.
 - A listed ingredient contains them.
 - A listed ingredient carries its own `mayContain` (see below).
 - A `sometimes` ingredient contains or carries them.

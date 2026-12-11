@@ -204,7 +204,7 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 REVIEW_KEYS = ("status", "commit", "fingerprint", "allergenReview", "panel")
 # Part of every fingerprint. Raise it when statuses(), passes() or fingerprint() change what they read, so that every
 # approval goes stale on purpose and each dish is reviewed against the new derivation (README "Approval").
-CHECKER_SCHEMA = 2
+CHECKER_SCHEMA = 3
 SLOT_MIN = 0.5  # a dish counts for a slot at this weight or more
 
 
@@ -336,6 +336,15 @@ def may_of(ids):
     return out
 
 
+def cuisine_defaults(d):
+    """Cuisine -> its cuisineMayContain classes, for each of the dish's cuisines. A drink takes none: the defaults
+    stand for the nuts and seeds a cuisine cooks with, and drinks are not cooked with them. A drink's own ingredients
+    and equipment still count."""
+    if d.get("course") == "drink":
+        return {}
+    return {c: MAYC.get(c, []) for c in sorted(set(strings(d.get("cuisines"))))}
+
+
 def statuses(d, approved):
     """Status per class: contains > mayContain > adaptable > crossContact > absent (approved only) > unknown.
     An ingredient's own mayContain counts as the dish's mayContain, or as adaptable when the ingredient is removable.
@@ -351,8 +360,8 @@ def statuses(d, approved):
     contains = classes_of(fixed)
     adapt = classes_of(held) | may_of(held)
     may = set(d.get("mayContain", [])) | may_of(fixed) | classes_of(some_fixed) | may_of(some_fixed)
-    for c in d.get("cuisines", []):
-        may |= set(MAYC.get(c, []))
+    for cs in cuisine_defaults(d).values():
+        may |= set(cs)
     cross = set(d.get("crossContact", []))
     st = {}
     for c in CLASSES:
@@ -466,7 +475,7 @@ def strings(x):
 def fingerprint(d):
     """sha256 over the facts an approval rests on: the dish without its review, every ingredient record it names, the
     hidden rules it matches, the equipment rules it states, inherits or matches (with the shares for its cuisines), its cuisines'
-    defaults and CHECKER_SCHEMA. Any other vocabulary edit (synonyms, classImplies, a rule the dish does not use, another
+    defaults (none for a drink) and CHECKER_SCHEMA. Any other vocabulary edit (synonyms, classImplies, a rule the dish does not use, another
     cuisine's sharesByCuisine) leaves it alone."""
     names = strings([d.get("name")]) + strings(d.get("aliases"))
     ings, cus = strings(d.get("ingredients")), strings(d.get("cuisines"))
@@ -476,7 +485,7 @@ def fingerprint(d):
              "rules": [r for r in RULES if rule_matches(r["match"], d, names, ings, cus)],
              "equipment": [dict({k: v for k, v in q.items() if k != "sharesByCuisine"}, shares=rule_shares(q, cus))
                            for q in equipment_rules(d, names)],
-             "cuisineMayContain": {c: MAYC.get(c) for c in sorted(set(cus))}}
+             "cuisineMayContain": cuisine_defaults(d)}
     return hashlib.sha256(json.dumps(facts, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
                           .encode("utf-8")).hexdigest()
 
@@ -673,8 +682,8 @@ def check_dish(d, cuisine, ship, err, ledger):
     so_fixed = [i for i in so if i not in removed]
     for c in classes_of(so_fixed) | may_of(so_fixed):
         derived[c] = "given by a sometimes ingredient"
-    for c in cu_list:
-        for k in MAYC.get(c, []):
+    for cs in cuisine_defaults(dict(d, cuisines=cu_list)).values():
+        for k in cs:
             derived[k] = "a cuisine default; the engine adds it"
     for c in classes_of(fixed):
         derived[c] = "already contained by the ingredients"
@@ -697,8 +706,8 @@ def check_dish(d, cuisine, ship, err, ledger):
     for c in sorted(set(mc) & set(cc)):
         err("cross-contact", f"{c!r} is in both mayContain and crossContact; keep it in mayContain only")
     # statuses read only fields checked above, so a malformed dish reports errors instead of crashing
-    clean = {"ingredients": ings, "cuisines": cu_list, "mayContain": mc, "crossContact": cc, "sometimes": so,
-             "adaptable": [{"remove": removed}]}
+    clean = {"course": d.get("course"), "ingredients": ings, "cuisines": cu_list, "mayContain": mc, "crossContact": cc,
+             "sometimes": so, "adaptable": [{"remove": removed}]}
     st_full = statuses(clean, True)
     for c in CLASSES:
         for need in sorted(IMPLIES.get(c, ())):
@@ -2045,6 +2054,10 @@ GOOD_EXTRA = {
                                _set(["crossContact"], FRYER_SHARES), _set(["equipment"], ["fryer"])),
     # a drink: course and format both drink
     "drink": _many(_set(["course"], "drink"), _set(["format"], "drink")),
+    # cuisine defaults (thai: peanut, tree_nut) apply to food, not to drinks
+    "thai_drink": _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["cuisines"], ["american", "thai"])),
+    "thai_food": _many(_set(["cuisines"], ["american", "thai"]),
+                       _set(["absentChecked"], ["fish_sauce", "oyster_sauce", "shrimp_paste", "nam_prik_pao"])),
     # cold soup may sit below temp 3 when its name says so
     "cold_soup": _many(_set(["format"], "soup"), _set(["name"], "Chilled veggie soup"), _set(["attr", "temp"], 0),
                        _set(["absentChecked"], SOUP_IDS)),
@@ -2130,6 +2143,8 @@ GOOD_EXTRA_DIETS = {
     "adaptable_bacon": {"vegan": False, "halal": False},
     "sometimes_ask": {"halal": False, "kosher": False},
     "kitchen_version_base": {"vegetarian": True, "dairy_free": False},
+    "thai_drink": {"nut_free": True},
+    "thai_food": {"nut_free": False},
 }
 # fixture name -> {preset: the items of the entry ask_without names, or None}. Only vegetarian and vegan ask.
 GOOD_EXTRA_ASKS = {
@@ -2894,6 +2909,8 @@ def review_test():
         ("an inherited equipment rule", dict(GOOD, ingredients=GOOD["ingredients"] + [inherits]),
          lambda: next(q for q in EQUIPMENT if q["id"] in INGS[inherits]["equipment"]).update(why="x"), True),
         ("a cuisine default", GOOD, lambda: MAYC.update(american=MAYC.get("american", []) + ["x"]), True),
+        ("a cuisine default, for a drink", dict(GOOD, course="drink", format="drink"),
+         lambda: MAYC.update(american=MAYC.get("american", []) + ["x"]), False),
         ("CHECKER_SCHEMA", GOOD, lambda: globals().update(CHECKER_SCHEMA=CHECKER_SCHEMA + 1), True),
         ("the review", dict(GOOD, review=approved["review"]), None, False),
         ("an unnamed ingredient", GOOD, lambda: INGS[other_ing].update(notes="x"), False),

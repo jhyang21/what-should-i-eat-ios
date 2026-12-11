@@ -2128,6 +2128,7 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
+    "peanut",
     "soy"
    ],
    "equipment": [
@@ -2225,7 +2226,8 @@
     "shellfish_free",
     "sesame_free",
     "halal",
-    "kosher"
+    "kosher",
+    "nut_free"
    ],
    "search": {
     "term": "masala chai",
