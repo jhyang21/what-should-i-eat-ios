@@ -1,0 +1,4 @@
+# The catalogue tools use the standard library, except the panel's xlsx sheet
+# (panel.py sheet, sheet-check, and the self-test's sheet part). CI's
+# `catalogue` job installs this file and runs the self-test with --require-xlsx.
+openpyxl==3.1.5

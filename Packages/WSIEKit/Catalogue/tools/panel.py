@@ -6,7 +6,7 @@ Usage (from the Catalogue folder):
     python -I tools/panel.py score --run <id> [--rescore]  score the answers against the catalogue; writes findings
     python -I tools/panel.py sheet --seed <n> [--size 300] [--drafts] [--out <dir>]
     python -I tools/panel.py sheet-check <xlsx or csv>
-    python -I tools/panel.py --self-test
+    python -I tools/panel.py --self-test [--require-xlsx]   --require-xlsx: a missing openpyxl fails (CI passes it)
 
 Judges see only a dish's name, other names, cuisines and blurb, so stored answers stay valid after a fix to the dish's
 ingredients; score can run again after each fix. A change to what judges see sends the dish back to the judges.
@@ -463,7 +463,7 @@ def cmd_sheet_check(path):
 # ---------------------------------------------------------------- self-test
 
 
-def self_test():
+def self_test(require_xlsx=False):
     import contextlib
     import io
     import tempfile
@@ -592,7 +592,10 @@ def self_test():
                 paths = [os.path.join(tmp, name + ext) for ext in (".csv", ".xlsx")]
             except SystemExit:
                 paths = [os.path.join(tmp, name + ".csv")]
-                print("self-test: openpyxl missing; the xlsx sheet was not tested")
+                if require_xlsx:
+                    failures.append("openpyxl missing; --require-xlsx makes the xlsx sheet test required")
+                else:
+                    print("self-test: openpyxl missing; the xlsx sheet was not tested")
             for p in paths:
                 with contextlib.redirect_stdout(io.StringIO()):
                     rc = cmd_sheet_check(p)
@@ -614,7 +617,7 @@ def main(argv):
         return 2
     cmd = argv[0]
     if cmd == "--self-test":
-        return self_test()
+        return self_test("--require-xlsx" in argv)
     if cmd == "batches" and opt("--run") and opt("--judges"):
         return cmd_batches(opt("--run"), opt("--judges"), int(opt("--size", "12")), opt("--note", ""))
     if cmd == "validate" and opt("--run"):

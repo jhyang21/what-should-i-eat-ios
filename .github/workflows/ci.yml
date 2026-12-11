@@ -36,29 +36,6 @@ jobs:
       - name: Test
         run: swift test
 
-      # The catalogue's own checks (Packages/WSIEKit/Catalogue/README.md and
-      # reviews/README.md): the checker, panel and allergen-round self-tests,
-      # then the full lint of every dish file with the coverage tests. The
-      # Swift image is not built for Python, so the step installs python3
-      # from the image's own Ubuntu archive when it is missing.
-      - name: Python for the catalogue checks
-        run: command -v python3 || { apt-get update && apt-get install -y --no-install-recommends python3; }
-
-      - name: Catalogue self-tests
-        working-directory: Packages/WSIEKit/Catalogue
-        env:
-          PYTHONIOENCODING: utf-8
-        run: |
-          python3 -B -I tools/dish_check.py --self-test
-          python3 -B tools/panel.py --self-test
-          python3 -B tools/allergen.py --self-test
-
-      - name: Catalogue lint and coverage
-        working-directory: Packages/WSIEKit/Catalogue
-        env:
-          PYTHONIOENCODING: utf-8
-        run: python3 -B -I tools/dish_check.py --coverage dishes
-
   # Fails if a tracked file names a sibling product, a person or a local
   # user path. The public repo must never carry them.
   hygiene:
@@ -70,6 +47,39 @@ jobs:
 
       - name: Check for private names and paths
         run: python3 scripts/ci/check-hygiene.py
+
+  # Every Python check of the dish catalogue runs here
+  # (Packages/WSIEKit/Catalogue/README.md, reviews/README.md). Add new
+  # catalogue checks as steps of this job. The swift image of `linux` has no
+  # python3. The panel self-test writes and reads an xlsx sheet, so openpyxl
+  # comes from tools/requirements.txt (pinned) in a venv; the runner's
+  # system Python refuses pip installs (PEP 668).
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Packages/WSIEKit/Catalogue
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Python packages
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -r tools/requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Self-tests
+        run: |
+          python3 -B -I tools/dish_check.py --self-test
+          python3 -B tools/panel.py --self-test --require-xlsx
+          python3 -B tools/allergen.py --self-test
+
+      - name: Lint and coverage of every dish file
+        run: python3 -B -I tools/dish_check.py --coverage dishes
 
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).
