@@ -32,15 +32,23 @@ BLOCKED_WORD_HASHES = {
     "fc21dc780e2159f189e88072f99270c5e647ed389b2dd751401d6d5825461d1d",
 }
 
+# Folders under a user's home that no tracked file should point into. Every
+# home-path pattern below uses this one list.
+HOME_FOLDERS = r"(?:Documents|Desktop|Downloads|projects|AppData|OneDrive)\b"
+# A home variable in sh, PowerShell or cmd spelling: $HOME, ${HOME:-x},
+# $env:USERPROFILE, ${env:HOME}, %USERPROFILE%, %HOMEPATH%.
+HOME_VAR = (r"(?:\$\{?(?:env:)?(?:HOME|USERPROFILE|HOMEPATH)(?::-[^}]*)?\}?"
+            r"|%(?:USERPROFILE|HOMEPATH)%)")
+
 # Local paths. Repo paths are always relative.
 BLOCKED_PATTERNS = [
     (re.compile(r"[A-Za-z]:[\\/]+Users[\\/]", re.I), "Windows user path"),
     (re.compile(r"(?<![\w.])/Users/[^/\s]+/"), "macOS user path"),
     (re.compile(r"(?<![\w.])/home/[^/\s]+/"), "Linux home path"),
-    (re.compile(r"~[\\/](Documents|Desktop|Downloads|projects)\b", re.I), "home-relative path"),
-    # The same folders reached through a home variable, in any shell's spelling.
-    (re.compile(r"(\$\{?(HOME|USERPROFILE)\}?|%USERPROFILE%|\$env:USERPROFILE)"
-                r"[\\/]+(Documents|Desktop|Downloads|projects|AppData)\b", re.I),
+    (re.compile(r"~[\\/]+" + HOME_FOLDERS, re.I), "home-relative path"),
+    # The same folders reached through a home variable; a quote may close
+    # the variable or open the folder.
+    (re.compile(HOME_VAR + r"""["']?[\\/]+["']?""" + HOME_FOLDERS, re.I),
      "home-variable path"),
     # A real Supabase project ref. Read the URL and ref from an env var or a
     # secret, never a literal.
@@ -62,13 +70,13 @@ def tracked_files() -> list[str]:
     return [p for p in out.decode().split("\0") if p]
 
 
-def check_line(line: str) -> list[str]:
+def check_line(line: str, hashes: set[str] = BLOCKED_WORD_HASHES) -> list[str]:
     found = []
     words = WORD.findall(line)
     for i, w in enumerate(words):
-        if digest(w) in BLOCKED_WORD_HASHES:
+        if digest(w) in hashes:
             found.append(f"blocked word '{w}'")
-        if i + 1 < len(words) and digest(w + words[i + 1]) in BLOCKED_WORD_HASHES:
+        if i + 1 < len(words) and digest(w + words[i + 1]) in hashes:
             found.append(f"blocked word '{w}{words[i + 1]}'")
     for pattern, label in BLOCKED_PATTERNS:
         if pattern.search(line):
@@ -85,16 +93,32 @@ MUST_FAIL = [
     ("macOS user path", "open /Users/someone/repo"),
     ("Linux home path", "cd /home/someone/repo"),
     ("home-relative path", "~/Documents/notes"),
+    ("home-relative path", r"~\AppData\Local"),
     ("home-variable path", "$USERPROFILE/Documents/x"),
     ("home-variable path", "${HOME}/projects/x"),
+    ("home-variable path", '"$HOME"/Documents/x'),
+    ("home-variable path", '$HOME/"Documents"/x'),
+    ("home-variable path", "${HOME:-/tmp}/projects"),
+    ("home-variable path", "$env:HOME/projects"),
+    ("home-variable path", r"${env:USERPROFILE}\Documents"),
     ("home-variable path", r"%USERPROFILE%\AppData\Local"),
+    ("home-variable path", r"%USERPROFILE%\OneDrive\Documents"),
+    ("home-variable path", r"%HOMEDRIVE%%HOMEPATH%\Desktop"),
     ("home-variable path", r"$env:USERPROFILE\Desktop"),
     ("Supabase project URL", "https://abcdefghij0123456789.supabase.co"),
     ("Supabase project ref", "--project-ref abcdefghij0123456789"),
 ]
+# The word check, tested with a made-up word so no real one is spelled here.
+PROBE = "zzqprobe"
+PROBE_MUST_FAIL = ["zzqprobe", "ZZQPROBE", "ZzqProbe", "zzq_probe", "zzq-probe kit", "Zzq Probe"]
+PROBE_MUST_PASS = ["zzqprobes", "zzq", "probe zzq"]
+
 MUST_PASS = [
     "Packages/WSIEKit/Sources/Users/File.swift",
     "$HOME/.cache/tool",
+    "$HOME/Library/Developer/Xcode",
+    "$HOMEBREW_PREFIX/projects",
+    "$HOME_DIR/projects",
     "https://example.supabase.co",
     "$IOS_SUPABASE_URL/functions/v1/wsie_nearby",
     "--project-ref \"$SUPABASE_PROJECT_REF\"",
@@ -107,12 +131,23 @@ def self_test() -> int:
         if label not in check_line(line):
             faults.append(f"not caught as {label}: {line}")
     for line in MUST_PASS:
-        if check_line(line):
-            faults.append(f"wrongly caught {check_line(line)}: {line}")
+        found = check_line(line)
+        if found:
+            faults.append(f"wrongly caught {found}: {line}")
+    labels = [label for _, label in BLOCKED_PATTERNS]
     sampled = {label for label, _ in MUST_FAIL}
-    for _, label in BLOCKED_PATTERNS:
+    for label in labels:
+        if labels.count(label) > 1:
+            faults.append(f"label '{label}' names more than one pattern")
         if label not in sampled:
             faults.append(f"pattern '{label}' has no MUST_FAIL sample")
+    probe = {digest(PROBE)}
+    for line in PROBE_MUST_FAIL:
+        if not check_line(line, probe):
+            faults.append(f"word check missed the probe word in: {line}")
+    for line in PROBE_MUST_PASS:
+        if check_line(line, probe):
+            faults.append(f"word check wrongly caught: {line}")
     for fault in faults:
         print(f"::error::{fault}")
     print("Hygiene self-test " + ("FAILED." if faults else "passed."))
