@@ -1169,14 +1169,16 @@ def scorer_sha():
 REVIEW_KINDS = ("allergen", "editor")
 FINDING_STATES = ("open", "held", "closed")
 PINS = tuple(k for k, r in sorted(RANK.items(), key=lambda kv: -kv[1]) if r > 0)  # statuses a held finding may pin
+FINDING_NOTES = ("searched",)  # finding fields a rejection reason may require in its needs
 LEDGER_SHAPES = {
     "findings.json": {
         "version": int,
-        "rejectionReasons": [{"id": str, "means": str, "?classes": [(str, None), ...]}, ...],
+        "rejectionReasons": [{"id": str, "means": str, "?classes": [(str, None), ...], "?needs": [str, ...]}, ...],
         "reviews": [{"id": str, "kind": str, "date": str, "by": str, "dishes": [{"dish": str, "fingerprint": (str, None)}],
                      "note": str}],
         "findings": [{"id": str, "dish": str, "class": (str, None), "source": str, "status": str, "note": str,
-                      "resolution": (str, None), "commit": (str, None), "?pin": str, "?reason": str}]},
+                      "resolution": (str, None), "commit": (str, None), "?pin": str, "?reason": str,
+                      "?searched": [str, ...]}]},
     "panel.json": {
         "version": int,
         "runs": [{"id": str, "date": str, "judges": [{"model": str, "vendor": str}], "prompt": str, "scorer": str,
@@ -1252,6 +1254,8 @@ def check_ledger(led, folder, known, clean, emit):
             err(fpath, r["id"], "review-ledger", "a rejection reason has a snake_case id and says what it means")
         if set(r.get("classes", [])) - set(CLASSES) - {None}:
             err(fpath, r["id"], "review-ledger", "classes lists class ids, or null for a finding on no class")
+        if set(r.get("needs", [])) - set(FINDING_NOTES):
+            err(fpath, r["id"], "review-ledger", f"needs lists finding fields among {', '.join(FINDING_NOTES)}")
     sources = set(led["reviews"]) | set(led["runs"])
     for f in led["findings"]:
         who, st, pin = f["id"], f["status"], f.get("pin")
@@ -1267,12 +1271,19 @@ def check_ledger(led, folder, known, clean, emit):
             err(fpath, who, "review-ledger", "a closed finding records its resolution and the commit that made it")
         elif st != "closed" and (f["resolution"] is not None or f["commit"] is not None):
             err(fpath, who, "review-ledger", "only a closed finding has a resolution and commit")
+        reason = led["reasons"].get(f.get("reason"), {})
         if "reason" in f and (st != "closed" or f["reason"] not in led["reasons"]):
             err(fpath, who, "review-ledger", "a reason marks a closed finding the editor rejected; it is one of "
                 + ", ".join(sorted(led["reasons"])))
-        elif f["class"] not in led["reasons"].get(f.get("reason"), {}).get("classes", [f["class"]]):
+        elif f["class"] not in reason.get("classes", [f["class"]]):
             err(fpath, who, "review-ledger", f"reason {f['reason']} closes only findings on "
-                + ", ".join(c or "no class" for c in led["reasons"][f["reason"]]["classes"]))
+                + ", ".join(c or "no class" for c in reason["classes"]))
+        for k in FINDING_NOTES:
+            notes = [x.strip() for x in f.get(k, [])]
+            if (k in reason.get("needs", [])) != (k in f):
+                err(fpath, who, "review-ledger", f"{k} is on a finding exactly when its reason needs it")
+            elif not all(notes) or len(set(notes)) != len(notes):
+                err(fpath, who, "review-ledger", f"{k} lists what was checked, each entry once and not blank")
         if (st == "held") != (pin is not None):
             err(fpath, who, "review-ledger", "a held finding, and only a held finding, has a pin")
         elif pin is not None and (pin not in PINS or f["class"] is None):
@@ -2891,6 +2902,11 @@ def review_test():
         files[0]["rejectionReasons"].append({"id": "cert", "means": "t", "classes": list(classes)})
         return files
 
+    def searched_reason(*findings, needs=("searched",)):  # a reason "unsourced" that needs the fields in needs
+        files = ledger_files(fp, findings=findings)
+        files[0]["rejectionReasons"].append({"id": "unsourced", "means": "t", "needs": list(needs)})
+        return files
+
     def after(*rejudge):  # the run used an older prompt; the current one re-judges rejudge
         return run_under("1" * 64, [prompt_rec("1" * 64), prompt_rec(prompt_sha(), "judge-2", rejudge)])
     in_a1 = {"id": "a1-american", "kind": "allergen", "date": "2026-12-10", "by": "t", "note": "t",
@@ -2952,6 +2968,13 @@ def review_test():
         ([], approved, cert_reason(finding("closed", reason="cert", **{"class": None}))),
         (["review-ledger"], GOOD, cert_reason(finding("closed", reason="cert"))),
         (["review-ledger"], GOOD, cert_reason(classes=["no_such_class"])),
+        # a reason that needs searched closes a finding only with the list of what was searched (no_us_evidence)
+        ([], approved, searched_reason(finding("closed", reason="unsourced", searched=["a US menu"]))),
+        (["review-ledger"], GOOD, searched_reason(finding("closed", reason="unsourced"))),
+        (["review-ledger"], GOOD, searched_reason(finding("closed", reason="unsourced", searched=[" "]))),
+        (["review-ledger"], GOOD, searched_reason(finding("closed", reason="unsourced", searched=["a", "a"]))),
+        (["review-ledger"], GOOD, searched_reason(finding("closed", reason="menu_variant", searched=["a US menu"]))),
+        (["review-ledger"], GOOD, searched_reason(needs=["no_such_field"])),
         (["review-ledger"], GOOD, ledger_files(fp, reviews=[
             {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "t",
              "dishes": [{"dish": GOOD["id"], "fingerprint": None}], "note": "t"}])),

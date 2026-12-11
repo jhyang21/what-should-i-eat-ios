@@ -17,6 +17,13 @@
     "alcohol",
     "animal_rennet"
    ]
+  },
+  {
+   "id": "no_us_evidence",
+   "means": "After a search of US menus, allergen charts and labels, no US source shows the class reaching the dish the way the judge says; the judge's reason is a general worry, not a practice found in US kitchens. The finding lists in searched what was looked at, so a later reviewer can repeat or widen the search. A source found later reopens the question as a new finding.",
+   "needs": [
+    "searched"
+   ]
   }
  ],
  "reviews": [

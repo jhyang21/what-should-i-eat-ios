@@ -10,7 +10,8 @@ only an approved dish may show a class as absent.
   names a role, never a person. `dishes` lists `{dish, fingerprint}`, each dish once: an allergen review records the
   fingerprint each dish had when the reviewer saw it, and covers the dish only while that fingerprint is current; an
   editor's audit may give `null`. `findings` lists what the rounds and the panel found:
-  `{id, dish, class, source, status, note, resolution, commit}` plus `pin` for a held finding and `reason` for a rejected one.
+  `{id, dish, class, source, status, note, resolution, commit}` plus `pin` for a held finding, and `reason` (with any
+  field the reason needs, such as `searched`) for a rejected one.
   - `source` names a review round or a panel run.
   - `status` is `open` (blocks approval), `held` or `closed`.
   - A closed finding records its `resolution` and the `commit` that made it. Only a closed finding has them.
@@ -22,9 +23,15 @@ only an approved dish may show a class as absent.
     closes a finding about halal or kosher certification (slaughter, supervised wine or cheese, a fryer kept apart),
     which no ingredient can show; the preset disclosures and notices already say so. A reason may list the `classes`
     it closes (`null` for a finding on no class): this one closes only findings on no class, `alcohol` or
-    `animal_rennet`, so a class the catalogue tracks is never rejected as a certification question. A new reason is a
-    new entry here, with the lead's say. The checker fails a `reason` on a finding that is not closed, that names no
-    entry, or whose class the reason's `classes` leaves out.
+    `animal_rennet`, so a class the catalogue tracks is never rejected as a certification question. A fourth,
+    `no_us_evidence`, closes a finding whose reason no US menu, allergen chart or label bears out after a search: a
+    general worry, not a practice found in US kitchens. A finding about what a product sold to US kitchens may contain
+    is adopted as a may-contain instead, never closed this way. A reason may list in `needs` the finding fields it
+    requires; `no_us_evidence` needs `searched`, the list of sources looked at (a chain's allergen guide, a search of
+    US menus), so a later reviewer can repeat or widen the search. A new reason is a new entry here, with the lead's
+    say. The checker fails a `reason` on a finding that is not closed, that names no entry, or whose class the
+    reason's `classes` leaves out; it fails a needed field that is missing, blank or repeated, and the field on a
+    finding whose reason does not need it.
   - A held finding is an open question that does not block approval. It names a `class` and pins it at the stricter
     status the dish keeps until the question is settled: `"pin": "mayContain"` (or `contains`, `adaptable`,
     `crossContact`). The checker fails (`review-held`) when the dish's status for that class ranks below the pin
