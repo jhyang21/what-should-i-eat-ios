@@ -17,12 +17,17 @@ Deno.test('a 401 is the gateway refusing the key, and the message names the fall
   }
 });
 
+/** Answers that prove nothing about the gateway. */
+const OTHER_ANSWERS = [
+  [404, null],
+  [500, null],
+  [502, { error: 'upstream' }],
+  [200, {}],
+  [400, { error: 'payload_too_large' }],
+] as const;
+
 Deno.test('a 404, a 5xx, a 200 or another 400 fails the check instead of passing it', () => {
-  for (
-    const [status, json] of [[404, null], [500, null], [502, { error: 'upstream' }], [200, {}], [400, {
-      error: 'payload_too_large',
-    }]] as const
-  ) {
+  for (const [status, json] of OTHER_ANSWERS) {
     assertStringIncludes(gatewayVerdict('wsie_nearby', status, json) ?? 'passed', `unexpected HTTP ${status}`);
   }
 });

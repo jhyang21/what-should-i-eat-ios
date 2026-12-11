@@ -261,10 +261,14 @@ the SQL together.
    only. The cron jobs (and `create extension if not exists pg_cron`, a no-op where another app already enabled it) are
    the one thing outside the `wsie_` prefix: they are rows in the project's `cron.job` table, named `wsie-prune-rate`
    and `wsie-prune-events`. After applying, check that `anon` and `authenticated` hold no EXECUTE:
-   `select proname, proacl from pg_proc where proname like 'wsie_%';`. If the table already exists from an earlier draft
-   of this file, drop the three `wsie_` tables first; no data has been written yet. Then run this check of the
-   all-or-nothing rate function in the SQL editor. It keeps nothing: its last step raises, which undoes the block, and
-   the editor shows the notice `wsie_consume_rates check passed`. Any other message is a failure; do not deploy.
+   `select proname, proacl from pg_proc where proname like 'wsie_%';`. No draft of this file has been applied to the
+   project; check that before running it. If an earlier draft was applied (the `pg_proc` query above, run first, lists a
+   `wsie_` function), drop the old function first
+   (`drop function if exists public.wsie_consume_rate(text, text, int,
+   int);`) and then the three `wsie_` tables; no
+   data has been written yet. Then run this check of the all-or-nothing rate function in the SQL editor. It keeps
+   nothing: its last step raises, which undoes the block, and the editor shows the notice
+   `wsie_consume_rates check passed`. Any other message is a failure; do not deploy.
 
    ```sql
    do $$
@@ -332,11 +336,11 @@ the SQL together.
 
 4. Find out which header carries the true client address. `clientIp` reads the first hop of `x-forwarded-for`, and no
    Supabase page says whether a caller can forge it. Set `WSIE_IP_PROBE=on`; each request's log line then carries
-   `ip_probe`: for the first and last `x-forwarded-for` hops, `x-real-ip` and `cf-connecting-ip`, whether the header is
-   `absent`, `not_ip`, or the first 8 characters of its bucket's HMAC (the hash the rate keys use, never the address),
-   and the number of `x-forwarded-for` hops. Send the same junk key registration three times: plain, with a forged
-   `x-forwarded-for` and with a forged `x-real-ip`. Each answers `attest_failed` after one unit of the hourly `attest:i`
-   and `attest:ip` windows; nothing is stored and no Yelp call is made.
+   `ip_probe`: for `client_ip` (the address `clientIp` reads), the last `x-forwarded-for` hop, `x-real-ip` and
+   `cf-connecting-ip`, whether the value is `absent`, `not_ip`, or the first 8 characters of its bucket's HMAC (the hash
+   the rate keys use, never the address), and the number of `x-forwarded-for` hops. Send the same junk key registration
+   three times: plain, with a forged `x-forwarded-for` and with a forged `x-real-ip`. Each answers `attest_failed` after
+   one unit of the hourly `attest:i` and `attest:ip` windows; nothing is stored and no Yelp call is made.
 
    ```sh
    URL=https://<project-ref>.supabase.co/functions/v1/wsie_nearby
@@ -350,9 +354,9 @@ the SQL together.
    Read the three `wsie_nearby` log lines with `op: attest`, then set `WSIE_IP_PROBE=off`. A candidate is trusted when
    it is present and the same in all three lines. Then:
 
-   - `xff_first` the same in all three: the code is right. The per-IP limits are relied on from now; strike the item
+   - `client_ip` the same in all three: the code is right. The per-IP limits are relied on from now; strike the item
      from "Not proven".
-   - `xff_first` changed with the forged header, `cf_connecting_ip` the same in all three: in `clientIp`, read
+   - `client_ip` changed with the forged header, `cf_connecting_ip` the same in all three: in `clientIp`, read
      `req.headers.get('cf-connecting-ip')` and drop the hop split. Redeploy and run this step again.
    - Else `xff_last` the same in all three (the platform appends after a forged hop): in `clientIp`, read the last hop,
      `header.split(',').at(-1)?.trim()`. Redeploy and run this step again.

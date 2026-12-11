@@ -14,18 +14,10 @@ import {
   YELP_DAILY_CAP_DEFAULT,
   yelpShares,
 } from './index.ts';
-import { type AttestKeyRow, ATTESTS_PER_HOUR } from '../_shared_wsie/guard.ts';
+import { type AttestKeyRow, ATTESTS_PER_HOUR, type RateCharge } from '../_shared_wsie/guard.ts';
 import { APP_IDS, AttestError, sha256 } from '../_shared_wsie/attest.ts';
 import { hmacHex } from '../_shared_wsie/http.ts';
-import {
-  captureLogs,
-  DAY_LEFT,
-  FIXED_NOW,
-  HOUR_LEFT,
-  memoryRates,
-  MINUTE_LEFT,
-  type RateCall,
-} from '../_shared_wsie/testing.ts';
+import { captureLogs, DAY_LEFT, FIXED_NOW, HOUR_LEFT, memoryRates, MINUTE_LEFT } from '../_shared_wsie/testing.ts';
 import yelpFixture from './fixtures/yelp_search_pho.json' with { type: 'json' };
 
 const INSTALL = 'abcdef12-3456-4789-8abc-def012345678';
@@ -78,7 +70,9 @@ interface StubOptions {
   attestMode?: string | null;
   /** Answers each Yelp call in order; the last one repeats. */
   yelp?: Array<(url: URL, init?: RequestInit) => Promise<Response>>;
-  rate?: (call: RateCall) => Promise<boolean>;
+  rate?: (call: RateCharge) => Promise<boolean>;
+  /** A limiter to share across requests, so counters persist between them. */
+  rates?: ReturnType<typeof memoryRates>;
   attestKeys?: AttestKeyRow[];
   verifyAttestation?: Deps['verifyAttestation'];
   verifyAssertion?: Deps['verifyAssertion'];
@@ -102,7 +96,7 @@ function makeDeps(options: StubOptions = {}) {
   for (const row of options.attestKeys ?? []) keys.set(row.key_id, { ...row });
   const env: Record<string, string | undefined> = options.env ?? DEFAULT_ENV;
 
-  const rates = memoryRates(options.rate);
+  const rates = options.rates ?? memoryRates(options.rate);
   const deps: Deps = {
     fetch: ((input: string | URL | Request, init?: RequestInit) => {
       const url = new URL(typeof input === 'string' ? input : input.toString());
@@ -139,7 +133,7 @@ function makeDeps(options: StubOptions = {}) {
     }),
     yelpTimeoutMs: options.yelpTimeoutMs,
   };
-  return { deps, calls: { ...calls, rate: rates.charged }, keys, counts: rates.counts };
+  return { deps, calls: { ...calls, rate: rates.charged }, keys, offered: rates.offered };
 }
 
 function searchBody(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -486,7 +480,7 @@ Deno.test('the older single qualifier goes on every rung but not into matchedTer
 // The Yelp budget: each caller's share of the day, then the global cap
 // ---------------------------------------------------------------------------
 
-const budgetCalls = (calls: RateCall[]) => calls.filter((c) => c.key === YELP_BUDGET_KEY);
+const budgetCalls = (calls: RateCharge[]) => calls.filter((c) => c.key === YELP_BUDGET_KEY);
 const DEFAULT_SHARES = yelpShares(YELP_DAILY_CAP_DEFAULT);
 
 Deno.test('every Yelp call, not every request, spends the IP share, the install share and the global cap', async () => {
@@ -518,30 +512,39 @@ Deno.test('the shares are taken from WSIE_YELP_DAILY_CAP, not from the default',
   assertEquals(calls.rate.slice(2, 5).map((c) => c.limit), [200, 100, 1000]);
 });
 
-/** Whether any stored counter's key starts with one of `prefixes`. */
-const holds = (counts: Map<string, number>, ...prefixes: string[]) =>
-  [...counts.keys()].some((id) => prefixes.some((p) => id.startsWith(p)));
+/** The two request-limit charges every search makes before any Yelp call. */
+const REQUEST_CHARGES = 2;
 
 Deno.test("a spent install share never charges its address's share", async () => {
-  const { response, counts } = await call(searchBody(), { rate: (c) => Promise.resolve(!c.key.startsWith('n:id:')) });
+  const { response, calls } = await call(searchBody(), { rate: (c) => Promise.resolve(!c.key.startsWith('n:id:')) });
   assertEquals(response.status, 429);
-  assertFalse(holds(counts, 'n:ipd:', 'n:g|'));
+  assertEquals(calls.rate.slice(REQUEST_CHARGES), []);
 });
 
-Deno.test('a full IP share writes no install row for a search, whatever install ID is sent', async () => {
-  for (const installId of [INSTALL, OTHER_INSTALL]) {
-    const { response, counts } = await call(searchBody({ installId }), {
-      rate: (c) => Promise.resolve(!c.key.startsWith('n:ipd:')),
-    });
-    assertEquals(response.status, 429);
-    assertFalse(holds(counts, 'n:id:', 'n:g|'));
+/** Install IDs a caller might rotate through, one per request. */
+const rotatingInstalls = (n: number) =>
+  Array.from({ length: n }, (_, i) => `abcdef12-3456-4789-8abc-${String(i).padStart(12, '0')}`);
+
+Deno.test('against a full IP share, searches from ever-new install IDs write no share rows', async () => {
+  const rates = memoryRates();
+  rates.fill(`n:ipd:${IP_HASH}`, '2026-12-10', DEFAULT_SHARES.ip);
+  // One more search than the IP's minute limit allows.
+  const installs = rotatingInstalls(IP_PER_MINUTE + 1);
+  for (const installId of installs) {
+    const { response } = await call(searchBody({ installId }), { rates });
+    assertEquals(response.status, 429, installId);
   }
+  // No day-share or budget row is touched. Only the minute request rows
+  // grow, one per search, and they stop at the IP's minute limit: the last
+  // search is refused at that step and writes nothing.
+  assertEquals(rates.charged.filter((c) => !c.key.startsWith('n:ip:') && !c.key.startsWith('n:i:')), []);
+  assertEquals(rates.charged.length, REQUEST_CHARGES * IP_PER_MINUTE);
 });
 
 Deno.test('a full global cap charges neither share', async () => {
-  const { response, counts } = await call(searchBody(), { rate: (c) => Promise.resolve(c.key !== YELP_BUDGET_KEY) });
+  const { response, calls } = await call(searchBody(), { rate: (c) => Promise.resolve(c.key !== YELP_BUDGET_KEY) });
   assertEquals(response.status, 502);
-  assertFalse(holds(counts, 'n:ipd:', 'n:id:'));
+  assertEquals(calls.rate.slice(REQUEST_CHARGES), []);
 });
 
 for (const prefix of ['n:ipd:', 'n:id:']) {
@@ -553,7 +556,7 @@ for (const prefix of ['n:ipd:', 'n:id:']) {
     assertEquals(json, { error: 'rate_limited' });
     assertEquals(response.headers.get('retry-after'), DAY_LEFT);
     assertEquals(calls.yelp.length, 0);
-    assertEquals(budgetCalls(calls.rate).length, 0);
+    assertEquals(calls.rate.slice(REQUEST_CHARGES), []);
   });
 }
 
@@ -585,12 +588,8 @@ Deno.test('a caller share that runs out mid-ladder with nothing found is 429, no
 
 Deno.test('the budget comes from WSIE_YELP_DAILY_CAP, and a value that is not a whole number means 150', async () => {
   for (const [raw, expected] of [['40', 40], ['0', 0], ['1,000', 150], ['-5', 150], ['', 150]] as const) {
-    const offered: number[] = [];
-    await call(searchBody(), {
-      env: { ...DEFAULT_ENV, WSIE_YELP_DAILY_CAP: raw },
-      rate: (c) => Promise.resolve(c.key !== YELP_BUDGET_KEY || offered.push(c.limit) > 0),
-    });
-    assertEquals(offered[0], expected, raw);
+    const { offered } = await call(searchBody(), { env: { ...DEFAULT_ENV, WSIE_YELP_DAILY_CAP: raw } });
+    assertEquals(offered.flat().find((c) => c.key === YELP_BUDGET_KEY)?.limit, expected, raw);
   }
 });
 
@@ -936,7 +935,7 @@ Deno.test('with WSIE_IP_PROBE=on the log line says which address headers came, a
   const forged = (await hmacHex(IP_HASH_KEY, 'ip:198.51.100.9')).slice(0, 8);
   assertEquals(line.ip_probe, {
     xff_hops: 2,
-    xff_first: forged,
+    client_ip: forged,
     xff_last: real,
     x_real_ip: 'absent',
     cf_connecting_ip: real,
@@ -964,8 +963,8 @@ for (const prefix of ['n:ip:', 'n:i:']) {
 
 Deno.test('a full request limit charges neither', async () => {
   for (const prefix of ['n:ip:', 'n:i:']) {
-    const { counts } = await call(searchBody(), { rate: (c) => Promise.resolve(!c.key.startsWith(prefix)) });
-    assertEquals(counts.size, 0, prefix);
+    const { calls } = await call(searchBody(), { rate: (c) => Promise.resolve(!c.key.startsWith(prefix)) });
+    assertEquals(calls.rate.length, 0, prefix);
   }
 });
 
@@ -1353,12 +1352,12 @@ Deno.test('a key store that will not write is an outage, not a bad key', async (
 
 Deno.test('registration is limited per IP and per install, until the hour ends, and a refusal charges neither', async () => {
   for (const prefix of ['attest:ip:', 'attest:i:']) {
-    const { response, keys, counts } = await call(registration(), {
+    const { response, keys, calls } = await call(registration(), {
       rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
     });
     assertEquals(response.status, 429, prefix);
     assertEquals(response.headers.get('retry-after'), HOUR_LEFT, prefix);
     assertEquals(keys.size, 0);
-    assertEquals(counts.size, 0, prefix);
+    assertEquals(calls.rate.length, 0, prefix);
   }
 });

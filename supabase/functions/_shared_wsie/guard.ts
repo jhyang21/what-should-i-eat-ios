@@ -130,8 +130,9 @@ const PROBE_HASH_CHARS = 8;
 export async function ipProbe(req: Request, secret: string): Promise<Record<string, string | number>> {
   const hops = (req.headers.get('x-forwarded-for') ?? '').split(',').map((hop) => hop.trim()).filter(Boolean);
   const candidates: Record<string, string | undefined> = {
-    // The hop the code uses, read by the same function.
-    xff_first: clientIp(req) ?? undefined,
+    // The address the code uses, read by the same function, whichever
+    // header that is.
+    client_ip: clientIp(req) ?? undefined,
     xff_last: hops.at(-1),
     x_real_ip: req.headers.get('x-real-ip') ?? undefined,
     cf_connecting_ip: req.headers.get('cf-connecting-ip') ?? undefined,

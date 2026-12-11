@@ -45,14 +45,17 @@ comment on table public.wsie_rate is
 -- in the order given, that would pass its limit, and charges nothing and
 -- leaves no row behind: a refused request costs no limit anything.
 --
--- How: every counter is upserted, in key order, so every call takes its row
--- locks in one order and two calls that share counters do not deadlock (the
--- executor locks rows in the order the sort hands them over; Postgres does
--- not document that as a promise; see "Not proven" in the README). A
--- call that races another for the same counter waits on its row lock and
--- then adds to the committed count. If any counter then passes its limit,
--- the inner block raises and its savepoint undoes every upsert of this call,
--- rows it created included.
+-- How: a loop walks the charges sorted by key and window (`order by t.k,
+-- t.w`) and upserts one counter per pass, so each call locks its rows one at
+-- a time in sorted key order. The order comes from the loop, not from how
+-- the executor happens to run one multi-row statement, and it holds for rows
+-- the call creates as well as rows that exist (a `select ... for update`
+-- could not lock a row that is not there yet). Two calls that share counters
+-- therefore take them in the same order and do not deadlock. A call that
+-- races another for the same counter waits on its row lock, then adds to the
+-- committed count. If any counter then passes its limit, the inner block
+-- raises and its savepoint undoes every upsert of this call, rows it created
+-- included; the variables keep their values, so the position survives.
 --
 -- Input is checked first, and a bad call raises rather than charging: the
 -- arrays must be non-empty and of one length, every cost at least 1, every
@@ -70,6 +73,8 @@ language plpgsql
 set search_path = ''
 as $$
 declare
+  v_charge record;
+  v_count int;
   v_full int;
 begin
   if coalesce(cardinality(p_keys), 0) = 0
@@ -83,17 +88,21 @@ begin
   end if;
 
   begin
-    insert into public.wsie_rate as r (key, window_start, count)
-    select t.k, t.w, t.c
-      from unnest(p_keys, p_windows, p_costs) as t(k, w, c)
-     order by t.k, t.w
-    on conflict (key, window_start) do update
-      set count = r.count + excluded.count;
+    for v_charge in
+      select t.k, t.w, t.l, t.c, t.i
+        from unnest(p_keys, p_windows, p_limits, p_costs) with ordinality as t(k, w, l, c, i)
+       order by t.k, t.w
+    loop
+      insert into public.wsie_rate as r (key, window_start, count)
+      values (v_charge.k, v_charge.w, v_charge.c)
+      on conflict (key, window_start) do update
+        set count = r.count + excluded.count
+      returning r.count into v_count;
 
-    select min(t.i) into v_full
-      from unnest(p_keys, p_windows, p_limits) with ordinality as t(k, w, l, i)
-      join public.wsie_rate r on r.key = t.k and r.window_start = t.w
-     where r.count > t.l;
+      if v_count > v_charge.l and (v_full is null or v_charge.i < v_full) then
+        v_full := v_charge.i;
+      end if;
+    end loop;
 
     if v_full is not null then
       raise exception using errcode = 'WR001';

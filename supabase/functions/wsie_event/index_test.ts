@@ -20,7 +20,8 @@ import {
   normalizeTs,
 } from './index.ts';
 import { hmacHex } from '../_shared_wsie/http.ts';
-import { captureLogs, DAY_LEFT, FIXED_NOW, memoryRates, MINUTE_LEFT, type RateCall } from '../_shared_wsie/testing.ts';
+import { captureLogs, DAY_LEFT, FIXED_NOW, memoryRates, MINUTE_LEFT } from '../_shared_wsie/testing.ts';
+import type { RateCharge } from '../_shared_wsie/guard.ts';
 
 const INSTALL = 'abcdef12-3456-4789-8abc-def012345678';
 const IP_HASH_KEY = 'test-ip-hash-secret';
@@ -34,13 +35,15 @@ const IP_HASH = await hmacHex(IP_HASH_KEY, `ip:${CLIENT_IP}`);
 
 interface StubOptions {
   env?: Record<string, string | undefined>;
-  rate?: (call: RateCall) => Promise<boolean>;
+  rate?: (call: RateCharge) => Promise<boolean>;
+  /** A limiter to share across requests, so counters persist between them. */
+  rates?: ReturnType<typeof memoryRates>;
   insertEvents?: Deps['insertEvents'];
   dishIds?: ReadonlySet<string>;
 }
 
 function makeDeps(options: StubOptions = {}) {
-  const rates = memoryRates(options.rate);
+  const rates = options.rates ?? memoryRates(options.rate);
   const calls = { rate: rates.charged, inserted: [] as EventRow[][] };
   // Stores rows the way the unique (batch_id, seq) index does: a row whose
   // pair is already stored is skipped; a null batch_id never conflicts.
@@ -67,7 +70,7 @@ function makeDeps(options: StubOptions = {}) {
     }),
     dishIds: options.dishIds,
   };
-  return { deps, calls, counts: rates.counts };
+  return { deps, calls };
 }
 
 function batch(events: unknown[], overrides: Record<string, unknown> = {}) {
@@ -402,36 +405,33 @@ for (const [prefix, retryAfter] of FULL_WINDOWS) {
     assertEquals(json, { error: 'rate_limited' });
     assertEquals(response.headers.get('retry-after'), retryAfter);
     assertEquals(calls.inserted.length, 0);
+    assertEquals(calls.rate, [], 'a refusal charges no limit');
   });
 }
 
-Deno.test('a refusal by any one limit charges none: no counter is written', async () => {
-  for (const [prefix] of FULL_WINDOWS) {
-    const { counts } = await call(batch([{ type: 'session_started', ts: TS }]), {
-      rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
-    });
-    assertEquals([...counts.keys()], [], prefix);
+/** Install IDs a caller might rotate through, one per request. */
+const rotatingInstalls = (n: number) =>
+  Array.from({ length: n }, (_, i) => `abcdef12-3456-4789-8abc-${String(i).padStart(12, '0')}`);
+
+Deno.test('against a full IP day cap, batches from ever-new install IDs leave the stored rows unchanged', async () => {
+  const rates = memoryRates();
+  rates.fill(`e:ipd:${IP_HASH}`, '2026-12-10', IP_EVENTS_PER_DAY);
+  for (const installId of rotatingInstalls(5)) {
+    const { response } = await call(batch([{ type: 'session_started', ts: TS }], { installId }), { rates });
+    assertEquals(response.status, 429, installId);
   }
+  assertEquals(rates.charged, []);
 });
 
-Deno.test('a full IP share writes no install row for a batch, whatever install ID is sent', async () => {
-  for (const installId of [INSTALL, 'fedcba98-7654-4321-8fed-cba987654321']) {
-    const { response, counts } = await call(batch([{ type: 'session_started', ts: TS }], { installId }), {
-      rate: (c) => Promise.resolve(!c.key.startsWith('e:ipd:')),
-    });
-    assertEquals(response.status, 429);
-    assertEquals(counts.size, 0);
-  }
-});
-
-Deno.test('a refused 50-event batch charges nothing, though each counter alone had room for it', async () => {
+Deno.test('a 50-event batch the global cap cannot hold charges nothing, though every other limit has room', async () => {
+  const rates = memoryRates();
+  rates.fill(GLOBAL_EVENTS_KEY, '2026-12-10', EVENTS_PER_DAY - MAX_EVENTS + 1);
   const events = Array(MAX_EVENTS).fill({ type: 'question_answered', ts: TS });
-  const { response, counts, calls } = await call(batch(events), {
-    rate: (c) => Promise.resolve(c.key !== GLOBAL_EVENTS_KEY),
-  });
+  const { response, calls } = await call(batch(events), { rates });
   assertEquals(MAX_EVENTS, 50);
   assertEquals(response.status, 429);
-  assertEquals(counts.size, 0);
+  assertEquals(response.headers.get('retry-after'), DAY_LEFT);
+  assertEquals(calls.rate, []);
   assertEquals(calls.inserted.length, 0);
 });
 

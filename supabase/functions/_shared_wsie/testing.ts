@@ -9,22 +9,33 @@ export const MINUTE_LEFT = '38';
 export const HOUR_LEFT = String(56 * 60 + 38);
 export const DAY_LEFT = String(9 * 3600 + 56 * 60 + 38);
 
-/** One rate charge, as the test doubles record it. */
-export type RateCall = { key: string; window: string; limit: number; cost: number };
+import type { RateCharge } from './guard.ts';
 
 /**
  * An in-memory `consumeRates` with the database function's contract: all or
- * nothing, reporting the first full charge in the order given. A charge is
- * full when `room` says so (a test's way to declare a counter full, to see
- * each charge offered up to the first full one, or to break the limiter by
- * rejecting) or when its counter would pass its limit. `charged` lists every charge added, in order; `counts` holds
- * each counter by `key|window`, so a refused charge leaves no entry.
+ * nothing, reporting the first full charge in the order given, and refusing
+ * (by throwing) a call the function would refuse: no charges, a cost under
+ * 1, a missing or negative limit, or one key and window twice.
+ *
+ * A charge is full when `room` says so (a test's way to declare a counter
+ * full, or to break the limiter by rejecting) or when its counter would pass
+ * its limit. `offered` lists every call's charges as sent; `charged` lists
+ * every charge added, in order, so it grows exactly when a counter row
+ * changes. `fill` sets a counter as if earlier requests had spent it, without
+ * counting as a charge.
  */
-export function memoryRates(room?: (charge: RateCall) => Promise<boolean>) {
+export function memoryRates(room?: (charge: RateCharge) => Promise<boolean>) {
   const counts = new Map<string, number>();
-  const charged: RateCall[] = [];
-  const id = (c: RateCall) => `${c.key}|${c.window}`;
-  async function consumeRates(charges: readonly RateCall[]): Promise<number | null> {
+  const offered: RateCharge[][] = [];
+  const charged: RateCharge[] = [];
+  const id = (c: { key: string; window: string }) => `${c.key}|${c.window}`;
+  async function consumeRates(charges: readonly RateCharge[]): Promise<number | null> {
+    offered.push(charges.map((c) => ({ ...c })));
+    const ids = new Set(charges.map(id));
+    const bad = charges.some((c) => !(c.cost >= 1) || !(c.limit >= 0));
+    if (charges.length === 0 || ids.size !== charges.length || bad) {
+      throw new Error('wsie_consume_rates would refuse this call');
+    }
     for (const [i, c] of charges.entries()) {
       if ((room && !(await room(c))) || (counts.get(id(c)) ?? 0) + c.cost > c.limit) return i;
     }
@@ -34,7 +45,8 @@ export function memoryRates(room?: (charge: RateCall) => Promise<boolean>) {
     }
     return null;
   }
-  return { consumeRates, counts, charged };
+  const fill = (key: string, window: string, count: number) => counts.set(id({ key, window }), count);
+  return { consumeRates, offered, charged, fill };
 }
 
 /** Runs `body` with console.log and console.error captured. */

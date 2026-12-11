@@ -43,29 +43,31 @@ Deno.test('both prune functions are scheduled, each under its own wsie- job name
 // testing.ts carries the same contract for the handler tests, and setup
 // step 1 in supabase/README.md runs the function itself once applied.
 
-Deno.test('the rate function charges every counter in one upsert, taken in key order', async () => {
+Deno.test('the rate function upserts one counter at a time, in sorted key order', async () => {
+  const body = await sql();
   assertMatch(
-    await sql(),
+    body,
     /create or replace function public\.wsie_consume_rates\( p_keys text\[\], p_windows text\[\], p_limits int\[\], p_costs int\[\] \) returns int language plpgsql set search_path = '' as \$\$/,
   );
   assertMatch(
-    await sql(),
-    /insert into public\.wsie_rate as r \(key, window_start, count\) select t\.k, t\.w, t\.c from unnest\(p_keys, p_windows, p_costs\) as t\(k, w, c\) order by t\.k, t\.w on conflict \(key, window_start\) do update set count = r\.count \+ excluded\.count;/,
+    body,
+    /for v_charge in select t\.k, t\.w, t\.l, t\.c, t\.i from unnest\(p_keys, p_windows, p_limits, p_costs\) with ordinality as t\(k, w, l, c, i\) order by t\.k, t\.w loop insert into public\.wsie_rate as r \(key, window_start, count\) values \(v_charge\.k, v_charge\.w, v_charge\.c\) on conflict \(key, window_start\) do update set count = r\.count \+ excluded\.count returning r\.count into v_count;/,
   );
 });
 
 Deno.test('a counter past its limit undoes the whole call and reports the first such rule', async () => {
   const body = await sql();
-  // The check runs inside the block that the savepoint covers, after the upsert.
+  // The check runs inside the block that the savepoint covers, after each upsert.
   assertMatch(
     body,
-    /begin insert into public\.wsie_rate .*? select min\(t\.i\) into v_full from unnest\(p_keys, p_windows, p_limits\) with ordinality as t\(k, w, l, i\) join public\.wsie_rate r on r\.key = t\.k and r\.window_start = t\.w where r\.count > t\.l; if v_full is not null then raise exception using errcode = 'WR001'; end if; exception when sqlstate 'WR001' then return v_full; end; return 0; end; \$\$;/,
+    /begin for v_charge in .*? returning r\.count into v_count; if v_count > v_charge\.l and \(v_full is null or v_charge\.i < v_full\) then v_full := v_charge\.i; end if; end loop; if v_full is not null then raise exception using errcode = 'WR001'; end if; exception when sqlstate 'WR001' then return v_full; end; return 0; end; \$\$;/,
   );
 });
 
 Deno.test('the rate function refuses bad charges: lengths, costs, missing limits, a key twice', async () => {
+  const body = await sql();
   assertMatch(
-    await sql(),
+    body,
     /if coalesce\(cardinality\(p_keys\), 0\) = 0 or cardinality\(p_windows\) is distinct from cardinality\(p_keys\) or cardinality\(p_limits\) is distinct from cardinality\(p_keys\) or cardinality\(p_costs\) is distinct from cardinality\(p_keys\) or exists \(select 1 from unnest\(p_costs\) as c\(cost\) where c\.cost is null or c\.cost < 1\) or exists \(select 1 from unnest\(p_limits\) as l\(lim\) where l\.lim is null or l\.lim < 0\) or \(select count\(distinct \(d\.k, d\.w\)\) from unnest\(p_keys, p_windows\) as d\(k, w\)\) <> cardinality\(p_keys\) then raise exception/,
   );
 });

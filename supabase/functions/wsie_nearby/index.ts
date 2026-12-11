@@ -10,9 +10,9 @@
 // goes back to the app (see yelp.ts). The database holds only rate counters,
 // keyed by HMACs of the install ID and of the caller's IP.
 //
-// Spend: every Yelp call, not every request, counts against the caller's
-// install and IP shares of the day and then against one global daily budget
-// (WSIE_YELP_DAILY_CAP); see `yelpShares`. Once the global budget is spent the
+// Spend: every Yelp call, not every request, counts against the caller's IP
+// and install shares of the day and one global daily budget
+// (WSIE_YELP_DAILY_CAP), all or nothing; see `yelpShares`. Once the global budget is spent the
 // function answers `upstream` and the app falls back to Apple search.
 //
 // A second request shape registers an App Attest key: `{ op: "attest", ... }`,

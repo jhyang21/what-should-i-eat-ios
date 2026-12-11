@@ -6,7 +6,7 @@
 import { assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { type Caller, consumeRules, type GuardDeps, ipBucket, ipProbe, type RateRule } from './guard.ts';
 import { hmacHex, WsieError } from './http.ts';
-import { FIXED_NOW, memoryRates, type RateCall } from './testing.ts';
+import { FIXED_NOW, memoryRates } from './testing.ts';
 
 const BUCKETS: [string, string | null][] = [
   ['203.0.113.7', '203.0.113.7'],
@@ -45,23 +45,23 @@ Deno.test('the probe reports each header as absent, not_ip or a short hash, and 
   const net = (await hmacHex(SECRET, 'ip:2001:db8:0:1::/64')).slice(0, 8);
   assertEquals(await ipProbe(request, SECRET), {
     xff_hops: 2,
-    xff_first: 'not_ip',
+    client_ip: 'not_ip',
     xff_last: net,
     x_real_ip: net,
     cf_connecting_ip: 'absent',
   });
 });
 
-Deno.test("the probe's first hop is the one the code reads, even when the header starts empty", async () => {
+Deno.test("the probe's client_ip is the address the code reads, even when the header starts empty", async () => {
   const request = new Request('http://localhost/', { headers: { 'x-forwarded-for': ', 203.0.113.7' } });
   const probe = await ipProbe(request, SECRET);
-  assertEquals([probe.xff_first, probe.xff_hops], ['absent', 1]);
+  assertEquals([probe.client_ip, probe.xff_hops], ['absent', 1]);
 });
 
 Deno.test('the probe of a request with no address headers says so', async () => {
   assertEquals(await ipProbe(new Request('http://localhost/'), SECRET), {
     xff_hops: 0,
-    xff_first: 'absent',
+    client_ip: 'absent',
     xff_last: 'absent',
     x_real_ip: 'absent',
     cf_connecting_ip: 'absent',
@@ -77,21 +77,13 @@ const RULES = [
   { prefix: 'x:g', window: 'w', limit: 5 },
 ] as const;
 
-/** One all-or-nothing call through `consumeRules`, with every charge it
- * offered recorded and `full` declared full. */
+/** One all-or-nothing call through `consumeRules`, with `full` declared
+ * full. */
 async function consume(full: string | null, rules: readonly RateRule[] = RULES) {
-  const offered: RateCall[][] = [];
   const rates = memoryRates((c) => Promise.resolve(c.key !== full));
-  const deps: GuardDeps = {
-    env: () => undefined,
-    now: () => FIXED_NOW,
-    consumeRates: (charges) => {
-      offered.push([...charges]);
-      return rates.consumeRates(charges);
-    },
-  };
+  const deps: GuardDeps = { env: () => undefined, now: () => FIXED_NOW, consumeRates: rates.consumeRates };
   const result = await consumeRules(deps, 'tag', CALLER, rules);
-  return { result, offered, charged: rates.charged };
+  return { result, offered: rates.offered, charged: rates.charged };
 }
 
 Deno.test('every rule goes to one call, keyed by its owner, with its cost', async () => {
@@ -105,18 +97,16 @@ Deno.test('every rule goes to one call, keyed by its owner, with its cost', asyn
   assertEquals(charged, offered[0]);
 });
 
-for (const [i, full] of [`x:ip:${'p'.repeat(64)}`, `x:i:${'i'.repeat(64)}`, 'x:g'].entries()) {
-  Deno.test(`a full rule ${i + 1} of 3 is reported and nothing is charged`, async () => {
+for (const [i, full] of [`x:ip:${CALLER.ip}`, `x:i:${CALLER.install}`, 'x:g'].entries()) {
+  Deno.test(`a full rule ${i + 1} of 3 is the one reported`, async () => {
     const { result, charged } = await consume(full);
     assertEquals(result, RULES[i]);
     assertEquals(charged, []);
   });
 }
 
-Deno.test('the first full rule in the order given is the one reported', async () => {
-  const rates = memoryRates((c) => Promise.resolve(c.key === `x:ip:${CALLER.ip}`));
-  const deps: GuardDeps = { env: () => undefined, now: () => FIXED_NOW, consumeRates: rates.consumeRates };
-  assertEquals(await consumeRules(deps, 'tag', CALLER, RULES), RULES[1]);
+Deno.test('a rule list that names one counter twice fails closed, as the database would refuse it', async () => {
+  await assertRejects(() => consume(null, [RULES[0], RULES[0]]), WsieError, 'rate limiter unavailable');
 });
 
 Deno.test('a broken limiter fails closed with upstream', async () => {
