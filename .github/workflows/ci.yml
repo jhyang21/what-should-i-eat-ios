@@ -67,18 +67,24 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Python packages
+        id: packages
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -r tools/requirements.txt
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
+      # The three check steps below each run once the packages are in, even if
+      # an earlier check failed: one failing check must not hide another. Any
+      # failed step still fails the job.
       - name: Self-tests
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         run: |
           python3 -B -I tools/dish_check.py --self-test
           python3 -B tools/panel.py --self-test --require-xlsx
           python3 -B tools/allergen.py --self-test
 
       - name: Lint and coverage of every dish file
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         run: python3 -B -I tools/dish_check.py --coverage dishes
 
       # Diet truth table (owner: spec owner (diet truth table);
@@ -87,6 +93,7 @@ jobs:
       # row; every row dish through the catalogue checker's one-dish lint;
       # then the scripts' own fault tests. Any difference fails the step.
       - name: Diet truth table
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         working-directory: Packages/WSIEKit
         run: |
           set -eu
