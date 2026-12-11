@@ -1,0 +1,54 @@
+{
+  "$comment": "The client-server contract for the wsie_ edge functions. contract_test.ts holds the server to it and ContractTests.swift holds the app to it. Change it with both sides in the same PR. See supabase/README.md, Contract.",
+  "errors": {
+    "bad_request": 400,
+    "attest_failed": 401,
+    "rate_limited": 429,
+    "upstream": 502,
+    "not_configured": 503
+  },
+  "search": {
+    "fields": ["installId", "lat", "lng", "terms", "qualifiers", "radiusM", "priceMax", "openNow", "sort", "limit"],
+    "qualifiers": ["halal", "kosher", "vegan", "vegetarian", "gluten-free"],
+    "sorts": ["best_match", "distance", "rating"],
+    "maxTerms": 4,
+    "maxTermLength": 60,
+    "maxLimit": 20,
+    "maxRadiusM": 40000,
+    "maxPrice": 4,
+    "minPlacesPerRung": 3
+  },
+  "attest": {
+    "fields": ["op", "installId", "keyId", "attestation", "timestamp"],
+    "keyIdHeader": "x-wsie-key-id",
+    "assertionHeader": "x-wsie-assertion"
+  },
+  "event": {
+    "bodyFields": ["installId", "appVersion", "batchId", "events"],
+    "eventFields": ["type", "ts", "dishId", "mode", "ms", "questions", "rung", "source", "first"],
+    "eventTypes": [
+      "session_started",
+      "question_answered",
+      "dish_shown",
+      "dish_accepted",
+      "dish_rejected",
+      "dish_refined",
+      "guided_completed",
+      "guided_abandoned",
+      "places_shown",
+      "place_opened",
+      "directions_opened",
+      "meal_saved",
+      "meal_confirmed"
+    ],
+    "modeRequired": ["dish_shown", "dish_accepted"],
+    "modes": ["guided", "instant"],
+    "sources": ["yelp", "apple"],
+    "maxEvents": 50,
+    "maxAgeMs": 2592000000,
+    "maxFutureMs": 300000,
+    "maxMs": 86400000,
+    "maxQuestions": 50,
+    "maxRung": 3
+  }
+}

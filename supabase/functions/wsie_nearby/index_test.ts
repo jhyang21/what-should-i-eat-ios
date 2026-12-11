@@ -288,14 +288,13 @@ Deno.test('every field is checked for type and range', async () => {
     { terms: ['   '] },
     { terms: ['<script>'] },
     { terms: ['x'.repeat(61)] },
-    { qualifier: 'organic' },
-    { qualifier: 'Halal' },
+    // The one-word form an early draft took is gone.
+    { qualifier: 'halal' },
     { qualifiers: [] },
     { qualifiers: 'halal' },
     { qualifiers: ['halal', 'organic'] },
     { qualifiers: ['halal', 'halal'] },
     { qualifiers: ['Halal'] },
-    { qualifiers: ['halal'], qualifier: 'halal' },
     { radiusM: 0 },
     { radiusM: 40_001 },
     { radiusM: '500' },
@@ -331,7 +330,7 @@ Deno.test('accented terms and every documented option are accepted', async () =>
   const { response, calls } = await call(
     searchBody({
       terms: ['crème brûlée', 'mac & cheese', 'phở'],
-      qualifier: 'halal',
+      qualifiers: ['halal'],
       radiusM: 1609.34,
       priceMax: 2,
       openNow: true,
@@ -351,7 +350,7 @@ Deno.test('the Yelp request carries the term, the location, the categories and e
   const { calls } = await call(
     searchBody({
       terms: ['  beef   pho '],
-      qualifier: 'halal',
+      qualifiers: ['halal'],
       radiusM: 1609.34,
       priceMax: 2,
       openNow: true,
@@ -466,14 +465,6 @@ Deno.test('all five qualifiers at once are accepted', async () => {
   const { response, calls } = await call(searchBody({ qualifiers }));
   assertEquals(response.status, 200);
   assertEquals(calls.yelp[0].url.searchParams.get('term'), `${qualifiers.join(' ')} pho`);
-});
-
-Deno.test('the older single qualifier goes on every rung but not into matchedTerm', async () => {
-  const { json, calls } = await call(searchBody({ qualifier: 'kosher' }), {
-    yelp: [() => Promise.resolve(yelpOk(0)), () => Promise.resolve(yelpOk(3))],
-  });
-  assertEquals(calls.yelp.map((c) => c.url.searchParams.get('term')), ['kosher pho', 'kosher vietnamese noodle soup']);
-  assertEquals(json.matchedTerm, 'vietnamese noodle soup');
 });
 
 // ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 import Foundation
 
 /// How to order places.
-public enum PlaceSort: String, Sendable, Hashable {
+public enum PlaceSort: String, Sendable, Hashable, CaseIterable {
     case bestMatch = "best_match"
     case distance
 }

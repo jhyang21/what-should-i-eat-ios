@@ -68,7 +68,19 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   gets the first one today and the rest come back in
   `unappliedQualifiers`. Contract change requested: `wsie_nearby` should
   take `qualifiers: [String]` (edge-function owner); the client switch is
-  `YelpEdgeProvider.qualifierEncoding`, one line.
+  `YelpEdgeProvider.qualifierEncoding`, one line (removed 2026-12-11: the
+  function takes `qualifiers`).
+- 2026-12-11: services follow the merged edge contract (branch
+  `services-edge-contract`). The anon key goes on `apikey` only. Yelp
+  gets every diet word it takes as `qualifiers`; the one-word path is
+  gone, on the server too. Telemetry obeys a 429's full `Retry-After`, up
+  to the end of the server's UTC day plus 5 minutes, as a span from the
+  429. The search path still reads no `Retry-After`. Only a 401
+  `attest_failed` touches the attest key; a gateway 401 reads as "no key
+  in this build". No build with search goes to testers before the smoke
+  run's gateway check passes (supabase/README.md, setup step 5).
+  `supabase/contract.json` holds the shared contract; a deno test and a
+  Swift test hold each side to it (see `docs/compile-risk.md`).
 - 2026-12-10: telemetry queue storage. Owner: Phase 8 (app shell).
   Services defines `TelemetryQueueStoring` with an in-memory default; the
   composition root supplies an adapter over WSIEData storage (WSIEData sits
