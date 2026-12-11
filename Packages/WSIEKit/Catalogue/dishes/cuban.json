@@ -53,6 +53,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -136,6 +137,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -212,6 +214,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -299,7 +302,13 @@
     "egg"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "shellfish"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -320,9 +329,7 @@
     "panel": null
    },
    "claims": [
-    "dairy_free",
     "soy_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ]
@@ -375,6 +382,9 @@
     "fish",
     "shellfish",
     "egg"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -457,6 +467,9 @@
     "shellfish",
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -532,6 +545,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -611,6 +625,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -682,6 +697,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -764,6 +780,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {

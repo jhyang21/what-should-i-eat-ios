@@ -61,6 +61,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -144,6 +147,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -231,6 +237,9 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -317,6 +326,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -400,6 +410,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -486,6 +497,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -565,6 +577,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -652,6 +665,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -732,6 +746,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -813,6 +828,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -893,6 +909,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -983,6 +1002,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1067,6 +1089,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1149,6 +1174,9 @@
    "crossContact": [
     "shellfish"
    ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1228,6 +1256,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1314,6 +1343,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1397,6 +1429,9 @@
    "crossContact": [
     "shellfish",
     "dairy"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -1487,6 +1522,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1575,6 +1613,9 @@
    "crossContact": [
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1655,6 +1696,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -1737,6 +1779,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

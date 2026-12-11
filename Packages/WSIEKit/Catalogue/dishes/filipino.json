@@ -51,6 +51,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "fish_sauce",
@@ -144,6 +145,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -222,6 +224,9 @@
     "shellfish",
     "egg",
     "dairy"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -307,6 +312,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
+   "crossContactChecked": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -391,6 +402,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -479,6 +491,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -557,6 +570,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
+   "crossContactChecked": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "fish_sauce",
@@ -650,6 +669,9 @@
    "crossContact": [
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "shrimp_paste"
@@ -729,6 +751,9 @@
     "shellfish",
     "meat",
     "pork"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -826,6 +851,7 @@
    "crossContact": [
     "tree_nut"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

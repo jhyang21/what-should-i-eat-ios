@@ -127,7 +127,7 @@
       "mayContain": ["soy"],
       "notes": "Steamed buns; many doughs contain milk. Some frozen buns list soy flour in the bread improver (Lee Kum Kee, itsu) and some do not (Ichiban), so soy is a may-contain."
     },
-    {"id": "bara", "name": "Bara", "classes": ["gluten"], "notes": "Turmeric yeast flatbread, fried; the bread in doubles."},
+    {"id": "bara", "name": "Bara", "classes": ["gluten"], "equipment": ["fryer"], "notes": "Turmeric yeast flatbread, deep-fried until puffed; the bread in doubles (Food52, Food Network)."},
     {"id": "barley", "name": "Barley", "classes": ["gluten"]},
     {"id": "basil", "name": "Basil", "classes": []},
     {"id": "basmati_rice", "name": "Basmati rice", "classes": []},
@@ -216,7 +216,8 @@
       "id": "bhatura",
       "name": "Bhatura",
       "classes": ["gluten", "dairy", "animal_product"],
-      "notes": "Fried bread from a leavened maida dough made with yogurt."
+      "equipment": ["fryer"],
+      "notes": "Deep-fried bread from a leavened maida dough made with yogurt (Michelin Guide US)."
     },
     {"id": "biscotti", "name": "Biscotti", "classes": ["gluten", "egg", "tree_nut", "animal_product"]},
     {"id": "biscuit", "name": "Biscuit", "classes": ["gluten", "dairy", "animal_product"], "notes": "Butter and buttermilk; some use lard."},
@@ -549,6 +550,7 @@
     {"id": "crema", "name": "Crema", "classes": ["dairy", "animal_product"], "notes": "Mexican crema."},
     {"id": "creme_fraiche", "name": "Crème fraîche", "classes": ["dairy", "animal_product"]},
     {"id": "crepe", "name": "Crêpe", "classes": ["gluten", "dairy", "egg", "animal_product"], "notes": "Crêpe batter: flour, milk, egg."},
+    {"id": "crispy_onion", "name": "Crispy onion", "classes": [], "equipment": ["fryer"], "notes": "Onion slices fried crisp in deep oil, as on mujaddara (America's Test Kitchen, Saveur). A floured coating is listed apart."},
     {"id": "croissant", "name": "Croissant", "classes": ["gluten", "dairy", "egg", "animal_product"], "mayContain": ["soy"], "notes": "Frozen bake-off doughs (Pillsbury) list soy lecithin."},
     {"id": "croutons", "name": "Croutons", "classes": ["gluten", "dairy", "animal_product"], "mayContain": ["soy"], "notes": "Bagged croutons often list soy: Fresh Gourmet Caesar (soy sauce solids), Fresh Gourmet Italian (hydrolyzed soy protein)."},
     {
@@ -726,6 +728,7 @@
       "notes": "Many restaurant fries are coated with wheat batter; some chains add beef flavor (see beef_tallow rule)."
     },
     {"id": "fresh_pasta", "name": "Fresh pasta", "classes": ["gluten", "egg", "animal_product"], "notes": "Fresh pasta is made with egg."},
+    {"id": "fried_pita", "name": "Fried pita", "classes": ["gluten"], "equipment": ["fryer"], "notes": "Pita pieces deep-fried crisp, as in fattoush; cooks prefer frying to baking (The Mediterranean Dish, Feasting at Home)."},
     {
       "id": "fried_shallots",
       "name": "Fried shallots",
@@ -1186,7 +1189,8 @@
       "id": "naan",
       "name": "Naan",
       "classes": ["gluten", "dairy", "egg", "animal_product"],
-      "notes": "Usually made with yogurt or milk and brushed with ghee; many recipes add egg."
+      "equipment": ["tandoor"],
+      "notes": "Usually made with yogurt or milk and brushed with ghee; many recipes add egg. Restaurants bake it on the tandoor wall (Britannica, Michelin Guide US)."
     },
     {
       "id": "naengmyeon_broth",

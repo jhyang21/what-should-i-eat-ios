@@ -58,6 +58,10 @@
     "egg",
     "dairy"
    ],
+   "equipment": [
+    "fryer",
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -137,6 +141,10 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "fryer",
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -213,6 +221,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -298,6 +307,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -380,12 +390,16 @@
     "soy",
     "alcohol"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -451,6 +465,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -538,6 +553,9 @@
     "peanut",
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -611,6 +629,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -689,6 +708,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -766,6 +786,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

@@ -67,6 +67,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
@@ -161,6 +162,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -256,6 +258,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "nuoc_cham",
@@ -348,6 +351,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
@@ -439,6 +443,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -527,6 +532,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -609,7 +617,12 @@
     "fish_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "nuoc_cham",
@@ -617,7 +630,6 @@
     "pate"
    ],
    "claims": [
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -711,6 +723,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -799,6 +814,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -881,6 +899,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "wok"
+   ],
+   "crossContactChecked": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -959,15 +983,20 @@
     "oyster_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "fryer",
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [
     "nuoc_cham",
     "shrimp_paste"
    ],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -1043,6 +1072,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1120,6 +1150,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1206,6 +1237,9 @@
     "gluten"
    ],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "pancake_batter",
@@ -1299,6 +1333,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1383,6 +1418,9 @@
    "crossContact": [
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1465,6 +1503,9 @@
     "egg",
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1540,6 +1581,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1624,6 +1666,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -1709,6 +1752,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

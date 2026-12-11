@@ -50,7 +50,13 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -72,8 +78,6 @@
    "claims": [
     "dairy_free",
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "kosher"
@@ -138,6 +142,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -222,6 +227,7 @@
     "soy"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -305,6 +311,9 @@
     "egg",
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -384,6 +393,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -474,6 +484,7 @@
     "soy"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -558,7 +569,14 @@
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "fish",
+    "shellfish",
+    "animal_product"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -581,11 +599,7 @@
    "claims": [
     "vegetarian",
     "vegan",
-    "dairy_free",
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -645,6 +659,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "chorizo"
@@ -728,6 +743,9 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -805,6 +823,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

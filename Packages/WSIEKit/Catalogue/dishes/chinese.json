@@ -61,6 +61,9 @@
     "meat",
     "pork"
    ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
@@ -151,6 +154,9 @@
     "meat",
     "pork"
    ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -232,6 +238,9 @@
    "crossContact": [
     "fish"
    ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -305,6 +314,9 @@
    "mayContain": [],
    "crossContact": [
     "fish"
+   ],
+   "equipment": [
+    "wok"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -388,6 +400,9 @@
    "crossContact": [
     "fish"
    ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -464,6 +479,9 @@
    "crossContact": [
     "fish"
    ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -539,6 +557,9 @@
    "mayContain": [],
    "crossContact": [
     "fish"
+   ],
+   "equipment": [
+    "wok"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -617,6 +638,9 @@
    "crossContact": [
     "fish"
    ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -690,6 +714,9 @@
    "mayContain": [],
    "crossContact": [
     "fish"
+   ],
+   "equipment": [
+    "wok"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -769,15 +796,18 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
    ],
-   "claims": [
-    "fish_free",
-    "shellfish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "dan dan noodles",
     "alt": [
@@ -855,6 +885,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -933,6 +964,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -1016,6 +1048,9 @@
     "fish",
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -1093,6 +1128,9 @@
     "meat",
     "pork",
     "dairy"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -1177,6 +1215,9 @@
     "meat",
     "pork"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -1255,6 +1296,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1335,6 +1377,12 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [
+    "steamer"
+   ],
+   "crossContactChecked": [
+    "steamer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1412,6 +1460,9 @@
    "mayContain": [],
    "crossContact": [
     "shellfish"
+   ],
+   "equipment": [
+    "steamer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -1494,6 +1545,9 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [
+    "steamer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1577,6 +1631,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "steamer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1651,6 +1708,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
@@ -1750,6 +1808,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -1840,6 +1899,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -1915,14 +1975,17 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "fish_free",
-    "shellfish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "scallion pancake",
     "alt": [
@@ -2002,6 +2065,9 @@
    "crossContact": [
     "fish"
    ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -2079,6 +2145,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2164,6 +2231,9 @@
     "fish",
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -2240,6 +2310,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

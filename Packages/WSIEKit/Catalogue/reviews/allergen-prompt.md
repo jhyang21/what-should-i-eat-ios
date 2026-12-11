@@ -12,7 +12,8 @@ Your packet file holds one cuisine. For each dish it gives:
 - `record`: the full dish record.
 - `ingredients`: the record of every ingredient the dish names, with its `classes`, its own `mayContain` and notes.
 - `cuisineMayContain`: the classes every dish of its cuisines may contain by default.
-- `rules`: the ids of the lint rules the dish matches (hidden ingredients and shared equipment), for context.
+- `rules`: the ids of the lint rules the dish matches (hidden ingredients, and the shared equipment it states,
+  inherits from an ingredient or matches by name), for context.
 - `statuses`: the status of each class below, worked out from the record.
 
 ## How a status is worked out

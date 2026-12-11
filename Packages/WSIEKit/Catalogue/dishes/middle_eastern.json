@@ -56,13 +56,17 @@
     "onion"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
     "fish_free",
-    "shellfish_free",
     "halal"
    ],
    "search": {
@@ -144,6 +148,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -231,12 +236,16 @@
     "onion"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "halal"
    ],
    "search": {
@@ -322,6 +331,9 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -406,6 +418,9 @@
    "crossContact": [
     "fish",
     "shellfish"
+   ],
+   "equipment": [
+    "grill"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -493,6 +508,9 @@
    "crossContact": [
     "fish",
     "shellfish"
+   ],
+   "equipment": [
+    "grill"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -586,6 +604,9 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -655,6 +676,7 @@
     "lentil",
     "white_rice",
     "onion",
+    "crispy_onion",
     "wheat_flour",
     "vegetable_oil",
     "olive_oil",
@@ -663,15 +685,17 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -750,6 +774,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -836,6 +861,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -913,6 +939,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1001,6 +1028,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1088,6 +1116,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1165,6 +1194,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1243,6 +1273,7 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1326,6 +1357,9 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1403,6 +1437,9 @@
    "crossContact": [
     "fish",
     "shellfish"
+   ],
+   "equipment": [
+    "grill"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -1483,6 +1520,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1559,7 +1597,7 @@
     "scallion",
     "mint",
     "parsley",
-    "pita",
+    "fried_pita",
     "vegetable_oil",
     "sumac",
     "pomegranate_molasses",
@@ -1570,15 +1608,17 @@
     "feta"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -1651,6 +1691,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "honey",
@@ -1728,6 +1769,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1803,6 +1845,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

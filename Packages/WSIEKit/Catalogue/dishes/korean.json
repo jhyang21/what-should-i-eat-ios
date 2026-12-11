@@ -62,6 +62,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -143,6 +146,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [
     "rice_wine",
@@ -233,6 +239,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "grill"
+   ],
+   "crossContactChecked": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -322,6 +334,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -415,6 +428,9 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -494,6 +510,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -583,6 +600,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "rice_wine",
@@ -674,6 +692,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -763,6 +782,9 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -848,6 +870,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -938,6 +963,7 @@
     "alcohol"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "sesame_paste",
@@ -1023,6 +1049,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "pork_bone_broth",
@@ -1119,6 +1146,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1202,6 +1230,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1283,6 +1312,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "milk",
@@ -1368,6 +1398,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "milk",
@@ -1464,13 +1497,17 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "fish_free",
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -1555,6 +1592,9 @@
     "shellfish",
     "fish"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1635,6 +1675,9 @@
    "mayContain": [],
    "crossContact": [
     "egg"
+   ],
+   "equipment": [
+    "griddle"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -1728,6 +1771,7 @@
     "tree_nut"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

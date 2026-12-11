@@ -63,6 +63,9 @@
    "crossContact": [
     "shellfish"
    ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -150,6 +153,10 @@
    "crossContact": [
     "shellfish"
    ],
+   "equipment": [
+    "grill",
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -229,6 +236,10 @@
    "mayContain": [],
    "crossContact": [
     "shellfish"
+   ],
+   "equipment": [
+    "fryer",
+    "plancha"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -320,6 +331,9 @@
    "crossContact": [
     "shellfish"
    ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [
     "lard"
@@ -405,6 +419,9 @@
    "mayContain": [],
    "crossContact": [
     "shellfish"
+   ],
+   "equipment": [
+    "plancha"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -497,6 +514,10 @@
    "crossContact": [
     "shellfish"
    ],
+   "equipment": [
+    "grill",
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -579,6 +600,9 @@
    "crossContact": [
     "shellfish"
    ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -658,6 +682,9 @@
    "mayContain": [],
    "crossContact": [
     "shellfish"
+   ],
+   "equipment": [
+    "plancha"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -739,13 +766,17 @@
     "refried_beans"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -817,13 +848,17 @@
     "refried_beans"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -902,6 +937,7 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -979,12 +1015,17 @@
     "cilantro"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "fryer",
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1064,6 +1105,7 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1147,6 +1189,9 @@
    "crossContact": [
     "shellfish"
    ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1224,6 +1269,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1308,6 +1354,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1393,6 +1440,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1465,6 +1513,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1549,6 +1598,7 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1628,6 +1678,7 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1713,6 +1764,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1798,6 +1850,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1881,6 +1934,9 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1955,6 +2011,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2032,6 +2089,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2113,6 +2171,7 @@
     "tree_nut"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2190,6 +2249,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2273,6 +2333,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2355,6 +2416,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2433,6 +2495,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2512,6 +2575,7 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2593,6 +2657,9 @@
    "mayContain": [],
    "crossContact": [
     "shellfish"
+   ],
+   "equipment": [
+    "plancha"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -2682,6 +2749,9 @@
     "gluten",
     "shellfish"
    ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [
     "cotija",
@@ -2770,6 +2840,9 @@
     "gluten",
     "shellfish"
    ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [
     "cotija",
@@ -2850,6 +2923,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

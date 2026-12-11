@@ -64,6 +64,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -151,6 +152,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
@@ -227,13 +229,17 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "egg_free",
-    "fish_free"
+    "egg_free"
    ],
    "search": {
     "term": "three cup chicken",
@@ -313,6 +319,9 @@
    "mayContain": [],
    "crossContact": [
     "shellfish"
+   ],
+   "equipment": [
+    "steamer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -399,6 +408,9 @@
     "pork",
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -474,6 +486,9 @@
     "dairy"
    ],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "rice_wine",
@@ -559,6 +574,9 @@
     "shellfish",
     "dairy"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "soy_sauce",
@@ -641,6 +659,7 @@
     "soy"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -726,6 +745,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "milk",
@@ -818,6 +838,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

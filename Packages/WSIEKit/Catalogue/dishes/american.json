@@ -55,6 +55,7 @@
     "sesame"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -134,6 +135,9 @@
    ],
    "crossContact": [
     "egg"
+   ],
+   "equipment": [
+    "griddle"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -221,6 +225,9 @@
    "crossContact": [
     "tree_nut"
    ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -305,6 +312,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -383,6 +393,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -460,6 +471,9 @@
    "crossContact": [
     "shellfish",
     "fish"
+   ],
+   "equipment": [
+    "plancha"
    ],
    "adaptable": [
     {
@@ -539,6 +553,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [
     {
      "remove": "bacon",
@@ -623,6 +638,9 @@
     "gluten"
    ],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -712,6 +730,9 @@
     "gluten",
     "egg"
    ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "beef_tallow",
@@ -792,6 +813,9 @@
    "crossContact": [
     "egg"
    ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -860,6 +884,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -945,6 +970,9 @@
     "soy"
    ],
    "crossContact": [],
+   "equipment": [
+    "blender"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1030,6 +1058,7 @@
     "tree_nut"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1113,6 +1142,7 @@
     "animal_product"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1202,6 +1232,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1279,6 +1310,12 @@
     "tree_nut"
    ],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
+   "crossContactChecked": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "worcestershire",
@@ -1367,6 +1404,9 @@
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1450,6 +1490,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1527,11 +1568,15 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -1612,6 +1657,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1697,6 +1743,12 @@
     "sesame"
    ],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
+   "crossContactChecked": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1770,6 +1822,9 @@
    "mayContain": [],
    "crossContact": [
     "shellfish"
+   ],
+   "equipment": [
+    "grill"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -1852,6 +1907,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "worcestershire"
@@ -1936,6 +1992,9 @@
     "shellfish",
     "egg"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2013,6 +2072,9 @@
     "peanut",
     "tree_nut"
    ],
+   "equipment": [
+    "blender"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2085,6 +2147,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2163,6 +2226,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2238,6 +2302,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2327,6 +2392,7 @@
    "crossContact": [
     "tree_nut"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2402,6 +2468,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2477,6 +2544,9 @@
    "crossContact": [
     "fish",
     "shellfish"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -2567,6 +2637,9 @@
     "shellfish",
     "egg"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2637,6 +2710,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "egg",
@@ -2728,6 +2802,9 @@
    ],
    "crossContact": [
     "peanut"
+   ],
+   "equipment": [
+    "blender"
    ],
    "adaptable": [],
    "absentChecked": [],
