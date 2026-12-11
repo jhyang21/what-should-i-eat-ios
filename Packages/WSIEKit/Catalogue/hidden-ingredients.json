@@ -75,8 +75,9 @@
     },
     {
       "id": "pho",
-      "why": "Pho broth: beef or chicken bones; fish sauce.",
+      "why": "Pho broth: beef or chicken bones; fish sauce. Many shops pour vegetable pho in the house beef broth unless the diner asks.",
       "match": {"nameKeywords": ["pho"]},
+      "noAbsentCheck": true,
       "require": [["beef_bone_broth", "chicken_stock", "asian_chicken_stock", "chinese_house_stock"], ["fish_sauce"]]
     },
     {
@@ -106,6 +107,12 @@
         ["ramen_noodle"],
         ["soy_sauce", "miso", "tare"]
       ]
+    },
+    {
+      "id": "bingsu_injeolmi",
+      "why": "Patbingsu is topped with injeolmi, glutinous rice cake rolled in roasted soybean powder (Korean Bapsang; Maangchi).",
+      "match": {"nameKeywords": ["patbingsu", "pat bingsu"]},
+      "require": [["injeolmi"]]
     },
     {
       "id": "ramen_chicken",
@@ -505,6 +512,7 @@
       "id": "gazpacho",
       "why": "Gazpacho and salmorejo are thickened with bread.",
       "match": {"nameKeywords": ["gazpacho", "salmorejo"]},
+      "noAbsentCheck": true,
       "require": [["baguette", "white_bread"]]
     },
     {
@@ -690,9 +698,15 @@
     },
     {
       "id": "gravy",
-      "why": "Gravies are flour-thickened and made from stock or sausage.",
+      "why": "Gravies are flour-thickened and made from stock, sausage, or pan drippings and milk (cream gravy).",
       "match": {"nameKeywords": ["gravy", "chicken fried", "country fried", "poutine", "loco moco", "smothered"]},
-      "require": [["sausage_gravy", "brown_gravy"]]
+      "require": [["sausage_gravy", "brown_gravy", "cream_gravy"]]
+    },
+    {
+      "id": "chicken_fried_sawmill",
+      "why": "Some diners pour sawmill gravy, made with pork sausage, over chicken fried steak (Brown Eyed Baker). List it in sometimes, or check it absent.",
+      "match": {"nameKeywords": ["chicken fried steak", "country fried steak"]},
+      "require": [["sausage_gravy"]]
     },
     {
       "id": "fries_tallow",

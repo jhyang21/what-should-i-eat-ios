@@ -256,7 +256,8 @@
    "sometimes": [
     "fish_sauce",
     "oyster_sauce",
-    "asian_chicken_stock"
+    "asian_chicken_stock",
+    "beef_bone_broth"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -266,10 +267,11 @@
      "remove": [
       "fish_sauce",
       "oyster_sauce",
-      "asian_chicken_stock"
+      "asian_chicken_stock",
+      "beef_bone_broth"
      ],
      "ask": "kitchen_version",
-     "note": "US pho shops sell vegan pho on a vegetable broth with no fish or oyster sauce.",
+     "note": "US pho shops sell vegan pho on a vegetable broth, with no beef broth and no fish or oyster sauce.",
      "sources": [
       "Pho Skyline, Philadelphia, PA: https://phoskyline.com/menu: 'S1. Pho Chay (GF) Vegan Pho'",
       "The Pho, Stockton, CA: https://thephostockton.com/c/vegan/: 'Vegan Pho / Pho Chay', '100% veggie broth'"
@@ -278,8 +280,7 @@
    ],
    "absentChecked": [
     "nuoc_cham",
-    "shrimp_paste",
-    "beef_bone_broth"
+    "shrimp_paste"
    ],
    "claims": [
     "sesame_free",

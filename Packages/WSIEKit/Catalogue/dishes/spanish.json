@@ -676,7 +676,8 @@
     "egg",
     "serrano_ham",
     "shrimp",
-    "worcestershire"
+    "worcestershire",
+    "white_bread"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -700,13 +701,10 @@
     "tomato_bouillon",
     "dashi_scratch",
     "clam_juice",
-    "white_bread",
     "white_wine",
     "red_wine"
    ],
    "claims": [
-    "dairy_free",
-    "soy_free",
     "sesame_free",
     "nut_free"
    ],

@@ -593,6 +593,14 @@
     {"id": "crawfish", "name": "Crawfish", "classes": ["shellfish", "animal_product"]},
     {"id": "cream", "name": "Cream", "classes": ["dairy", "animal_product"]},
     {"id": "cream_cheese", "name": "Cream cheese", "classes": ["dairy", "animal_product"]},
+    {
+      "id": "cream_gravy",
+      "name": "Cream gravy",
+      "classes": ["gluten", "dairy", "animal_product"],
+      "base": true,
+      "mayContain": ["soy", "poultry"],
+      "notes": "White or country gravy: pan drippings, flour and milk (Brown Eyed Baker; Cooksinfo). Kitchens that use a mix bring soy and chicken: Pioneer Country Gravy Mix lists soy flour, chicken fat and chicken (see sausage_gravy). With sausage it is sausage_gravy."
+    },
     {"id": "crema", "name": "Crema", "classes": ["dairy", "animal_product"], "notes": "Mexican crema."},
     {"id": "creme_fraiche", "name": "Crème fraîche", "classes": ["dairy", "animal_product"]},
     {"id": "crepe", "name": "Crêpe", "classes": ["gluten", "dairy", "egg", "animal_product"], "equipment": ["griddle"], "notes": "Crêpe batter: flour, milk, egg."},
@@ -1009,10 +1017,22 @@
       "notes": "Fried tofu pouch simmered in soy sauce, mirin and sugar. Some food-service pouches are seasoned with bonito dashi (Minami Sangyo's frozen Banrai seasoned fried bean curd: 'only natural dashi from bonito and seaweed', JETRO export sheet); retail packs such as Misuzu list none. Fish is a may-contain."
     },
     {
+      "id": "injeolmi",
+      "name": "Injeolmi",
+      "classes": ["soy"],
+      "notes": "Glutinous rice cake rolled in roasted soybean powder (konggaru); no wheat (Maangchi; Korean Bapsang). The bingsu topping."
+    },
+    {
       "id": "injera",
       "name": "Injera",
       "classes": ["gluten"],
       "notes": "Teff flatbread; most US restaurants blend in wheat or barley flour."
+    },
+    {
+      "id": "instant_ramyeon",
+      "name": "Instant ramyeon",
+      "classes": ["gluten", "soy"],
+      "notes": "Korean instant noodles (Shin Ramyun and the like): fried wheat noodles with soy lecithin, and a soup packet with hydrolyzed soy protein; labels declare wheat and soy (Open Food Facts; Walmart listing). Budae jjigae uses them."
     },
     {"id": "irish_cream", "name": "Irish cream", "classes": ["dairy", "alcohol", "animal_product"]},
     {
@@ -1237,6 +1257,12 @@
       "base": true,
       "mayContain": ["gluten"],
       "notes": "US white and awase misos are rice and soybeans; barley (mugi) miso and some instant miso soups add barley or wheat, so gluten is a may-contain. Added ethanol in some brands is not counted as alcohol (see halal note)."
+    },
+    {
+      "id": "misugaru",
+      "name": "Misugaru",
+      "classes": ["gluten", "soy"],
+      "notes": "Roasted multigrain powder: rice, barley, soybeans and other grains. Sprinkled on bingsu."
     },
     {"id": "mitmita", "name": "Mitmita", "classes": []},
     {"id": "mochi", "name": "Mochi", "classes": []},

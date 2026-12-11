@@ -74,7 +74,7 @@ VOCAB_SHAPES = {
         "version": int,
         "rules": [{"id": str, "match": {"?cuisines": [str], "?courses": [str], "?formats": [str],
                                         "?ingredientsAny": [str], "?nameKeywords": [str], "?exceptions": [str]},
-                   "require": [[str, ...], ...], "why": str}, ...],
+                   "?noAbsentCheck": bool, "require": [[str, ...], ...], "why": str}, ...],
         "equipmentRules": [{"id": str, "?nameKeywords": [str], "?exceptions": [str],
                             "shares": [str], "?sharesByCuisine": {str: [str, ...]}, "why": str}],
         "ingredientRules": [{"id": str, "why": str, "classes": [str, ...],
@@ -312,11 +312,12 @@ def hits(text, word, exceptions=()):
 # ---------------------------------------------------------------- derived statuses
 
 
-def account_hint(i):
+def account_hint(i, absent_ok=True):
     """The dish fields that can account for ingredient i in a hidden-rule group, from the same data the checks use:
-    sometimes and absentChecked always; mayContain only for classes it may hold (not NAMED_ONLY)."""
+    sometimes always; absentChecked unless the rule says noAbsentCheck; mayContain only for classes it may hold (not
+    NAMED_ONLY)."""
     k = set(INGS.get(i, {}).get("classes", [])) - {"animal_product"}
-    ways = ["sometimes", "absentChecked"]
+    ways = ["sometimes", "absentChecked"] if absent_ok else ["sometimes"]
     if k and not k & NAMED_ONLY:
         ways.append(f"mayContain {', '.join(sorted(k))}")
     return " or ".join(ways)
@@ -802,23 +803,26 @@ def check_dish(d, cuisine, ship, err, ledger):
     # hidden-ingredient rules. A group passes when the dish lists one of its ids, or when each id is accounted for:
     # in absentChecked or sometimes, or every class it carries (animal_product aside) is in the fixed ingredients,
     # the sometimes ingredients or the dish's mayContain. An id with no classes (vegetable_oil) is covered only by
-    # listing it, checking it absent or naming it in sometimes. Ingredient-level mayContain folds and cuisine defaults
-    # do not count, so a stock's fold never excuses leaving out soy sauce. A sometimes id is never "listed": the
-    # group's other ids must still be accounted for.
+    # listing it, checking it absent or naming it in sometimes. A rule with noAbsentCheck names ingredients that
+    # define the dish, so absentChecked accounts for none of its ids: a kitchen that leaves one out makes a variant,
+    # which goes in sometimes. Ingredient-level mayContain folds and cuisine defaults do not count, so a stock's fold
+    # never excuses leaving out soy sauce. A sometimes id is never "listed": the group's other ids must still be
+    # accounted for.
     names = [x for w, x in texts if w != "blurb"]
     covered = classes_of(fixed) | classes_of(so) | set(mc)
 
-    def accounted(i):
+    def accounted(i, absent_ok):
         k = set(INGS.get(i, {}).get("classes", []))
         k = k - {"animal_product"} or k
-        return i in ab or i in so or (k and k <= covered)
+        return (absent_ok and i in ab) or i in so or (k and k <= covered)
     for r in RULES:
         if not rule_matches(r["match"], d, names, ings, cu_list):
             continue
+        absent_ok = not r.get("noAbsentCheck")
         for g in r["require"]:
-            if set(g) & set(ings) or all(accounted(i) for i in g):
+            if set(g) & set(ings) or all(accounted(i, absent_ok) for i in g):
                 continue
-            fixes = "; ".join(f"{i}: {account_hint(i)}" for i in g if not accounted(i))
+            fixes = "; ".join(f"{i}: {account_hint(i, absent_ok)}" for i in g if not accounted(i, absent_ok))
             err(f"hidden:{r['id']}", f"list one of {', '.join(g)}; otherwise account for each ({fixes}) ({r['why']})")
     # cuisine ids (hidden-ingredients.json cuisineIds): in these cuisines the kitchen's own product replaces the generic
     # record, which lacks classes that product carries
@@ -1911,6 +1915,13 @@ BAD = [
     # absentChecked satisfies a hidden-rule group only when it holds every id in the group
     ("hidden:soup_stock", _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]),
                                 _set(["absentChecked"], SOUP_IDS[1:]))),
+    # a noAbsentCheck rule: checking every id absent does not pass it
+    ("hidden:gazpacho", _many(_set(["aliases"], ["gazpacho"]), _set(["absentChecked"], ["baguette", "white_bread"]))),
+    ("hidden:pho", _many(_set(["aliases"], ["veggie pho"]), _set(["absentChecked"], [
+        "beef_bone_broth", "chicken_stock", "asian_chicken_stock", "chinese_house_stock", "fish_sauce"]))),
+    ("hidden:bingsu_injeolmi", _set(["aliases"], ["patbingsu"])),
+    ("hidden:chicken_fried_sawmill", _many(_set(["aliases"], ["chicken fried steak"]),
+                                           lambda d: d["ingredients"].append("cream_gravy"))),
     ("hidden:caesar", _set(["aliases"], ["caesar bowl"])),
     ("hidden:pancakes", _set(["aliases"], ["pancake bowl"])),
     ("hidden:sandwich_spread", _set(["aliases"], ["veggie sandwich"])),
@@ -3379,6 +3390,8 @@ def self_test():
         failures.append(f"hidden-rule message for a named class: {lines}")
     if account_hint("butter") != "sometimes or absentChecked or mayContain dairy":
         failures.append(f"hidden-rule hint for butter: {account_hint('butter')!r}")
+    if account_hint("butter", absent_ok=False) != "sometimes or mayContain dairy":
+        failures.append(f"noAbsentCheck hint for butter: {account_hint('butter', absent_ok=False)!r}")
     # malformed values report errors, never crash
     for key in sorted(GOOD):
         for junk in (None, 5, "x", [["x"]], {"a": 1}, [None]):

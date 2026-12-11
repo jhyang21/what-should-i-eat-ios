@@ -677,7 +677,7 @@
    "ingredients": [
     "spam",
     "hot_dog",
-    "wheat_noodle",
+    "instant_ramyeon",
     "beef_bouillon",
     "kimchi",
     "tofu",
@@ -1770,7 +1770,7 @@
     "adzuki_bean",
     "sugar",
     "condensed_milk",
-    "tteok",
+    "injeolmi",
     "mochi",
     "ice_cream",
     "strawberry"
@@ -1809,7 +1809,8 @@
    },
    "sometimes": [
     "peanut",
-    "vanilla_extract"
+    "vanilla_extract",
+    "misugaru"
    ],
    "crossContactChecked": {
     "scoop_well": [

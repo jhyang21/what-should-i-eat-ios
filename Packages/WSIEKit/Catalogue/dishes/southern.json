@@ -1355,8 +1355,7 @@
     "saucy"
    ],
    "proteins": [
-    "beef",
-    "pork"
+    "beef"
    ],
    "seasons": {},
    "popularity": 0.7,
@@ -1367,7 +1366,7 @@
     "buttermilk",
     "egg",
     "vegetable_oil",
-    "sausage_gravy",
+    "cream_gravy",
     "butter",
     "black_pepper",
     "salt"
@@ -1404,7 +1403,8 @@
     "panel": null
    },
    "sometimes": [
-    "peanut_oil"
+    "peanut_oil",
+    "sausage_gravy"
    ]
   },
   {
