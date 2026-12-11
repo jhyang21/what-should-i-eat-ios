@@ -1308,9 +1308,11 @@
    "sometimes": [
     "egg"
    ],
-   "crossContactChecked": [
-    "griddle"
-   ]
+   "crossContactChecked": {
+    "griddle": [
+     "egg"
+    ]
+   }
   },
   {
    "id": "goi-cuon",

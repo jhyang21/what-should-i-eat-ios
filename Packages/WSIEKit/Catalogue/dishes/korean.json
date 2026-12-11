@@ -1436,9 +1436,11 @@
    "sometimes": [
     "anchovy_broth"
    ],
-   "crossContactChecked": [
-    "griddle"
-   ]
+   "crossContactChecked": {
+    "griddle": [
+     "egg"
+    ]
+   }
   },
   {
    "id": "mandu",
@@ -1806,9 +1808,13 @@
    "sometimes": [
     "peanut"
    ],
-   "crossContactChecked": [
-    "scoop_well"
-   ]
+   "crossContactChecked": {
+    "scoop_well": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   }
   },
   {
    "id": "hobakjuk",

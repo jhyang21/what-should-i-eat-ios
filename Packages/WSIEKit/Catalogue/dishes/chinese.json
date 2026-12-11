@@ -1593,9 +1593,14 @@
    "sometimes": [
     "shaoxing_wine"
    ],
-   "crossContactChecked": [
-    "steamer"
-   ]
+   "crossContactChecked": {
+    "steamer": [
+     "shellfish",
+     "meat",
+     "poultry",
+     "pork"
+    ]
+   }
   },
   {
    "id": "char-siu-bao",
@@ -2360,9 +2365,13 @@
     "allergenReview": null,
     "panel": null
    },
-   "crossContactChecked": [
-    "bakery_case"
-   ]
+   "crossContactChecked": {
+    "bakery_case": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   }
   },
   {
    "id": "tanghulu",

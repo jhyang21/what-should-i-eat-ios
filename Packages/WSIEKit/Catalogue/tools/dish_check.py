@@ -807,8 +807,9 @@ def check_dish(d, cuisine, ship, err, ledger):
     # equipment rules (hidden-ingredients.json equipmentRules). A dish states the shared equipment it is cooked on in
     # equipment, or inherits it from an ingredient's equipment fact (bara -> fryer). It carries every class the rule
     # says that equipment shares (in its recipe or in crossContact), and states anything else it cooks in
-    # crossContact, or names the rule in crossContactChecked once a reviewer found nothing to add. Name keywords stay as
-    # a cross-check: a rule they hit must be among the dish's equipment.
+    # crossContact, or names the rule in crossContactChecked, with the classes it cleared, once a reviewer found nothing
+    # to add. The cleared classes must equal the rule's current shares, so widening a rule reopens every check mark.
+    # Name keywords stay as a cross-check: a rule they hit must be among the dish's equipment.
     eq = d.get("equipment", [])
     if not str_list(eq) or len(set(eq)) != len(eq):
         err("equipment", "equipment must be a list of equipment rule ids without repeats")
@@ -820,10 +821,10 @@ def check_dish(d, cuisine, ship, err, ledger):
         elif x in inherited:
             err("equipment", f"{x!r} comes from the ingredient {inherited[x]}; remove it here")
     used = set(eq) | set(inherited)
-    cx = d.get("crossContactChecked", [])
-    if not str_list(cx) or len(set(cx)) != len(cx):
-        err("cross-contact-checked", "crossContactChecked must be a list of equipment rule ids without repeats")
-        cx = []
+    cx = d.get("crossContactChecked", {})
+    if not isinstance(cx, dict) or not all(str_list(v) for v in cx.values()):
+        err("cross-contact-checked", "crossContactChecked must map each equipment rule id to the classes it cleared")
+        cx = {}
     for x in cx:
         if x not in EQUIPMENT_IDS:
             err("cross-contact-checked", f"unknown equipment rule {x!r}")
@@ -839,13 +840,18 @@ def check_dish(d, cuisine, ship, err, ledger):
         if hit and not cc and q["id"] not in cx:
             err(f"equipment:{q['id']}", f"set crossContact for what else the {q['id']} cooks, or put {q['id']!r} in "
                 f"crossContactChecked when the dish already carries it all ({q['why']})")
-        elif q["id"] in cx and not hit:
-            err("cross-contact-checked", f"{q['id']!r} is not in this dish's equipment; remove it")
-        elif q["id"] in cx and set(shares) & set(cc):
-            # crossContactChecked says the recipe already carries all the equipment shares; a shared class held only as
-            # crossContact says the equipment is shared, which a typical kitchen's equipment is
-            err("cross-contact-checked", f"{q['id']!r} is checked, yet crossContact holds "
-                f"{', '.join(sorted(set(shares) & set(cc)))}, which the {q['id']} shares; remove the check mark")
+        elif q["id"] in cx:
+            if not hit:
+                err("cross-contact-checked", f"{q['id']!r} is not in this dish's equipment; remove it")
+            elif set(shares) & set(cc):
+                # crossContactChecked says the recipe already carries all the equipment shares; a shared class held
+                # only as crossContact says the equipment is shared, which a typical kitchen's equipment is
+                err("cross-contact-checked", f"{q['id']!r} is checked, yet crossContact holds "
+                    f"{', '.join(sorted(set(shares) & set(cc)))}, which the {q['id']} shares; remove the check mark")
+            elif cx[q["id"]] != shares:
+                err("cross-contact-checked", f"the {q['id']} check mark clears {json.dumps(cx[q['id']])}, but the rule "
+                    f"shares {json.dumps(shares)} for this dish's cuisines; check the dish against the rule again and "
+                    f"write {json.dumps(shares)}")
 
     # composites: a name that says a base ingredient (sauce, stock, dough, fat) lists it, unless the dish already
     # carries every class the composite brings, its own mayContain included
@@ -1690,9 +1696,10 @@ GOOD = {
     "imageKey": "dish/veggie-test-bowl", "blurb": "Rice, black beans and avocado with lime",
     "review": {"status": "draft", "commit": None, "fingerprint": None, "allergenReview": None, "panel": None},
 }
-# what a good fryer dish adds to crossContact: the fryer's shares that GOOD's own ingredients do not contain
-FRYER_SHARES = [c for c in rule_shares(next(q for q in EQUIPMENT if q["id"] == "fryer"), GOOD["cuisines"])
-                if c not in classes_of(GOOD["ingredients"])]
+# every class the fryer shares for GOOD's cuisines, which a fryer check mark must name; and what a good fryer dish adds
+# to crossContact: the shares that GOOD's own ingredients do not contain
+FRYER_ALL = rule_shares(next(q for q in EQUIPMENT if q["id"] == "fryer"), GOOD["cuisines"])
+FRYER_SHARES = [c for c in FRYER_ALL if c not in classes_of(GOOD["ingredients"])]
 # a fried ingredient a kitchen buys already cooked, so it carries no equipment fact (fried_shallots)
 FRIED_NO_FACT = next(i for i in sorted(INGS) if i.startswith("fried_") and not INGS[i].get("equipment"))
 
@@ -1711,6 +1718,13 @@ def _many(*fs):
         for g in fs:
             g(d)
     return f
+
+
+def _fried_checked(cleared):
+    """A fried dish whose recipe carries every class the fryer shares, with a fryer check mark that clears cleared."""
+    return _many(_set(["name"], "Fried test bowl"), _set(["crossContactChecked"], {"fryer": cleared}),
+                 _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]),
+                 _set(["sometimes"], ["tempura_batter", "shrimp", "cod", "tofu", "chicken", "pork", "steak"]))
 
 
 TWO_SOURCES = ["A Place, Austin, TX: https://a.example/menu", "B Place, Denver, CO: https://b.example/menu"]
@@ -1788,14 +1802,17 @@ BAD = [
     ("equipment:fryer", _many(_set(["name"], "Fried veggie bowl"), _set(["equipment"], ["fryer"]),
                               _set(["crossContact"], ["shellfish"]),
                               _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]))),
-    ("cross-contact-checked", _set(["crossContactChecked"], ["griddle"])),
     # a check mark and a shared class in crossContact contradict each other
     ("cross-contact-checked", _many(_set(["name"], "Fried test bowl"),
-                                    _set(["crossContactChecked"], ["fryer"]), _set(["crossContact"], ["fish"]),
+                                    _set(["crossContactChecked"], {"fryer": FRYER_ALL}), _set(["crossContact"], ["fish"]),
                                     _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]),
                                     _set(["sometimes"], ["tempura_batter", "shrimp"]))),
-    ("cross-contact-checked", _set(["crossContactChecked"], ["fryer"])),  # the dish does not match the fryer rule
-    ("cross-contact-checked", _set(["crossContactChecked"], "fryer")),
+    ("cross-contact-checked", _set(["crossContactChecked"], {"fryer": FRYER_ALL})),  # the dish does not match the fryer rule
+    ("cross-contact-checked", _set(["crossContactChecked"], {"unicorn_oven": []})),
+    ("cross-contact-checked", _set(["crossContactChecked"], ["fryer"])),  # a bare rule id names no classes
+    ("cross-contact-checked", _set(["crossContactChecked"], {"fryer": "gluten"})),
+    # a check mark that clears fewer classes than the rule shares now (the rule widened after the review) is stale
+    ("cross-contact-checked", _fried_checked(FRYER_ALL[:-1])),
     # composite: a name that says a base ingredient must list it, unless the dish already carries all its classes
     ("composite", _set(["name"], "Veggie bowl with mojo")),
     ("composite", _set(["name"], "Veggie bowl with sofrito")),  # no classes to carry, so only listing it clears the name
@@ -2033,9 +2050,7 @@ GOOD_EXTRA = {
     "fryer_inherited": _many(lambda d: d["ingredients"].append("bara"),
                              _set(["crossContact"], [c for c in FRYER_SHARES if c != "gluten"])),
     # the recipe already carries every class the fryer shares, so a reviewer checks the rule instead
-    "fryer_checked": _many(_set(["name"], "Fried test bowl"), _set(["crossContactChecked"], ["fryer"]),
-                           _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]),
-                           _set(["sometimes"], ["tempura_batter", "shrimp", "cod", "tofu", "chicken", "pork", "steak"])),
+    "fryer_checked": _fried_checked(FRYER_ALL),
     "fryer_exception": _many(_set(["name"], "Stir fried veggie bowl"), _set(["equipment"], ["wok"]),
                              _set(["crossContact"], [c for c in next(q for q in EQUIPMENT if q["id"] == "wok")["shares"]
                                                      if c not in classes_of(GOOD["ingredients"])])),

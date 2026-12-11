@@ -500,9 +500,14 @@
     "allergenReview": null,
     "panel": null
    },
-   "crossContactChecked": [
-    "sushi_bar"
-   ]
+   "crossContactChecked": {
+    "sushi_bar": [
+     "dairy",
+     "egg",
+     "fish",
+     "shellfish"
+    ]
+   }
   },
   {
    "id": "tonkotsu-ramen",

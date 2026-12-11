@@ -1009,9 +1009,13 @@
     "allergenReview": null,
     "panel": null
    },
-   "crossContactChecked": [
-    "blender"
-   ]
+   "crossContactChecked": {
+    "blender": [
+     "gluten",
+     "peanut",
+     "soy"
+    ]
+   }
   },
   {
    "id": "oatmeal",

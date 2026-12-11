@@ -182,9 +182,11 @@
     "allergenReview": null,
     "panel": null
    },
-   "crossContactChecked": [
-    "griddle"
-   ]
+   "crossContactChecked": {
+    "griddle": [
+     "egg"
+    ]
+   }
   },
   {
    "id": "patatas-bravas",
