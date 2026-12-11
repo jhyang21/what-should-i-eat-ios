@@ -5,8 +5,16 @@ gates (owner direction 2026-12-11), so this list is plain backlog: anyone may an
 edit the record and delete the item. Kitchen practice (which fat, which stock, which brand of base) is out of scope
 by the same direction; the standing line "typical recipe; confirm with the restaurant" covers it.
 
+## Checks
+
+- A wrong class on an ingredient record passes every check, and every dish claim follows it: `NAME_CLASSES` in
+  `tools/dish_check.py` guards only stocks, breads, batters and a few animals, so `parmesan` without `dairy` would
+  fail only where a dish name holds a sentinel word (blind review 2026-12-11, G1). Needs a per-record class check.
+
 ## Records
 
+- Over-blocks with no safety effect (blind review 2026-12-11): `sorbet` carries dairy and egg, `bagel` sesame,
+  `maltose` and `papadum` gluten, `plant_based_burger` gluten. Narrow each when a US label read shows it.
 - `baguette`: egg may-contain? Some bakery baguettes get an egg wash; the record carries gluten and soy only.
 - `tater_tots`: the foodservice spec sheets and retail label read list no milk or egg; the record still carries
   dairy and egg may-contains. Drop them?

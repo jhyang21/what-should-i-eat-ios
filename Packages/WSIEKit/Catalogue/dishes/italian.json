@@ -868,11 +868,14 @@
    "adaptable": [],
    "absentChecked": [
     "white_wine",
-    "red_wine"
+    "red_wine",
+    "anchovy"
    ],
    "claims": [
+    "vegetarian",
     "egg_free",
     "soy_free",
+    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
@@ -895,10 +898,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "sometimes": [
-    "anchovy"
-   ]
+   }
   },
   {
    "id": "linguine-alle-vongole",
@@ -1025,7 +1025,7 @@
     "parmesan",
     "white_wine",
     "onion",
-    "chicken_stock",
+    "vegetable_stock",
     "olive_oil",
     "parsley"
    ],
@@ -1033,13 +1033,18 @@
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock"
+   ],
    "claims": [
+    "vegetarian",
     "egg_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "kosher"
    ],
    "search": {
     "term": "mushroom risotto",

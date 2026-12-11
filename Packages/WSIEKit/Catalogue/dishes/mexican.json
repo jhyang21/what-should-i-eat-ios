@@ -602,8 +602,7 @@
     "refried_beans",
     "cheddar",
     "monterey_jack",
-    "white_rice",
-    "chicken_bouillon",
+    "mexican_rice",
     "tomato",
     "onion",
     "salsa",
@@ -624,9 +623,12 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
+    "soy_free",
     "sesame_free",
     "nut_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "bean and cheese burrito",
@@ -954,7 +956,6 @@
    "ingredients": [
     "tortilla_chips",
     "salsa",
-    "chicken_bouillon",
     "onion",
     "egg",
     "vegetable_oil",
@@ -967,14 +968,28 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "beef"
+    "beef",
+    "meat",
+    "gluten",
+    "soy",
+    "poultry",
+    "pork"
    ],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_bouillon",
+    "lard",
+    "enchilada_sauce",
+    "chicken_stock",
+    "asian_chicken_stock"
+   ],
    "claims": [
+    "vegetarian",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "chilaquiles",
@@ -992,10 +1007,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "sometimes": [
-    "lard"
-   ]
+   }
   },
   {
    "id": "huevos-rancheros",
@@ -1041,7 +1053,6 @@
     "refried_beans",
     "pinto_bean",
     "salsa",
-    "chicken_bouillon",
     "queso_fresco",
     "avocado",
     "cilantro"
@@ -1052,18 +1063,27 @@
     "shellfish",
     "beef",
     "meat",
-    "pork"
+    "pork",
+    "gluten",
+    "soy",
+    "poultry"
    ],
    "equipment": [
     "fryer",
     "plancha"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_bouillon",
+    "tomato_bouillon",
+    "mexican_rice"
+   ],
    "claims": [
+    "vegetarian",
     "sesame_free",
     "nut_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "huevos rancheros",
@@ -1129,12 +1149,8 @@
     "tomato",
     "onion",
     "garlic",
-    "chicken_bouillon",
     "mexican_rice",
     "refried_beans"
-   ],
-   "sometimes": [
-    "ground_beef"
    ],
    "mayContain": [],
    "crossContact": [
@@ -1143,11 +1159,16 @@
    ],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_bouillon"
+   ],
    "claims": [
+    "vegetarian",
+    "soy_free",
     "sesame_free",
     "nut_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "chiles rellenos",
@@ -1219,16 +1240,14 @@
     "mexican_rice",
     "refried_beans"
    ],
-   "sometimes": [
-    "worcestershire"
-   ],
    "mayContain": [],
    "crossContact": [
     "shellfish",
     "egg",
     "beef",
     "meat",
-    "pork"
+    "pork",
+    "fish"
    ],
    "equipment": [
     "plancha"
@@ -1236,6 +1255,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
     "sesame_free",
     "nut_free",
     "halal",

@@ -710,7 +710,7 @@
     },
     {
       "id": "fries_tallow",
-      "why": "Some fries and hash browns are fried in beef tallow, or coated with natural beef flavoring made from wheat and milk (not vegetarian). Which fat or flavor a chain uses is restaurant_dependent: checking it absent is a judgment and never needs a source (owner direction 2026-12-11; reviews/findings.json rejectionReasons). The flavor's wheat and milk stay as the french_fries record's may-contains.",
+      "why": "Some fries and hash browns are fried in beef tallow, or coated with natural beef flavoring made from wheat and milk (not vegetarian). Which fat or flavor a chain uses is restaurant_dependent: checking it absent is a judgment and never needs a source (owner direction 2026-12-11; reviews/findings.json rejectionReasons). Its milk is that chain's practice too; the french_fries record keeps gluten for wheat-coated fries (lead ruling 2026-12-11).",
       "match": {"nameKeywords": ["fries", "french fries", "frites", "poutine", "fish and chips", "hash brown", "hashbrowns"]},
       "require": [["beef_tallow", "beef_flavoring"]]
     },

@@ -570,10 +570,19 @@
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "tuna",
+    "imitation_crab"
+   ],
    "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "macaroni salad",
@@ -591,11 +600,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "sometimes": [
-    "tuna",
-    "imitation_crab"
-   ]
+   }
   },
   {
    "id": "malasadas",

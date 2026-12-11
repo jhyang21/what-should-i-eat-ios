@@ -2374,8 +2374,10 @@ GOOD_EXTRA = {
     # cold soup may sit below temp 3 when its name says so
     "cold_soup": _many(_set(["format"], "soup"), _set(["name"], "Chilled veggie soup"), _set(["attr", "temp"], 0),
                        _set(["absentChecked"], SOUP_IDS)),
-    # hidden-rule exception: "pancake" inside "scallion pancake" does not trigger the pancakes rule
-    "scallion_pancake": _set(["aliases"], ["scallion pancake bowl"]),
+    # hidden-rule exception: "pancake" inside "scallion pancake" does not trigger the pancakes rule (the wheat dough
+    # answers the pancake sentinel, which asks only for gluten)
+    "scallion_pancake": _many(_set(["aliases"], ["scallion pancake bowl"]),
+                              _set(["ingredients"], GOOD["ingredients"] + ["wheat_flour"])),
     # a hot dessert served over ice cream is not judged frozen
     "a_la_mode": _many(_set(["course"], "dessert"), _set(["name"], "Veggie bowl a la mode"),
                        _set(["absentChecked"], ["vanilla_extract"]), lambda d: d["ingredients"].append("ice_cream")),

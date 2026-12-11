@@ -135,8 +135,7 @@
     "cabbage",
     "carrot",
     "white_vinegar",
-    "salsa",
-    "chicken_bouillon"
+    "salsa"
    ],
    "mayContain": [],
    "crossContact": [
@@ -145,13 +144,16 @@
     "fish",
     "beef",
     "meat",
-    "pork"
+    "pork",
+    "gluten"
    ],
    "equipment": [
     "plancha"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_bouillon"
+   ],
    "search": {
     "term": "pupusas",
     "alt": [
@@ -171,9 +173,12 @@
     "panel": null
    },
    "claims": [
+    "vegetarian",
+    "soy_free",
     "sesame_free",
     "nut_free",
-    "halal"
+    "halal",
+    "kosher"
    ]
   },
   {

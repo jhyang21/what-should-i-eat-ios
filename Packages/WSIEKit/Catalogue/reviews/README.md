@@ -87,7 +87,8 @@ A dish's `review` is `{status, commit, fingerprint, allergenReview, panel}`. A d
 2. an `allergen` review covers it at its current fingerprint and none of its findings is open.
 
 The data panel and a second allergen round are not approval conditions (owner direction 2026-12-11); the panel stays a
-tool the editor may run. `python -I tools/dish_check.py --approve <id>` refuses unless both hold and every vocabulary file and the dish's
+tool the editor may run. No human review is a condition either: the allergen review a dish rests on is a model's
+audit of the obvious facts, and the user confirms with the restaurant (same direction). `python -I tools/dish_check.py --approve <id>` refuses unless both hold and every vocabulary file and the dish's
 record (its review aside) equal `HEAD`. It then writes `approved`, the `HEAD` commit, the fingerprint and the review
 it rests on, with `panel` null. It approves one dish per call; there is no bulk approval.
 

@@ -1429,7 +1429,8 @@
     "cilantro"
    ],
    "mayContain": [
-    "egg"
+    "egg",
+    "animal_product"
    ],
    "crossContact": [
     "shellfish",
@@ -1437,7 +1438,8 @@
     "meat",
     "poultry",
     "pork",
-    "beef"
+    "beef",
+    "fish"
    ],
    "equipment": [
     "fryer"
@@ -1446,9 +1448,11 @@
    "absentChecked": [
     "oyster_sauce",
     "shrimp_paste",
-    "nam_prik_pao"
+    "nam_prik_pao",
+    "fish_sauce"
    ],
    "claims": [
+    "vegetarian",
     "sesame_free",
     "halal",
     "kosher"
@@ -1469,10 +1473,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "sometimes": [
-    "fish_sauce"
-   ]
+   }
   },
   {
    "id": "crying-tiger",

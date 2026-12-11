@@ -77,9 +77,15 @@ jobs:
           python3 -B -I tools/dish_check.py --self-test
           python3 -B tools/panel.py --self-test --require-xlsx
           python3 -B tools/allergen.py --self-test
+          python3 -B -I tools/obvious_check.py --self-test
 
       - name: Lint and coverage of every dish file
         run: python3 -B -I tools/dish_check.py --coverage dishes
+
+      # A second guard, apart from dish_check.py: names, proteins and claims only
+      - name: Obvious facts
+        if: ${{ !cancelled() }}  # speaks even when lint failed: it is a separate guard
+        run: python3 -B -I tools/obvious_check.py dishes
 
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).

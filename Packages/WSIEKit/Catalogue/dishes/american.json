@@ -1620,7 +1620,6 @@
     "tomato",
     "onion",
     "cream",
-    "chicken_stock",
     "roux",
     "basil",
     "salt",
@@ -1630,13 +1629,17 @@
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock"
+   ],
    "claims": [
+    "vegetarian",
     "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "grilled cheese",
@@ -2137,8 +2140,10 @@
     "soy",
     "poultry",
     "pork",
+    "dairy",
     "meat",
-    "beef"
+    "beef",
+    "animal_product"
    ],
    "equipment": [],
    "adaptable": [],
@@ -2148,6 +2153,7 @@
    ],
    "claims": [
     "vegetarian",
+    "vegan",
     "sesame_free",
     "halal",
     "kosher"

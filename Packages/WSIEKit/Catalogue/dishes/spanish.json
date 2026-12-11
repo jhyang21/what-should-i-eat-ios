@@ -327,15 +327,15 @@
     "olive_oil",
     "garlic"
    ],
-   "sometimes": [
-    "serrano_ham",
-    "anchovy"
-   ],
    "mayContain": [],
    "crossContact": [
     "shellfish",
     "egg",
-    "beef"
+    "beef",
+    "animal_product",
+    "meat",
+    "fish",
+    "pork"
    ],
    "equipment": [
     "plancha"
@@ -343,9 +343,13 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
+    "vegan",
     "dairy_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "pan con tomate",
@@ -668,9 +672,6 @@
    ],
    "sometimes": [
     "egg",
-    "serrano_ham",
-    "shrimp",
-    "worcestershire",
     "white_bread",
     "almond"
    ],
@@ -696,10 +697,18 @@
     "dashi_scratch",
     "clam_juice",
     "white_wine",
-    "red_wine"
+    "red_wine",
+    "pork_stock",
+    "shellfish_stock",
+    "worcestershire"
    ],
    "claims": [
-    "sesame_free"
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "gazpacho",

@@ -1130,15 +1130,23 @@
    "crossContact": [
     "soy",
     "poultry",
-    "beef"
+    "beef",
+    "meat",
+    "shellfish",
+    "pork"
    ],
    "equipment": [
     "fryer"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard",
+    "bacon_fat"
+   ],
    "claims": [
-    "sesame_free"
+    "sesame_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "fried green tomatoes",
@@ -1157,9 +1165,7 @@
     "panel": null
    },
    "sometimes": [
-    "lard",
-    "peanut_oil",
-    "shrimp"
+    "peanut_oil"
    ]
   },
   {
