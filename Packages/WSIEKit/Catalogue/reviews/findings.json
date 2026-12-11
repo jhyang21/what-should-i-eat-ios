@@ -1947,6 +1947,1895 @@
     }
    ],
    "note": "Allergen round a1, vietnamese: reviewer prompt 018e4ff98bfc; return file reviews/allergen/a1/returns/vietnamese.json."
+  },
+  {
+   "id": "blind-2026-12-11",
+   "kind": "allergen",
+   "date": "2026-12-11",
+   "by": "blind reviewer (opus), obvious-facts audit",
+   "dishes": [
+    {
+     "dish": "acai-bowl",
+     "fingerprint": "8236e7ce83cf34c83f124bef884fc3b57737365f57ab5038a979aa4016cc9bdf"
+    },
+    {
+     "dish": "aceitunas-alinadas",
+     "fingerprint": "9064ee5055b0254fb90de55ea70e0f4a25701ae05a37f2146aff357c8d9c7a13"
+    },
+    {
+     "dish": "ackee-and-saltfish",
+     "fingerprint": "5d4e8866bcd9f604c1036d256bd92fcf51f54267ff3b1bf6a88d62b6cf41ed44"
+    },
+    {
+     "dish": "agedashi-tofu",
+     "fingerprint": "30416052c351a2fe83face8bd9db615517b72e133836e02f7e68dd77986da213"
+    },
+    {
+     "dish": "agua-fresca",
+     "fingerprint": "2501e1da5b499f2bb645331685e70cac6a0ed7b4ca203fe801f767097807079e"
+    },
+    {
+     "dish": "aji-de-gallina",
+     "fingerprint": "e9863a3dc6800e37c1b184a899a4e084fc6037d254d3280a7049ede3be9ac491"
+    },
+    {
+     "dish": "alfajores",
+     "fingerprint": "a63228222f62c82c35d547fada49eb0b72916028e756a2d6dca3dc8610b9176c"
+    },
+    {
+     "dish": "aloo-gobi",
+     "fingerprint": "5d7dcbc4ae854e5d4f70f23de20c2c7ff554c47bf6e0aeadd830db64a5b87987"
+    },
+    {
+     "dish": "aloo-paratha",
+     "fingerprint": "3fb98856fd0e407234cb252583bddb44835ce68a3a70b27082f37ab5d99dda41"
+    },
+    {
+     "dish": "anticuchos",
+     "fingerprint": "f27af18a4614aa82a19fd358555bcd5477037e47b03440ae8b3e731b3166e8c0"
+    },
+    {
+     "dish": "aperol-spritz",
+     "fingerprint": "3d466eed5bc82ee138a94f3e7e4e6726697f03b7c3ff55756450594d64dd10c1"
+    },
+    {
+     "dish": "apple-pie",
+     "fingerprint": "e432d5a9b693de62a42f61cd1bdc3fd00a9c01227dfb82e1b38a665f44317536"
+    },
+    {
+     "dish": "arancini",
+     "fingerprint": "7ef9ce0d81c125f2b317a7551c8c31fe183412c888846aa81fa89bfffac86c47"
+    },
+    {
+     "dish": "avgolemono-soup",
+     "fingerprint": "a3e3a6eca7bd66748068047228d1e52f816a96a8d301633ebbbb05f81a8639d4"
+    },
+    {
+     "dish": "avocado-roll",
+     "fingerprint": "03f92708b4e3e5680d8241bdcfb2579b8b55f579a9831562445bdb59091fd15e"
+    },
+    {
+     "dish": "avocado-toast",
+     "fingerprint": "b40e344e6c4d55dceffa2213dcdc46743814121d8668f0b7b5825f5e3636750a"
+    },
+    {
+     "dish": "baba-ghanoush",
+     "fingerprint": "bcf673848ce117dc48bc62f89f53547b8bf497f140169a815e925dd5c482ecf3"
+    },
+    {
+     "dish": "bacon-egg-and-cheese",
+     "fingerprint": "37e90e5e65fbf12756a20a3eb306b4d7bf570ea7fe2fd4424a8fb29a92cb976d"
+    },
+    {
+     "dish": "bagel-cream-cheese",
+     "fingerprint": "1af821539966b6f8fc03237ca6649efcc592401af9d1f3694def50e6132ca6c6"
+    },
+    {
+     "dish": "baingan-bharta",
+     "fingerprint": "3c27fc77787a0bed225d627fe20519f67aa4ce4435a9813846775b8334a6d6ac"
+    },
+    {
+     "dish": "baklava",
+     "fingerprint": "01e3412b97c0fb03f50cf279afc148d13f640cbb0c5ef75088d0c3f2a5da56f0"
+    },
+    {
+     "dish": "banana-pudding",
+     "fingerprint": "de5befe8354a844b71983cf1090022e91f6571f09f7581ca5525ea9b43bc520c"
+    },
+    {
+     "dish": "bananas-foster",
+     "fingerprint": "38b643b95f64a7a32847b5fdb8e0d83f8a63f3be736297d1ec54c22d406038a7"
+    },
+    {
+     "dish": "banh-flan",
+     "fingerprint": "3cc1e3e700132cf753ce65c046d37c5ca6929cee5d4dd9b53611788fae54d599"
+    },
+    {
+     "dish": "banh-mi-thit",
+     "fingerprint": "31446f0822aff0c5f914103bfcd21f2fd550ae6cae012919ead5afc041228091"
+    },
+    {
+     "dish": "banh-xeo",
+     "fingerprint": "692fff6e90c6c271dff62287a1014596ed945d396b5e3dac065406f3f8b16dfd"
+    },
+    {
+     "dish": "batata-harra",
+     "fingerprint": "c4d99353ecf118bf2fae0039ed7217205c0230d20ce856fc591e0d14a431a776"
+    },
+    {
+     "dish": "bbq-ribs",
+     "fingerprint": "62105cda5948c31a0776d2c2fc54b1fe1f7399fe28e9493ac5e034e03ff67726"
+    },
+    {
+     "dish": "bean-and-cheese-burrito",
+     "fingerprint": "fafc2ab624611c1edceb3330730035f6c02d558244257e8a945fcde5447413b5"
+    },
+    {
+     "dish": "beef-and-broccoli",
+     "fingerprint": "79fac543c6408936eac52e962427054d83e843f23915b35a6f33e4c96eebf7f0"
+    },
+    {
+     "dish": "beef-noodle-soup",
+     "fingerprint": "2f62ba076db8dd09cd85b2f2a32a755d806963d5ee91fe23bcaadb68270282c1"
+    },
+    {
+     "dish": "beef-shawarma-plate",
+     "fingerprint": "5c8be45515cef4dc767893c9afcc15ce6a979749df3f0ce5a4637464cfc56d74"
+    },
+    {
+     "dish": "beef-tibs",
+     "fingerprint": "d50e4c79d7952490e39afb80bea9538cfce9447e7e0f1149757c56dd95af8b7d"
+    },
+    {
+     "dish": "beignets",
+     "fingerprint": "c014acc5e6b59448800e680242472d3189392750d89dad0f6cc8fa9960dfdabd"
+    },
+    {
+     "dish": "bellini",
+     "fingerprint": "dc3f9583d239aace884e52fb8bef747358e5f993fe393cd88fae6521a86bfd77"
+    },
+    {
+     "dish": "bhel-puri",
+     "fingerprint": "eef7242f6bbf677fa3edf09f35ee9eaca9e80053659bbd4be606d3e8201d726c"
+    },
+    {
+     "dish": "bibimbap",
+     "fingerprint": "c8287595022ca195caeec1e6b3fddd6118d77f31d9a5ada9e5e9fa73eac89fa0"
+    },
+    {
+     "dish": "biko",
+     "fingerprint": "ddf69365f95927351e759e937925f33d7140be34f4306d8c6fb098b77cd333d3"
+    },
+    {
+     "dish": "birria-tacos",
+     "fingerprint": "19c4537f59fa4c128f9470fff7e2f659a727e508e12282cb2aeb335159bc7c89"
+    },
+    {
+     "dish": "biscuits-and-gravy",
+     "fingerprint": "51ab52be786a6cd8d67aff8cb2bd78fa743bf5cd9400d38f236539501643cdac"
+    },
+    {
+     "dish": "blackened-catfish",
+     "fingerprint": "20883ec62ddaf06770720ef5fa6f7a37a485ae336068a1c1478dc60a8d7ea692"
+    },
+    {
+     "dish": "boba-milk-tea",
+     "fingerprint": "88ea670d24d2992ed97503d73906ba81c89687f9e0cf7c799f1682d56fcdb1f8"
+    },
+    {
+     "dish": "boiled-peanuts",
+     "fingerprint": "aa6874559a76d396a01d113d89242184b19ecfe2ef8e48ffbb042a5c54d9e0a2"
+    },
+    {
+     "dish": "boudin",
+     "fingerprint": "6a85228434207694e16c2b51584a587848cf078caa22420179f875eb03f309ed"
+    },
+    {
+     "dish": "brazilian-lemonade",
+     "fingerprint": "729e03606b597b18acfa5d399165c12a3377fdfbf8d947b745dbdc356805fa02"
+    },
+    {
+     "dish": "breakfast-burrito",
+     "fingerprint": "2b3c5a6dba20adcf0a059500dd42eac2053891ed1ee9aca5069e3847b87fa60b"
+    },
+    {
+     "dish": "brigadeiros",
+     "fingerprint": "bcb400daf1917589e5e3069d73e7859bd4e438dea340ff4bee7abbb7b81080d2"
+    },
+    {
+     "dish": "bruschetta",
+     "fingerprint": "64153a63e8fe258fb8e2b427b82daf8cac1521cd1ad614e54b56d2ad38e6f9f5"
+    },
+    {
+     "dish": "budae-jjigae",
+     "fingerprint": "5d11c9250c89e59c3f7fbc8e1e847bbc578b36a2c86c4fcffd3585b989576169"
+    },
+    {
+     "dish": "buddhas-delight",
+     "fingerprint": "4b4055121b50bb66bb6ecf0e373232262b7ff23d19687b07ca805f0db820d4ac"
+    },
+    {
+     "dish": "buffalo-wings",
+     "fingerprint": "c26cfadbc54131f5888307a3f62105e0932ae0e217750e6e49e26e0eb146036c"
+    },
+    {
+     "dish": "bulgogi",
+     "fingerprint": "74b4a259ef928b99bf5035a0fa3ad93bd2fb9e83e4c7ceca85f610efdbcb5c8f"
+    },
+    {
+     "dish": "bun-bo-hue",
+     "fingerprint": "12400e1070fe6bda81117a96bbb3025b5c4cf5b15572129cb8ce20236a9b3f8b"
+    },
+    {
+     "dish": "bun-rieu",
+     "fingerprint": "529597f8a5e4d9de6ea5c01656914344dd7fe6fd3609b9bbdc21f449419177d7"
+    },
+    {
+     "dish": "bun-thit-nuong",
+     "fingerprint": "293d201251d0f4736ea736621327e1cd48b627bcc99c359ee59c73118995f4e8"
+    },
+    {
+     "dish": "butter-chicken",
+     "fingerprint": "52acbf4bc2d2850e232f0fcfe2a8e6cd0368e03c889e50201a9f95edfe6c5647"
+    },
+    {
+     "dish": "buttermilk-pancakes",
+     "fingerprint": "e11105da8172c00da7fa19a601898456833731c869ca2b60a2637be1a3954639"
+    },
+    {
+     "dish": "ca-kho-to",
+     "fingerprint": "be1cff2a779ed6b4ba2cb7f872f707990c99ff46b65c38a808e7441392f389a3"
+    },
+    {
+     "dish": "cacio-e-pepe",
+     "fingerprint": "c5fe809155f9e716e4ebf6e80786bacc451bda98a0a91144bbc4fab6e883e4b8"
+    },
+    {
+     "dish": "cafe-de-olla",
+     "fingerprint": "9b95f79eddb712769ce46bb78d8183f199ecefa34baac6e4ff86e9ca4cfcfe42"
+    },
+    {
+     "dish": "cafecito",
+     "fingerprint": "85add014db59a0470df3e9c39c9ed2b72668b9dc26ef1b2f68c0d1a7454b8de2"
+    },
+    {
+     "dish": "caipirinha",
+     "fingerprint": "67a3cf4caa94aea06f1553ef0fae407837c9bdf2546efd3e51edb424db548a7f"
+    },
+    {
+     "dish": "california-roll",
+     "fingerprint": "7cf0e71b09de8ae269de89e21a0550e550fdb5e96f97186f9cb6270b91b96aab"
+    },
+    {
+     "dish": "cannoli",
+     "fingerprint": "7ec21858484bad73f68a63d4b1a716b10ac5e1957228bb5e1802cc532caa619e"
+    },
+    {
+     "dish": "cappuccino",
+     "fingerprint": "1b4224990ec178500124c9edc4fc7e5e672e48638759ac5775b2c4e438866a81"
+    },
+    {
+     "dish": "caprese-salad",
+     "fingerprint": "bbd83c11fc192317d823a831ebc251228129ce34861354d170c77696e4b2e4fd"
+    },
+    {
+     "dish": "carne-asada-burrito",
+     "fingerprint": "302e4bdd7cea09a143f3bd761a74156dd323afd9565ddaa4cdeb9c10b970e559"
+    },
+    {
+     "dish": "carne-asada-tacos",
+     "fingerprint": "44b8061d8fbe2f1ff3ffe2aed3a241caf9837590928aacc797339c8c07b1bc88"
+    },
+    {
+     "dish": "carnitas-tacos",
+     "fingerprint": "e85315bdbe49da7111617947292be7a5102be2a12c9d617dbd48f24eac6770e5"
+    },
+    {
+     "dish": "casamiento",
+     "fingerprint": "8f96c99fea663911df4e6fc5bd3edd2c64f68bf7469b372831be214c594cac1e"
+    },
+    {
+     "dish": "ceviche",
+     "fingerprint": "596533aebfd74f228267fac37a5e2066a279073a379bdec92a7c4b690bbb2a0a"
+    },
+    {
+     "dish": "cha-gio",
+     "fingerprint": "90429f7518d5b85d83d3b00bef7eae68f97844c549b555c3bb4b248219837cf5"
+    },
+    {
+     "dish": "champinones-al-ajillo",
+     "fingerprint": "12f0b77182de38dbab773fac4ce6c3a3eba14f5fe569099c31a26c4f75501b0e"
+    },
+    {
+     "dish": "chana-masala",
+     "fingerprint": "0e5a0588830010db14c9d1a6ed9308a9720defeca98cb55fa6bf2d62e9d7a230"
+    },
+    {
+     "dish": "char-siu-bao",
+     "fingerprint": "e452bbf322e884fd9e6ae539e9260dad41a2d8f66be8def125d42027d6947844"
+    },
+    {
+     "dish": "che-ba-mau",
+     "fingerprint": "7c428dec03f51c0df97df935cd273ba1edee48ff6f1161492333c62238264620"
+    },
+    {
+     "dish": "che-chuoi",
+     "fingerprint": "5179fc76bfab082fce420383fd9bdf292b79b86b3a6d246e16c6e92b413e5cd0"
+    },
+    {
+     "dish": "cheese-enchiladas",
+     "fingerprint": "525e1f4486f2053221ad4fa2a27354fc8574f7abc9215a56c20abff9cf52e4e3"
+    },
+    {
+     "dish": "cheese-grits",
+     "fingerprint": "edb607385cd84aab039c0d74b9106dbefa27912717753acbc79e602540753afd"
+    },
+    {
+     "dish": "cheese-quesadilla",
+     "fingerprint": "f7d6e01662a5417eb1eb17081c7b0968ceeb72f2892d8ec91754487f8b2f7663"
+    },
+    {
+     "dish": "cheeseburger",
+     "fingerprint": "2e03a1b16d5c7327ae0d76ef05319b546a61d5b00b27f175759dcac2f920298f"
+    },
+    {
+     "dish": "chia-pudding",
+     "fingerprint": "a2a5a46046fc36a5881f74bdc230d9d06d2ed7e3c0f680ab2aa8480b59f0e2bf"
+    },
+    {
+     "dish": "chicha-morada",
+     "fingerprint": "cc825dc18f3a0dc15fcb8de09601ddbf97cdab4426fa7609be94874a17157a23"
+    },
+    {
+     "dish": "chicken-adobo",
+     "fingerprint": "02147fa9dcc1c6bb5cd7915006ccc8495ee700fe93e88df1f27a3725e0dc6f4f"
+    },
+    {
+     "dish": "chicken-and-rice-platter",
+     "fingerprint": "e034f34e51df87ffee4ffddc311e06ce2f348b6687349e2a0c7a146feeefb6e4"
+    },
+    {
+     "dish": "chicken-and-waffles",
+     "fingerprint": "fd2feaa5fa4318864bd24b6f1b5df80c53e318aa3025d71f2ad12e329b79a679"
+    },
+    {
+     "dish": "chicken-biryani",
+     "fingerprint": "d6a7fd9df045557ea9d7257f9bfcdc9695d83bd447d3b6060e93ddd52b90171e"
+    },
+    {
+     "dish": "chicken-caesar-salad",
+     "fingerprint": "e484753e2a63b41ed1266d9b174ec635da9a149ec7fa3391c7a6e202659553c4"
+    },
+    {
+     "dish": "chicken-enchiladas",
+     "fingerprint": "5a7eb6f6069f9323ddcc4b5bac4c6a7ecd03b89876a00a074eb9334220e99270"
+    },
+    {
+     "dish": "chicken-fried-steak",
+     "fingerprint": "18f225773ac4a0a5105aaa656c001481506dee094953663f62c17cca022a7b48"
+    },
+    {
+     "dish": "chicken-katsu",
+     "fingerprint": "26c256d3ecfebe471ee06ab90ba443658de9ad72e0c4e9a25cec2897f4f71f63"
+    },
+    {
+     "dish": "chicken-lo-mein",
+     "fingerprint": "80131886360884ec0eb2091bffa0cd397e915dd6a5ba8f057f22567eb802f1cd"
+    },
+    {
+     "dish": "chicken-parmesan",
+     "fingerprint": "0465f6ef78cdc68c413670e18d5dfb2c07b83af7dbd2e425df3bd0b68138bb9a"
+    },
+    {
+     "dish": "chicken-piccata",
+     "fingerprint": "350d762cd2ddae4a0ced30224172f7832279aeb0072ac8caf5a2c818beda61d7"
+    },
+    {
+     "dish": "chicken-satay",
+     "fingerprint": "06ba867fddaa6b2962f7b2196e2b878965a8a5852384e6f2303558b9f3d92c42"
+    },
+    {
+     "dish": "chicken-shawarma-wrap",
+     "fingerprint": "5ba228b88e8e464ec404aa263417ace62daf5aea23ee14c28598acb58aa48006"
+    },
+    {
+     "dish": "chicken-souvlaki-plate",
+     "fingerprint": "52e395cce31c4a3c0cdecb799cb2eafef5d2782a81ffbb34cd9bc674b150ec8e"
+    },
+    {
+     "dish": "chicken-teriyaki",
+     "fingerprint": "dfab7c70df9a4b48013940d284bd8b0375caf1d6288f2114174b136400e2205e"
+    },
+    {
+     "dish": "chicken-tikka-masala",
+     "fingerprint": "364f0f94c374cf9c1cdcd1cb08ed3c91ed46513ce4865a7d708a6d29782dc29a"
+    },
+    {
+     "dish": "chilaquiles",
+     "fingerprint": "3abafee9ea96aeaec41c0af61543faf275ea8d5b6534708b0c59b1d203596d63"
+    },
+    {
+     "dish": "chiles-rellenos",
+     "fingerprint": "4d9d40da3b9261d416f1c100af1355d63386f9e251b64fecd549c7e39ae0f8e3"
+    },
+    {
+     "dish": "chips-and-salsa",
+     "fingerprint": "7c27a93d5fb07f3c752a70e2a63a33e6321bc454b91b94686fd8eb511e176e79"
+    },
+    {
+     "dish": "chirashi-bowl",
+     "fingerprint": "13d31baa4e92cb394c93c5184a92521c8a7233ea3da8321081a9319d0d45f0c0"
+    },
+    {
+     "dish": "chocolate-milkshake",
+     "fingerprint": "91901d4ff69b1b7db07d2689a2ae73a93d2e8ccecafe30f5a64cf74a098b55c4"
+    },
+    {
+     "dish": "chole-bhature",
+     "fingerprint": "6ded6518e8adfe34f8f6ee50c720e632b6d64ae6fe4c5660f3a7ca553fbd983d"
+    },
+    {
+     "dish": "churros",
+     "fingerprint": "7b47124d5c27c53f54df9e889934d8fa8fb84aef5d8936911f5ba440428c66ac"
+    },
+    {
+     "dish": "churros-con-chocolate",
+     "fingerprint": "7d26a04f2bb2e97bc5c6cc0ddcaed5f2e1d526d1f945f7e63128da0a5dd3a7d7"
+    },
+    {
+     "dish": "clam-chowder",
+     "fingerprint": "7022a5a7b57339a3fba880f9b68cb03775213ba1850ecd5727310c7a70476b20"
+    },
+    {
+     "dish": "cold-brew",
+     "fingerprint": "7e964156bdb1f4ce1dfcaaa673bbe39d1cdb10c1f7afe4aad23e214ff3d8f4b4"
+    },
+    {
+     "dish": "coleslaw",
+     "fingerprint": "eb4d3414f7344ce4b7cb58c91938e7347bb12480d6442d5e1b0f8c5b25249745"
+    },
+    {
+     "dish": "collard-greens",
+     "fingerprint": "1470461f98cbd35aba6c1db43460317e7acba7c0045451cf7f5f40ebe6e3146b"
+    },
+    {
+     "dish": "com-tam",
+     "fingerprint": "4b6787a3df70373dd05f39acd8db603b3e5eb3daedf24585ace32c9067e2c8cf"
+    },
+    {
+     "dish": "cornbread",
+     "fingerprint": "ee1072eb2db251aa6d2c0059e320561df521383df37406aee3ddeff3f7c8043a"
+    },
+    {
+     "dish": "coxinha",
+     "fingerprint": "bb60ea37d963971f04b08296985cbf129d91320aee571bd0a9678859b863a66d"
+    },
+    {
+     "dish": "crab-rangoon",
+     "fingerprint": "153bf6100508cf584d7e8505a535eeb9c17024185ae2d092bed62d8ec9c2e596"
+    },
+    {
+     "dish": "crawfish-boil",
+     "fingerprint": "d52fa6aab798aa4f6bd9201c166660ad534893c768e87f30bbaaecf26d7eaa46"
+    },
+    {
+     "dish": "crawfish-etouffee",
+     "fingerprint": "b03ba94bd605423f862de3db8553f059e81aadf949bed59cdfff70e1074dfb66"
+    },
+    {
+     "dish": "creme-brulee",
+     "fingerprint": "470953253b9e2b1165b970f5498aa7510766f9305a3b8aaf59cc307cb0e4a7b0"
+    },
+    {
+     "dish": "crispy-whole-fish",
+     "fingerprint": "68d074bafed2a671756058f81f489de1429e4b002dfd8e65f6981c82961f4b50"
+    },
+    {
+     "dish": "croissant",
+     "fingerprint": "adb31797318a9ad93cf296130f1f11febef7db75e36e842327ec40c71d6f7abf"
+    },
+    {
+     "dish": "croque-madame",
+     "fingerprint": "4e17e5233ee43ba124cc6bb9be0eb498999ddcc9a85831ef7f71bac2f5d536ef"
+    },
+    {
+     "dish": "croquetas",
+     "fingerprint": "0af4e3ff6fbc3ccc7a8bc06a52011e31e4eaad74a4d43a7ea075e1d725de4bb6"
+    },
+    {
+     "dish": "crying-tiger",
+     "fingerprint": "75fb0d4fedb21c8c0c607d7227f2515f8e83590febc87f816680ec0ccf7f08c9"
+    },
+    {
+     "dish": "cuba-libre",
+     "fingerprint": "d8f77b609f9fc2f05400317ecd205e97dee1dbce064a8568ab73501cace58396"
+    },
+    {
+     "dish": "cuban-sandwich",
+     "fingerprint": "66f3404f99cbe02830a376ac0dff296739c5ff845066c5bd7ce4c5242815cedb"
+    },
+    {
+     "dish": "cucumber-roll",
+     "fingerprint": "409a483fd48825fd1e64dfbf8475df8c455a9a421fc5fab2d0bc6ad340204399"
+    },
+    {
+     "dish": "curly-fries",
+     "fingerprint": "692bca993ad35692854b8ed97d29187253c153104203ba4691cf68e5be7ad30c"
+    },
+    {
+     "dish": "curry-goat",
+     "fingerprint": "de8143ba078e92d535b735b435cc7a3b2ce770d6537b9a579574f517c1666415"
+    },
+    {
+     "dish": "curtido",
+     "fingerprint": "09fa0759bc67e046ce59769c8da8296c6ca09de94c8f163adb80647902c0b9c1"
+    },
+    {
+     "dish": "daifuku",
+     "fingerprint": "2d80bbabda14eb152246e60e686885f18a441213e3868681cf075daf9aefb8ce"
+    },
+    {
+     "dish": "daiquiri",
+     "fingerprint": "390c452a61f46d69c623cf87db8c378b6117233ced81561d1ece6e0e7024d186"
+    },
+    {
+     "dish": "dal-makhani",
+     "fingerprint": "4b5511a9dc89c3f76ab53dcb4002d047d5b3ea869ea10a5ef2be968f70b0a829"
+    },
+    {
+     "dish": "dan-bing",
+     "fingerprint": "e86e166d33faa932d7d96b2413f9d86ea3bd510ad637b0496f0ea7b65e463776"
+    },
+    {
+     "dish": "dan-dan-noodles",
+     "fingerprint": "c764eded4119f91188475081177df023a2b05b2b73609c67e3a705a818afc5e7"
+    },
+    {
+     "dish": "deviled-eggs",
+     "fingerprint": "f7193fd241910725853095865c6873dbcb20fc5a8991e0e44791dacbee31b43e"
+    },
+    {
+     "dish": "dolmades",
+     "fingerprint": "d1c113d7eccd6c4a26462458c6221bbe462a1b9f084e1f50b21d7bf5ac1405b1"
+    },
+    {
+     "dish": "doro-wat",
+     "fingerprint": "718c91ff08a17b3047403442a07e66e6964efb2464f9322a0a8c963c6e3be979"
+    },
+    {
+     "dish": "dou-jiang",
+     "fingerprint": "c32163e2db32de01b9281126c62f74fd62e851bd4fb9bd7f776021973a45727a"
+    },
+    {
+     "dish": "doubles",
+     "fingerprint": "8ffa7fef282c92ed6b8cb9cc2a06f856bc46c106d5092db7cc726174a9bcfdc3"
+    },
+    {
+     "dish": "douhua",
+     "fingerprint": "8b30b27397aa2d3a176991de2da209421e0c59161c4ea9740ae0d6230395d3a1"
+    },
+    {
+     "dish": "drunken-noodles",
+     "fingerprint": "ac47e070ab61c4858ee0976893a1fc2ae76c3b5191d67051e93c037a3283bcb2"
+    },
+    {
+     "dish": "edamame",
+     "fingerprint": "88078f3c926bbafc6ec372c4f6d9106ff0ea479cc97e9a9746e816ba76e177b7"
+    },
+    {
+     "dish": "egg-and-cheese",
+     "fingerprint": "a196f9f9ebd3cb7bdcdff1de02aee8b9cf71e83d908f8aa65b11be20f0103315"
+    },
+    {
+     "dish": "egg-rolls",
+     "fingerprint": "f30561691654ae8b24a700a432053822b0f346ffaa018c8b778cf6e9322fca23"
+    },
+    {
+     "dish": "egg-tarts",
+     "fingerprint": "a70044ca882f8ea939a87a5d31841d06aa183152553654b0480d816299a790eb"
+    },
+    {
+     "dish": "eggplant-parmesan",
+     "fingerprint": "0a841c5544d10ff5cc6d0bb0179dece6442039848b1ee1821e1ef6efeee6015a"
+    },
+    {
+     "dish": "eggs-benedict",
+     "fingerprint": "69abc71f581fed3f704e8a3ec84e17bbff3653fcd9939ebed6a4b3e87ca40168"
+    },
+    {
+     "dish": "elote",
+     "fingerprint": "5664408e3e62b3c3a5b2579e29cf1116b5af55d17ec7655aaeb22d38719c0f4c"
+    },
+    {
+     "dish": "escovitch-fish",
+     "fingerprint": "9a2dc581521df9ec777be1ff70d9e87d0f960a1042eb61fb37e282b04c6ff0e7"
+    },
+    {
+     "dish": "espresso",
+     "fingerprint": "89198a11305b6d1ccbca03e6705557766148fc8846a6e49693374eae7da75bdf"
+    },
+    {
+     "dish": "ethiopian-coffee",
+     "fingerprint": "39987a09014f00913496678bc9316a89987cb27c72511d20d3fd8ea0b5f5da79"
+    },
+    {
+     "dish": "falafel-wrap",
+     "fingerprint": "6f615412e9c7fce7af1c4aae8eb7027d003d8baa04779852bc8c142be89134d5"
+    },
+    {
+     "dish": "fasolakia",
+     "fingerprint": "00788c9fbc7db17a58f4fe390f5b183b0192a7f9a1679ad37d006dd534dd0574"
+    },
+    {
+     "dish": "fattoush",
+     "fingerprint": "0261a188f0b6a54ac242620910ccc1ad93493d8a20fed3d5fe1423549dcdb088"
+    },
+    {
+     "dish": "fava-santorini",
+     "fingerprint": "54cedde727823c1e5e07aeeb87a4c170238a14dca11aadee9cb1a98c145263f6"
+    },
+    {
+     "dish": "feijoada",
+     "fingerprint": "73fcccce2411e64200fcadbe007c1a7f200bedc8239178cba90a66fd54af2773"
+    },
+    {
+     "dish": "festival",
+     "fingerprint": "e3969816ac0ec073a17d670611e0c0766df16dbce7c289b14061a17daad8106a"
+    },
+    {
+     "dish": "fettuccine-alfredo",
+     "fingerprint": "0cd47e657ea5216a67c86dcb33b3d39e95fbc3f8f4864a49b39b73a84f2d73e7"
+    },
+    {
+     "dish": "fish-sauce-wings",
+     "fingerprint": "1b0392575caceb7211a2079ff1addda521bc9a48131f5eb4f68b039f2edf4923"
+    },
+    {
+     "dish": "fish-tacos",
+     "fingerprint": "b6dae4e8a1477a51c5344a40e0bf464dcb5faf1684dd66a4dc7b27f576ed2d79"
+    },
+    {
+     "dish": "flan",
+     "fingerprint": "78101297b80cd0ee7b25e8a8f00345d488cf0b8737715b6904c6243ce1f4fcce"
+    },
+    {
+     "dish": "french-fries",
+     "fingerprint": "3fb7ab35eb48b6bda27bcfbd590cb5e8b7f31209b918b76c239c954d6d7525c3"
+    },
+    {
+     "dish": "french-onion-soup",
+     "fingerprint": "691415b344feb27d19e2141869b5f3f8e3537da47cfbe862b5aeab097572ec68"
+    },
+    {
+     "dish": "french-toast",
+     "fingerprint": "88b451ff7a8ca3196f1e90fe2009d88c4c7bdb9489f880e59d6dd81bfefa0209"
+    },
+    {
+     "dish": "fresh-fruit-bowl",
+     "fingerprint": "60a213eb2c4139df51ab59fe9fe802b7a52e734df5a09e89d4fb7cfad21e01fd"
+    },
+    {
+     "dish": "fresh-orange-juice",
+     "fingerprint": "19f96b08ae04f3dbb613d7c293c3d53e7205d527bccb4d3ea1e76da5eae0a3e5"
+    },
+    {
+     "dish": "fried-catfish",
+     "fingerprint": "8388edeac9a4104f908cb2a9c81c06b8e66aa0c691321929035e24697d626a94"
+    },
+    {
+     "dish": "fried-cauliflower-tahini",
+     "fingerprint": "cf32ee9a66678dfb5dffb111d9668621667787e2d27a405aea2bc41a4ace59ba"
+    },
+    {
+     "dish": "fried-green-tomatoes",
+     "fingerprint": "ac31560d7af8a0f9a30baf7b104e3af73309162510e0b465cc31e374e4fb1c8d"
+    },
+    {
+     "dish": "fried-okra",
+     "fingerprint": "b2e293a6c0c6c0a807f5c68793837402d802666b58e19322dacfd3f22b9a83b4"
+    },
+    {
+     "dish": "fried-tofu-sweet-chili",
+     "fingerprint": "48bfaa25ff6663488ea684ca76f9937000947697f7485aa59134b000098467a1"
+    },
+    {
+     "dish": "fruit-cup-chile-lime",
+     "fingerprint": "6614f4468cc6ca4e11ebd9e19e45f46ec7acc0e143d2107d50a078b7de3da49d"
+    },
+    {
+     "dish": "fruit-paleta",
+     "fingerprint": "f56f5c3a907d7193d323cf5d5a29341560a33448e1a1721fe4364ef1922a8bf6"
+    },
+    {
+     "dish": "fruit-tea-boba",
+     "fingerprint": "7a753f16e66b3790f1b001f05fba42dd2c7f18a49060004fa105d3f9170a7121"
+    },
+    {
+     "dish": "ful-medames",
+     "fingerprint": "24521be93b0feb8e87fbc2806960fa1a86ef2287314761163b1aa4719ff86099"
+    },
+    {
+     "dish": "galbi",
+     "fingerprint": "20e59ac01a27ff7f5acaf560b6d48cfcf049414662350065866e722dd4341560"
+    },
+    {
+     "dish": "gambas-al-ajillo",
+     "fingerprint": "5bb5ccad81dbc9dbeb3c1577147535b243fdd76f4017ef51eb726be783c1b4db"
+    },
+    {
+     "dish": "gamja-jeon",
+     "fingerprint": "a1fffbe3f54991aa4219b8112137b561044f4ca33bf39ac2cf34ab8cc8cf4cb9"
+    },
+    {
+     "dish": "garlic-knots",
+     "fingerprint": "9ded96fe7249f0813d13881622a292ed69392442deaf738001653ea48a24a093"
+    },
+    {
+     "dish": "garlic-naan",
+     "fingerprint": "c409cf78889aea5354e3386cb6c30fa7ac3eb0b19d396e1a37217ee27614d9ef"
+    },
+    {
+     "dish": "garlic-shrimp",
+     "fingerprint": "3f4001105e5578964b2aca95eec99be9f11e5159895f3ba7a8a216d7f2dd76ac"
+    },
+    {
+     "dish": "gazpacho",
+     "fingerprint": "00b941ff9da3b45fd8e1f6c3c27c838e415b5c9973156192dfab9af7aaeb4ffa"
+    },
+    {
+     "dish": "gelato",
+     "fingerprint": "43a89567e80c0abbe588c9533d6314b85f45daa508ffeffd7804970e31aafb08"
+    },
+    {
+     "dish": "general-tsos-chicken",
+     "fingerprint": "921d928e2e253f109d40fdfa8743c84f0c1d052979904d7ed75d912de177be59"
+    },
+    {
+     "dish": "gigantes",
+     "fingerprint": "5a7fd987aa18e2ed08947a84e6faf202d5dc2617ad5d11b8c59fbaac0c112eae"
+    },
+    {
+     "dish": "ginataang-bilo-bilo",
+     "fingerprint": "5bdb7a22fbf3907e0cb4e0a386eb24cda47bf4ae8ffb8709d4c6eb238193b688"
+    },
+    {
+     "dish": "goi-cuon",
+     "fingerprint": "627518847fe1ccb6c61181b785c60e8950bc16e270f1943020652f13f017b389"
+    },
+    {
+     "dish": "gomen",
+     "fingerprint": "d7f3cac3a35e39c62df12d033d905ca23f6783f12fd90fd53d443524b617f843"
+    },
+    {
+     "dish": "greek-frappe",
+     "fingerprint": "49ab3dded6be3ef42d0686f34b64f6cc4a674e95ae8a00b67c4f276f1fc2c5df"
+    },
+    {
+     "dish": "greek-salad",
+     "fingerprint": "3b56f336892f51b581a84910dd57c32966c3d10ecf098dd9332fdd0cd7e4e03d"
+    },
+    {
+     "dish": "greek-yogurt-honey",
+     "fingerprint": "a6afa970bfc7338d011dc979436c3abfeffeca165c82a1f1d3ce076f0071cc53"
+    },
+    {
+     "dish": "green-curry",
+     "fingerprint": "9925f88ace730cce1702cedb04ca7c93108b8ae535ce3608ca5ae30da39dbd72"
+    },
+    {
+     "dish": "green-juice",
+     "fingerprint": "1489a251f4086ca13ba1bdcf4b51569d22f4ff3ec4e0bb7967c4fd295e9751f5"
+    },
+    {
+     "dish": "green-smoothie",
+     "fingerprint": "bfd1969b62d42997ce313c8ec627ace8811d8926015db76ef48e13bc255d958c"
+    },
+    {
+     "dish": "grilled-branzino",
+     "fingerprint": "3b3f63cf747395ebf31129c82e1b0350b8447023460d52c3e2b6661dc9327ce1"
+    },
+    {
+     "dish": "grilled-cheese-tomato-soup",
+     "fingerprint": "e5cc4586f985d7f84cd2335c5ccbcadb541c038001d018b6040f118069920e61"
+    },
+    {
+     "dish": "grilled-halloumi",
+     "fingerprint": "f97b9dad9ca7535a4dee50049ca9acfccf1c5de579e36b719a2b27e4f28804c8"
+    },
+    {
+     "dish": "grilled-octopus",
+     "fingerprint": "7780379b0167b0b70a41593c004e507fc623113e4b604e4ec6fb4a53038c29ec"
+    },
+    {
+     "dish": "gua-bao",
+     "fingerprint": "6f41f0e7e03acea7a3447aa812545338d6d972a191d7628af833e360b4a682a3"
+    },
+    {
+     "dish": "guacamole-and-chips",
+     "fingerprint": "5aee2cac2ae11418a968aa7dd8dda98ce3cff91a5f3040b3c635e345e9172626"
+    },
+    {
+     "dish": "gulab-jamun",
+     "fingerprint": "e69267872f89313a6d709634347fa57550dbf02f6396ca12e5d99cc13b0217fa"
+    },
+    {
+     "dish": "gumbo",
+     "fingerprint": "0b46c796bbdd9b648e60525b52e88b2434b508d0be16ee8dc07ec3373a72e714"
+    },
+    {
+     "dish": "gyoza",
+     "fingerprint": "1d761082739e019034a1f784196871c402d3cc4995ac9ec9d1325df54bdb00b4"
+    },
+    {
+     "dish": "gyro",
+     "fingerprint": "91d7d0b66c67e7e8b0cbf00b01a010c5c3e4551923405b1e2bdaae99388ea475"
+    },
+    {
+     "dish": "gyudon",
+     "fingerprint": "56fd7827ac95814022ec811515c0b5b60c3e7c7b16228c7f60257261f02b9c9b"
+    },
+    {
+     "dish": "haemul-pajeon",
+     "fingerprint": "6f73e0f484e687be23e0be79cc050bdb9a18cba691b07d31ac5a7e788db9bc4c"
+    },
+    {
+     "dish": "half-grapefruit",
+     "fingerprint": "1db70143886b6900b5387f545b2322d70f8d05d1676b90fe9ae04ab7d52bae1f"
+    },
+    {
+     "dish": "halo-halo",
+     "fingerprint": "c57ba5c1c4442d38a239977142f1e4f4258b498c1257f96eef6e651532cee784"
+    },
+    {
+     "dish": "har-gow",
+     "fingerprint": "7be19510460e59942081be067a6c35ea5c6daa71ff5509ccc17b1d077931a33c"
+    },
+    {
+     "dish": "hash-browns",
+     "fingerprint": "dd062d5532a7e5093857a1b9bb6ce2258a613e2c8123006c7787a7d5300e8c0c"
+    },
+    {
+     "dish": "haupia",
+     "fingerprint": "edd3ae5d2a28d5aecf375b769f906b35671d2ad9c0066e82dbc6ef8536f0bc04"
+    },
+    {
+     "dish": "hawaiian-mac-salad",
+     "fingerprint": "535d0376326ce6e974b999380ce712483887f102f50c2d02d7927d14ce4597b2"
+    },
+    {
+     "dish": "hobakjuk",
+     "fingerprint": "c9944430e56743c8802d0b5c7da35e0da9b9d03e8dcd133bed5c930cf1800c4b"
+    },
+    {
+     "dish": "home-fries",
+     "fingerprint": "2d9a8774c560592e6785af91e9ca7732e553147dc2fbc786a7f5d1842d064251"
+    },
+    {
+     "dish": "horchata",
+     "fingerprint": "e0d61030851a54629997f726703942f68bbf1399b5c0b0f92f98c031bd583ffd"
+    },
+    {
+     "dish": "horta",
+     "fingerprint": "65641fc5b733fcfeb91a88ceb3df673990affa34be295de72b53a5f42fc4094b"
+    },
+    {
+     "dish": "hot-and-sour-soup",
+     "fingerprint": "10745ae1f2d49b823ecb0bc38a1ba8a111fd32f425570d4d906efedcf721d40b"
+    },
+    {
+     "dish": "hot-sake",
+     "fingerprint": "f20175e16956e80823c615d2371c88a0a873f34b3a1b69c112a9ada78197b0f8"
+    },
+    {
+     "dish": "hotteok",
+     "fingerprint": "733ae7fcd267eb8e19887a61666c86b23b8b4472a698d90e6b7bf740cbf83d11"
+    },
+    {
+     "dish": "huevos-rancheros",
+     "fingerprint": "1ce08e07fd079583fcc3670e80e1dc91b4a0d6fc7a0d8f392fb193e0e592a700"
+    },
+    {
+     "dish": "huli-huli-chicken",
+     "fingerprint": "da9152895afcec0e38322c16709f224a048f42546d8da8acf66a2c07a03d99c5"
+    },
+    {
+     "dish": "hummus",
+     "fingerprint": "54c9827e67561c29296b363f9c3b5a39e63ef43745e8f05e8d5a90823abb41ee"
+    },
+    {
+     "dish": "hush-puppies",
+     "fingerprint": "a5bc4e2817e9b30ae344d899c253974011e26f9ad5c29606ee24a12a7d8f3620"
+    },
+    {
+     "dish": "idli-sambar",
+     "fingerprint": "06bd29840ba80910441ec6f3b6239f18f25e2d89bf59b2f67cd8f7acc53da390"
+    },
+    {
+     "dish": "ital-stew",
+     "fingerprint": "faf98daa36204ddefdcaec9323d9dd490fa45bf812c8be6d7de3821b1f802537"
+    },
+    {
+     "dish": "italian-ice",
+     "fingerprint": "71cf0ab277cd08958843a00f5164c0bda7f364656ca2105f0498c038b0dd550f"
+    },
+    {
+     "dish": "jamaican-beef-patty",
+     "fingerprint": "7cec2afabe1a48a901adf11d582d6320f6fc4d4325e7fb21da4178f5b77ce6a1"
+    },
+    {
+     "dish": "jambalaya",
+     "fingerprint": "d40e4712d071eab93226f9ab5a9d67938ce307420cda77f36c0ea9d2cf1076f1"
+    },
+    {
+     "dish": "japchae",
+     "fingerprint": "f7142f4d966cbaf4c873da52986077efb7178c6172fec633c0c5ac31c19f8f78"
+    },
+    {
+     "dish": "jeera-rice",
+     "fingerprint": "82bc70c03e7f5cf211eb195ce078846ff8e9c5efe61f186672bd92e78c2963e7"
+    },
+    {
+     "dish": "jerk-chicken",
+     "fingerprint": "a304817b2b82a2d6eff1d43f38bb12b691f284c5ec6bfa09d83f3e81af682372"
+    },
+    {
+     "dish": "kalua-pork-plate",
+     "fingerprint": "bce2c487bb7616e386ae34d7f5e3c3d45a5884d092e12878c125298a7fff3412"
+    },
+    {
+     "dish": "karaage",
+     "fingerprint": "889657e4d3ab48afa69c748183263879fb5c7c05187d2c4eed4d948fa4ee2822"
+    },
+    {
+     "dish": "kare-kare",
+     "fingerprint": "f3d9fdf775b9ea9061861403a9c9ef5d25129dd205ca827da55c1764f4380c34"
+    },
+    {
+     "dish": "katsu-curry",
+     "fingerprint": "263e3b905f69bd6f7d99fc5e1660dfc100ac477f79a86da00e0f231b4da92576"
+    },
+    {
+     "dish": "keftedes",
+     "fingerprint": "0fdd05b08c3dab4be0fdc2e8917a15d50e03ffa5b546bc7fdf3831804995a22d"
+    },
+    {
+     "dish": "khao-soi",
+     "fingerprint": "0dcf89212209e9d3229122d2bc65cdc3118d416dd1fe8cff02382477d016cc1e"
+    },
+    {
+     "dish": "kibbeh",
+     "fingerprint": "6d3a47b05819823ca435bdd3efaf2ab96fd0a5c00791e9f89143d09b1a56c14a"
+    },
+    {
+     "dish": "kimbap",
+     "fingerprint": "4c0ba60b5b9c39e6e406b3c7180a108a559336310d82703611a664adae54edea"
+    },
+    {
+     "dish": "kimchi-fried-rice",
+     "fingerprint": "1535a052438667613e97e76b6f6d9739be894735e4a992b7a97d6416b3f536e7"
+    },
+    {
+     "dish": "kimchi-jjigae",
+     "fingerprint": "6f1aa0f361f9a4f8f575e322e329c96097d9c5050b6aadec916c1d09d2381e28"
+    },
+    {
+     "dish": "kitfo",
+     "fingerprint": "a70ac0a12358691a7d3a001a2bd4b25408bf9b7651be384365b5a11acd553304"
+    },
+    {
+     "dish": "kongguksu",
+     "fingerprint": "2d5ff8cbf265a00b6ef8e4effa36f169e83b7fd9f5f092d6746de4a6ddec625e"
+    },
+    {
+     "dish": "korean-corn-dog",
+     "fingerprint": "f7fcdc1008ede08fac651142ad23242569fbf7be5d6c48142315c0546e0e9eee"
+    },
+    {
+     "dish": "korean-fried-chicken",
+     "fingerprint": "084be92612b6d85f03e4082a0dc2931e799b61f5ad999cddbaba6a806e26a8ac"
+    },
+    {
+     "dish": "kunafa",
+     "fingerprint": "2d3b80d9c85011e9750dd567e45799ba72f90ca9215dc89ba8b55b8cc1a8c912"
+    },
+    {
+     "dish": "kung-pao-chicken",
+     "fingerprint": "2c3b4a27f4e6df816bea82d59cd726a6433b1ac5563fd3c22651e5d70ddb1c4d"
+    },
+    {
+     "dish": "lahmajoun",
+     "fingerprint": "17bb618311a45cdf0ba6d64fa9cf98f90f9a1703a11a5f3bda94ff46919ed95a"
+    },
+    {
+     "dish": "lamb-chops",
+     "fingerprint": "98ccace2495c7e026661c317871b383f8c7748bde58e6319e03dbbd966f1aaa8"
+    },
+    {
+     "dish": "lamb-kofta",
+     "fingerprint": "e67fb22f641f319b0e3ce5845add830493834112a049889c528bc009b5803021"
+    },
+    {
+     "dish": "lamb-rogan-josh",
+     "fingerprint": "afb6e639031e372d04606d3640d1594c87d02c594c4c900d77dba62413629d4c"
+    },
+    {
+     "dish": "larb",
+     "fingerprint": "71a46a090bf2432e533f3197e2b255b1a049d933f668da198d7a26adcda5a3ac"
+    },
+    {
+     "dish": "lasagna",
+     "fingerprint": "e8c41374d5cee1185d0014eea8f4912f2b0c1caaa191d7cdd2655c0be6678d14"
+    },
+    {
+     "dish": "lechon-asado",
+     "fingerprint": "79de7287dcc09bc78c261790e567611c0ee3c18200eaa7e9688769d8148b8c54"
+    },
+    {
+     "dish": "lechon-kawali",
+     "fingerprint": "75f1d39e3ec355de49c7adbea5e6c9bb33188c59fffc1d8ea9f268722cb94256"
+    },
+    {
+     "dish": "lemon-potatoes",
+     "fingerprint": "cb1422e30dac6af7a32d903d9fa13f785e77bd3f3abed98991a97f294fb3a25e"
+    },
+    {
+     "dish": "lemonade",
+     "fingerprint": "e010c4b09b915a9b6dbefa5bd75a27b2fe888af756518a47b31edf78744ab7d2"
+    },
+    {
+     "dish": "lemongrass-chicken",
+     "fingerprint": "e7d6439e19c7d44b3320d2101fe52adfe48553cb839caf4fbbf66fa8ceecde16"
+    },
+    {
+     "dish": "lemongrass-tofu",
+     "fingerprint": "923620b93905d5b4d9da8bf3f7962c1f8fb80e814a5a7ccdf265ad1592696ecc"
+    },
+    {
+     "dish": "lentil-soup",
+     "fingerprint": "15620fc44cbf178da5ec33d3cc9dddd37f774d9d6b71f22b568e54d5d33eef99"
+    },
+    {
+     "dish": "linguine-alle-vongole",
+     "fingerprint": "33e66bf20274d33a8eb2534a96cbc767cc045f89bf1cc1ff0ac86bbb0c0560b8"
+    },
+    {
+     "dish": "loaded-nachos",
+     "fingerprint": "618f90d48507ad9042008b89eb82da6b0f165dff93783c4613cb048deea75bc4"
+    },
+    {
+     "dish": "lobster-roll",
+     "fingerprint": "5514b949018f03a2cbb3a847d9d72ebd211dd40b1d318c44ee1e54f7f8ea967f"
+    },
+    {
+     "dish": "loco-moco",
+     "fingerprint": "359a20412e1431090db08b4d0fb57ca372d1cb49aae749f5e2627983040f6978"
+    },
+    {
+     "dish": "lomo-saltado",
+     "fingerprint": "3925082ce4d2fce833c59276bfc04636395cb95eadf54dee208e3d40e3d4be3d"
+    },
+    {
+     "dish": "loubieh-bi-zeit",
+     "fingerprint": "8743d2e5d4a3379580b4fc65d554fd5535cd50350b8bb70c18dc2eb1020ee6c1"
+    },
+    {
+     "dish": "loukoumades",
+     "fingerprint": "1939f8ad34d3573dec81dd81c95589f4a0d93205152f9e86d42ef006da031885"
+    },
+    {
+     "dish": "lu-rou-fan",
+     "fingerprint": "7e6bca6d3d849dc29af93336a4aa6eaee9a1da1aadfe3d09e30f17256382e3be"
+    },
+    {
+     "dish": "lumpia-shanghai",
+     "fingerprint": "d29a1c4dda56ea935f428f37aa0e73c541d222e4773df692e7af1e793ea40193"
+    },
+    {
+     "dish": "mac-and-cheese",
+     "fingerprint": "f05680f95e7505f411c4351bcef6a82b0fbc8567bae0e2fa95c95ff6a9197ce3"
+    },
+    {
+     "dish": "macarons",
+     "fingerprint": "e28c2b14c74f84024eb82aa58bb2e6bc3ad3fe9162872a7ea1592ccff8cca70b"
+    },
+    {
+     "dish": "maduros",
+     "fingerprint": "d22e1770c205768113728eb8f49ab6af7496dcaa2b411fea66249e0651e649ed"
+    },
+    {
+     "dish": "malai-kofta",
+     "fingerprint": "a5e04c9173fc21d25e81beda4ed282ed9fac0e0b2479e9bf1ea6ef8dd13e51dd"
+    },
+    {
+     "dish": "malasadas",
+     "fingerprint": "ee2f45b4abf96ed31612abf2be3ad3ace164ff18211e2d02861dfdd5fb7f4d0d"
+    },
+    {
+     "dish": "manakish-zaatar",
+     "fingerprint": "d9d28a321b09e47967e8062146a341b3c8e24e85207d2e275fc2dfa3936b78e8"
+    },
+    {
+     "dish": "mandu",
+     "fingerprint": "46d18e37257f275727302d116ffee4070e82905270e60d2b33910ef183571de4"
+    },
+    {
+     "dish": "mango-lassi",
+     "fingerprint": "750f2bb4a6c832dd14d03090e97e126c99b65965efed309b7b4cd5d138d413b2"
+    },
+    {
+     "dish": "mango-shaved-snow",
+     "fingerprint": "cf0eafb57d632e6fbf3c70d33bd021cc8e31c65cf2657eb49b8e0a33d8d6acb9"
+    },
+    {
+     "dish": "mango-sticky-rice",
+     "fingerprint": "11434bf228b1499c6cd331cc31eeca914bf3e82c3b9a239207daed6d86d51a7b"
+    },
+    {
+     "dish": "mangu",
+     "fingerprint": "1d99e9929c521ab147fcac47d32a36311ee08486e5325de74ebca1ee46b8f740"
+    },
+    {
+     "dish": "mapo-tofu",
+     "fingerprint": "73f8d3fe8eced363ab3a7ee7a05d2e6ac4d75eb0002a019fe4bb02be25bfba94"
+    },
+    {
+     "dish": "margarita",
+     "fingerprint": "762ab2851ded6ea5354ea74611886bd8a53940e80fe57179e8ae602d8d39d01e"
+    },
+    {
+     "dish": "margherita-pizza",
+     "fingerprint": "dd443eb64478da239d154c3186fbbaff2e4599b31f812fda89e3658a1901a1cd"
+    },
+    {
+     "dish": "masala-chai",
+     "fingerprint": "9df4bfd9ba0242e174f60ed7183dc8889f58ac412d4f0007b0e935cb0063a308"
+    },
+    {
+     "dish": "masala-dosa",
+     "fingerprint": "b235ca996f0bcf99fbb70510d8dc32401fb4e6fe200fd4ee79bb66a8e18fcd4f"
+    },
+    {
+     "dish": "massaman-curry",
+     "fingerprint": "13d9ccb10b08ff3ad9f417733243f4f23579ed2c1f126301994689e449f2b11e"
+    },
+    {
+     "dish": "matcha-latte",
+     "fingerprint": "2e081d601b9671cca2c1d0e9c02064499013ecb3d530755c7623ff17978ce2d1"
+    },
+    {
+     "dish": "mazamorra-morada",
+     "fingerprint": "f458a01b1f5ed2df9c7777c5d0c4cfd27a26d1d4b4137834ad712488e9a755e1"
+    },
+    {
+     "dish": "medu-vada",
+     "fingerprint": "e27aba0c4a42be762a6321423051be6b4c8760c7b1dd521d5bdf0590cdc21dc7"
+    },
+    {
+     "dish": "menudo",
+     "fingerprint": "a4a369f6af345b0becfbb7af406bca79618aa3f33efb6be707e25eda3d96e632"
+    },
+    {
+     "dish": "mexican-rice",
+     "fingerprint": "6685400189817d1594fd15d51d75e4457c8c1c27e4227536a43d67009f4314c5"
+    },
+    {
+     "dish": "mimosa",
+     "fingerprint": "466895d558626122bd6524b74e24dedfa4b1d69de2f82d92091508d6978ae684"
+    },
+    {
+     "dish": "minestrone",
+     "fingerprint": "099f506c5bf383d6176c2bd4e305c0db9d17d68532aedf473ec1390c9de3c9ee"
+    },
+    {
+     "dish": "mint-tea",
+     "fingerprint": "c5c35e00a484418f42c8a19b68b108ebbd58eee44c41de28b933e009d4b31f62"
+    },
+    {
+     "dish": "misir-wat",
+     "fingerprint": "4be7e28466876e4dce730547fc58c1c88c067b5c74547e2dff404811b13924d1"
+    },
+    {
+     "dish": "miso-soup",
+     "fingerprint": "834b91f76edbff2fefdb662391f16eb5e36c58dad03b7366de6aa6fdf5701b88"
+    },
+    {
+     "dish": "mitarashi-dango",
+     "fingerprint": "184638c835046f6c50ddc9f112db6ac8d13ba8f2dd30688f53e105dda4896e62"
+    },
+    {
+     "dish": "mixed-grill",
+     "fingerprint": "71dc2f034863449aa8b91c5b0b1e3a8a4a986ecf98f8e818b2082ea257da7ac6"
+    },
+    {
+     "dish": "mochi-ice-cream",
+     "fingerprint": "9fca5968f7ebd48d6d3ce73f6f8fa13ce7acd123c478ea9ce2ef95447c9c42be"
+    },
+    {
+     "dish": "mojito",
+     "fingerprint": "54f7d4ece783a56f2c1805fec7ca9f2efa4e1a2edd1ed1c8a2009f03a2677244"
+    },
+    {
+     "dish": "mole-poblano",
+     "fingerprint": "d2c3473e54299524ada9b05f1d95b6dbcc560f1356a9a88f9f508b52ae516585"
+    },
+    {
+     "dish": "moqueca",
+     "fingerprint": "d9241b07858931264957acd2f0d8b071342f0e79e2606565cf10119332f3b03d"
+    },
+    {
+     "dish": "moules-frites",
+     "fingerprint": "373fd185dcc1c17b36d4a03652d0a3cedca950e088b1baaa1455c52fc3ec353a"
+    },
+    {
+     "dish": "moussaka",
+     "fingerprint": "2db6efd9c5436a2b7886ff1311ecc86b8bc0807d30df9947cef765c3afef5340"
+    },
+    {
+     "dish": "muhammara",
+     "fingerprint": "651ccd519653b59f875294f31939efc3ec2a3f0fc6d57f7ccb9ee16400df60a6"
+    },
+    {
+     "dish": "mujaddara",
+     "fingerprint": "bd43b4fa6dd798f3cb012c6b0eb142b0eb39a919758d65d8cb13569e09b2c105"
+    },
+    {
+     "dish": "mushroom-risotto",
+     "fingerprint": "9ad18714fa2c8bbf57e758309d9cb33b1b11a08a45468e80c0f2c7ca39ca82ae"
+    },
+    {
+     "dish": "naengmyeon",
+     "fingerprint": "c652e6817d8670ca312ce82679bcc226ffcd65721a3d37932f2e9f9ede0f27f9"
+    },
+    {
+     "dish": "nashville-hot-chicken",
+     "fingerprint": "699e5a14d0c38f4752e731af7ed1969b05b6c0747d376a5a08987555aa73ad26"
+    },
+    {
+     "dish": "new-york-cheesecake",
+     "fingerprint": "85f8662490d885c3323dc12cf6d2b6b6dabd0446812aa4f5e0de97e2754310b0"
+    },
+    {
+     "dish": "nutella-banana-crepe",
+     "fingerprint": "431563a1fc3d47f4bb5036a241e9f42189c0ce6d4cf04dfc273d62db9eed7e49"
+    },
+    {
+     "dish": "oatmeal",
+     "fingerprint": "2f0eaac77b65a989f0218df37ceaeb56be750c18a5f27dda935238b8447efe0e"
+    },
+    {
+     "dish": "orange-chicken",
+     "fingerprint": "09825c29ab234282311c19d5da1f33620120c93e49b6ada0ab650302e217a66e"
+    },
+    {
+     "dish": "oshinko-roll",
+     "fingerprint": "d93b96dd57e7c9d9af1931f1ac566526f7ccc2f650728b58cceebd8fb84a48c0"
+    },
+    {
+     "dish": "osso-buco",
+     "fingerprint": "3473ad94e273a285e9c976e2c54415c83ff6312c8f095170f05f764d77297961"
+    },
+    {
+     "dish": "oxtail-stew",
+     "fingerprint": "6cae2e85b68de24e31a01a5f66aea60fdd70ce5ee5ee66083acb7e063476fd2f"
+    },
+    {
+     "dish": "pad-krapow",
+     "fingerprint": "a7e15299d9fd717d50cffa7111a76574cb952f0bcbac42fe1f721dfaaf7ac8d1"
+    },
+    {
+     "dish": "pad-see-ew",
+     "fingerprint": "8da1a27046cd70d29f8c2c4495c68cf980157effbedbc2d43b9a9f8a639099ea"
+    },
+    {
+     "dish": "pad-thai",
+     "fingerprint": "e5b0b3405fdd2f55accd87022ab9daeafafd1be5550f806b7c980ae4c4bcd5dd"
+    },
+    {
+     "dish": "paella",
+     "fingerprint": "623d1375ee05e29ad4728a7bb6db953a523a11e3abb9f66be77beee03c7fbbe1"
+    },
+    {
+     "dish": "pain-au-chocolat",
+     "fingerprint": "fd4b84b7b47fbbf101abf29bd02d703e9b69e96a6212f6add9cbaf05d7821197"
+    },
+    {
+     "dish": "palak-paneer",
+     "fingerprint": "e0e0b049a24b82950c38be0da88c23abdd16521e06850ab745ba6b784ff408f1"
+    },
+    {
+     "dish": "paloma",
+     "fingerprint": "1ffc974c299d791a22b19843419072ea0100be25d5a074edeb0e4e3d97dd715b"
+    },
+    {
+     "dish": "pan-con-pollo",
+     "fingerprint": "5e70b85193334d8799c0565fa5429134163dec9cef2a3c60e4d8adacf26a0f46"
+    },
+    {
+     "dish": "pan-con-tomate",
+     "fingerprint": "713bf48f4a92bfd91015d2cd2a98d3fda3f8c02b322ada5a011a6e2c24505f09"
+    },
+    {
+     "dish": "panang-curry",
+     "fingerprint": "1cdd8122b70e4301733b3df88562815b5a1cb65dbccd7bf4ac0226e70b2c9dfb"
+    },
+    {
+     "dish": "pancit-bihon",
+     "fingerprint": "689824e28e6fae9fdf457273e6d1f8900c260e1943172945e0a834f6b004eca2"
+    },
+    {
+     "dish": "pani-puri",
+     "fingerprint": "0e1bb6bfc174db04b95862839e3ca3d0041c7dbd6b772a1d0c55c1d6d9292450"
+    },
+    {
+     "dish": "panna-cotta",
+     "fingerprint": "7157997d6917d02c3d79a5380b18178e48b9c3f82b0433e81b0b074abad3d549"
+    },
+    {
+     "dish": "pao-de-queijo",
+     "fingerprint": "579045c74d000c715e3fdbf16f2f527d189dabfbeed7cc6cfa5d32899fb2e8cb"
+    },
+    {
+     "dish": "papa-a-la-huancaina",
+     "fingerprint": "8041ee2cc089301f14881df840c3261bf9e4ba3c3b85c78df7d765d3c0119b83"
+    },
+    {
+     "dish": "papaya-salad",
+     "fingerprint": "08a1bccaacac8fcd88e703bd380de951980b34b305de2cdd6f1becc42b82952a"
+    },
+    {
+     "dish": "pastel",
+     "fingerprint": "22129d6c65a70c42647601ec5ff80c2068ab73937c5eff4b722c69a2ce4d6f96"
+    },
+    {
+     "dish": "pastelitos-de-guayaba",
+     "fingerprint": "e0cda290f1329e1e7d6b273b3016e3e0531e433d00fb52c313483e452f257d66"
+    },
+    {
+     "dish": "pastitsio",
+     "fingerprint": "9e65db4e09138ed797f040726b53c05e989481c9156269b3168bcbfd24c4eb08"
+    },
+    {
+     "dish": "patatas-bravas",
+     "fingerprint": "440cfd7f98cd7ccedaa0765de1018da28d7ce46527f3951b67ccda5267d23052"
+    },
+    {
+     "dish": "patbingsu",
+     "fingerprint": "666c89dc0d9af545cca45ea7e8f82487cc500ebda41ddef4592d41217884b2df"
+    },
+    {
+     "dish": "patjuk",
+     "fingerprint": "43fef85ee78267bdef65913687fa500728551995390192fb6fe9d7cc5c5fa729"
+    },
+    {
+     "dish": "peach-cobbler",
+     "fingerprint": "1ffa9411e92bfa1c2fccb4142e751932e8fa506d8844f97778fa9514fdd01246"
+    },
+    {
+     "dish": "peanut-butter-bagel",
+     "fingerprint": "046a86f2c793ec225edef839d35dbf0ce8c87493c04f1ddee0e634b34ff47a5a"
+    },
+    {
+     "dish": "pecan-pie",
+     "fingerprint": "5f855cea65fdedd2b8a03ff10402001f16c5c5769533e28eb9fd83f6ba590660"
+    },
+    {
+     "dish": "peking-duck",
+     "fingerprint": "f18a0b34cdcd10edc57491dd26fb18bfbc5296faa1e43fc9efabb4780af02d74"
+    },
+    {
+     "dish": "penne-alla-vodka",
+     "fingerprint": "7b74b6262dc46687ebace226caa8ebae3b99b83bb588d800f35ab77036c4f4e2"
+    },
+    {
+     "dish": "pepperoni-pizza",
+     "fingerprint": "552768a6b8763300d6d21ef1fe6a621c3b3f855493ba2ea82651b87e05f04170"
+    },
+    {
+     "dish": "philly-cheesesteak",
+     "fingerprint": "013203c5454362356becaaebd2c8935bc11ff5eba7aa7baa03f4b2c32f02d373"
+    },
+    {
+     "dish": "pho-bo",
+     "fingerprint": "0854faee89ed329b6ddf16d80a9838181144b20ea9f19d2827520dacd15ce737"
+    },
+    {
+     "dish": "pho-ga",
+     "fingerprint": "cd90b1d00ddcc34785555f2bf119aa5e558e31a5eff63088c27f70aad5615ca3"
+    },
+    {
+     "dish": "picadillo",
+     "fingerprint": "d0f0ce24e97c3865d57149a508841c5e80529bb2bfb68dbf4c2126c4d9442445"
+    },
+    {
+     "dish": "picanha",
+     "fingerprint": "831153d98be4aa0e909303ac2e839c5e7776724ad0117ff53f60ee703e93a8c3"
+    },
+    {
+     "dish": "picarones",
+     "fingerprint": "6730affca071bced044059c84b1f1f5a76435d0876d1f35e48d3656b466757c8"
+    },
+    {
+     "dish": "pimientos-de-padron",
+     "fingerprint": "90844e8a137efb0a1eea9727a043495b79d528411d145b66fcee12407e599239"
+    },
+    {
+     "dish": "pineapple-fried-rice",
+     "fingerprint": "d79b885d66d2697cbfc9caa79b6092b634af37679bb9871e910caa8e3f982ac5"
+    },
+    {
+     "dish": "pineapple-soft-serve",
+     "fingerprint": "c5bf21c79e62f87da78b87f6e5f8e97b1151ae445e44bf40eeb94699f2dbf90c"
+    },
+    {
+     "dish": "pisco-sour",
+     "fingerprint": "119f40465115baa4c419740713a2436ace1961719fa7ff134d0553ec4a82b69a"
+    },
+    {
+     "dish": "pizza-marinara",
+     "fingerprint": "f0a649f86ba16acbc31a6c014692b0932496521e6715423122757c3609b7fbff"
+    },
+    {
+     "dish": "platanos-fritos",
+     "fingerprint": "72bc3f2afb8bde020e8991914e01f19d1e7f67c85f64102282fc9d06d040d67c"
+    },
+    {
+     "dish": "poi",
+     "fingerprint": "3ed8c62405d3f8075d0c9c61c28ffdc22937e12eeffe83bcb985e1f91292abad"
+    },
+    {
+     "dish": "poke-bowl",
+     "fingerprint": "53053fcb470435912321f38e6840fc543d9b244b408714bcaa075cde62980d65"
+    },
+    {
+     "dish": "pollo-a-la-brasa",
+     "fingerprint": "87bcce98872eb2c44ef7cabb62d4959b06479664bc38b2cbe8e74760e8fc4a5f"
+    },
+    {
+     "dish": "popcorn-chicken",
+     "fingerprint": "8f7137498479df8fe2f9626017b953fade47767c943da198d0bef4faab60c93c"
+    },
+    {
+     "dish": "pork-century-egg-congee",
+     "fingerprint": "c6ea96910d5c182041a966e4bd5aac57734b95e81b13daa0312034efb7915a9f"
+    },
+    {
+     "dish": "pork-potstickers",
+     "fingerprint": "3763500dd8f9add57dc0d709ab3e34684eb7f103ccd7452cdd634e6df52006d2"
+    },
+    {
+     "dish": "pork-tamales",
+     "fingerprint": "6f6cfa670acc251c4431960a87d30ec659b9e5cf6216de692506db245b4fa281"
+    },
+    {
+     "dish": "potato-egg-breakfast-taco",
+     "fingerprint": "92603ead4866f7c5600053141100bdaa0013ff595793dce3dd15e230b0256621"
+    },
+    {
+     "dish": "pozole-rojo",
+     "fingerprint": "6c68e82a9ac1829ae34a4c79eee4e606d2929c0c306f9bd317f133e98ac3d193"
+    },
+    {
+     "dish": "pulled-pork-sandwich",
+     "fingerprint": "fc65d9f2bad3b49fe634bc580576739fe5b3c2bc86ff22a8ab10f8a691deb95d"
+    },
+    {
+     "dish": "pupusa-frijol-queso",
+     "fingerprint": "35f05090c9b25880b01f8440417508b032cdca22ab2d4cdd4cd7448a82fdce73"
+    },
+    {
+     "dish": "pupusa-revuelta",
+     "fingerprint": "15bd892c4981ce676def99fcc062594de34fcd2d497881ffb6506c73ea72968d"
+    },
+    {
+     "dish": "quesadilla-salvadorena",
+     "fingerprint": "039438282469239c79c88334f3d1caedbf0a2976903d56703ab3773c39617f71"
+    },
+    {
+     "dish": "quiche-lorraine",
+     "fingerprint": "3999e20afe441b686c41da66390d8ed9fe54bd5480bd6d18df9edbb66bab835a"
+    },
+    {
+     "dish": "quinoa-grain-bowl",
+     "fingerprint": "717da2f2ef4f4797054658aaf5310dfb787e80288a5df27121906bd2e80881d7"
+    },
+    {
+     "dish": "ramyeon",
+     "fingerprint": "90414d805a4c3e74224823b30e9b4fb142cb11be7e75f53f17661bc67d725882"
+    },
+    {
+     "dish": "ratatouille",
+     "fingerprint": "d62e8b4cf130c4b105b91d03dcbfc3f0d42055b660531348caa0a13d40011fd4"
+    },
+    {
+     "dish": "red-beans-and-rice",
+     "fingerprint": "7040e4436bf08ddbf7775daecd7ee03c8459ce4fa62ab98270bff4069c82e9f9"
+    },
+    {
+     "dish": "red-curry",
+     "fingerprint": "9869bb7c5fa3ebd08d64d0e9e4750095312e10c3b4306d2feadfb3144d20714a"
+    },
+    {
+     "dish": "refried-beans",
+     "fingerprint": "2264be955a7907f69b8d98b89d6ec3ac98a3a308a433e113544c1acf2d966ed6"
+    },
+    {
+     "dish": "ribeye-steak",
+     "fingerprint": "baba10b5118f693ff79924144c11b8ae3e77fcab6777d21b727eea21c6cbdcb5"
+    },
+    {
+     "dish": "rice-and-peas",
+     "fingerprint": "4124d5ba09d0483658a8ab8cea52b84e6eec6e254905d1384e2f3fdbbd45258d"
+    },
+    {
+     "dish": "ropa-vieja",
+     "fingerprint": "e52ff62bfb61ca3029dc43d387080c90cee39d7f16dcb97288389daa09756736"
+    },
+    {
+     "dish": "saganaki",
+     "fingerprint": "330725a57e1ddeedadf118354cf06c968ac7a3ec0814c794b86f9c57450c5ba4"
+    },
+    {
+     "dish": "salmon-nigiri",
+     "fingerprint": "fcecad1d2398226237884d96f2d034db981961e1946fe126d87846d373b8e105"
+    },
+    {
+     "dish": "salmon-onigiri",
+     "fingerprint": "422f7ea14a6fe217bde9558becd76e10ad56b164d1f8badea1ce538d614c7587"
+    },
+    {
+     "dish": "samgyeopsal",
+     "fingerprint": "e80794805fd01501fa5d1a2cb390cb9c4fd158dfc441d7779f970b8a9c0402da"
+    },
+    {
+     "dish": "sangria",
+     "fingerprint": "92e29917ba15c2040b5eb29ef0e8a180e4b7c072e45551704021c944dc18a3d6"
+    },
+    {
+     "dish": "sashimi-platter",
+     "fingerprint": "ebabb7c7a48aed248b6499a6ce448c2cc13787a2468c709b6154c9f5d7ccf163"
+    },
+    {
+     "dish": "scallion-pancake",
+     "fingerprint": "d89a272d99ab1005fc95371fda4a23a2bfe74d787353e97f8742074ea46ecde1"
+    },
+    {
+     "dish": "seaweed-salad",
+     "fingerprint": "a65a50bd053f3006f9e3add4683aab8347738456c738107d00bc1207d57bbbee"
+    },
+    {
+     "dish": "sesame-balls",
+     "fingerprint": "d83b2b3b5de8caf655770691f88d367212db1f2bd8eb21ec008ced533f6e4e6f"
+    },
+    {
+     "dish": "sev-puri",
+     "fingerprint": "4d7d8587f956294e9b05f8f1377ba5a70ba2859cd63c5b0c8d0582c9f999d06d"
+    },
+    {
+     "dish": "shaking-beef",
+     "fingerprint": "9d97037e16232fc49b17b997d161e9053430a52f63696789c6c75fdd90d208f6"
+    },
+    {
+     "dish": "shakshuka",
+     "fingerprint": "ce6b76631851afcfca577bcae7a5b4510d5254aaf7ace86ee87f3a57309e4a34"
+    },
+    {
+     "dish": "shave-ice",
+     "fingerprint": "78ca85e3d023eff30f9fcf0836fbc6dc69b4f2b2741dc92158cea25897ff39b5"
+    },
+    {
+     "dish": "shiro",
+     "fingerprint": "64384a17691553c7097d8df31bb7f4b37ea6726e0d0bfa157bb01040528c27b4"
+    },
+    {
+     "dish": "shish-tawook",
+     "fingerprint": "e099750e90b40ec048baac332b12a2a76f6f0baf8bb33f0f15c58de73afd3c4f"
+    },
+    {
+     "dish": "shrimp-and-grits",
+     "fingerprint": "4fc6e5b9ba74d15461efebc198eb22eb2a90fb66d2af64c8871d8240690357c1"
+    },
+    {
+     "dish": "shrimp-fried-rice",
+     "fingerprint": "df12140762791a4c168a0bbdbf402b1d84a5f4a2abb27c96420f8559aa3d2d53"
+    },
+    {
+     "dish": "shrimp-po-boy",
+     "fingerprint": "368e9f9864d2f79aae02153caa3cbe3c4d9c31ec5b1a435b57ef5c318b260bf7"
+    },
+    {
+     "dish": "shrimp-tempura",
+     "fingerprint": "1b38313b0c5bc553e01c3055ebabbcc2d7c5db37671edc22fe1d42e5de5c3cda"
+    },
+    {
+     "dish": "sichuan-hot-pot",
+     "fingerprint": "41d19526478b6937dfa094035b31f5c203e73e5647c29ec037487125b8bc2ffd"
+    },
+    {
+     "dish": "simit",
+     "fingerprint": "9dc9d92b39057cb005f9eefd6ac3856afd62554e38eb0f68885737d556de5771"
+    },
+    {
+     "dish": "sinigang",
+     "fingerprint": "9d3ea7242419c7bfe0997cbe4ead7671abcbff20d6ff3249e2417e4203c92e0b"
+    },
+    {
+     "dish": "sisig",
+     "fingerprint": "ef95b68fb6f138641258cc07e3de09bd91f191b876de5add268f1f94a13adde4"
+    },
+    {
+     "dish": "smashed-cucumber-salad",
+     "fingerprint": "09618cd56e69cb42d6bfe4e6a144b053cda47e8c376ba3e5bdad8814e0ae12f8"
+    },
+    {
+     "dish": "smoked-brisket",
+     "fingerprint": "0ff9f2c44730e1802f7b810b74b4a8903980ba2a94ca429305e6bd09c18a7428"
+    },
+    {
+     "dish": "southern-fried-chicken",
+     "fingerprint": "118f7b5eb16b614548fa348529f910a3d0c290df94e5250bae650a68946e543c"
+    },
+    {
+     "dish": "soy-milk-and-youtiao",
+     "fingerprint": "c9fb13249f21f7a9ff3739edd7ef036a168e017f11de0115315fd4e856940d04"
+    },
+    {
+     "dish": "spaghetti-aglio-e-olio",
+     "fingerprint": "d4497ae0fb09be515f7cb7584ccec8d03a8530136a83671999d7a590418dd37b"
+    },
+    {
+     "dish": "spaghetti-and-meatballs",
+     "fingerprint": "9b2ad0b63ae9e0a0dde395a6839731a08d959caa6bd348bb450db62424f85220"
+    },
+    {
+     "dish": "spaghetti-carbonara",
+     "fingerprint": "601ee06e54805bb146ca9064c7d97093a1bda5695745fcaa53b4b9bc0814cb59"
+    },
+    {
+     "dish": "spam-musubi",
+     "fingerprint": "9e189887c63e907069a76a13e0e8a53a0891ceb384bb257cbc67566763f420e8"
+    },
+    {
+     "dish": "spanakopita",
+     "fingerprint": "70d6294398bcb7ef1319e60a0614df48a26ecd859cf3e7f0df831a4a55b3c377"
+    },
+    {
+     "dish": "spicy-garlic-edamame",
+     "fingerprint": "05f8b37be96ce3c545df08004df5f6b39371b7c196bd9b690e326e3c9921bcc8"
+    },
+    {
+     "dish": "spicy-miso-ramen",
+     "fingerprint": "bc221187c4453fdf43d0a4f2bf7b903e60a9a88966b64a6e24e916b66ecedc15"
+    },
+    {
+     "dish": "spicy-tuna-roll",
+     "fingerprint": "106fa856d8d847dddd0c32790a3ebf1f06d8e50f5b8d2e8aa1a4f3bb2b3f3da1"
+    },
+    {
+     "dish": "spinach-cheese-omelette",
+     "fingerprint": "9edecca38416b9be8956e3ecd58cc6ac84dbd966288244166138ea20811c0e54"
+    },
+    {
+     "dish": "steak-frites",
+     "fingerprint": "1d8cd6f37890893648e06a0074e51e48a20640c7799c7cf3425afec9db9c70d8"
+    },
+    {
+     "dish": "steamed-callaloo",
+     "fingerprint": "293a29cbf5c58e45294c5931d3e47b69865527325ad4bb2aa29bb8bb3f5dfb09"
+    },
+    {
+     "dish": "sundubu-jjigae",
+     "fingerprint": "b24924ef77d8e26023da9af5aef20086e7c57dc2f61e292f4b4473e1ce837e22"
+    },
+    {
+     "dish": "sweet-potato-congee",
+     "fingerprint": "bbaf360c8de081dc8c9eca811b3f83a2e63d1611a0dea48c358c239138029f57"
+    },
+    {
+     "dish": "sweet-tea",
+     "fingerprint": "168f38950836d925021e44a8a6fc9447c6b2e626c1bbc726d615e48cfe0e9c55"
+    },
+    {
+     "dish": "tabbouleh",
+     "fingerprint": "c2d031d4b8c0c56c7d2240c0f40bc80b400e6c4f98e521fa1c9ba2c169b1c6da"
+    },
+    {
+     "dish": "tacos-al-pastor",
+     "fingerprint": "27a17b0b7b46e380bf47854a7135434034df8fd3676efd576f15eddf2bedbcf8"
+    },
+    {
+     "dish": "tacos-de-lengua",
+     "fingerprint": "3085ff4a0c34ad697283f6cc4faadd6963b8a5690c314eb3266fd297d3bdd1ba"
+    },
+    {
+     "dish": "tacos-de-tripas",
+     "fingerprint": "74cac986b29974218331a2e5059b89ac04a2a7acbfda7c288937f6bcf5bff92a"
+    },
+    {
+     "dish": "taho",
+     "fingerprint": "fdba9a3f64a9541eedf3248534615649280d5f6cf2a37bf8c081291f3cf6def3"
+    },
+    {
+     "dish": "takoyaki",
+     "fingerprint": "8bdfa6dc9d6b806836d2f74826f55bfa085e4b46aa453f5ac8cd7c5fd2f4f9e0"
+    },
+    {
+     "dish": "tamales-de-elote",
+     "fingerprint": "b8788bf72e26e0b925db50f1b1dfe8ec2f3cac8f3a16d013e171f8a84108308e"
+    },
+    {
+     "dish": "tandoori-chicken",
+     "fingerprint": "7353f0b3eaf46eb3392b644550427c74df282bd3f37fed1ad00399c62c090639"
+    },
+    {
+     "dish": "tanghulu",
+     "fingerprint": "e746102ad70533ff1c8625bbad3f314a419a3dde9630640d3f90ae50b4d5069d"
+    },
+    {
+     "dish": "tapsilog",
+     "fingerprint": "8f0cf11dab815dde1fa857a24e49354f687d578281c12c3bed5dffa96579cb60"
+    },
+    {
+     "dish": "tater-tots",
+     "fingerprint": "6b0136879715586257d9253275b060bde33946e46b6e5243059ce11bb26ede42"
+    },
+    {
+     "dish": "tempura-udon",
+     "fingerprint": "8c01bee0635f225af1035f9414a187770ddea5f23dc302f2e9aac969e9345c96"
+    },
+    {
+     "dish": "thai-fried-rice",
+     "fingerprint": "ef2a53ce813de0e6976ba11d2f09b13ff38a0c570d2e175142487c7bdf4870f9"
+    },
+    {
+     "dish": "thai-iced-tea",
+     "fingerprint": "c80d711621fe9100f05e68893c9f3ad5e413bdacd6f92db4c4368a7b53bfe02d"
+    },
+    {
+     "dish": "three-cup-chicken",
+     "fingerprint": "76d167b57e7a32cb2504f8b0ac25ead89554ef7a545d6783cbe4364dcefea053"
+    },
+    {
+     "dish": "tiramisu",
+     "fingerprint": "1be9cbaef438c14d7fd457635825c398c060f87e6163c44cabd7ff454d6b95c4"
+    },
+    {
+     "dish": "tofu-banh-mi",
+     "fingerprint": "e1256f6c9f7dc7e51a7e6534fe5f56d043270114edd1ac2ec594111e274528ed"
+    },
+    {
+     "dish": "tofu-scramble",
+     "fingerprint": "3632ab272af5df4486f9078baf3c904a3bd3f3941c079f410afcf9a995258e18"
+    },
+    {
+     "dish": "tom-kha-gai",
+     "fingerprint": "2a36911146eb17ca243e4f95af97545fd20319d06a934195651ab2504f3e75cb"
+    },
+    {
+     "dish": "tom-yum-soup",
+     "fingerprint": "9ea9c1299810afa33107e70484c7da095cd9014aedcfbf8e598a39d7f0927c25"
+    },
+    {
+     "dish": "tonkotsu-ramen",
+     "fingerprint": "9003a7918db073a177371d70df306b9faebe87a4dd0c4662a45f0b2ea1b084f6"
+    },
+    {
+     "dish": "tortilla-espanola",
+     "fingerprint": "578542e1fb18d9d0fd35c2151648d15eb96a1e5340a508cd5e83a800e7b4e5cc"
+    },
+    {
+     "dish": "tostones",
+     "fingerprint": "d020ed8298550050f4ada33508ce46ccbb6b15836186986ec4741adc90ac6d3e"
+    },
+    {
+     "dish": "tres-leches-cake",
+     "fingerprint": "b41294330daef377d9fbfddf82434a53281c33ee1cb8fcc7bbce709a993cc8d4"
+    },
+    {
+     "dish": "tteokbokki",
+     "fingerprint": "1079cf8649957baf123fa9faf4d520e6e932a8a6d9bec134c5de6b06ae26e14b"
+    },
+    {
+     "dish": "turkish-coffee",
+     "fingerprint": "a02e35e4afbdca21396bd5f33ecf1986d7eb1736143bcd46da59b72163a30bb7"
+    },
+    {
+     "dish": "turon",
+     "fingerprint": "545b65f9408da5154b12819f15061ceb911e53192382b4f325fb5855749471ac"
+    },
+    {
+     "dish": "tzatziki-and-pita",
+     "fingerprint": "9e329d9c688bd6a76af30013d433d327b63eb5569da01ee967891c71a6620da1"
+    },
+    {
+     "dish": "umeboshi-onigiri",
+     "fingerprint": "a1da43dd0a89db6fdd9fecf597258b0f54f8d5b7c55902a96b5ab63103474461"
+    },
+    {
+     "dish": "vegetable-combination",
+     "fingerprint": "21f944ef1daab7ac02819eb7158ebf78aac13cdd6ed08f9e2a52e19c460ac10a"
+    },
+    {
+     "dish": "vegetable-dumplings",
+     "fingerprint": "d736c2b6e41e672db70a66d98e045497f25cd103bfb46d01f30115a143add4d0"
+    },
+    {
+     "dish": "vegetable-fajitas",
+     "fingerprint": "260a9768e0e95279992768b0e0e8d635c9f11c8f23b6fc55dbbec3b62c22ae2d"
+    },
+    {
+     "dish": "vegetable-fried-rice",
+     "fingerprint": "0b8a9e15a09cffda3be5c32b601624a12d87b4e505737f1f0c5fb817d1cb8667"
+    },
+    {
+     "dish": "vegetable-korma",
+     "fingerprint": "f3c3e9bbed44bf2140b66cab787c052515ff57df5fcce1d779b2011d4adbf22c"
+    },
+    {
+     "dish": "vegetable-lo-mein",
+     "fingerprint": "f5efd660391bc0bc4eb5237f6b635c773d34f6a219993716b6f87824446a4d1c"
+    },
+    {
+     "dish": "vegetable-pakora",
+     "fingerprint": "6c528078f3f08f8ecf37005db7455fb16c238e1e32c4ea06826f000c49059a2e"
+    },
+    {
+     "dish": "vegetable-pho",
+     "fingerprint": "65e070c4930c5ac710f4af548a617a988c667bfd3f4ac4cc6d679945fb9f17ab"
+    },
+    {
+     "dish": "vegetable-samosa",
+     "fingerprint": "b551673234c2fe0ecd41014f9e01d021b16ae0033505fbe23b1fa502599b5431"
+    },
+    {
+     "dish": "vegetable-spring-rolls",
+     "fingerprint": "02fccbfe117d4db315624d9805ae83685d90041539c487fd0636b86214729c85"
+    },
+    {
+     "dish": "vegetable-tempura",
+     "fingerprint": "c2e9c2ba577e0a4e5e53b8303c1132225b579f31026c725031e22be08fb225e8"
+    },
+    {
+     "dish": "veggie-breakfast-burrito",
+     "fingerprint": "fbfe21a06218280992373f7d25c52ecd0b0e9f5d13c75562a3aa7a2e5e8b1b8d"
+    },
+    {
+     "dish": "veggie-burger",
+     "fingerprint": "e7144f2e4db4927ca062b53ad4c00a4c1f6484d8d3494584a85fdb9193c454f3"
+    },
+    {
+     "dish": "vietnamese-iced-coffee",
+     "fingerprint": "05c311ffa72f18229762c5bdc22bdc1d20a54662d7ebf53464bd4e5983b0440e"
+    },
+    {
+     "dish": "waffle-fries",
+     "fingerprint": "1040981d45ee0154ebbd1b8bcbb8b28249cf99f1ad38dc2e6375e81f99792f08"
+    },
+    {
+     "dish": "wonton-soup",
+     "fingerprint": "df94b189d705fd48bf6a87a9ff881b770db573ea56ae21f4143521d69ebbeb7e"
+    },
+    {
+     "dish": "xiao-long-bao",
+     "fingerprint": "5b437c85be0e51a9529918061ddf53235f9dc06a92b5fd2efa6e3690f1718f99"
+    },
+    {
+     "dish": "yachaejeon",
+     "fingerprint": "7aa5a4d4e83ae8fa1feb8822acf659f036d15b15f27db42ad8f611f294a883d2"
+    },
+    {
+     "dish": "yakitori",
+     "fingerprint": "2b49d3cf2820d59279b37ef81a41c32f0a425e6d8dcf4ca9263edb308a7ad6af"
+    },
+    {
+     "dish": "yuca-con-mojo",
+     "fingerprint": "05fe0329747d21c7a3ab2e73f32c2c7456f3d4c1c98ca03b76dacec0f6112687"
+    },
+    {
+     "dish": "yuca-frita",
+     "fingerprint": "fceec1fb7af07dbc14f746b5c3fbe47820e8d36896422ac3c82f095d57d2463f"
+    }
+   ],
+   "note": "A blind obvious-facts audit (owner direction 2026-12-11) of all 470 dishes and all 803 ingredient records, made on the branch at b3a1f4b: no High finding, no claim that a defining ingredient breaks. Its dish findings follow (F-0841 on). Fingerprints are those at fba91c7, after its fixes: every dish change since the audit is in the direction it reviewed (a finding adopted), forced by a new lint (fryer and plancha cross-contact, the scallion-pancake fixture), or the lead's french_fries ruling under the same owner direction, which drops one chain's flavoring. Three findings are catalogue-wide, and the ledger holds dish findings only, so this note keeps them: G1, a wrong class on an ingredient record passes every check (reviews/backlog.md, Checks); G2, defining dish words without a sentinel (closed by fba91c7: 30 sentinels, none flagged a dish); G3, approval rests on a model review (stated in the catalogue README, owner direction 2026-12-11). Its ingredient over-blocks (sorbet, bagel, maltose, papadum, plant_based_burger) are in reviews/backlog.md, Records."
   }
  ],
  "findings": [
@@ -10540,6 +12429,178 @@
    "note": "absentChecked lists beef_bone_broth, but pho shops often default veggie pho to the house beef broth; that promise does not hold for the typical US restaurant.",
    "resolution": "Adopted: beef_bone_broth moved from absentChecked to sometimes; the kitchen_version ask makes it adaptable.",
    "commit": "232a728"
+  },
+  {
+   "id": "F-0841",
+   "dish": "bean-and-cheese-burrito",
+   "class": "poultry",
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "Fails vegetarian only through a listed chicken_bouillon in the rice, sauce or beans; kitchen practice, which never blocks a diet claim (owner direction 2026-12-11), and it clashes with mexican_rice and refried_beans, which carry no class.",
+   "resolution": "Adopted: chicken_bouillon moved to absentChecked and white_rice became mexican_rice, as in the veggie burrito.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0842",
+   "dish": "chilaquiles",
+   "class": "poultry",
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "Fails vegetarian only through a listed chicken_bouillon in the rice, sauce or beans; kitchen practice, which never blocks a diet claim (owner direction 2026-12-11), and it clashes with mexican_rice and refried_beans, which carry no class.",
+   "resolution": "Adopted: chicken_bouillon moved to absentChecked; lard moved to absentChecked.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0843",
+   "dish": "chiles-rellenos",
+   "class": "poultry",
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "Fails vegetarian only through a listed chicken_bouillon in the rice, sauce or beans; kitchen practice, which never blocks a diet claim (owner direction 2026-12-11), and it clashes with mexican_rice and refried_beans, which carry no class.",
+   "resolution": "Adopted: chicken_bouillon moved to absentChecked; ground_beef dropped from sometimes (a version ordered under another name).",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0844",
+   "dish": "huevos-rancheros",
+   "class": "poultry",
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "Fails vegetarian only through a listed chicken_bouillon in the rice, sauce or beans; kitchen practice, which never blocks a diet claim (owner direction 2026-12-11), and it clashes with mexican_rice and refried_beans, which carry no class.",
+   "resolution": "Adopted: chicken_bouillon moved to absentChecked.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0845",
+   "dish": "pupusa-frijol-queso",
+   "class": "poultry",
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "Fails vegetarian only through a listed chicken_bouillon in the rice, sauce or beans; kitchen practice, which never blocks a diet claim (owner direction 2026-12-11), and it clashes with mexican_rice and refried_beans, which carry no class.",
+   "resolution": "Adopted: chicken_bouillon moved to absentChecked.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0846",
+   "dish": "grilled-cheese-tomato-soup",
+   "class": "poultry",
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "chicken_stock listed; common in US kitchens, but which stock a kitchen uses is kitchen practice, which never blocks a diet claim (owner direction 2026-12-11).",
+   "resolution": "Adopted: chicken_stock moved to absentChecked.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0847",
+   "dish": "mushroom-risotto",
+   "class": "poultry",
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "chicken_stock listed; common in US kitchens, but which stock a kitchen uses is kitchen practice, which never blocks a diet claim (owner direction 2026-12-11).",
+   "resolution": "Adopted: chicken_stock moved to absentChecked; vegetable_stock listed as the stock.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0848",
+   "dish": "vegetable-fajitas",
+   "class": "fish",
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "worcestershire in sometimes blocks vegetarian; a dash in some kitchens' marinade is kitchen practice, which never blocks a diet claim (owner direction 2026-12-11).",
+   "resolution": "Adopted: worcestershire dropped from sometimes; the plancha's fish is cross-contact.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0849",
+   "dish": "pan-con-tomate",
+   "class": null,
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "serrano_ham and anchovy in sometimes: a topped version ordered under another name (catalogue README rule 11).",
+   "resolution": "Adopted: serrano_ham and anchovy dropped from sometimes; the plancha's fish, meat and pork are cross-contact.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0850",
+   "dish": "gazpacho",
+   "class": null,
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "egg, serrano_ham, shrimp and worcestershire in sometimes: garnishes, not the base order.",
+   "resolution": "Adopted in part: serrano_ham, shrimp and worcestershire dropped; the chopped-egg garnish stays in sometimes, as many US kitchens plate it unasked (catalogue README rule 1).",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0851",
+   "dish": "spaghetti-aglio-e-olio",
+   "class": "fish",
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "anchovy in sometimes: a version ordered under another name.",
+   "resolution": "Adopted: anchovy dropped from sometimes.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0852",
+   "dish": "fried-tofu-sweet-chili",
+   "class": "fish",
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "fish_sauce in sometimes blocks vegetarian; the base sweet chili sauce has none.",
+   "resolution": "Adopted: fish_sauce dropped from sometimes; the fryer's fish is cross-contact.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0853",
+   "dish": "fried-green-tomatoes",
+   "class": null,
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "remoulade (fish) and shrimp in sometimes.",
+   "resolution": "Adopted in part: shrimp dropped (a topped version ordered under another name) and lard moved to absentChecked (kitchen practice); remoulade stays, since its fish is the sauce's own recipe and many kitchens plate it unasked.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0854",
+   "dish": "hawaiian-mac-salad",
+   "class": null,
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "tuna and imitation_crab in sometimes: versions ordered under another name.",
+   "resolution": "Adopted: tuna and imitation_crab dropped from sometimes.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0855",
+   "dish": "falafel-wrap",
+   "class": null,
+   "source": "blind-2026-12-11",
+   "status": "closed",
+   "note": "tzatziki and toum in sometimes block vegan; the standard wrap uses tahini.",
+   "resolution": "Kept by catalogue README rule 1: a sauce some kitchens plate unasked under the same name stays in sometimes; the wrap is still ordered as a falafel wrap.",
+   "commit": "fba91c7"
+  },
+  {
+   "id": "F-0856",
+   "dish": "lentil-soup",
+   "class": "dairy",
+   "source": "blind-2026-12-11",
+   "status": "held",
+   "note": "vegetable_stock carries a dairy may-contain (a base brand: kitchen practice).",
+   "resolution": null,
+   "commit": null,
+   "pin": "mayContain"
+  },
+  {
+   "id": "F-0857",
+   "dish": "tofu-scramble",
+   "class": "dairy",
+   "source": "blind-2026-12-11",
+   "status": "held",
+   "note": "butter in sometimes blocks vegan.",
+   "resolution": null,
+   "commit": null,
+   "pin": "mayContain"
   }
  ]
 }

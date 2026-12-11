@@ -22,11 +22,13 @@ by the same direction; the standing line "typical recipe; confirm with the resta
 
 ## Dishes
 
-- tofu-scramble: butter as `sometimes`? Only recipes were found (vegan butter, dairy butter, oil only); no US
+- tofu-scramble (held, F-0857): butter as `sometimes`? Only recipes were found (vegan butter, dairy butter, oil only); no US
   restaurant source either way.
 - spicy-miso-ramen: does a typical US miso ramen tare use sake? Opened US pages give mirin only; two snippets say
   sake. Held in `accountingExceptions` until answered.
 - salmon-nigiri: sake in `sometimes` rests on one opened source (nikiri with sake). Enough?
+- lentil-soup: `vegetable_stock` carries a dairy may-contain from common commercial bases. Is that the typical US
+  soup base, or one brand's? Held (F-0856) at may-contain until a US label read settles it.
 
 ## Sides taken out for want of a US menu read
 
