@@ -66,6 +66,55 @@ class Flags(unittest.TestCase):
         "VStack {\n    Text(x)\n}\n.frame(width: w, height: h)",
         "ScrollView {\n    card\n}\n.frame(maxHeight: h)",
         "HStack { Text(x).frame(height: h) }",
+        # Motion: only .wsie names reach a motion modifier outside the motion files.
+        ".animation(.default, value: v)",
+        ".animation(Animation.default.speed(2), value: v)",
+        ".animation(nil, value: v)",
+        ".transaction { $0.animation = .default }",
+        "withTransaction(t) { flag = true }",
+        ".transition(.slide)",
+        ".transition(.move(edge: .bottom))",
+        ".transition(.scale)",
+        ".transition(.wsieChipChange.combined(with: .slide))",
+        ".contentTransition(.numericText())",
+        ".symbolEffect(.bounce, value: v)",
+        ".phaseAnimator([0, 1]) { content, phase in content }",
+        ".keyframeAnimator(initialValue: v) { c, v in c } keyframes: { _ in }",
+        # Colors: style arguments are WSIE names; no system styles or built colors.
+        ".foregroundStyle(.tertiary)",
+        ".foregroundStyle(.tint)",
+        ".foregroundStyle(cond ? .primary : WSIEColor.textPrimary)",
+        ".background(.ultraThinMaterial)",
+        ".shadow(color: .black, radius: WSIEShadow.r)",
+        "Color(.systemRed)",
+        "Color(uiColor: .systemBlue)",
+        "Color.init(red: 1, green: 0, blue: 0)",
+        "Color(cgColor: CGColor(red: 1, green: 0, blue: 0, alpha: 1))",
+        ".fill(LinearGradient(colors: cs, startPoint: .top, endPoint: .bottom))",
+        "let c: Color = .red",
+        "var c: some ShapeStyle { .secondary }",
+        # Sizes and durations: numbers only as counts, never in layout or time.
+        "private let gap: CGFloat = 16\nvar body: some View { x.padding(gap) }",
+        "let a = 16\nlet b = a\nx.padding(b)",
+        ".safeAreaPadding(16)",
+        ".contentMargins(.horizontal, 16)",
+        ".aspectRatio(1.5, contentMode: .fit)",
+        "x.padding(WSIESpace.s4 * 2)",
+        "x.frame(width: 1e2)",
+        "func f(gap: CGFloat = 12) {}",
+        "if items.count > 3 { }",
+        "DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { }",
+        "try await Task.sleep(nanoseconds: 300_000_000)",
+        "private static let delay = 0.3\nfunc f() async { try? await Task.sleep(for: .seconds(Self.delay)) }",
+        # Dynamic Type: text grows; a shape with text content counts as text.
+        'Capsule().frame(height: WSIESize.chip).overlay(Text("Noodles"))',
+        "Circle()\n    .frame(height: h)\n    .background { label }",
+        ".dynamicTypeSize(...DynamicTypeSize.large)",
+        ".environment(\\.dynamicTypeSize, .large)",
+        ".transformEnvironment(\\.dynamicTypeSize) { $0 = .large }",
+        ".minimumScaleFactor(WSIEScale.x)",
+        "Text(x).containerRelativeFrame(.vertical)",
+        "VStack { Text(x) }.containerRelativeFrame([.horizontal, .vertical])",
     ]
 
     def test_each_case_is_flagged(self):
@@ -106,6 +155,24 @@ class Passes(unittest.TestCase):
         'Text("Typical recipe; confirm with the restaurant.")',
         "// safe in a comment is not copy",
         "#if DEBUG\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
+        ".transition(.wsieChipChange)",
+        "Text(count, format: .number).wsieContentTransition(.number)",
+        "store.transition(to: .next)",
+        ".background(status == .pass ? WSIEColor.positiveFill : WSIEColor.cautionFill, in: Capsule())",
+        ".overlay(alignment: .topTrailing) { check }",
+        ".fill(.clear)",
+        "x.foregroundStyle(color)",
+        ".background(WSIEPlacemat.color(for: .thai))",
+        "let columnCount = big ? 1 : 2\nlet cols = Array(repeating: g, count: columnCount)\nLazyVGrid(columns: cols) {}",
+        "private static var maxTextLines: Int { 2 }\nx.wsieLineLimit(Self.maxTextLines, id: .placeName)",
+        "ForEach(0..<3) { _ in }",
+        "let maxRefines = 3",
+        "pair.0 + pair.1",
+        "Text(value, format: .number.precision(.fractionLength(2)))",
+        "x.overlay { Capsule().strokeBorder(WSIEColor.surface, lineWidth: WSIESize.pinRingWidth) }",
+        "Capsule().frame(height: WSIESize.chip).overlay { Capsule().strokeBorder(WSIEColor.edge, lineWidth: WSIESize.hairlineWidth) }",
+        "@Environment(\\.dynamicTypeSize) private var dynamicTypeSize",
+        "Text(x).containerRelativeFrame(.horizontal)",
     ]
 
     def test_each_case_passes(self):
@@ -124,6 +191,19 @@ class Passes(unittest.TestCase):
     def test_multiline_string_is_ignored(self):
         self.assertEqual(lint('let s = """\n.padding(16) Color.red\n"""\n'), [])
 
+    def test_constant_reaching_a_layout_call_in_another_file_is_flagged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "View.swift"
+            path.write_text("enum Gap { static let row = 12 }\n", encoding="utf-8")
+            self.assertEqual(lint_design.lint_file(path), [])
+            other = lint_design.blank_strings_and_comments("x.padding(Gap.row)\n")
+            problems = lint_design.lint_file(path, [other])
+        self.assertEqual([line for line, _ in problems], [1], problems)
+
+    def test_constant_flagged_at_its_declaration(self):
+        problems = lint("let gap = 16\n\nx.padding(gap)\n")
+        self.assertEqual([line for line, _ in problems], [1])
+
     def test_diet_claim_line_is_the_claim_line(self):
         problems = lint('let s = """\nTypical recipe.\nNut-free.\n"""\n')
         self.assertEqual([line for line, _ in problems], [3])
@@ -134,6 +214,21 @@ class Exemptions(unittest.TestCase):
         source = lint_design.MOTION_FILE.read_text(encoding="utf-8")
         self.assertIn("accessibilityReduceMotion", source)
         self.assertEqual(lint_design.lint_file(lint_design.MOTION_FILE), [])
+
+    def test_press_and_reveal_files_may_animate(self):
+        for name in ("Components/PressStyle.swift", "RevealTimeline.swift"):
+            path = lint_design.DESIGN_DIR / name
+            with self.subTest(file=name):
+                self.assertIn(path, lint_design.MOTION_FILES)
+                self.assertIn(".animation(", path.read_text(encoding="utf-8"))
+                self.assertEqual(lint_design.lint_file(path), [])
+
+    def test_animation_curves_stay_in_motion_swift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "RevealTimeline.swift"
+            path.write_text("withAnimation { flag = true }\n", encoding="utf-8")
+            with mock.patch.object(lint_design, "MOTION_FILES", lint_design.MOTION_FILES | {path}):
+                self.assertNotEqual(lint_design.lint_file(path), [])
 
     def test_typography_file_may_set_fonts(self):
         self.assertIn(".font(", lint_design.TYPOGRAPHY_FILE.read_text(encoding="utf-8"))
@@ -218,6 +313,41 @@ class Repository(unittest.TestCase):
             with mock.patch.object(lint_design, "TOUR_REGISTRY", path):
                 problems = lint_design.check_tour()
         self.assertTrue(any("TourID.pinnedActionBar" in p for p in problems), problems)
+
+
+class ScanList(unittest.TestCase):
+    PACKAGE = """
+    let package = Package(targets: [
+        .target(name: "DishEngine", dependencies: ["DishCatalogue"]),
+        .target(name: "WSIEDesign", dependencies: ["WSIEServices"]),
+        .target(name: "WSIEFeatures", dependencies: ["WSIEDesign", "WSIEData"]),
+        .target(name: "WSIEWidgets", dependencies: [
+            "WSIEFeatures", // a comment "WSIEMaps"
+        ]),
+        .testTarget(name: "WSIEDesignTests", dependencies: ["WSIEDesign"]),
+    ])
+    """
+
+    def test_targets_that_depend_on_design_are_scanned(self):
+        names = [path.name for path in lint_design.scan_dirs(self.PACKAGE)]
+        self.assertEqual(names, ["App", "WSIEDesign", "WSIEFeatures", "WSIEWidgets"])
+
+    def test_repository_scan_list_holds_the_ui_targets(self):
+        names = {path.name for path in lint_design.scan_dirs()}
+        self.assertTrue({"App", "WSIEDesign", "WSIEFeatures"} <= names, names)
+        self.assertEqual(lint_design.check_ui_imports(), [])
+
+    def test_swiftui_outside_the_scan_list_is_caught(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Scanned").mkdir()
+            (root / "Other").mkdir()
+            (root / "Scanned" / "A.swift").write_text("import SwiftUI\n", encoding="utf-8")
+            (root / "Other" / "B.swift").write_text("@preconcurrency import SwiftUI\n", encoding="utf-8")
+            (root / "Other" / "C.swift").write_text("import Foundation\n// import SwiftUI\n", encoding="utf-8")
+            problems = lint_design.check_ui_imports([root / "Scanned"], roots=(root,))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("B.swift", problems[0])
 
 
 class Waivers(unittest.TestCase):

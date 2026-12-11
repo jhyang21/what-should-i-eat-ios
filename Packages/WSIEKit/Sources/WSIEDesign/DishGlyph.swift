@@ -51,11 +51,11 @@ public nonisolated struct WSIEGlyphLayers: Sendable, Equatable {
             ?? WSIEGlyphCatalog.vessels[WSIEDishArt.emptyPlate.vessel]!
         let fill = art.fill.flatMap { spec.fills.contains($0) ? $0 : nil } ?? spec.fills[0]
         let unit = side / WSIEGlyphCatalog.gridSize
-        let centre = WSIEGlyphCatalog.gridSize / 2
+        let centre = WSIEGlyphCatalog.gridSize / 2 // design-lint: allow geometry: the art grid's centre is half its size
 
         backAsset = WSIEGlyphCatalog.vesselAssetName(vessel: spec.id, fill: fill, layer: "back")
         frontAsset = spec.hasFront ? WSIEGlyphCatalog.vesselAssetName(vessel: spec.id, fill: fill, layer: "front") : nil
-        placematDiameter = 2 * WSIEGlyphCatalog.placematRadius * unit
+        placematDiameter = 2 * WSIEGlyphCatalog.placematRadius * unit // design-lint: allow geometry: a diameter is twice the radius
         let known = art.toppings.filter { WSIEGlyphCatalog.toppingIDs.contains($0) }
         toppings = zip(known, spec.slots).map { topping, slot in
             Topping(

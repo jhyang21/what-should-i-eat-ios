@@ -102,6 +102,66 @@ public func withWSIEAnimation<Result>(_ motion: WSIEMotion, _ body: () throws ->
     return try withAnimation(curve.animation, body)
 }
 
+/// Runs a state change with no motion at all, even inside an animated
+/// parent: a reset, or a jump the person did not ask to watch.
+@discardableResult
+public func withoutWSIEAnimation<Result>(_ body: () throws -> Result) rethrows -> Result {
+    var transaction = Transaction()
+    transaction.disablesAnimations = true
+    return try withTransaction(transaction, body)
+}
+
+// MARK: - Content changes
+
+/// How text that changes in place moves to its new value.
+public nonisolated enum WSIEContentChange: Sendable, Hashable, CaseIterable {
+    /// A count or a figure: digits roll to the new value.
+    case number
+    /// A word or a line: the glyphs blend into the new text.
+    case text
+
+    /// The change to draw, with or without Reduce Motion. Under Reduce
+    /// Motion every content change is a crossfade.
+    public func style(reduceMotion: Bool) -> WSIEContentChangeStyle {
+        guard !reduceMotion else { return .crossfade }
+        switch self {
+        case .number: return .rollingDigits
+        case .text: return .blend
+        }
+    }
+}
+
+/// A resolved content change. Plain data so tests can check the Reduce
+/// Motion mapping.
+public nonisolated enum WSIEContentChangeStyle: Sendable, Hashable {
+    case rollingDigits, blend, crossfade
+}
+
+public extension View {
+    /// Moves changed text to its new value with a named content change.
+    /// Pair with `wsieAnimation` or `withWSIEAnimation` on the value.
+    func wsieContentTransition(_ change: WSIEContentChange) -> some View {
+        modifier(WSIEContentTransitionModifier(change: change))
+    }
+}
+
+struct WSIEContentTransitionModifier: ViewModifier {
+    let change: WSIEContentChange
+    @WSIEReduceMotion private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.contentTransition(transition)
+    }
+
+    private var transition: ContentTransition {
+        switch change.style(reduceMotion: reduceMotion) {
+        case .rollingDigits: return .numericText()
+        case .blend: return .interpolate
+        case .crossfade: return .opacity
+        }
+    }
+}
+
 // MARK: - Transitions
 
 /// How a view looks at one end of a named transition. Pure, for tests.
@@ -113,6 +173,8 @@ public nonisolated struct WSIETransitionShape: Sendable, Hashable {
         case chipChange
         /// The next question rises from below; the old one leaves upward.
         case questionAdvance
+        /// Anything else that comes or goes (a loaded list, a notice): fades.
+        case fade
     }
 
     public nonisolated enum Phase: Sendable, Hashable {
@@ -140,6 +202,8 @@ public nonisolated struct WSIETransitionShape: Sendable, Hashable {
         case .questionAdvance:
             let shift = WSIEMove.questionShift
             self.init(opacity: 0, scale: 1, offsetY: phase == .appearing ? shift : -shift)
+        case .fade:
+            self.init(opacity: 0, scale: 1, offsetY: 0)
         }
     }
 
@@ -198,6 +262,14 @@ public struct WSIEQuestionAdvanceTransition: Transition {
     }
 }
 
+/// `.transition(.wsieFade)`. Pair with `withWSIEAnimation(.fade)`.
+public struct WSIEFadeTransition: Transition {
+    public init() {}
+    public func body(content: Content, phase: TransitionPhase) -> some View {
+        content.modifier(WSIETransitionEffect(kind: .fade, phase: phase.wsiePhase))
+    }
+}
+
 public extension Transition where Self == WSIEDishRevealTransition {
     static var wsieDishReveal: WSIEDishRevealTransition { WSIEDishRevealTransition() }
 }
@@ -208,4 +280,8 @@ public extension Transition where Self == WSIEChipChangeTransition {
 
 public extension Transition where Self == WSIEQuestionAdvanceTransition {
     static var wsieQuestionAdvance: WSIEQuestionAdvanceTransition { WSIEQuestionAdvanceTransition() }
+}
+
+public extension Transition where Self == WSIEFadeTransition {
+    static var wsieFade: WSIEFadeTransition { WSIEFadeTransition() }
 }

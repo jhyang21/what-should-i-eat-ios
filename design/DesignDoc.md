@@ -295,9 +295,19 @@ All motion goes through WSIEDesign. Only `Motion.swift` reads Reduce
 Motion; other WSIEDesign views read it through the `@WSIEReduceMotion`
 property wrapper, and the design lint fails on any other reader. Features
 ask for a named motion and get the right one:
-`.wsieAnimation(_:value:)`, `withWSIEAnimation(_:_:)`, the transitions
-`.wsieDishReveal`, `.wsieChipChange` and `.wsieQuestionAdvance`, the
-reveal modifiers in `RevealTimeline.swift`, and `WSIEPressStyle`.
+`.wsieAnimation(_:value:)`, `withWSIEAnimation(_:_:)`,
+`withoutWSIEAnimation(_:)` (a change with no motion), the transitions
+`.wsieDishReveal`, `.wsieChipChange`, `.wsieQuestionAdvance` and `.wsieFade`,
+`.wsieContentTransition(.number | .text)` for text that changes in place,
+the reveal modifiers in `RevealTimeline.swift`, and `WSIEPressStyle`. Under
+Reduce Motion every transition and content change becomes a fade.
+
+Only `Motion.swift`, `Components/PressStyle.swift` and `RevealTimeline.swift`
+may call SwiftUI's motion API. Everywhere else the lint refuses
+`.animation(`, `.transition(`, `.contentTransition(` and `.symbolEffect(`
+unless the argument is a `.wsie` name, and refuses `.transaction`,
+`withTransaction`, `.phaseAnimator` and `.keyframeAnimator` outright. A
+feature that needs a new motion adds a token here first.
 
 | Token | Value | Use |
 |---|---|---|
@@ -375,8 +385,10 @@ Haptics setting turns them all off; there is no in-app switch.
   between targets is at least `s2` (8 pt).
 - All text uses `WSIEType`, so it scales with Dynamic Type. Never set a fixed
   frame height on anything with text; use `minHeight`. The lint fails a
-  `height:` or a finite `maxHeight:` in `.frame` unless the view it sizes
-  is a shape, image, symbol, color, divider or spacer.
+  `height:` or a finite `maxHeight:` in `.frame`, and a vertical
+  `.containerRelativeFrame`, unless the view it sizes is a shape, image,
+  symbol, color, divider or spacer with no `.overlay` or `.background` that
+  may hold text in its chain.
 - Never truncate a dish name or diet note. Let them wrap. At default sizes
   a place name and the meta line of a place row wrap to two lines, then end
   in an ellipsis at a word break where the system allows (section 2, Place
@@ -403,6 +415,11 @@ Haptics setting turns them all off; there is no in-app switch.
   - The pinned primary button scrolls with the content instead of pinning.
   Put this switch in WSIEDesign (one `AnyLayout` helper) so each screen does
   not invent its own.
+- Never clamp the reader's text size. The lint refuses `.dynamicTypeSize(`,
+  writing `\.dynamicTypeSize` or `\.sizeCategory` to the environment, and
+  `.minimumScaleFactor(` outside `Typography.swift`. The tour's
+  `dynamicType` audit also flags a clamp as a failure (probe run
+  48773169558, every configuration).
 - Above AX3 (AX4, AX5): the same layouts; content scrolls. Check, but the
   tour matrix covers default and AX3.
 
@@ -524,12 +541,31 @@ These rules are enforced by checks, not by review.
   parts and edges 3:1, skeleton shapes 1.25:1). `python scripts/gen_glyph_assets.py --check` does the same
   for the glyph catalog.
 - **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
-  generated files), WSIEFeatures and `App/`. It fails on:
-  - colors built from numbers, color literals, asset or system colors;
+  generated files), `App/` and every target in `Package.swift` that depends
+  on WSIEDesign, read from the manifest; it fails if a Swift file outside
+  those imports SwiftUI. It fails on:
+  - a style argument (`foregroundStyle`, `background`, `fill`, `stroke`,
+    `tint`, `shadow(color:)` and the like) that is an implicit member other
+    than a `.wsie` name or `.clear`, so `.tertiary`, `.tint` and
+    `.ultraThinMaterial` fail; any color, material or gradient built in a
+    view (`Color(…)`, `Color.init(…)`, `Color.red`, `LinearGradient(…)`);
+    color literals; and a color constant set from a system style;
   - any `.font` or built font outside `Typography.swift`, and any
     `.lineLimit` or `.truncationMode` there too (section 6);
+  - a Dynamic Type clamp (section 6);
   - a fixed `height:` or finite `maxHeight:` on a view that may hold text
     (section 6);
+  - a number other than 0 and 1 anywhere but a count: a call argument
+    (`padding`, `safeAreaPadding`, `contentMargins`, `aspectRatio`,
+    `asyncAfter`, `Task.sleep`, a default argument), a bare literal in an
+    expression, and a named constant whose value reaches such a call, in
+    any scanned file, directly or through other constants. Counts pass: the
+    `count:` and `number:` labels, `ForEach`, `prefix`, `suffix`,
+    `dropFirst`, `dropLast`, `isMultiple`, `fractionLength` and
+    `wsieLineLimit`;
+  - motion API outside the three motion files unless its argument is a
+    `.wsie` name; `withAnimation`, curves, `Animation`, `Transaction` and
+    any Reduce Motion read outside `Motion.swift` (section 4);
   - an audit exemption probed on an Xcode other than the one
     `.github/macos.env` names, or a tour copy of the line-limited ids that
     differs from `WSIELineLimitID` (section 9);
@@ -546,13 +582,33 @@ These rules are enforced by checks, not by review.
     a stroke that is not an edge in `contrastEdges` or a decorative ground;
     and a `views` claim the view no longer draws;
   - a figure and its unit joined by a plain space in copy (section 6);
-  - numbers other than 0 and 1 in size, spacing, radius, offset, opacity,
-    duration and similar arguments;
-  - `withAnimation`, named animation curves and any Reduce Motion read
-    outside `Motion.swift`;
   - diet claim words in copy (section 2, Diet note);
   - a line of gallery code outside a `#if DEBUG` block (one block or several per file),
     or a gallery name outside a `#if DEBUG` block.
+
+  Most rules are allowlists: a style argument, a motion argument and a
+  number pass only in the forms above. These stay denylists, because the
+  lint reads text and has no type checker:
+  - Color types. `Color.x` and `Color(…)` fail for the types the lint
+    names (`Color`, `UIColor`, `CGColor`, the materials, gradients and
+    system shape styles). A new style type SwiftUI adds passes until it is
+    listed.
+  - Style values in variables. `.foregroundStyle(color)` passes; the lint
+    cannot see where `color` came from. The color-pair check and a color
+    constant set from a system style (`let c: Color = .red`) cover the
+    common paths; a function that returns `.red` from a `switch` does not
+    fail.
+  - Motion and clamp modifier names. A new SwiftUI motion or text-scaling
+    modifier passes until it is listed.
+  - Text-free views. The fixed-height rule trusts the names it lists as
+    holding no text (shapes, `Image`, `Color`, `Divider`, `Spacer`); any
+    other name counts as text.
+  - Number flow. The lint follows a constant by name across scanned files,
+    not through function returns, initialisers or targets outside the scan
+    list; the allowed count calls are matched by name, not by type.
+  The owner of each list is the design module; a rule moves to an
+  allowlist when the lint can read types (for example through
+  SwiftSyntax), which removes these gaps.
 
   A real exception takes `// design-lint: allow <reason>` on its line; a
   missing reason fails. The generator checks, the lint and the script tests

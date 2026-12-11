@@ -215,6 +215,14 @@ test.
    the tour does not prove that the wrapper reads a live value; a run
    with Reduce Motion on would.
 
+6. `Motion.swift` — `withoutWSIEAnimation` (`Transaction()`,
+   `disablesAnimations`, `withTransaction(_:_:)` with a throwing body under
+   `rethrows`), `WSIEContentTransitionModifier` (`ContentTransition`
+   `.numericText()`, `.interpolate`, `.opacity`) and `WSIEFadeTransition`
+   were written from memory and no view uses them yet. The WSIEDesign
+   build on CI proves they compile; a feature screen that uses them is the
+   runtime proof.
+
 ### Runtime checks the compiler will not make
 
 8. **Line height.** `lineSpacing` comes from each font's `hhea` metrics.

@@ -4,20 +4,25 @@
 
 Fails (exit 1) when a view file:
 
-  - builds a color from numbers or names a system color (use WSIEColor),
-  - passes a number other than 0 or 1 to a size, spacing, radius, offset,
-    shadow, opacity, scale, angle, font size or duration (use WSIESize,
-    WSIESpace, WSIERadius, WSIEShadow, WSIEMove, WSIEDuration...),
-  - builds an animation curve or calls withAnimation outside Motion.swift
-    (use WSIEMotion with wsieAnimation or withWSIEAnimation),
+  - builds a color, material or gradient, names a system color, or passes
+    a style argument that is not a WSIE name or `.clear` (use WSIEColor),
+  - uses a number other than 0 or 1 anywhere but a count: in a call (size,
+    spacing, padding, margin, ratio, delay, sleep...), as a bare literal,
+    or in a named constant that reaches such a call in any scanned file
+    (use WSIESize, WSIESpace, WSIERadius, WSIEMove, WSIEDuration...),
+  - calls SwiftUI motion API outside Motion.swift, PressStyle.swift and
+    RevealTimeline.swift unless its argument is a `.wsie` name, or builds
+    an animation curve or calls withAnimation outside Motion.swift (use
+    WSIEMotion with wsieAnimation or withWSIEAnimation),
   - sets or builds a font outside Typography.swift and the generated tokens
     (use .wsieText, or .wsieStressed for a bold run inside a line),
-  - sets a line limit or truncation outside Typography.swift (use
-    .wsieLineLimit, which lifts the limit at accessibility sizes),
-  - sets a fixed `height:` or a finite `maxHeight:` in `.frame` on a view
-    that may hold text (anything but a shape, image, symbol, color, divider
-    or spacer; use
-    minHeight),
+  - sets a line limit or truncation, or clamps Dynamic Type, outside
+    Typography.swift (use .wsieLineLimit, which lifts the limit at
+    accessibility sizes),
+  - sets a fixed `height:` or a finite `maxHeight:` in `.frame`, or a
+    vertical containerRelativeFrame, on a view that may hold text (anything
+    but a shape, image, symbol, color, divider or spacer whose overlays and
+    backgrounds hold no text; use minHeight),
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
   - has copy (a string literal) that makes a diet claim: "safe", "free
     from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), or
@@ -42,8 +47,9 @@ grows past MAX_NO_ELEMENT; and when the audit policy
 .github/macos.env no longer names, or its copy of the line-limited
 identifiers drifts from WSIELineLimitID.
 
-Scanned: Swift files in WSIEDesign (not *.generated.swift), WSIEFeatures and
-App/. String literals and comments are blanked for the code rules, so copy
+Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
+target that depends on it (not *.generated.swift); a file elsewhere that
+imports SwiftUI fails. String literals and comments are blanked for the code rules, so copy
 and doc comments may hold numbers; the diet rule reads string literals only.
 
 To allow one line, end it with `// design-lint: allow <reason>`. The reason
@@ -59,13 +65,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "Packages" / "WSIEKit" / "Sources"
-SCAN_DIRS = [SOURCES / "WSIEDesign", SOURCES / "WSIEFeatures", ROOT / "App"]
-MOTION_FILE = SOURCES / "WSIEDesign" / "Motion.swift"
-TYPOGRAPHY_FILE = SOURCES / "WSIEDesign" / "Typography.swift"
-GALLERY_DIR = SOURCES / "WSIEDesign" / "Gallery"
+PACKAGE = ROOT / "Packages" / "WSIEKit" / "Package.swift"
+APP_DIR = ROOT / "App"
+DESIGN_DIR = SOURCES / "WSIEDesign"
+MOTION_FILE = DESIGN_DIR / "Motion.swift"
+# The files that may build motion: the named motions and transitions, the
+# press sink, and the reveal's staged timeline (DesignDoc.md, section 4).
+MOTION_FILES = {MOTION_FILE, DESIGN_DIR / "Components" / "PressStyle.swift", DESIGN_DIR / "RevealTimeline.swift"}
+TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
+GALLERY_DIR = DESIGN_DIR / "Gallery"
 GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
-STATES_FILE = SOURCES / "WSIEDesign" / "Components" / "States.swift"
+STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
 AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
 AUDIT_POLICY = ROOT / "UITests" / "AuditPolicy.swift"
 MACOS_ENV = ROOT / ".github" / "macos.env"
@@ -82,27 +93,49 @@ MAX_NO_ELEMENT = 3
 
 ALLOW = re.compile(r"//\s*design-lint:\s*allow\b(.*)$")
 
-SYSTEM_COLORS = (
-    "red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|"
-    "white|gray|black|primary|secondary|accentColor"
+# Color: an allowlist. Only the generated tokens (not scanned) build colors.
+# Any constructor or member of a color or shape-style type is refused, except
+# Color.clear, the absence of a fill. A style argument must be a WSIEColor
+# role, a variable, `.clear` or a `.wsie*` name (STYLE_CALLS below).
+COLOR_TYPES = (
+    "Color|UIColor|CGColor|NSColor|Material|Gradient|LinearGradient|RadialGradient|AngularGradient|"
+    "EllipticalGradient|MeshGradient|AnyGradient|HierarchicalShapeStyle|ForegroundStyle|BackgroundStyle|"
+    "TintShapeStyle|SeparatorShapeStyle|SelectionShapeStyle|ImagePaint"
 )
-# Color.clear is allowed: it is the absence of a fill, not a color choice.
+COLOR_MESSAGE = "color or style built outside the tokens; use a WSIEColor role"
+# Calls whose unlabeled arguments are a color or style (`shadow` takes it as
+# `color:`). `background`, `overlay` and the like also take views; a view
+# argument is not an implicit member, so the same test serves.
+STYLE_CALLS = {
+    "foregroundStyle", "foregroundColor", "fill", "stroke", "strokeBorder", "tint", "accentColor", "border",
+    "backgroundStyle", "colorMultiply", "listItemTint", "listRowBackground", "toolbarBackground", "AnyShapeStyle",
+    "background", "overlay", "presentationBackground", "containerBackground", "shadow",
+}
+STYLE_CALL = re.compile(rf"(?<!\w)\.?({'|'.join(sorted(STYLE_CALLS))})\s*\(")
+# An implicit member at the top of an expression: `.red`, `cond ? .a : .b`.
+# A member after `==` or `!=` is a compared value, so `=` is not a start.
+IMPLICIT_MEMBER = re.compile(r"(?:^|[(\[,?:{])\s*\.(\w+)")
+STYLE_OK_MEMBER = re.compile(r"wsie\w*|clear")
+# A color constant declared with an implicit member: `let c: Color = .red`,
+# `var c: some ShapeStyle { .tint }`.
+COLOR_CONSTANT = re.compile(
+    r"(?::\s*(?:Color|some\s+ShapeStyle|any\s+ShapeStyle|AnyShapeStyle)\??\s*(?:=|\{)"
+    r"|->\s*(?:Color|some\s+ShapeStyle|any\s+ShapeStyle|AnyShapeStyle)\??\s*\{)\s*\.(?!wsie|clear\b)\w+"
+)
 
 # Only Typography.swift may do this (the generated tokens are not scanned).
 FONT_OUTSIDE_TYPOGRAPHY = "font set outside Typography.swift; use .wsieText or .wsieStressed"
 LINES_OUTSIDE_TYPOGRAPHY = "line limit set outside Typography.swift; use .wsieLineLimit, which lifts it at accessibility sizes"
-TYPOGRAPHY_ONLY = {FONT_OUTSIDE_TYPOGRAPHY, LINES_OUTSIDE_TYPOGRAPHY}
+CLAMP_OUTSIDE_TYPOGRAPHY = ("Dynamic Type clamped outside Typography.swift; text grows with the reader's setting "
+                            "(DesignDoc.md, section 6)")
+TYPOGRAPHY_ONLY = {FONT_OUTSIDE_TYPOGRAPHY, LINES_OUTSIDE_TYPOGRAPHY, CLAMP_OUTSIDE_TYPOGRAPHY}
 
 # (pattern, message). Run on text with strings and comments blanked.
 FORBIDDEN = [
-    (re.compile(r"\b(?:Color|UIColor)\s*\(\s*(?:red|hue|white|displayP3|\.sRGB|\.displayP3|\.linearSRGB|hex)\b"),
-     "color built from numbers; use a WSIEColor role"),
+    (re.compile(rf"\b(?:{COLOR_TYPES})\s*(?:\.\s*init\s*)?\("), COLOR_MESSAGE),
+    (re.compile(rf"\b(?:{COLOR_TYPES})\s*\.\s*(?!clear\b)\w+"), COLOR_MESSAGE),
     (re.compile(r"#colorLiteral"), "color literal; use a WSIEColor role"),
-    (re.compile(r"\b(?:Color|UIColor)\s*\(\s*(?:\"|named\s*:)"), "asset color; use a WSIEColor role"),
-    (re.compile(rf"\b(?:Color|UIColor)\s*\.\s*(?:{SYSTEM_COLORS}|system\w+|label|secondaryLabel)\b"),
-     "system color; use a WSIEColor role"),
-    (re.compile(rf"\.(?:foregroundStyle|foregroundColor|background|fill|stroke|strokeBorder|tint|overlay|shadow)\s*\(\s*\.(?:{SYSTEM_COLORS})\b"),
-     "system color; use a WSIEColor role"),
+    (COLOR_CONSTANT, "color constant from a system style; use a WSIEColor role"),
     # Any `.font(...)` modifier or `.font` property: type is set only by
     # .wsieText / .wsieStressed, so Bold Text and tracking cannot be skipped.
     (re.compile(r"(?<!\w)\.font\b"), FONT_OUTSIDE_TYPOGRAPHY),
@@ -112,18 +145,31 @@ FORBIDDEN = [
     (re.compile(r"\bUIFont\s*\.\s*(?:systemFont|boldSystemFont)\b"), "system font; use .wsieText"),
     # A line cap must lift at accessibility sizes (DesignDoc.md, section 6).
     (re.compile(r"\.(?:lineLimit|truncationMode)\s*\("), LINES_OUTSIDE_TYPOGRAPHY),
+    # Text follows the reader's size; nothing clamps or shrinks it.
+    (re.compile(r"(?<!\w)\.(?:dynamicTypeSize|minimumScaleFactor)\s*\("), CLAMP_OUTSIDE_TYPOGRAPHY),
+    (re.compile(r"\.(?:environment|transformEnvironment)\s*\(\s*\\\s*\.\s*(?:dynamicTypeSize|sizeCategory)\b"),
+     CLAMP_OUTSIDE_TYPOGRAPHY),
 ]
 
 # A fixed or capped height on a view with text clips the text when it grows
 # (DesignDoc.md, section 6). `.infinity` is a fill, not a cap.
 FRAME_CALL = re.compile(r"\.frame\s*\(")
 FIXED_HEIGHT = re.compile(r"(?<!\w)(?:height|maxHeight)\s*:\s*([^,]+)")
+# A frame sized from its container's height is a fixed height too.
+CONTAINER_FRAME = re.compile(r"\.containerRelativeFrame\s*\(")
 # Chain heads that cannot hold text. Anything else (Text, a stack, a scroll
 # view, a custom view) may.
 TEXT_FREE_HEADS = {
     "Circle", "Rectangle", "RoundedRectangle", "UnevenRoundedRectangle", "Capsule", "Ellipse",
     "Image", "WSIESymbol", "Color", "WSIEColor", "Divider", "Spacer",
 }
+# Names that may appear in a text-free overlay or background besides the
+# heads above: token enums and shape strokes.
+TEXT_FREE_NAMES = TEXT_FREE_HEADS | {
+    "WSIESize", "WSIESpace", "WSIERadius", "WSIEMove", "StrokeStyle", "true", "false", "nil",
+}
+# Content a text-free chain may still hold: `Capsule().overlay(Text(x))`.
+CONTENT_CALL = re.compile(r"\.(?:overlay|background)\b")
 FIRST_WORD = re.compile(r"\s*(\w*)")
 MODIFIER_LINE = re.compile(r"[ \t]*\.")
 FIXED_HEIGHT_MESSAGE = "fixed height on a view that may hold text; use minHeight so the text can grow"
@@ -144,24 +190,41 @@ MOTION_ONLY = [
     (re.compile(r"\bwithAnimation\b"), "withAnimation; use withWSIEAnimation"),
     (re.compile(r"\.\s*(?:spring|interpolatingSpring|interactiveSpring|easeIn|easeOut|easeInOut|linear|bouncy|snappy|smooth|timingCurve)\b(?!\s*:)"),
      "animation curve; use a WSIEMotion"),
+    (re.compile(r"\b(?:Animation|AnyTransition|Transaction|ContentTransition|KeyframeAnimator|PhaseAnimator)\s*[.(]"),
+     "motion built outside Motion.swift; use a WSIEMotion or a .wsie transition"),
     (re.compile(r"\baccessibilityReduceMotion\b|\bisReduceMotionEnabled\b"),
      "Reduce Motion read outside Motion.swift; use @WSIEReduceMotion or a WSIEMotion"),
 ]
 
-# A label or call whose argument must not be a bare number other than 0 or 1.
-MEASURE_KEYS = (
-    "padding|frame|spacing|lineSpacing|cornerRadius|radius|lineWidth|offset|shadow|"
-    "opacity|scaleEffect|degrees|radians|width|height|minWidth|minHeight|maxWidth|"
-    "maxHeight|idealWidth|idealHeight|size|tracking|kerning|blur|minimumScaleFactor|"
-    "duration|delay|seconds|milliseconds|bounce|response|dampingFraction|x|y|"
-    "topLeadingRadius|topTrailingRadius|bottomLeadingRadius|bottomTrailingRadius|"
-    "minimum|maximum|minLength|top|bottom|leading|trailing|horizontal|vertical"
+# Motion modifiers: an allowlist. Outside MOTION_FILES their argument must be
+# a `.wsie*` name; the ones with no `.wsie*` form are refused there.
+MOTION_CALL = re.compile(
+    r"(?<!\w)(?:\.\s*(animation|transition|contentTransition|symbolEffect)\s*\("
+    r"|\.\s*(transaction|phaseAnimator|keyframeAnimator)\b|\b(withTransaction)\b)"
 )
-# A call `.padding(` or a label `width:`. Labels are written with no space
-# before the colon, which keeps a ternary like `a ? size.width : 0` out.
-MEASURE = re.compile(rf"(?<!\w)\.?(?:{MEASURE_KEYS})(?:\s*\(|:(?!:))")
-NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])")
-ALLOWED_NUMBERS = {"0", "1", "0.0", "1.0"}
+WSIE_ARGUMENT = re.compile(r"\s*\.wsie\w*\s*(?:\([^()]*\))?\s*")
+LABELED = re.compile(r"\s*\w+\s*:(?!:)")
+MOTION_MESSAGE = "motion outside the motion files; use .wsieAnimation, withWSIEAnimation or a .wsie transition"
+
+# Numbers: an allowlist. A literal other than 0 or 1 is refused unless it
+# sits directly in one of these calls (counts and formats, not sizes or
+# times), is the value of one of these labels (data, not layout), or is a
+# constant whose name never reaches another call (check in lint_file).
+NUMBER = re.compile(r"(?<!\w)(?<![^.]\.)(0x[0-9a-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)(?!\w|\.(?!\.))")
+NUMBER_OK_CALLS = {"prefix", "suffix", "dropFirst", "dropLast", "isMultiple", "fractionLength", "wsieLineLimit", "ForEach"}
+NUMBER_OK_LABELS = {"number", "count"}
+DECLARATION = re.compile(
+    r"^\s*(?:(?:@\w+(?:\([^)]*\))?|public|private|fileprivate|internal|static|nonisolated|lazy|final|override)\s+)*"
+    r"(?:let|var)\s+(\w+)|^\s*(?:self\s*\.\s*)?(\w+)\s*=(?!=)"
+)
+
+
+def number_value(literal):
+    text = literal.replace("_", "")
+    try:
+        return float(int(text, 0)) if text[:2].lower() in ("0x", "0o", "0b") else float(text)
+    except ValueError:
+        return None
 
 
 def blank_strings_and_comments(text, strings=None):
@@ -227,10 +290,10 @@ def line_of(code, index):
     return code.count("\n", 0, index) + 1
 
 
-def chain_head(code, index):
-    """The first word of the view a modifier at `index` applies to: walks
-    back over `.modifier` lines and bracketed blocks to the line that starts
-    the chain, or to the bracket the chain sits in."""
+def chain_start(code, index):
+    """Where the view a modifier at `index` applies to starts: walks back
+    over `.modifier` lines and bracketed blocks to the line that starts the
+    chain, or to the bracket the chain sits in."""
     depth = 0
     i = index - 1
     while i >= 0:
@@ -244,7 +307,166 @@ def chain_head(code, index):
         elif ch == "\n" and depth == 0 and not MODIFIER_LINE.match(code, i + 1):
             break
         i -= 1
-    return FIRST_WORD.match(code, i + 1).group(1)
+    return i + 1
+
+
+def chain_head(code, index):
+    """The first word of the view a modifier at `index` applies to."""
+    return FIRST_WORD.match(code, chain_start(code, index)).group(1)
+
+
+def chain_end(code, index):
+    """Where the chain holding `index` ends: the bracket it sits in closes,
+    or a line that does not start with `.`."""
+    depth = 0
+    i = index
+    while i < len(code):
+        ch = code[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch == "\n" and depth == 0 and not MODIFIER_LINE.match(code, i + 1):
+            break
+        i += 1
+    return i
+
+
+def groups_after(code, start):
+    """The bracketed argument list and trailing closures right after `start`."""
+    i, parts = start, []
+    while True:
+        while i < len(code) and code[i] in " \t":
+            i += 1
+        if i >= len(code) or code[i] not in "({":
+            return " ".join(parts)
+        body = argument_after(code, i + 1, whole_call=True)
+        parts.append(body)
+        i += len(body) + 2
+
+
+def may_hold_text(code, index):
+    """Whether the view a modifier at `index` applies to may show text: its
+    chain head is not a shape, image, symbol, color, divider or spacer, or an
+    overlay or background in the chain holds anything else."""
+    if chain_head(code, index) not in TEXT_FREE_HEADS:
+        return True
+    start, end = chain_start(code, index), chain_end(code, index)
+    for match in CONTENT_CALL.finditer(code, start, end):
+        content = groups_after(code, match.end())
+        names = re.findall(r"(?<![\w.])([A-Za-z_]\w*)\b(?!\s*:(?!:))", content)
+        if any(name not in TEXT_FREE_NAMES for name in names):
+            return True
+    return False
+
+
+def context_at(code, index):
+    """(opener, call, label) for the innermost bracket around `index`: the
+    bracket character or '', the name before a `(`, and the label of the
+    argument `index` sits in."""
+    depth = 0
+    i = index - 1
+    while i >= 0:
+        ch = code[i]
+        if ch in ")]}":
+            depth += 1
+        elif ch in "([{":
+            if depth == 0:
+                break
+            depth -= 1
+        i -= 1
+    if i < 0:
+        return "", "", ""
+    opener = code[i]
+    call = ""
+    if opener == "(":
+        name = re.search(r"(\w+)\s*$", code[:i])
+        call = name.group(1) if name else ""
+    # The label of this argument: text since the last comma at depth 0.
+    depth, j = 0, i + 1
+    segment_start = j
+    while j < index:
+        ch = code[j]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            segment_start = j + 1
+        j += 1
+    label = LABELED.match(code, segment_start)
+    return opener, call, label.group(0).strip(" \t\n:") if label else ""
+
+
+def split_arguments(arguments):
+    """A call's arguments, split at the commas at depth 0."""
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(arguments):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(arguments[start:i])
+            start = i + 1
+    parts.append(arguments[start:])
+    return parts
+
+
+def top_level(text):
+    """`text` with everything inside brackets blanked, so only the outer
+    expression is read."""
+    out, depth = [], 0
+    for ch in text:
+        if ch in ")]}":
+            depth -= 1
+        out.append(ch if depth == 0 or ch == "\n" else " ")
+        if ch in "([{":
+            depth += 1
+    return "".join(out)
+
+
+def declared_name(code, index):
+    """The constant the statement holding `index` declares or assigns, if
+    any. A statement starts after the last line break, `{` or `;`; a
+    computed property (`var rows: Int { 2 }`) declares its getter's value."""
+    start = max(code.rfind(mark, 0, index) for mark in "\n{;") + 1
+    match = DECLARATION.match(code[start:index])
+    if match:
+        return match.group(1) or match.group(2)
+    if start and code[start - 1] == "{" and not code[start:index].strip():
+        getter = declared_name(code, start - 1)
+        if getter and re.search(r"\bvar\s+\w+\s*:[^=]*$", code[:start - 1].rsplit("\n", 1)[-1]):
+            return getter
+    return None
+
+
+def feeding_call(name, sources, seen=None):
+    """The call a constant reaches, directly or through other constants, in
+    any of `sources` (blanked code), or None when it only reaches counts,
+    formats and data labels."""
+    seen = set() if seen is None else seen
+    if name in seen:
+        return None
+    seen.add(name)
+    use = re.compile(rf"(?<!\w){re.escape(name)}\b(?!\s*:(?!:))")
+    for code in sources:
+        for match in use.finditer(code):
+            owner = declared_name(code, match.start())
+            if owner == name:
+                continue
+            opener, call, label = context_at(code, match.start())
+            if opener == "(":
+                if call not in NUMBER_OK_CALLS and label not in NUMBER_OK_LABELS:
+                    return call or "an expression"
+                continue
+            if owner:
+                reached = feeding_call(owner, sources, seen)
+                if reached:
+                    return reached
+    return None
 
 
 IF_DEBUG = re.compile(r"#if\s+DEBUG")
@@ -274,11 +496,14 @@ def check_debug_wrap(code):
     return []
 
 
-def lint_file(path):
+def lint_file(path, others=()):
+    """Problems in one file as (line, message). `others` is the blanked code
+    of the other scanned files, where a constant's uses are also followed."""
     raw = path.read_text(encoding="utf-8")
     raw_lines = raw.splitlines()
     strings = []
     code = blank_strings_and_comments(raw, strings)
+    code_lines = code.split("\n")
     problems = []
 
     def allowed(line_no):
@@ -301,22 +526,61 @@ def lint_file(path):
         for match in pattern.finditer(code):
             report(match.start(), message)
 
+    for match in STYLE_CALL.finditer(code):
+        for argument in split_arguments(argument_after(code, match.end(), whole_call=True)):
+            label = LABELED.match(argument)
+            if match.group(1) == "shadow":
+                if not label or label.group(0).strip(" \t\n:") != "color":
+                    continue
+                argument = argument[label.end():]
+            elif label:
+                continue
+            for member in IMPLICIT_MEMBER.finditer(top_level(argument)):
+                if not STYLE_OK_MEMBER.fullmatch(member.group(1)):
+                    report(match.start(), f"style .{member.group(1)} in {match.group(1)}; use a WSIEColor role")
+
     if path != MOTION_FILE:
         for pattern, message in MOTION_ONLY:
             for match in pattern.finditer(code):
                 report(match.start(), message)
 
+    if path not in MOTION_FILES:
+        for match in MOTION_CALL.finditer(code):
+            if match.group(1):
+                argument = argument_after(code, match.end(), whole_call=False)
+                if LABELED.match(argument) or WSIE_ARGUMENT.fullmatch(argument):
+                    continue
+            report(match.start(), MOTION_MESSAGE)
+
     for match in FRAME_CALL.finditer(code):
         argument = argument_after(code, match.end(), whole_call=True)
         capped = any(value.strip() != ".infinity" for value in FIXED_HEIGHT.findall(argument))
-        if capped and chain_head(code, match.start()) not in TEXT_FREE_HEADS:
+        if capped and may_hold_text(code, match.start()):
+            report(match.start(), FIXED_HEIGHT_MESSAGE)
+    for match in CONTAINER_FRAME.finditer(code):
+        argument = argument_after(code, match.end(), whole_call=False)
+        if "vertical" in argument and may_hold_text(code, match.start()):
             report(match.start(), FIXED_HEIGHT_MESSAGE)
 
-    for match in MEASURE.finditer(code):
-        argument = argument_after(code, match.end(), whole_call=match.group(0).endswith("("))
-        for number in NUMBER.finditer(argument):
-            if number.group(1) not in ALLOWED_NUMBERS:
-                report(match.end() + number.start(), f"literal {number.group(1)} in {match.group(0).strip(' :(')}; use a token")
+    constants = {}
+    for match in NUMBER.finditer(code):
+        literal = match.group(1)
+        if number_value(literal) in (0.0, 1.0):
+            continue
+        opener, call, label = context_at(code, match.start())
+        if opener == "(":
+            if call not in NUMBER_OK_CALLS and label not in NUMBER_OK_LABELS:
+                report(match.start(), f"literal {literal} in {call or 'an expression'}; use a token")
+            continue
+        name = declared_name(code, match.start())
+        if name:
+            constants.setdefault(name, (match.start(), literal))
+        else:
+            report(match.start(), f"literal {literal}; use a token, or a named constant for a count")
+    for name, (index, literal) in sorted(constants.items()):
+        call = feeding_call(name, [code, *others])
+        if call:
+            report(index, f"constant {name} holds literal {literal} and reaches {call}; use a token")
 
     for start, text in strings:
         for claim in DIET_CLAIM.finditer(text):
@@ -336,14 +600,67 @@ def lint_file(path):
     return sorted(set(problems))
 
 
-def swift_files():
-    for directory in SCAN_DIRS:
+TARGET = re.compile(r"\.target\s*\(")
+UI_IMPORT = re.compile(r"^\s*(?:@\w+\s+)*import\s+SwiftUI\b", re.M)
+
+
+def scan_dirs(package=None):
+    """The folders the lint scans: App/, WSIEDesign and every Package.swift
+    target that depends on it, directly or not."""
+    package = PACKAGE.read_text(encoding="utf-8") if package is None else package
+    strings = []
+    code = blank_strings_and_comments(package, strings)
+    texts = {index: text for index, text in strings}
+    depends = {}
+    for match in TARGET.finditer(code):
+        arguments = argument_after(code, match.end(), whole_call=True)
+        name = re.search(r"\bname\s*:\s*\"", arguments)
+        if not name:
+            continue
+        target = texts.get(match.end() + name.end())
+        listed = re.search(r"\bdependencies\s*:\s*\[", arguments)
+        deps = set()
+        if listed:
+            block = argument_after(arguments, listed.end(), whole_call=True)
+            offset = match.end() + listed.end()
+            deps = {texts[offset + m.start() + 1] for m in re.finditer(r"\"", block) if offset + m.start() + 1 in texts}
+        depends[target] = deps
+    design = DESIGN_DIR.name
+    found = {design}
+    grew = True
+    while grew:
+        grew = False
+        for target, deps in depends.items():
+            if target not in found and deps & found:
+                found.add(target)
+                grew = True
+    return [APP_DIR] + [SOURCES / name for name in sorted(found)]
+
+
+def swift_files(dirs=None):
+    for directory in scan_dirs() if dirs is None else dirs:
         if not directory.exists():
             continue
         for path in sorted(directory.rglob("*.swift")):
             if path.name.endswith(".generated.swift"):
                 continue
             yield path
+
+
+def check_ui_imports(dirs=None, roots=(SOURCES, APP_DIR)):
+    """Every Swift file that imports SwiftUI sits in a scanned folder, so a
+    new UI target cannot slip past the lint."""
+    dirs = scan_dirs() if dirs is None else dirs
+    problems = []
+    for root in roots:
+        for path in sorted(root.rglob("*.swift")) if root.exists() else []:
+            if any(directory == path.parent or directory in path.parents for directory in dirs):
+                continue
+            if UI_IMPORT.search(blank_strings_and_comments(path.read_text(encoding="utf-8"))):
+                where = path.relative_to(ROOT).as_posix() if ROOT in path.parents else path.name
+                problems.append(f"{where}: imports SwiftUI, but its target does not depend on WSIEDesign, so the "
+                                "design lint does not scan it; make the target depend on WSIEDesign or move the view")
+    return problems
 
 
 def string_constant(text, name):
@@ -755,11 +1072,13 @@ def check_color_pairs(tokens=None, files=None):
 def main():
     failures = 0
     files = list(swift_files())
+    blanked = {path: blank_strings_and_comments(path.read_text(encoding="utf-8")) for path in files}
     for path in files:
-        for line_no, message in lint_file(path):
+        others = [code for other, code in blanked.items() if other != path]
+        for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_tour(), *check_waivers(), *check_no_element(), *check_audit_policy(),
+    for message in [*check_ui_imports(), *check_tour(), *check_waivers(), *check_no_element(), *check_audit_policy(),
                     *check_color_pairs(files=files)]:
         print(message)
         failures += 1

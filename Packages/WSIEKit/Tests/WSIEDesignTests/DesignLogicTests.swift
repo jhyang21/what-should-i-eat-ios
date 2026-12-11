@@ -79,7 +79,7 @@ import Testing
     }
 
     @Test func transitionsOnlyFadeUnderReduceMotion() {
-        for kind in [WSIETransitionShape.Kind.dishReveal, .chipChange, .questionAdvance] {
+        for kind in [WSIETransitionShape.Kind.dishReveal, .chipChange, .questionAdvance, .fade] {
             for phase in [WSIETransitionShape.Phase.appearing, .disappearing] {
                 let shape = WSIETransitionShape(kind: kind, phase: phase, reduceMotion: true)
                 #expect(shape == WSIETransitionShape(opacity: 0, scale: 1, offsetY: 0))
@@ -94,6 +94,21 @@ import Testing
         let leaving = WSIETransitionShape(kind: .questionAdvance, phase: .disappearing, reduceMotion: false)
         #expect(arriving.offsetY > 0)
         #expect(leaving.offsetY < 0)
+    }
+
+    @Test func fadeOnlyChangesOpacity() {
+        for phase in [WSIETransitionShape.Phase.appearing, .disappearing] {
+            #expect(WSIETransitionShape(kind: .fade, phase: phase, reduceMotion: false)
+                == WSIETransitionShape(opacity: 0, scale: 1, offsetY: 0))
+        }
+    }
+
+    @Test func contentChangesCrossfadeUnderReduceMotion() {
+        for change in WSIEContentChange.allCases {
+            #expect(change.style(reduceMotion: true) == .crossfade)
+        }
+        #expect(WSIEContentChange.number.style(reduceMotion: false) == .rollingDigits)
+        #expect(WSIEContentChange.text.style(reduceMotion: false) == .blend)
     }
 }
 
