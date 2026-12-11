@@ -18,8 +18,12 @@ only an approved dish may show a class as absent.
     (contains > mayContain > adaptable > crossContact > absent): an open question never loosens a verdict. A pin on the
     class, not on presets, also covers a preset added later.
 - `panel.json`: `runs` lists each panel run `{id, date, judges: [{model, vendor}], prompt, scorer, note}`, with the
-  sha256 of the rendered judge prompt and of the scoring code. `results` holds one record per dish and run:
-  `{dish, run, input, fingerprint, result}`, where `result` is `pass` or `findings`.
+  sha256 of the rendered judge prompt and of the scoring code when its batches were written. `results` holds one
+  record per dish and run: `{dish, run, input, fingerprint, scorer, result}`, where `scorer` is the sha256 of the
+  scoring code that produced the result and `result` is `pass` or `findings`. A run approves a dish only while that
+  result's `scorer` equals the current scoring code's hash (`scorer_sha()` in `tools/dish_check.py`, over `tier`,
+  `over_block`, `allergy_classes` and `AT_RISK`; `review-panel`). A change to the scorer therefore sends every result
+  back to be scored again (`score --rescore`, below); the stored answers stay valid.
 - `judge-prompt.md`: the fixed judge prompt. `{classes}` is filled from `enums.json` (`render_prompt()` in
   `tools/dish_check.py`). A changed prompt or class list starts a new run: a run approves a dish only while its
   `prompt` equals the sha256 of the current rendered prompt (`review-panel`), and `--approve` refuses while
@@ -56,7 +60,7 @@ On every run, an approved dish must still meet all three conditions:
 | `review` | the record has the wrong keys or value shapes, or an approved dish has no commit or fingerprint |
 | `review-stale` | the fingerprint no longer matches: the dish, an ingredient it names, a rule it matches or a cuisine default changed |
 | `review-findings` | the dish has an open finding, or `allergenReview` is not an allergen round that lists it |
-| `review-panel` | the `panel` run has no pass for the dish at its current fingerprint, or ran under another judge prompt |
+| `review-panel` | the `panel` run has no pass for the dish at its current fingerprint, ran under another judge prompt, or was scored by other scoring code |
 | `review-held` | a dish's status for a held finding's class ranks below the finding's `pin` |
 | `review-approved` | `--ship` only: a dish is not approved |
 
@@ -82,8 +86,10 @@ back to the judges.
    the editor's context, and the editor does not read their answers before scoring.
 3. `python -B tools/panel.py validate --run <id>` checks every answer file: shape, every class answered, one-line
    recipe and reasons, and the wording checks. It prints counts only, never the text of an answer.
-4. `python -B tools/panel.py score --run <id>` refuses if the scoring code changed since step 1 or if validation
-   fails. It scores only cells where the catalogue would let some preset through (`absent`, or `crossContact` against
+4. `python -B tools/panel.py score --run <id>` refuses if validation fails, and refuses if the scoring code changed
+   since step 1 unless given `--rescore`. With `--rescore` it scores the stored answers with the current code; each
+   result records the scorer hash it was scored with, and the run record keeps the hash fixed at step 1. A scorer
+   change is for a scoring fault found later, never for tuning a run whose answers the editor has seen. It scores only cells where the catalogue would let some preset through (`absent`, or `crossContact` against
    a judge's `contains` or `some_kitchens`):
    - tier 1: every judge says `contains` or `some_kitchens`;
    - tier 2: one judge says `contains`;

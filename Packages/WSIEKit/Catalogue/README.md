@@ -55,6 +55,39 @@ The same file holds `equipmentRules`: shared equipment that brings classes the r
 
 **`dishes/`** holds one file per cuisine, `<cuisine>.json` = `{"cuisine": id, "dishes": [...]}`, drafted from the list in `dishes/_allocation.json`. `dishes.README.md` is the drafting guide. `tools/dish_check.py` checks dish files against these rules until the Swift `catalogue-lint` exists (`python -I tools/dish_check.py dishes`, `--coverage` for the coverage tests, `--gate` for the ship gate, `--self-test` for its own tests). Approval, the review ledger in `reviews/` and the commands that change review status (`--approve <id>`, `--demote-stale`) are in `reviews/README.md`; the checker reads the ledger on every run. Every run checks the vocabulary files first, in two steps, and exits 1 before it reads any dish if either finds a fault.
 
+**Files the app reads at run time.** The app bundle needs exactly these files, paths relative to this folder. `enums.json` gives the classes, presets, cuisine defaults and notices; `ingredients.json` gives each ingredient's classes and name (the engine derives `contains` from it, and a typed entry matches ingredient names); `synonyms.json` maps typed entries; `questions.json` holds the questions; each cuisine file holds its dishes. Everything else stays out of the bundle: `hidden-ingredients.json` and `sentinels.json` are lint rules, `dishes/_allocation.json` is the drafting list, and `reviews/`, `tools/` and the README files are for editors. The self-test fails when this list differs from the four vocabulary files plus one `dishes/<cuisine>.json` per cuisine in `enums.json`, or names a file that does not exist; a new cuisine changes the list in the same commit.
+
+<!-- runtime-files -->
+- `enums.json`
+- `ingredients.json`
+- `synonyms.json`
+- `questions.json`
+- `dishes/american.json`
+- `dishes/southern.json`
+- `dishes/mexican.json`
+- `dishes/italian.json`
+- `dishes/chinese.json`
+- `dishes/japanese.json`
+- `dishes/korean.json`
+- `dishes/thai.json`
+- `dishes/vietnamese.json`
+- `dishes/indian.json`
+- `dishes/greek.json`
+- `dishes/middle_eastern.json`
+- `dishes/french.json`
+- `dishes/spanish.json`
+- `dishes/cajun_creole.json`
+- `dishes/hawaiian.json`
+- `dishes/taiwanese.json`
+- `dishes/filipino.json`
+- `dishes/caribbean.json`
+- `dishes/cuban.json`
+- `dishes/salvadoran.json`
+- `dishes/peruvian.json`
+- `dishes/brazilian.json`
+- `dishes/ethiopian.json`
+<!-- /runtime-files -->
+
 **Linting one dish.** `python -B -I tools/dish_check.py --lint-dish < rows.json` checks dish objects against the vocabulary alone; it reads no dish file, no allocation and no review ledger. From Python, `lint_dish(row)` returns the same result as a list of `(rule id, message)`.
 
 - Input on stdin: one dish object, or a list of them. A row may carry a `"row"` label; it is not linted.

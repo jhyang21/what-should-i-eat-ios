@@ -3,7 +3,7 @@
 Usage (from the Catalogue folder):
     python -I tools/panel.py batches --run <id> --judges opus:anthropic,sonnet:anthropic [--size 12] [--note <text>]
     python -I tools/panel.py validate --run <id>      check every answer file; prints counts, never reasons
-    python -I tools/panel.py score --run <id>         score the answers against the catalogue; writes findings
+    python -I tools/panel.py score --run <id> [--rescore]  score the answers against the catalogue; writes findings
     python -I tools/panel.py sheet --seed <n> [--size 300] [--drafts] [--out <dir>]
     python -I tools/panel.py sheet-check <xlsx or csv>
     python -I tools/panel.py --self-test
@@ -15,7 +15,6 @@ ingredients; score can run again after each fix. A change to what judges see sen
 import csv
 import datetime
 import hashlib
-import inspect
 import json
 import os
 import random
@@ -66,45 +65,8 @@ def input_hash(d):
     return sha(json.dumps(judge_input(d), sort_keys=True, ensure_ascii=False))
 
 
-# ---------------------------------------------------------------- scoring (frozen per run by its scorer hash)
+# The scorer (AT_RISK, allergy_classes, tier, over_block) lives in dish_check, which pins its hash on approval.
 
-
-AT_RISK = ("absent", "crossContact")  # our statuses that pass some preset a judge's answer would fail
-
-
-def allergy_classes():
-    out = set()
-    for p in dc.PRESETS.values():
-        if p["allergy"]:
-            out |= set(p["excludes"]) | {c for pair in p.get("excludesTogether", []) for c in pair}
-    return out
-
-
-def tier(ours, answers, allergy):
-    """1: every judge says contains or some_kitchens. 2: a judge says contains. 3: a judge says shared_equipment on an
-    allergy class we call absent. 4: any other judge claim against us; listed, no finding. 0: no disagreement.
-    Tiers 1 to 3 open a finding. Only cells we let through some preset (AT_RISK) are scored."""
-    if ours not in AT_RISK:
-        return 0
-    heavy = [a in ("contains", "some_kitchens") for a in answers]
-    if all(heavy):
-        return 1
-    if "contains" in answers:
-        return 2
-    if ours == "absent" and allergy and "shared_equipment" in answers:
-        return 3
-    if any(heavy) or (ours == "absent" and "shared_equipment" in answers):
-        return 4
-    return 0
-
-
-def over_block(ours, answers):
-    """We say contains and every judge says absent: a note for the editor, never a finding."""
-    return ours == "contains" and all(a == "absent" for a in answers)
-
-
-def scorer_hash():
-    return sha("\n".join(inspect.getsource(f) for f in (tier, over_block, allergy_classes)) + repr(AT_RISK))
 
 # ---------------------------------------------------------------- batches
 
@@ -143,7 +105,7 @@ def cmd_batches(run, judges, size, note):
             "run": run, "batch": name, "dishes": [judge_input(d) for d in dishes[k:k + size]],
             "inputs": {d["id"]: input_hash(d) for d in dishes[k:k + size]}})
     panel["runs"].append({"id": run, "date": datetime.date.today().isoformat(), "judges": js, "prompt": dc.prompt_sha(),
-                          "scorer": scorer_hash(), "note": note})
+                          "scorer": dc.scorer_sha(), "note": note})
     write_json(panel_path, panel)
     print(f"panel: run {run}: {len(dishes)} dishes in {-(-len(dishes) // size)} batches for {len(js)} judges")
     print(f"panel: each judge writes reviews/panel/{run}/answers/<model>/<batch>.json")
@@ -293,7 +255,7 @@ def cmd_validate(run, emit=print):
 def score(run, rec, batches, answers, dishes, ledger):
     """Pure scoring. answers: model -> dish id -> classes. ledger: the findings.json data (findings appended in
     place). Returns (summary, results) where results map dish id -> result record or None (re-judge)."""
-    allergy = allergy_classes()
+    allergy = dc.allergy_classes()
     by_cell = {}
     for f in ledger["findings"]:
         if f["source"] == run:
@@ -315,8 +277,8 @@ def score(run, rec, batches, answers, dishes, ledger):
             open_cells = 0
             for c in dc.CLASSES:
                 said = [answers[j["model"]][did][c]["answer"] for j in rec["judges"]]
-                t = tier(st[c], said, c in allergy)
-                if over_block(st[c], said):
+                t = dc.tier(st[c], said, c in allergy)
+                if dc.over_block(st[c], said):
                     summary["overBlock"].append({"dish": did, "class": c})
                 if not t:
                     continue
@@ -335,14 +297,17 @@ def score(run, rec, batches, answers, dishes, ledger):
                 if not any(f["status"] in ("closed", "held") for f in fs):
                     open_cells += 1
             results[did] = {"dish": did, "run": run, "input": ih, "fingerprint": dc.fingerprint(d),
-                            "result": "findings" if open_cells else "pass"}
+                            "scorer": dc.scorer_sha(), "result": "findings" if open_cells else "pass"}
     return summary, results
 
 
-def cmd_score(run):
+def cmd_score(run, rescore=False):
+    """Scores with the current scoring code and records its hash on every result. When that code changed since the
+    run's batches, --rescore is required: the run record keeps the scorer it froze, the results name the one used."""
     panel, rec, batches = load_run(run)
-    if rec["scorer"] != scorer_hash():
-        sys.exit("panel: the scoring code changed since this run's answers were requested; start a new run")
+    if rec["scorer"] != dc.scorer_sha() and not rescore:
+        sys.exit("panel: the scoring code changed since this run's answers were requested; pass --rescore to score "
+                 "with the current code (each result records it), or start a new run")
     if cmd_validate(run, emit=lambda ln: None):
         sys.exit("panel: refused; run validate and fix the faults first")
     answers = {}
@@ -355,7 +320,7 @@ def cmd_score(run):
     panel["results"] = [r for r in panel["results"] if not (r["run"] == run and r["dish"] in results)]
     panel["results"] += [r for _, r in sorted(results.items()) if r]
     panel["results"].sort(key=lambda r: (r["run"], r["dish"]))
-    write_json(os.path.join(run_dir(run), "score.json"), dict(summary, run=run, scorer=rec["scorer"]))
+    write_json(os.path.join(run_dir(run), "score.json"), dict(summary, run=run, scorer=dc.scorer_sha()))
     write_json(fpath, ledger)
     write_json(os.path.join(dc.REVIEWS, "panel.json"), panel)
     tiers = [sum(1 for x in summary["cells"] if x["tier"] == t) for t in (1, 2, 3, 4)]
@@ -506,12 +471,12 @@ def self_test():
              ("mayContain", ["contains", "contains"], True, 0), ("contains", ["absent", "absent"], True, 0),
              ("absent", ["absent", "absent"], True, 0)]
     for ours, said, allergy, want in table:
-        if tier(ours, said, allergy) != want:
-            failures.append(f"tier({ours}, {said}, allergy={allergy}) = {tier(ours, said, allergy)}, want {want}")
-    if not over_block("contains", ["absent", "absent"]) or over_block("contains", ["absent", "contains"]):
+        if dc.tier(ours, said, allergy) != want:
+            failures.append(f"tier({ours}, {said}, allergy={allergy}) = {dc.tier(ours, said, allergy)}, want {want}")
+    if not dc.over_block("contains", ["absent", "absent"]) or dc.over_block("contains", ["absent", "contains"]):
         failures.append("over_block")
-    if "gluten" not in allergy_classes() or "meat" in allergy_classes():
-        failures.append(f"allergy classes: {sorted(allergy_classes())}")
+    if "gluten" not in dc.allergy_classes() or "meat" in dc.allergy_classes():
+        failures.append(f"allergy classes: {sorted(dc.allergy_classes())}")
     # validation: varied answers pass, a template or an echo of the input fails, shape faults are caught
     names = ["Bean bowl", "Lamb stew", "Pad thai", "Fish tacos", "Miso soup", "Caesar salad", "Pho", "Paella",
              "Falafel wrap", "Shakshuka", "Ramen", "Gumbo"]
@@ -582,6 +547,8 @@ def self_test():
     tiers = {(x["class"], x["tier"]) for x in summary["cells"]}
     if tiers != {("gluten", 2), ("egg", 4)} or len(ledger["findings"]) != 1 or results[d["id"]]["result"] != "findings":
         failures.append(f"score: tiers {tiers}, findings {ledger['findings']}, result {results}")
+    if results[d["id"]]["scorer"] != dc.scorer_sha():
+        failures.append("a result does not record the scorer that produced it")
     if summary["overBlock"] != [{"dish": d["id"], "class": c} for c in ("dairy", "animal_product")]:
         failures.append(f"over-block notes: {summary['overBlock']}")
     again = score("r1", rec, batches, ans, {d["id"]: d}, ledger)
@@ -626,7 +593,7 @@ def self_test():
                     rc = cmd_sheet_check(p)
                 if rc != (0 if name == "ok" else 1):
                     failures.append(f"sheet-check {os.path.basename(p)}: exit {rc}")
-    if dc.CHECKER_SCHEMA < 1 or len(scorer_hash()) != 64:
+    if dc.CHECKER_SCHEMA < 1 or len(dc.scorer_sha()) != 64:
         failures.append("scorer hash")
     for f in failures:
         print("FAIL", f)
@@ -648,7 +615,7 @@ def main(argv):
     if cmd == "validate" and opt("--run"):
         return cmd_validate(opt("--run"))
     if cmd == "score" and opt("--run"):
-        return cmd_score(opt("--run"))
+        return cmd_score(opt("--run"), "--rescore" in argv)
     if cmd == "sheet" and opt("--seed"):
         return cmd_sheet(int(opt("--seed")), int(opt("--size", "300")), "--drafts" in argv, opt("--out", SAMPLES))
     if cmd == "sheet-check" and len(argv) == 2:

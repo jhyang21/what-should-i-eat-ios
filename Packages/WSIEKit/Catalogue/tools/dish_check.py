@@ -767,6 +767,9 @@ def approval_errors(d, rv, ledger):
     elif ledger["runs"][rv["panel"]]["prompt"] != prompt_sha():
         out.append(("review-panel", f"panel run {rv['panel']!r} judged the dish with another judge prompt; the "
                     "current prompt (reviews/judge-prompt.md and the class list) has not judged it"))
+    elif res["scorer"] != scorer_sha():
+        out.append(("review-panel", f"panel run {rv['panel']!r} scored the dish with other scoring code; run "
+                    f"panel.py score --run {rv['panel']} --rescore"))
     return out
 
 
@@ -778,7 +781,7 @@ def approval_record(d, ledger):
                      if r["kind"] == "allergen" and did in r["dishes"])
     runs = sorted((ledger["runs"][run]["date"], run) for (x, run), res in ledger["results"].items()
                   if x == did and run in ledger["runs"] and res["result"] == "pass" and res["fingerprint"] == fp
-                  and ledger["runs"][run]["prompt"] == prompt_sha())
+                  and ledger["runs"][run]["prompt"] == prompt_sha() and res["scorer"] == scorer_sha())
     rv = {"status": "approved", "commit": None, "fingerprint": fp,
           "allergenReview": reviews[-1][1] if reviews else None, "panel": runs[-1][1] if runs else None}
     return rv, [m for _, m in approval_errors(d, rv, ledger)]
@@ -804,6 +807,51 @@ def prompt_sha():
     to the prompt or to the class list sends every dish back to the judges (review-panel)."""
     return hashlib.sha256(render_prompt().encode("utf-8")).hexdigest()
 
+# The panel scorer (tools/panel.py score). It lives here because approval pins it: a result counts only when it was
+# scored by the current code (review-panel), so a scorer change sends every result back to be scored again.
+
+
+AT_RISK = ("absent", "crossContact")  # our statuses that pass some preset a judge's answer would fail
+
+
+def allergy_classes():
+    out = set()
+    for p in PRESETS.values():
+        if p["allergy"]:
+            out |= set(p["excludes"]) | {c for pair in p.get("excludesTogether", []) for c in pair}
+    return out
+
+
+def tier(ours, answers, allergy):
+    """1: every judge says contains or some_kitchens. 2: a judge says contains. 3: a judge says shared_equipment on an
+    allergy class we call absent. 4: any other judge claim against us; listed, no finding. 0: no disagreement.
+    Tiers 1 to 3 open a finding. Only cells we let through some preset (AT_RISK) are scored."""
+    if ours not in AT_RISK:
+        return 0
+    heavy = [a in ("contains", "some_kitchens") for a in answers]
+    if all(heavy):
+        return 1
+    if "contains" in answers:
+        return 2
+    if ours == "absent" and allergy and "shared_equipment" in answers:
+        return 3
+    if any(heavy) or (ours == "absent" and "shared_equipment" in answers):
+        return 4
+    return 0
+
+
+def over_block(ours, answers):
+    """We say contains and every judge says absent: a note for the editor, never a finding."""
+    return ours == "contains" and all(a == "absent" for a in answers)
+
+
+@functools.lru_cache(maxsize=None)
+def scorer_sha():
+    """sha256 of the scoring code: the three functions above and AT_RISK."""
+    import inspect
+    src = "\n".join(inspect.getsource(f) for f in (tier, over_block, allergy_classes)) + repr(AT_RISK)
+    return hashlib.sha256(src.encode("utf-8")).hexdigest()
+
 
 REVIEW_KINDS = ("allergen", "editor")
 FINDING_STATES = ("open", "held", "closed")
@@ -818,7 +866,7 @@ LEDGER_SHAPES = {
         "version": int,
         "runs": [{"id": str, "date": str, "judges": [{"model": str, "vendor": str}], "prompt": str, "scorer": str,
                   "note": str}],
-        "results": [{"dish": str, "run": str, "input": str, "fingerprint": str, "result": str}]},
+        "results": [{"dish": str, "run": str, "input": str, "fingerprint": str, "scorer": str, "result": str}]},
 }
 EMPTY_LEDGER = {"reviews": {}, "findings": [], "runs": {}, "results": {}}
 
@@ -906,8 +954,8 @@ def check_ledger(led, folder, known, clean, emit):
             err(ppath, did, "review-ledger", "unknown dish")
         if run not in led["runs"]:
             err(ppath, did, "review-ledger", f"unknown run {run!r}")
-        if not (SHA256.match(r["input"]) and SHA256.match(r["fingerprint"])):
-            err(ppath, did, "review-ledger", "input and fingerprint must be sha256s")
+        if not all(SHA256.match(r[k]) for k in ("input", "fingerprint", "scorer")):
+            err(ppath, did, "review-ledger", "input, fingerprint and scorer must be sha256s")
         if r["result"] not in ("pass", "findings"):
             err(ppath, did, "review-ledger", "result must be pass or findings")
 
@@ -1855,11 +1903,12 @@ def ledger_files(fp, reviews=None, findings=(), results=None):
     """A review ledger for the GOOD dish: one allergen review and one panel run that passed fingerprint fp."""
     did = GOOD["id"]
     run_rec = {"id": "panel-1", "date": "2026-12-10", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}],
-               "prompt": prompt_sha(), "scorer": "0" * 64, "note": "test"}
+               "prompt": prompt_sha(), "scorer": scorer_sha(), "note": "test"}
     return ({"version": 1, "findings": list(findings), "reviews": reviews if reviews is not None else [
                 {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "test", "dishes": [did], "note": "t"}]},
             {"version": 1, "runs": [run_rec], "results": results if results is not None else [
-                {"dish": did, "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "result": "pass"}]})
+                {"dish": did, "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "scorer": scorer_sha(),
+                 "result": "pass"}]})
 
 
 def finding(status, pin=None, **kw):
@@ -1900,6 +1949,8 @@ def review_test():
         return d
     old_prompt = ledger_files(fp)
     old_prompt[1]["runs"][0]["prompt"] = "1" * 64
+    old_scorer = ledger_files(fp)
+    old_scorer[1]["results"][0]["scorer"] = "2" * 64
     held_dairy = finding("held", "mayContain")  # GOOD has cheddar: dairy contains ranks above the pin
     cases = [  # (wanted rules, dish, ledger files); [] means the dish passes
         ([], approved, ledger_files(fp)),
@@ -1914,9 +1965,11 @@ def review_test():
             {"id": "allergen-1", "kind": "editor", "date": "2026-12-10", "by": "t", "dishes": [GOOD["id"]], "note": "t"}])),
         (["review-panel"], approved, ledger_files(fp, results=[])),
         (["review-panel"], approved, old_prompt),
+        (["review-panel"], approved, old_scorer),
         (["review-panel"], approved, ledger_files("e" * 64)),
         (["review-panel"], approved, ledger_files(fp, results=[
-            {"dish": GOOD["id"], "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "result": "findings"}])),
+            {"dish": GOOD["id"], "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "scorer": scorer_sha(),
+             "result": "findings"}])),
         (["review"], with_review(commit=None), ledger_files(fp)),
         (["review-held"], approved, ledger_files(fp, findings=[finding("held", "crossContact", **{"class": "egg"})])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("closed", commit=None)])),
@@ -1933,7 +1986,7 @@ def review_test():
     one_judge = ledger_files(fp)
     one_judge[1]["runs"][0]["judges"].pop()
     bad_hash = ledger_files(fp, results=[{"dish": GOOD["id"], "run": "panel-1", "input": "x", "fingerprint": fp,
-                                          "result": "pass"}])
+                                          "scorer": scorer_sha(), "result": "pass"}])
     two_results = ledger_files(fp)
     two_results[1]["results"] *= 2
     cases += [(["review-ledger"], GOOD, one_judge), (["review-ledger"], GOOD, bad_hash),
@@ -2115,6 +2168,25 @@ def rule_id_test():
     return out
 
 
+RUNTIME_VOCAB = ("enums.json", "ingredients.json", "synonyms.json", "questions.json")
+
+
+def runtime_files_test():
+    """The runtime-files list in README.md (the app bundle's source) is the engine's vocabulary plus one dish file per
+    cuisine, and every listed file exists."""
+    with open(os.path.join(CAT, "README.md"), encoding="utf-8") as f:
+        text = f.read()
+    block = text[text.index("<!-- runtime-files -->"):text.index("<!-- /runtime-files -->")]
+    listed = re.findall(r"^- `([^`]+)`$", block, re.M)
+    want = set(RUNTIME_VOCAB) | {f"dishes/{c['id']}.json" for c in E["cuisines"]}
+    out = []
+    if len(listed) != len(set(listed)) or set(listed) != want:
+        out.append(f"README.md runtime files: lack {sorted(want - set(listed))}, extra {sorted(set(listed) - want)}, "
+                   f"{len(listed) - len(set(listed))} repeated")
+    out += [f"README.md runtime file {p} does not exist" for p in listed if not os.path.isfile(os.path.join(CAT, p))]
+    return out
+
+
 def self_test():
     import tempfile
     failures = []
@@ -2214,6 +2286,7 @@ def self_test():
             failures.append(f"--lint-dish {text[:20]!r}: {lines}")
     # the README rule-id list matches the ids the source emits
     failures += rule_id_test()
+    failures += runtime_files_test()
     # one error per cause: a removal a per-entry rule reports is not also reported as adaptable-no-effect
     d = copy.deepcopy(GOOD)
     d["ingredients"] = ["brown_rice", "black_bean", "bourbon"]
