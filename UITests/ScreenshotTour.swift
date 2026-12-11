@@ -5,9 +5,12 @@ import XCTest
 /// is on screen and clear of the pinned action bar), the accessibility tree,
 /// and the accessibility audit, one call per type in `AuditPolicy.types`.
 /// A finding that its rule fails and no `AuditWaivers.json` entry names
-/// fails the tour (only textClipped findings can be waived); a waiver that matched nothing
-/// in a full run fails it too. Findings a rule reports, and waived ones, go
-/// to `<state>.reported.txt` (DesignDoc.md, section 9).
+/// fails the tour (only textClipped findings can be waived); a waiver that
+/// matched nothing in a full run fails it too. A `noElement` entry fails the
+/// tour when its state, once visited, had no finding with no element, had
+/// more than the entry's count, or shows no element with the entry's text.
+/// Findings a rule reports, and waived ones, go to `<state>.reported.txt`
+/// (DesignDoc.md, section 9).
 ///
 /// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
 /// `TEST_RUNNER_WSIE_TOUR_OUT` through), so the plain CI test run skips it.
@@ -71,11 +74,14 @@ final class ScreenshotTour: XCTestCase {
         XCTAssertFalse(states.isEmpty, "WSIE_TOUR_ONLY matched no state")
         XCTAssertEqual(Set(TourRegistry.states.map(\.name)).count, TourRegistry.states.count, "state names must be unique")
 
-        let ledger = AuditLedger(waivers: try AuditWaivers.load(), config: config)
+        let ledger = AuditLedger(file: try AuditWaivers.load(), config: config)
         for state in states {
             XCTContext.runActivity(named: state.name) { _ in
                 visit(state, config: config, extraArguments: extraArguments, accessibilitySize: accessibilitySize,
                       folder: folder, ledger: ledger)
+            }
+            if ledger.noElementUnused(state: state.name) {
+                XCTFail("AuditWaivers.json: the noElement entry for \(state.name) in \(config) matched no finding; remove it")
             }
         }
         // A part run may skip the page a waiver is for, so only a full run
@@ -102,6 +108,10 @@ final class ScreenshotTour: XCTestCase {
             return
         }
         state.check?(app)
+        if let entry = ledger.noElementEntry(state: state.name),
+           !app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", entry.text)).firstMatch.exists {
+            XCTFail("AuditWaivers.json: the noElement entry for \(state.name) names text no element here carries: \(entry.text)")
+        }
 
         let end = app.descendants(matching: .any)[TourID.end]
         var failed: [String] = []
@@ -121,7 +131,8 @@ final class ScreenshotTour: XCTestCase {
             add(attachment)
 
             let shownY = end.exists ? end.frame.minY : nil
-            audit(app, screen: stem, accessibilitySize: accessibilitySize, ledger: ledger, failed: &failed, reported: &reported)
+            audit(app, state: state.name, screen: stem, accessibilitySize: accessibilitySize, ledger: ledger,
+                  failed: &failed, reported: &reported)
             // No end line: one screen is enough to show the page; the
             // failure is reported below.
             guard let shownY else { break }
@@ -207,7 +218,7 @@ final class ScreenshotTour: XCTestCase {
     /// fails the test (the handler returns false); reported and waived
     /// findings go to `reported`.
     @MainActor
-    private func audit(_ app: XCUIApplication, screen: String, accessibilitySize: Bool, ledger: AuditLedger,
+    private func audit(_ app: XCUIApplication, state: String, screen: String, accessibilitySize: Bool, ledger: AuditLedger,
                        failed: inout [String], reported: inout [String]) {
         for (name, type, rule) in AuditPolicy.types {
             var fails: [String] = []
@@ -220,7 +231,7 @@ final class ScreenshotTour: XCTestCase {
                         reports.append(line)
                         return true
                     }
-                    if ledger.waive(issue.auditType, identifier: issue.element?.identifier) {
+                    if ledger.waive(issue.auditType, identifier: issue.element?.identifier, state: state) {
                         reports.append("\(screen): waived: [\(name)] \(issue.compactDescription) | \(element)")
                         return true
                     }

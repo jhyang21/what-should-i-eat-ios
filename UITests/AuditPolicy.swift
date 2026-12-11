@@ -13,8 +13,8 @@ enum AuditRule {
     /// element whose lines are capped in this configuration
     /// (`AuditPolicy.lineLimited`, at default text sizes; `.wsieLineLimit`
     /// lifts the cap at accessibility sizes), unless an `AuditWaivers.json`
-    /// entry names it. Findings on any other text are reported, as under
-    /// `.reportOnly`.
+    /// entry names it (`waivers` by identifier, `noElement` by state).
+    /// Findings on any other text are reported, as under `.reportOnly`.
     case reportOnlyUnlessCapped(AuditExemption)
 
     /// Whether a finding fails the tour (before any waiver). `identifier`
@@ -118,40 +118,83 @@ struct ClippedTextWaiver: Decodable {
     let reason: String
 }
 
+/// One `noElement` entry of `AuditWaivers.json`: textClipped findings that
+/// name no element, accepted on one state in one configuration only. A probe
+/// traced them to `text`, which the PNGs show whole and never under the
+/// pinned bar: the pinned layout makes the audit lose the element, and the
+/// same text on a plain page is flagged with its element and reported. The
+/// file also records the probe run, owner and Xcode; `scripts/lint_design.py`
+/// checks every field. Every other no-element finding fails.
+struct NoElementException: Decodable {
+    /// A `TourState` name.
+    let state: String
+    let config: String
+    /// The label the probe traced the findings to. The tour fails when no
+    /// element on the state carries it.
+    let text: String
+    /// The most findings the state may have in the run; one more fails.
+    let count: Int
+}
+
 enum AuditWaivers {
-    private struct File: Decodable {
+    struct File: Decodable {
         let waivers: [ClippedTextWaiver]
+        let noElement: [NoElementException]
     }
 
     /// Reads the file from the UI test bundle (XcodeGen copies non-source
     /// files under UITests/ in as resources).
-    static func load() throws -> [ClippedTextWaiver] {
+    static func load() throws -> File {
         guard let url = Bundle(for: ScreenshotTour.self).url(forResource: "AuditWaivers", withExtension: "json") else {
             XCTFail("AuditWaivers.json is missing from the UI test bundle")
-            return []
+            return File(waivers: [], noElement: [])
         }
-        return try JSONDecoder().decode(File.self, from: Data(contentsOf: url)).waivers
+        return try JSONDecoder().decode(File.self, from: Data(contentsOf: url))
     }
 }
 
-/// Matches textClipped findings to waivers over one tour run and counts the
-/// matches, so a waiver that matched nothing can fail the run.
+/// Matches textClipped findings to waivers and `noElement` entries over one
+/// tour run and counts the matches, so an entry that matched nothing can
+/// fail the run.
 final class AuditLedger {
     private let waivers: [ClippedTextWaiver]
     private var hits: [Int]
+    private let noElement: [String: NoElementException]
+    private var noElementHits: [String: Int] = [:]
 
-    /// Keeps only the waivers for this configuration.
-    init(waivers: [ClippedTextWaiver], config: String) {
-        self.waivers = waivers.filter { $0.configs.contains(config) }
+    /// Keeps only the entries for this configuration.
+    init(file: AuditWaivers.File, config: String) {
+        self.waivers = file.waivers.filter { $0.configs.contains(config) }
         self.hits = Array(repeating: 0, count: self.waivers.count)
+        // The lint refuses a second entry for one state and configuration.
+        self.noElement = Dictionary(file.noElement.filter { $0.config == config }.map { ($0.state, $0) },
+                                    uniquingKeysWith: { first, _ in first })
     }
 
-    /// True when a waiver names this finding.
-    func waive(_ type: XCUIAccessibilityAuditType, identifier: String?) -> Bool {
-        guard type == .textClipped, let identifier, !identifier.isEmpty,
-              let index = waivers.firstIndex(where: { $0.identifier == identifier }) else { return false }
+    /// True when an entry names this textClipped finding: a waiver by the
+    /// element's identifier, or, for a finding with no element (nil
+    /// `identifier`), the state's `noElement` entry while it has room left.
+    func waive(_ type: XCUIAccessibilityAuditType, identifier: String?, state: String) -> Bool {
+        guard type == .textClipped else { return false }
+        guard let identifier else {
+            guard let entry = noElement[state], noElementHits[state, default: 0] < entry.count else { return false }
+            noElementHits[state, default: 0] += 1
+            return true
+        }
+        guard !identifier.isEmpty, let index = waivers.firstIndex(where: { $0.identifier == identifier }) else { return false }
         hits[index] += 1
         return true
+    }
+
+    /// The `noElement` entry for a state in this configuration.
+    func noElementEntry(state: String) -> NoElementException? {
+        noElement[state]
+    }
+
+    /// True when the state has a `noElement` entry here and no finding
+    /// matched it.
+    func noElementUnused(state: String) -> Bool {
+        noElement[state] != nil && noElementHits[state, default: 0] == 0
     }
 
     /// Waivers for this configuration that matched no finding.

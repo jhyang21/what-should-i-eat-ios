@@ -32,7 +32,11 @@ check_color_pairs), when the screenshot tour misses a gallery page or its
 copied identifiers drift from the app's, or when a clipped-text waiver
 (UITests/AuditWaivers.json) lacks a field, names an identifier no view sets,
 names an unknown configuration or one at an accessibility text size, or the
-list grows past MAX_WAIVERS; and when the audit policy
+list grows past MAX_WAIVERS; when a noElement entry in the same file lacks
+a field, names a state the tour lacks or a configuration screenshots.yml
+lacks, has a count below 1 or a probe run that is not a run id, repeats a
+state and configuration, records another Xcode than .github/macos.env, or
+the list grows past MAX_NO_ELEMENT; and when the audit policy
 (UITests/AuditPolicy.swift) records a probe on an Xcode that
 .github/macos.env no longer names, or its copy of the line-limited
 identifiers drifts from WSIELineLimitID.
@@ -67,9 +71,13 @@ MACOS_ENV = ROOT / ".github" / "macos.env"
 SCREENSHOTS_WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
 TOKENS = ROOT / "design" / "tokens.json"
 WAIVER_FIELDS = ("identifier", "configs", "reason")
+NO_ELEMENT_FIELDS = ("state", "config", "text", "count", "probeRun", "owner", "probedOnXcode", "reason")
 # The design owner reviews the list once it passes this many entries
 # (DesignDoc.md, section 9). Raise it only with that review on record.
 MAX_WAIVERS = 10
+# Same owner and rule for the noElement list: each entry is a probe-backed
+# exception to "a finding with no element fails", so the list stays short.
+MAX_NO_ELEMENT = 3
 
 ALLOW = re.compile(r"//\s*design-lint:\s*allow\b(.*)$")
 
@@ -443,17 +451,80 @@ def check_waivers(waivers=None, identifiers=None):
     return problems
 
 
+def tour_state_names(registry=None):
+    """The TourState names in TourRegistry.swift: `name: "..."` lines and
+    `.gallery("<page>")` lines, which name gallery-<page>."""
+    registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
+    named = re.findall(r"^\s*name:\s*\"([\w-]+)\"", registry, re.M)
+    pages = re.findall(r"\.gallery\(\s*\"(\w+)\"", registry)
+    return set(named) | {f"gallery-{page}" for page in pages}
+
+
+def xcode_version(macos_env=None):
+    """XCODE_VERSION from .github/macos.env, or None when it names none."""
+    macos_env = MACOS_ENV.read_text(encoding="utf-8") if macos_env is None else macos_env
+    match = re.search(r"^XCODE_VERSION=(\S+)", macos_env, re.M)
+    return match.group(1) if match else None
+
+
+def check_no_element(entries=None, states=None, xcode=None):
+    """Every noElement entry (textClipped findings with no element, accepted
+    on one state in one configuration) names a toured state and a tour
+    configuration, has every field DesignDoc.md section 9 asks for, a
+    positive count, a numeric probe run, and was probed on the Xcode that
+    .github/macos.env names."""
+    if entries is None:
+        entries = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8")).get("noElement", [])
+    states = tour_state_names() if states is None else states
+    xcode = xcode_version() if xcode is None else xcode
+    configs = tour_configs()
+    where = "AuditWaivers.json"
+    problems = []
+    if len(entries) > MAX_NO_ELEMENT:
+        problems.append(f"{where}: {len(entries)} noElement entries, more than {MAX_NO_ELEMENT}; "
+                        "send the list for design review")
+    seen = set()
+    for number, entry in enumerate(entries, 1):
+        label = f"{where}: noElement entry {number}"
+        unknown = sorted(set(entry) - set(NO_ELEMENT_FIELDS))
+        if unknown:
+            problems.append(f"{label} has unknown field {', '.join(unknown)}")
+        missing = [field for field in NO_ELEMENT_FIELDS if field not in entry or entry[field] in ("", None)]
+        if missing:
+            problems.append(f"{label} has no {', '.join(missing)}")
+            continue
+        strings = [field for field in NO_ELEMENT_FIELDS if field != "count" and not isinstance(entry[field], str)]
+        if strings:
+            problems.append(f"{label}: {', '.join(strings)} must be text")
+            continue
+        if entry["state"] not in states:
+            problems.append(f"{label} names state '{entry['state']}', which TourRegistry.swift lacks")
+        if entry["config"] not in configs:
+            problems.append(f"{label} names configuration '{entry['config']}', which screenshots.yml lacks")
+        count = entry["count"]
+        if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+            problems.append(f"{label}: count must be a whole number of findings, 1 or more")
+        if not entry["probeRun"].isdigit():
+            problems.append(f"{label}: probeRun must be the screenshots run id, digits only")
+        if entry["probedOnXcode"] != xcode:
+            problems.append(f"{label} was probed on Xcode {entry['probedOnXcode']}, but .github/macos.env names "
+                            f"{xcode or 'no XCODE_VERSION'}; rerun the probe on that Xcode and update the entry")
+        key = (entry["state"], entry["config"])
+        if key in seen:
+            problems.append(f"{label} repeats {entry['state']} in {entry['config']}")
+        seen.add(key)
+    return problems
+
+
 def check_audit_policy(policy=None, macos_env=None, typography=None):
     """Every report-only audit rule was probed on the Xcode that
     .github/macos.env names, and the policy's copy of the line-limited
     identifiers matches WSIELineLimitID."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
-    macos_env = MACOS_ENV.read_text(encoding="utf-8") if macos_env is None else macos_env
     where = "AuditPolicy.swift"
     problems = []
 
-    xcode = re.search(r"^XCODE_VERSION=(\S+)", macos_env, re.M)
-    named = xcode.group(1) if xcode else "no XCODE_VERSION"
+    named = xcode_version(macos_env) or "no XCODE_VERSION"
     probes = re.findall(r"\bprobedOnXcode:\s*\"([^\"]*)\"", policy)
     if not probes:
         problems.append(f"{where}: no probedOnXcode found; every AuditExemption records the Xcode it was probed on")
@@ -681,7 +752,8 @@ def main():
         for line_no, message in lint_file(path):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_tour(), *check_waivers(), *check_audit_policy(), *check_color_pairs(files=files)]:
+    for message in [*check_tour(), *check_waivers(), *check_no_element(), *check_audit_policy(),
+                    *check_color_pairs(files=files)]:
         print(message)
         failures += 1
     if failures:

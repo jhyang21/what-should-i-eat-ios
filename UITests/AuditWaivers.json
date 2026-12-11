@@ -1,10 +1,22 @@
 {
-  "_rule": "textClipped findings the screenshot tour accepts, on elements that truncate by design at default text sizes (DesignDoc.md, section 9). No other audit type can be waived; the audit policy is UITests/AuditPolicy.swift. Each entry: identifier (the element's accessibility identifier), configs (tour configurations at default text sizes, never small-ax3), reason. The tour fails on a textClipped finding no entry names and, in a full run, on an entry that matched nothing in a listed configuration. scripts/lint_design.py checks the fields.",
+  "_rule": "textClipped findings the screenshot tour accepts (DesignDoc.md, section 9). No other audit type can be waived; the audit policy is UITests/AuditPolicy.swift. waivers: elements that truncate by design at default text sizes; each entry gives identifier (the element's accessibility identifier), configs (tour configurations at default text sizes, never small-ax3) and reason. The tour fails on a textClipped finding no entry names and, in a full run, on a waiver that matched nothing in a listed configuration. noElement: findings that name no element, accepted on one state in one configuration only after a probe traced them to text the PNGs show whole; each entry gives state, config, text (the label the probe identified), count (the most findings allowed), probeRun, owner, probedOnXcode and reason. The tour fails when the state has more findings than count, none at all, or no element with that text. Every other finding with no element fails. scripts/lint_design.py checks the fields.",
   "waivers": [
     {
       "identifier": "place.row.name",
       "configs": ["large-light", "large-dark", "small-default"],
       "reason": "A place name stops at two lines with an ellipsis at default text sizes, so every row in the list keeps one height (DesignDoc.md, Place row); VoiceOver reads it whole, and at accessibility sizes it wraps in full."
+    }
+  ],
+  "noElement": [
+    {
+      "state": "gallery-dish",
+      "config": "small-default",
+      "text": "Sample pass subject in the typical recipe; confirm with the restaurant.",
+      "count": 2,
+      "probeRun": "48752992540",
+      "owner": "design module",
+      "probedOnXcode": "27.2",
+      "reason": "The diet note, one finding per screen. Removing the note cleared both (run 48749600069). In run 48752992540 the same note content in WSIEPinnedActionLayout had a finding with no element, while on a plain page, and on the dish page without the bar, the note's finding named its element and was reported as uncapped text. The note's top is at y 509 at the top of the page and y 179 at the bottom, its bottom never below y 567, and the bar starts at y 727, so the note is never under the bar; the PNGs show it whole."
     }
   ]
 }

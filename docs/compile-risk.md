@@ -202,7 +202,17 @@ glyph images from the package bundle and the four font names. Runs
 48719310864 and 48723806209 proved one audit call per type
 (`performAccessibilityAudit(for:)` with a single type) and the issue's
 element identifier, which the audit policy and waivers read. The
-entries left are behavior the tour shows but does not test.
+entries left are behavior the tour shows but does not test, and the open
+tour entries below.
+
+### Tour (open)
+
+12. `UITests/ScreenshotTour.swift:112` — `XCUIElementQuery.matching(_:)`
+    with `NSPredicate(format: "label == %@", ...)` and `.firstMatch.exists`,
+    which checks a `noElement` entry's text is on its state. Also
+    `UITests/AuditPolicy.swift:171`, `Dictionary(_:uniquingKeysWith:)`
+    over the decoded entries. Removed when a screenshots run compiles them
+    and the gallery-dish state passes in small-default.
 
 ### Views
 

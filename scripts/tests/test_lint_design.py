@@ -271,6 +271,71 @@ class Waivers(unittest.TestCase):
         self.assertTrue(any("design review" in p for p in problems), problems)
 
 
+class NoElement(unittest.TestCase):
+    GOOD = {
+        "state": "gallery-dish", "config": "small-default", "text": "t", "count": 2,
+        "probeRun": "48752992540", "owner": "design module", "probedOnXcode": "27.2", "reason": "r",
+    }
+
+    def check(self, entries, xcode="27.2"):
+        return lint_design.check_no_element(entries, states={"gallery-dish", "gallery-index"}, xcode=xcode)
+
+    def test_shipped_entries_are_well_formed(self):
+        self.assertEqual(lint_design.check_no_element(), [])
+
+    def test_good_entry_passes(self):
+        self.assertEqual(self.check([dict(self.GOOD)]), [])
+
+    def test_missing_field_is_caught(self):
+        for field in lint_design.NO_ELEMENT_FIELDS:
+            entry = dict(self.GOOD)
+            del entry[field]
+            problems = self.check([entry])
+            self.assertTrue(any(field in p for p in problems), (field, problems))
+
+    def test_unknown_field_is_caught(self):
+        problems = self.check([dict(self.GOOD, identifier="x")])
+        self.assertTrue(any("unknown field identifier" in p for p in problems), problems)
+
+    def test_unknown_state_and_config_are_caught(self):
+        for key, value, word in (("state", "gallery-nowhere", "TourRegistry"), ("config", "huge-light", "screenshots.yml")):
+            problems = self.check([dict(self.GOOD, **{key: value})])
+            self.assertEqual(len(problems), 1, (key, problems))
+            self.assertIn(word, problems[0])
+
+    def test_count_must_be_positive_whole(self):
+        for count in (0, -1, 1.5, "2", True):
+            problems = self.check([dict(self.GOOD, count=count)])
+            self.assertTrue(any("count" in p for p in problems), (count, problems))
+
+    def test_probe_run_must_be_a_run_id(self):
+        problems = self.check([dict(self.GOOD, probeRun="run 4875")])
+        self.assertTrue(any("probeRun" in p for p in problems), problems)
+
+    def test_text_fields_must_be_text(self):
+        problems = self.check([dict(self.GOOD, probeRun=48752992540)])
+        self.assertTrue(any("must be text" in p for p in problems), problems)
+
+    def test_new_xcode_needs_a_new_probe(self):
+        for xcode in ("27.3", None):
+            problems = lint_design.check_no_element([dict(self.GOOD)], states={"gallery-dish"}, xcode=xcode or "")
+            self.assertTrue(any("rerun the probe" in p for p in problems), (xcode, problems))
+
+    def test_repeat_is_caught(self):
+        problems = self.check([dict(self.GOOD), dict(self.GOOD, count=1)])
+        self.assertTrue(any("repeats" in p for p in problems), problems)
+
+    def test_long_list_goes_to_review(self):
+        states = [f"gallery-{n}" for n in range(lint_design.MAX_NO_ELEMENT + 1)]
+        entries = [dict(self.GOOD, state=state) for state in states]
+        problems = lint_design.check_no_element(entries, states=set(states), xcode="27.2")
+        self.assertTrue(any("design review" in p for p in problems), problems)
+
+    def test_state_names_are_read_from_the_registry(self):
+        registry = 'TourState(\n    name: "gallery-index",\n)\n.gallery("dish"),\n.gallery("coveredEnd", endLineIsCovered: true),\n'
+        self.assertEqual(lint_design.tour_state_names(registry), {"gallery-index", "gallery-dish", "gallery-coveredEnd"})
+
+
 class AuditPolicy(unittest.TestCase):
     POLICY = 'probedOnXcode: "27.2"\nprobedOnXcode: "27.2"\nstatic let lineLimited: Set<String> = ["a.b", "c.d"]\n'
     ENV = "MACOS_RUNNER=xcode-27\nXCODE_VERSION=27.2\n"
