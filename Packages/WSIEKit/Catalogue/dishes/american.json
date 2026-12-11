@@ -726,7 +726,8 @@
     "black_pepper"
    ],
    "sometimes": [
-    "bacon_fat"
+    "bacon_fat",
+    "cooking_spray"
    ],
    "mayContain": [],
    "crossContact": [
@@ -745,7 +746,6 @@
     "beef_flavoring"
    ],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free"
@@ -1237,11 +1237,13 @@
     "ketchup",
     "yellow_mustard",
     "burger_sauce",
-    "worcestershire",
     "butter",
     "vegetable_oil",
     "salt",
     "black_pepper"
+   ],
+   "sometimes": [
+    "worcestershire"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -1413,11 +1415,8 @@
     "blue_cheese_dressing",
     "ranch_dressing"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
    "crossContact": [
-    "fish",
     "shellfish",
     "meat",
     "pork",
@@ -1450,7 +1449,8 @@
     "panel": null
    },
    "sometimes": [
-    "peanut_oil"
+    "peanut_oil",
+    "worcestershire"
    ]
   },
   {

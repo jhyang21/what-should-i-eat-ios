@@ -356,7 +356,8 @@
       "name": "Cajun roux (oil)",
       "classes": ["gluten"],
       "base": true,
-      "notes": "Dark Cajun roux: flour cooked in oil. List lard as well if the kitchen uses it."
+      "mayContain": ["peanut"],
+      "notes": "Dark Cajun roux: flour cooked in oil. Peanut oil is a common roux fat for its high smoke point (Frank Brigtsen's gumbo in Saveur; Food Network gumbo), and restaurants rarely say whether it is refined, so peanut is a may-contain. List lard as well if the kitchen uses it."
     },
     {"id": "cajun_seasoning", "name": "Cajun seasoning", "classes": []},
     {

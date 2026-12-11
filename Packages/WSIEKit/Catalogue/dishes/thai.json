@@ -325,7 +325,8 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -333,8 +334,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -409,7 +408,8 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -417,8 +417,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -496,7 +494,8 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -504,8 +503,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -576,7 +573,8 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -584,8 +582,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -1174,10 +1170,12 @@
     "sugar",
     "lettuce"
    ],
+   "sometimes": [
+    "asian_chicken_stock"
+   ],
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "egg",
     "meat",
     "pork",
     "beef"
@@ -1188,9 +1186,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],

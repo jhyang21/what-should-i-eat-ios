@@ -464,7 +464,6 @@
     "garlic",
     "bell_pepper",
     "cilantro",
-    "chicken_bouillon",
     "vegetable_oil",
     "salt"
    ],
@@ -501,7 +500,8 @@
    ],
    "sometimes": [
     "lard",
-    "worcestershire"
+    "worcestershire",
+    "chicken_bouillon"
    ]
   },
   {

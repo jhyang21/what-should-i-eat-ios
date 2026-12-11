@@ -137,9 +137,11 @@
     "tomato",
     "aji_verde"
    ],
+   "sometimes": [
+    "worcestershire"
+   ],
    "mayContain": [],
    "crossContact": [
-    "fish",
     "shellfish",
     "meat",
     "pork",

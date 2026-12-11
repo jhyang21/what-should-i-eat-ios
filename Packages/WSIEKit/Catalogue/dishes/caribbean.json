@@ -165,13 +165,13 @@
    },
    "claims": [
     "egg_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
    ],
    "sometimes": [
-    "beef_bouillon"
+    "beef_bouillon",
+    "oyster_sauce"
    ]
   },
   {
@@ -226,11 +226,10 @@
     "potato",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "dairy",
-    "soy"
+   "sometimes": [
+    "chicken_bouillon"
    ],
+   "mayContain": [],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],

@@ -1169,8 +1169,8 @@
     },
     {
       "id": "worcestershire_dash",
-      "why": "A dash of Worcestershire (anchovy) goes into many steak marinades, onion soups, deviled-egg fillings, Creole red beans, and Central American rice and beans (salsa inglesa).",
-      "match": {"nameKeywords": ["steak", "ribeye", "tapsilog", "onion soup", "deviled egg", "deviled eggs", "red beans and rice", "casamiento", "gallo pinto"]},
+      "why": "A dash of Worcestershire (anchovy) goes into many steak marinades, onion soups, deviled-egg fillings, Creole red beans, Central American rice and beans (salsa inglesa), restaurant buffalo sauce, Cuban ropa vieja, Peruvian rotisserie chicken marinades and US gazpachos built on tomato juice.",
+      "match": {"nameKeywords": ["steak", "ribeye", "tapsilog", "onion soup", "deviled egg", "deviled eggs", "red beans and rice", "casamiento", "gallo pinto", "buffalo", "hot wings", "ropa vieja", "pollo a la brasa", "gazpacho"]},
       "require": [["worcestershire"]]
     },
     {
@@ -1178,6 +1178,36 @@
       "why": "Chinese and Taiwanese restaurant sauces and glazes often add oyster sauce.",
       "match": {"cuisines": ["chinese", "taiwanese"], "formats": ["plate", "noodles", "rice"], "courses": ["main"]},
       "require": [["oyster_sauce"]]
+    },
+    {
+      "id": "oyster_sauce_braise",
+      "why": "Many cooks add oyster sauce to Filipino adobo and tapa, Korean japchae, Chinese-Jamaican oxtail, Taiwanese braised pork belly (gua bao, lu rou fan) and popcorn chicken marinades. List it in sometimes, or check it absent.",
+      "match": {"cuisines": ["filipino", "korean", "caribbean", "taiwanese"], "nameKeywords": ["adobo", "tapa", "tapsilog", "japchae", "jamaican oxtail", "braised oxtail", "gua bao", "pork belly bao", "lu rou", "popcorn chicken", "yan su ji"]},
+      "require": [["oyster_sauce"]]
+    },
+    {
+      "id": "caribbean_curry_bouillon",
+      "why": "Caribbean curries (curry goat, curry chicken) are often seasoned with chicken bouillon powder or cubes (A Spicy Perspective, African Bites). List it in sometimes, or check it absent.",
+      "match": {"cuisines": ["caribbean"], "nameKeywords": ["curry"]},
+      "require": [["chicken_bouillon"]]
+    },
+    {
+      "id": "thai_curry_stock",
+      "why": "Thai curries and larb are often cooked in chicken stock, which restaurants make from chicken powder (Hot Thai Kitchen, The Woks of Life). List the stock in sometimes, or check it absent.",
+      "match": {"cuisines": ["thai"], "nameKeywords": ["curry", "panang", "penang", "massaman", "gaeng", "kaeng", "larb", "laab", "laap"]},
+      "require": [["chicken_stock", "asian_chicken_stock", "chinese_house_stock"]]
+    },
+    {
+      "id": "korean_beef_powder",
+      "why": "Korean kitchens season kimchi stew and tteokbokki with beef stock powder (CJ Dasida, sold in US stores; its label lists beef stock, beef tallow, wheat and soy sauce). List beef_bouillon in sometimes, or check it absent.",
+      "match": {"cuisines": ["korean"], "nameKeywords": ["kimchi jjigae", "kimchi stew", "tteokbokki", "topokki", "ddukbokki"]},
+      "require": [["beef_bouillon"]]
+    },
+    {
+      "id": "chinese_cold_dish_powder",
+      "why": "Chinese cold-dish dressings (smashed cucumber and other liang ban salads) are often seasoned with chicken powder (RecipeTin Eats, Sudachi). List chicken_bouillon in sometimes, or check it absent.",
+      "match": {"cuisines": ["chinese", "taiwanese"], "formats": ["salad"]},
+      "require": [["chicken_bouillon"]]
     },
     {
       "id": "sandwich_spread",
@@ -1236,13 +1266,13 @@
     {
       "id": "peanut_oil_fryer",
       "why": "Some US and French kitchens fill the fryer with peanut oil: Five Guys fries and Chick-fil-A chicken use it, as do many Southern fish houses and French bistros. Restaurants rarely say whether it is highly refined. List it in sometimes, or check it absent.",
-      "match": {"cuisines": ["southern", "american", "cajun_creole", "french"], "nameKeywords": ["fried", "fries", "frites", "wings", "tots", "hush puppies", "hush puppy", "nuggets", "onion rings", "corn dog", "hot chicken", "tenders", "po boy", "po-boy"], "exceptions": ["stir fried", "fried rice", "pan fried", "home fries"]},
+      "match": {"cuisines": ["southern", "american", "cajun_creole", "french"], "nameKeywords": ["fried", "fries", "frites", "wings", "tots", "hush puppies", "hush puppy", "nuggets", "onion rings", "corn dog", "hot chicken", "tenders", "po boy", "po-boy", "beignet"], "exceptions": ["stir fried", "fried rice", "pan fried", "home fries"]},
       "require": [["peanut_oil"]]
     },
     {
       "id": "griddle_spray",
       "why": "Diner and breakfast griddles are greased with pan release spray, and the common sprays (PAM) list soy lecithin. List it in sometimes, or check it absent.",
-      "match": {"cuisines": ["american", "southern", "mexican", "cajun_creole"], "nameKeywords": ["pancake", "pancakes", "hotcakes", "breakfast burrito", "egg and cheese", "egg sandwich", "breakfast sandwich", "omelet", "omelette", "french toast", "waffle", "waffles", "hash browns", "scrambled eggs"], "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake", "seafood pancake", "waffle fries", "waffle potato fries"]},
+      "match": {"cuisines": ["american", "southern", "mexican", "cajun_creole"], "nameKeywords": ["pancake", "pancakes", "hotcakes", "breakfast burrito", "egg and cheese", "egg sandwich", "breakfast sandwich", "omelet", "omelette", "french toast", "waffle", "waffles", "hash browns", "home fries", "scrambled eggs"], "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake", "seafood pancake", "waffle fries", "waffle potato fries"]},
       "require": [["cooking_spray"]]
     }
   ],

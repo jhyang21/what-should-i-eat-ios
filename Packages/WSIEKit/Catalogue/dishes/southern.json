@@ -764,7 +764,6 @@
    "availability": 4,
    "ingredients": [
     "beef_brisket",
-    "worcestershire",
     "black_pepper",
     "salt",
     "garlic",
@@ -772,6 +771,9 @@
     "white_bread",
     "pickle",
     "onion"
+   ],
+   "sometimes": [
+    "worcestershire"
    ],
    "mayContain": [],
    "crossContact": [],

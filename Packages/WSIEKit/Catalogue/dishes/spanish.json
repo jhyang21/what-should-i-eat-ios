@@ -679,11 +679,10 @@
    "sometimes": [
     "egg",
     "serrano_ham",
-    "shrimp"
+    "shrimp",
+    "worcestershire"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
@@ -712,7 +711,6 @@
    "claims": [
     "dairy_free",
     "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],

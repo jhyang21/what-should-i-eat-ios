@@ -2595,7 +2595,9 @@
     "garlic",
     "cilantro",
     "lime",
-    "salt",
+    "salt"
+   ],
+   "sometimes": [
     "chicken_bouillon"
    ],
    "mayContain": [],

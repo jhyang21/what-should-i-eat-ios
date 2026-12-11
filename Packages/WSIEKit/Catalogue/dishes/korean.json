@@ -537,7 +537,8 @@
     "panel": null
    },
    "sometimes": [
-    "rice_wine"
+    "rice_wine",
+    "beef_bouillon"
    ]
   },
   {
@@ -777,12 +778,12 @@
    ],
    "sometimes": [
     "mirin",
-    "pork"
+    "pork",
+    "oyster_sauce"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish",
     "poultry"
    ],
    "equipment": [
@@ -1146,7 +1147,8 @@
     "sesame_seed"
    ],
    "sometimes": [
-    "dried_shrimp"
+    "dried_shrimp",
+    "beef_bouillon"
    ],
    "mayContain": [],
    "crossContact": [],

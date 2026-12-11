@@ -158,14 +158,14 @@
    },
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
    "sometimes": [
     "beef_bouillon",
-    "chicken_stock"
+    "chicken_stock",
+    "worcestershire"
    ]
   },
   {

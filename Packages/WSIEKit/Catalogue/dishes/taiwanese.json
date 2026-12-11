@@ -321,9 +321,11 @@
     "peanut",
     "sugar"
    ],
+   "sometimes": [
+    "oyster_sauce"
+   ],
    "mayContain": [],
    "crossContact": [
-    "shellfish",
     "poultry"
    ],
    "equipment": [],
@@ -404,10 +406,12 @@
     "thai_basil",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "oyster_sauce"
+   ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish",
     "meat",
     "pork",
     "dairy",
@@ -418,9 +422,7 @@
    ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "kosher"
-   ],
+   "claims": [],
    "search": {
     "term": "popcorn chicken",
     "alt": [

@@ -54,14 +54,11 @@
    "equipment": [],
    "adaptable": [],
    "absentChecked": [
-    "fish_sauce",
     "shrimp_paste"
    ],
    "claims": [
     "dairy_free",
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -83,7 +80,9 @@
     "panel": null
    },
    "sometimes": [
-    "pork_belly"
+    "pork_belly",
+    "oyster_sauce",
+    "fish_sauce"
    ]
   },
   {
@@ -571,7 +570,6 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish",
     "pork"
    ],
    "equipment": [
@@ -606,7 +604,8 @@
     "panel": null
    },
    "sometimes": [
-    "worcestershire"
+    "worcestershire",
+    "oyster_sauce"
    ]
   },
   {

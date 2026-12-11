@@ -2155,20 +2155,19 @@
     "cilantro",
     "sesame_seed"
    ],
+   "sometimes": [
+    "chicken_bouillon"
+   ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "cucumber salad",
