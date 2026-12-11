@@ -89,8 +89,6 @@ built):
   cast to `any Error`, then `as? URLError` on the bridged value.
 - `Tests/WSIEServicesTests/AppAttestClientTests.swift:145` —
   `DCError(.serverUnavailable)` built in a test.
-- `Tests/WSIEServicesTests/TestSupport.swift:236` —
-  `URLRequest.allHTTPHeaderFields` read as `[String: String]?`.
 - `Tests/WSIEServicesTests/SearchLadderTests.swift:230-236` and
   `Tests/WSIEServicesTests/CoordinatorTableTests.swift:543,551` —
   `MKError(_:userInfo:)` built in a test.
