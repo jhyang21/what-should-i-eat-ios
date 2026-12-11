@@ -381,7 +381,7 @@
           "label": "Meat",
           "match": {
             "in": "proteins",
-            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish"],
+            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "other_meat", "fish", "shellfish"],
             "hit": 1,
             "miss": 0.05
           },
@@ -394,7 +394,7 @@
           "label": "Veggie",
           "match": {
             "in": "proteins",
-            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish"],
+            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "other_meat", "fish", "shellfish"],
             "hit": 0.05,
             "miss": 1
           },
@@ -417,7 +417,7 @@
           "id": "a",
           "role": "a",
           "label": "Land",
-          "match": {"in": "proteins", "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat"], "hit": 1, "miss": 0.1},
+          "match": {"in": "proteins", "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "other_meat"], "hit": 1, "miss": 0.1},
           "reasonPhrase": "meaty",
           "imageKey": "question/land_or_sea/a"
         },
@@ -1021,7 +1021,7 @@
           "label": "Yes",
           "match": {
             "in": "proteins",
-            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish"],
+            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "other_meat", "fish", "shellfish"],
             "hit": 1,
             "miss": 0.05
           },
@@ -1034,7 +1034,7 @@
           "match": {
             "not": {
               "in": "proteins",
-              "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish"],
+              "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "other_meat", "fish", "shellfish"],
               "hit": 1,
               "miss": 0.05
             }
@@ -1272,7 +1272,7 @@
           "label": "Veggie",
           "match": {
             "in": "proteins",
-            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish"],
+            "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "other_meat", "fish", "shellfish"],
             "hit": 0,
             "miss": 1
           },

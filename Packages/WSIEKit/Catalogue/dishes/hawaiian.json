@@ -52,10 +52,11 @@
     "seaweed_salad",
     "spicy_mayo"
    ],
-   "mayContain": [
-    "tree_nut",
-    "alcohol"
+   "sometimes": [
+    "inamona",
+    "mirin"
    ],
+   "mayContain": [],
    "crossContact": [
     "shellfish"
    ],
@@ -77,8 +78,10 @@
    "blurb": "Raw ahi tuna in soy and sesame oil over rice with avocado and edamame",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -163,8 +166,10 @@
    "blurb": "Rice topped with a beef patty, fried egg and brown gravy, with macaroni salad",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -236,8 +241,10 @@
    "blurb": "Grilled glazed Spam on pressed rice wrapped in seaweed",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -315,8 +322,10 @@
    "blurb": "Smoky shredded pork with rice, macaroni salad and cabbage",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -377,11 +386,12 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "fish",
-    "sesame",
-    "alcohol"
+   "sometimes": [
+    "worcestershire",
+    "sesame_oil",
+    "sherry"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -401,8 +411,10 @@
    "blurb": "Grilled chicken in a sweet pineapple soy glaze with rice and macaroni salad",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -484,8 +496,10 @@
    "blurb": "Shell-on garlic butter shrimp with rice and macaroni salad",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -560,8 +574,10 @@
    "blurb": "Soft elbow macaroni in a creamy mayonnaise dressing with grated carrot",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -640,8 +656,10 @@
    "blurb": "Yeast doughnuts fried and rolled in sugar, soft and eggy",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -718,8 +736,10 @@
    "blurb": "Fine shaved ice soaked in fruit syrups with a condensed milk drizzle",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

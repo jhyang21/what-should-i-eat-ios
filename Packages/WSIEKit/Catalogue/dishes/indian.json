@@ -83,8 +83,10 @@
    "blurb": "Grilled chicken in a creamy spiced tomato sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -167,8 +169,10 @@
    "blurb": "Tandoori chicken in a mild, buttery tomato cream sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -257,8 +261,10 @@
    "blurb": "Spiced basmati rice layered with marinated chicken and fried onions",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -344,8 +350,10 @@
    "blurb": "Slow-cooked lamb in a spiced yogurt and tomato gravy",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -425,8 +433,10 @@
    "blurb": "Yogurt-marinated chicken roasted in a clay oven with onion and lemon",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -509,8 +519,10 @@
    "blurb": "Cubes of fresh cheese in a creamy spiced spinach sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -592,8 +604,10 @@
    "blurb": "Chickpeas simmered in a tangy spiced tomato and onion gravy",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -674,8 +688,10 @@
    "blurb": "Black lentils and kidney beans slow-cooked with butter and cream",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -757,8 +773,10 @@
    "blurb": "Potato and cauliflower cooked dry with onion, tomato and spices",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -841,8 +859,10 @@
    "blurb": "Fire-roasted mashed eggplant cooked with onion, tomato and spices",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -931,8 +951,10 @@
    "blurb": "Mixed vegetables in a mild, creamy cashew sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1018,8 +1040,10 @@
    "blurb": "Fried potato and cheese dumplings in a rich cashew cream sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1101,8 +1125,10 @@
    "blurb": "Crisp rice-and-lentil crepe filled with spiced potato, with sambar and chutney",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1158,10 +1184,11 @@
     "cilantro",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "dairy",
-    "sesame"
+   "sometimes": [
+    "ghee",
+    "sesame_oil"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
@@ -1190,8 +1217,10 @@
    "blurb": "Steamed rice-and-lentil cakes with a tangy lentil vegetable stew and chutney",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1247,10 +1276,11 @@
     "coconut",
     "cilantro"
    ],
-   "mayContain": [
-    "dairy",
-    "sesame"
+   "sometimes": [
+    "ghee",
+    "sesame_oil"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
@@ -1280,8 +1310,10 @@
    "blurb": "Fried lentil doughnuts, crisp outside and fluffy inside, with sambar and chutney",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1366,8 +1398,10 @@
    "blurb": "Spiced chickpea curry with puffy fried bread",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1445,8 +1479,10 @@
    "blurb": "Whole-wheat flatbread stuffed with spiced potato and griddled in ghee",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1530,8 +1566,10 @@
    "blurb": "Crisp fried pastry filled with spiced potato and peas, with chutney",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1592,7 +1630,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "animal_product"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -1624,8 +1663,10 @@
    "blurb": "Mixed vegetables dipped in spiced chickpea batter and fried crisp",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1714,8 +1755,10 @@
    "blurb": "Hollow crisp shells filled with potato, chickpeas and tangy spiced water",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1784,8 +1827,10 @@
    "blurb": "Soft tandoor-baked flatbread brushed with garlic butter",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1855,8 +1900,10 @@
    "blurb": "Fluffy basmati rice tossed with toasted cumin seeds and ghee",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1934,8 +1981,10 @@
    "blurb": "Fried milk dumplings soaked in warm cardamom and rose syrup",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2009,8 +2058,10 @@
    "blurb": "Chilled yogurt drink blended with sweet mango and cardamom",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2090,8 +2141,10 @@
    "blurb": "Black tea simmered with milk, sugar and warming spices",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

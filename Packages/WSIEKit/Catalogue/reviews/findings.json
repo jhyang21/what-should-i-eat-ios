@@ -1,0 +1,39 @@
+{
+ "version": 1,
+ "reviews": [
+  {
+   "id": "broth-audit-2026-12-10",
+   "kind": "editor",
+   "date": "2026-12-10",
+   "by": "catalogue editor",
+   "dishes": [
+    "naengmyeon"
+   ],
+   "note": "Broth and base label audit; sources in dishes.README.md, Broth label audit."
+  }
+ ],
+ "findings": [
+  {
+   "id": "F-0001",
+   "dish": "naengmyeon",
+   "class": "fish",
+   "source": "broth-audit-2026-12-10",
+   "status": "held",
+   "note": "No restaurant source for naengmyeon broth; home recipes use fish sauce or anchovy stock. Packaged broths list no fish. Settled by a US restaurant's broth recipe or supplier label.",
+   "resolution": null,
+   "commit": null,
+   "pin": "mayContain"
+  },
+  {
+   "id": "F-0002",
+   "dish": "naengmyeon",
+   "class": "alcohol",
+   "source": "broth-audit-2026-12-10",
+   "status": "held",
+   "note": "No restaurant source for naengmyeon broth. The two packaged broths found list no alcohol; the dish keeps the alcohol may-contain it had before the audit. Settled by a US restaurant's broth recipe or supplier label.",
+   "resolution": null,
+   "commit": null,
+   "pin": "mayContain"
+  }
+ ]
+}

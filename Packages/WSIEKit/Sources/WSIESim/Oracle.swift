@@ -34,6 +34,16 @@ struct Oracle {
         var syn: [String: Synonym] = [:]
         for s in v.synonyms { syn[Oracle.normalize(s.term)] = s }
         synonyms = syn
+        // Every class a class implies, through any chain of `classImplies`.
+        func implied(_ c: String) -> Set<String> {
+            var seen: Set<String> = []
+            var todo = v.classImplies[c] ?? []
+            while let x = todo.popLast() {
+                if seen.insert(x).inserted { todo += v.classImplies[x] ?? [] }
+            }
+            return seen
+        }
+        func close(_ s: Set<String>) -> Set<String> { s.reduce(into: s) { $0.formUnion(implied($1)) } }
         var st: [String: [String: String]] = [:]
         var byId: [String: Dish] = [:]
         for d in ds {
@@ -57,8 +67,20 @@ struct Oracle {
                     may.formUnion(ingMay[i] ?? [])
                 }
             }
+            // A sometimes ingredient: its classes and own mayContain are mayContain.
+            for i in d.sometimes ?? [] {
+                guard let cs = ic[i] else {
+                    unknown = true
+                    continue
+                }
+                may.formUnion(cs)
+                may.formUnion(ingMay[i] ?? [])
+            }
             for c in d.cuisines { may.formUnion(v.cuisineMayContain[c] ?? []) }
-            let cross = Set(d.crossContact ?? [])
+            contains = close(contains)
+            may = close(may)
+            adapt = close(adapt)
+            let cross = close(Set(d.crossContact ?? []))
             var s: [String: String] = [:]
             for c in classes {
                 if contains.contains(c) { s[c] = "contains" }
@@ -117,12 +139,13 @@ struct Oracle {
                 }
             }
             if let syn = hit {
-                if syn.ingredients.contains(where: d.ingredients.contains) { return false }
+                let listed = d.ingredients + (d.sometimes ?? [])
+                if syn.ingredients.contains(where: listed.contains) { return false }
                 if syn.classes.contains(where: { st[$0] != "absent" }) { return false }
                 if let p = syn.preset { active.append(p) }
             } else {
                 var text = [d.name] + d.aliases
-                for i in d.ingredients {
+                for i in d.ingredients + (d.sometimes ?? []) {
                     text.append(i.replacingOccurrences(of: "_", with: " "))
                     if let name = ingredientNames[i] { text.append(name) }
                 }

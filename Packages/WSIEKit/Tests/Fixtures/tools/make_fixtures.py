@@ -11,19 +11,24 @@ OUT = sys.argv[2]
 A = ["temp", "spice", "rich", "fresh", "familiar", "speed", "comfort", "price"]
 
 def dish(cuisine, id, name, course, fmt, slots, attr, textures, proteins, ings, pop, avail,
-         aliases=(), may=(), cross=(), adapt=(), absent=(), seasons=None, term=None, alt=(), blurb="", cuisines=None):
+         aliases=(), may=(), cross=(), some=(), adapt=(), absent=(), seasons=None, term=None, alt=(), blurb="", cuisines=None):
     d = {"id": id, "name": name, "aliases": list(aliases), "cuisines": cuisines or [cuisine], "course": course,
          "format": fmt, "slots": slots, "attr": dict(zip(A, attr)), "textures": textures, "proteins": proteins,
          "popularity": pop, "availability": avail, "ingredients": ings, "mayContain": list(may),
          "adaptable": [{"remove": r, "note": n} for r, n in adapt], "absentChecked": list(absent), "claims": [],
          "search": {"term": term or name.lower(), "alt": list(alt), "fallback": cuisine.replace("_", " ")},
          "imageKey": "dish/" + id, "blurb": blurb,
-         "review": {"status": "approved", "allergenReviewer": "test-fixture", "date": "2026-12-10"}}
+         "review": None}
     if seasons:
         d["seasons"] = seasons
-    if cross:
-        d["crossContact"] = list(cross)
+    d["crossContact"] = list(cross)
+    if some:
+        d["sometimes"] = list(some)
     d["claims"] = [p for p in dc.PRESETS if dc.passes(dc.PRESETS[p], dc.statuses(d, True))]
+    # Test fixtures never ship and have no review ledger: the record has the shape an approved dish needs, with a
+    # placeholder commit and the oracle's fingerprint of the finished dish.
+    d["review"] = {"status": "approved", "commit": "0000000", "fingerprint": dc.fingerprint(d),
+                   "allergenReview": "test-fixture", "panel": "test-fixture"}
     return cuisine, d
 
 B, BR, L, AF, DN, LT = "breakfast", "brunch", "lunch", "afternoon", "dinner", "late"
@@ -56,6 +61,7 @@ D = [
  dish("american", "buffalo-wings", "Buffalo wings", "main", "shareable", {AF: 0.5, DN: 0.7, LT: 1},
       [4, 3, 3, 1, 4, 3, 4, 2], ["crispy", "saucy"], ["chicken"],
       ["chicken", "buffalo_sauce", "butter", "blue_cheese_dressing", "celery"], 0.8, 5, may=["gluten"],
+      cross=["fish", "shellfish"],
       term="chicken wings", alt=["wings"], blurb="Crisp wings tossed in hot sauce with blue cheese dip"),
  dish("american", "oatmeal", "Oatmeal", "main", "bowl", {B: 1, BR: 0.4},
       [3, 0, 2, 2, 4, 3, 3, 1], ["soft", "creamy"], ["none"],
@@ -64,6 +70,7 @@ D = [
  dish("american", "hot-fudge-sundae", "Hot fudge sundae", "dessert", "bowl", {AF: 1, DN: 0.4, LT: 0.8},
       [0, 0, 4, 1, 4, 4, 4, 2], ["creamy", "soft"], ["none"],
       ["ice_cream", "dark_chocolate", "cream", "sugar", "vanilla_extract"], 0.6, 4, term="ice cream sundae",
+      some=["peanut"],
       alt=["ice cream"], seasons={"summer": 1.4, "winter": 0.7}, blurb="Vanilla ice cream under warm chocolate sauce"),
  dish("southern", "biscuits-and-gravy", "Biscuits and gravy", "main", "plate", {B: 1, BR: 0.8, L: 0.3},
       [4, 1, 4, 0, 4, 2, 4, 1], ["fluffy", "saucy"], ["pork"],
@@ -177,7 +184,8 @@ D = [
       term="souvlaki", alt=["greek grill"], blurb="Grilled chicken skewers in pita with garlic yogurt"),
  dish("middle_eastern", "falafel-wrap", "Falafel wrap", "main", "handheld", {L: 1, DN: 0.6, LT: 0.6},
       [3, 1, 2, 3, 3, 4, 3, 1], ["crispy", "creamy"], ["legumes"],
-      ["chickpea", "wheat_flour", "pita", "tahini_sauce", "tomato", "cucumber", "parsley"], 0.6, 4, cross=["fish", "shellfish"],
+      ["chickpea", "wheat_flour", "pita", "tahini_sauce", "tomato", "cucumber", "parsley"], 0.6, 4,
+      cross=["fish", "shellfish", "animal_product"],
       term="falafel", alt=["falafel sandwich"], blurb="Crisp chickpea fritters in pita with sesame sauce"),
  dish("middle_eastern", "shakshuka", "Shakshuka", "main", "plate", {B: 1, BR: 1, L: 0.5},
       [4, 2, 2, 3, 2, 2, 3, 2], ["saucy", "soft"], ["egg"],

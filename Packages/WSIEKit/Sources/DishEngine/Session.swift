@@ -192,7 +192,7 @@ final class SessionBase: Sendable {
     init(_ context: SessionContext, core: CatalogueIndex) {
         self.core = core
         self.context = context
-        let f = HardFilter(context.restrictions, core: core, customDisclosure: core.config.customDisclosure)
+        let f = HardFilter(context.restrictions, core: core)
         filter = f
         prior = PriorModel(context: context, core: core)
         allowed = core.dishes.indices.map { f.allows($0, core) }

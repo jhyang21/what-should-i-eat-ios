@@ -64,8 +64,10 @@
    "blurb": "Charred chicken in a hot, smoky allspice and scotch bonnet marinade",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "dairy_free",
@@ -150,8 +152,10 @@
    "blurb": "Oxtail braised until falling off the bone with butter beans in a rich gravy",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "egg_free",
@@ -233,8 +237,10 @@
    "blurb": "Bone-in goat simmered with Jamaican curry powder, thyme and potato",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "egg_free",
@@ -312,8 +318,10 @@
    "blurb": "Fried whole snapper topped with spicy pickled onion, carrot and pepper",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "dairy_free",
@@ -391,8 +399,10 @@
    "blurb": "Salted cod sauteed with ackee, onion, tomato and peppers; a Jamaican breakfast",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "gluten_free",
@@ -478,8 +488,10 @@
    "blurb": "Flaky turmeric pastry filled with spiced ground beef",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "fish_free",
@@ -559,8 +571,10 @@
    "blurb": "Two soft fried flatbreads holding curried chickpeas, tamarind and pepper sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
@@ -623,12 +637,10 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "gluten",
-    "dairy",
-    "soy",
-    "poultry"
+   "sometimes": [
+    "chicken_bouillon"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -644,8 +656,10 @@
    "blurb": "Rice cooked with coconut milk, kidney beans, thyme and scallion",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "egg_free",
@@ -724,8 +738,10 @@
    "blurb": "Sweet cornmeal dumpling, fried until crisp outside and soft within",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
@@ -813,8 +829,10 @@
    "blurb": "Jamaican greens steamed with onion, tomato, thyme and Scotch bonnet",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

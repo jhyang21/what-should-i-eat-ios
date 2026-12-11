@@ -101,11 +101,6 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     /// "not had in a while" in reasons.
     public var whileDays: Double = 30
 
-    /// Shown with results when a custom class or ingredient entry is active.
-    /// Presets carry their own `disclosure`; custom entries have none in the
-    /// data, so the standing wording is used.
-    public var customDisclosure: String = "Typical recipe; confirm with the restaurant."
-
     public var text: ReasonText = .english
 
     public init() {}

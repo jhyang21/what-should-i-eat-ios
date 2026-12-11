@@ -43,17 +43,20 @@ enum LintWords {
     /// A listed protein must come with this class from the ingredients.
     static let proteinClass: [String: String] = [
         "beef": "beef", "pork": "pork", "chicken": "poultry", "duck": "poultry", "turkey": "poultry",
-        "lamb": "meat", "goat": "meat", "fish": "fish", "shellfish": "shellfish", "egg": "egg",
+        "lamb": "meat", "goat": "meat", "other_meat": "meat", "fish": "fish", "shellfish": "shellfish", "egg": "egg",
         "cheese": "dairy", "tofu": "soy",
     ]
     static let keys: Set<String> = ["id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures",
                                     "proteins", "seasons", "popularity", "availability", "ingredients", "mayContain",
-                                    "crossContact", "adaptable", "absentChecked", "claims", "search", "imageKey", "blurb", "review"]
-    static let optional: Set<String> = ["seasons", "crossContact"]
+                                    "crossContact", "adaptable", "absentChecked", "claims", "search", "imageKey", "blurb", "review",
+                                    "sometimes", "crossContactChecked"]
+    static let optional: Set<String> = ["seasons", "sometimes", "crossContactChecked"]
+    /// Recipe variation in these classes names the ingredient in
+    /// `sometimes`, never a bare `mayContain` class.
+    static let namedOnly: Set<String> = ["meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal",
+                                         "nonkosher_fish", "nonkosher_meat"]
+    static let reviewKeys = ["status", "commit", "fingerprint", "allergenReview", "panel"]
     static let slotMin = 0.5
-    /// Classes that imply another, as `ingredients.json` assigns them.
-    static let implies: [(String, String)] = [("pork", "meat"), ("beef", "meat"), ("nonkosher_fish", "fish"),
-                                              ("animal_rennet", "dairy")]
 }
 
 /// `catalogue-lint`: spec section 1 checks 1 to 10, rule for rule with the
@@ -70,6 +73,8 @@ public struct CatalogueLinter: Sendable {
     let adaptClasses: Set<String>
     /// Every word the lint matches, compiled once.
     let patterns: [String: TextMatch.Pattern]
+    /// Base ingredients by id, for the composite check.
+    let baseIds: [String]
 
     func pattern(_ w: String) -> TextMatch.Pattern { patterns[w] ?? TextMatch.Pattern(w) }
 
@@ -91,10 +96,40 @@ public struct CatalogueLinter: Sendable {
         words += LintWords.hotWithIceCream
         for s in lint.sentinels { words += [s.word] + s.exceptions }
         for r in lint.hiddenRules { words += (r.match.nameKeywords ?? []) + (r.match.exceptions ?? []) }
+        for q in lint.equipmentRules { words += (q.nameKeywords ?? []) + (q.exceptions ?? []) }
+        baseIds = v.ingredients.filter(\.base).map(\.id).sorted()
+        for i in baseIds { words += Self.compositeWords(ib[i]!) }
         var pats: [String: TextMatch.Pattern] = [:]
         for w in words { pats[w] = TextMatch.Pattern(w) }
         patterns = pats
         adaptClasses = Set(v.restrictions.filter { $0.adaptableAllowed && !$0.allergy }.flatMap(\.excludes))
+    }
+
+    /// The words that name a base ingredient: its name and its id as words.
+    static func compositeWords(_ i: Ingredient) -> [String] {
+        [TextMatch.normalize(i.name), i.id.replacingOccurrences(of: "_", with: " ")]
+    }
+
+    /// The dish fields that can account for ingredient `i` in a hidden-rule
+    /// group: sometimes and absentChecked always; mayContain only for
+    /// classes it may hold (not named-only ones).
+    func accountHint(_ i: String) -> String {
+        let k = Set(ingredientById[i]?.classes ?? []).subtracting(["animal_product"])
+        var ways = ["sometimes", "absentChecked"]
+        if !k.isEmpty && k.isDisjoint(with: LintWords.namedOnly) { ways.append("mayContain " + k.sorted().joined(separator: ", ")) }
+        return ways.joined(separator: " or ")
+    }
+
+    func equipmentMatches(_ q: EquipmentRule, _ names: [TextMatch.Prepared], _ ings: Set<String>) -> Bool {
+        if !Set(q.ingredientsAny ?? []).isDisjoint(with: ings) { return true }
+        let ex = (q.exceptions ?? []).map(pattern)
+        return names.contains { n in (q.nameKeywords ?? []).contains { TextMatch.hits(n, pattern($0), exceptions: ex) } }
+    }
+
+    func mayOf(_ ids: [String]) -> Set<String> {
+        var out: Set<String> = []
+        for i in ids { if let ing = ingredientById[i] { out.formUnion(ing.mayContain) } }
+        return out
     }
 
     func classesOf(_ ids: [String]) -> Set<String> {
@@ -281,13 +316,8 @@ public struct CatalogueLinter: Sendable {
         return s.unicodeScalars.allSatisfy { ($0 >= "a" && $0 <= "z") || ($0 >= "0" && $0 <= "9") || $0 == "_" }
     }
 
-    static func isDate(_ s: String) -> Bool {
-        let u = Array(s.unicodeScalars)
-        guard u.count == 10 else { return false }
-        for (i, c) in u.enumerated() {
-            if i == 4 || i == 7 { if c != "-" { return false } } else if !(c >= "0" && c <= "9") { return false }
-        }
-        return true
+    static func isHex(_ s: String, _ counts: ClosedRange<Int>) -> Bool {
+        counts.contains(s.utf8.count) && s.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
     }
 
     static func wordCount(_ s: String) -> Int {
@@ -466,7 +496,28 @@ public struct CatalogueLinter: Sendable {
             if ingredientById[i] == nil { err("absent-checked", "\(Self.q(i)) is not in ingredients.json") }
             if ings.contains(i) { err("absent-checked", "\(Self.q(i)) is both listed and marked absent") }
         }
+        // sometimes: ingredients some kitchens add (a dip plated with the
+        // dish, lard in the tortillas). Not in every kitchen's version, so not
+        // listed; the dish gets mayContain for their classes and their own mayContain.
+        var so: [String]
+        if let xs = (d["sometimes"] ?? .array([])).stringList, Set(xs).count == xs.count {
+            so = xs
+        } else {
+            err("sometimes", "sometimes must be a list of ingredient ids without repeats")
+            so = []
+        }
+        for i in so {
+            if ingredientById[i] == nil {
+                err("sometimes", "\(Self.q(i)) is not in ingredients.json")
+            } else if ings.contains(i) {
+                err("sometimes", "\(Self.q(i)) is listed; a listed ingredient is in the typical recipe, not sometimes")
+            } else if ab.contains(i) {
+                err("sometimes", "\(Self.q(i)) is in both sometimes and absentChecked")
+            }
+        }
+        so = so.filter { ingredientById[$0] != nil && !ings.contains($0) }
         var removed: [String] = []
+        var flagged: Set<String> = []  // removals a per-entry rule already reported
         if let ad = (d["adaptable"] ?? .array([])).array {
             for a in ad {
                 guard Set(a.objectKeys ?? ["x"]) == ["remove", "note"], let r = a["remove"]?.string,
@@ -482,7 +533,10 @@ public struct CatalogueLinter: Sendable {
                 } else if classesOf([r]).isDisjoint(with: adaptClasses) {
                     err("adaptable-diet-only",
                         "removing \(Self.q(r)) does not help vegetarian or vegan; adaptable never helps an allergy")
+                } else {
+                    continue
                 }
+                flagged.insert(r)
             }
         } else {
             err("adaptable", "adaptable must be a list")
@@ -493,7 +547,8 @@ public struct CatalogueLinter: Sendable {
         // shared equipment. Neither repeats a class the dish already has.
         let fixed = ings.filter { !removed.contains($0) }
         var derived: [String: String] = [:]
-        for i in fixed { for c in ingredientById[i]?.mayContain ?? [] { derived[c] = "an ingredient's own mayContain" } }
+        for c in mayOf(fixed) { derived[c] = "an ingredient's own mayContain" }
+        for c in classesOf(so).union(mayOf(so)) { derived[c] = "given by a sometimes ingredient" }
         for cu in cuList { for c in v.cuisineMayContain[cu] ?? [] { derived[c] = "a cuisine default; the engine adds it" } }
         for c in classesOf(fixed) { derived[c] = "already contained by the ingredients" }
         func allergenField(_ field: String, _ rule: String) -> [String] {
@@ -512,23 +567,47 @@ public struct CatalogueLinter: Sendable {
         }
         let validMay = allergenField("mayContain", "may-contain")
         let validCross = allergenField("crossContact", "cross-contact")
+        for c in validMay where LintWords.namedOnly.contains(c) {
+            err("may-contain-named", "mayContain \(Self.q(c)): name the ingredient some kitchens add in sometimes")
+        }
         for c in Set(validMay).intersection(validCross).sorted() {
             err("cross-contact", "\(Self.q(c)) is in both mayContain and crossContact; keep it in mayContain only")
         }
-        let full = diet.profile(ingredients: ings, mayContain: validMay, crossContact: validCross, cuisines: cuList,
-                                removable: Set(removed), approved: true, strict: false)
-        // Every pork is meat, every animal_rennet is dairy: the implied class
+        // The data itself must be closed over classImplies, so statuses here
+        // are not closed: a gap shows as implied-class.
+        func profile(_ ingredients: [String], removable: Set<String>) -> DietProfile {
+            diet.profile(ingredients: ingredients, mayContain: validMay, crossContact: validCross, sometimes: so,
+                         cuisines: cuList, removable: removable, approved: true, strict: false, closeImplied: false)
+        }
+        let full = profile(ings, removable: Set(removed))
+        // Every pork is meat, every animal_rennet is dairy: each implied class
         // must rank at least as high as the class that implies it.
-        for (c, need) in LintWords.implies {
-            guard let bc = diet.classBit[c], let bn = diet.classBit[need] else { continue }
-            let sc = full.status(bc), sn = full.status(bn)
-            if Self.rank(sn) < Self.rank(sc) {
-                err("implied-class", "\(Self.q(c)) is \(sc.rawValue) but \(Self.q(need)) is \(sn.rawValue); every \(c) is also \(need)")
+        for (b, c) in diet.classIds.enumerated() {
+            let sc = full.status(b)
+            for need in diet.classes(of: diet.implied[b] & ~(1 << UInt32(b))).sorted() {
+                let sn = full.status(diet.classBit[need]!)
+                if Self.rank(sn) < Self.rank(sc) {
+                    err("implied-class", "\(Self.q(c)) is \(sc.rawValue) but \(Self.q(need)) is \(sn.rawValue); "
+                        + "every \(c) is also \(need) (enums.json classImplies)")
+                }
+            }
+        }
+        // Each removal must change a status some opt-in preset reads. A
+        // removable class may also be in crossContact: without the opt-in
+        // it is adaptable, with it the kitchen holds the ingredient but
+        // cooks on the same grill.
+        let optPresets = v.restrictions.filter(\.adaptableAllowed)
+        let read = diet.mask(optPresets.flatMap { $0.excludes + $0.excludesTogether.flatMap { $0 } })
+        for r in removed where !flagged.contains(r) {
+            let without = profile(ings, removable: Set(removed.filter { $0 != r }))
+            let changed = diet.classIds.indices.contains { read & (1 << UInt32($0)) != 0 && without.status($0) != full.status($0) }
+            if !changed {
+                err("adaptable-no-effect", "removing \(Self.q(r)) changes no status that "
+                    + optPresets.map(\.id).joined(separator: ", ") + " read; another ingredient keeps its classes")
             }
         }
         if !removed.isEmpty && removed.allSatisfy(ings.contains) {
-            let st = diet.profile(ingredients: fixed, mayContain: validMay, crossContact: validCross, cuisines: cuList,
-                                  removable: [], approved: true, strict: false)
+            let st = profile(fixed, removable: [])
             let vegExcludes = Set(diet.presetById["vegetarian"]?.excludes ?? [])
             let vegOnly = removed.contains { classesOf([$0]).isDisjoint(with: vegExcludes) }
             let target = vegOnly ? "vegan" : "vegetarian"
@@ -554,10 +633,12 @@ public struct CatalogueLinter: Sendable {
                     let s = full.status(diet.classBit[k] ?? 0)
                     return !(s == .absent || (s == .crossContact && !preset.allergy))
                 }
-                var bad = preset.excludes.filter(fails)
-                let statuses = bad.map { full.status(diet.classBit[$0] ?? 0).rawValue }
-                bad += preset.excludesTogether.filter { $0.allSatisfy(fails) }.map { $0.joined(separator: "+") }
-                err("claims", "claims \(c) but the dish has \(bad.joined(separator: ", ")) (\(statuses.joined(separator: ", ")))")
+                func st(_ k: String) -> String { full.status(diet.classBit[k] ?? 0).rawValue }
+                var bad = preset.excludes.filter(fails).map { "\($0) (\(st($0)))" }
+                bad += preset.excludesTogether.filter { $0.allSatisfy(fails) }.map {
+                    $0.joined(separator: "+") + " (" + $0.map(st).joined(separator: "+") + ")"
+                }
+                err("claims", "claims \(c) but the dish has \(bad.joined(separator: ", "))")
             }
         }
         let unclaimed = v.restrictions.map(\.id).filter { !cl.contains($0) && passes($0, full) }
@@ -628,13 +709,16 @@ public struct CatalogueLinter: Sendable {
 
         // Hidden-ingredient rules: name and aliases only. A group passes when
         // the dish lists one of its ids, or when each id is accounted for:
-        // in absentChecked, or every class it carries (animal_product aside)
-        // is in the fixed ingredients or the dish's own mayContain. Folds
-        // and cuisine defaults do not count, so a stock's fold never excuses
-        // leaving out soy sauce. An id with no classes needs absentChecked.
+        // in absentChecked or sometimes, or every class it carries
+        // (animal_product aside) is in the fixed ingredients, the sometimes
+        // ingredients or the dish's own mayContain. Folds and cuisine
+        // defaults do not count, so a stock's fold never excuses leaving out
+        // soy sauce. An id with no classes needs absentChecked or sometimes.
+        // A sometimes id is never "listed": the group's other ids must still
+        // be accounted for.
         let ingSet = Set(ings)
-        let abSet = Set(ab)
-        let covered = classesOf(fixed).union(validMay)
+        let abSet = Set(ab).union(so)
+        let covered = classesOf(fixed).union(classesOf(so)).union(validMay)
         func accounted(_ i: String) -> Bool {
             if abSet.contains(i) { return true }
             let k = Set(ingredientById[i]?.classes ?? [])
@@ -653,9 +737,44 @@ public struct CatalogueLinter: Sendable {
                 if !names.contains(where: { n in xs.contains { TextMatch.hits(n, pattern($0), exceptions: ex) } }) { continue }
             }
             for g in r.require where Set(g).isDisjoint(with: ingSet) && !g.allSatisfy(accounted) {
-                let open = g.filter { !accounted($0) }.joined(separator: ", ")
-                err("hidden:\(r.id)", "list one of \(g.joined(separator: ", ")); otherwise put each of \(open) in absentChecked or "
-                    + "carry mayContain for its classes (\(r.why))")
+                let fixes = g.filter { !accounted($0) }.map { "\($0): \(accountHint($0))" }.joined(separator: "; ")
+                err("hidden:\(r.id)", "list one of \(g.joined(separator: ", ")); otherwise account for each (\(fixes)) (\(r.why))")
+            }
+        }
+
+        // Equipment rules: a dish cooked on shared equipment states what else
+        // that equipment cooks in crossContact, or names the rule in
+        // crossContactChecked once a reviewer found nothing to add.
+        var cx: [String]
+        if let xs = (d["crossContactChecked"] ?? .array([])).stringList, Set(xs).count == xs.count {
+            cx = xs
+        } else {
+            err("cross-contact-checked", "crossContactChecked must be a list of equipment rule ids without repeats")
+            cx = []
+        }
+        for x in cx where !lint.equipmentRules.contains(where: { $0.id == x }) {
+            err("cross-contact-checked", "unknown equipment rule \(Self.q(x))")
+        }
+        for q in lint.equipmentRules {
+            let hit = equipmentMatches(q, names, ingSet)
+            if hit && validCross.isEmpty && !cx.contains(q.id) {
+                err("equipment:\(q.id)", "set crossContact for what else the \(q.id) cooks, or put \(Self.q(q.id)) in "
+                    + "crossContactChecked when the dish already carries it all (\(q.why))")
+            } else if cx.contains(q.id) && !hit {
+                err("cross-contact-checked", "\(Self.q(q.id)) does not match this dish; remove it")
+            }
+        }
+
+        // Composites: a name that says a base ingredient (sauce, stock,
+        // dough, fat) lists it, unless the dish already carries every class
+        // the composite brings, its own mayContain included.
+        let haveSt = Set(diet.classIds.indices.filter { [.contains, .mayContain].contains(full.status($0)) }.map { diet.classIds[$0] })
+        for i in baseIds where !ingSet.contains(i) && !abSet.contains(i) {
+            let x = ingredientById[i]!
+            guard names.contains(where: { n in Self.compositeWords(x).contains { says(n, $0) } }) else { continue }
+            let k = Set(x.classes + x.mayContain).subtracting(["animal_product"])
+            if k.isEmpty || !k.isSubset(of: haveSt) {
+                err("composite", "the name says \(Self.q(x.name)); list \(i), whose usual recipe the parts do not carry")
             }
         }
 
@@ -682,19 +801,34 @@ public struct CatalogueLinter: Sendable {
             }
         }
 
-        // Review.
-        let rv = d["review"]
-        if let rk = rv?.objectKeys, Set(rk) == ["status", "allergenReviewer", "date"] {
-            let status = rv?["status"]?.string
-            if status != "draft" && status != "approved" { err("review", "review.status must be draft or approved") }
-            if !(rv?["date"]?.string.map(Self.isDate) ?? false) { err("review", "review.date must be YYYY-MM-DD") }
-            if status == "approved" && !(rv?["allergenReviewer"]?.string.map { !Self.isBlank($0) } ?? false) {
-                err("review", "an approved dish names its allergen reviewer")
-            }
-            if ship && status != "approved" { err("review-approved", "shipped dishes must be approved") }
-        } else {
-            err("review", "review must be {status, allergenReviewer, date}")
+        // Review: the shape only. The approval conditions (fingerprint,
+        // allergen review, panel run) read the reviews ledger, which never
+        // ships; only dish_check.py judges them.
+        guard case let .object(rv)? = d["review"], Set(rv.map(\.0)) == Set(LintWords.reviewKeys),
+              rv.count == LintWords.reviewKeys.count else {
+            err("review", "review must be {" + LintWords.reviewKeys.joined(separator: ", ") + "}")
+            return out
         }
+        func field(_ k: String) -> JSONValue { rv.first { $0.0 == k }!.1 }
+        func nullOr(_ k: String, _ ok: (String) -> Bool) -> Bool {
+            if case .null = field(k) { return true }
+            return field(k).string.map(ok) ?? false
+        }
+        let status = field("status").string
+        var bad: [String] = []
+        if status != "draft" && status != "approved" { bad.append("review.status must be draft or approved") }
+        if !nullOr("commit", { Self.isHex($0, 7...40) }) {
+            bad.append("review.commit must be a git commit id (7 to 40 lower-case hex digits) or null")
+        }
+        if !nullOr("fingerprint", { Self.isHex($0, 64...64) }) { bad.append("review.fingerprint must be 64 lower-case hex digits or null") }
+        for k in ["allergenReview", "panel"] where !nullOr(k, { !Self.isBlank($0) }) {
+            bad.append("review.\(k) must be an id or null")
+        }
+        if status == "approved" && bad.isEmpty && (field("commit").string == nil || field("fingerprint").string == nil) {
+            bad.append("an approved dish records its commit and fingerprint; approve with --approve")
+        }
+        for m in bad { err("review", m) }
+        if ship && status != "approved" { err("review-approved", "shipped dishes must be approved") }
         return out
     }
 }

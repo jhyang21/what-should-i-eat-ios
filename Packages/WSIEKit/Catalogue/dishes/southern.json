@@ -75,8 +75,10 @@
    "blurb": "Buttermilk-soaked chicken in a seasoned flour crust, fried until crisp",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -148,8 +150,10 @@
    "blurb": "Split buttermilk biscuits under peppery sausage gravy",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -227,8 +231,10 @@
    "blurb": "Crisp fried chicken on a buttery waffle with maple syrup",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -287,9 +293,10 @@
     "hot_sauce",
     "black_pepper"
    ],
-   "mayContain": [
-    "fish"
+   "sometimes": [
+    "worcestershire"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -309,8 +316,10 @@
    "blurb": "Sauteed shrimp and bacon in a savory pan sauce over creamy cheese grits",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -359,16 +368,15 @@
     "milk",
     "black_pepper"
    ],
-   "mayContain": [
-    "poultry"
+   "sometimes": [
+    "chicken_stock"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -386,8 +394,10 @@
    "blurb": "Stone-ground corn grits cooked soft with butter, cream and cheddar",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -463,8 +473,10 @@
    "blurb": "Elbow pasta baked in a creamy cheddar sauce with a crumb top",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -539,8 +551,10 @@
    "blurb": "Collards simmered long with smoked ham hock until silky",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -607,8 +621,10 @@
    "blurb": "Lightly sweet corn bread baked in a skillet and served with butter",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -682,8 +698,10 @@
    "blurb": "Smoked pork shoulder pulled and sauced on a soft bun, usually with slaw",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -757,8 +775,10 @@
    "blurb": "Salt-and-pepper beef brisket smoked low and slow, sliced thick",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -835,8 +855,10 @@
    "blurb": "Smoked pork ribs with a spice rub and sticky barbecue glaze",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -912,8 +934,10 @@
    "blurb": "Cornmeal-crusted catfish fillets fried crisp with lemon and tartar sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -989,8 +1013,10 @@
    "blurb": "Deep-fried cornmeal and onion dumplings, crisp outside and soft inside",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1066,8 +1092,10 @@
    "blurb": "Sliced green tomatoes in a cornmeal crust, fried and served with remoulade",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1144,8 +1172,10 @@
    "blurb": "Okra pieces tossed in seasoned cornmeal and fried crisp",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1200,10 +1230,10 @@
     "white_bread",
     "pickle"
    ],
-   "mayContain": [
-    "meat",
-    "pork"
+   "sometimes": [
+    "lard"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"
@@ -1225,8 +1255,10 @@
    "blurb": "Fried chicken coated in a cayenne paste, served on white bread with pickles",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1304,8 +1336,10 @@
    "blurb": "Breaded, fried beef cutlet smothered in peppery cream gravy",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1380,8 +1414,10 @@
    "blurb": "Halved hard-boiled eggs filled with a creamy yolk and mustard mix",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1458,8 +1494,10 @@
    "blurb": "Shredded cabbage and carrot in a tangy-sweet creamy dressing",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1534,8 +1572,10 @@
    "blurb": "Raw peanuts boiled in brine until soft and salty",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1613,8 +1653,10 @@
    "blurb": "Strong black tea sweetened while hot and served over ice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1684,8 +1726,10 @@
    "blurb": "Vanilla custard layered with banana slices and soft vanilla wafers",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1762,8 +1806,10 @@
    "blurb": "Baked spiced peaches under a buttery crust",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1838,8 +1884,10 @@
    "blurb": "Sweet custard of eggs, brown sugar and syrup full of pecans in a pastry shell",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

@@ -71,405 +71,10 @@
    "blurb": "Rice, black beans and avocado with lime",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
-  },
-  {
-   "id": "veggie-test-bowl",
-   "name": "Bean test bowl",
-   "aliases": [
-    "test bowl"
-   ],
-   "cuisines": [
-    "american"
-   ],
-   "course": "main",
-   "format": "bowl",
-   "slots": {
-    "lunch": 1,
-    "dinner": 0.7
-   },
-   "attr": {
-    "temp": 3,
-    "spice": 1,
-    "rich": 2,
-    "fresh": 3,
-    "familiar": 3,
-    "speed": 3,
-    "comfort": 2,
-    "price": 2
-   },
-   "textures": [
-    "tender"
-   ],
-   "proteins": [
-    "legumes"
-   ],
-   "seasons": {
-    "winter": 1.2
-   },
-   "popularity": 0.5,
-   "availability": 3,
-   "ingredients": [
-    "brown_rice",
-    "black_bean",
-    "bacon",
-    "cheddar"
-   ],
-   "mayContain": [],
-   "crossContact": [],
-   "adaptable": [
-    {
-     "remove": "bacon",
-     "note": "hold the bacon"
-    }
-   ],
-   "absentChecked": [],
-   "claims": [
-    "gluten_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free"
-   ],
-   "search": {
-    "term": "grain bowl",
-    "alt": [
-     "rice bowl"
-    ],
-    "fallback": "american"
-   },
-   "imageKey": "dish/veggie-test-bowl",
-   "blurb": "Rice, black beans and avocado with lime",
-   "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
-  },
-  {
-   "id": "veggie-test-bowl",
-   "name": "Veggie test bowl",
-   "aliases": [
-    "cauliflower wings bowl"
-   ],
-   "cuisines": [
-    "american"
-   ],
-   "course": "main",
-   "format": "bowl",
-   "slots": {
-    "lunch": 1,
-    "dinner": 0.7
-   },
-   "attr": {
-    "temp": 3,
-    "spice": 1,
-    "rich": 2,
-    "fresh": 3,
-    "familiar": 3,
-    "speed": 3,
-    "comfort": 2,
-    "price": 2
-   },
-   "textures": [
-    "tender"
-   ],
-   "proteins": [
-    "legumes"
-   ],
-   "seasons": {
-    "winter": 1.2
-   },
-   "popularity": 0.5,
-   "availability": 3,
-   "ingredients": [
-    "brown_rice",
-    "black_bean",
-    "avocado",
-    "olive_oil",
-    "lime",
-    "cheddar"
-   ],
-   "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [
-    "buffalo_sauce",
-    "butter",
-    "ranch_dressing",
-    "blue_cheese_dressing"
-   ],
-   "claims": [
-    "vegetarian",
-    "gluten_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
-   ],
-   "search": {
-    "term": "grain bowl",
-    "alt": [
-     "rice bowl"
-    ],
-    "fallback": "american"
-   },
-   "imageKey": "dish/veggie-test-bowl",
-   "blurb": "Rice, black beans and avocado with lime",
-   "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
-  },
-  {
-   "id": "veggie-test-bowl",
-   "name": "Veggie test bowl",
-   "aliases": [
-    "test bowl"
-   ],
-   "cuisines": [
-    "american"
-   ],
-   "course": "drink",
-   "format": "drink",
-   "slots": {
-    "lunch": 1,
-    "dinner": 0.7
-   },
-   "attr": {
-    "temp": 3,
-    "spice": 1,
-    "rich": 2,
-    "fresh": 3,
-    "familiar": 3,
-    "speed": 3,
-    "comfort": 2,
-    "price": 2
-   },
-   "textures": [
-    "tender"
-   ],
-   "proteins": [
-    "legumes"
-   ],
-   "seasons": {
-    "winter": 1.2
-   },
-   "popularity": 0.5,
-   "availability": 3,
-   "ingredients": [
-    "brown_rice",
-    "black_bean",
-    "avocado",
-    "olive_oil",
-    "lime",
-    "cheddar"
-   ],
-   "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [],
-   "claims": [
-    "vegetarian",
-    "gluten_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
-   ],
-   "search": {
-    "term": "grain bowl",
-    "alt": [
-     "rice bowl"
-    ],
-    "fallback": "american"
-   },
-   "imageKey": "dish/veggie-test-bowl",
-   "blurb": "Rice, black beans and avocado with lime",
-   "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
-  },
-  {
-   "id": "veggie-test-bowl",
-   "name": "Chilled veggie soup",
-   "aliases": [
-    "test bowl"
-   ],
-   "cuisines": [
-    "american"
-   ],
-   "course": "main",
-   "format": "soup",
-   "slots": {
-    "lunch": 1,
-    "dinner": 0.7
-   },
-   "attr": {
-    "temp": 0,
-    "spice": 1,
-    "rich": 2,
-    "fresh": 3,
-    "familiar": 3,
-    "speed": 3,
-    "comfort": 2,
-    "price": 2
-   },
-   "textures": [
-    "tender"
-   ],
-   "proteins": [
-    "legumes"
-   ],
-   "seasons": {
-    "winter": 1.2
-   },
-   "popularity": 0.5,
-   "availability": 3,
-   "ingredients": [
-    "brown_rice",
-    "black_bean",
-    "avocado",
-    "olive_oil",
-    "lime",
-    "cheddar"
-   ],
-   "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [
-    "chicken_stock",
-    "chicken_bouillon",
-    "beef_stock",
-    "beef_bone_broth",
-    "pork_bone_broth",
-    "fish_stock",
-    "seafood_stock",
-    "anchovy_broth",
-    "dashi",
-    "vegetable_stock",
-    "vegetable_bouillon",
-    "beef_bouillon",
-    "tomato_bouillon",
-    "dashi_scratch",
-    "asian_chicken_stock",
-    "clam_juice"
-   ],
-   "claims": [
-    "vegetarian",
-    "gluten_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
-   ],
-   "search": {
-    "term": "grain bowl",
-    "alt": [
-     "rice bowl"
-    ],
-    "fallback": "american"
-   },
-   "imageKey": "dish/veggie-test-bowl",
-   "blurb": "Rice, black beans and avocado with lime",
-   "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
-  },
-  {
-   "id": "veggie-test-bowl",
-   "name": "Veggie test bowl",
-   "aliases": [
-    "scallion pancake bowl"
-   ],
-   "cuisines": [
-    "american"
-   ],
-   "course": "main",
-   "format": "bowl",
-   "slots": {
-    "lunch": 1,
-    "dinner": 0.7
-   },
-   "attr": {
-    "temp": 3,
-    "spice": 1,
-    "rich": 2,
-    "fresh": 3,
-    "familiar": 3,
-    "speed": 3,
-    "comfort": 2,
-    "price": 2
-   },
-   "textures": [
-    "tender"
-   ],
-   "proteins": [
-    "legumes"
-   ],
-   "seasons": {
-    "winter": 1.2
-   },
-   "popularity": 0.5,
-   "availability": 3,
-   "ingredients": [
-    "brown_rice",
-    "black_bean",
-    "avocado",
-    "olive_oil",
-    "lime",
-    "cheddar"
-   ],
-   "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [],
-   "claims": [
-    "vegetarian",
-    "gluten_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
-   ],
-   "search": {
-    "term": "grain bowl",
-    "alt": [
-     "rice bowl"
-    ],
-    "fallback": "american"
-   },
-   "imageKey": "dish/veggie-test-bowl",
-   "blurb": "Rice, black beans and avocado with lime",
-   "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -545,8 +150,1179 @@
    "blurb": "Rice, black beans and avocado with lime",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Bean test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "bacon",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [
+    {
+     "remove": "bacon",
+     "note": "hold the bacon"
+    }
+   ],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Bean test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "other_meat"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "camel"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Veggie test bowl",
+   "aliases": [
+    "cauliflower wings bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "buffalo_sauce",
+    "butter",
+    "ranch_dressing",
+    "blue_cheese_dressing"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Chilled veggie soup",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_stock",
+    "chicken_bouillon",
+    "beef_stock",
+    "beef_bone_broth",
+    "pork_bone_broth",
+    "fish_stock",
+    "seafood_stock",
+    "anchovy_broth",
+    "dashi",
+    "vegetable_stock",
+    "vegetable_bouillon",
+    "beef_bouillon",
+    "tomato_bouillon",
+    "dashi_scratch",
+    "clam_juice",
+    "asian_chicken_stock"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Veggie bowl with butter",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Rice bowl with mojo",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar",
+    "mojo"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Veggie test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Fries test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar",
+    "french_fries"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "sometimes": [
+    "beef_flavoring"
+   ],
+   "crossContactChecked": [
+    "fryer"
+   ]
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Bean test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "frog_legs"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Fried veggie bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "crossContactChecked": [
+    "fryer"
+   ]
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Fried veggie bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Stir fried veggie bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Chicken test plate",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "chicken",
+    "brown_rice",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Bean test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "other_meat"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "rabbit"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Veggie test bowl",
+   "aliases": [
+    "scallion pancake bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -623,13 +1399,15 @@
    "blurb": "Rice, black beans and avocado with lime",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
    "id": "veggie-test-bowl",
-   "name": "Fries test bowl",
+   "name": "Stock test bowl",
    "aliases": [
     "test bowl"
    ],
@@ -669,19 +1447,14 @@
     "avocado",
     "olive_oil",
     "lime",
-    "cheddar",
-    "french_fries"
+    "cheddar"
    ],
-   "mayContain": [
-    "meat",
-    "beef"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -699,8 +1472,179 @@
    "blurb": "Rice, black beans and avocado with lime",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "sometimes": [
+    "chicken_stock"
+   ]
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Bean test soup",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "soupy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_bouillon",
+    "beef_stock",
+    "beef_bone_broth",
+    "pork_bone_broth",
+    "fish_stock",
+    "seafood_stock",
+    "anchovy_broth",
+    "dashi",
+    "vegetable_stock",
+    "vegetable_bouillon",
+    "beef_bouillon",
+    "tomato_bouillon",
+    "dashi_scratch",
+    "clam_juice",
+    "asian_chicken_stock"
+   ],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "sometimes": [
+    "chicken_stock"
+   ]
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Steak frites test plate",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "steak",
+    "french_fries",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "beef_flavoring"
+   ],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -767,152 +1711,10 @@
    "blurb": "Rice, black beans and avocado with lime",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
-  },
-  {
-   "id": "veggie-test-bowl",
-   "name": "Steak frites test plate",
-   "aliases": [
-    "test bowl"
-   ],
-   "cuisines": [
-    "american"
-   ],
-   "course": "main",
-   "format": "bowl",
-   "slots": {
-    "lunch": 1,
-    "dinner": 0.7
-   },
-   "attr": {
-    "temp": 3,
-    "spice": 1,
-    "rich": 2,
-    "fresh": 3,
-    "familiar": 3,
-    "speed": 3,
-    "comfort": 2,
-    "price": 2
-   },
-   "textures": [
-    "tender"
-   ],
-   "proteins": [
-    "beef"
-   ],
-   "seasons": {
-    "winter": 1.2
-   },
-   "popularity": 0.5,
-   "availability": 3,
-   "ingredients": [
-    "steak",
-    "french_fries",
-    "cheddar"
-   ],
-   "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [
-    "beef_flavoring"
-   ],
-   "claims": [
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal"
-   ],
-   "search": {
-    "term": "grain bowl",
-    "alt": [
-     "rice bowl"
-    ],
-    "fallback": "american"
-   },
-   "imageKey": "dish/veggie-test-bowl",
-   "blurb": "Rice, black beans and avocado with lime",
-   "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
-  },
-  {
-   "id": "veggie-test-bowl",
-   "name": "Chicken test plate",
-   "aliases": [
-    "test bowl"
-   ],
-   "cuisines": [
-    "american"
-   ],
-   "course": "main",
-   "format": "bowl",
-   "slots": {
-    "lunch": 1,
-    "dinner": 0.7
-   },
-   "attr": {
-    "temp": 3,
-    "spice": 1,
-    "rich": 2,
-    "fresh": 3,
-    "familiar": 3,
-    "speed": 3,
-    "comfort": 2,
-    "price": 2
-   },
-   "textures": [
-    "tender"
-   ],
-   "proteins": [
-    "chicken"
-   ],
-   "seasons": {
-    "winter": 1.2
-   },
-   "popularity": 0.5,
-   "availability": 3,
-   "ingredients": [
-    "chicken",
-    "brown_rice",
-    "vegetable_oil"
-   ],
-   "mayContain": [],
-   "crossContact": [
-    "fish",
-    "shellfish"
-   ],
-   "adaptable": [],
-   "absentChecked": [],
-   "claims": [
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
-   ],
-   "search": {
-    "term": "grain bowl",
-    "alt": [
-     "rice bowl"
-    ],
-    "fallback": "american"
-   },
-   "imageKey": "dish/veggie-test-bowl",
-   "blurb": "Rice, black beans and avocado with lime",
-   "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ],
@@ -993,8 +1795,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     },
     "vegan": true
    }
@@ -1075,8 +1879,10 @@
     "imageKey": "dish/veggie-test-bowl",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -1156,8 +1962,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -1237,15 +2045,18 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
   {
    "want": "cuisines",
    "rules": [
-    "cuisines"
+    "cuisines",
+    "hidden:latin_bouillon_ingredients"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -1318,8 +2129,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -1400,8 +2213,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -1481,8 +2296,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -1562,8 +2379,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -1641,8 +2460,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -1721,8 +2542,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -1801,8 +2624,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -1881,8 +2706,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -1962,8 +2789,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2043,8 +2872,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2123,8 +2954,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2204,8 +3037,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2285,8 +3120,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2366,8 +3203,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2444,8 +3283,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2522,8 +3363,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2605,8 +3448,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2691,8 +3536,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2774,8 +3621,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2855,8 +3704,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -2938,8 +3789,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3022,8 +3875,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3031,7 +3886,8 @@
    "want": "cross-contact",
    "rules": [
     "claims",
-    "cross-contact"
+    "cross-contact",
+    "may-contain-named"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -3108,8 +3964,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3194,8 +4052,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3277,8 +4137,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3286,7 +4148,8 @@
    "want": "implied-class",
    "rules": [
     "claims",
-    "implied-class"
+    "implied-class",
+    "may-contain-named"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -3361,8 +4224,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3370,7 +4235,8 @@
    "want": "implied-class",
    "rules": [
     "claims",
-    "implied-class"
+    "implied-class",
+    "may-contain-named"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -3447,8 +4313,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3530,8 +4398,1632 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "implied-class",
+   "rules": [
+    "claims",
+    "claims-unclaimed",
+    "implied-class"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "may-contain-named",
+   "rules": [
+    "claims",
+    "may-contain-named"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [
+     "meat"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "sometimes",
+   "rules": [
+    "sometimes"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": [
+     "unicorn_meat"
+    ]
+   }
+  },
+  {
+   "want": "sometimes",
+   "rules": [
+    "sometimes"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": [
+     "cheddar"
+    ]
+   }
+  },
+  {
+   "want": "sometimes",
+   "rules": [
+    "sometimes"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": [
+     "bacon",
+     "bacon"
+    ]
+   }
+  },
+  {
+   "want": "sometimes",
+   "rules": [
+    "sometimes"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": "bacon"
+   }
+  },
+  {
+   "want": "sometimes",
+   "rules": [
+    "claims",
+    "sometimes"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "bacon"
+    ],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": [
+     "bacon"
+    ]
+   }
+  },
+  {
+   "want": "may-contain",
+   "rules": [
+    "claims",
+    "may-contain",
+    "may-contain-named"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [
+     "pork"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": [
+     "bacon"
+    ]
+   }
+  },
+  {
+   "want": "cross-contact",
+   "rules": [
+    "claims",
+    "cross-contact"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "soy"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": [
+     "chicken_stock"
+    ]
+   }
+  },
+  {
+   "want": "claims",
+   "rules": [
+    "claims",
+    "claims-unclaimed"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": [
+     "bacon"
+    ]
+   }
+  },
+  {
+   "want": "adaptable-missing",
+   "rules": [
+    "adaptable-missing",
+    "claims"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [
+     {
+      "remove": "bacon",
+      "note": "hold the bacon"
+     }
+    ],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": [
+     "bacon"
+    ]
+   }
+  },
+  {
+   "want": "equipment:fryer",
+   "rules": [
+    "equipment:fryer"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Fried veggie bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "equipment:fryer",
+   "rules": [
+    "claims",
+    "equipment:fryer"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "cheddar",
+     "tempura_batter"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "cross-contact-checked",
+   "rules": [
+    "cross-contact-checked"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "crossContactChecked": [
+     "griddle"
+    ]
+   }
+  },
+  {
+   "want": "cross-contact-checked",
+   "rules": [
+    "cross-contact-checked"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "crossContactChecked": [
+     "fryer"
+    ]
+   }
+  },
+  {
+   "want": "cross-contact-checked",
+   "rules": [
+    "cross-contact-checked"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "crossContactChecked": "fryer"
+   }
+  },
+  {
+   "want": "composite",
+   "rules": [
+    "composite"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie bowl with mojo",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "composite",
+   "rules": [
+    "composite"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie bowl with sofrito",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "composite",
+   "rules": [
+    "composite",
+    "hidden:gravy",
+    "sentinel:sausage"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Biscuits and sausage gravies",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3613,8 +6105,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3687,8 +6181,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3767,8 +6263,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3841,8 +6339,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3917,8 +6417,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -3988,8 +6490,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4062,8 +6566,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4148,8 +6654,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4233,8 +6741,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4308,8 +6818,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4393,8 +6905,97 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "adaptable-no-effect",
+   "rules": [
+    "adaptable-no-effect",
+    "adaptable-pass"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "cheddar",
+     "butter"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [
+     {
+      "remove": "cheddar",
+      "note": "no cheese"
+     }
+    ],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4474,8 +7075,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4555,8 +7158,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4636,8 +7241,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4717,8 +7324,10 @@
     "blurb": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4798,8 +7407,10 @@
     "blurb": "A safe choice for everyone",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4879,8 +7490,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -4961,8 +7574,10 @@
     "blurb": "Rice and beans, dairy-free",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -5034,8 +7649,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -5115,8 +7732,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -5184,8 +7803,10 @@
     "blurb": "Rice and beans with cheese",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -5265,8 +7886,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -5336,8 +7959,8 @@
      "beef_bouillon",
      "tomato_bouillon",
      "dashi_scratch",
-     "asian_chicken_stock",
-     "clam_juice"
+     "clam_juice",
+     "asian_chicken_stock"
     ],
     "claims": [
      "vegetarian",
@@ -5362,8 +7985,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -5443,8 +8068,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -5524,15 +8151,16 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
   {
    "want": "hidden:fries_tallow",
    "rules": [
-    "claims",
     "hidden:fries_tallow"
    ],
    "dish": {
@@ -5579,11 +8207,11 @@
      "lime",
      "cheddar"
     ],
-    "mayContain": [
+    "mayContain": [],
+    "crossContact": [
      "meat",
      "beef"
     ],
-    "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
@@ -5609,14 +8237,17 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
   {
    "want": "hidden:fries_tallow",
    "rules": [
+    "equipment:fryer",
     "hidden:fries_tallow"
    ],
    "dish": {
@@ -5692,8 +8323,179 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "hidden:soup_stock",
+   "rules": [
+    "claims",
+    "hidden:soup_stock"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "soup",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "soupy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": [
+     "chicken_stock"
+    ]
+   }
+  },
+  {
+   "want": "hidden:latin_bouillon_ingredients",
+   "rules": [
+    "claims-unclaimed",
+    "cuisines",
+    "hidden:latin_bouillon_ingredients"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "corn_tortilla",
+     "pinto_bean",
+     "avocado"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -5773,8 +8575,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -5855,8 +8659,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -5927,8 +8733,8 @@
      "beef_bouillon",
      "tomato_bouillon",
      "dashi_scratch",
-     "asian_chicken_stock",
-     "clam_juice"
+     "clam_juice",
+     "asian_chicken_stock"
     ],
     "claims": [
      "vegetarian",
@@ -5953,8 +8759,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6022,8 +8830,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6103,8 +8913,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6184,8 +8996,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6265,8 +9079,176 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "Dec 10"
+     "commit": "Dec 10",
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "review",
+   "rules": [
+    "review"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": "abc",
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "review",
+   "rules": [
+    "review"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": " "
     }
    }
   },
@@ -6346,8 +9328,92 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "approved",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "review",
+   "rules": [
+    "review"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null
     }
    }
   }
@@ -6428,8 +9494,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6508,8 +9576,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6588,8 +9658,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6672,8 +9744,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6754,8 +9828,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6836,8 +9912,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6916,8 +9994,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -6996,8 +10076,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7076,8 +10158,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7160,8 +10244,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7242,8 +10328,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7324,8 +10412,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7402,8 +10492,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7480,8 +10572,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7558,8 +10652,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7640,8 +10736,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7720,8 +10818,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7800,8 +10900,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7871,8 +10973,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -7942,8 +11046,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8013,8 +11119,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8088,8 +11196,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8161,8 +11271,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8234,8 +11346,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8314,8 +11428,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8392,8 +11508,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8472,8 +11590,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8556,8 +11676,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8638,8 +11760,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8720,8 +11844,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8800,8 +11926,10 @@
     "blurb": null,
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8880,8 +12008,10 @@
     "blurb": 5,
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -8958,8 +12088,10 @@
     "blurb": "x",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9042,8 +12174,10 @@
     ],
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9124,8 +12258,10 @@
     },
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9206,8 +12342,10 @@
     ],
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9277,8 +12415,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9348,8 +12488,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9419,8 +12561,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9494,8 +12638,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9567,8 +12713,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9640,8 +12788,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9720,8 +12870,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9800,8 +12952,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9880,8 +13034,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -9964,8 +13120,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10046,8 +13204,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10128,8 +13288,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10208,8 +13370,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10288,8 +13452,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10368,8 +13534,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10452,8 +13620,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10534,8 +13704,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10616,8 +13788,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10694,8 +13868,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10772,8 +13948,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10850,8 +14028,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -10932,8 +14112,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11012,8 +14194,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11092,8 +14276,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11172,8 +14358,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11252,8 +14440,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11332,8 +14522,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11416,8 +14608,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11498,8 +14692,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11580,8 +14776,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11661,8 +14859,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11742,8 +14942,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11822,8 +15024,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11907,8 +15111,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -11990,8 +15196,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12073,8 +15281,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12153,8 +15363,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12233,8 +15445,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12313,8 +15527,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12397,8 +15613,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12479,8 +15697,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12561,8 +15781,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12635,8 +15857,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12709,8 +15933,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12783,8 +16009,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12861,8 +16089,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -12937,8 +16167,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13013,8 +16245,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13093,8 +16327,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13173,8 +16409,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13253,8 +16491,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13337,8 +16577,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13419,8 +16661,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13501,8 +16745,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13581,8 +16827,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13661,8 +16909,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13739,8 +16989,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13823,8 +17075,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13905,8 +17159,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -13987,8 +17243,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14067,8 +17325,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14147,8 +17407,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14227,8 +17489,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14311,8 +17575,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14393,8 +17659,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14475,8 +17743,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14553,8 +17823,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14631,8 +17903,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14709,8 +17983,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14791,8 +18067,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14871,8 +18149,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -14951,8 +18231,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -15489,8 +18771,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -15563,8 +18847,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -15637,8 +18923,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -15715,8 +19003,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -15791,8 +19081,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -15867,8 +19159,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -15945,8 +19239,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16023,8 +19319,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16101,8 +19399,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16183,8 +19483,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16263,8 +19565,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16343,8 +19647,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16420,8 +19726,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16497,8 +19805,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16574,8 +19884,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16655,8 +19967,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16734,8 +20048,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16813,8 +20129,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16891,8 +20209,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -16969,8 +20289,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -17047,8 +20369,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -17129,8 +20453,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -17209,8 +20535,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   },
@@ -17289,8 +20617,10 @@
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
-     "allergenReviewer": null,
-     "date": "2026-12-10"
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
     }
    }
   }

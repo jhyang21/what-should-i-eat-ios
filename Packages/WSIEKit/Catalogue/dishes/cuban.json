@@ -48,6 +48,9 @@
     "yellow_mustard",
     "butter"
    ],
+   "sometimes": [
+    "mayonnaise"
+   ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
@@ -64,11 +67,12 @@
    "blurb": "Roast pork, ham, Swiss, pickle and mustard on pressed Cuban bread",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -146,8 +150,10 @@
    "blurb": "Shredded beef stewed in a tomato, pepper and wine sauce with olives",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "egg_free",
@@ -220,8 +226,10 @@
    "blurb": "Pork shoulder marinated in garlic and sour orange, slow roasted",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "gluten_free",
@@ -285,10 +293,10 @@
     "white_wine",
     "olive_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "fish"
+   "sometimes": [
+    "worcestershire"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -304,8 +312,10 @@
    "blurb": "Ground beef simmered with tomato, olives and raisins; sweet, salty, savory",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "dairy_free",
@@ -362,7 +372,8 @@
    "crossContact": [
     "gluten",
     "fish",
-    "shellfish"
+    "shellfish",
+    "animal_product"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -378,8 +389,10 @@
    "blurb": "Ripe plantain slices fried until caramelized and soft",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
@@ -440,7 +453,8 @@
    "crossContact": [
     "gluten",
     "fish",
-    "shellfish"
+    "shellfish",
+    "animal_product"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -456,8 +470,10 @@
    "blurb": "Green plantain smashed and twice fried into salted, crisp rounds",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
@@ -509,12 +525,9 @@
    "availability": 4,
    "ingredients": [
     "yuca",
+    "mojo",
     "onion",
-    "salt",
-    "olive_oil",
-    "garlic",
-    "orange_juice",
-    "lime"
+    "salt"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -532,12 +545,12 @@
    "blurb": "Boiled cassava tossed in warm garlic and sour orange sauce with onion",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
-    "vegetarian",
-    "vegan",
     "gluten_free",
     "dairy_free",
     "egg_free",
@@ -545,9 +558,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ]
   },
   {
@@ -613,8 +624,10 @@
    "blurb": "Flaky puff pastry filled with sweet guava paste and cream cheese",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "fish_free",
@@ -682,8 +695,10 @@
    "blurb": "Strong sweet espresso whipped with sugar into a foam, served in a small cup",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",
@@ -762,8 +777,10 @@
    "blurb": "Rum, muddled mint, lime and sugar topped with soda water",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    },
    "claims": [
     "vegetarian",

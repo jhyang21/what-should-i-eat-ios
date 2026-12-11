@@ -53,3 +53,10 @@ macOS or iOS:
 3. `Packages/WSIEKit/Sources/DishEngine/Simulation.swift:5` — `@_spi(Simulation)`
    on a public struct and method, used by `wsie-sim`. Compiles with
    SwiftPM 6.2; not yet checked with library evolution or in an Xcode build.
+4. `Packages/WSIEKit/Tests/DishCatalogueTests/ShippingTests.swift:10`, `:27`
+   and `:50` read `Package.swift` and `project.yml` through `#filePath` and list
+   `Bundle.module.bundleURL` (`Sources/DishCatalogue/Catalogue.swift:32`).
+   Checked with SwiftPM on Windows and Linux. Not yet run in the iOS
+   simulator by xcodebuild, where the bundle layout differs and the test
+   reads the source tree from the host; the test skips `Info.plist`,
+   `PkgInfo`, `CodeResources` and `_CodeSignature` for that layout.

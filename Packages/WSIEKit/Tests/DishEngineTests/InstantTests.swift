@@ -116,7 +116,7 @@ func instantPick(_ engine: Engine, _ ctx: SessionContext) -> Recommendation? {
         let presets = idx.vocabulary.restrictions.map(\.id)
         for seed in UInt64(0)..<200 {
             let r = randomRestrictions(&rng, presets: presets)
-            let filter = HardFilter(r, core: idx, customDisclosure: idx.config.customDisclosure)
+            let filter = HardFilter(r, core: idx)
             let s = engine.startSession(context: context(hour: Int(seed % 24), seed: seed, restrictions: r)).recommendNow()
             guard let rec = recommendation(s) else {
                 #expect(idx.dishes.indices.allSatisfy { !filter.allows($0, idx) })

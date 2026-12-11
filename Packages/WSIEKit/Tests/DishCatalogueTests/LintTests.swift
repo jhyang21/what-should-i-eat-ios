@@ -160,17 +160,18 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         for i in v.ingredients {
             // An ingredient's own mayContain names real classes it does not already hold.
             #expect(Set(i.mayContain).isSubset(of: classes) && Set(i.mayContain).isDisjoint(with: i.classes), "\(i.id)")
-            // Every pork is meat, every animal_rennet is dairy, and so on.
-            for (c, need) in LintWords.implies where i.classes.contains(c) {
-                #expect(i.classes.contains(need), "\(i.id): \(c) without \(need)")
-            }
+            // Every pork is meat, every animal_rennet is dairy, and so on (classImplies).
+            let m = Paths.linter.diet.mask(i.classes)
+            #expect(Paths.linter.diet.closed(m) == m, "\(i.id): classes not closed over classImplies")
         }
-        for (c, need) in LintWords.implies { #expect(classes.contains(c) && classes.contains(need)) }
+        #expect(!v.classImplies.isEmpty)
+        for (c, needs) in v.classImplies { #expect(classes.contains(c) && Set(needs).isSubset(of: classes), "\(c)") }
     }
 
     @Test func shipModeNeedsApproval() throws {
         let d = try fixtureDish("american", "oatmeal")
-            .setting("review", .object([("status", .string("draft")), ("allergenReviewer", .null), ("date", .string("2026-12-10"))]))
+            .setting("review", .object([("status", .string("draft")), ("commit", .null), ("fingerprint", .null),
+                                        ("allergenReview", .null), ("panel", .null)]))
         #expect(try rules(d) == [])
         #expect(try rules(d, ship: true) == ["review-approved"])
     }
@@ -186,7 +187,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func goodCasesPass() throws {
         let goods = Self.cases["good"]?.array ?? []
-        #expect(goods.count == 12)
+        #expect(goods.count == 22)
         for d in goods {
             let got = try rules(d)
             #expect(got == [], "\(d["name"]?.string ?? ""): \(got)")
@@ -195,7 +196,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func badCasesMatchOracle() throws {
         let bads = Self.cases["bad"]?.array ?? []
-        #expect(bads.count == 67)
+        #expect(bads.count == 92)
         for c in bads {
             let want = c["want"]?.string ?? ""
             let oracle = c["rules"]?.stringList ?? []

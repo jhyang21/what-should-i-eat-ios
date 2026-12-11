@@ -79,8 +79,10 @@
    "blurb": "Saffron rice with shrimp, mussels, chicken and chorizo",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -163,8 +165,10 @@
    "blurb": "Thick egg and potato omelet cooked in olive oil, served in wedges",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -218,12 +222,10 @@
     "olive_oil",
     "aioli"
    ],
-   "mayContain": [
-    "gluten",
-    "dairy",
-    "soy",
-    "poultry"
+   "sometimes": [
+    "chicken_stock"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"
@@ -247,8 +249,10 @@
    "blurb": "Fried potato cubes with spicy tomato sauce and garlic aioli",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -325,8 +329,10 @@
    "blurb": "Toasted bread rubbed with garlic and ripe tomato, drizzled with olive oil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -377,9 +383,10 @@
     "lemon",
     "baguette"
    ],
-   "mayContain": [
-    "dairy"
+   "sometimes": [
+    "butter"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -402,8 +409,10 @@
    "blurb": "Shrimp sizzling in olive oil with garlic, chili and sherry",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -479,8 +488,10 @@
    "blurb": "Crisp fried bites with creamy bechamel and serrano ham inside",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -499,7 +510,7 @@
     "lunch": 0.4,
     "afternoon": 0.5,
     "dinner": 1,
-    "late": 0.3
+    "late": 0.5
    },
    "attr": {
     "temp": 3,
@@ -558,8 +569,10 @@
    "blurb": "Small green peppers blistered in olive oil and sprinkled with sea salt",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -660,8 +673,10 @@
    "blurb": "Chilled blended tomato, cucumber and pepper soup with olive oil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -738,8 +753,10 @@
    "blurb": "Fried dough sticks rolled in cinnamon sugar with thick chocolate to dip",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -821,8 +838,10 @@
    "blurb": "Red wine punch with brandy, orange, apple and lemon over ice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

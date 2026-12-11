@@ -6,7 +6,7 @@ Approach: a log-space Bayesian posterior over the dishes that pass a determinist
 
 ## 1. Catalogue
 
-Source files: `Packages/WSIEKit/Catalogue/dishes/<cuisine>.json`, `enums.json`, `ingredients.json`, `questions.json`, `hidden-ingredients.json`, `sentinels.json`, `synonyms.json`. `catalogue-lint --merge` writes `catalogue.json` into the `DishCatalogue` resources.
+Source files: `Packages/WSIEKit/Catalogue/dishes/<cuisine>.json`, `enums.json`, `ingredients.json`, `questions.json`, `hidden-ingredients.json`, `sentinels.json`, `synonyms.json`. `catalogue-lint --merge` writes `catalogue.json` into the `DishCatalogue` resources; it holds approved dishes only. That file is the only resource the app ships: `reviews/`, `tools/`, the dish sources and the READMEs never do. `ShippingTests` (run by `swift test` on every CI build) fails if `Package.swift` declares any other resource or the built resource bundle holds any other file.
 
 Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 20–30 dishes; Tier B = 12 × 8–12. Coverage tests, not headcount, guard breadth:
 
@@ -32,13 +32,15 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
 | `ingredients[]` | ids from `ingredients.json`; the typical restaurant recipe |
 | `mayContain[]` | classes the recipe sometimes carries (some kitchens add it) |
 | `crossContact[]` | classes reached through shared equipment (fryer, grill, wok, tandoor, scoop, tray) |
+| `sometimes[]` | ingredient ids some kitchens add; optional |
+| `crossContactChecked[]` | equipment-rule ids the author checked; lint only; optional |
 | `adaptable[]` | `{remove, note}` |
 | `absentChecked[]` | ingredient ids the author confirms are not in the typical recipe |
 | `claims[]` | double entry: exactly the preset ids the dish passes, no more and no fewer; lint fails on any difference |
 | `search` | `{term, alt[], fallback}`; `term` ≤ 4 words and specific; `fallback` a cuisine or category |
 | `imageKey` | `dish/<id>` |
 | `blurb` | ≤ 80 characters |
-| `review` | `{status: draft|approved, allergenReviewer, date}` |
+| `review` | `{status: draft|approved, commit, fingerprint, allergenReview, panel}`; all five keys always present, the last four may be null; approved needs `commit` and `fingerprint`. The engine reads only `status`; the rest is the review ledger, which `dish_check.py` checks |
 
 ```json
 {"id":"pho-bo","name":"Pho bo","aliases":["beef pho"],"cuisines":["vietnamese"],"course":"main","format":"noodle_soup",
@@ -50,7 +52,7 @@ Launch size: about 400 dishes, 24 cuisines, US market. Tier A = 12 cuisines × 2
  "seasons":{"winter":1.3,"summer":0.8},"popularity":0.8,"availability":4,
  "search":{"term":"pho","alt":["vietnamese noodle soup"],"fallback":"vietnamese"},
  "imageKey":"dish/pho-bo","blurb":"Fragrant beef broth over rice noodles",
- "review":{"status":"approved","allergenReviewer":"agent","date":"2026-12-10"}}
+ "review":{"status":"draft","commit":null,"fingerprint":null,"allergenReview":null,"panel":null}}
 ```
 
 ### Diet and allergen model
@@ -59,11 +61,13 @@ The vocabulary files under `Packages/WSIEKit/Catalogue/` are the source of truth
 
 Authors never set diet flags. Each vocabulary ingredient carries classes, e.g. `fish_sauce → [fish]`, `ghee → [dairy]`, `worcestershire → [fish, gluten]`, `honey → [animal_product]`. An ingredient may also carry `base: true` (stocks, broths, sauces, pastes, fats, doughs, batters): a kitchen cannot leave it out.
 
-Classes (18, from `enums.json`): `gluten, dairy, egg, peanut, tree_nut, soy, fish, shellfish, sesame, meat, poultry, pork, beef, alcohol, animal_product, blood, nonkosher_fish, animal_rennet`. `meat` = flesh of any land animal other than poultry, including reptiles, amphibians and insects. Alcohol from natural fermentation (soy sauce, miso, vinegar) is not counted.
+Classes (20, from `enums.json`): `gluten, dairy, egg, peanut, tree_nut, soy, fish, shellfish, sesame, meat, poultry, pork, beef, alcohol, animal_product, blood, nonkosher_fish, nonkosher_meat, animal_rennet, other_animal`. `classImplies` in `enums.json` maps a class to the classes it implies (`pork → meat`, `meat → animal_product`); the engine closes every status over it, through any chain, and adds no implied class of its own. `meat` = flesh of any land animal other than poultry, including reptiles, amphibians and insects. Alcohol from natural fermentation (soy sauce, miso, vinegar) is not counted.
 
-Per dish and class the status is the first that applies: **contains** (derived from ingredients) → **mayContain** (authored, plus `cuisineMayContain` in `enums.json`, plus any `mayContain` an ingredient carries; a removable ingredient's own `mayContain` counts as adaptable instead, since it leaves with the ingredient) → **adaptable** → **crossContact** (authored) → **absent** (only when `review.status == approved`) → **unknown**.
+Per dish and class the status is the first that applies: **contains** (derived from ingredients) → **mayContain** (authored, plus `cuisineMayContain` in `enums.json`, plus any `mayContain` an ingredient carries, plus the classes and own `mayContain` of each `sometimes` ingredient; a removable ingredient's own `mayContain` counts as adaptable instead, since it leaves with the ingredient) → **adaptable** → **crossContact** (authored) → **absent** (only when `review.status == approved`) → **unknown**.
 
-**mayContain** fails every restriction that excludes the class. **crossContact** fails only restrictions with `allergy: true`; the others pass, and the result carries the `crossContactNotice` from `enums.json` with the class filled in. A class may not sit in both fields of one dish, and neither field may name a class the dish already gets from an ingredient, an ingredient's `mayContain` or a cuisine default; lint enforces both. For `excludesTogether` pairs, crossContact counts as absent under non-allergy restrictions (notice only). **unknown** fails every restriction. `crossContactNotice` is a top-level string in `enums.json` with a `{class}` placeholder, filled with the class label.
+**mayContain** fails every restriction that excludes the class. **crossContact** fails only restrictions with `allergy: true`; the others pass, and the result carries the `crossContactNotice` from `enums.json` with the class filled in. A class may not sit in both fields of one dish, and neither field may name a class the dish already gets from an ingredient, an ingredient's `mayContain` or a cuisine default; lint enforces both. For `excludesTogether` pairs, crossContact counts as absent under non-allergy restrictions (notice only). **unknown** fails every restriction. `crossContactNotice` is a top-level string in `enums.json` with a `{class}` placeholder, filled with the class's `sentenceLabel`.
+
+A class may come from a removable ingredient and also sit in `crossContact` (bacon held from a burrito cooked on a grill shared with pork). Its status stays adaptable. Only a restriction that passes adaptable through the opt-in (vegetarian, vegan) re-judges it as crossContact after removal: the dish passes and shows both the adaptation note and the crossContact notice. Halal, kosher, the allergy presets and custom class entries fail it as before.
 
 Restrictions are data (`enums.json` → `restrictions`), 12 presets. The engine hard-codes none of them. Fields:
 
@@ -88,12 +92,12 @@ Custom free-text entries (`synonyms.json`):
 
 1. Normalize: lower-case, fold accents, collapse spaces.
 2. Look up as typed. On a miss, strip a leading "no " and a trailing " allergy", " intolerance", "-free" or " free", then look up again.
-3. A hit yields any of: `ingredients` (ids; exclude dishes that list them), `classes` (exclude like a preset, with allergy rules: mayContain, crossContact and unknown fail), `preset` (apply that preset whole, so "kosher" gets `excludesTogether`).
-4. A miss becomes a case-insensitive substring exclusion on name, aliases and ingredient names, and returns a standing notice: "We can't check 'X'. Confirm with the restaurant."
+3. A hit yields any of: `ingredients` (ids; exclude dishes that list them or carry them in `sometimes`), `classes` (exclude like a preset, with allergy rules: mayContain, crossContact and unknown fail), `preset` (apply that preset whole, so "kosher" gets `excludesTogether`).
+4. A miss becomes a case-insensitive substring exclusion on name, aliases and the names of `ingredients` and `sometimes` ids (an unmatched word blocks too much, never too little), and returns a standing notice: "We can't check 'X'. Confirm with the restaurant."
 
 Name matching for sentinels and hidden-ingredient `nameKeywords` (lint): fold accents; whole words; plurals `s`, `es`, `y → ies`; past forms `ed`, `d`, `y → ied`; exception phrases win.
 
-When any restriction is active the result carries each active restriction's `disclosure` once. No API has a boolean "safe".
+When any restriction is active the result carries each active restriction's `disclosure` once, in preset order, then `customDisclosure` from `enums.json` once when any custom entry is active. No API has a boolean "safe".
 
 ### `catalogue-lint` (any error fails the build)
 
@@ -101,8 +105,8 @@ When any restriction is active the result carries each active restriction's `dis
 2. Every ingredient id exists.
 3. Every `claims` entry matches the derived status ("vegan" + `fish_sauce` is an error).
 4. Sentinel words: if name, aliases or blurb contains shrimp, prawn, bacon, anchovy, paneer, butter, cheese, satay, katsuobushi, lard, ghee and the other words in `sentinels.json`, the matching class must be present.
-5. Hidden-ingredient table (`hidden-ingredients.json`): Thai curry → fish sauce or shrimp paste; Japanese broth → dashi; kimchi → fish; Caesar → anchovy; refried beans → lard; etc. The dish must list the ingredient or name it in `absentChecked`.
-6. Shipped dishes have `review.status == approved`.
+5. Hidden-ingredient table (`hidden-ingredients.json`): Thai curry → fish sauce or shrimp paste; Japanese broth → dashi; kimchi → fish; Caesar → anchovy; refried beans → lard; etc. The dish must list the ingredient or account for it (`absentChecked`, `sometimes`, or every class it carries already present). Equipment rules in the same file: a matched dish needs `crossContact`, or the rule id in `crossContactChecked`.
+6. Shipped dishes have `review.status == approved`. The Swift lint checks the review's shape; the ledger rules (stale fingerprint, open findings, panel) run in `dish_check.py` only.
 7. Search term rules.
 8. Sanity: soups `temp ≥ 3`; frozen desserts `temp == 0`.
 9. Warnings: near-duplicates (similarity > 0.95 in a cuisine); questions with P(yes) < 5% over the catalogue.
@@ -206,7 +210,7 @@ Safety and quality are two commands with two gate files. Safety decides whether 
 
 ### Safety — `swift run wsie-safety`
 
-Gates live in `safety-gates.json`. With no flags the command reads the exact bundled `catalogue.json` bytes (it prints their FNV-1a hash) and applies the gates; CI runs this form. `--dishes DIR` checks a draft folder instead and `--as-approved` treats its drafts as reviewed; both refuse `--gates`, so a draft run never stands in for the ship gate.
+Gates live in `safety-gates.json`. With no flags the command reads the exact bundled `catalogue.json` bytes (it prints their FNV-1a hash) and applies the gates; CI runs this form. `--dishes DIR` checks a draft folder instead and `--as-approved` treats its drafts as reviewed (the switch lives in `WSIESim`, which is no library product; `ShippingTests` fails if anything but the two sim commands and their tests depends on it, or if `project.yml` names it); both refuse `--gates`, so a draft run never stands in for the ship gate.
 
 The sweep runs every one of the 2¹² preset combinations, each with random custom entries (synonyms and free text), random opt-in and a random history (0–8 events of any kind on any dish, up to 60 days back). Each combination walks a guided session that mixes answers, undo, a mid-session `recommendNow` (checked and refined), and save-and-restore; then an instant pick with every refinement. Every dish shown, at every step, is checked against an oracle (`WSIESim/Oracle.swift`) that shares data types with the filter but no filter code. The allowed set must equal the oracle's set at the start of every session.
 

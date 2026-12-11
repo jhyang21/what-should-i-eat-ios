@@ -25,6 +25,8 @@ public struct AttributeInfo: Codable, Sendable, Hashable {
 public struct AllergenClassInfo: Codable, Sendable, Hashable {
     public let id: String
     public let label: String
+    /// The lower-case form used inside a sentence ("tree nuts", "eggs").
+    public let sentenceLabel: String
     public let covers: String?
 }
 
@@ -131,6 +133,18 @@ public struct HiddenRule: Codable, Sendable, Hashable {
     public let require: [[String]]
 }
 
+/// Shared equipment (a fryer) that cooks other foods. A dish it matches
+/// states what else it cooks in `crossContact`, or names the rule in
+/// `crossContactChecked`. Lint only.
+public struct EquipmentRule: Codable, Sendable, Hashable {
+    public let id: String
+    public let why: String
+    public let nameKeywords: [String]?
+    /// Phrases that hold a keyword; a hit wholly inside one does not count.
+    public let exceptions: [String]?
+    public let ingredientsAny: [String]?
+}
+
 public enum QuestionKind: String, Codable, Sendable, Hashable {
     case pair, ternary, multi
 }
@@ -202,8 +216,13 @@ public struct Vocabulary: Codable, Sendable, Hashable {
     public var synonyms: [Synonym]
     public var questions: [Question]
     /// Shown when a dish passes a restriction despite `crossContact`;
-    /// `{class}` stands for the class label.
+    /// `{class}` stands for the class's `sentenceLabel`.
     public var crossContactNotice: String
+    /// Shown once whenever a custom class, ingredient or unmatched entry is
+    /// active.
+    public var customDisclosure: String
+    /// Direct edges: a class maps to the classes it implies (`pork` → `meat`).
+    public var classImplies: [String: [String]]
 }
 
 /// Lint-only vocabulary: the engine never reads these two files.
@@ -211,6 +230,7 @@ public struct LintVocabulary: Sendable {
     public var vocabulary: Vocabulary
     public var sentinels: [Sentinel]
     public var hiddenRules: [HiddenRule]
+    public var equipmentRules: [EquipmentRule]
 }
 
 extension Vocabulary {
@@ -228,13 +248,18 @@ extension Vocabulary {
         let allergenClasses: [AllergenClassInfo]
         let restrictions: [Restriction]
         let crossContactNotice: String
+        let customDisclosure: String
+        let classImplies: [String: [String]]
     }
 
     fileprivate struct IngredientsFile: Decodable { let ingredients: [Ingredient] }
     fileprivate struct SynonymsFile: Decodable { let synonyms: [Synonym] }
     fileprivate struct QuestionsFile: Decodable { let questions: [Question] }
     fileprivate struct SentinelsFile: Decodable { let sentinels: [Sentinel] }
-    fileprivate struct HiddenFile: Decodable { let rules: [HiddenRule] }
+    fileprivate struct HiddenFile: Decodable {
+        let rules: [HiddenRule]
+        let equipmentRules: [EquipmentRule]
+    }
 
     static func read<T: Decodable>(_ type: T.Type, _ dir: URL, _ name: String) throws -> T {
         let url = dir.appendingPathComponent(name)
@@ -256,17 +281,21 @@ extension Vocabulary {
             ingredients: try read(IngredientsFile.self, dir, "ingredients.json").ingredients,
             synonyms: try read(SynonymsFile.self, dir, "synonyms.json").synonyms,
             questions: try read(QuestionsFile.self, dir, "questions.json").questions,
-            crossContactNotice: e.crossContactNotice
+            crossContactNotice: e.crossContactNotice,
+            customDisclosure: e.customDisclosure,
+            classImplies: e.classImplies
         )
     }
 }
 
 extension LintVocabulary {
     public static func load(directory dir: URL) throws -> LintVocabulary {
-        LintVocabulary(
+        let hidden = try Vocabulary.read(Vocabulary.HiddenFile.self, dir, "hidden-ingredients.json")
+        return LintVocabulary(
             vocabulary: try Vocabulary.load(directory: dir),
             sentinels: try Vocabulary.read(Vocabulary.SentinelsFile.self, dir, "sentinels.json").sentinels,
-            hiddenRules: try Vocabulary.read(Vocabulary.HiddenFile.self, dir, "hidden-ingredients.json").rules
+            hiddenRules: hidden.rules,
+            equipmentRules: hidden.equipmentRules
         )
     }
 }

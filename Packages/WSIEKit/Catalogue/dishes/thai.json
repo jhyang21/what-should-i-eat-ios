@@ -80,8 +80,10 @@
    "blurb": "Stir-fried rice noodles with egg, tofu, bean sprouts and crushed peanuts",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -158,8 +160,10 @@
    "blurb": "Wide rice noodles wok-fried with egg, Chinese broccoli and sweet dark soy",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -239,8 +243,10 @@
    "blurb": "Wide rice noodles tossed with chicken, holy basil, peppers and fresh chili",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -296,10 +302,10 @@
     "palm_sugar",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
+   "sometimes": [
+    "soy_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -321,8 +327,10 @@
    "blurb": "Chicken, eggplant and bamboo in a spicy green coconut curry with basil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -377,10 +385,10 @@
     "palm_sugar",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
+   "sometimes": [
+    "soy_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -402,8 +410,10 @@
    "blurb": "Chicken and bamboo in a red chili coconut curry with basil and lime leaf",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -460,10 +470,10 @@
     "cardamom",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
+   "sometimes": [
+    "soy_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -485,8 +495,10 @@
    "blurb": "Slow-cooked beef and potato in a mild, sweet peanut coconut curry",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -536,10 +548,10 @@
     "palm_sugar",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "soy"
+   "sometimes": [
+    "soy_sauce"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -561,8 +573,10 @@
    "blurb": "Thick, rich and lightly sweet red curry with chicken, peppers and lime leaf",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -643,8 +657,10 @@
    "blurb": "Curry noodle soup with chicken, coconut broth and crisp fried noodles on top",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -721,8 +737,10 @@
    "blurb": "Hot and sour lemongrass broth with shrimp, mushrooms and lime",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -800,8 +818,10 @@
    "blurb": "Creamy coconut soup with chicken, galangal, mushrooms and lime",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -878,8 +898,10 @@
    "blurb": "Wok-fried jasmine rice with egg, chicken and tomato, with cucumber",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -956,8 +978,10 @@
    "blurb": "Fried rice with pineapple, shrimp, egg, cashews and raisins, lightly curried",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1037,8 +1061,10 @@
    "blurb": "Minced chicken stir-fried with holy basil and chili, topped with egg",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1116,8 +1142,10 @@
    "blurb": "Minced chicken tossed with lime, fish sauce, mint and toasted rice, in lettuce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1193,8 +1221,10 @@
    "blurb": "Shredded green papaya pounded with lime, chili, tomato, beans and peanuts",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1275,8 +1305,10 @@
    "blurb": "Grilled turmeric chicken skewers with peanut sauce and cucumber relish",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1328,7 +1360,8 @@
     "cilantro"
    ],
    "mayContain": [
-    "egg"
+    "egg",
+    "animal_product"
    ],
    "crossContact": [
     "fish",
@@ -1360,8 +1393,10 @@
    "blurb": "Crisp fried tofu cubes with sweet chili dip, crushed peanuts and cucumber",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1441,8 +1476,10 @@
    "blurb": "Grilled sliced steak with a hot lime, fish sauce and toasted rice dipping sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1525,8 +1562,10 @@
    "blurb": "Whole fried fish with crisp skin under a sweet, sour and spicy chili sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1609,8 +1648,10 @@
    "blurb": "Sweet coconut sticky rice with fresh mango and crisp mung beans",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1686,8 +1727,10 @@
    "blurb": "Strong spiced black tea over ice, sweetened and topped with milk",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

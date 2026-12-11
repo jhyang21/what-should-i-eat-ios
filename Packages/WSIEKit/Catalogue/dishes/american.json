@@ -49,7 +49,8 @@
    ],
    "mayContain": [
     "dairy",
-    "sesame"
+    "sesame",
+    "animal_product"
    ],
    "crossContact": [],
    "adaptable": [],
@@ -75,8 +76,10 @@
    "blurb": "Mashed avocado on toasted sourdough with lemon and chili flakes",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -159,8 +162,10 @@
    "blurb": "Crumbled tofu cooked with peppers, spinach and mushrooms",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -236,8 +241,10 @@
    "blurb": "Stack of fluffy griddle pancakes with butter and maple syrup",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -309,8 +316,10 @@
    "blurb": "Egg-soaked thick bread griddled and served with butter and syrup",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -381,8 +390,10 @@
    "blurb": "Poached eggs and ham on an English muffin under hollandaise",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -460,8 +471,10 @@
    "blurb": "Eggs, bacon, potato and cheese rolled in a flour tortilla",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -536,8 +549,10 @@
    "blurb": "Fried egg, bacon and melted American cheese on a bagel",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -615,8 +630,10 @@
    "blurb": "Folded three-egg omelette with spinach and melted cheddar",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -665,10 +682,10 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "meat",
-    "pork"
+   "sometimes": [
+    "bacon_fat"
    ],
+   "mayContain": [],
    "crossContact": [
     "gluten"
    ],
@@ -696,8 +713,10 @@
    "blurb": "Diced potatoes pan-fried with onion and peppers until browned",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -742,11 +761,10 @@
     "butter",
     "salt"
    ],
-   "mayContain": [
-    "gluten",
-    "meat",
-    "beef"
+   "sometimes": [
+    "beef_flavoring"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -771,8 +789,10 @@
    "blurb": "Shredded potato griddled until crisp outside and soft inside",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -841,8 +861,10 @@
    "blurb": "Toasted chewy bagel spread with cream cheese",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -923,8 +945,10 @@
    "blurb": "Blended açaí topped with granola, banana, berries and honey",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1002,8 +1026,10 @@
    "blurb": "Hot rolled oats cooked with milk and topped with banana and berries",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1055,7 +1081,8 @@
    "mayContain": [
     "dairy",
     "tree_nut",
-    "sesame"
+    "sesame",
+    "animal_product"
    ],
    "crossContact": [],
    "adaptable": [],
@@ -1082,8 +1109,10 @@
    "blurb": "Quinoa with roasted sweet potato, chickpeas, kale and avocado",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1164,8 +1193,10 @@
    "blurb": "Griddled beef patty with melted cheese, pickles and lettuce on a bun",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1243,8 +1274,10 @@
    "blurb": "Veggie patty with lettuce, tomato and mayo on a bun",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1325,8 +1358,10 @@
    "blurb": "Fried chicken wings tossed in hot sauce with celery and dip",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1407,8 +1442,10 @@
    "blurb": "Griddled cheese sandwich with a bowl of creamy tomato soup",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1478,8 +1515,10 @@
    "blurb": "Grilled chicken on romaine with Caesar dressing, parmesan and croutons",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1562,8 +1601,10 @@
    "blurb": "Creamy soup of clams, potato and bacon served with oyster crackers",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1640,8 +1681,10 @@
    "blurb": "Chilled lobster meat with mayo in a buttered split-top bun",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1715,8 +1758,10 @@
    "blurb": "Grilled bone-in or boneless ribeye finished with garlic butter",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1791,8 +1836,10 @@
    "blurb": "Thin-sliced griddled beef and onions with melted cheese on a long roll",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1838,11 +1885,10 @@
     "vegetable_oil",
     "salt"
    ],
-   "mayContain": [
-    "dairy",
-    "meat",
-    "beef"
+   "sometimes": [
+    "beef_flavoring"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"
@@ -1868,8 +1914,10 @@
    "blurb": "Deep-fried potato strips, crisp outside and soft inside",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1947,8 +1995,10 @@
    "blurb": "Ice cream blended with milk and chocolate, topped with whipped cream",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2023,8 +2073,10 @@
    "blurb": "Squeezed lemon juice, sugar syrup and ice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2099,8 +2151,10 @@
    "blurb": "Coffee steeped in cold water for hours and served over ice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2171,8 +2225,10 @@
    "blurb": "Sparkling wine and orange juice in a flute",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2250,8 +2306,10 @@
    "blurb": "Spiced baked apples in a flaky double crust",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2326,8 +2384,10 @@
    "blurb": "Dense creamy baked cheesecake on a graham cracker crust",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2377,7 +2437,8 @@
    "crossContact": [
     "gluten",
     "fish",
-    "shellfish"
+    "shellfish",
+    "animal_product"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -2404,8 +2465,10 @@
    "blurb": "Bite-size shredded potato nuggets, fried crisp and salted",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2455,11 +2518,10 @@
     "salt",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "dairy",
-    "meat",
-    "beef"
+   "sometimes": [
+    "beef_flavoring"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"
@@ -2484,8 +2546,10 @@
    "blurb": "Spiral-cut potatoes in a seasoned coating, fried crisp",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2572,8 +2636,10 @@
    "blurb": "Chia seeds set overnight in coconut milk, topped with berries and banana",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2653,8 +2719,10 @@
    "blurb": "Spinach and kale blended with banana, pineapple, mango and ginger",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

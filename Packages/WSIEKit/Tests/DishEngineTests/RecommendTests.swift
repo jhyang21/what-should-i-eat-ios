@@ -29,7 +29,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
             let r = randomRestrictions(&rng, presets: presets)
             let ctx = context(hour: Int(seed % 24), day: 6 + Int(seed % 7), seed: seed, restrictions: r)
             let (s, _) = run(engine, ctx, pick: randomPick(seed))
-            let filter = HardFilter(r, core: idx, customDisclosure: idx.config.customDisclosure)
+            let filter = HardFilter(r, core: idx)
             switch s.nextStep {
             case .ask: Issue.record("still asking")
             case .noDishes: #expect(idx.dishes.indices.allSatisfy { !filter.allows($0, idx) })
@@ -71,7 +71,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
         let byId = Dictionary(uniqueKeysWithValues: idx.vocabulary.restrictions.map { ($0.id, $0) })
         #expect(rec.disclosures.first == byId["vegetarian"]!.disclosure)
         #expect(rec.disclosures.contains(byId["halal"]!.disclosure))
-        #expect(rec.disclosures.contains(idx.config.customDisclosure))
+        #expect(rec.disclosures.contains(idx.vocabulary.customDisclosure))
         #expect(Set(rec.disclosures).count == rec.disclosures.count)
         #expect(rec.notices.last == "We can't check 'dragonfruit'. Confirm with the restaurant.")
         if let q = byId["halal"]!.searchQualifier {

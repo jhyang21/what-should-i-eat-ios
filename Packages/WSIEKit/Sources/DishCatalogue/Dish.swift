@@ -14,10 +14,11 @@ public struct Dish: Codable, Sendable, Hashable, Identifiable {
         public let fallback: String
     }
 
+    /// The engine reads only `status`. The file's other review keys
+    /// (commit, fingerprint, allergenReview, panel) are checker-only: the
+    /// lint checks them on the raw JSON, and the bundle drops them.
     public struct Review: Codable, Sendable, Hashable {
         public let status: String
-        public let allergenReviewer: String?
-        public let date: String
     }
 
     public let id: String
@@ -35,8 +36,12 @@ public struct Dish: Codable, Sendable, Hashable, Identifiable {
     public let availability: Int
     public let ingredients: [String]
     public let mayContain: [String]
-    /// Classes reached through shared equipment. Optional in the files.
+    /// Classes reached through shared equipment. The lint requires the key;
+    /// decoding treats a missing key as empty.
     public let crossContact: [String]?
+    /// Ingredients some kitchens add. Their classes and their own
+    /// `mayContain` count as the dish's `mayContain`. Optional in the files.
+    public let sometimes: [String]?
     public let adaptable: [Adaptation]
     public let absentChecked: [String]
     public let claims: [String]

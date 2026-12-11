@@ -48,10 +48,11 @@
     "garlic",
     "cilantro"
    ],
-   "mayContain": [
-    "shellfish",
-    "alcohol"
+   "sometimes": [
+    "oyster_sauce",
+    "pisco"
    ],
+   "mayContain": [],
    "crossContact": [
     "fish"
    ],
@@ -74,8 +75,10 @@
    "blurb": "Stir-fried beef, onion and tomato in soy sauce, with fries and rice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -152,8 +155,10 @@
    "blurb": "Charcoal-roasted marinated chicken with fries, salad and green aji sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -230,8 +235,10 @@
    "blurb": "Raw fish cured in lime and chili juice with red onion, sweet potato and corn",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -310,8 +317,10 @@
    "blurb": "Shredded chicken in a creamy yellow chili and walnut sauce, with rice and potato",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -388,8 +397,10 @@
    "blurb": "Grilled beef heart skewers in a chili-vinegar marinade, with potato and corn",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -461,8 +472,10 @@
    "blurb": "Boiled potatoes under a cool, creamy cheese and yellow chili sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -513,7 +526,8 @@
     "orange"
    ],
    "mayContain": [
-    "egg"
+    "egg",
+    "animal_product"
    ],
    "crossContact": [
     "fish",
@@ -543,8 +557,10 @@
    "blurb": "Fried sweet potato and squash rings with spiced cane syrup",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -616,8 +632,10 @@
    "blurb": "Two soft shortbread cookies filled with dulce de leche",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -694,8 +712,10 @@
    "blurb": "Chilled purple corn drink spiced with cinnamon, clove and fruit",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -767,8 +787,10 @@
    "blurb": "Pisco shaken with lime, syrup and egg white, topped with bitters",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

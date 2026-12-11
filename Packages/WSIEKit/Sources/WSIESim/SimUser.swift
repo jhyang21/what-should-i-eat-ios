@@ -77,7 +77,7 @@ extension Dish {
     /// The dish as if an allergen reviewer had signed it off. Sim only: it
     /// lets the restriction sweep judge draft dishes by their ingredients.
     public func approvedForSim() -> Dish {
-        editing { $0["review"] = ["status": "approved", "allergenReviewer": "wsie-sim", "date": review.date] }
+        editing { $0["review"] = ["status": "approved"] }
     }
 
     func copy(id: String, attr: [String: Int]) -> Dish {

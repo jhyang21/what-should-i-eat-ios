@@ -19,13 +19,13 @@ def rules_of(d):
 
     def err(rule, msg):
         got.add(rule)
-    dc.check_dish(d, "american", False, err)
+    dc.check_dish(d, "american", False, err, dc.EMPTY_LEDGER)
     return sorted(got)
 
 
 out = {"good": [], "bad": [], "junk": []}
 out["good"].append(copy.deepcopy(dc.GOOD))
-for f in dc.GOOD_EXTRA:
+for _, f in sorted(dc.GOOD_EXTRA.items()):
     d = copy.deepcopy(dc.GOOD)
     f(d)
     d["claims"] = [p for p in dc.PRESETS if dc.eligible(d, p)]  # as the oracle's self-test does

@@ -77,8 +77,10 @@
    "blurb": "Chicken and boiled egg in a spicy berbere stew, served on injera",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -130,14 +132,13 @@
     "vegetable_oil",
     "injera"
    ],
-   "mayContain": [
-    "dairy"
-   ],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [
+   "sometimes": [
     "niter_kibbeh"
    ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
    "claims": [
     "vegetarian",
     "egg_free",
@@ -161,8 +162,10 @@
    "blurb": "Red lentils simmered in berbere and onion, served on injera",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -214,14 +217,13 @@
     "vegetable_oil",
     "injera"
    ],
-   "mayContain": [
-    "dairy"
-   ],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [
+   "sometimes": [
     "niter_kibbeh"
    ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
    "claims": [
     "egg_free",
     "fish_free",
@@ -245,8 +247,10 @@
    "blurb": "Smooth chickpea-flour stew with berbere and garlic, served on injera",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -302,14 +306,13 @@
     "vegetable_oil",
     "injera"
    ],
-   "mayContain": [
-    "dairy"
-   ],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [
+   "sometimes": [
     "niter_kibbeh"
    ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
    "claims": [
     "egg_free",
     "fish_free",
@@ -333,8 +336,10 @@
    "blurb": "Lentils, split peas, greens and cabbage stews on a shared injera",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -410,8 +415,10 @@
    "blurb": "Sauteed beef cubes with onion, jalapeno and rosemary in spiced butter, on injera",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -483,8 +490,10 @@
    "blurb": "Minced beef in spiced butter and chili, with fresh cheese and greens",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -531,9 +540,10 @@
     "jalapeno",
     "injera"
    ],
-   "mayContain": [
-    "dairy"
+   "sometimes": [
+    "niter_kibbeh"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -560,8 +570,10 @@
    "blurb": "Collard greens stewed with garlic, ginger and onion, served with injera",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -634,8 +646,10 @@
    "blurb": "Dark roasted coffee, brewed in a clay pot and served in small cups",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

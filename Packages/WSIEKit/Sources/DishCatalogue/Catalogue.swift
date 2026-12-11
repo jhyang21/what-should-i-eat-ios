@@ -28,6 +28,9 @@ public struct Catalogue: Codable, Sendable {
         return try Data(contentsOf: url)
     }
 
+    /// The `DishCatalogue` resource bundle; tests check what it holds.
+    static var resourceBundleURL: URL { Bundle.module.bundleURL }
+
     public static func decode(_ data: Data) throws -> Catalogue {
         do {
             return try JSONDecoder().decode(Catalogue.self, from: data)

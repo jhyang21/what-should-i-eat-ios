@@ -13,7 +13,7 @@ import Testing
         + ["no pork", "cilantro allergy", "Mushroom", "dragonfruit", "  SESAME  free "]
 
     static func allowed(_ r: RestrictionSettings, _ idx: CatalogueIndex = idx) -> Set<Int> {
-        let f = HardFilter(r, core: idx, customDisclosure: EngineConfig.default.customDisclosure)
+        let f = HardFilter(r, core: idx)
         return Set(idx.dishes.indices.filter { f.allows($0, idx) })
     }
 

@@ -47,11 +47,27 @@
     "japanese": ["sesame"]
   },
   "crossContactNotice": "May share a fryer, grill or other equipment with {class}.",
+  "customDisclosure": "Your own entries are matched by name against the typical recipe, which may not list them. Confirm with the restaurant.",
+  "classImplies": {
+    "pork": ["meat"],
+    "beef": ["meat"],
+    "nonkosher_fish": ["fish"],
+    "nonkosher_meat": ["meat"],
+    "animal_rennet": ["dairy"],
+    "meat": ["animal_product"],
+    "poultry": ["animal_product"],
+    "fish": ["animal_product"],
+    "shellfish": ["animal_product"],
+    "dairy": ["animal_product"],
+    "egg": ["animal_product"],
+    "blood": ["animal_product"],
+    "other_animal": ["animal_product"]
+  },
   "courses": ["main", "side", "snack", "dessert", "drink"],
   "formats": ["bowl", "noodles", "noodle_soup", "soup", "rice", "handheld", "plate", "salad", "bread", "shareable", "pastry", "drink"],
   "slots": ["breakfast", "brunch", "lunch", "afternoon", "dinner", "late"],
   "textures": ["crispy", "crunchy", "chewy", "creamy", "soft", "fluffy", "flaky", "tender", "juicy", "saucy", "soupy", "sticky"],
-  "proteins": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "fish", "shellfish", "egg", "tofu", "legumes", "cheese", "none"],
+  "proteins": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat", "other_meat", "fish", "shellfish", "egg", "tofu", "legumes", "cheese", "none"],
   "seasons": ["spring", "summer", "autumn", "winter"],
   "attributes": [
     {"id": "temp", "min": 0, "max": 4, "scale": "0 frozen or iced, 4 piping hot"},
@@ -67,63 +83,114 @@
     {
       "id": "gluten",
       "label": "Gluten",
+      "sentenceLabel": "gluten",
       "covers": "Wheat, barley, rye and their products, including soy sauce, malt and seitan. Oats are included because of cross-contact."
     },
-    {"id": "dairy", "label": "Dairy", "covers": "Milk from any animal and its products: butter, ghee, cream, cheese, whey, casein."},
-    {"id": "egg", "label": "Egg", "covers": "Eggs and egg products, including mayonnaise, aioli and fresh egg pasta."},
-    {"id": "peanut", "label": "Peanut", "covers": "Peanuts, peanut butter, peanut sauce and peanut oil."},
+    {
+      "id": "dairy",
+      "label": "Dairy",
+      "sentenceLabel": "dairy",
+      "covers": "Milk from any animal and its products: butter, ghee, cream, cheese, whey, casein."
+    },
+    {
+      "id": "egg",
+      "label": "Egg",
+      "sentenceLabel": "eggs",
+      "covers": "Eggs and egg products, including mayonnaise, aioli and fresh egg pasta."
+    },
+    {"id": "peanut", "label": "Peanut", "sentenceLabel": "peanuts", "covers": "Peanuts, peanut butter, peanut sauce and peanut oil."},
     {
       "id": "tree_nut",
       "label": "Tree nut",
+      "sentenceLabel": "tree nuts",
       "covers": "Almond, cashew, walnut, pecan, pistachio, pine nut, hazelnut, macadamia, chestnut and their products. Coconut is not included."
     },
     {
       "id": "soy",
       "label": "Soy",
+      "sentenceLabel": "soy",
       "covers": "Soybeans and soy products: tofu, soy sauce, miso, edamame, soy lecithin. Highly refined soybean oil is not included."
     },
-    {"id": "fish", "label": "Fish", "covers": "Finfish and fish products: fish sauce, anchovy, dashi, bonito, roe, Worcestershire."},
+    {
+      "id": "fish",
+      "label": "Fish",
+      "sentenceLabel": "fish",
+      "covers": "Finfish and fish products: fish sauce, anchovy, dashi, bonito, roe, Worcestershire."
+    },
     {
       "id": "shellfish",
       "label": "Shellfish",
+      "sentenceLabel": "shellfish",
       "covers": "Crustaceans (shrimp, crab, lobster, crawfish) and molluscs (clams, mussels, oysters, scallops, squid, octopus, snails), and their products such as shrimp paste and oyster sauce. Sea urchin, sea cucumber and insects are included to be safe; insects cross-react with crustacean allergy."
     },
-    {"id": "sesame", "label": "Sesame", "covers": "Sesame seeds, sesame oil, tahini, za'atar."},
+    {"id": "sesame", "label": "Sesame", "sentenceLabel": "sesame", "covers": "Sesame seeds, sesame oil, tahini, za'atar."},
     {
       "id": "meat",
       "label": "Meat",
+      "sentenceLabel": "meat",
       "covers": "Flesh or fat of any land animal other than poultry, including reptiles, amphibians and insects: beef, veal, pork, lamb, goat, game, alligator, frog, turtle, snails, insects. Every beef or pork ingredient also carries meat. Gelatin counts."
     },
-    {"id": "poultry", "label": "Poultry", "covers": "Chicken, turkey, duck and their stocks and fats."},
-    {"id": "pork", "label": "Pork", "covers": "Pork and pork products: bacon, ham, lard, most sausages, most gelatin."},
-    {"id": "beef", "label": "Beef", "covers": "Beef and veal and their products: tallow, beef stock, most gelatin."},
+    {"id": "poultry", "label": "Poultry", "sentenceLabel": "poultry", "covers": "Chicken, turkey, duck and their stocks and fats."},
+    {
+      "id": "pork",
+      "label": "Pork",
+      "sentenceLabel": "pork",
+      "covers": "Pork and pork products: bacon, ham, lard, most sausages, most gelatin."
+    },
+    {
+      "id": "beef",
+      "label": "Beef",
+      "sentenceLabel": "beef",
+      "covers": "Beef and veal and their products: tallow, beef stock, most gelatin."
+    },
     {
       "id": "alcohol",
       "label": "Alcohol",
+      "sentenceLabel": "alcohol",
       "covers": "Wine, beer, spirits, mirin, sake, cooking wine and extracts made with alcohol, cooked or not."
     },
     {
       "id": "animal_product",
       "label": "Animal product",
+      "sentenceLabel": "animal products",
       "covers": "Anything taken from an animal. Every ingredient with an animal class also carries this; on its own it marks honey."
     },
-    {"id": "blood", "label": "Blood", "covers": "Animal blood and blood products: blood sausage, pork blood, duck blood."},
+    {
+      "id": "blood",
+      "label": "Blood",
+      "sentenceLabel": "blood",
+      "covers": "Animal blood and blood products: blood sausage, pork blood, duck blood."
+    },
     {
       "id": "nonkosher_fish",
       "label": "Non-kosher fish",
+      "sentenceLabel": "non-kosher fish",
       "covers": "Fish without both fins and scales under Jewish law (catfish, eel, sturgeon and its caviar, swordfish, shark, monkfish) and products made from them. Always carried together with fish."
+    },
+    {
+      "id": "nonkosher_meat",
+      "label": "Non-kosher meat",
+      "sentenceLabel": "non-kosher meat",
+      "covers": "Meat of land animals that Jewish law forbids because they do not both chew the cud and have split hooves (rabbit, hare, camel, horse, kangaroo) and products made from them, and non-kosher birds such as ostrich and emu, which also carry poultry. Pork, frogs, reptiles, snails and insects have their own classes. Always carried together with meat."
     },
     {
       "id": "animal_rennet",
       "label": "Animal rennet",
+      "sentenceLabel": "animal rennet",
       "covers": "Cheese made with calf, lamb or kid rennet by rule or custom (Parmigiano Reggiano, Pecorino Romano, Gruyère, Grana Padano, Gorgonzola, Manchego) and products made with it. Always carried together with dairy. No preset excludes it; vegetarian shows a notice."
+    },
+    {
+      "id": "other_animal",
+      "label": "Other animals",
+      "sentenceLabel": "frogs, reptiles, snails or insects",
+      "covers": "Animals outside mammals, birds, fish and shellfish: frogs, reptiles (turtle, alligator), land snails and insects. It names what the food is, not whether a rule permits it. Vegetarian, vegan, halal and kosher exclude it by name."
     }
   ],
   "restrictions": [
     {
       "id": "vegetarian",
       "label": "Vegetarian",
-      "excludes": ["meat", "poultry", "pork", "beef", "fish", "shellfish", "blood"],
+      "excludes": ["meat", "poultry", "pork", "beef", "fish", "shellfish", "blood", "other_animal"],
       "adaptableAllowed": true,
       "allergy": false,
       "searchQualifier": null,
@@ -133,7 +200,7 @@
     {
       "id": "vegan",
       "label": "Vegan",
-      "excludes": ["meat", "poultry", "pork", "beef", "fish", "shellfish", "blood", "dairy", "egg", "animal_product"],
+      "excludes": ["meat", "poultry", "pork", "beef", "fish", "shellfish", "blood", "other_animal", "dairy", "egg", "animal_product"],
       "adaptableAllowed": true,
       "allergy": false,
       "searchQualifier": null,
@@ -215,22 +282,22 @@
     {
       "id": "halal",
       "label": "Halal",
-      "excludes": ["pork", "alcohol", "blood"],
+      "excludes": ["pork", "alcohol", "blood", "other_animal"],
       "adaptableAllowed": false,
       "allergy": false,
       "searchQualifier": "halal",
-      "disclosure": "No pork, alcohol or blood in the typical recipe. Meat is halal only if the restaurant says so; confirm with the restaurant.",
+      "disclosure": "No pork, alcohol, blood, frog, reptile, snail or insect in the typical recipe. Meat is halal only if the restaurant says so; confirm with the restaurant.",
       "note": "Naturally fermented sauces (soy sauce, miso, vinegar) are not counted as alcohol.",
       "notices": [{"class": "animal_rennet", "text": "Often made with animal rennet."}]
     },
     {
       "id": "kosher",
       "label": "Kosher",
-      "excludes": ["pork", "shellfish", "blood", "nonkosher_fish"],
+      "excludes": ["pork", "shellfish", "blood", "nonkosher_fish", "nonkosher_meat", "other_animal"],
       "adaptableAllowed": false,
       "allergy": false,
       "searchQualifier": "kosher",
-      "disclosure": "Kosher-style: no pork, shellfish, blood, meat or poultry with dairy, or fish with meat or poultry in the typical recipe. Meat, wine and cheese are kosher only if certified; confirm with the restaurant.",
+      "disclosure": "Kosher-style: no pork, rabbit, camel, shellfish, non-kosher fish, blood, frog, reptile, snail or insect; no meat or poultry with dairy; no fish with meat or poultry in the typical recipe. Meat, wine and cheese are kosher only if certified; confirm with the restaurant.",
       "excludesTogether": [["meat", "dairy"], ["poultry", "dairy"], ["meat", "fish"], ["poultry", "fish"]],
       "notices": [
         {"class": "alcohol", "text": "Wine and grape products need kosher certification."},

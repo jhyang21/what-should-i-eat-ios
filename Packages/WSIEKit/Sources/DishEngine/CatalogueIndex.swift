@@ -45,7 +45,8 @@ final class CatalogueIndex: Sendable {
         for ing in v.ingredients { ingName[ing.id] = ing.name }
         searchText = ds.map { d in
             var t = [d.name] + d.aliases
-            for i in d.ingredients {
+            // `sometimes` too: an unmatched entry over-blocks, never under-blocks.
+            for i in d.ingredients + (d.sometimes ?? []) {
                 t.append(i.replacingOccurrences(of: "_", with: " "))
                 if let n = ingName[i] { t.append(n) }
             }

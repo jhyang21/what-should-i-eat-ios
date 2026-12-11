@@ -77,8 +77,10 @@
    "blurb": "Spiced shaved chicken, garlic sauce and pickles rolled in warm pita",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -162,8 +164,10 @@
    "blurb": "Spiced shaved beef over rice with hummus, salad, pickles and pita",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -245,8 +249,10 @@
    "blurb": "Spiced chicken over buttery vermicelli rice with salad, garlic sauce and pita",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -304,14 +310,17 @@
     "lettuce",
     "pickle"
    ],
+   "sometimes": [
+    "tzatziki"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -331,8 +340,10 @@
    "blurb": "Fried chickpea fritters, tahini, salad and pickles in warm pita",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -411,8 +422,10 @@
    "blurb": "Yogurt-marinated chicken skewers with garlic sauce, grilled tomato and pita",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -495,8 +508,10 @@
    "blurb": "Grilled spiced ground lamb skewers with pita, tahini, tomato and sumac onions",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -581,8 +596,10 @@
    "blurb": "Chicken, lamb and kofta skewers with rice, hummus, grilled tomato and pita",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -661,8 +678,10 @@
    "blurb": "Brown lentils and rice topped with deeply fried onions",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -744,8 +763,10 @@
    "blurb": "Mashed fava beans with olive oil, lemon, garlic and cumin, with pita",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -824,8 +845,10 @@
    "blurb": "Eggs poached in spiced tomato and pepper sauce with feta and pita",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -877,7 +900,8 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy"
+    "dairy",
+    "animal_product"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -904,8 +928,10 @@
    "blurb": "Soft flatbread baked with olive oil and za'atar",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -986,8 +1012,10 @@
    "blurb": "Thin flatbread topped with spiced minced lamb and beef, tomato and herbs",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1043,9 +1071,10 @@
     "vegetable_stock",
     "salt"
    ],
-   "mayContain": [
-    "poultry"
+   "sometimes": [
+    "chicken_stock"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1067,8 +1096,10 @@
    "blurb": "Smooth red lentil soup with cumin and lemon",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1147,8 +1178,10 @@
    "blurb": "Creamy chickpea and tahini dip with olive oil and warm pita",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1220,8 +1253,10 @@
    "blurb": "Smoky mashed eggplant with tahini and lemon, served with pita",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1275,6 +1310,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1299,8 +1337,10 @@
    "blurb": "Crisp bulgur shells filled with spiced minced meat, onion and pine nuts",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1374,8 +1414,10 @@
    "blurb": "Seared salty halloumi with lemon, olive oil, tomato and mint",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1452,8 +1494,10 @@
    "blurb": "Chopped parsley salad with bulgur, tomato, mint, lemon and olive oil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1535,8 +1579,10 @@
    "blurb": "Crisp salad with fried pita pieces, sumac and pomegranate-lemon dressing",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1617,8 +1663,10 @@
    "blurb": "Crisp shredded pastry over warm sweet cheese, soaked in fragrant syrup",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1690,8 +1738,10 @@
    "blurb": "Strong, finely ground coffee simmered with sugar and served unfiltered",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1763,8 +1813,10 @@
    "blurb": "Hot green tea steeped with fresh mint and sugar",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

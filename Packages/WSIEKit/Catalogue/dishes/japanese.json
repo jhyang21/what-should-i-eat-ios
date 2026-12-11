@@ -70,8 +70,10 @@
    "blurb": "Imitation crab, avocado and cucumber rolled in rice and sesame",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -148,8 +150,10 @@
    "blurb": "Chopped tuna in spicy mayo rolled in rice and seaweed",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -223,8 +227,10 @@
    "blurb": "Slices of raw salmon over small hand-pressed beds of seasoned rice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -273,9 +279,10 @@
     "ginger",
     "lemon"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "shrimp"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -299,8 +306,10 @@
    "blurb": "Thin slices of raw tuna, salmon and yellowtail with daikon and wasabi",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -350,7 +359,8 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "animal_product"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -378,8 +388,10 @@
    "blurb": "Sliced avocado rolled in seasoned rice, seaweed and sesame",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -439,9 +451,10 @@
     "ginger",
     "sesame_seed"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "shrimp"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -460,8 +473,10 @@
    "blurb": "Raw fish, egg omelet and roe laid over seasoned sushi rice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -520,15 +535,15 @@
     "sesame_oil",
     "sesame_seed"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish"
+   "sometimes": [
+    "dashi_scratch",
+    "dried_scallop"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free"
    ],
    "search": {
@@ -543,8 +558,10 @@
    "blurb": "Wheat noodles in creamy pork-bone broth with pork belly and egg",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -605,9 +622,10 @@
     "ajitama",
     "nori"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "dried_scallop"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -626,8 +644,10 @@
    "blurb": "Noodles in chili-spiked miso broth with ground pork, corn and egg",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -683,6 +703,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -700,8 +723,10 @@
    "blurb": "Thick wheat noodles in soy-dashi broth with crisp shrimp tempura",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -778,8 +803,10 @@
    "blurb": "Panko-crusted fried chicken cutlet with tonkatsu sauce, cabbage and rice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -853,8 +880,10 @@
    "blurb": "Fried breaded cutlet and rice under mild Japanese curry sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -903,9 +932,10 @@
     "carrot",
     "sesame_seed"
    ],
-   "mayContain": [
-    "dairy"
+   "sometimes": [
+    "butter"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -927,8 +957,10 @@
    "blurb": "Grilled chicken glazed in sweet soy teriyaki, with rice and steamed vegetables",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1002,8 +1034,10 @@
    "blurb": "Thin beef and onion simmered in sweet soy dashi over rice",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1054,6 +1088,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1071,8 +1108,10 @@
    "blurb": "Light crisp batter-fried shrimp with soy-dashi dipping sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1144,8 +1183,10 @@
    "blurb": "Sweet potato, broccoli and zucchini fried in light batter with dipping sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1224,8 +1265,10 @@
    "blurb": "Pan-fried pork and cabbage dumplings with a soy-vinegar dip",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1308,8 +1351,10 @@
    "blurb": "Bite-size soy-ginger marinated chicken, fried crisp, with lemon and mayo",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1381,8 +1426,10 @@
    "blurb": "Charcoal-grilled chicken and scallion skewers glazed in sweet soy tare",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1458,8 +1505,10 @@
    "blurb": "Crisp round batter balls with octopus, topped with sauce, mayo and bonito",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1534,8 +1583,10 @@
    "blurb": "Lightly fried silken tofu in warm soy-dashi broth with daikon and bonito",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1608,8 +1659,10 @@
    "blurb": "Steamed young soybeans in the pod, tossed with sea salt",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1683,8 +1736,10 @@
    "blurb": "Marinated wakame in a sweet sesame-soy dressing",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1755,8 +1810,10 @@
    "blurb": "Warm dashi broth with miso, soft tofu, wakame and scallion",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1829,8 +1886,10 @@
    "blurb": "Hand-pressed rice triangle filled with salted salmon, wrapped in nori",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1903,8 +1962,10 @@
    "blurb": "Whisked green tea powder with steamed or iced milk, lightly sweet",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1984,8 +2045,10 @@
    "blurb": "Chewy rice-dough rounds wrapped around ice cream",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2063,8 +2126,10 @@
    "blurb": "Edamame in the pod tossed in a wok with garlic, chili, soy and sesame oil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -2136,8 +2201,10 @@
    "blurb": "Rice wine served warm in a small flask",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

@@ -69,8 +69,10 @@
    "blurb": "Flaky, buttery layered pastry baked golden",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -140,8 +142,10 @@
    "blurb": "Flaky croissant dough wrapped around bars of dark chocolate",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -215,8 +219,10 @@
    "blurb": "Thin crepe folded around chocolate hazelnut spread and banana",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -288,8 +294,10 @@
    "blurb": "Grilled ham and Gruyere sandwich with bechamel and a fried egg",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -362,8 +370,10 @@
    "blurb": "Egg custard with bacon and Gruyere in a buttery pastry crust",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -439,8 +449,10 @@
    "blurb": "Beef broth with sweet onions, toasted bread and melted Gruyere",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -490,11 +502,14 @@
     "black_pepper",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "egg",
-    "alcohol"
+   "sometimes": [
+    "bearnaise"
    ],
+   "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "beef_flavoring"
@@ -517,8 +532,10 @@
    "blurb": "Pan-seared steak with herb butter and a pile of crisp fries",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -569,12 +586,15 @@
     "celery",
     "bay_leaf"
    ],
-   "mayContain": [
-    "egg",
-    "meat",
-    "beef"
+   "sometimes": [
+    "beef_tallow",
+    "mayonnaise"
    ],
+   "mayContain": [],
    "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "beef_flavoring"
@@ -597,8 +617,10 @@
    "blurb": "Mussels steamed in white wine and garlic with a side of fries",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -678,8 +700,10 @@
    "blurb": "Slow-cooked eggplant, zucchini, peppers and tomato in olive oil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -750,8 +774,10 @@
    "blurb": "Chilled vanilla custard under a crackling burnt sugar top",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -825,8 +851,10 @@
    "blurb": "Almond meringue shells filled with buttercream",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]

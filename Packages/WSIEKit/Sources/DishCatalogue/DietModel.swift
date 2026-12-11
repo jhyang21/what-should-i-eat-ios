@@ -11,13 +11,17 @@ public enum ClassStatus: String, Sendable, Hashable, Codable {
 public struct DietProfile: Sendable, Hashable, Codable {
     /// Classes of ingredients the kitchen cannot hold.
     public let contains: UInt32
-    /// Authored `mayContain`, the cuisine defaults and the own `mayContain`
-    /// of ingredients the kitchen cannot hold.
+    /// Authored `mayContain`, the cuisine defaults, the own `mayContain` of
+    /// ingredients the kitchen cannot hold, and the classes and own
+    /// `mayContain` of `sometimes` ingredients.
     public let may: UInt32
-    /// Classes that only removable (`adaptable`) ingredients bring, their
-    /// own `mayContain` included.
+    /// Classes that removable (`adaptable`) ingredients bring, their own
+    /// `mayContain` included.
     public let adapt: UInt32
-    /// Authored `crossContact`, less any class the recipe itself brings.
+    /// Authored `crossContact`, less any class in `contains` or `may`. A
+    /// class in `adapt` stays here too: its status is still adaptable, but
+    /// once the ingredient is left out the shared equipment remains, so a
+    /// restriction that passes it through the opt-in also shows its notice.
     public let cross: UInt32
     /// Absent is only trusted when an allergen reviewer approved the dish.
     public let approved: Bool
@@ -32,12 +36,15 @@ public struct DietProfile: Sendable, Hashable, Codable {
     }
 
     /// Bits whose status passes: absent, plus adaptable and crossContact
-    /// when allowed.
+    /// when allowed. An adaptable class passes only through `adaptableOK`,
+    /// even when it is also in `cross`. Every rule that allows adaptable also
+    /// allows crossContact, so re-judging that class as crossContact after
+    /// removal never changes the result.
     func okMask(adaptableOK: Bool, crossOK: Bool) -> UInt32 {
         let present = contains | may | adapt | cross
         var ok: UInt32 = approved ? ~present : 0
         if adaptableOK { ok |= adapt & ~contains & ~may }
-        if crossOK { ok |= cross }
+        if crossOK { ok |= cross & ~adapt }
         return ok
     }
 }
@@ -78,6 +85,9 @@ public struct DietModel: Sendable {
     public let ingredientMay: [String: UInt32]
     public let baseIngredients: Set<String>
     public let cuisineMay: [String: UInt32]
+    /// Per class bit, every class it implies through `classImplies`,
+    /// directly or through a chain.
+    public let implied: [UInt32]
     /// Presets in `enums.json` order.
     public let presets: [CompiledRule]
     public let presetById: [String: Restriction]
@@ -105,6 +115,18 @@ public struct DietModel: Sendable {
         var cm: [String: UInt32] = [:]
         for (c, xs) in v.cuisineMayContain { cm[c] = mask(xs) }
         cuisineMay = cm
+        // Closure of the direct edges: repeat until no mask grows.
+        var imp = classIds.map { mask(v.classImplies[$0] ?? []) }
+        var grew = true
+        while grew {
+            grew = false
+            for i in imp.indices {
+                var m = imp[i]
+                for j in imp.indices where m & (1 << UInt32(j)) != 0 { m |= imp[j] }
+                if m != imp[i] { imp[i] = m; grew = true }
+            }
+        }
+        implied = imp
         presets = v.restrictions.map { r in
             CompiledRule(
                 id: r.id, excludes: mask(r.excludes),
@@ -120,6 +142,11 @@ public struct DietModel: Sendable {
 
     public func mask(_ classes: [String]) -> UInt32 {
         classes.reduce(UInt32(0)) { m, c in classBit[c].map { m | (1 << UInt32($0)) } ?? m }
+    }
+
+    /// `m` plus every class its classes imply.
+    public func closed(_ m: UInt32) -> UInt32 {
+        implied.indices.reduce(m) { r, i in m & (1 << UInt32(i)) != 0 ? r | implied[i] : r }
     }
 
     public func classes(of m: UInt32) -> [String] {
@@ -138,9 +165,12 @@ public struct DietModel: Sendable {
     /// Derives the profile. With `strict`, an ingredient id missing from the
     /// vocabulary makes every class unknown, so the dish fails every
     /// restriction. The lint passes `strict: false` to match the oracle,
-    /// which reports the unknown id instead.
-    public func profile(ingredients: [String], mayContain: [String], crossContact: [String] = [], cuisines: [String],
-                        removable: Set<String>, approved: Bool, strict: Bool = true) -> DietProfile {
+    /// which reports the unknown id instead. Every mask is taken with the
+    /// `classImplies` closure; the lint passes `closeImplied: false` to find
+    /// data that leaves an implied class out (`implied-class`).
+    public func profile(ingredients: [String], mayContain: [String], crossContact: [String] = [],
+                        sometimes: [String] = [], cuisines: [String], removable: Set<String>, approved: Bool,
+                        strict: Bool = true, closeImplied: Bool = true) -> DietProfile {
         var contains: UInt32 = 0
         var adapt: UInt32 = 0
         var may = mask(mayContain)
@@ -155,13 +185,26 @@ public struct DietModel: Sendable {
                 may |= im
             }
         }
+        // Some kitchens add these; a kitchen cannot be asked to hold them.
+        for i in sometimes {
+            guard let m = ingredientMask[i] else { known = false; continue }
+            may |= m | (ingredientMay[i] ?? 0)
+        }
         for c in cuisines { may |= cuisineMay[c] ?? 0 }
-        let cross = mask(crossContact) & ~(contains | may | adapt)
+        var cross = mask(crossContact)
+        if closeImplied {
+            contains = closed(contains)
+            may = closed(may)
+            adapt = closed(adapt)
+            cross = closed(cross)
+        }
+        cross &= ~(contains | may)
         return DietProfile(contains: contains, may: may, adapt: adapt, cross: cross, approved: approved && (known || !strict))
     }
 
     public func profile(of d: Dish, asApproved: Bool? = nil) -> DietProfile {
         profile(ingredients: d.ingredients, mayContain: d.mayContain, crossContact: d.crossContact ?? [],
-                cuisines: d.cuisines, removable: Set(d.adaptable.map(\.remove)), approved: asApproved ?? d.isApproved)
+                sometimes: d.sometimes ?? [], cuisines: d.cuisines, removable: Set(d.adaptable.map(\.remove)),
+                approved: asApproved ?? d.isApproved)
     }
 }

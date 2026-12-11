@@ -4,10 +4,10 @@ This guide is for the person or agent who drafts one cuisine file. Read it all o
 
 ## Your job
 
-Drafters do not write in the repo. Two folders matter (the commands below are for Git Bash, which expands `$USERPROFILE` and `$LOCALAPPDATA`):
+Drafters do not write in the repo. Two folders matter (the commands below are for Git Bash, run from the repo root, with `DRAFTS` set to the drafts folder your brief names):
 
-- the vocabulary and checker: `$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue` (read only for you);
-- your drafts folder: `$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts`.
+- the vocabulary and checker: `Packages/WSIEKit/Catalogue` (read only for you);
+- your drafts folder: `$DRAFTS`.
 
 1. Open `dishes/_allocation.json` in the vocabulary folder. Your cuisine's list gives the id and name of every dish you draft. Draft those and no others. To add, drop or move a dish, ask; do not edit the allocation yourself.
 2. Write `<cuisine>.json` in your drafts folder:
@@ -16,11 +16,11 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
    {"cuisine": "thai", "dishes": [ {...}, {...} ]}
    ```
 
-   The file name and `"cuisine"` are the cuisine id from `enums.json`. Every dish has `"review": {"status": "draft", "allergenReviewer": null, "date": "<today, YYYY-MM-DD>"}`. Only the allergen reviewer sets `approved`.
+   The file name and `"cuisine"` are the cuisine id from `enums.json`. Every dish has `"review": {"status": "draft", "commit": null, "fingerprint": null, "allergenReview": null, "panel": null}`. Never edit it by hand: `--approve <id>` writes an approval once every condition in `reviews/README.md` holds, and `--demote-stale` sets a dish whose facts changed back to draft.
 3. Run the checker until it prints `0 errors` (replace `thai` with your cuisine id):
 
    ```
-   python -I "$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue/tools/dish_check.py" "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts/thai.json"
+   python -I "Packages/WSIEKit/Catalogue/tools/dish_check.py" "$DRAFTS/thai.json"
    ```
 
    The checker reads the vocabulary and `_allocation.json` from the folder above its own file, so it works on files anywhere. Each error is one line: file, dish id, rule id, message. Fix the dish, not the rule.
@@ -44,8 +44,8 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
 | `format` | `bowl`, `noodles`, `noodle_soup`, `soup`, `rice`, `handheld`, `plate`, `salad`, `bread`, `shareable`, `pastry`, `drink`. A drink has course `drink` and format `drink`; nothing else uses either (rule `drink`). |
 | `slots`, `attr`, `seasons`, `popularity`, `availability` | see below |
 | `textures` | 1–3 from `enums.json` that a diner would name first |
-| `proteins` | the main protein(s); `none` alone for dishes without one. Each protein must come from a listed ingredient. |
-| `ingredients`, `mayContain`, `crossContact`, `adaptable`, `absentChecked`, `claims` | see "Ingredients and allergens" |
+| `proteins` | the main protein(s); `none` alone for dishes without one. Each protein must come from a listed ingredient. `other_meat` is any land-animal meat that is not beef, pork, lamb or goat (rabbit, venison, bison, camel); it needs an ingredient with `meat`. |
+| `ingredients`, `sometimes`, `mayContain`, `crossContact`, `crossContactChecked`, `adaptable`, `absentChecked`, `claims` | see "Ingredients and allergens". `sometimes` and `crossContactChecked` are optional and default to empty. |
 | `search` | see "Search terms" |
 | `imageKey` | `dish/<id>` |
 | `blurb` | one plain line, 80 characters at most, about what is in it and how it eats. No diet words, no "safe", "free of", "-free", "certified", "halal" or "kosher". |
@@ -171,23 +171,37 @@ The engine derives every diet and allergen fact from these fields. Read rules 1�
 
 - Ids from `ingredients.json`, the typical recipe, including the cooking fat, the stock, the sauce, the wrapper and the garnish that comes on the plate.
 - Use the composite when it exists (`soy_sauce`, `chicken_stock`, `red_curry_paste`, `flour_tortilla`), not its parts. The composite carries hidden classes, such as the wheat in soy sauce.
-- Leave out condiments served on the side unless most diners add them (lime wedge, yes; table hot sauce, no).
+- A dip or sauce the kitchen plates with the dish by default counts (as `sometimes`); bottles on the table do not. List it in `ingredients` instead when nearly every kitchen plates it (nuoc cham with cha gio, tentsuyu with tempura), or keep it in `sometimes` when only some do (soy dipping sauce with scallion pancakes, tzatziki with a falafel wrap). Table bottles and packets stay out (hot sauce, ketchup for fries). A lime wedge on the plate is listed.
+
+### `sometimes`
+
+Ingredient ids that some kitchens add and others do not: lard in the tortillas, oyster sauce in the marinade, the shrimp some egg rolls hold, a dip some places plate. Each id must be in `ingredients.json` and may not also be in `ingredients` or `absentChecked`.
+
+- The dish gets `mayContain` for each id's classes and for the id's own `mayContain`, so `sometimes: ["chicken_stock"]` brings `poultry` and `meat` plus `gluten`, `soy` and `dairy`.
+- A user who types an ingredient ("no lard") excludes dishes that carry it in `sometimes`, as they would if it were listed.
+- `mayContain` beats `adaptable`: bacon in `sometimes` keeps a dish from vegetarian even with opt-in, and `adaptable` cannot remove a `sometimes` id, because the kitchen cannot hold what it may not use.
+- In a hidden-rule group, a `sometimes` id counts as accounted for, never as listed (see `absentChecked`).
+
+Use `sometimes` before a bare class in `mayContain` whenever one ingredient explains the variation.
 
 ### `mayContain`
 
-Allergen classes (not ingredients) that some kitchens put in the recipe and others do not: bouillon in the rice, a nut garnish some places add, beef tallow at the chains that fry in it. Any of the 18 classes. It fails every preset that excludes the class, allergy or not.
+Allergen classes (not ingredients) that some kitchens put in the recipe and others do not, when no single ingredient explains it: a nut garnish some places add, egg wash on some breads. Any of the 20 classes except `meat`, `poultry`, `pork`, `beef`, `fish`, `shellfish`, `nonkosher_fish`, `nonkosher_meat` and `other_animal`: those name the ingredient in `sometimes`, and the checker rejects them here (`may-contain-named`). It fails every preset that excludes the class, allergy or not.
 
-Do not repeat a class the dish already gets another way; the checker rejects it. Classes come in three other ways:
+Do not repeat a class the dish already gets another way; the checker rejects it. Classes come in four other ways:
 
 - `enums.json` → `cuisineMayContain` adds them for your cuisine.
 - A listed ingredient contains them.
 - A listed ingredient carries its own `mayContain` (see below).
+- A `sometimes` ingredient contains or carries them.
 
 Some ingredients in `ingredients.json` carry their own `mayContain`: classes that many kitchens' version holds and others' does not. Restaurant stock is often made from a base, so `chicken_stock`, `beef_stock`, `vegetable_stock`, `fish_stock` and `seafood_stock` carry `gluten`, `soy` and `dairy`, and so does `tamale_dough`, which is beaten with stock. Asian restaurant dishes use `asian_chicken_stock` instead of `chicken_stock`: it is made with chicken powder, so it also carries `egg`. `pie_crust` and `cornbread` carry `pork` and `meat` for lard or bacon fat. The checker folds these into the dish's `mayContain`. A dish that lists a Western stock therefore never claims `gluten_free`, `soy_free` or `dairy_free`. If a kitchen is known to make its stock from scratch, you still list the stock; the fold stays.
 
 ### `crossContact`
 
-Allergen classes that reach the dish through shared equipment, not the recipe: a fryer, grill, wok, tandoor, scoop or tray. Any of the 18 classes. It fails the allergy presets (`allergy: true` in `enums.json`); the other presets pass, and the app shows `crossContactNotice` ("May share a fryer, grill or other equipment with {class}."). A class may not be in both `mayContain` and `crossContact` on one dish, and a class the dish contains or already gets in `mayContain` may not be in `crossContact`.
+Allergen classes that reach the dish through shared equipment, not the recipe: a fryer, grill, wok, tandoor, scoop or tray. Any of the 20 classes. It fails the allergy presets (`allergy: true` in `enums.json`); the other presets pass, and the app shows `crossContactNotice` ("May share a fryer, grill or other equipment with {class}."). A class may not be in both `mayContain` and `crossContact` on one dish, and a class the dish contains or already gets in `mayContain` may not be in `crossContact`.
+
+Write out implied classes in both fields. `classImplies` in `enums.json` says every pork is also meat and every meat, dairy or egg is also an animal product. After the checker works out each class's status, an implied class must stand at the same status or higher (`implied-class`; order: contains, mayContain, adaptable, crossContact). So `crossContact` `pork` on a dish with no animal ingredient also needs `meat` and `animal_product`, and `crossContact` `dairy` on a potato dish needs `animal_product`. A class the dish already holds higher (beef gives `animal_product` as contains) needs nothing more. The engine does not add implied classes; it reads what the dish states.
 
 The fryer rule (README rule 6): a deep-fried dish shares its fryer with whatever else that kind of kitchen fries.
 
@@ -197,22 +211,27 @@ The fryer rule (README rule 6): a deep-fried dish shares its fryer with whatever
 
 Woks seasoned with soy sauce add `soy` and `gluten` the same way. Use the rule for other shared equipment you know of. A pure-vegetarian kitchen (many South Indian places) does not get `pork` or `fish`. Pan-fried dishes are not deep-fried.
 
+The checker asks for the fryer decision (`equipment:fryer`). A dish matches when its name or an alias says a fried word (fried, tempura, katsu, wings, egg roll; the list is `equipmentRules` in `hidden-ingredients.json`, with exceptions such as "fried rice" and "fresh spring roll") or when it lists a fryer ingredient (`french_fries`, `tempura_batter`). A matched dish needs `crossContact`, or `"crossContactChecked": ["fryer"]` when it already carries every class the fryer adds (shrimp tempura already has shellfish, fish via dashi, gluten and egg). Never use `crossContactChecked` only to quiet the checker; the reviewer reads each one.
+
 ### `absentChecked`
 
-Ingredient ids you have checked are **not** in the typical recipe, written so the checker stops asking. The checker asks through hidden-ingredient rules: "Thai curry: list fish sauce or shrimp paste, or put both in absentChecked". A group is satisfied when the dish lists one of its ids, or when every id in the group is accounted for. An id is accounted for when it is in `absentChecked`, or when every class it carries (leaving out `animal_product`) is already in the dish, from its ingredients or its `mayContain`. Fries with `mayContain` `meat`, `beef`, `gluten`, `dairy` account for beef tallow and beef flavoring. Steak frites accounts for beef tallow with its steak and puts `beef_flavoring` in `absentChecked`. An id with no classes, such as `vegetable_oil`, is accounted for only in `absentChecked`. `absentChecked` is a promise to the allergen reviewer: never use it only to quiet the checker. If you are not sure, list the ingredient instead.
+Ingredient ids you have checked are **not** in the typical recipe, written so the checker stops asking. The checker asks through hidden-ingredient rules: "Thai curry: list fish sauce or shrimp paste, or put both in absentChecked". A group is satisfied when the dish lists one of its ids, or when every id in the group is accounted for. An id is accounted for when it is in `absentChecked` or `sometimes`, or when every class it carries (leaving out `animal_product`) is already in the dish, from its ingredients, its `sometimes` ingredients or its `mayContain`. Fries with `sometimes` `beef_flavoring` account for beef flavoring, and its classes cover beef tallow. Steak frites accounts for beef tallow with its steak and puts `beef_flavoring` in `absentChecked`. An id with no classes, such as `vegetable_oil`, is accounted for only in `absentChecked` or `sometimes`. `absentChecked` is a promise to the allergen reviewer: never use it only to quiet the checker. If you are not sure, list the ingredient instead.
 
 ### `adaptable`
 
 For vegetarian and vegan only. Use it when a typical restaurant will leave an item off on request: `{"remove": "bacon", "note": "Most places will leave out the bacon."}`. Rules the checker enforces:
 
-- `remove` must be listed in `ingredients`.
+- `remove` must be listed in `ingredients`; a `sometimes` id cannot be removed.
 - It cannot be a `base` ingredient (stocks, broths, sauces, pastes, fats, doughs, batters): those are cooked in and cannot be held.
 - Removing it must matter to vegetarian or vegan. It never helps an allergy: "hold the peanuts" is not adaptable, because the kitchen still handles peanuts.
+- Removing it must change a status a vegetarian or vegan filter reads (`adaptable-no-effect`). Holding the cheese changes nothing when the butter keeps the dairy.
+- One error per cause: when one of the rules above already reports a removal (not listed, base, diet-only), `adaptable-no-effect` stays quiet about it.
+- A class only the removable item brings is `adaptable`, never `contains`. When the kitchen holds the item but still cooks the dish on the same grill or in the same fryer, also put the class in `crossContact` ("hold the bacon" on a shared flat-top): without the opt-in the dish reads `adaptable`, and with it the dish reads `crossContact` after the removal. Vegetarian and vegan accept `crossContact` with the notice; allergy presets fail both.
 - After every removal, the rest of the dish must pass vegetarian (or vegan, when what you remove is egg, dairy or honey).
 
 ### `claims`
 
-Double entry. Write the preset ids from `enums.json` → `restrictions` that you believe the typical recipe meets, from your own knowledge of the dish, then let the checker compare. Claims must equal exactly the presets the ingredients pass, no more and no fewer:
+Double entry. Claims list only the presets the dish passes without the user's opt-in to `adaptable`. Write the preset ids from `enums.json` → `restrictions` that you believe the typical recipe meets, from your own knowledge of the dish, then let the checker compare. Claims must equal exactly the presets the ingredients pass, no more and no fewer:
 
 - A claim the ingredients do not support is an error (`claims`): "vegan" with `fish_sauce` listed. Either the claim or the ingredient list is wrong; find out which.
 - A preset the ingredients pass that you did not claim is an error (`claims-unclaimed`). Read it as a question: "the ingredients say this dish has no egg; is that true?" If the typical recipe has egg, you forgot to list it: add it. If it truly has none, add the claim. Never drop an ingredient to make a claim pass, and never leave a claim out to stay careful: the list of ingredients is what keeps people safe, and claims check it.
@@ -257,7 +276,7 @@ The checker validates this file too: the id must be new and snake_case, the clas
  "search": {"term": "breakfast burrito", "alt": ["breakfast burritos"], "fallback": "breakfast"},
  "imageKey": "dish/breakfast-burrito",
  "blurb": "Eggs, bacon, potato and cheese rolled in a flour tortilla",
- "review": {"status": "draft", "allergenReviewer": null, "date": "2026-12-10"}}
+ "review": {"status": "draft", "commit": null, "fingerprint": null, "allergenReview": null, "panel": null}}
 ```
 
 ## Before you hand in
@@ -267,12 +286,93 @@ Your drafts folder holds `<cuisine>.json` and, if needed, `<cuisine>.missing.jso
 1. Check both files together; it must print `0 errors` (replace `thai`; leave out the second path if you have no missing file):
 
    ```
-   python -I "$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue/tools/dish_check.py" "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts/thai.json" "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts/thai.missing.json"
+   python -I "Packages/WSIEKit/Catalogue/tools/dish_check.py" "$DRAFTS/thai.json" "$DRAFTS/thai.missing.json"
    ```
 
 2. Every dish in your allocation is either in your file or named in `neededBy` in your missing file.
 3. Run coverage over the whole drafts folder and note any failing line your cuisine could help with. Most lines fail until every cuisine is in; do not add dishes to fix them, report them. Lines that start with `warning` are for the vocabulary owner and do not fail the run.
 
    ```
-   python -I "$USERPROFILE/Documents/projects/what-should-i-eat-ios/.claude/worktrees/catalogue-foundations/Packages/WSIEKit/Catalogue/tools/dish_check.py" --coverage "$LOCALAPPDATA/Temp/claude/s/736670965750/scratchpad/drafts"
+   python -I "Packages/WSIEKit/Catalogue/tools/dish_check.py" --coverage "$DRAFTS"
    ```
+
+## Review log
+
+Five allergen reviews read the first 419 dishes. Each kind of finding below says whether a check now catches it fully, partly or not at all, and where the reviewer must still look.
+
+| Finding | Example | Caught | By |
+|---|---|---|---|
+| Scratch stock listed where most kitchens use a base | risotto, avgolemono, French onion soup claimed soy_free | Fully | Stock ingredients carry `gluten`, `soy`, `dairy` in their own `mayContain` (rule 5). `NAME_CLASSES` makes every new `*_stock`, `*_bouillon` and `*_broth` carry them. |
+| Asian kitchens' chicken powder (milk, egg) | tom kha gai, wonton soup claimed dairy_free | Partly | `asian_chicken_stock`, and `TWINS` makes every hidden-rule group that accepts `chicken_stock` accept it too. Chicken powder in wok sauces is open (below). |
+| Bouillon rule matched the dish name only | pupusas and yuca frita list `salsa` but the name lacks it | Fully | `salvadoran_salsa` and `latin_bouillon_ingredients` match ingredients. Fresh Mexican taqueria salsa is open (below). |
+| Commercial composite lacks a label class | buns and wafers without soy; `bao_bun` | Partly | `NAME_CLASSES` for buns, rolls, breads, crackers, wafers, stocks and bouillon. Composites with no name pattern (`imitation_crab` alcohol, liver spread soy, `demi_glace`) have no check: cite the label in the ingredient `note`. |
+| Shared fryer not recorded | fried okra, samosa, orange chicken claimed shellfish_free | Partly | `equipment:fryer` asks every dish whose name says a fried word or that lists a fryer ingredient. A fried dish whose name says neither (a plain "plate") is the reviewer's. |
+| Meat or seafood may-contain written as a bare class | `mayContain` pork for lard; shellfish for shrimp in egg rolls | Fully | `may-contain-named`: these classes come only through `sometimes`, so a typed ingredient ("no lard") finds them. |
+| Composite bypassed by listing its parts | yuca con mojo listed olive oil, garlic, orange juice, lime | Partly | `composite`: a name or alias that says a `base` ingredient must list it unless the dish carries all its classes. Composites that are not `base`, or that the name does not say, are the reviewer's. |
+| Recipe varies and a common version was left out | lard in Nashville hot paste, oyster sauce in lomo saltado, pisco | Not at all | `sometimes` records it once found; only a reviewer knows the recipe. Where a pattern repeats, it becomes a hidden rule (`fries_tallow`, `pie_crust` lard, `stew_wine`) or an ingredient's own `mayContain` (`fish_cake` shellfish, `mojo` pork). |
+| Dip plated with the dish left out | soy dipping sauce with scallion pancakes; tzatziki with dolmades and falafel wraps | Not at all | The dips rule ("`ingredients`" above). The swept formats (dumplings, spring rolls, tempura, satay, wraps, fritters) are done; a new dish is the reviewer's. |
+| Sides that come on the plate left out | kofta plate without its rice pilaf; enchilada plates | Not at all | List the default sides, with `adaptable` where allowed. Once the sides are listed, the hidden rules ask about them. |
+| Hidden rule too narrow or too broad | `fries_tallow` missed hash browns; `pie_crust_lard` passed on filling butter; rules forced lard on tamales de elote | Fully, once found | Fixed in `hidden-ingredients.json`; each rule change gets a `hidden:<id>` fixture in the self-test. |
+| Kosher and halal facts the model could not see | wine in kosher dishes, rennet, poultry with fish, a pork fryer for halal | Fully | `enums.json` notices, `excludesTogether` poultry + fish, `crossContact` pork; the self-test checks the pair rule (`kosher_pair_cross`). |
+| A class repeated or in two fields | `mayContain` egg on a dish whose stock carries egg | Fully | The checker rejects a `mayContain` or `crossContact` class the dish already derives (from ingredients, their `mayContain`, `sometimes` or the cuisine), and a class in both fields. |
+| Claims that do not match the ingredients | claims copied from another dish | Fully | `claims` and `claims-unclaimed`; the error names each status, pairs included. |
+| `absentChecked` or `crossContactChecked` that is not true | `beef_flavoring` on French fries | Not at all | Rule 4. No check can test a promise; the reviewer reads every entry. |
+| Alias names a different dish | "boudin balls" (breaded), "harvest bowl" (a chain's bowl), "tonnarelli" (egg pasta) | Not at all | Reviewer only. Hidden rules, sentinels, the fryer rule and the composite check run over aliases, and the coverage run warns when two dishes share a name, but no check knows what an alias means. An alias must name the same plate; if it names a variant with other ingredients, drop it. |
+| Over-blocking | `shellfish` on pan-fried chiles rellenos | Not at all | An extra class is the safe direction. The reviewer removes it with a reason. |
+
+### Fryer decisions with nothing to add
+
+These dishes match the fryer rule and carry `"crossContactChecked": ["fryer"]`:
+
+- `shrimp-tempura`, `tempura-udon`: already carry shellfish, fish (dashi), gluten and egg, every allergy class a tempura fryer adds.
+- `cha-gio`: already carries shellfish, fish, pork, gluten and egg.
+- `steak-frites`, `moules-frites`: a bistro fryer cooks the frites; gluten comes from the fries and egg from the sauce some kitchens plate.
+- `kibbeh`: kibbeh is the meat item in a Middle Eastern fryer; the rest is falafel and pastry, whose gluten the dish carries. These kitchens rarely fry seafood.
+- `soy-milk-and-youtiao`: the breakfast-shop fryer cooks youtiao and other doughs; the dish carries their gluten and egg.
+
+The rule's exceptions cover names that only look fried: "fried rice", "pan fried", "stir fried", fresh spring and summer rolls. Saganaki's alias reads "pan-fried cheese" for that reason.
+
+### Broth label audit
+
+Labels read for the broths and bases. FS is a foodservice product, RT retail. "Snippet, unverified" means only a search-result snippet was read, not the page; the human sample should check those first. Facility-only lines are recorded as nothing (README "Changing these files").
+
+| Id | Result | Sources |
+|---|---|---|
+| `anchovy_broth` | may contain shellfish, soy, gluten, dairy | CJ Dasida Anchovy, RT: shrimp, oyster, mussel, soy, wheat, milk (https://www.ssg.com/item/itemView.ssg?itemId=0000010535321, snippet, unverified; https://www.kurly.com/goods/1002206787). Chungjungone anchovy coin, RT: crustacean (https://dotasia.eu/en/products/chungjungone-single-coin-stock-anchovy-dipori-60g, snippet, unverified). Yuksu Time coin, RT: may contain soy, wheat, shellfish (https://www.weee.com/en/product/Yuksu-Time-Anchovy-Coin-Broth/3014936). |
+| `beef_bone_broth` | may contain soy, gluten, dairy, fish | Minor's Beef Base, FS: soy, wheat (https://www.webstaurantstore.com/documents/nutrition/minors_beef_base-nutrition.pdf). Better Than Bouillon Roasted Beef, RT: milk, soy (https://hannaford.com/groceries/soups-canned-goods/broth-stock-bouillon/better-than-bouillon-premium-roasted-beef-base-8-oz-jar.html). Quoc Viet beef pho base: fish sauce (https://www.glutenfreewatchdog.org/product/quocviet-beef-flavored-pho-base-not-labeled-gf/1052, snippet, unverified). Fish stays a may-contain; a pho dish gets fish from its listed fish sauce. |
+| `pork_bone_broth` | may contain dairy, soy, gluten, sesame | Wakou Creamy Tonkotsu base, FS: milk, wheat, soy, sesame (https://www.wakouusa.com/product/tonkotsu-ramen-soup-base-concentrated-chicken-pork-broth-for-ramen/). Custom Culinary Tonkotsu-Style, FS: milk, soy (https://data.attribytes.com/products/sell_sheet/by_distributor_and_sku/springfield/678212.pdf, snippet, unverified). Nippon Shokken Bansankan, FS: wheat, soy (https://argo.webstaurantstore.com/documents/nutrition/125nip630_ramen_soup_tonkotsu.pdf). Kikkoman Tonkotsu mix, FS: wheat, soy, sesame oil (https://kikkomanusa.com/foodservice/products/kikkoman-tonkotsu-ramen-soup-mix/). Lee Kum Kee pork bone base, FS: wheat, soy, sesame oil (https://usa.lkk.com/foodservices/products/japanese-style-pork-bone-soup-base). This closes the tonkotsu dairy question from the sample audit. |
+| `demi_glace` | gluten and beef; may contain dairy, soy, alcohol (dairy and wine moved from classes) | Minor's Demi-Glace, FS: soy, wheat (https://argo.webstaurantstore.com/documents/nutrition/minors_demi_glace_sauce_concentrate_136_oz.pdf); a Nestlé page adds milk (snippet, unverified). More Than Gourmet Demi-Glace Gold: wheat, red wine (https://chefshop.com/Demi-Glace-Gold-15-oz-P6422.aspx). Makers disagree on milk, so dairy is a may-contain. |
+| `clam_juice` | nothing to add | Cento, RT and FS spec: clams, salt (https://www.cento.com/corp/specs/7079670501.pdf). Bar Harbor lists a shared facility only (snippet, unverified). |
+| `dashi` | nothing to add (already contains dairy) | Ajinomoto Hondashi: lactose (https://world.openfoodfacts.org/product/0071757030251/bonito-soup-stock). |
+| `tomato_bouillon`, `chicken_bouillon`, `beef_bouillon`, `vegetable_bouillon` | nothing to add; each already carries at least what its labels list | Knorr Tomato Bouillon: barley (https://world.openfoodfacts.org/product/0048001219847/tomato-bouillon-with-chicken-flavor-knorr). Minor's Chicken Base, FS: milk, soy (https://www.nestleprofessional.us/node/953, snippet, unverified). Minor's Vegan Vegetable Base, FS: none (https://sellsheets.syndigo.com/food/769dce1d-e356-4b44-8fa0-c7a8e18ad417). |
+| `sinigang_mix`, `naengmyeon_broth`, `fish_cake` | added or extended in this audit | Sources in each ingredient's note. |
+| Ramyeon (Shin Ramyun) | `crossContact` fish, shellfish removed | The label's fish and shellfish line names the factory only, so it records nothing. |
+| Ramyeon (top sellers) | `sometimes` anchovy, squid, mussel; fish_free and shellfish_free dropped | Shin Ramyun standard, US: wheat and soy only (https://world.openfoodfacts.org/product/0031146022861). Shin Ramyun Black, US: anchovy in the soup base (https://us.openfoodfacts.org/product/0031146013531/shin-ramyun-black-packs-nongshim). Neoguri Spicy Seafood: cuttlefish, mussel, clam, anchovy, tuna (https://world.openfoodfacts.org/product/0031146023042/neoguri-spicy-seafood-nongshim-noodles). The facility lines record nothing; the ingredient lists do. |
+
+Not checked: Custom Culinary bases (no sheets found), Kikkoman dashi, the Japanese foodservice tonkotsu makers (Mizkan, Sun Noodle, Shimaya).
+
+### Non-kosher meat decisions
+
+`nonkosher_meat` arrived with the 20th class. Each land animal a US menu shows was decided here; the self-test (`NAME_CLASSES`) holds the names to it.
+
+| Animal | Decision | Basis |
+|---|---|---|
+| Rabbit (`rabbit`) | `nonkosher_meat` added | Leviticus 11:6 names the hare as unclean (it does not have split hooves). Halal under all four Sunni schools (the hadith of Anas, Bukhari 5535, Muslim 1953), so halal still passes. |
+| Camel (`camel`, new) | added with `meat`, `nonkosher_meat` | Somali restaurants in the US serve it (hilib geel), mainly in Minneapolis, from meat imported from Australia through halal butchers (NPR, 2017). Leviticus 11:4 names the camel as unclean. Halal. |
+| Wild boar (`wild_boar`, new) | added with `meat`, `pork` | Cinghiale ragu and sausages on Italian menus. A boar is a pig, so kosher and halal exclude it through `pork`. |
+| Horse | not added | No US plant slaughters horses for human food: Congress keeps barring USDA from paying for the inspections (NPR, 2014; AVMA). When a dish needs it, add `horse` with `meat` and `nonkosher_meat`. Halal is disputed for horse (the Hanafi school calls it disliked), so decide halal then; the safe default is to add a note and hold halal back. |
+| Kangaroo | not added | Rare on US menus. Add with `meat` and `nonkosher_meat` when a dish needs it. |
+| Ostrich, emu | not added | Rare on US menus. Treated as non-kosher birds: the ESV and CSB name the ostrich in Leviticus 11:16 (other versions read owl), and over-blocking is the safe direction. Add with `poultry` and `nonkosher_meat` when a dish needs one; `nonkosher_meat` brings `meat` too, a small over-block, since both are sold as red meat. |
+| Venison, bison, goat, lamb | no change | Kosher species. The meat is kosher only when slaughtered and certified, which the kosher disclosure says. |
+
+The synonyms "game", "game meat" and "wild game" now also name `wild_boar`; "camel", "camel meat", "hare", "boar" and "wild boar" are new. The proteins enum gained `other_meat`, and every question meat group lists it, so a rabbit dish never scores as veggie.
+
+### Open items
+
+An open question never loosens a verdict. A record stays at the stricter of its old and new forms until the evidence named here exists. An item that would only tighten a verdict stays out of the data until then.
+
+- **Mexican taqueria salsa and chicken bouillon.** Fresh salsa is left out of `latin_bouillon_*`. Settled by a US taqueria chain's published ingredient statement, or a foodservice salsa base label, that lists chicken bouillon. Leaving it out is fine on the evidence grade.
+- **Griddle oil and soy.** Diner flat-tops are often oiled with a liquid butter alternative; one (Crisco Professional) lists soy lecithin, another (Whirl) uses sunflower lecithin. Settled by evidence of which product most diners use.
+- **Chicken powder in wok sauces.** Would add dairy and egg to every Chinese wok dish (vegetable lo mein claims dairy_free). US label evidence for the powders used in wok sauces is thin.
+- **Butter or saltfish in steamed callaloo.** Some Jamaican cooks finish it with butter or add saltfish; no menu evidence on how common either is at US restaurants.
+- **Fish and alcohol in naengmyeon broth.** The two packaged broths found (Nongshim: beef, milk, wheat, soy; DaeRim: squid, oyster, shrimp extracts) list neither, so `naengmyeon_broth` does not carry them. Many restaurants make their own broth from beef stock and dongchimi, and no restaurant source for it was found; home recipes mention fish sauce or anchovy stock as stand-ins. Until a restaurant source settles it, the dish keeps the stricter verdict it had: `fish_sauce` in `sometimes` and `alcohol` in `mayContain`, so it claims neither fish_free nor halal.

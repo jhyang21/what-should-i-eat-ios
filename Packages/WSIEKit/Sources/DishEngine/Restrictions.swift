@@ -72,7 +72,7 @@ public struct HardFilter: Sendable {
         return .unmapped(needle: stripped.isEmpty ? n : stripped, notice: "We can't check '\(shown)'. Confirm with the restaurant.")
     }
 
-    init(_ settings: RestrictionSettings, core: CatalogueIndex, customDisclosure: String) {
+    init(_ settings: RestrictionSettings, core: CatalogueIndex) {
         let diet = core.diet
         var presetIds: Set<String> = []
         var unknownPreset = false
@@ -107,6 +107,7 @@ public struct HardFilter: Sendable {
                 customActive = true
             }
         }
+        let customDisclosure = core.vocabulary.customDisclosure
         // Presets in `enums.json` order, so disclosures come out in preset order.
         var rules: [CompiledRule] = []
         var disclosures: [String] = []
@@ -129,7 +130,9 @@ public struct HardFilter: Sendable {
         let template = core.vocabulary.crossContactNotice
         for c in core.vocabulary.allergenClasses {
             let bit = diet.mask([c.id])
-            if bit & crossMask != 0 { cross.append((bit, template.replacingOccurrences(of: "{class}", with: c.label))) }
+            if bit & crossMask != 0 {
+                cross.append((bit, template.replacingOccurrences(of: "{class}", with: c.sentenceLabel)))
+            }
         }
         rules += customRules
         if customActive && !disclosures.contains(customDisclosure) { disclosures.append(customDisclosure) }
@@ -153,7 +156,8 @@ public struct HardFilter: Sendable {
         let p = core.profiles[i]
         for r in rules where !r.passes(p, optIn: optIn) { return false }
         if !excludedIngredients.isEmpty {
-            for ing in core.dishes[i].ingredients where excludedIngredients.contains(ing) { return false }
+            let d = core.dishes[i]
+            for ing in d.ingredients + (d.sometimes ?? []) where excludedIngredients.contains(ing) { return false }
         }
         if !needles.isEmpty {
             let text = core.searchText[i]
@@ -181,7 +185,8 @@ public struct HardFilter: Sendable {
     }
 
     /// Preset notices for dish `i` ("Often made with animal rennet."), then
-    /// one notice per class the dish passes on `crossContact`.
+    /// one notice per class the dish passes on `crossContact`, including a
+    /// class it passes only once an adaptable ingredient is left out.
     func notices(_ i: Int, _ core: CatalogueIndex) -> [String] {
         let p = core.profiles[i]
         let present = p.contains | p.may | p.adapt

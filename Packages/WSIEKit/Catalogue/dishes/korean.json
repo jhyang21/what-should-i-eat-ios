@@ -54,12 +54,13 @@
     "ssamjang",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "tree_nut",
-    "fish",
-    "shellfish",
-    "alcohol"
+   "sometimes": [
+    "oyster_sauce",
+    "fish_sauce",
+    "mirin",
+    "pine_nut"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -79,8 +80,10 @@
    "blurb": "Soy-sesame marinated short ribs grilled and served with lettuce wraps",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -156,8 +159,10 @@
    "blurb": "Pork belly grilled at the table, wrapped in lettuce with garlic and ssamjang",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -212,11 +217,12 @@
     "black_pepper",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish",
-    "alcohol"
+   "sometimes": [
+    "oyster_sauce",
+    "fish_sauce",
+    "mirin"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -237,8 +243,10 @@
    "blurb": "Thin sliced beef in a sweet soy-sesame marinade, griddled with onion",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -298,9 +306,10 @@
     "sugar",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "alcohol"
+   "sometimes": [
+    "mirin"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [
     {
@@ -328,8 +337,10 @@
    "blurb": "Rice topped with seasoned vegetables, beef and a fried egg, mixed with gochujang",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -390,10 +401,12 @@
     "sesame_seed",
     "pickled_radish"
    ],
-   "mayContain": [
-    "dairy",
+   "sometimes": [
     "peanut",
-    "alcohol"
+    "mirin"
+   ],
+   "mayContain": [
+    "dairy"
    ],
    "crossContact": [
     "fish",
@@ -414,8 +427,10 @@
    "blurb": "Twice-fried crackly chicken tossed in a sweet-spicy or soy-garlic glaze",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -479,7 +494,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
     "nut_free"
    ],
@@ -495,8 +509,10 @@
    "blurb": "Fermented kimchi simmered with pork and tofu in a hot red broth",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -564,7 +580,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free"
    ],
    "search": {
@@ -579,8 +594,10 @@
    "blurb": "Bubbling stew of silken tofu, seafood and egg in a spicy broth",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -663,8 +680,10 @@
    "blurb": "Shared hot pot of Spam, sausage, kimchi, noodles and cheese in spicy broth",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -720,9 +739,10 @@
     "vegetable_oil",
     "egg"
    ],
-   "mayContain": [
-    "alcohol"
+   "sometimes": [
+    "mirin"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [
     {
@@ -749,8 +769,10 @@
    "blurb": "Sweet potato noodles stir-fried with beef and vegetables in soy and sesame oil",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -807,9 +829,10 @@
     "sesame_seed",
     "sugar"
    ],
-   "mayContain": [
-    "dairy"
+   "sometimes": [
+    "butter"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -827,8 +850,10 @@
    "blurb": "Rice wok-fried with kimchi and pork, topped with a fried egg",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -887,8 +912,11 @@
     "soy_sauce",
     "salt"
    ],
+   "sometimes": [
+    "naengmyeon_broth",
+    "fish_sauce"
+   ],
    "mayContain": [
-    "fish",
     "alcohol"
    ],
    "crossContact": [],
@@ -901,7 +929,6 @@
     "chili_oil"
    ],
    "claims": [
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -916,8 +943,10 @@
    "blurb": "Chewy chilled noodles in icy tangy beef broth with cucumber, egg and brisket",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -967,10 +996,12 @@
     "garlic",
     "sesame_oil"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish"
+   "sometimes": [
+    "anchovy",
+    "squid",
+    "mussel"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
@@ -1003,8 +1034,10 @@
    "blurb": "Spicy instant-style wheat noodles in red broth with egg and scallion",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1062,14 +1095,14 @@
     "cabbage",
     "sesame_seed"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "dried_shrimp"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free",
     "halal"
    ],
@@ -1085,8 +1118,10 @@
    "blurb": "Chewy rice cakes and fish cakes in a sweet, spicy gochujang sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1143,9 +1178,10 @@
     "soy_sauce",
     "salt"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "imitation_crab"
    ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1165,8 +1201,10 @@
    "blurb": "Seaweed rolls of rice, egg, ham, pickled radish and vegetables",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1252,8 +1290,10 @@
    "blurb": "Crisp-edged pancake full of scallions, shrimp and squid with a soy dipping sauce",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1338,8 +1378,10 @@
    "blurb": "Pan-fried batter pancake with zucchini, carrot and onion and a soy dip",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1423,8 +1465,10 @@
    "blurb": "Pork and beef dumplings with tofu and glass noodles, steamed or pan-fried",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1484,12 +1528,13 @@
    "mayContain": [
     "soy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -1504,8 +1549,10 @@
    "blurb": "Sausage and mozzarella on a stick, battered, breaded, fried and sugared",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1593,8 +1640,10 @@
    "blurb": "Yeasted pancake pan-fried and filled with melting brown sugar, cinnamon and nuts",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   },
   {
@@ -1676,8 +1725,10 @@
    "blurb": "Shaved milk ice with sweet red beans, rice cakes and condensed milk",
    "review": {
     "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
    }
   }
  ]
