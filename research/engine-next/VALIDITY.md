@@ -42,10 +42,12 @@ personas in 18 of 19 batches.
   10 .74, 11 .72, 12 .80, 13 .88, 14 .87, 15 .88, 16 .44, 17 .84, 18 .77,
   19 n/a (opus run dropped).
 - Third votes (haiku), by the frozen rule: batches 19, 16, 4, 5, 9, 6.
-  As of this commit no haiku third vote is accepted: one run failed the
-  method audit (a search tool on its own input file) and the others wrote
-  no output. Until third votes land, batch 19 rests on one sonnet vote and
-  the other five on two votes.
+  Only batch 05's third vote is accepted (haiku agrees with opus at kappa
+  0.70 and with sonnet at 0.34 on its 4 personas). Batch 16's run failed the
+  method audit (a search tool on its own input file); the other four wrote
+  no output, because the judge folders sit outside the agents' writable
+  area. Until those land, batch 19 rests on one sonnet vote and batches 16,
+  4, 9 and 6 on two votes.
 - Self-consistency on aliased repeats only (amendment 2): reported per run
   in the private label report; batch 01 and the control runs are "not
   informative".
@@ -124,6 +126,82 @@ engine's model and loses 5 to 15 on independent users. The bench has not
 yet reproduced the sign on persona truth; it will be cited as a finding
 once a run of such a slate policy shows it on both user kinds. Until then it
 is a warning: do not tune slates against users built from your own kernel.
+
+## 5a. Learning over many sessions (PREREGISTRATION.md section 8)
+
+**Repeat truth is judge opinion, not observed behaviour.** Staples,
+routines and boredom come from two language-model judges reading a
+persona's story. Nobody watched these people eat. So every learning result
+is reported twice, under repeat truth and under memoryless truth (a fresh
+accept draw each session from the grade alone), and a gain that exists only
+under repeat truth is labelled "repeat truth only" in `lives.md`. The
+repeat-last floor is in every learning table, so a learning engine can be
+read against plain repetition.
+
+There is no third vote on repeat ratings: the approved plan has opus and
+sonnet only, and the haiku grading route is blocked (section 2). Repeat
+judges only read their run file and return their answer in their final
+report; they write nothing and run no code. A staple or routine counts only when both judges name it, and a
+persona whose judges disagree (Jaccard below 1/3 on staples or routines, or
+tolerance more than one step apart) has no repeat behaviour. The rating
+report gives the two-judge agreement rates; until the ratings run, the
+habit and variety families do not exist and no learning result is final.
+
+Simplifications: answers to questions do not reflect boredom, only
+acceptance does; the 3:1 guided-to-instant mix and the 1 to 3 day gaps are
+guesses (owner: harness owner; replaced by beta events, section 7).
+
+**The session-key bug (fixed in amendment 4).** Until the fix, a simulated
+user's accept draw for a dish had no session term: a long-lived user who
+took a dish once took it, when shown, every later day. So repeating the
+last accepted dish looked like learning, with staples the truth never
+stated. The fix keys every user draw (accept, answer noise, refine) by
+session after session 0; session 0 keeps its old keys, so no primary result
+moves. A test (`tests/test_lives.py`) checks that a repeat-last engine,
+re-showing the dish a user took last time, sees it taken at that dish's
+accept chance, not every time; it fails under the old key.
+
+The same artefact is in the prototypes' own simulators. In
+`engine-next-bayes` (`bayes/simuser.py`) and `engine-next-policy`
+(`wsie_policy/users.py`) a simulated user accepts a dish when its
+similarity clears a fixed line, with no session term, so it accepts the
+same dish every session. Both prototype reports rest on those simulators,
+so any history or learning gain they report is suspect until it is rerun
+on this bench. `engine-next-personal` (`wsie_personal/simuser.py`) builds
+staples, weekday routines and satiation in by assumption; its +19 points
+for "creatures of habit" and the 3-point cost of the repeat penalty measure
+those assumptions, not people. The coordinator relayed "both prototype
+reports"; this file reads that as bayes and policy, the two whose
+simulators have the bug as such (see the final report).
+
+## 5b. Harness bugs found by its own runs (before any prototype ran)
+
+The session-key bug is in 5a. Found by the first lives smoke run: the engine pipe
+turns lists into tuples, and the answerable check accepted only a list for
+an attribute table, so any prototype question with a table (the stub's own
+opener included) was refused after the pipe and the prototype
+disqualified. No prototype had run on the bench. Fixed, with a test that
+every bank question and the stub's opener pass the check after the pipe.
+
+Found by the first fast-tier run: the slate check disqualified an
+engine that showed fewer than three alternatives while more dishes were
+allowed. Section 2 says "up to three", and the shipping engine itself
+shows fewer when the rest share the primary's family or are too similar
+(`Recommend.swift`, `diverse`). On the real catalogue the baseline did it
+in none of 5,400 first-session users; the permuted-attributes control did
+it in 4 and was disqualified, so its sanity card could not be read. The
+check now allows short slates; a short slate costs any-success and shows
+in the Shown column. A test covers both sides. With the fix, every sanity
+card passes on the fast tier (rerun after the seed change in amendment 5).
+The permuted-attributes arm scores only 0.017 to 0.025 below the baseline,
+depending on answer noise (both CIs exclude zero): under blind-judge truth the
+baseline gains little from the hand-set attribute values. That is a finding
+about the baseline, not a flaw in the card.
+
+Three smaller fixes from the review before the first rating run: lives
+passed `{}` instead of None as the previous opener in a user's first
+session (the baseline ignores it; a prototype might not); the repeat-rating
+key draw failed past 1,000 dishes; some rating files were never closed.
 
 ## 6. Step time on a phone
 

@@ -164,10 +164,10 @@ Answers, in order:
    tap differs from the computed answer, and the neutral share of those
    (`truth/tools/calibrate_answers.py`, `answer_noise.json`). So an
    engine-made question is answered no more reliably, relative to the
-   grades, than a bank question. On the dev truth: flip 0.42, neutral
-   share 0.39.
+   grades, than a bank question. On the dev truth (50 personas, after
+   the split in amendment 5): flip 0.43, neutral share 0.42.
 7. Sensitivity row: the same run with `flip_low`, the share of (persona,
-   bank question) where two judges of one persona tap differently (0.18 on
+   bank question) where two judges of one persona tap differently (0.19 on
    the dev truth). The judges' taps agree with each other more than with
    the grades, so `flip` may overstate noise for picture questions. A
    prototype's gain that relies on its own questions is reported as
@@ -206,8 +206,9 @@ is drawn and before any engine runs a life.
 
 ### 8.1 Lives
 
-A life is one persona over `LIFE_SESSIONS` = 60 sessions with the same truth
-(10 sessions past 50, so the 51+ bucket has data).
+A life is one persona over `LIFE_SESSIONS` = 100 sessions with the same
+truth, so the 51+ bucket holds 50 sessions (the claims under test are about
+the long run). Run time allows it: see 8.6.
 - Mode: each session is guided with probability 0.75 and instant otherwise
   (3 to 1), a keyed draw per (life, session). Assumption, owner: harness
   owner; removed when beta events (VALIDITY.md) give the real share.
@@ -256,8 +257,21 @@ separately (same panel rules and method audit as section L; prompt in
   (D = 1, 3, 7, 14), would it take it again: no, probably not, probably,
   yes (0, 1/3, 2/3, 1).
 
-Pooling: a staple or routine counts when both judges name it; tolerance is
-the mean of the two. In a life, the accept chance of a dish is its grade's
+Pooling: a staple or routine counts only when both judges name it;
+tolerance is the mean of the two. Agreement is reported per persona as the
+Jaccard index of the two judges' staple sets and of their routine sets
+(both empty counts as 1), and as the share of personas whose tolerances are
+within one step at every D. A persona with low agreement has no repeat
+behaviour (memoryless, tolerance 1, no staples or routines, in neither
+repeat family): staple Jaccard below 1/3, or routine Jaccard below 1/3, or
+tolerances more than one step apart at any D. There is no third vote (the
+haiku write route is blocked; VALIDITY.md). The prompt and the pooling code
+(`truth/tools/repeat_truth.py`) are frozen by the hashes in the amendment
+4 entry before the first rating run. The ratings are judge opinion about a
+persona, not observed behaviour (VALIDITY.md).
+
+Answers to questions do not change with boredom; only acceptance does (a
+stated simplification). In a life, the accept chance of a dish is its grade's
 chance times the tolerance for the time since this user last accepted it
 (the largest D not above that time; 1 if never accepted or under D = 1;
 staples always 1). A routine dish on its weekday is treated as grade 3.
@@ -267,6 +281,11 @@ D = 7 of 1/3 or less. A family with fewer than 8 personas is reported as
 too small and not tested.
 
 ### 8.4 Measures
+
+Every learning result is reported twice: under repeat truth (8.3) and under
+memoryless truth (no repeat file; habit and variety do not run). A gain that
+exists only under repeat truth is labelled "repeat truth only": it rests on
+judge opinion about repetition.
 
 Per life family and pooled (families weighted equally), for every arm:
 - slate hit (section 2's success) in guided sessions, by session bucket
@@ -280,16 +299,22 @@ Per life family and pooled (families weighted equally), for every arm:
   the baseline port's in the same sessions; the section 3 gate (at most 10)
   applies to every Python arm here too, as amendment 3 states.
 
-Arms: the baseline, a second baseline with another engine seed salt (A/A,
-for the harm null), prior-only, a repeat-last floor (shows the user's last
-accepted dish first, then the prior; it shows what plain repetition earns
-under the repeat truth), clairvoyant, and the prototypes.
+Arms: the baseline, an A/A copy of the baseline (the same engine and
+lives, with another salt for every user draw: accept, answer noise, skip,
+refine; another engine seed alone would give a near-deterministic baseline
+no chance harm, and void the H1 correction), prior-only, a repeat-last
+floor (shows the dish this user last accepted first, then the popularity
+order; it shows what plain repetition earns under each truth; in every
+learning table), clairvoyant, and the prototypes.
 
-### 8.5 Do-no-harm guardrails (proposed; need the coordinator's approval before any life run)
+### 8.5 Do-no-harm guardrails (approved by the coordinator, with the A/A correction)
 
-- **H1, late harm.** A life is harmed when its guided slate hit over
-  sessions 21+ is lower than the baseline's on the same life by 0.10 or more
-  (3 of about 30 guided sessions). The harmed share is compared with the A/A
+- **H1, late harm.** A life is harmed when its expected guided slate hit
+  over sessions 21+ is lower than the baseline's on the same life by 0.10 or
+  more. The expected hit of a session is 1 minus the product, over the first
+  slate's dishes, of (1 minus the accept chance): the same draws an engine
+  faces, without the coin flips, so a life is not called harmed by luck
+  alone. The harmed share is compared with the A/A
   harmed share (baseline against its reseeded copy), which measures how
   often noise alone harms a life. Pass: in every life family, the upper 95%
   bound of (harmed share minus A/A harmed share) is at most 0.05.
@@ -302,11 +327,19 @@ under the repeat truth), clairvoyant, and the prototypes.
 
 "Learns better than the baseline" needs: a positive pooled paired difference
 in buckets 21-50 and 51+, Holm-adjusted one-sided p below 0.05 in each; H1
-and H2 pass; under both answer-noise rates; with habit and variety in the
-run. Anything less is described, not claimed. Tiers: fast, 20 lives per
-family in 3 worlds; full, 300 lives per family in 10 worlds (60 sessions
-each; an estimated 1 to 2 hours per arm on 15 cores at the baseline port's
-measured 50 ms a session).
+and H2 pass; under both truths (memoryless and repeat), with habit and
+variety in the repeat run; at answer noise `flip`. `flip_low` runs at the
+fast tier as a sensitivity row, not as a condition (a second full run per
+prototype would double the cost below). Anything less is described, not
+claimed. Tiers: fast, 10 lives per family in 3 worlds (direction only);
+full, 150 lives per family in 10 worlds, 100 sessions each: about 0.9
+million sessions per arm and truth. At the baseline port's measured 50 ms
+a session that is about 1 hour on 15 cores per baseline-like arm; at the
+roughly 0.7 s a session the Python prototypes should take (about 100 ms a
+step as their reports state, about 7 steps; not yet measured here), about 12 hours per
+prototype and truth. If that is too slow, the fallback is 60 sessions with
+the last bucket renamed 41+, recorded as a further amendment before any
+full life run.
 The `long_lived` family in section 2 still counts its first session only; its
 learning-lift columns are replaced by this section.
 
@@ -430,3 +463,64 @@ without the catalogue's attributes.
     latency ratio gate for Python arms in late sessions;
   - every user draw is now keyed by session number after session 0 (accept,
     answer noise, refine); session 0 keys are unchanged.
+- 2026-12-10, amendment 4 settled after the coordinator's review (H1 and H2
+  approved with the A/A correction; repeat ratings approved at about 1M
+  judge tokens over 19 runs). No prototype has run a life and no rating run
+  has happened; the harness ran baseline, A/A and floor lives on the dev
+  truth to test itself.
+  Changes to section 8:
+  - lives run 100 sessions, not 60 (run time allows it; cost in 8.6);
+  - H1 uses the expected slate hit, and the A/A arm reuses the baseline with
+    another user-draw salt, not another engine seed (reason in 8.4);
+  - every learning result is reported under both truths; a gain only under
+    repeat truth is labelled; the repeat-last floor is in every table and
+    falls back to popularity order, not the prior;
+  - repeat pooling needs both judges; low agreement means none; there is no
+    third vote;
+  - the full life tier runs at `flip`; `flip_low` is a fast-tier
+    sensitivity row;
+  - answers do not change with boredom (stated simplification);
+  - a repeat judge only reads its run file and returns its answer as the
+    last JSON block of its final report; any other tool fails the method
+    audit (`REPEAT_TOOLS` in `audit_judge.py`). The grading judges' route
+    (writing a file outside the session's worktree with a shell) was
+    refused by the session's permission checks, so it is not used;
+  - the 72 graded personas go in 8 batches of 9: 16 runs, inside the
+    approved 19; the two ungraded personas (amendment 5) are not rated.
+  Frozen before the first rating run, SHA-256 of the files as committed:
+  REPEAT_HASHES
+- 2026-12-10, amendment 5: the dev/test split and the label set as it
+  stands. No prototype has run on the bench.
+  - Split (`truth/tools/split_truth.py`): within each persona kind, personas
+    ordered by SHA-256 of `engine-next-split/` and the id; the first third
+    (rounded) go to the test set. 50 dev personas (`truth/`), 24 test
+    (private folder). The four control personas stay open and ungraded.
+  - Before the split, the harness's own test runs (baseline, floors,
+    ceilings, broken arms, A/A lives) used all 74 personas. No engine was
+    tuned on them; the answer noise is now measured on each set alone
+    (dev: flip 0.43, flip_low 0.19).
+  - The label set as it stands: opus and sonnet on batches 00-18; batch 19
+    (two personas, one in each set) has no accepted run (opus dropped after
+    two audit failures; sonnet below the self-consistency floor, its one
+    rerun not yet run). The population skips a persona with no grades, so
+    49 dev and 23 test personas are in use. haiku third votes exist for
+    batches 00, 05 and 16 (00 was a trial run); the rest of the six planned
+    are not run, as the grading write route is blocked. Every result says
+    which judges it rests on.
+  - The slate check now matches section 2 ("up to three alternatives"): the
+    shipping engine shows fewer when the rest share the primary's family or
+    are too similar, and the old check disqualified a control arm for it
+    (VALIDITY.md section 5b).
+  - The final run (`heldout/run_final.py`) uses the test truth, the full
+    tier at run.py's default noise, all three time models for first
+    sessions (section 4, item 4) and the middle one for lives, and a random
+    held-out seed kept in the private folder. It accepts only engines, jobs
+    and the output folder.
+  - One seed now drives every draw of a run: the world id carries it, so
+    every user draw (keyed by the world id) and the persona order (which
+    used the fixed seed 7) change with it. Before, a second seed changed
+    only the world settings, and the held-out run would have reused the dev
+    run's user draws. Dev numbers moved once with this change; no prototype
+    had run. The leaderboard records the seed's SHA-256.
+  - Engines are now also blocked from the whole private folder (labels,
+    key maps, the seed), not only the test truth inside it.

@@ -13,6 +13,9 @@ import numpy as np
 
 BOOTSTRAP_REPS = 2000   # 2,000 resamples: percentile CI endpoints stable to about 0.1 point at n >= 1,000
 CI_LEVEL = 0.95
+ALPHA = 0.05            # sections 3, 4 and 8.5: one-sided tests, Holm-adjusted p below this
+STEP_RATIO_GATE = 10.0  # section 3 (amendment 3): p95 step time at most 10x the baseline port's; 8.4 applies it
+                        # to sessions 51+ of a life
 
 
 def weighted_kappa(a, b, k=4):
@@ -70,6 +73,60 @@ def paired_bootstrap(a, b, seed=0, reps=BOOTSTRAP_REPS):
     centred = m - d.mean()
     p = float(min(1.0, (np.abs(centred) >= abs(d.mean())).mean() + 1.0 / reps))
     return {"diff": float(d.mean()), "lo": float(lo), "hi": float(hi), "p": p, "n": int(len(d))}
+
+
+def pair(a, b):
+    """Row indices of a and b for the units (column "key") both arms saw, in the same order."""
+    _, ia, ib = np.intersect1d(a["key"].astype(str), b["key"].astype(str), return_indices=True)
+    return ia, ib
+
+
+def p95_ms(steps):
+    """p95 of step times given in seconds, in milliseconds."""
+    return float(np.percentile(steps, 95) * 1000) if len(steps) else float("nan")
+
+
+BOOT_CHUNK = 200        # resamples drawn at once; keeps memory flat at 10,000 users per stratum
+
+
+def stratified_ratio_bootstrap(a_num, b_num, strata, a_den=None, b_den=None, seed=0, reps=BOOTSTRAP_REPS):
+    """Paired difference of sum(num)/sum(den) between two arms, computed per
+    stratum and averaged with equal stratum weights (PREREGISTRATION section 2:
+    families weighted equally). Units are resampled inside each stratum; a unit
+    is one user, so its a and b values move together. Missing (nan) units drop
+    out. With den None the ratio is a plain mean. Returns (point, draws)."""
+    a_num, b_num = np.asarray(a_num, float), np.asarray(b_num, float)
+    a_den = np.ones_like(a_num) if a_den is None else np.asarray(a_den, float)
+    b_den = np.ones_like(b_num) if b_den is None else np.asarray(b_den, float)
+    strata = np.asarray(strata)
+    rng = np.random.default_rng(seed)
+    points, draws = [], []
+    for s in sorted(set(strata.tolist())):
+        ok = (strata == s) & np.isfinite(a_num) & np.isfinite(b_num)
+        na, nb, da, db = a_num[ok], b_num[ok], a_den[ok], b_den[ok]
+        if len(na) == 0 or da.sum() == 0 or db.sum() == 0:
+            continue
+        points.append(na.sum() / da.sum() - nb.sum() / db.sum())
+        d = np.empty(reps)
+        for lo in range(0, reps, BOOT_CHUNK):
+            idx = rng.integers(0, len(na), size=(min(BOOT_CHUNK, reps - lo), len(na)))
+            with np.errstate(invalid="ignore", divide="ignore"):
+                d[lo:lo + len(idx)] = na[idx].sum(1) / da[idx].sum(1) - nb[idx].sum(1) / db[idx].sum(1)
+        draws.append(d)
+    if not points:
+        return float("nan"), np.full(reps, np.nan)
+    return float(np.mean(points)), np.nanmean(np.vstack(draws), axis=0)
+
+
+def one_sided_p(draws, margin, higher_is_better=True):
+    """Bootstrap p for 'the difference is above the margin' (or below, when
+    lower is better). Add-one so p is never 0."""
+    d = np.asarray(draws, float)
+    d = d[np.isfinite(d)]
+    if len(d) == 0:
+        return float("nan")
+    bad = (d <= margin) if higher_is_better else (d >= margin)
+    return float(min(1.0, (bad.sum() + 1) / (len(d) + 1)))
 
 
 def holm(pvalues):

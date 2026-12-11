@@ -7,8 +7,18 @@ Prototype authors read this branch and work on their own branches.
 Status: interface v1, the stub, the baseline port (proven identical to the
 Swift engine, `parity/README.md`), the engine host, the user model, the
 floors and ceilings, and the answer and time rules (PREREGISTRATION.md
-section 7) are in. Metrics, the runner, the leaderboard and the scaling
-catalogues land in later commits. Read VALIDITY.md before trusting a number.
+section 7), the runner with its leaderboard and scaling catalogues, and
+the learning metrics (lives, section 8) are in. Read VALIDITY.md before
+trusting a number.
+
+Run (from this folder):
+
+    python -I -B run.py --truth <truth dir> --tier fast --engine mine=path/to/engine.py
+    python -I -B run.py --lives --truth <truth dir> --tier fast --engine mine=path/to/engine.py
+
+The first writes `summary.json` and `leaderboard.md` (first sessions,
+section 2 to 5); the second writes `lives_summary.json` and `lives.md`
+(learning, section 8). Output goes to a temp folder unless `--out` is given.
 
 ## Layout
 
@@ -27,6 +37,11 @@ catalogues land in later commits. Read VALIDITY.md before trusting a number.
 | `bench/users.py`, `bench/population.py` | Simulated users (truth view only) and the user families. |
 | `bench/protocol.py` | One session: questions, slate, refinement, time, exposure, gates. |
 | `bench/agents.py` | Floors and ceilings that appear in every table. |
+| `bench/stats.py` | Paired, family-stratified bootstrap and Holm. |
+| `bench/lives.py`, `bench/life_stats.py` | Lives: one persona over 100 sessions; learning metrics and H1/H2. |
+| `bench/scaling.py` | Synthetic 1,000 and 2,500 dish catalogues for the step-time gate. |
+| `run.py` | The one command: every arm, paired seeds, sanity cards, leaderboard. |
+| `truth/tools/` | Judge runs, method audit, repeat ratings (`repeat_truth.py`). |
 | `VALIDITY.md` | What the simulation cannot tell you, and the real-people plan. |
 | `data/catalogue/` | Snapshot of `Packages/WSIEKit/Catalogue`; source commit in `data/SOURCE.json`. |
 | `heldout/` | **Off-limits to prototype authors.** Do not open, import or tune on it. |
@@ -56,8 +71,11 @@ blob = session.close()                 # optional bytes (<= 64 KiB), returned as
 - `context.mode == "instant"`: the first step must be a Recommendation.
 - `context.history` is this user's event log (oldest first), as the app would
   store it. Learning engines read it, or keep their own state in `user_state`.
-- A Recommendation is one primary `Pick(dish_id, reason)` and three
-  alternatives (fewer only when fewer dishes are allowed).
+- A Recommendation is one primary `Pick(dish_id, reason)` and up to three
+  distinct alternatives. Fewer is allowed (the shipping engine sometimes
+  shows fewer: it skips dishes in the primary's family or too like a dish
+  already on the slate), but each missing
+  alternative is a lost chance at any-success.
 - Determinism: same context and answers, same steps. Seed from `context.seed`.
 
 ### Questions are the engine's own
@@ -89,7 +107,7 @@ gate. In short:
 - Bank questions shown with bank options (all or a subset) get the
   persona's own tap from its judge. Any other question, and every
   `dish_pick`, gets a computed answer plus stated noise measured from the
-  bank (`answer_noise.json`; flip 0.42 on the dev truth, with a 0.18
+  bank (`answer_noise.json`; flip 0.43 on the dev truth, with a 0.19
   sensitivity row). `dish_pick`: the best-graded shown dish if it is graded
   2 or more, else "none".
 - A dish picked in a picture question counts only if it is on the final
@@ -123,8 +141,10 @@ gate. In short:
    times (VALIDITY.md).
 3. **Acceptable is defined by the user model**, never by the engine, and is
    never passed to the engine.
-4. **Held-out user parameters and seeds** live in `heldout/`, read only by
-   `heldout/run_final.py` (lead and harness owner).
+4. **Held out:** a third of the personas per kind (24 of 74; the split rule
+   is in `truth/README.md`), their grades, and the world seed. They live in a
+   private folder outside the repo, read only by `heldout/run_final.py`
+   (lead and harness owner). Dev runs use `truth/` and the dev seed.
 5. **Statistics:** paired seeds across engines, bootstrap intervals,
    Holm correction across the metric family, and variance from user-model
    parameters reported apart from sampling noise.

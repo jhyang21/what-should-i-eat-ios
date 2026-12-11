@@ -124,7 +124,7 @@ class Pick:
 @dataclass(frozen=True)
 class Recommendation:
     primary: Pick
-    alternatives: tuple        # Pick x 3 (fewer only when `allowed` is smaller)
+    alternatives: tuple        # up to 3 Picks; fewer costs any-success but is allowed
     notices: tuple = ()        # free text the app would show (diet notices); not scored
 
 

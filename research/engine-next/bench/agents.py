@@ -91,9 +91,31 @@ class PopularityEngine:
     def __init__(self, catalogue):
         self.pop = {d["id"]: d["popularity"] for d in catalogue.dishes}
 
+    def ranked(self, c):
+        return sorted(c.allowed, key=lambda d: (-self.pop[d], d))
+
     def start(self, ctx):
-        return _FixedSession(ctx, lambda c: sorted(c.allowed, key=lambda d: (-self.pop[d], d)),
-                             "Popular everywhere")
+        return _FixedSession(ctx, self.ranked, "Popular everywhere")
+
+
+class RepeatLastEngine(PopularityEngine):
+    """Learning floor (PREREGISTRATION 8.4): the dish this user last accepted,
+    if allowed, then the popularity order. It shows what plain repetition
+    earns under each truth; under memoryless truth it earns only what picking
+    a dish the user once liked is worth."""
+    name = "floor:repeat_last"
+
+    def start(self, ctx):
+        last = next((e.dish_id for e in reversed(ctx.history) if e.type == "accepted"), None)
+
+        def rank(c):
+            order = self.ranked(c)
+            return ([last] + [d for d in order if d != last]) if last in c.allowed else order
+        return _FixedSession(ctx, rank, "You had this last time")
+
+
+def make_repeat_last(catalogue):
+    return RepeatLastEngine(catalogue)
 
 
 def make_random(catalogue):
@@ -375,7 +397,8 @@ def make_permuted(catalogue):
 # ---------------------------------------------------------------- ceilings
 
 class ClairvoyantEngine:
-    """Sees the user's grades. Not an engine; a ceiling for the first slate."""
+    """Sees the user's accept chances (grades, and boredom under repeat truth).
+    Not an engine; a ceiling for the first slate."""
     name = "ceiling:clairvoyant"
     sees_user = True
 
@@ -384,7 +407,7 @@ class ClairvoyantEngine:
 
     def start_for(self, ctx, user):
         def rank(c):
-            return sorted(c.allowed, key=lambda d: (-user.grades.get(d, 0), keyed(c.seed, "cv", d)))
+            return sorted(c.allowed, key=lambda d: (-user.accept_chance(d), keyed(c.seed, "cv", d)))
         return _FixedSession(ctx, rank, "You will like this")
 
 
@@ -476,5 +499,6 @@ class _OracleSession(_FixedSession):
 FLOORS = {"floor:random": make_random, "floor:popularity": make_popularity,
           "floor:prior_only": make_prior_only, "floor:random_questions": make_random_questions,
           "floor:prior_eight_random": make_prior_eight_random, "floor:prior_eight_top": make_prior_eight_top}
+LIFE_FLOORS = {"floor:prior_only": make_prior_only, "floor:repeat_last": make_repeat_last}   # PREREGISTRATION 8.4
 BROKEN = {"broken:inverted_answers": make_inverted, "broken:random_primary": make_random_primary,
           "broken:max_questions": make_padded, "broken:permuted_attributes": make_permuted}

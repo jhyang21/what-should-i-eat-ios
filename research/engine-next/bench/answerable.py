@@ -49,7 +49,7 @@ def check_expr(expr, catalogue_ids=None, ingredient_ids=None):
         raise Unanswerable(f"match has {len(leaves)} leaves; at most {MAX_LEAVES}")
     for n in leaves:
         if "attr" in n:
-            if not isinstance(n.get("table"), list) or not all(0 <= float(x) <= 1 for x in n["table"]):
+            if not isinstance(n.get("table"), (list, tuple)) or not all(0 <= float(x) <= 1 for x in n["table"]):
                 raise Unanswerable("attr table must be numbers in [0, 1]")
         elif "in" in n:
             if n["in"] not in IN_FIELDS:

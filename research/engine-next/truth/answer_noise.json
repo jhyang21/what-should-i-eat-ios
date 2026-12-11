@@ -1,0 +1,8 @@
+{
+ "cross_judge_pairs": 2058,
+ "flip": 0.4311391223155929,
+ "flip_low": 0.18561710398445092,
+ "neutral_share": 0.4179750947482404,
+ "note": "flip = share of (judge, persona, bank question) where the stated tap differs from the tap the grades imply; neutral_share = share of those where the stated tap is neutral; flip_low = share of (persona, bank question) where two judges tap differently (sensitivity row)",
+ "pairs": 4284
+}

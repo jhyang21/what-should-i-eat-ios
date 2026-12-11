@@ -10,7 +10,10 @@ A run passes only if:
    course or blurb, or uses regular expressions or lower-casing. Grades
    must be key lists the judge chose while reading; a script may only write
    them out. (A script that prints items for reading is allowed.)
-The result goes to PRIVATE_DIR/labels/audit/RUN.json. `collect` accepts no
+3. For a repeat rating (intake.py --repeat), the agent used no tool but
+   Read; its answer comes from its final report (`handback_json`).
+The result goes to PRIVATE_DIR/labels/audit/RUN.json; this command line
+audits grading runs only, so audit repeat runs through intake.py --repeat. `collect` accepts no
 run without a passing audit. Rule frozen in PREREGISTRATION.md section L.
 """
 import json
@@ -23,6 +26,15 @@ UNIX_PATH = re.compile(r"(?<![\w.:/\\])/(?:[a-z]|tmp|Users|home|mnt)/[^\s\"'<>|;
 ITEM_FIELDS = re.compile(r"""\[\s*['"](name|aliases|cuisine|course|blurb)['"]\s*\]|\.get\(\s*['"](name|aliases|cuisine|course|blurb)['"]""")
 RULE_TOOLS = re.compile(r"\bimport re\b|\bre\.(search|match|compile|findall|sub)\b|\.lower\(|\.casefold\(|-match\b|-like\b")
 WRITES_GRADES = re.compile(r"""['"]grades['"]""")
+# Repeat ratings (PREREGISTRATION 8.3): the same rule, for scripts that write
+# staples, routines or tolerance, and the persona story counts as a field.
+# With REPEAT_TOOLS below no script can run, so this is a second check only.
+REPEAT_WRITES = re.compile(r"""['"](staples|routines|tolerance)['"]""")
+REPEAT_FIELDS = re.compile(ITEM_FIELDS.pattern.replace("blurb", "blurb|story"))
+# A repeat judge only reads its run file and returns its answer in its final
+# report (repeat_prompt.md), so any other tool fails the run.
+REPEAT_TOOLS = frozenset({"Read"})
+FENCED_JSON = re.compile(r"```json\s*(\{.*?\})\s*```", re.S | re.I)
 SEARCH_TOOLS = {"Glob", "Grep", "LS"}
 SHELL_LISTING = re.compile(r"(^|[;&|\s])(ls|dir|find|tree|Get-ChildItem|gci|rg|grep|Select-String)\b")
 EXE_OK = re.compile(r"python(\.exe)?$|\.venv[\\/]", re.I)
@@ -44,7 +56,9 @@ def _strings(x):
 
 
 def tool_calls(transcript):
-    for line in open(transcript, encoding="utf-8"):
+    with open(transcript, encoding="utf-8") as f:
+        lines = f.readlines()
+    for line in lines:
         r = json.loads(line)
         m = r.get("message")
         if isinstance(m, dict) and isinstance(m.get("content"), list):
@@ -53,7 +67,27 @@ def tool_calls(transcript):
                     yield c["name"], c.get("input", {})
 
 
-def audit(transcript, judge_dir, also=()):
+def handback_message(transcript):
+    """The agent's final report, or "" if it sent none."""
+    msgs = [inp.get("message", "") for name, inp in tool_calls(transcript) if name == "SubagentHandback"]
+    return msgs[-1] if msgs else ""
+
+
+def handback_json(transcript):
+    """The last ```json block of the agent's final report, parsed, or None.
+    A report that says "Could not decide" gives None: the judge said it could
+    not finish well, so its answer is not used."""
+    msg = handback_message(transcript)
+    blocks = FENCED_JSON.findall(msg)
+    if not blocks or "could not decide" in msg.casefold():
+        return None
+    try:
+        return json.loads(blocks[-1])
+    except ValueError:
+        return None
+
+
+def audit(transcript, judge_dir, also=(), writes=WRITES_GRADES, fields=ITEM_FIELDS, only_tools=None):
     allowed = [_norm(judge_dir)] + [_norm(a) for a in also]
     why = []
     n = 0
@@ -61,6 +95,8 @@ def audit(transcript, judge_dir, also=()):
         n += 1
         if name in ("SubagentHandback", "ToolSearch"):
             continue
+        if only_tools is not None and name not in only_tools:
+            why.append(f"call {n}: tool {name} is not allowed in this run")
         if name in SEARCH_TOOLS:
             why.append(f"call {n}: search tool {name}")
         flat = "\n".join(_strings(inp))
@@ -74,7 +110,7 @@ def audit(transcript, judge_dir, also=()):
         if name in ("Bash", "PowerShell") and SHELL_LISTING.search(inp.get("command", "")) and \
                 not any(a in _norm(inp.get("command", "")) for a in allowed):
             why.append(f"call {n}: listing command outside the judge folder")
-        if WRITES_GRADES.search(code) and (ITEM_FIELDS.search(code) or RULE_TOOLS.search(code)):
+        if writes.search(code) and (fields.search(code) or RULE_TOOLS.search(code)):
             why.append(f"call {n}: a script that writes grades reads dish fields or matches text")
     return {"pass": not why, "why": why, "tool_calls": n}
 

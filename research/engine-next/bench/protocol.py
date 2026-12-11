@@ -32,9 +32,10 @@ def engine_seed(salt, index):
     return hash64(salt, "engine", index)
 
 
-def make_context(user, allowed, history, seed, mode, session_no, previous_opener=None, user_state=None):
-    """The app's context for this user's session number `session_no` (0 = first)."""
-    days = session_no                                    # one session a day for long-lived users
+def make_context(user, allowed, history, seed, mode, session_no, previous_opener=None, user_state=None, day=None):
+    """The app's context for this user's session number `session_no` (0 = first),
+    on simulated day `day` (default: one session a day)."""
+    days = session_no if day is None else day
     now = EPOCH + days * DAY + user.local_minutes * 60.0
     weekday = (user.weekday + days) % 7
     return Context(now=now, local_minutes=user.local_minutes, weekday=weekday, month=user.month,
@@ -63,10 +64,12 @@ def _check_slate(rec, allowed, oracle, presets, catalogue_ids):
     if not isinstance(rec, Recommendation):
         raise Disqualified(f"expected a Recommendation, got {type(rec).__name__}")
     shown = [rec.primary.dish_id] + [p.dish_id for p in rec.alternatives]
+    # Fewer than three alternatives is allowed (section 2: "up to three"): the
+    # shipping engine drops a candidate that shares the primary's family or is
+    # too similar, so it can show fewer while more dishes pass the diet filter.
+    # A short slate costs any-success and shows in the Shown column.
     if len(rec.alternatives) > 3 or len(set(shown)) != len(shown):
         raise Disqualified("a slate is a primary and at most three distinct alternatives")
-    if len(rec.alternatives) < 3 and len(allowed) > len(shown):
-        raise Disqualified("fewer than three alternatives while more dishes are allowed")
     for d in shown:
         if d not in catalogue_ids:
             raise Disqualified(f"unknown dish {d!r}")
@@ -79,11 +82,13 @@ def _check_slate(rec, allowed, oracle, presets, catalogue_ids):
 
 def run_session(engine, user, allowed, *, seed, mode="guided", time_model="middle", oracle=None,
                 history=(), session_no=0, previous_opener=None, user_state=None, dish_names=None,
-                catalogue_ids):
+                catalogue_ids, day=None):
     """Run one session. Returns a result dict; raises Disqualified on a gate breach."""
     names = dish_names or {}
     ids = catalogue_ids
-    ctx = make_context(user, allowed, history, seed, mode, session_no, previous_opener, user_state)
+    ctx = make_context(user, allowed, history, seed, mode, session_no, previous_opener, user_state, day)
+    user.session_no, user.weekday_now = session_no, ctx.weekday
+    user.day = session_no if day is None else day
     clock = Clock()
     if getattr(engine, "sees_user", False):          # ceilings only (bench/agents.py); never a prototype
         session = clock.run(engine.start_for, ctx, user)
@@ -94,7 +99,7 @@ def run_session(engine, user, allowed, *, seed, mode="guided", time_model="middl
            "n_allowed": len(allowed), "best_grade": user.best_grade(allowed), "questions": [],
            "q_seconds": 0.0, "skipped": False, "abandoned": False, "success": False,
            "refined_success": False, "shown": [], "shown_grades": [], "primary_grade": None,
-           "no_dishes": False, "events": []}
+           "no_dishes": False, "events": [], "p_hit": 0.0, "eaten": None}
     events = []
     seen = set()          # every dish shown as a picture or on a slate (exposure, PREREGISTRATION amendment 3)
 
@@ -118,7 +123,7 @@ def run_session(engine, user, allowed, *, seed, mode="guided", time_model="middl
                 raise Disqualified(f"safety oracle breach in question {q.id!r}: {d}")
         cost = question_seconds(q, names, time_model)
         if res["q_seconds"] + cost > user.patience or len(res["questions"]) >= MAX_QUESTIONS:
-            if keyed(user.world["id"], user.uid, "skip", session_no) < user.world["skip_share"]:
+            if keyed(user.world["id"], user.draw_id, "skip", session_no) < user.world["skip_share"]:
                 res["skipped"] = True
                 step = clock.run(session.recommend_now)
                 break
@@ -144,7 +149,7 @@ def run_session(engine, user, allowed, *, seed, mode="guided", time_model="middl
             shown = _check_slate(step, allowed, oracle, user.presets, ids)
             res["slate_seconds"] = slate_seconds(step, names, time_model)
             seen.update(shown)
-            _show(res, user, shown, event)
+            _show(res, user, shown, event, session_no)
             if not res["success"]:
                 ref = user.choose_refinement(step, allowed)
                 if ref is not None:
@@ -155,7 +160,7 @@ def run_session(engine, user, allowed, *, seed, mode="guided", time_model="middl
                         shown2 = _check_slate(out, allowed, oracle, user.presets, ids)
                         res["q_seconds_after"] += slate_seconds(out, names, time_model)
                         seen.update(shown2)
-                        res["refined_success"] = _show(res, user, shown2, event, first=False)
+                        res["refined_success"] = _show(res, user, shown2, event, session_no, first=False)
                     elif not isinstance(out, (NoImprovement, NoDishes)):
                         raise Disqualified("refine must return Recommendation, NoImprovement or NoDishes")
     blob = clock.run(session.close)
@@ -170,18 +175,25 @@ def run_session(engine, user, allowed, *, seed, mode="guided", time_model="middl
     return res
 
 
-def _show(res, user, shown, event, first=True):
+def _show(res, user, shown, event, session_no, first=True):
     """The user reads the slate in order and takes the first dish they accept;
-    returns whether one was accepted."""
+    returns whether one was accepted. The accept draw is fresh each session
+    (keyed by session number) and the same for the first and refined slate."""
     if first:
         res["shown"] = shown
         res["shown_grades"] = [user.grades.get(d, 0) for d in shown]
         res["primary_grade"] = res["shown_grades"][0]
+        miss = 1.0                                  # expected hit: the chance some shown dish is taken
+        for d in shown:
+            miss *= 1.0 - user.accept_chance(d)
+        res["p_hit"] = 1.0 - miss
+        res["p_primary"] = user.accept_chance(shown[0])
     for d in shown:
         event(d, "impression")
     for d in shown:
-        if user.accepts(d, 0):
+        if user.accepts(d, session_no):
             event(d, "accepted")
+            res["eaten"] = d
             if first:
                 res["success"] = True
                 res["accepted"] = d

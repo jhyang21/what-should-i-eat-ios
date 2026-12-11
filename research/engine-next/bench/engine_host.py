@@ -87,7 +87,8 @@ class RemoteEngine:
                                      text=True, encoding="utf-8", bufsize=1)
         hello = self.request(None)
         self.name = hello["name"]
-        self.last_seconds = hello["t"]
+        self.last_seconds = hello["t"]            # build time until the first start
+        self.build_bytes = hello["mem"]
 
     def request(self, msg):
         if msg is not None:
@@ -120,6 +121,7 @@ def _child(module_path, catalogue_dir, dishes_file, blocked):
     import importlib.util
     import time
     import traceback
+    import tracemalloc
     sys.path.insert(0, ROOT)
     proto = sys.stdout
     sys.stdout = sys.stderr
@@ -144,16 +146,19 @@ def _child(module_path, catalogue_dir, dishes_file, blocked):
     spec = importlib.util.spec_from_file_location("engine_under_test", module_path)
     mod = importlib.util.module_from_spec(spec)
     sys.addaudithook(hook)
+    tracemalloc.start()
     t = time.perf_counter()
     spec.loader.exec_module(mod)
     engine = mod.make_engine(cat)
     dt = time.perf_counter() - t
+    mem = tracemalloc.get_traced_memory()[1]          # peak Python heap while building the engine
+    tracemalloc.stop()
 
     def send(obj):
         proto.write(json.dumps(obj) + "\n")
         proto.flush()
 
-    send({"name": getattr(engine, "name", os.path.basename(module_path)), "t": dt})
+    send({"name": getattr(engine, "name", os.path.basename(module_path)), "t": dt, "mem": mem})
     sessions = {}
     for line in sys.stdin:
         msg = json.loads(line)

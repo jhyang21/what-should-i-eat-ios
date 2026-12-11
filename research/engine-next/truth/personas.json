@@ -1,0 +1,2024 @@
+{
+ "author_note": "Written by an independent rater from the menu view only (name, aliases, cuisine, course, blurb); no engine data, attributes or dish files were read. 'acceptable' means the person would be glad to be offered the dish at that moment, not merely tolerate it. Diet personas were judged from name and blurb only and are not an allergen check; items whose blurb makes a conflict plain (dashi, pita, butter, cream, nuts, tahini, za'atar) were left out. Meal personas list mostly mains, with sides, drinks or desserts only where the story makes them a natural pick (snacking, tapas, dim sum, brunch, heat, dessert).",
+ "personas": [
+  {
+   "acceptable": [
+    "pho-bo",
+    "pho-ga",
+    "vegetable-pho",
+    "bun-bo-hue"
+   ],
+   "best": [
+    "pho-bo",
+    "pho-ga"
+   ],
+   "diet": [],
+   "id": "p02",
+   "kind": "craving",
+   "local_time": "12:15",
+   "month": 11,
+   "story": "An office worker on a gray November Tuesday has been thinking about a bowl of pho all morning and wants it for lunch.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "yes",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "yes",
+    "spicy": "any"
+   },
+   "weekday": "Tue"
+  },
+  {
+   "acceptable": [
+    "pupusa-frijol-queso",
+    "platanos-fritos",
+    "tamales-de-elote",
+    "casamiento"
+   ],
+   "best": [
+    "pupusa-frijol-queso",
+    "platanos-fritos"
+   ],
+   "diet": [
+    "vegetarian"
+   ],
+   "id": "p03",
+   "kind": "craving",
+   "local_time": "11:30",
+   "month": 4,
+   "story": "A vegetarian who grew up near a Salvadoran pupuseria wants bean and cheese pupusas for Sunday lunch.",
+   "wants": {
+    "cheap": "yes",
+    "comfort": "yes",
+    "familiar": "yes",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "any",
+    "spicy": "no"
+   },
+   "weekday": "Sun"
+  },
+  {
+   "acceptable": [
+    "lomo-saltado",
+    "pollo-a-la-brasa",
+    "aji-de-gallina",
+    "anticuchos"
+   ],
+   "best": [
+    "lomo-saltado",
+    "pollo-a-la-brasa"
+   ],
+   "diet": [],
+   "id": "p04",
+   "kind": "craving",
+   "local_time": "20:00",
+   "month": 8,
+   "story": "Back from a trip to Lima, she wants lomo saltado again on Friday night, or something close to it from the same kitchen.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Fri"
+  },
+  {
+   "acceptable": [
+    "beef-noodle-soup",
+    "lu-rou-fan",
+    "pho-bo",
+    "bun-bo-hue"
+   ],
+   "best": [
+    "beef-noodle-soup"
+   ],
+   "diet": [],
+   "id": "p06",
+   "kind": "craving",
+   "local_time": "13:00",
+   "month": 1,
+   "story": "On a cold January Sunday he wants a big bowl of beef noodle soup like the one his mom made in Taipei.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "yes",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Sun"
+  },
+  {
+   "acceptable": [
+    "cuban-sandwich",
+    "lechon-asado",
+    "ropa-vieja"
+   ],
+   "best": [
+    "cuban-sandwich",
+    "lechon-asado"
+   ],
+   "diet": [],
+   "id": "p07",
+   "kind": "craving",
+   "local_time": "13:00",
+   "month": 3,
+   "story": "A Miami transplant in March wants a real pressed Cuban sandwich for lunch, or the roast pork that goes in it.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "yes",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "yes",
+    "spicy": "no"
+   },
+   "weekday": "Thu"
+  },
+  {
+   "acceptable": [
+    "crawfish-boil",
+    "crawfish-etouffee",
+    "gumbo",
+    "boudin",
+    "shrimp-po-boy"
+   ],
+   "best": [
+    "crawfish-boil",
+    "crawfish-etouffee"
+   ],
+   "diet": [],
+   "id": "p10",
+   "kind": "craving",
+   "local_time": "16:00",
+   "month": 5,
+   "story": "It is crawfish season in May and a Louisiana native wants a spicy boil with corn and sausage this afternoon.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "yes"
+   },
+   "weekday": "Sat"
+  },
+  {
+   "acceptable": [
+    "patatas-bravas",
+    "pan-con-tomate",
+    "pimientos-de-padron",
+    "tortilla-espanola",
+    "gambas-al-ajillo",
+    "sangria"
+   ],
+   "best": [
+    "gambas-al-ajillo",
+    "patatas-bravas",
+    "pimientos-de-padron"
+   ],
+   "diet": [
+    "dairy_free"
+   ],
+   "id": "p11",
+   "kind": "craving",
+   "local_time": "21:00",
+   "month": 9,
+   "story": "She wants a Friday tapas night with small plates and a glass of something, and she avoids dairy.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "no",
+    "spicy": "any"
+   },
+   "weekday": "Fri"
+  },
+  {
+   "acceptable": [
+    "korean-fried-chicken",
+    "popcorn-chicken",
+    "karaage",
+    "buffalo-wings",
+    "fish-sauce-wings"
+   ],
+   "best": [
+    "korean-fried-chicken",
+    "popcorn-chicken"
+   ],
+   "diet": [],
+   "id": "p13",
+   "kind": "craving",
+   "local_time": "23:30",
+   "month": 11,
+   "story": "Friends back from a bar at 11:30 on a November Friday want crackly Korean fried chicken.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Fri"
+  },
+  {
+   "acceptable": [
+    "jerk-chicken",
+    "curry-goat",
+    "oxtail-stew",
+    "rice-and-peas",
+    "festival",
+    "jamaican-beef-patty",
+    "escovitch-fish"
+   ],
+   "best": [
+    "jerk-chicken",
+    "oxtail-stew",
+    "curry-goat"
+   ],
+   "diet": [
+    "halal"
+   ],
+   "id": "p14",
+   "kind": "craving",
+   "local_time": "14:00",
+   "month": 7,
+   "story": "A Muslim Jamaican-American misses the jerk chicken from last summer's block party and wants Caribbean food for a July Sunday lunch.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "yes"
+   },
+   "weekday": "Sun"
+  },
+  {
+   "acceptable": [
+    "palak-paneer",
+    "malai-kofta",
+    "dal-makhani",
+    "vegetable-korma",
+    "garlic-naan",
+    "chana-masala"
+   ],
+   "best": [
+    "palak-paneer",
+    "malai-kofta",
+    "dal-makhani"
+   ],
+   "diet": [
+    "vegetarian"
+   ],
+   "id": "p15",
+   "kind": "craving",
+   "local_time": "19:00",
+   "month": 12,
+   "story": "A vegetarian on a December Wednesday wants a creamy paneer curry with naan.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Wed"
+  },
+  {
+   "acceptable": [
+    "tonkotsu-ramen",
+    "spicy-miso-ramen",
+    "pho-bo",
+    "pho-ga",
+    "beef-noodle-soup",
+    "tempura-udon",
+    "french-onion-soup",
+    "avgolemono-soup",
+    "clam-chowder",
+    "kimchi-jjigae",
+    "sundubu-jjigae",
+    "tom-kha-gai",
+    "minestrone",
+    "lentil-soup",
+    "pozole-rojo",
+    "grilled-cheese-tomato-soup",
+    "khao-soi",
+    "wonton-soup",
+    "bun-bo-hue",
+    "gumbo"
+   ],
+   "best": [
+    "tonkotsu-ramen",
+    "pho-bo",
+    "french-onion-soup"
+   ],
+   "diet": [],
+   "id": "p17",
+   "kind": "mood",
+   "local_time": "18:30",
+   "month": 1,
+   "story": "Cold rain on a January Monday evening; she got soaked walking home and wants a hot bowl of soup.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Mon"
+  },
+  {
+   "acceptable": [
+    "shave-ice",
+    "mango-shaved-snow",
+    "patbingsu",
+    "halo-halo",
+    "che-ba-mau",
+    "gelato",
+    "agua-fresca",
+    "mochi-ice-cream",
+    "fruit-cup-chile-lime",
+    "boba-milk-tea",
+    "fruit-tea-boba",
+    "thai-iced-tea",
+    "lemonade",
+    "brazilian-lemonade",
+    "horchata",
+    "vietnamese-iced-coffee",
+    "cold-brew",
+    "mango-lassi"
+   ],
+   "best": [
+    "shave-ice",
+    "mango-shaved-snow",
+    "patbingsu"
+   ],
+   "diet": [],
+   "id": "p18",
+   "kind": "mood",
+   "local_time": "15:00",
+   "month": 8,
+   "story": "It is 98 degrees on an August Saturday afternoon and he wants something icy, not a meal.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "no",
+    "light": "yes",
+    "quick": "yes",
+    "spicy": "no"
+   },
+   "weekday": "Sat"
+  },
+  {
+   "acceptable": [
+    "chilaquiles",
+    "menudo",
+    "breakfast-burrito",
+    "bacon-egg-and-cheese",
+    "biscuits-and-gravy",
+    "huevos-rancheros",
+    "loco-moco",
+    "hash-browns",
+    "home-fries",
+    "pho-bo",
+    "ramyeon",
+    "potato-egg-breakfast-taco",
+    "pozole-rojo",
+    "cheeseburger",
+    "chicken-and-waffles",
+    "kimchi-fried-rice"
+   ],
+   "best": [
+    "chilaquiles",
+    "breakfast-burrito",
+    "menudo"
+   ],
+   "diet": [],
+   "id": "p19",
+   "kind": "mood",
+   "local_time": "11:30",
+   "month": 10,
+   "story": "Hungover on an October Sunday after a wedding, she wants greasy, salty, eggy food to fix her.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "yes",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Sun"
+  },
+  {
+   "acceptable": [
+    "poke-bowl",
+    "goi-cuon",
+    "bun-thit-nuong",
+    "quinoa-grain-bowl",
+    "tabbouleh",
+    "fattoush",
+    "larb",
+    "papaya-salad",
+    "ceviche",
+    "sashimi-platter",
+    "salmon-nigiri",
+    "smashed-cucumber-salad",
+    "seaweed-salad",
+    "vegetable-pho",
+    "pho-ga",
+    "naengmyeon"
+   ],
+   "best": [
+    "poke-bowl",
+    "bun-thit-nuong",
+    "goi-cuon"
+   ],
+   "diet": [
+    "dairy_free"
+   ],
+   "id": "p20",
+   "kind": "mood",
+   "local_time": "12:30",
+   "month": 4,
+   "story": "After a weekend of pizza and burgers, on an April Monday he wants a fresh, clean lunch, and he avoids dairy.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "no",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "yes",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Mon"
+  },
+  {
+   "acceptable": [
+    "moussaka",
+    "lasagna",
+    "pastitsio",
+    "eggplant-parmesan",
+    "chicken-parmesan",
+    "mac-and-cheese",
+    "osso-buco",
+    "french-onion-soup"
+   ],
+   "best": [
+    "moussaka",
+    "lasagna",
+    "pastitsio"
+   ],
+   "diet": [],
+   "id": "p21",
+   "kind": "mood",
+   "local_time": "18:00",
+   "month": 10,
+   "story": "The first cool Sunday in October; she wants something baked and cheesy that fills the house with smell.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "no"
+   },
+   "weekday": "Sun"
+  },
+  {
+   "acceptable": [
+    "bacon-egg-and-cheese",
+    "breakfast-burrito",
+    "potato-egg-breakfast-taco",
+    "oatmeal",
+    "bagel-cream-cheese",
+    "croissant",
+    "soy-milk-and-youtiao",
+    "dan-bing",
+    "masala-chai",
+    "cappuccino"
+   ],
+   "best": [
+    "bacon-egg-and-cheese",
+    "breakfast-burrito",
+    "oatmeal"
+   ],
+   "diet": [],
+   "id": "p23",
+   "kind": "mood",
+   "local_time": "06:45",
+   "month": 2,
+   "story": "6:45 a.m. on a freezing February Tuesday before the commute; she wants something warm she can grab.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "yes",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "yes",
+    "spicy": "no"
+   },
+   "weekday": "Tue"
+  },
+  {
+   "acceptable": [
+    "grilled-octopus",
+    "lamb-chops",
+    "chicken-souvlaki-plate",
+    "grilled-branzino",
+    "mixed-grill",
+    "lamb-kofta",
+    "shish-tawook",
+    "carne-asada-tacos",
+    "galbi",
+    "yakitori",
+    "picanha",
+    "huli-huli-chicken",
+    "crying-tiger",
+    "elote",
+    "aperol-spritz",
+    "margarita",
+    "sangria",
+    "caipirinha",
+    "mojito"
+   ],
+   "best": [
+    "grilled-octopus",
+    "lamb-chops",
+    "grilled-branzino"
+   ],
+   "diet": [],
+   "id": "p26",
+   "kind": "mood",
+   "local_time": "19:00",
+   "month": 7,
+   "story": "A warm July evening on a patio after a day at the beach; she wants grilled food and a cold drink.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "yes",
+    "quick": "no",
+    "spicy": "any"
+   },
+   "weekday": "Fri"
+  },
+  {
+   "acceptable": [
+    "xiao-long-bao",
+    "har-gow",
+    "char-siu-bao",
+    "pork-potstickers",
+    "egg-tarts",
+    "vegetable-dumplings",
+    "scallion-pancake",
+    "sesame-balls",
+    "wonton-soup",
+    "pork-century-egg-congee"
+   ],
+   "best": [
+    "xiao-long-bao",
+    "har-gow",
+    "char-siu-bao"
+   ],
+   "diet": [],
+   "id": "p28",
+   "kind": "mood",
+   "local_time": "13:30",
+   "month": 11,
+   "story": "A rainy November Sunday afternoon; he wants a lazy dim sum spread with tea.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "any",
+    "spicy": "no"
+   },
+   "weekday": "Sun"
+  },
+  {
+   "acceptable": [
+    "chicken-souvlaki-plate",
+    "pollo-a-la-brasa",
+    "tandoori-chicken",
+    "shish-tawook",
+    "quinoa-grain-bowl",
+    "grilled-branzino",
+    "chicken-and-rice-platter",
+    "lamb-kofta",
+    "grilled-octopus",
+    "larb",
+    "greek-salad"
+   ],
+   "best": [
+    "chicken-souvlaki-plate",
+    "pollo-a-la-brasa",
+    "tandoori-chicken"
+   ],
+   "diet": [
+    "soy_free"
+   ],
+   "id": "p29",
+   "kind": "mood",
+   "local_time": "18:00",
+   "month": 1,
+   "story": "Right after a January gym session (new year's goals), she wants lean protein and nothing greasy; she avoids soy.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "no",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "yes",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Mon"
+  },
+  {
+   "acceptable": [
+    "papaya-salad",
+    "larb",
+    "ceviche",
+    "tom-yum-soup",
+    "crying-tiger",
+    "pad-krapow",
+    "drunken-noodles",
+    "smashed-cucumber-salad",
+    "naengmyeon"
+   ],
+   "best": [
+    "papaya-salad",
+    "larb",
+    "ceviche"
+   ],
+   "diet": [],
+   "id": "p30",
+   "kind": "mood",
+   "local_time": "20:00",
+   "month": 8,
+   "story": "A sticky, humid August evening has killed his appetite; he wants something sour and spicy to wake it up.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "no",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "yes",
+    "quick": "any",
+    "spicy": "yes"
+   },
+   "weekday": "Thu"
+  },
+  {
+   "acceptable": [
+    "vegetable-combination",
+    "misir-wat",
+    "shiro",
+    "gomen",
+    "chana-masala",
+    "aloo-gobi",
+    "baingan-bharta",
+    "falafel-wrap",
+    "hummus",
+    "baba-ghanoush",
+    "mujaddara",
+    "tabbouleh",
+    "fattoush",
+    "ful-medames",
+    "lentil-soup",
+    "buddhas-delight",
+    "vegetable-pho",
+    "lemongrass-tofu",
+    "tofu-scramble",
+    "quinoa-grain-bowl",
+    "avocado-roll",
+    "spicy-garlic-edamame",
+    "smashed-cucumber-salad",
+    "vegetable-spring-rolls",
+    "ratatouille",
+    "casamiento",
+    "rice-and-peas",
+    "doubles",
+    "spaghetti-aglio-e-olio",
+    "tostones"
+   ],
+   "best": [
+    "vegetable-combination",
+    "falafel-wrap",
+    "chana-masala"
+   ],
+   "diet": [
+    "vegan"
+   ],
+   "id": "p33",
+   "kind": "constraint",
+   "local_time": "12:30",
+   "month": 3,
+   "story": "A vegan on a March Wednesday wants a filling lunch; any cuisine is fine as long as it is plant-based.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Wed"
+  },
+  {
+   "acceptable": [
+    "pho-bo",
+    "pho-ga",
+    "vegetable-pho",
+    "bun-thit-nuong",
+    "goi-cuon",
+    "com-tam",
+    "larb",
+    "papaya-salad",
+    "crying-tiger",
+    "tom-yum-soup",
+    "carne-asada-tacos",
+    "carnitas-tacos",
+    "tacos-al-pastor",
+    "ceviche",
+    "pollo-a-la-brasa",
+    "tandoori-chicken",
+    "chana-masala",
+    "chicken-biryani",
+    "idli-sambar",
+    "masala-dosa",
+    "paella",
+    "grilled-branzino",
+    "grilled-octopus",
+    "lamb-chops",
+    "ribeye-steak",
+    "smoked-brisket",
+    "picanha",
+    "feijoada",
+    "moqueca",
+    "jerk-chicken",
+    "lechon-asado",
+    "ropa-vieja",
+    "pupusa-revuelta",
+    "sashimi-platter"
+   ],
+   "best": [
+    "pollo-a-la-brasa",
+    "carne-asada-tacos",
+    "pho-bo"
+   ],
+   "diet": [
+    "gluten_free"
+   ],
+   "id": "p34",
+   "kind": "constraint",
+   "local_time": "19:00",
+   "month": 10,
+   "story": "Someone with celiac disease wants a proper dinner out on an October Thursday; anything without wheat is fine.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Thu"
+  },
+  {
+   "acceptable": [
+    "chicken-and-rice-platter",
+    "banh-mi-thit",
+    "bean-and-cheese-burrito",
+    "cheese-quesadilla",
+    "ramyeon",
+    "spam-musubi",
+    "pupusa-frijol-queso",
+    "pupusa-revuelta",
+    "doubles",
+    "jamaican-beef-patty",
+    "falafel-wrap",
+    "chicken-shawarma-wrap",
+    "tofu-banh-mi",
+    "vegetable-fried-rice",
+    "chicken-lo-mein",
+    "carnitas-tacos",
+    "tacos-al-pastor",
+    "carne-asada-tacos",
+    "gyro",
+    "lu-rou-fan",
+    "gyudon",
+    "mujaddara",
+    "red-beans-and-rice",
+    "kimbap",
+    "salmon-onigiri",
+    "pork-tamales",
+    "pepperoni-pizza",
+    "margherita-pizza",
+    "cheeseburger",
+    "potato-egg-breakfast-taco"
+   ],
+   "best": [
+    "chicken-and-rice-platter",
+    "banh-mi-thit",
+    "bean-and-cheese-burrito"
+   ],
+   "diet": [],
+   "id": "p35",
+   "kind": "constraint",
+   "local_time": "20:30",
+   "month": 4,
+   "story": "A college student has about ten dollars for dinner on an April Tuesday and will eat almost anything that fills him up.",
+   "wants": {
+    "cheap": "yes",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "no",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Tue"
+  },
+  {
+   "acceptable": [
+    "banh-mi-thit",
+    "tofu-banh-mi",
+    "chicken-shawarma-wrap",
+    "falafel-wrap",
+    "gyro",
+    "cuban-sandwich",
+    "salmon-onigiri",
+    "kimbap",
+    "spam-musubi",
+    "california-roll",
+    "spicy-tuna-roll",
+    "avocado-roll",
+    "bagel-cream-cheese",
+    "bacon-egg-and-cheese",
+    "bean-and-cheese-burrito",
+    "carne-asada-burrito",
+    "pepperoni-pizza",
+    "margherita-pizza",
+    "cheeseburger",
+    "pulled-pork-sandwich",
+    "philly-cheesesteak",
+    "chicken-caesar-salad",
+    "greek-salad",
+    "poke-bowl",
+    "jamaican-beef-patty",
+    "char-siu-bao"
+   ],
+   "best": [
+    "banh-mi-thit",
+    "chicken-shawarma-wrap",
+    "poke-bowl"
+   ],
+   "diet": [],
+   "id": "p37",
+   "kind": "constraint",
+   "local_time": "12:05",
+   "month": 11,
+   "story": "He has a fifteen-minute lunch break on a November Monday and will eat at his desk; it has to be ready fast and eaten fast.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "yes",
+    "spicy": "any"
+   },
+   "weekday": "Mon"
+  },
+  {
+   "acceptable": [
+    "cheeseburger",
+    "pepperoni-pizza",
+    "margherita-pizza",
+    "chicken-parmesan",
+    "spaghetti-and-meatballs",
+    "mac-and-cheese",
+    "southern-fried-chicken",
+    "chicken-caesar-salad",
+    "grilled-cheese-tomato-soup",
+    "fettuccine-alfredo",
+    "lasagna",
+    "ribeye-steak",
+    "philly-cheesesteak",
+    "bbq-ribs",
+    "pulled-pork-sandwich",
+    "cheese-quesadilla",
+    "chicken-teriyaki",
+    "orange-chicken",
+    "chicken-lo-mein",
+    "beef-and-broccoli",
+    "chicken-fried-steak"
+   ],
+   "best": [
+    "cheeseburger",
+    "chicken-parmesan",
+    "ribeye-steak"
+   ],
+   "diet": [],
+   "id": "p38",
+   "kind": "constraint",
+   "local_time": "19:30",
+   "month": 5,
+   "story": "A picky eater on a May business trip only wants food he already knows from home, nothing spicy or strange.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "yes",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "no"
+   },
+   "weekday": "Thu"
+  },
+  {
+   "acceptable": [
+    "shakshuka",
+    "falafel-wrap",
+    "grilled-branzino",
+    "hummus",
+    "greek-salad",
+    "tabbouleh",
+    "baba-ghanoush",
+    "lentil-soup",
+    "mujaddara",
+    "lamb-kofta",
+    "margherita-pizza",
+    "eggplant-parmesan",
+    "mushroom-risotto",
+    "ratatouille",
+    "minestrone",
+    "spinach-cheese-omelette",
+    "avocado-toast",
+    "salmon-nigiri",
+    "avocado-roll"
+   ],
+   "best": [
+    "shakshuka",
+    "falafel-wrap",
+    "grilled-branzino"
+   ],
+   "diet": [
+    "kosher"
+   ],
+   "id": "p40",
+   "kind": "constraint",
+   "local_time": "19:00",
+   "month": 3,
+   "story": "She keeps kosher and is eating out on a March Wednesday; no pork, no shellfish, no meat with cheese, otherwise anything.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Wed"
+  },
+  {
+   "acceptable": [
+    "poke-bowl",
+    "pho-ga",
+    "greek-salad",
+    "chicken-souvlaki-plate",
+    "sashimi-platter",
+    "salmon-nigiri",
+    "vegetable-pho",
+    "goi-cuon",
+    "larb",
+    "papaya-salad",
+    "tom-yum-soup",
+    "miso-soup",
+    "seaweed-salad",
+    "edamame",
+    "tabbouleh",
+    "lentil-soup",
+    "minestrone",
+    "quinoa-grain-bowl",
+    "ceviche",
+    "grilled-branzino",
+    "tandoori-chicken",
+    "shish-tawook",
+    "yakitori",
+    "smashed-cucumber-salad",
+    "avgolemono-soup",
+    "buddhas-delight"
+   ],
+   "best": [
+    "poke-bowl",
+    "pho-ga",
+    "greek-salad"
+   ],
+   "diet": [],
+   "id": "p41",
+   "kind": "constraint",
+   "local_time": "12:30",
+   "month": 2,
+   "story": "On a February calorie budget, he wants a light lunch under about 600 calories; cuisine does not matter.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "yes",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Tue"
+  },
+  {
+   "acceptable": [
+    "green-curry",
+    "bulgogi",
+    "carnitas-tacos",
+    "pho-bo",
+    "bun-thit-nuong",
+    "com-tam",
+    "carne-asada-tacos",
+    "tacos-al-pastor",
+    "ceviche",
+    "larb",
+    "pad-krapow",
+    "drunken-noodles",
+    "pad-see-ew",
+    "pad-thai",
+    "red-curry",
+    "massaman-curry",
+    "khao-soi",
+    "jerk-chicken",
+    "galbi",
+    "bibimbap",
+    "japchae",
+    "sashimi-platter",
+    "poke-bowl",
+    "yakitori",
+    "chicken-adobo",
+    "sinigang",
+    "pollo-a-la-brasa",
+    "lomo-saltado",
+    "moqueca",
+    "paella",
+    "falafel-wrap"
+   ],
+   "best": [
+    "green-curry",
+    "bulgogi",
+    "carnitas-tacos"
+   ],
+   "diet": [
+    "dairy_free"
+   ],
+   "id": "p42",
+   "kind": "constraint",
+   "local_time": "19:00",
+   "month": 8,
+   "story": "She is allergic to milk and wants a Saturday dinner in August; any dish with no butter, cream or cheese is fine.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Sat"
+  },
+  {
+   "acceptable": [
+    "lomo-saltado",
+    "chicken-tikka-masala",
+    "galbi",
+    "butter-chicken",
+    "chicken-biryani",
+    "bulgogi",
+    "chicken-katsu",
+    "chicken-teriyaki",
+    "yakitori",
+    "carne-asada-tacos",
+    "carnitas-tacos",
+    "cheeseburger",
+    "spaghetti-and-meatballs",
+    "lasagna",
+    "chicken-parmesan",
+    "chicken-souvlaki-plate",
+    "gyro",
+    "chicken-shawarma-wrap",
+    "pollo-a-la-brasa",
+    "ropa-vieja",
+    "lechon-asado",
+    "jerk-chicken",
+    "chicken-adobo",
+    "smoked-brisket",
+    "orange-chicken",
+    "huli-huli-chicken"
+   ],
+   "best": [
+    "lomo-saltado",
+    "chicken-tikka-masala",
+    "galbi"
+   ],
+   "diet": [
+    "fish_free",
+    "shellfish_free"
+   ],
+   "id": "p43",
+   "kind": "constraint",
+   "local_time": "18:30",
+   "month": 4,
+   "story": "He is allergic to fish and shellfish and wants Sunday dinner in April; meat and vegetable dishes from anywhere are fine.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Sun"
+  },
+  {
+   "acceptable": [
+    "ribeye-steak",
+    "picanha",
+    "larb",
+    "smoked-brisket",
+    "lamb-chops",
+    "grilled-branzino",
+    "grilled-octopus",
+    "sashimi-platter",
+    "tandoori-chicken",
+    "shish-tawook",
+    "yakitori",
+    "galbi",
+    "samgyeopsal",
+    "crying-tiger",
+    "buffalo-wings",
+    "chicken-caesar-salad",
+    "greek-salad",
+    "spinach-cheese-omelette",
+    "gambas-al-ajillo",
+    "mixed-grill",
+    "grilled-halloumi",
+    "shaking-beef"
+   ],
+   "best": [
+    "ribeye-steak",
+    "picanha",
+    "larb"
+   ],
+   "diet": [],
+   "id": "p46",
+   "kind": "constraint",
+   "local_time": "19:00",
+   "month": 5,
+   "story": "On a low-carb diet, he wants a Friday dinner in May built around meat or fish, no rice, bread or pasta needed.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Fri"
+  },
+  {
+   "acceptable": [
+    "palak-paneer",
+    "masala-dosa",
+    "cheese-enchiladas",
+    "aloo-gobi",
+    "chana-masala",
+    "dal-makhani",
+    "baingan-bharta",
+    "vegetable-korma",
+    "jeera-rice",
+    "idli-sambar",
+    "ratatouille",
+    "mushroom-risotto",
+    "caprese-salad",
+    "greek-salad",
+    "tortilla-espanola",
+    "patatas-bravas",
+    "pimientos-de-padron",
+    "refried-beans",
+    "elote",
+    "guacamole-and-chips",
+    "huevos-rancheros",
+    "platanos-fritos",
+    "casamiento",
+    "pupusa-frijol-queso",
+    "tamales-de-elote",
+    "rice-and-peas",
+    "grilled-halloumi",
+    "spinach-cheese-omelette"
+   ],
+   "best": [
+    "palak-paneer",
+    "masala-dosa",
+    "cheese-enchiladas"
+   ],
+   "diet": [
+    "vegetarian",
+    "gluten_free"
+   ],
+   "id": "p48",
+   "kind": "constraint",
+   "local_time": "19:30",
+   "month": 11,
+   "story": "A vegetarian who also eats gluten-free wants a November Saturday dinner; anything meatless and wheat-free is fine.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Sat"
+  },
+  {
+   "acceptable": [
+    "shakshuka",
+    "eggs-benedict",
+    "chilaquiles",
+    "buttermilk-pancakes",
+    "french-toast",
+    "avocado-toast",
+    "huevos-rancheros",
+    "croque-madame",
+    "quiche-lorraine",
+    "breakfast-burrito",
+    "spinach-cheese-omelette",
+    "biscuits-and-gravy",
+    "chicken-and-waffles",
+    "tortilla-espanola",
+    "acai-bowl",
+    "shrimp-and-grits",
+    "croissant",
+    "pain-au-chocolat",
+    "mimosa",
+    "cappuccino"
+   ],
+   "best": [
+    "shakshuka",
+    "eggs-benedict",
+    "chilaquiles"
+   ],
+   "diet": [],
+   "id": "p49",
+   "kind": "open",
+   "local_time": "09:00",
+   "month": 3,
+   "story": "A couple at a Saturday brunch spot in March, no plan, open to whatever looks good.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "no",
+    "spicy": "any"
+   },
+   "weekday": "Sat"
+  },
+  {
+   "acceptable": [
+    "masala-dosa",
+    "mushroom-risotto",
+    "vegetable-combination",
+    "dal-makhani",
+    "chana-masala",
+    "palak-paneer",
+    "misir-wat",
+    "falafel-wrap",
+    "eggplant-parmesan",
+    "margherita-pizza",
+    "pad-thai",
+    "vegetable-pho",
+    "tofu-banh-mi",
+    "lemongrass-tofu",
+    "buddhas-delight",
+    "cheese-enchiladas",
+    "chiles-rellenos",
+    "vegetable-fajitas",
+    "shakshuka",
+    "malai-kofta",
+    "vegetable-korma",
+    "ratatouille",
+    "quinoa-grain-bowl",
+    "pupusa-frijol-queso",
+    "gigantes",
+    "spanakopita",
+    "penne-alla-vodka",
+    "cacio-e-pepe"
+   ],
+   "best": [
+    "masala-dosa",
+    "mushroom-risotto",
+    "vegetable-combination"
+   ],
+   "diet": [
+    "vegetarian"
+   ],
+   "id": "p50",
+   "kind": "open",
+   "local_time": "19:00",
+   "month": 10,
+   "story": "A vegetarian on an October Wednesday night has no idea what to eat and is open to any cuisine.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Wed"
+  },
+  {
+   "acceptable": [
+    "khao-soi",
+    "panang-curry",
+    "pad-see-ew",
+    "pad-thai",
+    "drunken-noodles",
+    "green-curry",
+    "red-curry",
+    "massaman-curry",
+    "tom-kha-gai",
+    "tom-yum-soup",
+    "pineapple-fried-rice",
+    "thai-fried-rice",
+    "pad-krapow",
+    "chicken-satay",
+    "crispy-whole-fish",
+    "larb",
+    "papaya-salad",
+    "mango-sticky-rice",
+    "thai-iced-tea"
+   ],
+   "best": [
+    "khao-soi",
+    "panang-curry",
+    "pad-see-ew"
+   ],
+   "diet": [],
+   "id": "p51",
+   "kind": "open",
+   "local_time": "18:00",
+   "month": 8,
+   "story": "A family of five sits down at a Thai restaurant on an August Sunday; the parent will order whatever the kitchen does well.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Sun"
+  },
+  {
+   "acceptable": [
+    "galbi",
+    "samgyeopsal",
+    "budae-jjigae",
+    "bulgogi",
+    "bibimbap",
+    "kimchi-jjigae",
+    "sundubu-jjigae",
+    "japchae",
+    "haemul-pajeon",
+    "tteokbokki",
+    "korean-fried-chicken",
+    "mandu",
+    "kimchi-fried-rice",
+    "yachaejeon"
+   ],
+   "best": [
+    "galbi",
+    "samgyeopsal",
+    "budae-jjigae"
+   ],
+   "diet": [],
+   "id": "p52",
+   "kind": "open",
+   "local_time": "19:30",
+   "month": 11,
+   "story": "Friends meet for Korean food on a November Friday night; one of them is happy with anything on the table.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "no",
+    "spicy": "any"
+   },
+   "weekday": "Fri"
+  },
+  {
+   "acceptable": [
+    "yakitori",
+    "karaage",
+    "sashimi-platter",
+    "takoyaki",
+    "gyoza",
+    "agedashi-tofu",
+    "edamame",
+    "spicy-garlic-edamame",
+    "salmon-nigiri",
+    "spicy-tuna-roll",
+    "shrimp-tempura",
+    "vegetable-tempura",
+    "miso-soup",
+    "tonkotsu-ramen",
+    "hot-sake"
+   ],
+   "best": [
+    "yakitori",
+    "karaage",
+    "sashimi-platter"
+   ],
+   "diet": [],
+   "id": "p54",
+   "kind": "open",
+   "local_time": "21:00",
+   "month": 2,
+   "story": "After work on a cold February Thursday she sits at an izakaya bar and will graze on small plates.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "no",
+    "spicy": "any"
+   },
+   "weekday": "Thu"
+  },
+  {
+   "acceptable": [
+    "grilled-octopus",
+    "lamb-chops",
+    "saganaki",
+    "chicken-souvlaki-plate",
+    "gyro",
+    "moussaka",
+    "pastitsio",
+    "greek-salad",
+    "spanakopita",
+    "dolmades",
+    "tzatziki-and-pita",
+    "keftedes",
+    "gigantes",
+    "lemon-potatoes",
+    "grilled-branzino",
+    "baklava",
+    "loukoumades",
+    "greek-frappe"
+   ],
+   "best": [
+    "grilled-octopus",
+    "lamb-chops",
+    "saganaki"
+   ],
+   "diet": [],
+   "id": "p55",
+   "kind": "open",
+   "local_time": "14:00",
+   "month": 7,
+   "story": "A long Sunday lunch at a Greek taverna in July; he trusts the waiter's picks.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "no",
+    "spicy": "any"
+   },
+   "weekday": "Sun"
+  },
+  {
+   "acceptable": [
+    "spaghetti-carbonara",
+    "osso-buco",
+    "cacio-e-pepe",
+    "margherita-pizza",
+    "pepperoni-pizza",
+    "lasagna",
+    "penne-alla-vodka",
+    "chicken-parmesan",
+    "eggplant-parmesan",
+    "mushroom-risotto",
+    "spaghetti-and-meatballs",
+    "fettuccine-alfredo",
+    "chicken-piccata",
+    "minestrone",
+    "arancini",
+    "garlic-knots",
+    "bruschetta",
+    "tiramisu"
+   ],
+   "best": [
+    "spaghetti-carbonara",
+    "osso-buco",
+    "cacio-e-pepe"
+   ],
+   "diet": [
+    "shellfish_free"
+   ],
+   "id": "p56",
+   "kind": "open",
+   "local_time": "19:00",
+   "month": 1,
+   "story": "Saturday dinner at an Italian place in January; she is allergic to shellfish but otherwise open.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Sat"
+  },
+  {
+   "acceptable": [
+    "shish-tawook",
+    "chicken-and-rice-platter",
+    "lahmajoun",
+    "chicken-shawarma-wrap",
+    "kibbeh",
+    "fattoush",
+    "tabbouleh",
+    "lentil-soup",
+    "mujaddara",
+    "shakshuka",
+    "grilled-halloumi",
+    "ful-medames",
+    "kunafa",
+    "mint-tea"
+   ],
+   "best": [
+    "shish-tawook",
+    "chicken-and-rice-platter",
+    "lahmajoun"
+   ],
+   "diet": [
+    "sesame_free"
+   ],
+   "id": "p57",
+   "kind": "open",
+   "local_time": "19:30",
+   "month": 9,
+   "story": "A September Tuesday dinner at a Lebanese grill; he has a sesame allergy but is open to anything else there.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Tue"
+  },
+  {
+   "acceptable": [
+    "general-tsos-chicken",
+    "pork-potstickers",
+    "beef-and-broccoli",
+    "orange-chicken",
+    "chicken-lo-mein",
+    "vegetable-lo-mein",
+    "shrimp-fried-rice",
+    "vegetable-fried-rice",
+    "mapo-tofu",
+    "egg-rolls",
+    "crab-rangoon",
+    "hot-and-sour-soup",
+    "wonton-soup",
+    "scallion-pancake",
+    "buddhas-delight"
+   ],
+   "best": [
+    "general-tsos-chicken",
+    "pork-potstickers",
+    "beef-and-broccoli"
+   ],
+   "diet": [
+    "nut_free"
+   ],
+   "id": "p59",
+   "kind": "open",
+   "local_time": "18:30",
+   "month": 3,
+   "story": "A March Friday Chinese takeout night with the family; one kid has a nut allergy, and the parent is open to the usual favorites.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "yes",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Fri"
+  },
+  {
+   "acceptable": [
+    "lamb-rogan-josh",
+    "chicken-biryani",
+    "butter-chicken",
+    "chicken-tikka-masala",
+    "tandoori-chicken",
+    "palak-paneer",
+    "dal-makhani",
+    "chana-masala",
+    "chole-bhature",
+    "malai-kofta",
+    "vegetable-korma",
+    "aloo-gobi",
+    "baingan-bharta",
+    "garlic-naan",
+    "vegetable-samosa",
+    "vegetable-pakora",
+    "mango-lassi",
+    "masala-chai",
+    "gulab-jamun"
+   ],
+   "best": [
+    "lamb-rogan-josh",
+    "chicken-biryani",
+    "butter-chicken"
+   ],
+   "diet": [],
+   "id": "p60",
+   "kind": "open",
+   "local_time": "20:00",
+   "month": 12,
+   "story": "A December Thursday night at a North Indian restaurant; she likes everything on the menu and wants a suggestion.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Thu"
+  },
+  {
+   "acceptable": [
+    "sisig",
+    "kitfo",
+    "anticuchos",
+    "kare-kare",
+    "tacos-de-lengua",
+    "tacos-de-tripas",
+    "menudo",
+    "curry-goat",
+    "ackee-and-saltfish",
+    "ca-kho-to",
+    "sichuan-hot-pot",
+    "bun-bo-hue",
+    "doro-wat",
+    "kibbeh",
+    "pork-century-egg-congee",
+    "takoyaki",
+    "feijoada",
+    "escovitch-fish",
+    "grilled-octopus",
+    "mapo-tofu"
+   ],
+   "best": [
+    "sisig",
+    "kitfo",
+    "anticuchos"
+   ],
+   "diet": [],
+   "id": "p63",
+   "kind": "open",
+   "local_time": "13:00",
+   "month": 10,
+   "story": "An adventurous eater at a big food hall on an October Saturday wants something she has never tried.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "no",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Sat"
+  },
+  {
+   "acceptable": [
+    "platanos-fritos",
+    "casamiento",
+    "tamales-de-elote",
+    "quesadilla-salvadorena"
+   ],
+   "best": [
+    "platanos-fritos",
+    "quesadilla-salvadorena"
+   ],
+   "diet": [],
+   "id": "p65",
+   "kind": "craving",
+   "local_time": "07:30",
+   "month": 3,
+   "story": "A Salvadoran-American on a March Tuesday wants the breakfast her grandmother made: fried plantains with beans and crema, and something sweet with coffee.",
+   "wants": {
+    "cheap": "yes",
+    "comfort": "yes",
+    "familiar": "yes",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "any",
+    "spicy": "no"
+   },
+   "weekday": "Tue"
+  },
+  {
+   "acceptable": [
+    "soy-milk-and-youtiao",
+    "doubles",
+    "scallion-pancake",
+    "tofu-scramble",
+    "chia-pudding",
+    "avocado-toast",
+    "green-smoothie",
+    "idli-sambar",
+    "masala-dosa",
+    "pan-con-tomate",
+    "ful-medames",
+    "cold-brew"
+   ],
+   "best": [
+    "soy-milk-and-youtiao",
+    "doubles",
+    "avocado-toast"
+   ],
+   "diet": [
+    "vegan"
+   ],
+   "id": "p67",
+   "kind": "constraint",
+   "local_time": "06:30",
+   "month": 10,
+   "story": "A vegan commuter at 6:30 on an October Wednesday wants a cheap breakfast; anything plant-based will do.",
+   "wants": {
+    "cheap": "yes",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "yes",
+    "spicy": "any"
+   },
+   "weekday": "Wed"
+  },
+  {
+   "acceptable": [
+    "brazilian-lemonade",
+    "halo-halo",
+    "sweet-tea",
+    "lemonade",
+    "agua-fresca",
+    "chicha-morada",
+    "shave-ice",
+    "mango-shaved-snow",
+    "fruit-cup-chile-lime",
+    "gazpacho"
+   ],
+   "best": [
+    "brazilian-lemonade",
+    "halo-halo",
+    "sweet-tea"
+   ],
+   "diet": [],
+   "id": "p68",
+   "kind": "mood",
+   "local_time": "15:30",
+   "month": 7,
+   "story": "It is 97 degrees on a July Saturday afternoon and the idea of hot food is unbearable; he wants something cold and sweet.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "no",
+    "light": "yes",
+    "quick": "yes",
+    "spicy": "no"
+   },
+   "weekday": "Sat"
+  },
+  {
+   "acceptable": [
+    "turon",
+    "pancit-bihon",
+    "lumpia-shanghai",
+    "halo-halo"
+   ],
+   "best": [
+    "turon",
+    "pancit-bihon"
+   ],
+   "diet": [
+    "sesame_free"
+   ],
+   "id": "p69",
+   "kind": "craving",
+   "local_time": "16:00",
+   "month": 9,
+   "story": "A Filipino-American on a September Sunday wants a cheap merienda snack at four, the kind sold by her aunt's church. She has a sesame allergy.",
+   "wants": {
+    "cheap": "yes",
+    "comfort": "yes",
+    "familiar": "yes",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Sun"
+  },
+  {
+   "acceptable": [
+    "nashville-hot-chicken",
+    "buffalo-wings",
+    "jerk-chicken",
+    "korean-fried-chicken"
+   ],
+   "best": [
+    "nashville-hot-chicken"
+   ],
+   "diet": [],
+   "id": "p70",
+   "kind": "craving",
+   "local_time": "00:30",
+   "month": 8,
+   "story": "At 12:30 a.m. on an August Saturday he wants Nashville hot chicken so hot it makes him sweat.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "yes"
+   },
+   "weekday": "Sat"
+  },
+  {
+   "acceptable": [
+    "jambalaya",
+    "gumbo",
+    "red-beans-and-rice",
+    "boudin",
+    "crawfish-etouffee",
+    "beignets"
+   ],
+   "best": [
+    "jambalaya",
+    "gumbo",
+    "beignets"
+   ],
+   "diet": [],
+   "id": "p71",
+   "kind": "mood",
+   "local_time": "23:00",
+   "month": 2,
+   "story": "After a cold Mardi Gras parade on a February Tuesday night she wants something hot and Cajun, or beignets.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "yes",
+    "familiar": "any",
+    "hot_food": "yes",
+    "light": "no",
+    "quick": "any",
+    "spicy": "any"
+   },
+   "weekday": "Tue"
+  },
+  {
+   "acceptable": [
+    "sisig",
+    "jerk-chicken",
+    "tacos-de-tripas",
+    "curry-goat",
+    "doubles",
+    "escovitch-fish",
+    "birria-tacos",
+    "budae-jjigae",
+    "tteokbokki",
+    "mapo-tofu",
+    "dan-dan-noodles",
+    "bun-bo-hue",
+    "papaya-salad",
+    "pad-krapow",
+    "drunken-noodles",
+    "kimchi-jjigae"
+   ],
+   "best": [
+    "sisig",
+    "jerk-chicken",
+    "tacos-de-tripas"
+   ],
+   "diet": [],
+   "id": "p72",
+   "kind": "open",
+   "local_time": "02:00",
+   "month": 6,
+   "story": "A chili-head leaving a club at 2 a.m. on a June Saturday wants real heat and something he has not eaten before.",
+   "wants": {
+    "cheap": "any",
+    "comfort": "any",
+    "familiar": "no",
+    "hot_food": "yes",
+    "light": "any",
+    "quick": "any",
+    "spicy": "yes"
+   },
+   "weekday": "Sat"
+  },
+  {
+   "acceptable": [
+    "feijoada",
+    "moqueca",
+    "picanha",
+    "coxinha",
+    "pastel",
+    "pao-de-queijo",
+    "brigadeiros",
+    "caipirinha",
+    "brazilian-lemonade"
+   ],
+   "best": [
+    "feijoada",
+    "moqueca",
+    "picanha"
+   ],
+   "diet": [],
+   "id": "p74",
+   "kind": "open",
+   "local_time": "19:00",
+   "month": 11,
+   "story": "Celebrating a friend's birthday at a Brazilian restaurant on a November Wednesday, he is happy with anything the table orders.",
+   "wants": {
+    "cheap": "no",
+    "comfort": "any",
+    "familiar": "any",
+    "hot_food": "any",
+    "light": "any",
+    "quick": "no",
+    "spicy": "any"
+   },
+   "weekday": "Wed"
+  }
+ ]
+}

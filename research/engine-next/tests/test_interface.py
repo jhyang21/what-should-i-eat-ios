@@ -43,6 +43,29 @@ class InterfaceTests(unittest.TestCase):
         for q in self.cat.questions:
             check_question(bank_question(q), set(self.cat.by_id), set(self.cat.ingredients))
 
+    def test_question_answerable_after_the_engine_pipe(self):
+        """A prototype runs in its own process; the pipe turns lists into tuples.
+        The rules must judge a question the same on both sides (the stub's own
+        opener was refused after the pipe before this test existed)."""
+        from bench import wire
+        q = wire.dec(wire.enc(stub.OPENER))
+        check_question(q, set(self.cat.by_id), set(self.cat.ingredients))
+        for bq in self.cat.questions:
+            check_question(wire.dec(wire.enc(bank_question(bq))), set(self.cat.by_id), set(self.cat.ingredients))
+
+    def test_short_slate_is_allowed_long_one_is_not(self):
+        """Section 2 says up to three alternatives. The shipping engine shows
+        fewer when the rest share the primary's family or are too similar;
+        a check that refused that once disqualified a bench control arm."""
+        from bench.interface import Pick
+        from bench.protocol import Disqualified, _check_slate
+        allowed = frozenset(d["id"] for d in self.cat.dishes)
+        ids = sorted(allowed)[:5]
+        p = [Pick(i, "r") for i in ids]
+        self.assertEqual(_check_slate(Recommendation(p[0], (p[1],)), allowed, None, (), allowed), ids[:2])
+        with self.assertRaises(Disqualified):
+            _check_slate(Recommendation(p[0], tuple(p[1:5])), allowed, None, (), allowed)
+
     def test_bisection_question_is_refused(self):
         ids = [d["id"] for d in self.cat.dishes[:200]]
         q = Question("bisect", "ternary", "Is it one of these?",

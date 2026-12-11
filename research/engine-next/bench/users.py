@@ -67,7 +67,9 @@ def keyed(*keys):
 
 
 def draw_world(seed, index):
-    w = {"id": index}
+    """World settings and the world id. Every user draw is keyed by the id, so
+    the id carries the seed: another seed shares no draw with this one."""
+    w = {"id": f"{seed}:{index}"}
     for k, (lo, hi) in sorted(WORLD_RANGES.items()):
         w[k] = lo + (hi - lo) * keyed(seed, "world", index, k)
     return w
@@ -104,6 +106,16 @@ class User:
         self.patience = world["patience_median"] * math.exp(
             PATIENCE_SIGMA * _normal(keyed(world["id"], uid, "patience")))
         self.answers_given = 0
+        # Per-session state, set by run_session. Draws after session 0 add the
+        # session number, so each session's noise is fresh (amendment 4).
+        self.session_no, self.day, self.weekday_now = 0, 0, weekday
+        # draw_id keys the per-session draws (answers, skip, refine, accept);
+        # traits (patience, perception, grades) stay keyed by uid. The A/A life
+        # (PREREGISTRATION 8.5) changes draw_id only: same person, other luck.
+        self.draw_id = uid
+        # Repeat truth (PREREGISTRATION 8.3) or None for memoryless acceptance.
+        self.repeat = None
+        self.last_eaten = {}                    # dish id -> day this user last took it
 
     # ---- what the user perceives -------------------------------------------------
     def perceived_attr(self, dish_id):
@@ -123,9 +135,30 @@ class User:
         v["attr"] = self.perceived_attr(dish["id"])
         return v
 
+    def grade(self, dish_id):
+        """The grade now: a routine dish on its weekday counts as 3 (repeat truth only)."""
+        if self.repeat and self.repeat["routines"].get(self.weekday_now) == dish_id:
+            return 3
+        return self.grades.get(dish_id, 0)
+
     def utility(self, dish_id):
-        g = self.grades.get(dish_id, 0)
-        return (0.0, self.world["accept1"], self.world["accept2"], self.world["accept3"])[g]
+        return (0.0, self.world["accept1"], self.world["accept2"], self.world["accept3"])[self.grade(dish_id)]
+
+    def accept_chance(self, dish_id):
+        """Chance to take a shown dish now. Memoryless without repeat truth. With
+        it, a non-staple dish taken D days ago is scaled by the tolerance for
+        the largest rated gap not above D (1 below the smallest gap). Answers
+        use `utility` only: a bored user still states taste, not boredom."""
+        p = self.utility(dish_id)
+        rep = self.repeat
+        if not rep or dish_id in rep["staples"] or dish_id not in self.last_eaten:
+            return p
+        gap = self.day - self.last_eaten[dish_id]
+        scale = 1.0
+        for d, t in sorted(rep["tolerance"].items()):
+            if gap >= d:
+                scale = t
+        return p * scale
 
     # ---- answering -----------------------------------------------------------------
     def _option_values(self, question, allowed):
@@ -221,7 +254,8 @@ class User:
     def answer(self, question, allowed):
         """Order of draws: always-neutral users, misclick, not-sure, then the
         persona's table answer, else the computed answer with stated noise."""
-        w, key = self.world, (self.world["id"], self.uid, question.id, tuple(sorted(o.id for o in question.options)))
+        w = self.world
+        key = (w["id"], self.draw_id, question.id, tuple(sorted(o.id for o in question.options))) + self._session_key()
         neutral = [o.id for o in question.options if o.role in NEUTRAL_ROLES]
         real = [o.id for o in question.options if o.role not in NEUTRAL_ROLES]
         misclick = self.noise.get("misclick", w["misclick"])
@@ -249,18 +283,26 @@ class User:
         self.grades = self.noise["switch_grades"]
         self.persona, self.judge = self.noise["switch_persona"], self.noise["switch_judge"]
 
+    def _session_key(self):
+        """Empty in session 0, so the primary metric's keys never moved."""
+        return (self.session_no,) if self.session_no else ()
+
     def _noise_rate(self, k):
         if self.truth.answer_noise is None:
             raise ValueError("truth set has no answer_noise.json; run truth/tools/calibrate_answers.py")
         return self.truth.answer_noise[k]
 
     # ---- the slate -----------------------------------------------------------------
-    def accepts(self, dish_id, attempt):
-        return keyed(self.world["id"], self.uid, "accept", dish_id, attempt) < self.utility(dish_id)
+    def accepts(self, dish_id, session_no):
+        """Keyed by session: a long-lived user who took a dish once is not bound
+        to take it every later day (that would hand repeat-first engines free
+        staples the persona truth never stated). Session 0 keeps the key the
+        primary metric always used."""
+        return keyed(self.world["id"], self.draw_id, "accept", dish_id, session_no) < self.accept_chance(dish_id)
 
     def choose_refinement(self, rec, allowed):
         """One refinement chosen from the truth view, or None."""
-        if keyed(self.world["id"], self.uid, "refine?") >= self.world["refine_share"]:
+        if keyed(self.world["id"], self.draw_id, "refine?", *self._session_key()) >= self.world["refine_share"]:
             return None
         glad = [i for i in allowed if self.grades.get(i, 0) >= ACCEPT_GRADE]
         primary = rec.primary.dish_id
