@@ -1,0 +1,160 @@
+{
+ "run": "p1",
+ "batch": "batch-05",
+ "dishes": [
+  {
+   "id": "bun-rieu",
+   "name": "Bun rieu (crab noodle soup)",
+   "aliases": [
+    "crab noodle soup",
+    "bun rieu cua"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Vermicelli in a tomato crab broth with crab-egg patties and fried tofu"
+  },
+  {
+   "id": "bun-thit-nuong",
+   "name": "Grilled pork vermicelli bowl (bun thit nuong)",
+   "aliases": [
+    "bun thit nuong",
+    "grilled pork vermicelli",
+    "vermicelli bowl"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Cold vermicelli with grilled lemongrass pork, herbs, peanuts and nuoc cham"
+  },
+  {
+   "id": "butter-chicken",
+   "name": "Butter chicken",
+   "aliases": [
+    "murgh makhani"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Tandoori chicken in a mild, buttery tomato cream sauce"
+  },
+  {
+   "id": "buttermilk-pancakes",
+   "name": "Buttermilk pancakes",
+   "aliases": [
+    "pancake stack",
+    "short stack"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Stack of fluffy griddle pancakes with butter and maple syrup"
+  },
+  {
+   "id": "ca-kho-to",
+   "name": "Caramelized catfish in clay pot (ca kho to)",
+   "aliases": [
+    "ca kho to",
+    "braised catfish",
+    "clay pot catfish"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Catfish braised in a dark caramel fish sauce with pepper and chili"
+  },
+  {
+   "id": "cacio-e-pepe",
+   "name": "Cacio e pepe",
+   "aliases": [
+    "spaghetti cacio e pepe",
+    "tonnarelli cacio e pepe"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Spaghetti tossed in sharp pecorino and cracked black pepper"
+  },
+  {
+   "id": "cafecito",
+   "name": "Cafecito",
+   "aliases": [
+    "cuban coffee",
+    "cuban espresso"
+   ],
+   "cuisines": [
+    "Cuban"
+   ],
+   "description": "Strong sweet espresso whipped with sugar into a foam, served in a small cup"
+  },
+  {
+   "id": "caipirinha",
+   "name": "Caipirinha",
+   "aliases": [],
+   "cuisines": [
+    "Brazilian"
+   ],
+   "description": "Cachaça muddled with lime and sugar over ice"
+  },
+  {
+   "id": "california-roll",
+   "name": "California roll",
+   "aliases": [
+    "crab avocado roll"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Imitation crab, avocado and cucumber rolled in rice and sesame"
+  },
+  {
+   "id": "cannoli",
+   "name": "Cannoli",
+   "aliases": [
+    "cannolo",
+    "sicilian cannoli"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Crisp fried pastry tube filled with sweet ricotta cream and chocolate chips"
+  },
+  {
+   "id": "cappuccino",
+   "name": "Cappuccino",
+   "aliases": [
+    "cappuccino coffee"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Espresso topped with steamed milk and a thick layer of foam"
+  },
+  {
+   "id": "caprese-salad",
+   "name": "Caprese salad",
+   "aliases": [
+    "insalata caprese",
+    "tomato mozzarella salad"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Sliced tomato and fresh mozzarella with basil, olive oil and balsamic"
+  }
+ ],
+ "inputs": {
+  "bun-rieu": "66d56462c67947d3ed333454b75d5b9a208c1e00ee2ae89e85ac55688aaf57ce",
+  "bun-thit-nuong": "08480d5d2f5a6bde41981e3ef03057fce8ee136cd5dc2f0339d7c3a5751e12b6",
+  "butter-chicken": "d3c692439c8b50179ed7ab06d34f234db82fb45b6938c1470d68fc342cec008d",
+  "buttermilk-pancakes": "6e1370e16d85e7e0922398596b5b5456f8362a810ad77b9bc87cf774d47e5720",
+  "ca-kho-to": "2e58fe1b7c0f9c14357538d8d2b296343331899b84ee67293eeccad67c5076a5",
+  "cacio-e-pepe": "d9447cd1a77b08525556ac9b074a0c0192fa5b96aeb348c54eb7363b094c0225",
+  "cafecito": "426529720d57b3eccbe53ffe3b49e6a2f997d158b51f29aeeba64102cab03b0b",
+  "caipirinha": "f22e4ae5d024e1ebe5cc0101b5773cf1f9bd76d8b75a48d70822501c7e97dff7",
+  "california-roll": "39fbd07b474492c72ad2a11e586ef740b9829103e4127fe4c98c8e9148c6757f",
+  "cannoli": "a2695a74993347d01fce039286338e94824573fd5477142cca86bb9983d597f7",
+  "cappuccino": "8a2282553af24a698904aab47da8738a000d7ff596a6f1dc9141e99e9a9ce7de",
+  "caprese-salad": "74d7ee8c6e4d40430c2ff96ab78ef1b0a1bf08f9b116159d888a65e8f5905b78"
+ }
+}

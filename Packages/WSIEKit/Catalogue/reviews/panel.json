@@ -1,5 +1,23 @@
 {
  "version": 1,
- "runs": [],
+ "runs": [
+  {
+   "id": "p1",
+   "date": "2026-12-10",
+   "judges": [
+    {
+     "model": "opus",
+     "vendor": "anthropic"
+    },
+    {
+     "model": "sonnet",
+     "vendor": "anthropic"
+    }
+   ],
+   "prompt": "1cd5627aeaaa93a933c87e9910a8526aba704744e580b6c9862d10c1824987ef",
+   "scorer": "c4f06a2392c05695552ef4bdb9acc45d34d137171d16b1c1e28a32bb8134a98e",
+   "note": ""
+  }
+ ],
  "results": []
 }
