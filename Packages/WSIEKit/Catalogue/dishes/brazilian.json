@@ -531,8 +531,7 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "peanut",
-    "tree_nut"
+    "peanut"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -561,7 +560,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pistachio"
+   ]
   },
   {
    "id": "brazilian-lemonade",

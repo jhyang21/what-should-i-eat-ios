@@ -610,9 +610,7 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [
-    "tree_nut"
-   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -639,7 +637,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "walnut"
+   ]
   },
   {
    "id": "chicha-morada",

@@ -326,6 +326,7 @@ These dishes match the fryer rule and carry `"crossContactChecked": ["fryer"]`:
 
 - `shrimp-tempura`, `tempura-udon`: already carry shellfish, fish (dashi), gluten and egg, every allergy class a tempura fryer adds.
 - `cha-gio`: already carries shellfish, fish, pork, gluten and egg.
+- `lumpia-shanghai`, `crispy-whole-fish`: carry gluten, egg, fish and shellfish through the recipe and its `sometimes` (fish sauce, shrimp, shrimp paste).
 - `steak-frites`, `moules-frites`: a bistro fryer cooks the frites; gluten comes from the fries and egg from the sauce some kitchens plate. The fryer's shared fish or shellfish is in `crossContact`.
 - `kibbeh`: kibbeh is the meat item in a Middle Eastern fryer; the rest is falafel and pastry, whose gluten the dish carries. The fryer's shared egg, fish and shellfish are in `crossContact` (the p1 default; the a1 reviewers weigh it).
 - `soy-milk-and-youtiao`: the breakfast-shop fryer cooks youtiao and other doughs; the dish carries their gluten and egg, and the fryer's shared fish and shellfish are in `crossContact`.

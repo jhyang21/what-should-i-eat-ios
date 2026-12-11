@@ -912,15 +912,11 @@
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [
-    "dairy",
-    "animal_product"
-   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -945,7 +941,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "labneh"
+   ]
   },
   {
    "id": "lahmajoun",

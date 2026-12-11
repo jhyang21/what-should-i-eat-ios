@@ -837,8 +837,7 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "peanut",
-    "soy"
+    "peanut"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -865,7 +864,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "dark_chocolate"
+   ]
   }
  ]
 }

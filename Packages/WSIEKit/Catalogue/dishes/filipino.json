@@ -643,15 +643,13 @@
    ],
    "sometimes": [
     "shrimp",
-    "ground_beef"
+    "ground_beef",
+    "fish_sauce"
    ],
    "mayContain": [],
-   "crossContact": [
-    "fish"
-   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "fish_sauce",
     "shrimp_paste"
    ],
    "claims": [
@@ -675,7 +673,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "fryer"
+   ]
   },
   {
    "id": "turon",

@@ -60,7 +60,6 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "gluten",
     "fish",
     "shellfish"
    ],
@@ -87,7 +86,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "asafoetida"
+   ]
   },
   {
    "id": "butter-chicken",

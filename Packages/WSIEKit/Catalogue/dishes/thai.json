@@ -1382,22 +1382,18 @@
     "cilantro"
    ],
    "mayContain": [
-    "egg",
-    "animal_product"
+    "egg"
    ],
    "crossContact": [
-    "fish",
     "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [
-    "fish_sauce",
     "oyster_sauce",
     "shrimp_paste",
     "nam_prik_pao"
    ],
    "claims": [
-    "vegetarian",
     "dairy_free",
     "sesame_free",
     "halal",
@@ -1419,7 +1415,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "fish_sauce"
+   ]
   },
   {
    "id": "crying-tiger",
@@ -1563,16 +1562,13 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [
-    "shellfish"
-   ],
+   "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
     "sesame_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "whole fried fish",
@@ -1591,7 +1587,13 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "shrimp_paste"
+   ],
+   "crossContactChecked": [
+    "fryer"
+   ]
   },
   {
    "id": "mango-sticky-rice",
