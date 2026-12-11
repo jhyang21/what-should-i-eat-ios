@@ -2133,6 +2133,12 @@
       "base": true,
       "notes": "Soy sauce, mirin and sake."
     },
+    {
+      "id": "textured_soy_protein",
+      "name": "Textured soy protein",
+      "classes": ["soy"],
+      "notes": "Soy flour or soy protein concentrate that stretches a meat filling. Golden Krust's mild beef patty filling lists textured vegetable protein (soy flour, caramel color) and declares soy (goldenkrust.com, mild beef patties)."
+    },
     {"id": "thai_basil", "name": "Thai basil", "classes": []},
     {"id": "thai_tea_mix", "name": "Thai tea mix", "classes": []},
     {"id": "thousand_island", "name": "Thousand island", "classes": ["egg", "animal_product"]},
