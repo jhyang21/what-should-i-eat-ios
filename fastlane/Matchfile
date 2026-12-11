@@ -1,0 +1,6 @@
+# This certificates repo is shared with other apps on the team; never nuke,
+# never rotate the password. match reuses the team's Apple Distribution
+# certificate and only mints a provisioning profile for this bundle id.
+# match does not create App IDs: register the bundle id in the developer
+# portal first.
+git_url("https://github.com/jhyang21/ios-certificates")
