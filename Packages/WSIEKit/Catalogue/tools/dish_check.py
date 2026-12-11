@@ -2311,6 +2311,41 @@ def other_dish_name_errors(xs):
     return out
 
 
+def keyword_errors(where, m):
+    """A name-matcher entry (hidden rule match, equipment rule, counter-choice match, or a sentinel as
+    {"nameKeywords": [word], "exceptions": [...]}). In each of its two lists every entry is stored as the matcher reads
+    text (norm; any other form never matches), once, and not as a plural or past form of another entry, which the matcher
+    already covers ("hush puppies" under "hush puppy"). Each exception holds one of the keywords, or it is dead."""
+    out = []
+    for field in ("nameKeywords", "exceptions"):
+        ks = m.get(field, [])
+        for n, k in enumerate(ks):
+            if not k:
+                out.append(f"{where} {field}: empty entry")
+            elif norm(k) != k:
+                out.append(f"{where} {field}: store {k!r} as {norm(k)!r}")
+            elif k in ks[:n]:
+                out.append(f"{where} {field}: {k!r} listed twice")
+            else:
+                out += [f"{where} {field}: {k!r} is a form of {b!r}, which already matches it; drop {k!r}"
+                        for b in ks if b != k and k in forms(b)]
+    for x in m.get("exceptions", []):
+        if not any(spans(norm(x), k) for k in m.get("nameKeywords", [])):
+            out.append(f"{where}: exception {x!r} holds none of its keywords")
+    return out
+
+
+def sentinel_errors(xs):
+    """Each sentinel's word and exceptions pass the keyword check; a word appears once."""
+    out, seen = [], set()
+    for x in xs:
+        if x["word"] in seen:
+            out.append(f"sentinel {x['word']!r}: listed twice")
+        seen.add(x["word"])
+        out += keyword_errors(f"sentinel {x['word']!r}", {"nameKeywords": [x["word"]], "exceptions": x.get("exceptions", [])})
+    return out
+
+
 def cuisine_id_errors(xs):
     """cuisineIds: known ingredient ids and cuisines, one entry per replaced id. The id carries every class of the
     record it replaces (classes or mayContain), so the swap never drops a class."""
@@ -2351,9 +2386,7 @@ def counter_errors(cc):
             out.append(f"counterChoice rule {r['id']}: offers must list meat, poultry, fish or shellfish proteins")
         if set(r["match"].get("cuisines", [])) - set(CUISINES):
             out.append(f"counterChoice rule {r['id']}: unknown cuisine")
-        for k in r["match"]["nameKeywords"] + r["match"].get("exceptions", []):
-            if norm(k) != k:
-                out.append(f"counterChoice rule {r['id']}: store {k!r} as {norm(k)!r}")
+        out += keyword_errors(f"counterChoice rule {r['id']}", r["match"])
     return out
 
 
@@ -2383,9 +2416,7 @@ def vocab_errors(ings, rules, equipment, ing_rules=()):
             for x, y in TWINS:
                 if x in g and y not in g:
                     out.append(f"rule {r['id']}: a group or ingredientsAny with {x} must also list {y}")
-        for x in m.get("exceptions", []):
-            if not any(spans(norm(x), k) for k in m.get("nameKeywords", [])):
-                out.append(f"rule {r['id']}: exception {x!r} holds none of its keywords")
+        out += keyword_errors(f"rule {r['id']}", m)
     for q in equipment:
         if set(q.get("shares", [])) - set(CLASSES):
             out.append(f"equipment rule {q['id']}: unknown class {', '.join(sorted(set(q['shares']) - set(CLASSES)))}")
@@ -2395,9 +2426,7 @@ def vocab_errors(ings, rules, equipment, ing_rules=()):
             if set(extra) - set(CLASSES) or len(set(extra)) != len(extra) or set(extra) & set(q.get("shares", [])):
                 out.append(f"equipment rule {q['id']}: sharesByCuisine[{cu}] must be known classes, without repeats "
                            f"and not already in shares")
-        for x in q.get("exceptions", []):
-            if not any(spans(norm(x), k) for k in q.get("nameKeywords", [])):
-                out.append(f"equipment rule {q['id']}: exception {x!r} holds none of its keywords")
+        out += keyword_errors(f"equipment rule {q['id']}", q)
     known = {q["id"] for q in equipment}
     for i in ings.values():
         x = i.get("equipment", [])
@@ -2656,6 +2685,17 @@ VOCAB_BAD = [
      "rule blend: a group or ingredientsAny with seafood_stock must also list shellfish_stock"),
     ({}, [{"id": "pancakes", "require": [["butter"]], "match": {"nameKeywords": ["pancake"], "exceptions": ["waffle fries"]}}],
      [], "rule pancakes: exception 'waffle fries' holds none of its keywords"),
+    # keyword lists: text is normalized before matching, so "po-boy" never matches; a plural is covered by its singular
+    ({}, [{"id": "fryer_oil", "require": [], "match": {"nameKeywords": ["po boy", "po-boy"]}}], [],
+     "rule fryer_oil nameKeywords: store 'po-boy' as 'po boy'"),
+    ({}, [{"id": "fryer_oil", "require": [], "match": {"nameKeywords": ["hush puppy", "hush puppies"]}}], [],
+     "rule fryer_oil nameKeywords: 'hush puppies' is a form of 'hush puppy'"),
+    ({}, [{"id": "fryer_oil", "require": [], "match": {"nameKeywords": ["fried"], "exceptions": ["fried rice"] * 2}}],
+     [], "rule fryer_oil exceptions: 'fried rice' listed twice"),
+    ({}, [], [{"id": "grill", "shares": ["fish"], "nameKeywords": ["grill", "grilled"]}],
+     "equipment rule grill nameKeywords: 'grilled' is a form of 'grill'"),
+    ({}, [], [{"id": "wok", "shares": ["egg"], "nameKeywords": ["stir fry"], "exceptions": ["Stir Fry Sauce"]}],
+     "equipment rule wok exceptions: store 'Stir Fry Sauce' as 'stir fry sauce'"),
     ({}, [], [{"id": "grill", "shares": ["fish", "gravel"]}], "equipment rule grill: unknown class gravel"),
     ({}, [], [{"id": "grill", "shares": ["fish"], "nameKeywords": ["grilled"], "exceptions": ["grill cheese"]}],
      "equipment rule grill: exception 'grill cheese' holds none of its keywords"),
@@ -3400,7 +3440,9 @@ def self_test():
                     ("offers must list meat", lambda c: c["rules"][0]["offers"].append("tofu")),
                     ("offers must list meat", lambda c: c["rules"][0].update(offers=[])),
                     ("unknown cuisine", lambda c: c["rules"][0]["match"].update(cuisines=["thai food"])),
-                    ("store 'Pad Thai' as 'pad thai'", lambda c: c["rules"][0]["match"]["nameKeywords"].append("Pad Thai"))):
+                    ("store 'Pad Thai' as 'pad thai'", lambda c: c["rules"][0]["match"]["nameKeywords"].append("Pad Thai")),
+                    ("is a form of", lambda c: c["rules"][0]["match"]["nameKeywords"].append(
+                        c["rules"][0]["match"]["nameKeywords"][0] + "s"))):
         c = copy.deepcopy(COUNTER)
         f(c)
         if not any(want in g for g in counter_errors(c)):
@@ -3425,6 +3467,14 @@ def self_test():
             failures.append(f"twin fixture {want!r}: got {twin_errors(d)}")
     if not twin_dish_errors({"x": {"dish": {"id": "no-such-dish"}}}, {GOOD["id"]}):
         failures.append("twin: a dish field naming no dish is not reported")
+    for want, xs in (("store 'Shrimp' as 'shrimp'", [{"word": "Shrimp", "require": [["shellfish"]]}]),
+                     ("'butter beans' is a form of 'butter bean'",
+                      [{"word": "butter", "require": [["dairy"]], "exceptions": ["butter bean", "butter beans"]}]),
+                     ("exception 'peanut sauce' holds none", [{"word": "butter", "require": [], "exceptions": ["peanut sauce"]}]),
+                     ("sentinel 'lard': listed twice", [{"word": "lard", "require": []}] * 2),
+                     ("empty entry", [{"word": "", "require": []}])):
+        if not any(want in g for g in sentinel_errors(xs)):
+            failures.append(f"sentinels fixture {want!r}: got {sentinel_errors(xs)}")
     for want, xs in (("write it as 'spanish omelet'", [{"name": "Spanish omelet", "means": "m"}]),
                      ("listed twice", [{"name": "callaloo", "means": "m"}] * 2)):
         if not any(want in g for g in other_dish_name_errors(xs)):
@@ -3593,7 +3643,7 @@ def self_test():
 def main(argv):
     bad = (enum_errors(E, VOCAB["synonyms.json"]) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
            + question_errors(QUESTIONS) + counter_errors(COUNTER) + cuisine_id_errors(CUISINE_IDS)
-           + other_dish_name_errors(OTHER_DISH_LIST))
+           + other_dish_name_errors(OTHER_DISH_LIST) + sentinel_errors(SENTINELS))
     al = load_allocation(ALLOCATION)  # None: run's check_allocation reports it
     if al:
         bad += [f"twin: {m}" for m in twin_dish_errors(INGS, {x.get("id") for v in al["cuisines"].values() for x in v})]

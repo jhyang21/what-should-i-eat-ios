@@ -67,7 +67,7 @@ The same file holds `counterChoice`: dishes whose menu line asks the diner to pi
 
 **The name matcher** (sentinels, their exceptions, and `nameKeywords`):
 
-1. Normalize the text: lower-case, fold accents (flambé → flambe, jamón → jamon), turn every character other than a–z, 0–9 and the apostrophe into a space, and collapse spaces. Hyphens become spaces, so "chicken-fried" reads "chicken fried". Words, exceptions and keywords in these files are stored already normalized.
+1. Normalize the text: lower-case, fold accents (flambé → flambe, jamón → jamon), turn every character other than a–z, 0–9 and the apostrophe into a space, and collapse spaces. Hyphens become spaces, so "chicken-fried" reads "chicken fried". Words, exceptions and keywords in these files are stored already normalized. In each sentinel (its word and `exceptions`) and each hidden-rule, equipment-rule and counter-choice `nameKeywords` or `exceptions` list, lint (`keyword_errors`) holds every entry to that form, once, and never as a plural or past form of another entry in the list, and each exception must hold one of the keywords: step 2 already matches "hush puppies" under "hush puppy", and "po-boy" would never match normalized text.
 2. A word or phrase `w` matches when one of its forms appears with no letter, digit or apostrophe on either side. The forms are `w`, `w` + s, `w` + es, `w` + ed and `w` + d; when `w` ends in y, also `w` minus y + ies and + ied (anchovy → anchovies, curry → curries). For a phrase the forms apply to its last word.
 3. Exceptions match with the same forms. A word hit is skipped only when it lies wholly inside an exception hit.
 

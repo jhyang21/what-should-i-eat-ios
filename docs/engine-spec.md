@@ -91,7 +91,7 @@ Custom free-text entries (`synonyms.json`):
 3. A hit yields any of: `ingredients` (ids; exclude dishes that list them), `classes` (exclude like a preset, with allergy rules: mayContain, crossContact and unknown fail), `preset` (apply that preset whole, so "kosher" gets `excludesTogether`).
 4. A miss becomes a case-insensitive substring exclusion on name, aliases and ingredient names, and returns a standing notice: "We can't check 'X'. Confirm with the restaurant."
 
-Name matching for sentinels and hidden-ingredient `nameKeywords` (lint): fold accents; whole words; plurals `s`, `es`, `y → ies`; past forms `ed`, `d`, `y → ied`; exception phrases win.
+Name matching for sentinels and hidden-ingredient `nameKeywords` (lint): fold accents; whole words; plurals `s`, `es`, `y → ies`; past forms `ed`, `d`, `y → ied`; exception phrases win. Sentinel, hidden-rule, equipment-rule and counter-choice keyword and exception lists store each entry in normal form, once, and never a plural or past form of another entry in the same list (lint).
 
 When any restriction is active the result carries each active restriction's `disclosure` once. No API has a boolean "safe".
 

@@ -61,14 +61,14 @@
     {
       "word": "burger",
       "require": [["meat", "poultry"]],
-      "exceptions": ["veggie burger", "black bean burger", "salmon burger", "tuna burger", "fish burger", "impossible burger", "beyond burger", "mushroom burger", "tofu burger", "plant based burger", "burger bun", "burger sauce", "veggie burgers", "bean burger", "portobello burger"]
+      "exceptions": ["veggie burger", "black bean burger", "salmon burger", "tuna burger", "fish burger", "impossible burger", "beyond burger", "mushroom burger", "tofu burger", "plant based burger", "burger bun", "burger sauce", "bean burger", "portobello burger"]
     },
     {"word": "burrata", "require": [["dairy"]]},
     {"word": "burrito", "require": [["gluten"]], "exceptions": ["gluten free burrito", "gf burrito", "burrito bowl"]},
     {
       "word": "butter",
       "require": [["dairy"]],
-      "exceptions": ["peanut butter", "almond butter", "apple butter", "butter lettuce", "butter bean", "butter beans", "cookie butter", "nut butter"]
+      "exceptions": ["peanut butter", "almond butter", "apple butter", "butter lettuce", "butter bean", "cookie butter", "nut butter"]
     },
     {"word": "cacahuate", "require": [["peanut"]]},
     {"word": "cacahuete", "require": [["peanut"]]},
@@ -269,7 +269,7 @@
     {"word": "omelette", "require": [["egg"]]},
     {"word": "oxtail", "require": [["beef"]]},
     {"word": "oyakodon", "require": [["egg"], ["poultry"]]},
-    {"word": "oyster", "require": [["shellfish"]], "exceptions": ["oyster mushroom", "oyster mushrooms"]},
+    {"word": "oyster", "require": [["shellfish"]], "exceptions": ["oyster mushroom"]},
     {"word": "panang", "require": [["peanut"]]},
     {"word": "pancetta", "require": [["pork"]]},
     {"word": "paneer", "require": [["dairy"]]},
@@ -406,7 +406,7 @@
     {"word": "whiskey", "require": [["alcohol"]]},
     {"word": "whisky", "require": [["alcohol"]]},
     {"word": "wine", "require": [["alcohol"]], "exceptions": ["wine vinegar", "wine vinaigrette"]},
-    {"word": "wing", "require": [["poultry"]], "exceptions": ["cauliflower wing", "cauliflower wings"]},
+    {"word": "wing", "require": [["poultry"]], "exceptions": ["cauliflower wing"]},
     {"word": "wonton", "require": [["gluten"]]},
     {"word": "yogurt", "require": [["dairy"]], "exceptions": ["coconut yogurt"]},
     {"word": "za'atar", "require": [["sesame"]]},
