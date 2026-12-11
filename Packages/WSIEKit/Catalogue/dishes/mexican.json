@@ -60,13 +60,14 @@
     "dairy",
     "soy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -141,16 +142,18 @@
    ],
    "sometimes": [
     "worcestershire",
-    "beer"
+    "beer",
+    "lard",
+    "cotija"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -228,7 +231,9 @@
     "shellfish"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard"
+   ],
    "claims": [
     "soy_free",
     "sesame_free",
@@ -312,16 +317,18 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard"
+   ],
    "claims": [
     "egg_free",
     "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "birria tacos",
@@ -339,7 +346,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "beer"
+   ]
   },
   {
    "id": "potato-egg-breakfast-taco",
@@ -393,13 +403,14 @@
     "lard"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
     "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -479,15 +490,17 @@
     "guacamole"
    ],
    "sometimes": [
-    "worcestershire"
+    "worcestershire",
+    "beer"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -563,13 +576,14 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -642,14 +656,15 @@
     "lard"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "soy_free",
     "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -891,8 +906,7 @@
    "absentChecked": [],
    "claims": [
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "chilaquiles",
@@ -910,7 +924,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "lard"
+   ]
   },
   {
    "id": "huevos-rancheros",
@@ -1124,12 +1141,13 @@
     "worcestershire"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1531,7 +1549,6 @@
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1605,15 +1622,12 @@
    "crossContact": [
     "gluten",
     "fish",
-    "shellfish",
-    "animal_product"
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "sesame_free",
@@ -1637,7 +1651,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cotija"
+   ]
   },
   {
    "id": "elote",
@@ -2341,8 +2358,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "mexican rice",
@@ -2360,7 +2376,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "lard"
+   ]
   },
   {
    "id": "refried-beans",
@@ -2568,16 +2587,15 @@
     "salsa"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -2597,7 +2615,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "beer",
+    "cotija",
+    "milk"
+   ]
   },
   {
    "id": "tacos-de-lengua",
@@ -2651,20 +2674,23 @@
     "salsa"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "gluten",
+    "shellfish"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "cotija",
+    "queso_fresco",
+    "crema"
+   ],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "tacos de lengua",
@@ -2682,7 +2708,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "lard"
+   ]
   },
   {
    "id": "tacos-de-tripas",
@@ -2733,16 +2762,21 @@
     "salsa"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "gluten",
+    "shellfish"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "cotija",
+    "queso_fresco",
+    "crema"
+   ],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],

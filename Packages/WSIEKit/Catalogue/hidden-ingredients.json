@@ -87,9 +87,9 @@
     },
     {
       "id": "japanese_broth",
-      "why": "Japanese soups and noodle broths are built on dashi (bonito); tonkotsu broth can be pork bone alone.",
+      "why": "Japanese soups and noodle broths are built on dashi (bonito); tonkotsu broth can be pork bone alone. Tare and tsuyu are seasoned with mirin or sake, and some cooks add sake to miso soup.",
       "match": {"cuisines": ["japanese"], "formats": ["soup", "noodle_soup"]},
-      "require": [["dashi", "dashi_scratch", "pork_bone_broth"]]
+      "require": [["dashi", "dashi_scratch", "pork_bone_broth"], ["mirin", "sake"]]
     },
     {
       "id": "miso_soup",
@@ -106,6 +106,12 @@
         ["ramen_noodle"],
         ["soy_sauce", "miso", "tare"]
       ]
+    },
+    {
+      "id": "ramen_chicken",
+      "why": "Japanese ramen broth is commonly made from chicken bones, alone or with pork bones. Korean instant ramyeon is left out: its soup base is a packet.",
+      "match": {"cuisines": ["japanese"], "nameKeywords": ["ramen", "tonkotsu", "tsukemen", "mazemen"]},
+      "require": [["asian_chicken_stock", "chicken_stock", "chicken"]]
     },
     {
       "id": "teriyaki",
@@ -127,9 +133,9 @@
     },
     {
       "id": "katsu",
-      "why": "Katsu: panko, egg, tonkatsu sauce.",
+      "why": "Katsu: panko, egg, tonkatsu sauce; some cooks marinate the meat in sake or put mirin in the sauce.",
       "match": {"nameKeywords": ["katsu", "tonkatsu", "katsudon"]},
-      "require": [["panko", "breadcrumbs"], ["egg"], ["tonkatsu_sauce"]]
+      "require": [["panko", "breadcrumbs"], ["egg"], ["tonkatsu_sauce"], ["sake", "mirin"]]
     },
     {
       "id": "crab_roll",
@@ -245,9 +251,9 @@
     },
     {
       "id": "soup_dumplings",
-      "why": "Soup dumplings hold pork gelatin aspic.",
-      "match": {"nameKeywords": ["xiao long bao", "soup dumpling", "soup dumplings", "xlb"]},
-      "require": [["gelatin"]]
+      "why": "Soup dumplings hold pork gelatin aspic, often set from chicken stock as well as pork skin.",
+      "match": {"nameKeywords": ["xiao long bao", "xiaolongbao", "soup dumpling", "soup dumplings", "xlb", "tangbao", "tang bao"]},
+      "require": [["gelatin"], ["asian_chicken_stock", "chicken_stock"]]
     },
     {
       "id": "hot_and_sour",
@@ -291,8 +297,8 @@
     },
     {
       "id": "indian_dal_hing",
-      "why": "Dals and chana use hing (asafoetida), usually cut with wheat flour.",
-      "match": {"cuisines": ["indian"], "nameKeywords": ["dal", "dhal", "daal", "sambar", "chana", "rajma", "chole", "pakora", "bhaji"]},
+      "why": "Dals, chana and Kashmiri rogan josh use hing (asafoetida), usually cut with wheat flour.",
+      "match": {"cuisines": ["indian"], "nameKeywords": ["dal", "dhal", "daal", "sambar", "chana", "rajma", "chole", "pakora", "bhaji", "rogan josh"]},
       "require": [["asafoetida"]]
     },
     {
@@ -362,7 +368,7 @@
       "why": "Charro, Cuban and Brazilian beans are often cooked with pork.",
       "match": {
         "cuisines": ["mexican", "cuban", "salvadoran", "brazilian", "caribbean"],
-        "nameKeywords": ["beans", "frijoles", "charro", "borracho", "feijoada", "moros", "congri"]
+        "nameKeywords": ["beans", "frijoles", "charro", "borracho", "feijoada", "moros", "congri", "rice and peas", "peas and rice"]
       },
       "require": [["bacon", "ham", "ham_hock", "chorizo", "lard", "pork", "salt_pork", "linguica"]]
     },
@@ -479,9 +485,9 @@
     },
     {
       "id": "custards",
-      "why": "Crème brûlée, flan and custards: egg and dairy.",
-      "match": {"nameKeywords": ["creme brulee", "flan", "custard", "pot de creme", "leche flan", "panna cotta", "pudding"]},
-      "require": [["egg", "custard", "leche_flan", "gelatin"], ["cream", "milk", "condensed_milk", "evaporated_milk", "custard", "leche_flan"]]
+      "why": "Crème brûlée, flan, puddings and custards: egg and dairy, flavored with vanilla extract (about a third alcohol) whatever the course.",
+      "match": {"nameKeywords": ["creme brulee", "flan", "custard", "pot de creme", "leche flan", "panna cotta", "pudding"], "exceptions": ["black pudding", "white pudding", "blood pudding", "yorkshire pudding"]},
+      "require": [["egg", "custard", "leche_flan", "gelatin"], ["cream", "milk", "condensed_milk", "evaporated_milk", "custard", "leche_flan"], ["vanilla_extract"]]
     },
     {
       "id": "almond_pastry",
@@ -587,7 +593,7 @@
       "id": "patty_pastry",
       "why": "Jamaican patty pastry uses butter, shortening, lard or suet; some add egg.",
       "match": {"cuisines": ["caribbean"], "nameKeywords": ["patty", "patties"]},
-      "require": [["butter", "shortening", "lard", "suet", "beef_tallow"], ["egg"]]
+      "require": [["butter", "shortening", "lard", "suet", "beef_tallow"], ["egg"], ["lard"]]
     },
     {
       "id": "cuban_sandwich",
@@ -666,15 +672,15 @@
       "why": "Southern greens, beans and peas are cooked with ham hock, smoked turkey or bacon.",
       "match": {
         "cuisines": ["southern", "cajun_creole"],
-        "nameKeywords": ["greens", "collard", "collards", "green beans", "black eyed", "hoppin", "red beans", "pinto", "baked beans", "succotash"]
+        "nameKeywords": ["greens", "collard", "collards", "green beans", "black eyed", "hoppin", "red beans", "pinto", "baked beans", "succotash", "boiled peanuts"]
       },
       "require": [["ham_hock", "smoked_turkey", "bacon", "andouille", "salt_pork", "bacon_fat"]]
     },
     {
       "id": "chowder",
-      "why": "Chowders: bacon or salt pork, flour, cream or milk.",
+      "why": "Chowders: bacon or salt pork, flour, cream or milk; some cooks add dry sherry or white wine.",
       "match": {"nameKeywords": ["chowder"]},
-      "require": [["bacon", "salt_pork"], ["wheat_flour", "roux"], ["cream", "milk"]]
+      "require": [["bacon", "salt_pork"], ["wheat_flour", "roux"], ["cream", "milk"], ["sherry", "white_wine"]]
     },
     {
       "id": "mac_and_cheese",
@@ -1015,15 +1021,345 @@
         "ingredientsAny": ["white_rice", "pinto_bean", "black_bean", "kidney_bean"]
       },
       "require": [["chicken_bouillon", "tomato_bouillon", "mexican_rice"]]
+    },
+    {
+      "id": "sushi_soy",
+      "why": "Sushi and sashimi are eaten dipped in soy sauce, which comes with nearly every order, and some chefs brush the fish with nikiri; soy sauce is brewed with wheat. List it in sometimes.",
+      "match": {
+        "cuisines": ["japanese"],
+        "nameKeywords": ["sushi", "nigiri", "sashimi", "maki", "makizushi", "temaki", "uramaki", "hand roll", "roll", "chirashi", "gunkan"],
+        "exceptions": ["egg roll", "spring roll", "roll cake"]
+      },
+      "require": [["soy_sauce", "tamari"]]
+    },
+    {
+      "id": "kofta_beef",
+      "why": "Restaurant kofta, kafta and kebab mince is often beef and lamb, or beef alone, even on a plate called lamb.",
+      "match": {
+        "cuisines": ["middle_eastern", "greek"],
+        "ingredientsAny": ["ground_lamb"]
+      },
+      "require": [["ground_beef", "beef"]]
+    },
+    {
+      "id": "hot_pot_pork",
+      "why": "Hot pot items include sliced pork, pork balls and luncheon meat, and many broths start from pork bones.",
+      "match": {
+        "nameKeywords": ["hot pot", "hotpot", "malatang", "mala tang"]
+      },
+      "require": [["pork", "pork_belly", "pork_bone_broth"]]
+    },
+    {
+      "id": "congee_stock",
+      "why": "Many restaurants cook congee in chicken stock rather than water.",
+      "match": {
+        "nameKeywords": ["congee", "jook", "juk", "chao", "zhou", "arroz caldo", "lugaw"]
+      },
+      "require": [["asian_chicken_stock", "chicken_stock", "chicken"]]
+    },
+    {
+      "id": "asian_filling_wine",
+      "why": "Chinese, Japanese and Korean cooks season dumpling and roll fillings with Shaoxing wine, sake, mirin or rice wine. List the wine in sometimes, or check each one absent.",
+      "match": {
+        "cuisines": ["chinese", "taiwanese", "japanese", "korean"],
+        "nameKeywords": ["dumpling", "dumplings", "potsticker", "potstickers", "gyoza", "wonton", "wontons", "jiaozi", "mandu", "har gow", "ha gow", "siu mai", "shumai", "egg roll", "egg rolls", "spring roll", "spring rolls"],
+        "exceptions": ["octopus dumpling", "octopus dumplings"]
+      },
+      "require": [["shaoxing_wine", "rice_wine", "sake", "mirin"]]
+    },
+    {
+      "id": "chinese_pork_wine",
+      "why": "Chinese cooks marinate pork with Shaoxing wine. List it in sometimes, or check it absent.",
+      "match": {"cuisines": ["chinese", "taiwanese"], "ingredientsAny": ["pork", "ground_pork", "pork_belly", "pork_shoulder"]},
+      "require": [["shaoxing_wine", "rice_wine"]]
+    },
+    {
+      "id": "korean_pork_wine",
+      "why": "Korean cooks season pork with rice wine or mirin to take away its smell. List it in sometimes, or check each absent.",
+      "match": {"cuisines": ["korean"], "ingredientsAny": ["pork", "ground_pork", "pork_belly", "pork_shoulder"]},
+      "require": [["rice_wine", "mirin"]]
+    },
+    {
+      "id": "nigiri_nikiri",
+      "why": "Sushi chefs brush nigiri with nikiri, soy sauce cut with mirin and sake.",
+      "match": {"cuisines": ["japanese"], "nameKeywords": ["nigiri"]},
+      "require": [["mirin", "sake"]]
+    },
+    {
+      "id": "mexican_meat_beer",
+      "why": "Many cooks braise birria and carnitas, or marinate carne asada, with beer or tequila.",
+      "match": {"cuisines": ["mexican"], "nameKeywords": ["birria", "carnitas", "carne asada", "barbacoa"]},
+      "require": [["beer", "tequila"]]
+    },
+    {
+      "id": "western_main_wine",
+      "why": "Italian, French, Greek, Spanish and Cajun cooks often deglaze, finish sauces or marinate meat with wine. List the wine (or the sherry or beer used) in sometimes, or check white and red wine absent.",
+      "match": {
+        "cuisines": ["italian", "french", "greek", "spanish", "cajun_creole"],
+        "formats": ["soup", "noodles", "bowl", "plate", "shareable", "rice"],
+        "courses": ["main"]
+      },
+      "require": [["white_wine", "red_wine"]]
+    },
+    {
+      "id": "southern_lard",
+      "why": "Traditional Southern kitchens fry in lard or bacon grease and start grits and hash browns in bacon fat. List it in sometimes, or check both absent.",
+      "match": {"cuisines": ["southern", "american", "cajun_creole"], "nameKeywords": ["fried", "chicken and waffles", "hash brown", "hash browns", "hashbrowns", "grits"], "exceptions": ["stir fried", "fried rice"]},
+      "require": [["lard", "bacon_fat"]]
+    },
+    {
+      "id": "latin_lard",
+      "why": "Taquerias oil the plancha and sear meat in lard, and many Mexican and Salvadoran kitchens fry rice, beans and tortillas in it. List it in sometimes, or check it absent.",
+      "match": {"cuisines": ["mexican", "salvadoran"], "courses": ["main", "side"], "nameKeywords": ["taco", "tacos", "rice", "arroz", "casamiento", "chilaquiles"]},
+      "require": [["lard"]]
+    },
+    {
+      "id": "beef_broth_pork",
+      "why": "Some beef noodle broths simmer pork bones with the beef, and some beef balls carry pork fat.",
+      "match": {"nameKeywords": ["pho bo", "beef pho", "beef noodle", "beef noodles", "niu rou mian", "bun bo"]},
+      "require": [["pork_bone_broth", "pork"]]
+    },
+    {
+      "id": "ground_meat_blend",
+      "why": "Many cooks mix ground pork into ground beef for meatballs, picadillo and patties.",
+      "match": {"ingredientsAny": ["ground_beef"], "nameKeywords": ["meatball", "meatballs", "keftedes", "keftedakia", "picadillo", "loco moco", "meatloaf", "albondigas", "salisbury"]},
+      "require": [["ground_pork", "pork"]]
+    },
+    {
+      "id": "western_stock_blend",
+      "why": "Many kitchens cut beef, seafood or vegetable stock with chicken stock, or use chicken stock outright, in braises, etouffee and onion soup.",
+      "match": {"cuisines": ["french", "italian", "cajun_creole", "spanish", "greek", "american", "southern"], "ingredientsAny": ["beef_stock", "seafood_stock", "fish_stock", "vegetable_stock", "beef_bone_broth"]},
+      "require": [["chicken_stock", "asian_chicken_stock"]]
+    },
+    {
+      "id": "noodle_broth_chicken",
+      "why": "Some restaurants blend chicken stock into beef noodle broths, or ladle vegetable noodle soups from a chicken broth.",
+      "match": {"cuisines": ["vietnamese", "korean"], "formats": ["noodle_soup"], "ingredientsAny": ["beef_stock", "vegetable_stock", "beef_bone_broth"]},
+      "require": [["chicken_stock", "asian_chicken_stock"]]
+    },
+    {
+      "id": "chinese_wok_stock",
+      "why": "Chinese restaurant sauces for stir-fries, braises and fried rice are often loosened with chicken stock or seasoned with chicken bouillon powder.",
+      "match": {"cuisines": ["chinese", "taiwanese"], "formats": ["plate", "noodles", "rice", "bowl"], "courses": ["main", "side"]},
+      "require": [["chicken_stock", "asian_chicken_stock"]]
+    },
+    {
+      "id": "dumpling_filling_stock",
+      "why": "Many cooks beat chicken stock into pork dumpling filling to keep it juicy, and some season it with oyster sauce.",
+      "match": {"ingredientsAny": ["ground_pork"], "nameKeywords": ["gyoza", "potsticker", "potstickers", "jiaozi"]},
+      "require": [["chicken_stock", "asian_chicken_stock"], ["oyster_sauce"]]
+    },
+    {
+      "id": "ground_pork_blend",
+      "why": "Some cooks use ground beef in place of, or mixed with, ground pork; the older Sichuan mapo tofu uses beef.",
+      "match": {"ingredientsAny": ["ground_pork"], "nameKeywords": ["mapo", "dan dan", "dandan", "lumpia", "sundubu"]},
+      "require": [["ground_beef", "beef"]]
+    },
+    {
+      "id": "viet_kho_soy",
+      "why": "Some cooks add soy sauce to Vietnamese caramel braises (kho).",
+      "match": {"cuisines": ["vietnamese"], "nameKeywords": ["kho"]},
+      "require": [["soy_sauce"]]
+    },
+    {
+      "id": "italian_anchovy",
+      "why": "Many cooks melt an anchovy into the garlic oil of these pastas, or mash one into gremolata.",
+      "match": {"cuisines": ["italian"], "nameKeywords": ["aglio", "vongole", "puttanesca", "osso buco"]},
+      "require": [["anchovy"]]
+    },
+    {
+      "id": "worcestershire_dash",
+      "why": "A dash of Worcestershire (anchovy) goes into many steak marinades, onion soups, deviled-egg fillings, Creole red beans, and Central American rice and beans (salsa inglesa).",
+      "match": {"nameKeywords": ["steak", "ribeye", "tapsilog", "onion soup", "deviled egg", "deviled eggs", "red beans and rice", "casamiento", "gallo pinto"]},
+      "require": [["worcestershire"]]
+    },
+    {
+      "id": "chinese_wok_oyster",
+      "why": "Chinese and Taiwanese restaurant sauces and glazes often add oyster sauce.",
+      "match": {"cuisines": ["chinese", "taiwanese"], "formats": ["plate", "noodles", "rice"], "courses": ["main"]},
+      "require": [["oyster_sauce"]]
+    },
+    {
+      "id": "wonton_broth_fish",
+      "why": "Cantonese wonton broths are often flavored with dried flounder.",
+      "match": {"formats": ["soup", "noodle_soup"], "nameKeywords": ["wonton", "wontons", "won ton"]},
+      "require": [["dried_flounder"]]
+    },
+    {
+      "id": "korean_jeon_anchovy",
+      "why": "Many Korean cooks mix pancake batter with anchovy stock.",
+      "match": {"cuisines": ["korean"], "nameKeywords": ["jeon", "pajeon", "buchimgae"]},
+      "require": [["anchovy_broth", "fish_sauce"]]
+    },
+    {
+      "id": "hawaiian_mac_salad",
+      "why": "Some plate-lunch shops mix tuna or imitation crab into the mac salad.",
+      "match": {"cuisines": ["hawaiian"], "ingredientsAny": ["pasta"]},
+      "require": [["tuna", "imitation_crab"]]
+    },
+    {
+      "id": "grits_cheese",
+      "why": "Some cooks stir Parmesan or Gruyere into grits, alone or with cheddar.",
+      "match": {"nameKeywords": ["grits"]},
+      "require": [["parmesan", "gruyere"]]
+    },
+    {
+      "id": "shawarma_toum",
+      "why": "Shawarma and falafel come with a garlic sauce, and many US shops make it with egg white or mayonnaise.",
+      "match": {"cuisines": ["middle_eastern"], "nameKeywords": ["shawarma", "falafel"]},
+      "require": [["toum", "mayonnaise"]]
+    },
+    {
+      "id": "levant_samneh",
+      "why": "Many Levantine and Egyptian cooks cook kibbeh filling, ful and mujaddara in samneh (clarified butter) or finish them with butter.",
+      "match": {"cuisines": ["middle_eastern"], "nameKeywords": ["kibbeh", "ful", "mujaddara"]},
+      "require": [["butter", "ghee"]]
+    },
+    {
+      "id": "taco_cheese",
+      "why": "Many US taquerias finish tacos with crumbled cotija, queso fresco or crema.",
+      "match": {"cuisines": ["mexican"], "nameKeywords": ["taco", "tacos"]},
+      "require": [["cotija", "queso_fresco", "crema"]]
+    },
+    {
+      "id": "fresh_pasta_egg",
+      "why": "Some restaurants serve long pastas as fresh egg pasta.",
+      "match": {"cuisines": ["italian"], "ingredientsAny": ["pasta"], "nameKeywords": ["linguine", "fettuccine", "tagliatelle", "pappardelle"]},
+      "require": [["fresh_pasta"]]
+    },
+    {
+      "id": "peanut_oil_fryer",
+      "why": "Some US and French kitchens fill the fryer with peanut oil: Five Guys fries and Chick-fil-A chicken use it, as do many Southern fish houses and French bistros. Restaurants rarely say whether it is highly refined. List it in sometimes, or check it absent.",
+      "match": {"cuisines": ["southern", "american", "cajun_creole", "french"], "nameKeywords": ["fried", "fries", "frites", "wings", "tots", "hush puppies", "hush puppy", "nuggets", "onion rings", "corn dog", "hot chicken", "tenders", "po boy", "po-boy"], "exceptions": ["stir fried", "fried rice", "pan fried", "home fries"]},
+      "require": [["peanut_oil"]]
+    },
+    {
+      "id": "griddle_spray",
+      "why": "Diner and breakfast griddles are greased with pan release spray, and the common sprays (PAM) list soy lecithin. List it in sometimes, or check it absent.",
+      "match": {"cuisines": ["american", "southern", "mexican", "cajun_creole"], "nameKeywords": ["pancake", "pancakes", "hotcakes", "breakfast burrito", "egg and cheese", "egg sandwich", "breakfast sandwich", "omelet", "omelette", "french toast", "waffle", "waffles", "hash browns", "scrambled eggs"], "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake", "seafood pancake"]},
+      "require": [["cooking_spray"]]
+    }
+  ],
+  "ingredientRules": [
+    {
+      "id": "wine_in_sauces",
+      "why": "Some kitchens make these sauces and marinades with wine, beer, bourbon, rum or mirin.",
+      "classes": ["alcohol"],
+      "census": {"classes": [], "words": ["marinara", "alfredo", "bbq", "barbecue", "jerk", "seaweed"]},
+      "ingredients": ["alfredo_sauce", "bbq_sauce", "char_siu", "jerk_marinade", "marinara", "seaweed_salad"],
+      "exempt": {}
+    },
+    {
+      "id": "sausage_blend",
+      "why": "US smoked sausages are often pork and beef: Johnsonville and Hillshire Farm andouille list both, and Hillshire adds turkey.",
+      "classes": ["beef"],
+      "census": {"classes": ["pork"], "words": ["andouille", "kielbasa", "chorizo", "pepperoni", "salami", "hot"]},
+      "ingredients": ["andouille", "chorizo", "hot_dog", "kielbasa", "pepperoni", "salami"],
+      "exempt": {}
+    },
+    {
+      "id": "bought_soy",
+      "why": "Bought doughs, batters, croutons, seasonings and soft-serve bases often carry soy flour, soy lecithin or soy sauce solids (sources in each record's note). Refined soybean oil alone is not soy.",
+      "classes": ["soy"],
+      "census": {"classes": ["gluten"], "words": ["batter", "dough", "crust", "croissant", "croutons", "seasoning"]},
+      "ingredients": ["croissant", "croutons", "ice_cream", "maggi_seasoning", "pancake_batter", "pie_crust", "pizza_dough", "taco_seasoning", "waffle_batter"],
+      "exempt": {
+        "beer_batter": "mixed in the kitchen from flour, beer and egg",
+        "tempura_batter": "mixed in the kitchen from flour, egg and water",
+        "cake_batter": "the record is a scratch butter cake batter",
+        "churro_dough": "choux-style dough made in the kitchen",
+        "pastel_dough": "made in the kitchen with cachaca or vodka",
+        "empanada_dough": "Goya discos list only soybean oil (refined oil, not soy) or none"
+      }
+    },
+    {
+      "id": "rennet_cheese",
+      "why": "Cheese is set with rennet, and some is still set with animal rennet by rule (parmesan, pecorino), by custom (Greek feta, Cypriot halloumi, Italian provolone) or by brand (Cacique cotija lists animal enzymes; Président feta uses animal lipase). Every cheese record states which: it carries animal_rennet in classes or mayContain, or its exemption gives the reason.",
+      "classes": ["animal_rennet"],
+      "census": {"classes": ["dairy"], "words": ["cheese", "feta", "cotija", "halloumi", "paneer", "ricotta", "mozzarella", "burrata", "brie", "camembert", "provolone", "mascarpone", "labneh", "ayib", "queso", "cheddar", "parmesan", "pecorino", "grana", "gruyere", "gorgonzola", "manchego", "kefalograviera", "kefalotyri", "asiago", "gouda", "fontina", "emmental", "romano", "taleggio", "chevre", "jack", "colby"]},
+      "ingredients": ["parmesan", "pecorino", "grana_padano", "gruyere", "gorgonzola", "manchego", "kefalograviera", "feta", "cotija", "halloumi", "mozzarella", "burrata", "provolone", "brie", "goat_cheese", "blue_cheese", "blue_cheese_dressing"],
+      "exempt": {
+        "cheddar": "US-made; under 5% of US cheese uses animal rennet (most uses fermentation-produced chymosin), and p1 judges answered absent on most dishes with it",
+        "monterey_jack": "US-made; under 5% of US cheese uses animal rennet, and p1 judges answered absent on most dishes with it",
+        "american_cheese": "processed from US cheddar or colby; under 5% of US cheese uses animal rennet",
+        "swiss_cheese": "US-made Swiss; under 5% of US cheese uses animal rennet, and p1 judges answered absent",
+        "oaxaca_cheese": "US-made for US kitchens; under 5% of US cheese uses animal rennet, and p1 judges answered absent on every dish with it",
+        "queso_fresco": "US-made for US kitchens; under 5% of US cheese uses animal rennet",
+        "cream_cheese": "US-made; under 5% of US cheese uses animal rennet, and p1 judges answered absent on every dish with it",
+        "cheese_sauce": "made from US cheddar or American cheese, both exempt above",
+        "paneer": "set with lemon juice or vinegar, no rennet",
+        "ricotta": "set from whey or milk with heat and acid, no rennet",
+        "mascarpone": "cream set with acid, no rennet",
+        "labneh": "strained yogurt, no rennet",
+        "ayib": "set from buttermilk or soured milk with heat, no rennet"
+      }
     }
   ],
   "equipmentRules": [
     {
       "id": "fryer",
-      "why": "Restaurant fryers are shared: the same oil cooks breaded items, fish, shrimp and often pork.",
-      "nameKeywords": ["fried", "fries", "frites", "tempura", "katsu", "croquette", "croqueta", "fritter", "pakora", "samosa", "rangoon", "egg roll", "spring roll", "lumpia", "churro", "hush puppy", "hush puppies", "tostones", "wings", "nuggets", "karaage", "chicharron", "calamari", "falafel", "doughnut", "donut", "beignet", "chimichanga", "taquito", "arancini", "kibbeh", "youtiao", "sesame balls", "onion rings", "fish and chips", "corn dog"],
-      "exceptions": ["fried rice", "pan fried", "stir fried", "fresh spring roll", "fresh spring rolls", "summer roll", "summer rolls"],
+      "why": "Restaurant fryers are shared: the same oil cooks breaded and egg-battered items, fish, shrimp and often pork.",
+      "shares": ["gluten", "egg", "fish", "shellfish"],
+      "nameKeywords": ["fried", "fries", "frites", "tempura", "katsu", "croquette", "croqueta", "fritter", "pakora", "samosa", "rangoon", "egg roll", "spring roll", "lumpia", "churro", "hush puppy", "hush puppies", "tostones", "wings", "nuggets", "karaage", "chicharron", "calamari", "falafel", "doughnut", "donut", "beignet", "chimichanga", "taquito", "arancini", "kibbeh", "youtiao", "sesame balls", "onion rings", "fish and chips", "corn dog", "chicken parmesan", "chicken parm", "eggplant parmesan", "eggplant parm", "parmigiana", "vada", "maduros", "padron"],
+      "exceptions": ["fried rice", "pan fried", "stir fried", "fresh spring roll", "fresh spring rolls", "summer roll", "summer rolls", "home fries"],
       "ingredientsAny": ["french_fries", "tempura_batter", "beer_batter", "breading_mix", "churro_dough", "egg_roll_wrapper", "lumpia_wrapper"]
+    },
+    {
+      "id": "tandoor",
+      "why": "Indian restaurants roast fish tikka and tandoori shrimp in the same clay oven as the chicken.",
+      "shares": ["fish", "shellfish"],
+      "nameKeywords": ["tandoori", "tikka", "seekh", "butter chicken", "murgh makhani", "malai kebab"]
+    },
+    {
+      "id": "grill",
+      "why": "Grills and grates are shared: Greek, Middle Eastern, Japanese and steakhouse grills also cook whole fish, octopus and shrimp skewers.",
+      "shares": ["fish", "shellfish"],
+      "nameKeywords": ["grilled", "grill", "souvlaki", "yakitori", "kebab", "kebabs", "kabob", "kabobs", "lamb chops", "ribeye", "steak", "branzino", "octopus", "teriyaki", "picanha", "churrasco", "galbi", "kalbi", "satay", "suya", "blackened", "asada", "pollo a la brasa"],
+      "exceptions": ["grilled cheese", "cheesesteak", "cheese steak", "steak sandwich", "chicken fried steak", "country fried steak"]
+    },
+    {
+      "id": "plancha",
+      "why": "Taqueria flat-tops sear shrimp fillings and warm flour tortillas on the same surface as every other taco and burrito.",
+      "shares": ["gluten", "shellfish"],
+      "nameKeywords": ["taco", "tacos", "burrito", "burritos", "quesadilla", "quesadillas", "fajita", "fajitas", "torta", "huarache", "sope", "sopes", "gordita"],
+      "exceptions": ["quesadilla salvadorena"]
+    },
+    {
+      "id": "griddle",
+      "why": "Breakfast flat-tops cook fried and scrambled eggs beside the potatoes, pancakes and scrambles.",
+      "shares": ["egg"],
+      "nameKeywords": ["hash browns", "hashbrowns", "home fries", "pancake", "pancakes", "hotcakes", "scramble", "omelet", "omelette", "french toast"],
+      "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake", "seafood pancake"]
+    },
+    {
+      "id": "wok",
+      "why": "Restaurant woks are wiped, not washed, between orders, and the next order may be a fish-sauce or seafood stir-fry.",
+      "shares": ["fish", "shellfish"],
+      "nameKeywords": ["fried rice", "stir fried", "stir fry", "stir-fry", "lo mein", "chow mein", "chow fun", "mapo", "kung pao", "garlic edamame", "pad thai", "pad see ew", "pad kra pao", "drunken noodles", "larb", "general tso", "orange chicken", "sweet and sour", "beef and broccoli", "mongolian beef", "buddha's delight", "buddhas delight", "dry fried", "garlic green beans"]
+    },
+    {
+      "id": "steamer",
+      "why": "Dim sum steamer baskets are shared with shrimp and crab dumplings.",
+      "shares": ["shellfish"],
+      "nameKeywords": ["xiao long bao", "soup dumplings", "dim sum", "siu mai", "shumai", "har gow", "gua bao", "char siu bao", "baozi", "steamed buns"]
+    },
+    {
+      "id": "blender",
+      "why": "Smoothie and shake blenders are rinsed between orders, and peanut butter is a common add-in.",
+      "shares": ["peanut"],
+      "nameKeywords": ["smoothie", "smoothies", "milkshake", "shake", "smoothie bowl", "acai bowl", "lassi"]
+    },
+    {
+      "id": "steam_wand",
+      "why": "Cafes steam almond, soy and oat milk with the same wand and pitchers.",
+      "shares": ["gluten", "tree_nut", "soy"],
+      "nameKeywords": ["latte", "cappuccino", "flat white", "macchiato", "cortado", "hot chocolate", "chai latte", "mocha"]
+    },
+    {
+      "id": "sushi_bar",
+      "why": "Sushi bars roll every order on the same mats, boards and knives as fish and shellfish.",
+      "shares": ["fish", "shellfish"],
+      "nameKeywords": ["sushi", "maki", "avocado roll", "cucumber roll", "kappa", "futomaki", "temaki", "hand roll", "inari", "nigiri", "sashimi", "chirashi"]
     }
   ]
 }

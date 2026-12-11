@@ -84,7 +84,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "wok"
+   ]
   },
   {
    "id": "pad-see-ew",
@@ -164,7 +167,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "wok"
+   ]
   },
   {
    "id": "drunken-noodles",
@@ -247,7 +253,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "wok"
+   ]
   },
   {
    "id": "green-curry",
@@ -902,7 +911,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "wok"
+   ]
   },
   {
    "id": "pineapple-fried-rice",
@@ -982,7 +994,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "wok"
+   ]
   },
   {
    "id": "pad-krapow",
@@ -1065,7 +1080,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "wok"
+   ]
   },
   {
    "id": "larb",
@@ -1118,7 +1136,9 @@
     "lettuce"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1126,7 +1146,6 @@
     "dairy_free",
     "egg_free",
     "soy_free",
-    "shellfish_free",
     "sesame_free",
     "halal"
    ],
@@ -1309,7 +1328,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "grill"
+   ]
   },
   {
    "id": "fried-tofu-sweet-chili",
@@ -1480,7 +1502,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "grill"
+   ]
   },
   {
    "id": "crispy-whole-fish",

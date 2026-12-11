@@ -68,12 +68,13 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock"
+   ],
    "claims": [
     "egg_free",
-    "shellfish_free",
-    "sesame_free",
-    "halal"
+    "shellfish_free"
    ],
    "search": {
     "term": "pho",
@@ -91,7 +92,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork_bone_broth"
+   ]
   },
   {
    "id": "pho-ga",
@@ -247,7 +251,8 @@
    ],
    "sometimes": [
     "fish_sauce",
-    "oyster_sauce"
+    "oyster_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -255,12 +260,9 @@
    "absentChecked": [
     "nuoc_cham",
     "shrimp_paste",
-    "beef_bone_broth",
-    "chicken_stock",
-    "asian_chicken_stock"
+    "beef_bone_broth"
    ],
    "claims": [
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -347,7 +349,10 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock"
+   ],
    "claims": [
     "egg_free",
     "sesame_free"
@@ -453,7 +458,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork_blood"
+   ]
   },
   {
    "id": "banh-mi-thit",
@@ -538,7 +546,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "grill"
+   ]
   },
   {
    "id": "tofu-banh-mi",
@@ -721,7 +732,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "grill"
+   ]
   },
   {
    "id": "com-tam",
@@ -804,7 +818,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "grill"
+   ]
   },
   {
    "id": "lemongrass-chicken",
@@ -1106,13 +1123,10 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "shellfish_free",
-    "sesame_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "ca kho to",
@@ -1130,7 +1144,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork_belly",
+    "soy_sauce"
+   ]
   },
   {
    "id": "banh-xeo",
@@ -1190,7 +1208,6 @@
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "egg",
     "pancake_batter",
     "waffle_batter",
     "milk",
@@ -1199,7 +1216,6 @@
    ],
    "claims": [
     "dairy_free",
-    "egg_free",
     "soy_free",
     "sesame_free"
    ],
@@ -1219,7 +1235,13 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "egg"
+   ],
+   "crossContactChecked": [
+    "griddle"
+   ]
   },
   {
    "id": "goi-cuon",
@@ -1366,7 +1388,6 @@
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "soy_free",
     "sesame_free"
    ],
    "search": {
@@ -1385,7 +1406,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "soy_sauce"
+   ]
   },
   {
    "id": "fish-sauce-wings",
@@ -1435,20 +1459,17 @@
     "chili_pepper",
     "cilantro"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
    "crossContact": [
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -1468,7 +1489,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "soy_sauce"
+   ]
   },
   {
    "id": "vietnamese-iced-coffee",
@@ -1608,9 +1632,7 @@
    ],
    "claims": [
     "vegetarian",
-    "vegan",
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -1636,7 +1658,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "condensed_milk"
+   ]
   },
   {
    "id": "banh-flan",

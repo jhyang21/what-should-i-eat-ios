@@ -60,15 +60,15 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "gluten"
+    "gluten",
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal"
    ],
@@ -146,15 +146,15 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "gluten"
+    "gluten",
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal"
    ],
@@ -331,7 +331,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -354,7 +353,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "asafoetida"
+   ]
   },
   {
    "id": "tandoori-chicken",
@@ -410,15 +412,15 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "gluten"
+    "gluten",
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal"
    ],
@@ -1110,7 +1112,6 @@
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -1129,7 +1130,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sesame_oil"
+   ]
   },
   {
    "id": "idli-sambar",
@@ -1281,7 +1285,11 @@
     "sesame_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [
     "butter",
@@ -1291,10 +1299,7 @@
    ],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -1542,13 +1547,13 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
     "sesame_free",
     "halal",
@@ -1631,21 +1636,17 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "animal_product"
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [
     "ghee",
     "butter",
     "cream",
-    "yogurt",
     "milk"
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
     "soy_free",
     "sesame_free",
     "halal",
@@ -1667,7 +1668,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "yogurt"
+   ]
   },
   {
    "id": "pani-puri",
@@ -1725,7 +1729,6 @@
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
-    "ghee",
     "butter",
     "cream",
     "yogurt",
@@ -1733,8 +1736,6 @@
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -1759,7 +1760,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ghee"
+   ]
   },
   {
    "id": "garlic-naan",
@@ -2062,7 +2066,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "blender"
+   ]
   },
   {
    "id": "masala-chai",

@@ -76,7 +76,6 @@
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
     "kosher"
    ]
   },
@@ -302,7 +301,8 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -325,7 +325,6 @@
    },
    "claims": [
     "dairy_free",
-    "egg_free",
     "soy_free",
     "sesame_free",
     "nut_free",
@@ -411,9 +410,10 @@
     "soy_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
+   ],
+   "sometimes": [
+    "salt_pork"
    ]
   },
   {
@@ -497,8 +497,10 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
+   ],
+   "sometimes": [
+    "lard"
    ]
   },
   {
@@ -638,12 +640,15 @@
     "black_pepper"
    ],
    "sometimes": [
-    "chicken_bouillon"
+    "chicken_bouillon",
+    "salt_pork"
    ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chorizo"
+   ],
    "search": {
     "term": "rice and peas",
     "alt": [
@@ -666,8 +671,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ]
   },
   {
@@ -804,13 +808,9 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
@@ -833,7 +833,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "butter",
+    "salt_cod"
+   ]
   }
  ]
 }

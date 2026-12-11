@@ -147,7 +147,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "halal"
@@ -168,7 +167,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "toum"
+   ]
   },
   {
    "id": "chicken-and-rice-platter",
@@ -311,20 +313,20 @@
     "pickle"
    ],
    "sometimes": [
-    "tzatziki"
+    "tzatziki",
+    "toum"
    ],
    "mayContain": [],
    "crossContact": [
-    "meat"
+    "meat",
+    "fish",
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -401,12 +403,13 @@
    "mayContain": [
     "soy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "halal"
    ],
    "search": {
@@ -487,12 +490,13 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "halal"
    ],
    "search": {
@@ -512,7 +516,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ground_beef"
+   ]
   },
   {
    "id": "mixed-grill",
@@ -575,12 +582,13 @@
     "tomato"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "halal"
    ],
    "search": {
@@ -600,7 +608,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ground_beef"
+   ]
   },
   {
    "id": "mujaddara",
@@ -657,8 +668,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -682,7 +691,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "butter"
+   ]
   },
   {
    "id": "ful-medames",
@@ -742,9 +754,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -767,7 +776,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ghee",
+    "egg"
+   ]
   },
   {
    "id": "shakshuka",
@@ -1309,20 +1322,19 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish"
+   ],
    "crossContactChecked": [
     "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "kibbeh",
@@ -1341,7 +1353,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ghee"
+   ]
   },
   {
    "id": "grilled-halloumi",
@@ -1389,16 +1404,16 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -1418,7 +1433,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pita"
+   ]
   },
   {
    "id": "tabbouleh",

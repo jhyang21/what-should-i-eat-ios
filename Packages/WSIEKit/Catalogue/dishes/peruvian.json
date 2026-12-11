@@ -54,13 +54,13 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "egg_free",
     "sesame_free",
     "nut_free"
    ],
@@ -321,7 +321,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut"
+   ]
   },
   {
    "id": "anticuchos",
@@ -531,7 +534,8 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "peanut"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -542,7 +546,6 @@
     "dairy_free",
     "soy_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],

@@ -74,7 +74,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "sushi_bar"
+   ]
   },
   {
    "id": "spicy-tuna-roll",
@@ -208,12 +211,9 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -231,7 +231,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "soy_sauce",
+    "mirin"
+   ]
   },
   {
    "id": "sashimi-platter",
@@ -280,17 +284,16 @@
     "lemon"
    ],
    "sometimes": [
-    "shrimp"
+    "shrimp",
+    "soy_sauce"
    ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "nut_free",
     "halal"
    ],
@@ -310,7 +313,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "sushi_bar"
+   ]
   },
   {
    "id": "avocado-roll",
@@ -360,18 +366,16 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "animal_product"
+    "animal_product",
+    "fish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "vegan",
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
-    "fish_free",
     "nut_free",
     "halal",
     "kosher"
@@ -392,7 +396,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "soy_sauce"
+   ]
   },
   {
    "id": "chirashi-bowl",
@@ -452,7 +459,8 @@
     "sesame_seed"
    ],
    "sometimes": [
-    "shrimp"
+    "shrimp",
+    "eel"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -477,7 +485,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "sushi_bar"
+   ]
   },
   {
    "id": "tonkotsu-ramen",
@@ -537,7 +548,8 @@
    ],
    "sometimes": [
     "dashi_scratch",
-    "dried_scallop"
+    "dried_scallop",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -620,7 +632,8 @@
     "corn",
     "scallion",
     "ajitama",
-    "nori"
+    "nori",
+    "asian_chicken_stock"
    ],
    "sometimes": [
     "dried_scallop"
@@ -788,8 +801,7 @@
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "chicken katsu",
@@ -807,7 +819,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sake"
+   ]
   },
   {
    "id": "katsu-curry",
@@ -884,7 +899,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sake"
+   ]
   },
   {
    "id": "chicken-teriyaki",
@@ -936,13 +954,14 @@
     "butter"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -1247,10 +1266,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "fish_free",
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -1269,7 +1285,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sake",
+    "asian_chicken_stock",
+    "oyster_sauce"
+   ]
   },
   {
    "id": "karaage",
@@ -1403,14 +1424,15 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "nut_free",
     "kosher"
    ],
@@ -1509,7 +1531,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "grill"
+   ]
   },
   {
    "id": "agedashi-tofu",
@@ -1562,12 +1587,12 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "nut_free",
     "kosher"
    ],
@@ -1714,14 +1739,10 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
     "dairy_free",
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -1796,7 +1817,6 @@
     "egg_free",
     "shellfish_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -1814,7 +1834,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sake"
+   ]
   },
   {
    "id": "salmon-onigiri",
@@ -1865,10 +1888,8 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "shellfish_free",
     "nut_free",
     "halal",
@@ -1890,7 +1911,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "soy_sauce"
+   ]
   },
   {
    "id": "matcha-latte",
@@ -1936,17 +1960,18 @@
     "simple_syrup"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "soy",
+    "gluten"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -2017,9 +2042,7 @@
     "sugar",
     "vanilla_extract"
    ],
-   "mayContain": [
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [
     "peanut",
     "tree_nut"
@@ -2100,19 +2123,14 @@
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
-    "fish_free",
-    "shellfish_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "spicy garlic edamame",
@@ -2130,7 +2148,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "mirin",
+    "oyster_sauce",
+    "butter"
+   ]
   },
   {
    "id": "hot-sake",

@@ -49,11 +49,13 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "vegetarian",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -129,10 +131,12 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -228,7 +232,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "red_wine"
+   ]
   },
   {
    "id": "fettuccine-alfredo",
@@ -285,7 +292,6 @@
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -303,7 +309,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine"
+   ]
   },
   {
    "id": "chicken-parmesan",
@@ -356,16 +365,16 @@
     "basil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "chicken parmesan",
@@ -383,7 +392,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "red_wine"
+   ]
   },
   {
    "id": "eggplant-parmesan",
@@ -435,17 +447,17 @@
     "basil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -463,7 +475,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "red_wine"
+   ]
   },
   {
    "id": "lasagna",
@@ -621,7 +636,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine"
+   ]
   },
   {
    "id": "cacio-e-pepe",
@@ -671,7 +689,10 @@
    ],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "vegetarian",
     "soy_free",
@@ -821,18 +842,14 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [
-    {
-     "remove": "parmesan",
-     "note": "Most places will leave off the cheese."
-    }
+   "adaptable": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
    ],
-   "absentChecked": [],
    "claims": [
-    "vegetarian",
     "egg_free",
     "soy_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
@@ -855,7 +872,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "anchovy"
+   ]
   },
   {
    "id": "linguine-alle-vongole",
@@ -911,9 +931,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -933,7 +951,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "anchovy",
+    "fresh_pasta"
+   ]
   },
   {
    "id": "mushroom-risotto",
@@ -1073,7 +1095,6 @@
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
@@ -1094,7 +1115,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chicken_stock",
+    "anchovy"
+   ]
   },
   {
    "id": "chicken-piccata",
@@ -1301,10 +1326,7 @@
     "balsamic_vinegar",
     "salt"
    ],
-   "mayContain": [
-    "dairy",
-    "animal_product"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
@@ -1334,7 +1356,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "parmesan"
+   ]
   },
   {
    "id": "minestrone",
@@ -1391,7 +1416,9 @@
     "parmesan"
    ],
    "sometimes": [
-    "pancetta"
+    "pancetta",
+    "white_wine",
+    "pesto"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -1401,8 +1428,7 @@
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "minestrone",
@@ -1475,12 +1501,10 @@
    "claims": [
     "vegetarian",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -1928,18 +1952,19 @@
     "milk"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "soy",
+    "gluten"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],

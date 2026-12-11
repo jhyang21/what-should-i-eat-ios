@@ -294,7 +294,9 @@
     "olive_oil"
    ],
    "sometimes": [
-    "worcestershire"
+    "worcestershire",
+    "ground_pork",
+    "egg"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -319,7 +321,6 @@
    },
    "claims": [
     "dairy_free",
-    "egg_free",
     "soy_free",
     "shellfish_free",
     "sesame_free",
@@ -373,7 +374,7 @@
     "gluten",
     "fish",
     "shellfish",
-    "animal_product"
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -396,14 +397,14 @@
    },
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
     "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
     "kosher"
+   ],
+   "sometimes": [
+    "butter"
    ]
   },
   {
@@ -454,7 +455,7 @@
     "gluten",
     "fish",
     "shellfish",
-    "animal_product"
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -477,14 +478,14 @@
    },
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
     "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
     "kosher"
+   ],
+   "sometimes": [
+    "mayonnaise"
    ]
   },
   {

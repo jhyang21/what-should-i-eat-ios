@@ -131,19 +131,17 @@
    "mayContain": [
     "gluten"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "egg"
+   ],
    "adaptable": [],
    "absentChecked": [
-    "butter",
     "milk",
     "cream",
     "pancake_batter"
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -166,7 +164,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "butter"
+   ]
   },
   {
    "id": "buttermilk-pancakes",
@@ -216,17 +217,16 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -245,7 +245,13 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cooking_spray"
+   ],
+   "crossContactChecked": [
+    "griddle"
+   ]
   },
   {
    "id": "french-toast",
@@ -320,7 +326,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "griddle"
+   ]
   },
   {
    "id": "eggs-benedict",
@@ -445,7 +454,10 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "fish"
+   ],
    "adaptable": [
     {
      "remove": "bacon",
@@ -454,9 +466,6 @@
    ],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -475,7 +484,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cooking_spray"
+   ]
   },
   {
    "id": "bacon-egg-and-cheese",
@@ -532,7 +544,6 @@
    ],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "nut_free"
@@ -553,7 +564,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cooking_spray"
+   ]
   },
   {
    "id": "spinach-cheese-omelette",
@@ -610,7 +624,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -634,7 +647,13 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cooking_spray"
+   ],
+   "crossContactChecked": [
+    "griddle"
+   ]
   },
   {
    "id": "home-fries",
@@ -687,7 +706,8 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "gluten"
+    "gluten",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -695,7 +715,6 @@
     "beef_flavoring"
    ],
    "claims": [
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -762,20 +781,21 @@
     "salt"
    ],
    "sometimes": [
-    "beef_flavoring"
+    "beef_flavoring",
+    "bacon_fat",
+    "cooking_spray"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "hash browns",
@@ -929,7 +949,6 @@
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -949,7 +968,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": [
+    "blender"
+   ]
   },
   {
    "id": "oatmeal",
@@ -1089,9 +1111,7 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -1113,7 +1133,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "tamari"
+   ]
   },
   {
    "id": "cheeseburger",
@@ -1343,7 +1366,6 @@
    "claims": [
     "soy_free",
     "sesame_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -1362,7 +1384,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut_oil"
+   ]
   },
   {
    "id": "grilled-cheese-tomato-soup",
@@ -1423,7 +1448,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1446,7 +1470,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "gruyere",
+    "mayonnaise"
+   ]
   },
   {
    "id": "chicken-caesar-salad",
@@ -1498,7 +1526,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
@@ -1605,7 +1632,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sherry"
+   ]
   },
   {
    "id": "lobster-roll",
@@ -1733,15 +1763,14 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -1762,7 +1791,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "worcestershire"
+   ]
   },
   {
    "id": "philly-cheesesteak",
@@ -1816,9 +1848,10 @@
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "worcestershire"
+   ],
    "claims": [
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "nut_free",
@@ -1840,7 +1873,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "mayonnaise"
+   ]
   },
   {
    "id": "french-fries",
@@ -1886,20 +1922,20 @@
     "salt"
    ],
    "sometimes": [
-    "beef_flavoring"
+    "beef_flavoring",
+    "peanut_oil"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "soy_free",
     "sesame_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -1976,7 +2012,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -2284,15 +2319,15 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "apple pie",
@@ -2435,21 +2470,15 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "gluten",
     "fish",
-    "shellfish",
-    "animal_product"
+    "shellfish"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
     "soy_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -2469,7 +2498,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut_oil"
+   ]
   },
   {
    "id": "curly-fries",
@@ -2519,20 +2551,20 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "beef_flavoring"
+    "beef_flavoring",
+    "peanut_oil"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "soy_free",
     "sesame_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -2594,11 +2626,10 @@
     "maple_syrup",
     "strawberry",
     "blueberry",
-    "banana"
+    "banana",
+    "vanilla_extract"
    ],
-   "mayContain": [
-    "tree_nut"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [
@@ -2613,15 +2644,10 @@
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -2640,7 +2666,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "granola"
+   ]
   },
   {
    "id": "green-smoothie",
@@ -2691,14 +2720,14 @@
    "mayContain": [
     "tree_nut"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -2723,7 +2752,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "yogurt"
+   ]
   }
  ]
 }
