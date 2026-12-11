@@ -156,7 +156,8 @@
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
-    "asian_chicken_stock"
+    "asian_chicken_stock",
+    "chinese_house_stock"
    ],
    "claims": [
     "dairy_free",
@@ -1001,6 +1002,7 @@
    "absentChecked": [
     "chicken_stock",
     "asian_chicken_stock",
+    "chinese_house_stock",
     "chicken",
     "soy_sauce",
     "dark_soy_sauce",

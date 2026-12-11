@@ -122,8 +122,6 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut",
-    "peanut",
     "sesame"
    ],
    "equipment": [
@@ -698,15 +696,6 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [
-    {
-     "remove": [
-      "parmesan"
-     ],
-     "ask": "leave_off",
-     "note": "Grated or shaved over the served stew where used; hold the cheese. No US restaurant menu found."
-    }
-   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -736,7 +725,8 @@
    "sometimes": [
     "white_wine",
     "parmesan"
-   ]
+   ],
+   "adaptable": []
   },
   {
    "id": "creme-brulee",
@@ -862,7 +852,6 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "peanut",
     "sesame"
    ],
    "equipment": [

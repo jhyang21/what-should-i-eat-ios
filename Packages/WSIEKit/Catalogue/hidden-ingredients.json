@@ -77,7 +77,7 @@
       "id": "pho",
       "why": "Pho broth: beef or chicken bones; fish sauce.",
       "match": {"nameKeywords": ["pho"]},
-      "require": [["beef_bone_broth", "chicken_stock", "asian_chicken_stock"], ["fish_sauce"]]
+      "require": [["beef_bone_broth", "chicken_stock", "asian_chicken_stock", "chinese_house_stock"], ["fish_sauce"]]
     },
     {
       "id": "vietnamese_coffee",
@@ -102,7 +102,7 @@
       "why": "Ramen broth is pork, chicken or fish based; noodles are wheat, often with egg; tare is soy sauce or miso.",
       "match": {"nameKeywords": ["ramen", "tonkotsu", "shoyu ramen", "tsukemen"]},
       "require": [
-        ["pork_bone_broth", "chicken_stock", "beef_bone_broth", "dashi", "fish_stock", "seafood_stock", "dashi_scratch", "asian_chicken_stock"],
+        ["pork_bone_broth", "chicken_stock", "beef_bone_broth", "dashi", "fish_stock", "seafood_stock", "dashi_scratch", "asian_chicken_stock", "chinese_house_stock"],
         ["ramen_noodle"],
         ["soy_sauce", "miso", "tare"]
       ]
@@ -111,7 +111,7 @@
       "id": "ramen_chicken",
       "why": "Japanese ramen broth is commonly made from chicken bones, alone or with pork bones. Korean instant ramyeon is left out: its soup base is a packet.",
       "match": {"cuisines": ["japanese"], "nameKeywords": ["ramen", "tonkotsu", "tsukemen", "mazemen"]},
-      "require": [["asian_chicken_stock", "chicken_stock", "chicken"]]
+      "require": [["asian_chicken_stock", "chinese_house_stock", "chicken_stock", "chicken"]]
     },
     {
       "id": "teriyaki",
@@ -253,7 +253,7 @@
       "id": "soup_dumplings",
       "why": "Soup dumplings hold pork gelatin aspic, often set from chicken stock as well as pork skin.",
       "match": {"nameKeywords": ["xiao long bao", "xiaolongbao", "soup dumpling", "soup dumplings", "xlb", "tangbao", "tang bao"]},
-      "require": [["gelatin"], ["asian_chicken_stock", "chicken_stock"]]
+      "require": [["gelatin"], ["asian_chicken_stock", "chinese_house_stock", "chicken_stock"]]
     },
     {
       "id": "hot_and_sour",
@@ -343,8 +343,8 @@
     },
     {
       "id": "flour_dough_fat",
-      "why": "Flour tortillas, bolillos, biscuits and empanada dough: the author states the fat (lard or not).",
-      "match": {"ingredientsAny": ["flour_tortilla", "bolillo", "biscuit", "empanada_dough"]},
+      "why": "Bolillos, biscuits and empanada dough: the author states the fat (lard or not). Flour tortillas are not here: a kitchen cannot know its bought tortilla's fat, so the flour_tortilla record carries pork, meat and dairy as may-contains.",
+      "match": {"ingredientsAny": ["bolillo", "biscuit", "empanada_dough"]},
       "require": [["lard", "shortening", "butter", "vegetable_oil"]]
     },
     {
@@ -361,7 +361,7 @@
         "courses": ["main", "side"],
         "nameKeywords": ["rice", "arroz"]
       },
-      "require": [["chicken_stock", "chicken_bouillon", "tomato_bouillon", "asian_chicken_stock"]]
+      "require": [["chicken_stock", "chicken_bouillon", "tomato_bouillon", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "latin_beans",
@@ -382,7 +382,7 @@
       "id": "enchiladas",
       "why": "Enchilada sauces are often made with chicken stock and flour.",
       "match": {"nameKeywords": ["enchilada", "enchiladas", "chilaquiles"]},
-      "require": [["enchilada_sauce", "chicken_stock", "chicken_bouillon", "asian_chicken_stock"]]
+      "require": [["enchilada_sauce", "chicken_stock", "chicken_bouillon", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "elote",
@@ -431,7 +431,7 @@
         ["butter"],
         ["parmesan"],
         ["white_wine"],
-        ["chicken_stock", "chicken_bouillon", "vegetable_stock", "seafood_stock", "fish_stock", "asian_chicken_stock"]
+        ["chicken_stock", "chicken_bouillon", "vegetable_stock", "seafood_stock", "fish_stock", "asian_chicken_stock", "chinese_house_stock"]
       ]
     },
     {
@@ -511,7 +511,7 @@
       "id": "paella",
       "why": "Paella is cooked in chicken, fish or seafood stock.",
       "match": {"nameKeywords": ["paella", "arroz negro", "fideua"]},
-      "require": [["chicken_stock", "chicken_bouillon", "fish_stock", "seafood_stock", "asian_chicken_stock"]]
+      "require": [["chicken_stock", "chicken_bouillon", "fish_stock", "seafood_stock", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "bravas_aioli",
@@ -551,7 +551,7 @@
         "nameKeywords": ["rice", "pilaf", "pilav", "riz"],
         "exceptions": ["lentils and rice", "lentil and rice"]
       },
-      "require": [["vermicelli"], ["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock", "asian_chicken_stock"]]
+      "require": [["vermicelli"], ["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "phyllo_sweets",
@@ -569,7 +569,7 @@
       "id": "avgolemono",
       "why": "Avgolemono: egg and chicken stock.",
       "match": {"nameKeywords": ["avgolemono"]},
-      "require": [["egg"], ["chicken_stock", "chicken_bouillon", "asian_chicken_stock"]]
+      "require": [["egg"], ["chicken_stock", "chicken_bouillon", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "gyro",
@@ -704,7 +704,7 @@
       "id": "gumbo_roux",
       "why": "Gumbo and étouffée start from a roux and use stock.",
       "match": {"nameKeywords": ["gumbo", "etouffee", "jambalaya", "sauce piquante"]},
-      "require": [["roux", "wheat_flour", "cajun_roux"], ["chicken_stock", "seafood_stock", "chicken_bouillon", "asian_chicken_stock"]]
+      "require": [["roux", "wheat_flour", "cajun_roux"], ["chicken_stock", "seafood_stock", "chicken_bouillon", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "cornbread",
@@ -732,7 +732,7 @@
       "why": "Every soup states its stock.",
       "match": {"formats": ["soup", "noodle_soup"]},
       "require": [
-        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "fish_stock", "seafood_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "clam_juice", "asian_chicken_stock"]
+        ["chicken_stock", "chicken_bouillon", "beef_stock", "beef_bone_broth", "pork_bone_broth", "fish_stock", "seafood_stock", "anchovy_broth", "dashi", "vegetable_stock", "vegetable_bouillon", "beef_bouillon", "tomato_bouillon", "dashi_scratch", "clam_juice", "asian_chicken_stock", "chinese_house_stock"]
       ]
     },
     {
@@ -955,7 +955,7 @@
       "id": "pilaf",
       "why": "Rice pilaf is toasted in butter and cooked in stock.",
       "match": {"nameKeywords": ["pilaf", "pilav"]},
-      "require": [["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock", "vegetable_bouillon", "asian_chicken_stock"]]
+      "require": [["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock", "vegetable_bouillon", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "peking_duck",
@@ -1055,7 +1055,7 @@
       "match": {
         "nameKeywords": ["congee", "jook", "juk", "chao", "zhou", "arroz caldo", "lugaw"]
       },
-      "require": [["asian_chicken_stock", "chicken_stock", "chicken"]]
+      "require": [["asian_chicken_stock", "chinese_house_stock", "chicken_stock", "chicken"]]
     },
     {
       "id": "asian_filling_wine",
@@ -1129,25 +1129,25 @@
       "id": "western_stock_blend",
       "why": "Many kitchens cut beef, seafood or vegetable stock with chicken stock, or use chicken stock outright, in braises, etouffee and onion soup.",
       "match": {"cuisines": ["french", "italian", "cajun_creole", "spanish", "greek", "american", "southern"], "ingredientsAny": ["beef_stock", "seafood_stock", "fish_stock", "vegetable_stock", "beef_bone_broth"]},
-      "require": [["chicken_stock", "asian_chicken_stock"]]
+      "require": [["chicken_stock", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "noodle_broth_chicken",
       "why": "Some restaurants blend chicken stock into beef noodle broths, or ladle vegetable noodle soups from a chicken broth.",
       "match": {"cuisines": ["vietnamese", "korean"], "formats": ["noodle_soup"], "ingredientsAny": ["beef_stock", "vegetable_stock", "beef_bone_broth"]},
-      "require": [["chicken_stock", "asian_chicken_stock"]]
+      "require": [["chicken_stock", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "chinese_wok_stock",
       "why": "Chinese restaurant sauces for stir-fries, braises and fried rice are often loosened with chicken stock or seasoned with chicken bouillon powder.",
       "match": {"cuisines": ["chinese", "taiwanese"], "formats": ["plate", "noodles", "rice", "bowl"], "courses": ["main", "side"]},
-      "require": [["chicken_stock", "asian_chicken_stock"]]
+      "require": [["chicken_stock", "asian_chicken_stock", "chinese_house_stock"]]
     },
     {
       "id": "dumpling_filling_stock",
       "why": "Many cooks beat chicken stock into pork dumpling filling to keep it juicy, and some season it with oyster sauce.",
       "match": {"ingredientsAny": ["ground_pork"], "nameKeywords": ["gyoza", "potsticker", "potstickers", "jiaozi"]},
-      "require": [["chicken_stock", "asian_chicken_stock"], ["oyster_sauce"]]
+      "require": [["chicken_stock", "asian_chicken_stock", "chinese_house_stock"], ["oyster_sauce"]]
     },
     {
       "id": "ground_pork_blend",
@@ -1294,7 +1294,7 @@
       "why": "Cheese is set with rennet, and some is still set with animal rennet by rule (parmesan, pecorino), by custom (Greek feta, Cypriot halloumi, Italian provolone) or by brand (Cacique cotija lists animal enzymes; Président feta uses animal lipase). Every cheese record states which: it carries animal_rennet in classes or mayContain, or its exemption gives the reason.",
       "classes": ["animal_rennet"],
       "census": {"classes": ["dairy"], "words": ["cheese", "feta", "cotija", "halloumi", "paneer", "ricotta", "mozzarella", "burrata", "brie", "camembert", "provolone", "mascarpone", "labneh", "ayib", "queso", "cheddar", "parmesan", "pecorino", "grana", "gruyere", "gorgonzola", "manchego", "kefalograviera", "kefalotyri", "asiago", "gouda", "fontina", "emmental", "romano", "taleggio", "chevre", "jack", "colby"]},
-      "ingredients": ["parmesan", "pecorino", "grana_padano", "gruyere", "gorgonzola", "manchego", "kefalograviera", "feta", "cotija", "halloumi", "mozzarella", "burrata", "provolone", "brie", "goat_cheese", "blue_cheese", "blue_cheese_dressing"],
+      "ingredients": ["parmesan", "pecorino", "grana_padano", "gruyere", "gorgonzola", "manchego", "kefalograviera", "feta", "cotija", "halloumi", "mozzarella", "ricotta", "burrata", "provolone", "brie", "goat_cheese", "blue_cheese", "blue_cheese_dressing"],
       "exempt": {
         "cheddar": "US-made; under 5% of US cheese uses animal rennet (most uses fermentation-produced chymosin), and p1 judges answered absent on most dishes with it",
         "monterey_jack": "US-made; under 5% of US cheese uses animal rennet, and p1 judges answered absent on most dishes with it",
@@ -1305,11 +1305,29 @@
         "cream_cheese": "US-made; under 5% of US cheese uses animal rennet, and p1 judges answered absent on every dish with it",
         "cheese_sauce": "made from US cheddar or American cheese, both exempt above",
         "paneer": "set with lemon juice or vinegar, no rennet",
-        "ricotta": "set from whey or milk with heat and acid, no rennet",
         "mascarpone": "cream set with acid, no rennet",
         "labneh": "strained yogurt, no rennet",
         "ayib": "set from buttermilk or soured milk with heat, no rennet"
       }
+    },
+    {
+      "id": "wine_beer_fining",
+      "why": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so: TTB allergen labeling is voluntary (27 CFR 4.32a; TTB FAQs MFAL3, MFAL4) (Penn State Extension, wine fining agents). Residues are traces, so only animal_product is marked.",
+      "classes": ["animal_product"],
+      "census": {"classes": ["alcohol"], "words": ["wine", "beer", "marsala", "sherry", "champagne", "prosecco", "cava", "vermouth", "port", "lager", "ale", "stout", "cider"]},
+      "ingredients": ["beer", "beer_batter", "cooking_wine", "marsala", "red_wine", "sherry", "sparkling_wine", "white_wine"],
+      "exempt": {
+        "rice_wine": "rice wine; the fining ruling covers grape wine and beer, and rice wines are an open question",
+        "shaoxing_wine": "rice wine; the fining ruling covers grape wine and beer, and rice wines are an open question"
+      }
+    },
+    {
+      "id": "lard_tortilla",
+      "why": "A kitchen cannot tell which fat its bought flour tortillas hold, and lard tortillas are sold to US restaurants (FDA recall F-1155-2024; America's Test Kitchen, 2025). Sources in the record's note.",
+      "classes": ["meat", "pork"],
+      "census": {"classes": ["gluten"], "words": ["tortilla", "tortillas"]},
+      "ingredients": ["flour_tortilla"],
+      "exempt": {}
     }
   ],
   "equipmentRules": [
@@ -1499,5 +1517,13 @@
         "offers": ["chicken", "pork"]
       }
     ]
-  }
+  },
+  "cuisineIds": [
+    {
+      "id": "chinese_house_stock",
+      "replaces": "asian_chicken_stock",
+      "cuisines": ["chinese", "taiwanese"],
+      "why": "Chinese and Taiwanese kitchens cook with a house stock of chicken and pork bones; the generic Asian chicken stock carries no pork."
+    }
+  ]
 }

@@ -69,7 +69,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "halal"
    ],
    "search": {
@@ -336,7 +335,6 @@
     "meat",
     "fish",
     "shellfish",
-    "soy",
     "poultry",
     "pork",
     "beef"
@@ -421,9 +419,7 @@
     "onion",
     "pickle"
    ],
-   "mayContain": [
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish",
@@ -809,7 +805,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -896,7 +891,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -1252,7 +1246,6 @@
     "vegan",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -1328,7 +1321,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -1502,7 +1494,6 @@
    "claims": [
     "vegetarian",
     "egg_free",
-    "soy_free",
     "halal",
     "kosher"
    ],
@@ -2090,7 +2081,6 @@
     "vegan",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",

@@ -487,9 +487,7 @@
     "garlic",
     "salt"
    ],
-   "mayContain": [
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
@@ -514,7 +512,6 @@
    "claims": [
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "nut_free"
    ],
    "sometimes": [

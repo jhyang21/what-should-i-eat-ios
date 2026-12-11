@@ -71,7 +71,8 @@
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
-    "asian_chicken_stock"
+    "asian_chicken_stock",
+    "chinese_house_stock"
    ],
    "claims": [
     "egg_free",
@@ -369,7 +370,8 @@
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
-    "asian_chicken_stock"
+    "asian_chicken_stock",
+    "chinese_house_stock"
    ],
    "claims": [
     "egg_free",

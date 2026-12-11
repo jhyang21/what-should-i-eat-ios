@@ -960,7 +960,8 @@
    "sometimes": [
     "naengmyeon_broth",
     "fish_sauce",
-    "chicken_stock"
+    "chicken_stock",
+    "pork_bone_broth"
    ],
    "mayContain": [
     "alcohol"
@@ -1874,6 +1875,7 @@
    "adaptable": [],
    "absentChecked": [
     "asian_chicken_stock",
+    "chinese_house_stock",
     "chicken_stock",
     "chicken"
    ],
@@ -1975,7 +1977,8 @@
     "tomato_bouillon",
     "dashi_scratch",
     "clam_juice",
-    "asian_chicken_stock"
+    "asian_chicken_stock",
+    "chinese_house_stock"
    ],
    "claims": [
     "vegetarian",

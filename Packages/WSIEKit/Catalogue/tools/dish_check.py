@@ -80,6 +80,7 @@ VOCAB_SHAPES = {
         "ingredientRules": [{"id": str, "why": str, "classes": [str, ...],
                              "census": {"classes": [str], "words": [str, ...]},
                              "ingredients": [str], "exempt": {str: str}}],
+        "cuisineIds": [{"id": str, "replaces": str, "cuisines": [str, ...], "why": str}],
         "counterChoice": {"baseWords": {str: [str]},
                           "rules": [{"id": str, "why": str, "offers": [str, ...],
                                      "match": {"?cuisines": [str], "nameKeywords": [str, ...], "?exceptions": [str]}},
@@ -175,6 +176,7 @@ EQUIPMENT = VOCAB["hidden-ingredients.json"]["equipmentRules"]
 EQUIPMENT_IDS = {q["id"] for q in EQUIPMENT}
 ING_RULES = VOCAB["hidden-ingredients.json"]["ingredientRules"]
 COUNTER = VOCAB["hidden-ingredients.json"]["counterChoice"]
+CUISINE_IDS = VOCAB["hidden-ingredients.json"]["cuisineIds"]
 BASE_IDS = sorted(i for i, x in INGS.items() if x.get("base"))
 SENTINELS = VOCAB["sentinels.json"]["sentinels"]
 QUESTIONS = VOCAB["questions.json"]["questions"]
@@ -803,6 +805,11 @@ def check_dish(d, cuisine, ship, err, ledger):
                 continue
             fixes = "; ".join(f"{i}: {account_hint(i)}" for i in g if not accounted(i))
             err(f"hidden:{r['id']}", f"list one of {', '.join(g)}; otherwise account for each ({fixes}) ({r['why']})")
+    # cuisine ids (hidden-ingredients.json cuisineIds): in these cuisines the kitchen's own product replaces the generic
+    # record, which lacks classes that product carries
+    for x in CUISINE_IDS:
+        if set(x["cuisines"]) & set(cu_list) and x["replaces"] in ings + so:
+            err("cuisine-id", f"{x['replaces']} in a {'/'.join(x['cuisines'])} dish: use {x['id']} ({x['why']})")
 
     # equipment rules (hidden-ingredients.json equipmentRules). A dish states the shared equipment it is cooked on in
     # equipment, or inherits it from an ingredient's equipment fact (bara -> fryer). It carries every class the rule
@@ -1880,6 +1887,9 @@ BAD = [
     ("sentinel:bacon", _set(["name"], "Veggie bacon bowl")),
     ("sentinel:cheese", _many(_set(["blurb"], "Rice and beans with cheese"),
                               _set(["ingredients"], ["brown_rice", "black_bean"]), _set(["claims"], ["vegetarian"]))),
+    # a Chinese dish on the generic Asian chicken stock instead of the house stock (pork)
+    ("cuisine-id", _many(_set(["cuisines"], ["american", "chinese"]),
+                         lambda d: d["ingredients"].append("asian_chicken_stock"))),
     ("hidden:soup_stock", _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]))),
     # absentChecked satisfies a hidden-rule group only when it holds every id in the group
     ("hidden:soup_stock", _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]),
@@ -2134,12 +2144,32 @@ NAME_CLASSES = [
     (r"(^|_)boar(_|$)", {"pork"}, "a boar is a pig"),
 ]
 # Hidden-rule twins: wherever a rule accepts the first id, it accepts the second.
-TWINS = [("chicken_stock", "asian_chicken_stock"), ("dashi", "dashi_scratch")]
+TWINS = [("chicken_stock", "asian_chicken_stock"), ("asian_chicken_stock", "chinese_house_stock"),
+         ("dashi", "dashi_scratch")]
 
 
 def census_hit(i, words):
     """An ingredient record a census word names: a word of its id (split at "_") or of its folded name."""
     return bool(set(words) & (set(i["id"].split("_")) | set(norm(i.get("name", "")).split())))
+
+
+def cuisine_id_errors(xs):
+    """cuisineIds: known ingredient ids and cuisines, one entry per replaced id. The id carries every class of the
+    record it replaces (classes or mayContain), so the swap never drops a class."""
+    out = []
+    for x in xs:
+        if {x["id"], x["replaces"]} - set(INGS) or x["id"] == x["replaces"]:
+            out.append(f"cuisine id {x['id']}: id and replaces must be two known ingredient ids")
+        else:
+            lack = classes_of([x["replaces"]]) | may_of([x["replaces"]])
+            lack -= classes_of([x["id"]]) | may_of([x["id"]])
+            if lack:
+                out.append(f"cuisine id {x['id']}: lacks {', '.join(sorted(lack))}, which {x['replaces']} carries")
+        if not x["cuisines"] or set(x["cuisines"]) - set(CUISINES):
+            out.append(f"cuisine id {x['id']}: cuisines must be known cuisine ids")
+    if len({x["replaces"] for x in xs}) != len(xs):
+        out.append("cuisineIds: an id is replaced twice")
+    return out
 
 
 def counter_errors(cc):
@@ -3186,6 +3216,15 @@ def self_test():
             failures.append(f"counterChoice fixture {want!r}: got {counter_errors(c)}")
     if counter_errors(COUNTER):
         failures.append(f"counterChoice fails: {counter_errors(COUNTER)}")
+    house = {"id": "chinese_house_stock", "replaces": "asian_chicken_stock", "cuisines": ["chinese"]}
+    for want, xs in (("two known ingredient ids", [dict(house, id="unicorn_stock")]),
+                     ("two known ingredient ids", [dict(house, id="asian_chicken_stock")]),
+                     ("known cuisine ids", [dict(house, cuisines=[])]),
+                     ("which chinese_house_stock carries",
+                      [dict(house, id="asian_chicken_stock", replaces="chinese_house_stock")]),
+                     ("replaced twice", [house, dict(house, id="chicken_stock")])):
+        if not any(want in g for g in cuisine_id_errors(xs)):
+            failures.append(f"cuisineIds fixture {want!r}: got {cuisine_id_errors(xs)}")
     # a vegetable record under a counter-choice name says so in the search term too
     d = copy.deepcopy(GOOD)
     d["name"] = "Vegetable nachos test bowl"
@@ -3347,7 +3386,7 @@ def self_test():
 
 def main(argv):
     bad = (enum_errors(E, VOCAB["synonyms.json"]) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
-           + question_errors(QUESTIONS) + counter_errors(COUNTER))
+           + question_errors(QUESTIONS) + counter_errors(COUNTER) + cuisine_id_errors(CUISINE_IDS))
     if bad:
         for m in bad:
             print(f"vocabulary: {m}")

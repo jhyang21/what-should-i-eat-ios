@@ -146,14 +146,12 @@
     "dried_chile",
     "scallion",
     "broccoli",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "sesame_oil"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "meat",
-    "pork",
     "beef"
    ],
    "equipment": [
@@ -234,13 +232,11 @@
     "celery",
     "vegetable_oil",
     "sesame_oil",
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "meat",
-    "pork",
     "beef"
    ],
    "equipment": [
@@ -314,12 +310,11 @@
     "ginger",
     "sesame_oil",
     "vegetable_oil",
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ],
    "mayContain": [],
    "crossContact": [
-    "fish",
-    "pork"
+    "fish"
    ],
    "equipment": [
     "wok"
@@ -391,7 +386,7 @@
     "chili_oil",
     "soy_sauce",
     "shaoxing_wine",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "cornstarch",
     "garlic",
     "ginger",
@@ -479,13 +474,11 @@
     "sesame_oil",
     "vegetable_oil",
     "garlic",
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "meat",
-    "pork",
     "beef"
    ],
    "equipment": [
@@ -566,8 +559,6 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "meat",
-    "pork",
     "beef"
    ],
    "equipment": [
@@ -593,7 +584,7 @@
     "panel": null
    },
    "sometimes": [
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ]
   },
   {
@@ -649,8 +640,6 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "meat",
-    "pork",
     "beef"
    ],
    "equipment": [
@@ -676,7 +665,7 @@
     "panel": null
    },
    "sometimes": [
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ]
   },
   {
@@ -729,8 +718,6 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "meat",
-    "pork",
     "beef"
    ],
    "equipment": [
@@ -756,7 +743,7 @@
     "panel": null
    },
    "sometimes": [
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ]
   },
   {
@@ -810,7 +797,7 @@
     "peanut",
     "sugar",
     "shaoxing_wine",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "vegetable_oil"
    ],
    "mayContain": [],
@@ -888,7 +875,7 @@
    "availability": 5,
    "ingredients": [
     "pork_bone_broth",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "pork",
     "egg",
     "tofu",
@@ -968,7 +955,7 @@
    "availability": 5,
    "ingredients": [
     "pork_bone_broth",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "wonton_wrapper",
     "ground_pork",
     "shrimp",
@@ -1311,7 +1298,7 @@
    "sometimes": [
     "oyster_sauce",
     "shrimp",
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -1507,7 +1494,7 @@
     "panel": null
    },
    "sometimes": [
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ]
   },
   {
@@ -1804,7 +1791,7 @@
    "availability": 3,
    "ingredients": [
     "beef_tallow",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "chili_oil",
     "doubanjiang",
     "sichuan_peppercorn",
@@ -1916,7 +1903,7 @@
    "sometimes": [
     "dried_scallop",
     "dried_flounder",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "shaoxing_wine"
    ],
    "mayContain": [],
@@ -2088,8 +2075,6 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "meat",
-    "pork",
     "beef"
    ],
    "equipment": [
@@ -2116,7 +2101,7 @@
     "panel": null
    },
    "sometimes": [
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ]
   },
   {
@@ -2344,7 +2329,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free"
    ],
@@ -2371,7 +2355,10 @@
      "tree_nut",
      "sesame"
     ]
-   }
+   },
+   "sometimes": [
+    "margarine"
+   ]
   },
   {
    "id": "tanghulu",

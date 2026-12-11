@@ -121,7 +121,13 @@
     },
     {"id": "bacon_fat", "name": "Bacon fat", "classes": ["meat", "pork", "animal_product"], "base": true},
     {"id": "bagel", "name": "Bagel", "classes": ["gluten", "sesame"], "notes": "Seeded bagels and shared bakery lines."},
-    {"id": "baguette", "name": "Baguette", "classes": ["gluten"]},
+    {
+      "id": "baguette",
+      "name": "Baguette",
+      "classes": ["gluten"],
+      "mayContain": ["soy"],
+      "notes": "US supermarket French breads and baguettes often list soybean oil, soy flour or soy lecithin (King Soopers White French Baguette; Country Oven French Bread). Lean bakery baguettes are flour, water, yeast and salt, and no po' boy or banh mi bakery's list was found, so soy is a may-contain."
+    },
     {"id": "balsamic_vinegar", "name": "Balsamic vinegar", "classes": []},
     {"id": "bamboo_shoot", "name": "Bamboo shoot", "classes": []},
     {"id": "banana", "name": "Banana", "classes": []},
@@ -209,7 +215,13 @@
     {"id": "beef_tallow", "name": "Beef tallow", "classes": ["meat", "beef", "animal_product"], "base": true},
     {"id": "beef_tongue", "name": "Beef tongue (lengua)", "classes": ["meat", "beef", "animal_product"]},
     {"id": "beef_tripe", "name": "Beef tripe", "classes": ["meat", "beef", "animal_product"]},
-    {"id": "beer", "name": "Beer", "classes": ["gluten", "alcohol"]},
+    {
+      "id": "beer",
+      "name": "Beer",
+      "classes": ["gluten", "alcohol"],
+      "mayContain": ["animal_product"],
+      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+    },
     {
       "id": "beer_batter",
       "name": "Beer batter",
@@ -274,7 +286,8 @@
       "id": "breadcrumbs",
       "name": "Breadcrumbs",
       "classes": ["gluten", "dairy", "animal_product", "animal_rennet"],
-      "notes": "Italian-style breadcrumbs often contain parmesan or Romano (animal rennet)."
+      "mayContain": ["egg", "soy", "sesame"],
+      "notes": "Italian-style breadcrumbs often contain parmesan or Romano (animal rennet). An older Progresso Italian Style label declared egg, soy and sesame (Open Food Facts 0041196891027; a grocery listing gave wheat, egg, soy, sesame and milk); the current Progresso label declares wheat and may contain milk. Kitchens may hold either, so egg, soy and sesame are may-contains."
     },
     {"id": "breading_mix", "name": "Breading mix", "classes": ["gluten"], "base": true, "equipment": ["fryer"], "notes": "Seasoned flour dredge."},
     {
@@ -467,6 +480,14 @@
     {"id": "chimichurri", "name": "Chimichurri", "classes": []},
     {"id": "chinese_broccoli", "name": "Chinese broccoli", "classes": []},
     {
+      "id": "chinese_house_stock",
+      "name": "Chinese house stock",
+      "classes": ["poultry", "animal_product"],
+      "base": true,
+      "mayContain": ["gluten", "dairy", "egg", "soy", "meat", "pork", "alcohol"],
+      "notes": "The house stock (gao tang) of Chinese and Taiwanese kitchens: chicken, pork bones or both, or chicken powder (see asian_chicken_stock). The Woks of Life's pork and chicken stock is the base of noodle soups and wontons; Omnivore's Cookbook's Chinese pork stock goes into soups, stews and stir-fries and adds Shaoxing wine; a Hong Kong superior stock adds Jinhua ham and lean pork (MICHELIN Guide, 2018). Chicken powder brings the may-contains of asian_chicken_stock (milk, egg, wheat, soy)."
+    },
+    {
       "id": "chinese_sausage",
       "name": "Chinese sausage (lap cheong)",
       "classes": ["gluten", "soy", "meat", "pork", "alcohol", "animal_product"],
@@ -542,7 +563,13 @@
       "notes": "Typical cookie or cookie crumbs: flour, butter, egg, chocolate (soy lecithin)."
     },
     {"id": "cooking_spray", "name": "Cooking spray", "classes": ["soy"], "base": true, "notes": "Pan release spray for griddles; PAM original and olive oil sprays list soy lecithin and declare soy."},
-    {"id": "cooking_wine", "name": "Cooking wine", "classes": ["alcohol"]},
+    {
+      "id": "cooking_wine",
+      "name": "Cooking wine",
+      "classes": ["alcohol"],
+      "mayContain": ["animal_product"],
+      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+    },
     {"id": "coriander_seed", "name": "Coriander seed", "classes": []},
     {"id": "corn", "name": "Corn", "classes": []},
     {"id": "corn_syrup", "name": "Corn syrup", "classes": []},
@@ -585,7 +612,8 @@
       "id": "dark_chocolate",
       "name": "Dark chocolate",
       "classes": ["dairy", "soy", "animal_product"],
-      "notes": "Many dark chocolates contain milk fat or share lines with milk chocolate; soy lecithin."
+      "mayContain": ["peanut", "tree_nut"],
+      "notes": "Many dark chocolates contain milk fat or share lines with milk chocolate; soy lecithin. Nut warnings depend on the maker: Hershey's Special Dark (Chocolate World sheet) may contain peanuts, almonds and other tree nuts, and Ghirardelli baking bars may contain tree nuts; Guittard and Callebaut US specs list no peanut or tree nut. Both are may-contains."
     },
     {"id": "dark_soy_sauce", "name": "Dark soy sauce", "classes": ["gluten", "soy"], "base": true},
     {
@@ -734,7 +762,8 @@
       "id": "flour_tortilla",
       "name": "Flour tortilla",
       "classes": ["gluten"],
-      "notes": "Shortening or lard; dish authors state which (see hidden-ingredients)."
+      "mayContain": ["dairy", "meat", "pork", "animal_product"],
+      "notes": "Made with shortening, oil or lard, and a kitchen cannot tell which tortilla it bought. Lard tortillas are sold to US restaurants: Cardona Foods recalled flour tortillas sold to a Texas restaurant chain for undeclared lard and milk (whey) (FDA recall F-1155-2024), and Caramelo and Yoli Tortilleria make theirs with pork fat (America's Test Kitchen, 2025). Mass-market brands say no lard. So pork, meat and dairy are may-contains, whatever fat the dish lists."
     },
     {"id": "focaccia", "name": "Focaccia", "classes": ["gluten"]},
     {"id": "french_fried_onions", "name": "French fried onions", "classes": ["gluten"]},
@@ -947,7 +976,8 @@
       "name": "Huancaína sauce",
       "classes": ["gluten", "dairy", "animal_product"],
       "base": true,
-      "notes": "Ají amarillo with fresh cheese, evaporated milk and saltine crackers."
+      "mayContain": ["animal_rennet"],
+      "notes": "Ají amarillo with fresh cheese, evaporated milk and saltine crackers. US recipes swap feta for queso fresco (a Food Network recipe; A Cozy Kitchen), and US feta and cotija labels say only \"enzymes\" (Athenos feta; Cacique cotija, whose maker said its enzymes are animal-based). So animal_rennet is a may-contain."
     },
     {"id": "hummus", "name": "Hummus", "classes": ["sesame"], "notes": "Contains tahini."},
     {
@@ -994,7 +1024,8 @@
       "name": "Japanese curry roux",
       "classes": ["gluten", "dairy", "soy", "meat", "pork", "beef", "animal_product"],
       "base": true,
-      "notes": "Curry roux blocks contain wheat flour, milk and soy; many use beef or pork fat. All marked."
+      "mayContain": ["peanut"],
+      "notes": "Curry roux blocks contain wheat flour, milk and soy; many use beef or pork fat. All marked. House Foods Vermont Curry Medium Hot, a common US restaurant roux, lists peanut butter (Wegmans 101712); the Mild one lists none, so peanut is a may-contain."
     },
     {
       "id": "japanese_ginger_dressing",
@@ -1033,7 +1064,13 @@
     },
     {"id": "kombu", "name": "Kombu", "classes": []},
     {"id": "labneh", "name": "Labneh", "classes": ["dairy", "animal_product"]},
-    {"id": "ladyfinger", "name": "Ladyfinger", "classes": ["gluten", "egg", "animal_product"]},
+    {
+      "id": "ladyfinger",
+      "name": "Ladyfinger",
+      "classes": ["gluten", "egg", "animal_product"],
+      "mayContain": ["soy"],
+      "notes": "Matilde Vicenzi ladyfingers sold in the US say \"May Contain: Soy\" (Giant listing); a Balocco savoiardi listing says may contain milk and soya."
+    },
     {"id": "lamb", "name": "Lamb", "classes": ["meat", "animal_product"]},
     {"id": "lard", "name": "Lard", "classes": ["meat", "pork", "animal_product"], "base": true},
     {
@@ -1130,7 +1167,13 @@
       "base": true,
       "notes": "Plant-only in the typical recipe. Some kitchens simmer it with a parmesan rind; the dish author adds parmesan when known. Some kitchens add red or white wine."
     },
-    {"id": "marsala", "name": "Marsala", "classes": ["alcohol"]},
+    {
+      "id": "marsala",
+      "name": "Marsala",
+      "classes": ["alcohol"],
+      "mayContain": ["animal_product"],
+      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+    },
     {
       "id": "marshmallow",
       "name": "Marshmallow",
@@ -1428,7 +1471,13 @@
     {"id": "pinto_bean", "name": "Pinto bean", "classes": []},
     {"id": "pisco", "name": "Pisco", "classes": ["alcohol"], "base": true, "notes": "Peruvian grape brandy."},
     {"id": "pistachio", "name": "Pistachio", "classes": ["tree_nut"]},
-    {"id": "pita", "name": "Pita", "classes": ["gluten"]},
+    {
+      "id": "pita",
+      "name": "Pita",
+      "classes": ["gluten"],
+      "mayContain": ["soy", "sesame"],
+      "notes": "Kontos Traditional White Pocket-Less Pita, a US pita sold to Greek grills, lists sesame flour, soy flour and soy protein concentrate and declares wheat, sesame and soy (Stop & Shop listing; Open Food Facts 0032394002070). Other pitas and other Kontos breads differ, so both are may-contains."
+    },
     {"id": "pizza_dough", "name": "Pizza dough", "classes": ["gluten"], "base": true, "mayContain": ["soy"], "notes": "Chain doughs can declare soy (Domino's hand-tossed dough)."},
     {
       "id": "pizza_sauce",
@@ -1536,7 +1585,13 @@
       "base": true,
       "notes": "Most Thai curry pastes contain shrimp paste."
     },
-    {"id": "red_wine", "name": "Red wine", "classes": ["alcohol"]},
+    {
+      "id": "red_wine",
+      "name": "Red wine",
+      "classes": ["alcohol"],
+      "mayContain": ["animal_product"],
+      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+    },
     {"id": "red_wine_vinegar", "name": "Red wine vinegar", "classes": []},
     {
       "id": "refried_beans",
@@ -1569,7 +1624,13 @@
       "classes": ["gluten", "alcohol"],
       "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
     },
-    {"id": "ricotta", "name": "Ricotta", "classes": ["dairy", "animal_product"]},
+    {
+      "id": "ricotta",
+      "name": "Ricotta",
+      "classes": ["dairy", "animal_product"],
+      "mayContain": ["animal_rennet"],
+      "notes": "US ricottas list whey (Galbani, Polly-O, BelGioioso), and none says where the whey comes from. Whey left from cheese making keeps most of the rennet (Vegetarian Resource Group, 2021), and some ricotta uses animal rennet (cheese.com). Acid-set ricotta has none, so animal_rennet is a may-contain."
+    },
     {"id": "roast_beef", "name": "Roast beef", "classes": ["meat", "beef", "animal_product"]},
     {
       "id": "roast_duck",
@@ -1632,7 +1693,8 @@
       "name": "Sausage gravy",
       "classes": ["gluten", "dairy", "meat", "pork", "animal_product"],
       "base": true,
-      "notes": "Country gravy: pork sausage, flour, milk."
+      "mayContain": ["soy", "poultry"],
+      "notes": "Country gravy: pork sausage, flour, milk. Diners often build it from a mix: Pioneer Country Gravy Mix lists soy flour, hydrolyzed vegetable protein (corn, soy and/or wheat), chicken fat and chicken, and declares wheat, milk and soy (Target A-14772908; Open Food Facts 0041460367142). Scratch gravy has neither, so both are may-contains."
     },
     {"id": "sazon", "name": "Sazón", "classes": [], "notes": "Contains MSG."},
     {"id": "scallion", "name": "Scallion", "classes": []},
@@ -1696,7 +1758,13 @@
       "classes": ["dairy", "animal_product"],
       "notes": "Taiwanese snow ice: sweetened milk frozen and shaved into ribbons."
     },
-    {"id": "sherry", "name": "Sherry", "classes": ["alcohol"]},
+    {
+      "id": "sherry",
+      "name": "Sherry",
+      "classes": ["alcohol"],
+      "mayContain": ["animal_product"],
+      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+    },
     {"id": "shichimi_togarashi", "name": "Shichimi togarashi", "classes": ["sesame"]},
     {"id": "shiitake", "name": "Shiitake", "classes": []},
     {"id": "shortening", "name": "Shortening", "classes": [], "base": true},
@@ -1751,7 +1819,13 @@
     },
     {"id": "soybean_sprout", "name": "Soybean sprout", "classes": ["soy"], "notes": "Kongnamul; used in bibimbap, namul and kongnamul guk."},
     {"id": "spam", "name": "Spam", "classes": ["meat", "pork", "animal_product"]},
-    {"id": "sparkling_wine", "name": "Sparkling wine", "classes": ["alcohol"], "notes": "Champagne, prosecco, cava."},
+    {
+      "id": "sparkling_wine",
+      "name": "Sparkling wine",
+      "classes": ["alcohol"],
+      "mayContain": ["animal_product"],
+      "notes": "Champagne, prosecco, cava. Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+    },
     {
       "id": "spicy_mayo",
       "name": "Spicy mayo",
@@ -1933,7 +2007,13 @@
     {"id": "turkey_bacon", "name": "Turkey bacon", "classes": ["poultry", "animal_product"]},
     {"id": "turmeric", "name": "Turmeric", "classes": []},
     {"id": "turtle", "name": "Turtle", "classes": ["meat", "animal_product", "other_animal"], "notes": "A reptile: meat and other_animal."},
-    {"id": "tzatziki", "name": "Tzatziki", "classes": ["dairy", "animal_product"]},
+    {
+      "id": "tzatziki",
+      "name": "Tzatziki",
+      "classes": ["dairy", "animal_product"],
+      "mayContain": ["egg"],
+      "notes": "Many gyro shops buy tzatziki. Dressing-style ones are emulsions with egg yolk: Marzetti Simply Creamy Greek Tzatziki lists egg yolk and declares egg and milk (foodisgood.com listing). Yogurt-only tzatziki has no egg, so egg is a may-contain."
+    },
     {"id": "ube", "name": "Ube", "classes": []},
     {
       "id": "ube_halaya",
@@ -2022,7 +2102,13 @@
     {"id": "white_chocolate", "name": "White chocolate", "classes": ["dairy", "soy", "animal_product"]},
     {"id": "white_rice", "name": "White rice", "classes": []},
     {"id": "white_vinegar", "name": "White vinegar", "classes": []},
-    {"id": "white_wine", "name": "White wine", "classes": ["alcohol"]},
+    {
+      "id": "white_wine",
+      "name": "White wine",
+      "classes": ["alcohol"],
+      "mayContain": ["animal_product"],
+      "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
+    },
     {
       "id": "whole_wheat_bread",
       "name": "Whole wheat bread",

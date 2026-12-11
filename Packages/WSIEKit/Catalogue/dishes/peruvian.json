@@ -648,7 +648,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "kosher"
@@ -671,7 +670,8 @@
     "panel": null
    },
    "sometimes": [
-    "walnut"
+    "walnut",
+    "margarine"
    ]
   },
   {

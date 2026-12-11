@@ -139,7 +139,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -475,10 +474,8 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "nut_free",
     "halal",
     "kosher"
@@ -1373,13 +1370,10 @@
     "black_pepper",
     "salt"
    ],
-   "mayContain": [
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish",
-    "poultry"
+    "shellfish"
    ],
    "equipment": [
     "fryer"

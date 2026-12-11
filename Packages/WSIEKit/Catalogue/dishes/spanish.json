@@ -352,7 +352,6 @@
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "soy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -432,7 +431,6 @@
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "sesame_free",
     "nut_free"
@@ -516,7 +514,6 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -693,6 +690,7 @@
    "absentChecked": [
     "chicken_stock",
     "asian_chicken_stock",
+    "chinese_house_stock",
     "chicken_bouillon",
     "beef_stock",
     "beef_bone_broth",
@@ -800,7 +798,6 @@
    "claims": [
     "vegetarian",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -878,7 +875,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
     "gluten_free",
     "dairy_free",
     "egg_free",
@@ -1052,7 +1048,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
     "gluten_free",
     "dairy_free",
     "egg_free",
