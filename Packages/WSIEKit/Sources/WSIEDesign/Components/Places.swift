@@ -127,7 +127,10 @@ public struct WSIESaveToggle: View {
     }
 }
 
-/// The number that ties a place row to its map pin.
+/// The number that ties a place row to its map pin. VoiceOver reads it
+/// before the name. Hidden, it failed the element-detection audit as text
+/// with no element once a list reached two digits (screenshots run
+/// 48873441880, gallery-longPlaces).
 struct WSIENumberBadge: View {
     let number: Int
 
@@ -136,7 +139,6 @@ struct WSIENumberBadge: View {
             .wsieText(WSIEType.callout, color: WSIEColor.onMapPin)
             .frame(minWidth: WSIESize.numberBadge, minHeight: WSIESize.numberBadge)
             .background(WSIEColor.mapPin, in: Capsule())
-            .accessibilityHidden(true)
     }
 }
 

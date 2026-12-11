@@ -202,9 +202,10 @@ glyph images from the package bundle and the four font names. Runs
 48719310864 and 48723806209 proved one audit call per type
 (`performAccessibilityAudit(for:)` with a single type) and the issue's
 element identifier, which the audit policy and waivers read. Probe run
-48773169558 proved that a bar in an `.overlay` with `.contain` keeps the
-content's elements and the bar's identifier, which let the `noElement`
-exception go. The entries left are behavior the tour shows but does not
+48773169558 proved that the bar's `.contain` group keeps its identifier.
+Probe runs 48873441880 and 48880883893 traced the audit's findings with no
+element to a hidden number badge and to a layout that swapped its scroll
+view on the text size, which let the `noElement` exception go. The entries left are behavior the tour shows but does not
 test, and the tour changes below that no run has compiled yet.
 
 ### Views
@@ -222,13 +223,15 @@ test, and the tour changes below that no run has compiled yet.
    build on CI proves they compile; a feature screen that uses them is the
    runtime proof.
 
-7. `Components/States.swift:176-180` — `WSIEPinnedActionLayout` moved
-   the bar from `.safeAreaInset` to `.overlay(alignment: .bottom)` and
-   reserves its height with `.contentMargins(.bottom, barHeight)`, the
-   height read by `onGeometryChange(for:_:action:)`. The probe used the
-   overlay and `.contain`, not `contentMargins`. The tour's end-line check
+7. `Components/States.swift` — `WSIEPinnedActionLayout` keeps one
+   `ScrollView` at every text size and moves only the action: inline at
+   accessibility sizes, else in `.overlay(alignment: .bottom)` with the
+   height kept clear by `.contentMargins(.bottom, barHeight)`, read by
+   `onGeometryChange(for:_:action:)`. The tour's end-line check
    (`gallery-coveredEnd` must still report, every other page must not)
-   shows whether the margin keeps the last line clear of the bar.
+   shows whether the margin keeps the last line clear of the bar, and the
+   gallery-dish audit in small-default shows whether its clipped-text
+   findings now name their element.
 
 ### The tour and the TourAudit target
 

@@ -16,7 +16,8 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
     case diet
     case places
     /// As many place rows as one search returns, so the tour times the
-    /// audit on the longest list a screen shows (DesignDoc.md, section 9).
+    /// audit on the longest list a screen shows and audits two-digit
+    /// number badges (DesignDoc.md, section 9).
     case longPlaces
     case states
     case map

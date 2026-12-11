@@ -204,6 +204,11 @@ reads it whole. At accessibility sizes it wraps to as many lines as it
 needs. The meta line follows the same rule, and a figure never splits from
 its unit (section 6).
 
+VoiceOver reads the number badge, then the name, so a listener can match a
+row to its pin. The badge is not hidden: a hidden number is text with no
+element, and the element-detection audit fails it once a list reaches two
+digits (screenshots run 48873441880).
+
 | State | Look |
 |---|---|
 | Rest | As above. |
@@ -466,11 +471,16 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     Type, and element detection ("potentially inaccessible text"). Fix
     each finding in a component.
   - **A finding with no element fails** under every rule. Trace it to its
-    elements and fix the layout, or take it to the design owner. A probe
-    (screenshots run 48773169558) traced the last such findings to text
-    under the pinned action bar: `.safeAreaInset` left the text with no
-    element. The bar now sits in an overlay, and its `.contain` group keeps
-    its identifier (`WSIEPinnedActionLayout`).
+    elements and fix the layout, or take it to the design owner. Probes
+    traced the two kinds seen so far. Clipped text on the dish page lost
+    its element because `WSIEPinnedActionLayout` swapped whole view trees
+    at the accessibility threshold, and the audit raises the text size as
+    it checks (run 48880883893); the layout now keeps one scroll view at
+    every size and moves only the action. Element detection flagged the
+    place row's number badge, hidden from VoiceOver, once a list reached
+    two digits (run 48873441880); the badge is now read (section 2, Place
+    row). Rule for views: never hide visible text from VoiceOver, and never
+    swap a screen's scroll view on the text size.
   - **Ratcheted types: contrast, and clipped text on uncapped text.** A
     finding passes only when `UITests/AuditBaseline.json` lists it: its
     state, its type, its key (the element's identifier, or else its label
@@ -523,7 +533,10 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     calls that did not run per type. The `longPlaces` gallery page shows
     as many place rows as one search returns (`PlaceFilters.maximumLimit`;
     the lint checks the two match), so the tour times the audit on the
-    longest list a screen shows.
+    longest list a screen shows, and shows two-digit numbers. In run
+    48856966432 the slow call followed the screen, not the list: contrast
+    gave up on the second screen of both place pages and ran on the
+    longer screens after it.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the

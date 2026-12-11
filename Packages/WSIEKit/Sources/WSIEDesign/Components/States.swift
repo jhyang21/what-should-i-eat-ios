@@ -144,9 +144,14 @@ public extension View {
 /// large text.
 ///
 /// The bar is an overlay, and the content gets a bottom margin of the bar's
-/// measured height so its end clears the bar. Not `safeAreaInset`: with the
-/// bar there, the audit's clipped-text findings on the content lost their
-/// element, and as an overlay they name it (screenshots run 48773169558).
+/// measured height so its end clears the bar.
+///
+/// One scroll view at every size: only the action moves. The audit raises
+/// the text size while it checks clipped text; when this layout swapped
+/// whole view trees at the accessibility threshold, the content's elements
+/// went away mid-audit and its findings named no element (screenshots run
+/// 48880883893: the same content in this layout lost its elements, and
+/// inline with one scroll view kept them).
 public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
     private let content: Content
     private let action: Action
@@ -159,23 +164,21 @@ public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
     }
 
     public var body: some View {
-        if WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize) {
-            ScrollView {
-                VStack(spacing: WSIESpace.s6) {
-                    content
+        let actionScrolls = WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize)
+        ScrollView {
+            VStack(spacing: WSIESpace.s6) {
+                content
+                if actionScrolls {
                     action
                         .padding(.horizontal, WSIESize.screenMargin)
                         .padding(.bottom, WSIESpace.s4)
                 }
             }
-            .background(WSIEColor.background)
-        } else {
-            ScrollView {
-                content
-            }
-            .contentMargins(.bottom, barHeight)
-            .background(WSIEColor.background)
-            .overlay(alignment: .bottom) {
+        }
+        .contentMargins(.bottom, actionScrolls ? 0 : barHeight)
+        .background(WSIEColor.background)
+        .overlay(alignment: .bottom) {
+            if !actionScrolls {
                 WSIEPinnedActionBar { action }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
             }
