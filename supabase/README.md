@@ -287,6 +287,13 @@ the SQL together.
        r := public.wsie_consume_rates(k, w, array[5, 2], array[1, 1]);
        select count into n from public.wsie_rate where key = 'wsie-check:a' and window_start = '2000-01-01';
        if r <> 2 or n <> 1 then raise exception 'partial charge: result %, a at %', r, n; end if;
+       -- A missing limit is refused, not read as no limit.
+       begin
+         r := public.wsie_consume_rates(k, w, array[5, null], array[1, 1]);
+         raise exception 'null limit accepted';
+       exception when raise_exception then
+         if sqlerrm = 'null limit accepted' then raise; end if;
+       end;
        raise exception using errcode = 'WR002';
      exception when sqlstate 'WR002' then
        raise notice 'wsie_consume_rates check passed';
@@ -365,7 +372,10 @@ the SQL together.
   "Contract"). Removed when the smoke run's gateway check passes.
 - **All-or-nothing rate SQL.** `wsie_consume_rates` has not run on Postgres. The handler tests hold the functions to its
   contract through an in-memory double (`memoryRates` in `functions/_shared_wsie/testing.ts`), and
-  `sql_reference_test.ts` pins its text. Removed when the check in setup step 1 passes.
+  `sql_reference_test.ts` pins its text. When the check in setup step 1 passes, this item shrinks to one part that the
+  check cannot reach: two calls that share counters do not deadlock because both lock rows in key order, which rests on
+  how the executor takes rows from the sort, not on a documented promise. A deadlock would show as a
+  `rate_limit_unavailable` log line and an `upstream` answer (fail closed), never as a limit switched off.
 
 ## Tests
 

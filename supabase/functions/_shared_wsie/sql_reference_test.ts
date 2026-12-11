@@ -63,10 +63,10 @@ Deno.test('a counter past its limit undoes the whole call and reports the first 
   );
 });
 
-Deno.test('the rate function refuses arrays of different lengths and costs under one', async () => {
+Deno.test('the rate function refuses bad charges: lengths, costs, missing limits, a key twice', async () => {
   assertMatch(
     await sql(),
-    /if coalesce\(cardinality\(p_keys\), 0\) = 0 or cardinality\(p_windows\) is distinct from cardinality\(p_keys\) or cardinality\(p_limits\) is distinct from cardinality\(p_keys\) or cardinality\(p_costs\) is distinct from cardinality\(p_keys\) or exists \(select 1 from unnest\(p_costs\) as c\(cost\) where c\.cost is null or c\.cost < 1\) then raise exception/,
+    /if coalesce\(cardinality\(p_keys\), 0\) = 0 or cardinality\(p_windows\) is distinct from cardinality\(p_keys\) or cardinality\(p_limits\) is distinct from cardinality\(p_keys\) or cardinality\(p_costs\) is distinct from cardinality\(p_keys\) or exists \(select 1 from unnest\(p_costs\) as c\(cost\) where c\.cost is null or c\.cost < 1\) or exists \(select 1 from unnest\(p_limits\) as l\(lim\) where l\.lim is null or l\.lim < 0\) or \(select count\(distinct \(d\.k, d\.w\)\) from unnest\(p_keys, p_windows\) as d\(k, w\)\) <> cardinality\(p_keys\) then raise exception/,
   );
 });
 

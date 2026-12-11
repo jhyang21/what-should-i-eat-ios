@@ -46,11 +46,19 @@ comment on table public.wsie_rate is
 -- leaves no row behind: a refused request costs no limit anything.
 --
 -- How: every counter is upserted, in key order, so every call takes its row
--- locks in one order and two calls that share counters cannot deadlock. A
+-- locks in one order and two calls that share counters do not deadlock (the
+-- executor locks rows in the order the sort hands them over; Postgres does
+-- not document that as a promise; see "Not proven" in the README). A
 -- call that races another for the same counter waits on its row lock and
 -- then adds to the committed count. If any counter then passes its limit,
 -- the inner block raises and its savepoint undoes every upsert of this call,
--- rows it created included. Keys must be distinct within one call.
+-- rows it created included.
+--
+-- Input is checked first, and a bad call raises rather than charging: the
+-- arrays must be non-empty and of one length, every cost at least 1, every
+-- limit present and not negative (a null limit would never count as full,
+-- so it would switch that limit off), and no (key, window) twice (the upsert
+-- could not add to one row twice).
 create or replace function public.wsie_consume_rates(
   p_keys text[],
   p_windows text[],
@@ -68,8 +76,10 @@ begin
      or cardinality(p_windows) is distinct from cardinality(p_keys)
      or cardinality(p_limits) is distinct from cardinality(p_keys)
      or cardinality(p_costs) is distinct from cardinality(p_keys)
-     or exists (select 1 from unnest(p_costs) as c(cost) where c.cost is null or c.cost < 1) then
-    raise exception 'wsie_consume_rates: arrays must be non-empty, of one length, with costs of at least 1';
+     or exists (select 1 from unnest(p_costs) as c(cost) where c.cost is null or c.cost < 1)
+     or exists (select 1 from unnest(p_limits) as l(lim) where l.lim is null or l.lim < 0)
+     or (select count(distinct (d.k, d.w)) from unnest(p_keys, p_windows) as d(k, w)) <> cardinality(p_keys) then
+    raise exception 'wsie_consume_rates: bad charges (empty, lengths differ, cost under 1, limit missing or negative, or a key twice)';
   end if;
 
   begin
