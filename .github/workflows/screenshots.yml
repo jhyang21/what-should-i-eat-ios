@@ -50,20 +50,23 @@ jobs:
   tour:
     needs: target
     runs-on: ${{ needs.target.outputs.runner }}
-    timeout-minutes: 60
+    # Set-up and build take about 15 minutes, the tour step at most 40, and
+    # the uploads the rest.
+    timeout-minutes: 65
     strategy:
       fail-fast: false
       matrix:
+        # One configuration per job, each on a fresh simulator. Two tours in
+        # one job did not fit: the second test runner failed to start on the
+        # same boot (run 48669187392), and with a reboot the small leg passed
+        # the job limit before AX3 got going (run 48675867887).
         include:
-          # Each leg builds once and runs the tour twice on one simulator.
-          - device: large
-            first: { config: large-light, appearance: light, text_size: "" }
-            second: { config: large-dark, appearance: dark, text_size: "" }
-          - device: small
-            first: { config: small-default, appearance: light, text_size: "" }
-            # AX3. UIContentSizeCategory raw values run AccessibilityM (AX1),
-            # L (AX2), XL (AX3), XXL (AX4), XXXL (AX5).
-            second: { config: small-ax3, appearance: light, text_size: UICTContentSizeCategoryAccessibilityXL }
+          - { device: large, config: large-light, appearance: light, text_size: "" }
+          - { device: large, config: large-dark, appearance: dark, text_size: "" }
+          - { device: small, config: small-default, appearance: light, text_size: "" }
+          # AX3. UIContentSizeCategory raw values run AccessibilityM (AX1),
+          # L (AX2), XL (AX3), XXL (AX4), XXXL (AX5).
+          - { device: small, config: small-ax3, appearance: light, text_size: UICTContentSizeCategoryAccessibilityXL }
     env:
       DERIVED_DATA: build/DerivedData
       TOUR_OUT: ${{ github.workspace }}/build/tour
@@ -95,8 +98,6 @@ jobs:
         run: |
           set -euo pipefail
           UDID="${{ steps.sim.outputs.udid }}"
-          # Booted for the build; run_tour.sh reboots it for each
-          # configuration and sets the status bar there.
           xcrun simctl bootstatus "$UDID" -b
           echo "Tour on ${{ steps.sim.outputs.name }}, ${{ steps.sim.outputs.runtime }}" >> "$GITHUB_STEP_SUMMARY"
 
@@ -114,41 +115,33 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build/logs/build.log
 
-      - name: Tour ${{ matrix.first.config }}
-        id: first
+      # A step limit below the job limit leaves time for the uploads, so a
+      # hung tour still leaves its screens and logs (run 48675867887 hit the
+      # job limit and uploaded nothing). Small AX3 is the longest tour.
+      - name: Tour ${{ matrix.config }}
+        timeout-minutes: 40
         run: bash scripts/screenshots/run_tour.sh
         env:
           UDID: ${{ steps.sim.outputs.udid }}
-          CONFIG: ${{ matrix.first.config }}
-          APPEARANCE: ${{ matrix.first.appearance }}
-          TEXT_SIZE: ${{ matrix.first.text_size }}
+          CONFIG: ${{ matrix.config }}
+          APPEARANCE: ${{ matrix.appearance }}
+          TEXT_SIZE: ${{ matrix.text_size }}
           ONLY: ${{ inputs.only }}
 
-      # Runs even if the first configuration failed, so one run shows every
-      # problem; not when there is nothing built to run.
-      - name: Tour ${{ matrix.second.config }}
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: bash scripts/screenshots/run_tour.sh
-        env:
-          UDID: ${{ steps.sim.outputs.udid }}
-          CONFIG: ${{ matrix.second.config }}
-          APPEARANCE: ${{ matrix.second.appearance }}
-          TEXT_SIZE: ${{ matrix.second.text_size }}
-          ONLY: ${{ inputs.only }}
-
+      # always(): runs after a step timeout too.
       - name: Upload tour output
-        if: ${{ !cancelled() }}
+        if: ${{ always() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tour-${{ matrix.device }}
+          name: tour-${{ matrix.config }}
           path: build/tour
           if-no-files-found: error
 
       - name: Upload logs and result bundles
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: diagnostics-${{ matrix.device }}
+          name: diagnostics-${{ matrix.config }}
           path: |
             build/logs
             build/results

@@ -1,8 +1,8 @@
 import XCTest
 
 /// Visits every `TourRegistry` state. For each it saves a PNG per screen
-/// (scrolling until a drag moves nothing, then checking that `tour.end` is
-/// on screen), the accessibility tree, and the result of
+/// (scrolling until a drag leaves `tour.end` in place, then checking that it
+/// is on screen), the accessibility tree, and the result of
 /// `performAccessibilityAudit()` with no waivers.
 ///
 /// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
@@ -19,6 +19,9 @@ final class ScreenshotTour: XCTestCase {
     /// Stops a page that never reaches its bottom from looping. A guard,
     /// not a budget: the longest page at AX3 is well under it.
     private static let maxScreensPerState = 40
+    /// Points the end line may move between screens and still count as
+    /// "the page did not move". Under one point: rounding, not a scroll.
+    private static let stillTolerance: CGFloat = 1
     /// XCTest's code for "Audit failed to complete in time". On the 3-core
     /// CI simulator two of 36 audits hit XCTest's own time limit (screenshots
     /// run 48669187392); the tour runs such an audit once more.
@@ -78,18 +81,26 @@ final class ScreenshotTour: XCTestCase {
         }
         state.check?(app)
 
+        let end = app.descendants(matching: .any)[TourID.end]
         var auditLog: [String] = []
-        var previous: Data?
+        var previousEndY: CGFloat?
         var reachedBottom = false
         for screen in 1...Self.maxScreensPerState {
-            let shot = XCUIScreen.main.screenshot()
-            let png = shot.pngRepresentation
-            if let previous, previous == png {
-                // The drag moved nothing: this is the bottom of the page.
+            // The page is at its bottom when a drag leaves the end line where
+            // it was. Pixels cannot tell: the scroll bar is still fading at
+            // the bottom, so two screens there differ (screenshots run
+            // 48675867887, gallery-colors ran to the screen limit).
+            let endY = end.exists ? end.frame.minY : nil
+            // No end line: one screen is enough to show the page; the
+            // failure is reported below.
+            if endY == nil && screen > 1 { break }
+            if let endY, let previousEndY, abs(endY - previousEndY) < Self.stillTolerance {
                 reachedBottom = true
                 break
             }
-            previous = png
+            previousEndY = endY
+            let shot = XCUIScreen.main.screenshot()
+            let png = shot.pngRepresentation
             let stem = "\(state.name)-\(String(format: "%02d", screen))"
             save(png, to: folder.appendingPathComponent("\(stem).png"))
             let attachment = XCTAttachment(screenshot: shot)
@@ -104,10 +115,11 @@ final class ScreenshotTour: XCTestCase {
             start.press(forDuration: Self.dragPress, thenDragTo: stop, withVelocity: .slow, thenHoldForDuration: Self.dragHold)
         }
 
-        if reachedBottom {
+        if !end.exists {
+            XCTFail("\(state.name): the page has no \(TourID.end) line")
+        } else if reachedBottom {
             // Frame, not isHittable: SwiftUI static text on screen can read
             // as not hittable (screenshots run 48669187392, gallery-glyphs).
-            let end = app.descendants(matching: .any)[TourID.end]
             let window = app.windows.firstMatch
             if !(end.exists && window.frame.contains(end.frame)) {
                 XCTFail("\(state.name): at the bottom of the page, but \(TourID.end) is not on screen")

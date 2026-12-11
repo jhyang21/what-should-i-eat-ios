@@ -199,13 +199,11 @@ proves or disproves each one.
 
 ### Screenshot tour
 
-1. `UITests/ScreenshotTour.swift:50` — `-UIPreferredContentSizeCategoryName
+1. `UITests/ScreenshotTour.swift:53` — `-UIPreferredContentSizeCategoryName
    UICTContentSizeCategoryAccessibilityXL` as a launch argument sets AX3
    for the app under test.
-2. `UITests/ScreenshotTour.swift:112` — `window.frame.contains(end.frame)`
+2. `UITests/ScreenshotTour.swift:124` — `window.frame.contains(end.frame)`
    is true when `tour.end` is on screen at the bottom of a page.
-3. `scripts/screenshots/run_tour.sh:24` — a `simctl shutdown` and `boot`
-   per configuration lets the second test runner start.
 
 ### Views
 

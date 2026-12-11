@@ -452,9 +452,11 @@ These rules are enforced by checks, not by review.
   if a gallery name is in the app.
 - **Tour.** `UITests/TourRegistry.swift` lists one line per state. The tour
   launches each state, saves a PNG and the accessibility tree, and runs
-  `performAccessibilityAudit()` with no waivers. The lint fails if a
+  `performAccessibilityAudit()` with no waivers. It scrolls each page
+  until a drag leaves the `tour.end` line in place, then checks that line
+  is on screen. The lint fails if a
   gallery page has no tour line. New screen states add one line there.
 - **Workflow.** `.github/workflows/screenshots.yml` runs the tour on the
-  largest iPhone (light, dark) and the smallest (default, AX3), and uploads
-  the PNGs and one contact sheet per state. It runs on every pull request
+  largest iPhone (light, dark) and the smallest (default, AX3), one job
+  per configuration, and uploads the PNGs and one contact sheet per state. It runs on every pull request
   that touches UI paths, and by hand.
