@@ -54,7 +54,7 @@
     },
     {"id": "almond_flour", "name": "Almond flour", "classes": ["tree_nut"]},
     {"id": "almond_milk", "name": "Almond milk", "classes": ["tree_nut"]},
-    {"id": "amaretto", "name": "Amaretto", "classes": ["tree_nut", "alcohol"], "notes": "Almond or apricot-kernel liqueur."},
+    {"id": "amaretto", "name": "Amaretto", "classes": ["tree_nut", "alcohol"], "beverageAlcohol": true, "notes": "Almond or apricot-kernel liqueur."},
     {"id": "american_cheese", "name": "American cheese", "classes": ["dairy", "animal_product"]},
     {"id": "anchovy", "name": "Anchovy", "classes": ["fish", "animal_product"]},
     {
@@ -83,6 +83,7 @@
       "id": "aperitivo_bitter",
       "name": "Aperitivo bitter (Aperol)",
       "classes": ["alcohol"],
+      "beverageAlcohol": true,
       "notes": "Bitter orange aperitif such as Aperol or Campari."
     },
     {"id": "apple", "name": "Apple", "classes": []},
@@ -229,6 +230,7 @@
       "name": "Beer",
       "classes": ["gluten", "alcohol"],
       "mayContain": ["animal_product"],
+      "beverageAlcohol": true,
       "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
     },
     {
@@ -289,8 +291,8 @@
       "dish": {"id": "boudin", "without": ["saltine_cracker"]},
       "notes": "Cajun boudin: pork and rice sausage, often with liver."
     },
-    {"id": "bourbon", "name": "Bourbon", "classes": ["alcohol"]},
-    {"id": "brandy", "name": "Brandy", "classes": ["alcohol"], "notes": "Includes cognac."},
+    {"id": "bourbon", "name": "Bourbon", "classes": ["alcohol"], "beverageAlcohol": true},
+    {"id": "brandy", "name": "Brandy", "classes": ["alcohol"], "beverageAlcohol": true, "notes": "Includes cognac."},
     {"id": "bratwurst", "name": "Bratwurst", "classes": ["meat", "pork", "animal_product"]},
     {
       "id": "breadcrumbs",
@@ -353,7 +355,7 @@
     {"id": "buttermilk", "name": "Buttermilk", "classes": ["dairy", "animal_product"]},
     {"id": "butternut_squash", "name": "Butternut squash", "classes": []},
     {"id": "cabbage", "name": "Cabbage", "classes": []},
-    {"id": "cachaca", "name": "Cachaca", "classes": ["alcohol"]},
+    {"id": "cachaca", "name": "Cachaca", "classes": ["alcohol"], "beverageAlcohol": true},
     {
       "id": "caesar_dressing",
       "name": "Caesar dressing",
@@ -563,7 +565,7 @@
     {"id": "coconut_oil", "name": "Coconut oil", "classes": [], "base": true},
     {"id": "cod", "name": "Cod", "classes": ["fish", "animal_product"]},
     {"id": "coffee", "name": "Coffee", "classes": []},
-    {"id": "coffee_liqueur", "name": "Coffee liqueur", "classes": ["alcohol"]},
+    {"id": "coffee_liqueur", "name": "Coffee liqueur", "classes": ["alcohol"], "beverageAlcohol": true},
     {"id": "cola", "name": "Cola", "classes": []},
     {"id": "coleslaw", "name": "Coleslaw", "classes": ["egg", "animal_product"], "mayContain": ["dairy"], "dish": {"id": "coleslaw"}, "notes": "Mayonnaise dressing; some add buttermilk (Taste of Home Kentucky Coleslaw), others none (KFC's allergen guide lists no milk)."},
     {"id": "collard_greens", "name": "Collard greens", "classes": [], "dish": null, "notes": "The leaf. The Southern braise with ham hock is the dish collard-greens; feijoada and gomen cook the leaf their own way."},
@@ -1065,7 +1067,7 @@
       "classes": ["gluten", "soy"],
       "notes": "Korean instant noodles (Shin Ramyun and the like): fried wheat noodles with soy lecithin, and a soup packet with hydrolyzed soy protein; labels declare wheat and soy (Open Food Facts; Walmart listing). Budae jjigae uses them."
     },
-    {"id": "irish_cream", "name": "Irish cream", "classes": ["dairy", "alcohol", "animal_product"]},
+    {"id": "irish_cream", "name": "Irish cream", "classes": ["dairy", "alcohol", "animal_product"], "beverageAlcohol": true},
     {
       "id": "italian_salsa_verde",
       "name": "Italian salsa verde",
@@ -1230,6 +1232,7 @@
       "name": "Marsala",
       "classes": ["alcohol"],
       "mayContain": ["animal_product"],
+      "beverageAlcohol": true,
       "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
     },
     {
@@ -1549,7 +1552,7 @@
     {"id": "pine_nut", "name": "Pine nut", "classes": ["tree_nut"]},
     {"id": "pineapple", "name": "Pineapple", "classes": []},
     {"id": "pinto_bean", "name": "Pinto bean", "classes": []},
-    {"id": "pisco", "name": "Pisco", "classes": ["alcohol"], "base": true, "notes": "Peruvian grape brandy."},
+    {"id": "pisco", "name": "Pisco", "classes": ["alcohol"], "base": true, "beverageAlcohol": true, "notes": "Peruvian grape brandy."},
     {"id": "pistachio", "name": "Pistachio", "classes": ["tree_nut"]},
     {
       "id": "pita",
@@ -1686,6 +1689,7 @@
       "name": "Red wine",
       "classes": ["alcohol"],
       "mayContain": ["animal_product"],
+      "beverageAlcohol": true,
       "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
     },
     {"id": "red_wine_vinegar", "name": "Red wine vinegar", "classes": []},
@@ -1728,6 +1732,7 @@
       "id": "rice_wine",
       "name": "Rice wine",
       "classes": ["gluten", "alcohol"],
+      "beverageAlcohol": true,
       "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
     },
     {
@@ -1756,10 +1761,10 @@
       "base": true,
       "notes": "French roux: flour cooked in butter. For the dark oil roux of Cajun gumbo use cajun_roux."
     },
-    {"id": "rum", "name": "Rum", "classes": ["alcohol"]},
+    {"id": "rum", "name": "Rum", "classes": ["alcohol"], "beverageAlcohol": true},
     {"id": "rye_bread", "name": "Rye bread", "classes": ["gluten"]},
     {"id": "saffron", "name": "Saffron", "classes": []},
-    {"id": "sake", "name": "Sake", "classes": ["alcohol"]},
+    {"id": "sake", "name": "Sake", "classes": ["alcohol"], "beverageAlcohol": true},
     {"id": "salami", "name": "Salami", "classes": ["meat", "pork", "beef", "animal_product"], "notes": "Usually pork, often with beef."},
     {"id": "salmon", "name": "Salmon", "classes": ["fish", "animal_product"]},
     {"id": "salsa", "name": "Salsa", "classes": []},
@@ -1878,6 +1883,7 @@
       "name": "Sherry",
       "classes": ["alcohol"],
       "mayContain": ["animal_product"],
+      "beverageAlcohol": true,
       "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
     },
     {"id": "shichimi_togarashi", "name": "Shichimi togarashi", "classes": ["sesame"]},
@@ -1907,7 +1913,7 @@
     {"id": "soba", "name": "Soba", "classes": ["gluten"], "notes": "Most soba is part wheat; 100% buckwheat soba is uncommon."},
     {"id": "soda_water", "name": "Soda water", "classes": []},
     {"id": "sofrito", "name": "Sofrito", "classes": [], "base": true},
-    {"id": "soju", "name": "Soju", "classes": ["alcohol"]},
+    {"id": "soju", "name": "Soju", "classes": ["alcohol"], "beverageAlcohol": true},
     {"id": "somen", "name": "Somen", "classes": ["gluten"]},
     {"id": "soppressata", "name": "Soppressata", "classes": ["meat", "pork", "animal_product"]},
     {
@@ -1946,6 +1952,7 @@
       "name": "Sparkling wine",
       "classes": ["alcohol"],
       "mayContain": ["animal_product"],
+      "beverageAlcohol": true,
       "notes": "Champagne, prosecco, cava. Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
     },
     {
@@ -2077,7 +2084,7 @@
       "notes": "Wheat flour and egg."
     },
     {"id": "tenkasu", "name": "Tenkasu", "classes": ["gluten", "egg", "animal_product"], "notes": "Tempura bits."},
-    {"id": "tequila", "name": "Tequila", "classes": ["alcohol"]},
+    {"id": "tequila", "name": "Tequila", "classes": ["alcohol"], "beverageAlcohol": true},
     {
       "id": "teriyaki_sauce",
       "name": "Teriyaki sauce",
@@ -2118,7 +2125,7 @@
       "classes": ["egg", "animal_product"],
       "notes": "Garlic sauce; most is garlic, oil and lemon, but many US shops add egg white or mayonnaise."
     },
-    {"id": "triple_sec", "name": "Triple sec", "classes": ["alcohol"], "notes": "Orange liqueur."},
+    {"id": "triple_sec", "name": "Triple sec", "classes": ["alcohol"], "beverageAlcohol": true, "notes": "Orange liqueur."},
     {
       "id": "tteok",
       "name": "Tteok (rice cakes)",
@@ -2202,7 +2209,7 @@
       "classes": [],
       "notes": "Oil-and-vinegar dressing. Honey or Dijon versions list those too."
     },
-    {"id": "vodka", "name": "Vodka", "classes": ["alcohol"]},
+    {"id": "vodka", "name": "Vodka", "classes": ["alcohol"], "beverageAlcohol": true},
     {"id": "vodka_sauce", "name": "Vodka sauce", "classes": ["dairy", "alcohol", "animal_product"], "base": true},
     {"id": "waffle_batter", "name": "Waffle batter", "classes": ["gluten", "dairy", "egg", "animal_product"], "mayContain": ["alcohol", "soy"], "base": true, "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Bisquick pancake and waffle mixes declare soy."},
     {"id": "wakame", "name": "Wakame", "classes": []},
@@ -2215,7 +2222,7 @@
     {"id": "wheat_starch", "name": "Wheat starch", "classes": ["gluten"], "notes": "Used in har gow and crystal dumpling wrappers."},
     {"id": "whey", "name": "Whey", "classes": ["dairy", "animal_product"]},
     {"id": "whipped_cream", "name": "Whipped cream", "classes": ["dairy", "animal_product"]},
-    {"id": "whiskey", "name": "Whiskey", "classes": ["gluten", "alcohol"], "notes": "Grain spirit; gluten marked to be safe."},
+    {"id": "whiskey", "name": "Whiskey", "classes": ["gluten", "alcohol"], "beverageAlcohol": true, "notes": "Grain spirit; gluten marked to be safe."},
     {
       "id": "white_bread",
       "name": "White bread",
@@ -2230,6 +2237,7 @@
       "name": "White wine",
       "classes": ["alcohol"],
       "mayContain": ["animal_product"],
+      "beverageAlcohol": true,
       "notes": "Wines and beers may be fined with egg white, casein, gelatin or isinglass, and US labels need not say so (hidden-ingredients.json wine_beer_fining). Residues are traces, so only animal_product is marked."
     },
     {

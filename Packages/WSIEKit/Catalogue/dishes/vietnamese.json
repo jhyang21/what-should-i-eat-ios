@@ -1590,6 +1590,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 0.6,
     "brunch": 0.5,

@@ -1970,6 +1970,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 1,
     "brunch": 0.8,
@@ -2048,6 +2049,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "afternoon": 0.7,
     "dinner": 0.7,
@@ -2128,6 +2130,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 0.9,
     "brunch": 0.6,
@@ -2204,6 +2207,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "brunch": 0.9,
     "breakfast": 0.2,

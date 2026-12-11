@@ -70,7 +70,7 @@ VOCAB_SHAPES = {
     "ingredients.json": {"version": int, "ingredients": [{"id": str, "name": str, "classes": [str],
                                                           "?mayContain": [str], "?base": bool, "?equipment": [str],
                                                           "?dish": ({"id": str, "?without": [str, ...]}, None),
-                                                          "?notes": str}, ...]},
+                                                          "?beverageAlcohol": bool, "?notes": str}, ...]},
     "hidden-ingredients.json": {
         "version": int,
         "rules": [{"id": str, "match": {"?cuisines": [str], "?courses": [str], "?formats": [str],
@@ -202,8 +202,8 @@ BASE_ASKS = " or ".join(k for k, v in ASKS.items() if v["allowsBase"]) or "no as
 
 KEYS = {"id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures", "proteins", "seasons",
         "popularity", "availability", "ingredients", "mayContain", "crossContact", "adaptable", "absentChecked", "claims", "search",
-        "imageKey", "blurb", "review", "sometimes", "crossContactChecked", "equipment"}
-OPTIONAL = {"seasons", "sometimes", "crossContactChecked"}
+        "imageKey", "blurb", "review", "sometimes", "crossContactChecked", "equipment", "alcoholic"}
+OPTIONAL = {"seasons", "sometimes", "crossContactChecked", "alcoholic"}  # alcoholic: on drinks only (rule drink)
 # recipe variation in these classes must name the ingredient (sometimes), never a bare mayContain class
 NAMED_ONLY = {"meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal", "nonkosher_fish", "nonkosher_meat"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -611,6 +611,14 @@ def check_dish(d, cuisine, ship, err, ledger):
         err("enum", f"format {d.get('format')!r} is not one of {E['formats']}")
     if (d.get("course") == "drink") != (d.get("format") == "drink"):
         err("drink", "course drink and format drink go together: a drink has both, a food has neither")
+    if (d.get("course") == "drink") != ("alcoholic" in d):
+        err("drink", "alcoholic is required on a drink and not allowed on a food")
+    elif "alcoholic" in d:
+        spirits = sorted(i for i in strings(d.get("ingredients")) if INGS.get(i, {}).get("beverageAlcohol"))
+        if d["alcoholic"] is not bool(spirits):
+            err("drink", f"alcoholic must be {'true' if spirits else 'false'}: "
+                + (f"{', '.join(spirits)} is beverage alcohol" if spirits
+                   else "no ingredient is beverage alcohol (ingredients.json beverageAlcohol)"))
     sl = d.get("slots")
     if not isinstance(sl, dict) or not sl:
         err("slots", "slots must be an object")
@@ -1785,6 +1793,9 @@ FRYER_ALL = rule_shares(next(q for q in EQUIPMENT if q["id"] == "fryer"), GOOD["
 FRYER_SHARES = [c for c in FRYER_ALL if c not in classes_of(GOOD["ingredients"])]
 # a fried ingredient a kitchen buys already cooked, so it carries no equipment fact (fried_shallots)
 FRIED_NO_FACT = next(i for i in sorted(INGS) if i.startswith("fried_") and not INGS[i].get("equipment"))
+# a beverage alcohol that carries alcohol alone, so a drink fixture gains no other class
+SPIRIT = next(i for i in sorted(INGS) if INGS[i].get("beverageAlcohol") and INGS[i]["classes"] == ["alcohol"]
+              and not INGS[i].get("mayContain"))
 
 
 def _set(path, value):
@@ -2084,6 +2095,11 @@ BAD = [
                           _set(["ingredients"], ["ice_cream"]), _set(["claims"], ["vegetarian"]))),
     ("drink", _set(["course"], "drink")),
     ("drink", _set(["format"], "drink")),
+    ("drink", _set(["alcoholic"], False)),  # a food never carries alcoholic
+    ("drink", _many(_set(["course"], "drink"), _set(["format"], "drink"))),  # a drink always does
+    ("drink", _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["alcoholic"], True))),
+    ("drink", _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["alcoholic"], False),
+                    _set(["ingredients"], GOOD["ingredients"] + [SPIRIT]))),
     ("review", _set(["review", "commit"], "Dec 10")),
     ("review", _set(["review", "fingerprint"], "abc")),
     ("review", _set(["review", "panel"], " ")),
@@ -2133,9 +2149,13 @@ GOOD_EXTRA = {
                                                         "peanut_oil"]),
                                _set(["crossContact"], FRYER_SHARES), _set(["equipment"], ["fryer"])),
     # a drink: course and format both drink
-    "drink": _many(_set(["course"], "drink"), _set(["format"], "drink")),
+    "drink": _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["alcoholic"], False)),
+    # a drink with beverage alcohol says so
+    "alcoholic_drink": _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["alcoholic"], True),
+                             _set(["ingredients"], GOOD["ingredients"] + [SPIRIT])),
     # cuisine defaults (thai: peanut, tree_nut) apply to food, not to drinks
-    "thai_drink": _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["cuisines"], ["american", "thai"])),
+    "thai_drink": _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["alcoholic"], False),
+                        _set(["cuisines"], ["american", "thai"])),
     "thai_food": _many(_set(["cuisines"], ["american", "thai"]),
                        _set(["absentChecked"], ["fish_sauce", "oyster_sauce", "shrimp_paste", "nam_prik_pao"])),
     # cold soup may sit below temp 3 when its name says so
@@ -2334,6 +2354,8 @@ def vocab_errors(ings, rules, equipment, ing_rules=()):
             out.append(f"ingredient {i['id']}: unknown class {', '.join(sorted(k - set(CLASSES)))}")
         if set(m) - set(CLASSES) or set(m) & k:
             out.append(f"ingredient {i['id']}: mayContain must be new classes")
+        if i.get("beverageAlcohol") and "alcohol" not in k:
+            out.append(f"ingredient {i['id']}: beverageAlcohol needs the class alcohol")
         lack = {p for c in k for p in IMPLIES.get(c, ())} - k
         if lack:
             out.append(f"ingredient {i['id']}: classes imply {', '.join(sorted(lack))} (enums.json classImplies)")
@@ -2605,6 +2627,8 @@ RENNET_FIXTURE = {"id": "rennet", "why": "w", "classes": ["animal_rennet"],
                   "census": {"classes": ["dairy"], "words": ["asiago", "cheese", "feta", "paneer"]},
                   "ingredients": [], "exempt": {}}
 VOCAB_BAD = [
+    ({"x_spirit": {"id": "x_spirit", "classes": [], "beverageAlcohol": True}}, [], [],
+     "ingredient x_spirit: beverageAlcohol needs the class alcohol"),
     ({"bacon_bits": {"id": "bacon_bits", "classes": ["pork"]}}, [], [], "ingredient bacon_bits: classes imply animal_product, meat"),
     ({"veg_base": {"id": "veg_base", "classes": [], "mayContain": ["dairy"]}}, [], [],
      "ingredient veg_base: mayContain implies animal_product"),

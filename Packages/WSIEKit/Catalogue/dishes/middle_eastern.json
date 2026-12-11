@@ -1798,6 +1798,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 0.4,
     "afternoon": 0.8,
@@ -1876,6 +1877,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "afternoon": 0.8,
     "dinner": 0.5,

@@ -1616,6 +1616,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "afternoon": 1,
     "breakfast": 0.4,

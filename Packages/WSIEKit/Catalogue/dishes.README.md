@@ -42,6 +42,7 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
 | `cuisines` | your cuisine first; add a second only for a real fusion or shared dish |
 | `course` | `main`, `side`, `snack`, `dessert`, `drink` |
 | `format` | `bowl`, `noodles`, `noodle_soup`, `soup`, `rice`, `handheld`, `plate`, `salad`, `bread`, `shareable`, `pastry`, `drink`. A drink has course `drink` and format `drink`; nothing else uses either (rule `drink`). |
+| `alcoholic` | Drinks only, and every drink: `true` when an ingredient is beverage alcohol (`beverageAlcohol` in `ingredients.json`: beer, wine, spirits, liqueurs, sake), else `false`. A drink whose only alcohol is a flavouring (vanilla extract in a milkshake) is `false`; its `alcohol` class still filters as usual. The checker fails any other value (rule `drink`). |
 | `slots`, `attr`, `seasons`, `popularity`, `availability` | see below |
 | `textures` | 1–3 from `enums.json` that a diner would name first |
 | `proteins` | the main protein(s); `none` alone for dishes without one. Each protein must come from a listed ingredient. `other_meat` is any land-animal meat that is not beef, pork, lamb or goat (rabbit, venison, bison, camel); it needs an ingredient with `meat`. |
