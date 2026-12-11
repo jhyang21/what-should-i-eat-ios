@@ -92,6 +92,9 @@ final class ScreenshotTour: XCTestCase {
 
         let end = app.descendants(matching: .any)[TourID.end]
         var auditLog: [String] = []
+        // Kept apart from auditLog: contact_sheet.py counts every line of
+        // <state>.audit.txt as an audit issue.
+        var scrollLog: [String] = []
         var previousEndY: CGFloat?
         var reachedBottom = false
         for screen in 1...Self.maxScreensPerState {
@@ -118,6 +121,13 @@ final class ScreenshotTour: XCTestCase {
             add(attachment)
 
             auditLog += audit(app, state: state.name, screen: stem, ledger: ledger)
+            // At AX3 drags stopped short of the bottom with the end line off
+            // screen (screenshots run 48685613226, eight states). Logs whether
+            // the audit leaves the layout moved when the drag starts.
+            if let endY {
+                let afterAudit = end.exists ? end.frame.minY : nil
+                scrollLog.append("\(stem): end line y \(endY) before the audit, \(afterAudit.map { "\($0)" } ?? "gone") after")
+            }
 
             let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
             let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
@@ -141,6 +151,7 @@ final class ScreenshotTour: XCTestCase {
         save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
         let summary = auditLog.isEmpty ? ["no issues"] : auditLog
         save(summary.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).audit.txt"))
+        save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
     }
 
     enum EndLineProblem: String {
