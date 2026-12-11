@@ -1743,10 +1743,10 @@
    "dish": "gigantes",
    "class": "animal_rennet",
    "source": "p1",
-   "status": "open",
+   "status": "closed",
    "note": "Panel p1, tier 1: judges answered some_kitchens, contains; the catalogue says absent.",
-   "resolution": null,
-   "commit": null
+   "resolution": "Fixed by ingredient rule rennet_cheese (feta). Now adaptable: the feta topping is removable, and the scorer does not count adaptable as at risk.",
+   "commit": "73949c2"
   },
   {
    "id": "F-0174",
