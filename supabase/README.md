@@ -242,4 +242,5 @@ lint rule, because the functions import by URL the way Supabase bundles them. Th
 device attestation run only when `functions/_shared_wsie/fixtures/attestation.json` exists and the run has
 `--allow-read`, so CI always skips them (see the README there).
 
-The `deno` job in `.github/workflows/ci.yml` runs the same four commands. It needs no secrets.
+The `deno` job in `.github/workflows/ci.yml` runs the same four commands. It needs no secrets. It also fails on any
+`esm.sh` import: esm.sh rebuilds modules, so their bytes drift from the hash in `deno.lock`. Use `npm:` or `jsr:`.

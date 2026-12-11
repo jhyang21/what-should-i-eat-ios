@@ -65,6 +65,15 @@ jobs:
         with:
           deno-version: v2.9.5
 
+      # esm.sh rebuilds modules, so the hash in deno.lock goes stale and a
+      # frozen run fails at random. npm: and jsr: content never changes.
+      - name: No esm.sh imports
+        run: |
+          if grep -rnE "from ['\"]https://esm\.sh/" supabase/; then
+            echo "Import with npm: or jsr:, not esm.sh (see supabase/functions/_shared_wsie/db.ts)."
+            exit 1
+          fi
+
       - name: Format
         run: deno fmt --check
 

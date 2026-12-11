@@ -5,7 +5,10 @@
 // tests never reach it. SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are
 // injected by the platform. Every object touched here is a wsie_ one.
 
-import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.56.0';
+// npm:, not esm.sh: esm.sh rebuilds a module on its own schedule, so the bytes
+// behind one URL change and the lock file's hash stops matching. An npm
+// tarball never changes once published.
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.56.0';
 import { verifyAssertion, verifyAttestation } from './attest.ts';
 import type { AttestDeps, GuardDeps } from './guard.ts';
 
