@@ -75,8 +75,9 @@ VOCAB_SHAPES = {
                              "census": {"classes": [str], "words": [str, ...]},
                              "ingredients": [str], "exempt": {str: str}}]},
     "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str, ...], ...], "?exceptions": [str]}]},
-    "synonyms.json": {"version": int, "synonyms": [{"term": str, "ingredients": [str], "classes": [str],
-                                                    "?preset": str}, ...]},
+    "synonyms.json": {"version": int, "wrappers": {"prefixes": [str, ...], "suffixes": [str, ...]},
+                      "separators": [str, ...],
+                      "synonyms": [{"term": str, "ingredients": [str], "classes": [str], "?preset": str}, ...]},
     "questions.json": {"version": int, "questions": [{
         "id": str, "kind": str, "axis": str, "stage": str, "prompt": str, "imageKey": str, "reliability": float,
         "?dynamicOptions": bool, "options": [{"id": str, "role": str, "label": str, "match": MATCH + (None,),
@@ -165,7 +166,6 @@ EQUIPMENT_IDS = {q["id"] for q in EQUIPMENT}
 ING_RULES = VOCAB["hidden-ingredients.json"]["ingredientRules"]
 BASE_IDS = sorted(i for i, x in INGS.items() if x.get("base"))
 SENTINELS = VOCAB["sentinels.json"]["sentinels"]
-SYNONYMS = VOCAB["synonyms.json"]["synonyms"]
 QUESTIONS = VOCAB["questions.json"]["questions"]
 
 CLASSES = [c["id"] for c in E["allergenClasses"]]
@@ -223,11 +223,63 @@ def fold(x):
 WHITE_SPACE = frozenset(c for c in map(chr, range(0x110000)) if c.isspace()) - frozenset(map(chr, range(0x1C, 0x20)))
 
 
+def entry_trim(x):
+    """Trim every leading and trailing White_Space or punctuation (general category P) character, then collapse each
+    inner White_Space run to one space. Symbols (S*) stay."""
+    x = "".join(" " if c in WHITE_SPACE else c for c in x)
+    i, j = 0, len(x)
+    while i < j and (x[i] == " " or unicodedata.category(x[i])[0] == "P"):
+        i += 1
+    while j > i and (x[j - 1] == " " or unicodedata.category(x[j - 1])[0] == "P"):
+        j -= 1
+    return " ".join(w for w in x[i:j].split(" ") if w)
+
+
 def entry_fold(x):
-    """The custom-entry fold (README "custom entries", step 1): full case folding, NFKD, drop nonspacing marks, then
-    trim White_Space and collapse inner runs to one space. Not the name matcher's fold."""
-    x = "".join(c for c in unicodedata.normalize("NFKD", x.casefold()) if unicodedata.category(c) != "Mn")
-    return " ".join(w for w in "".join(" " if c in WHITE_SPACE else c for c in x).split(" ") if w)
+    """The custom-entry fold (README "custom entries", step 1): full case folding, NFKD, drop nonspacing marks (Mn)
+    and format characters (Cf) anywhere, then entry_trim. Not the name matcher's fold."""
+    x = "".join(c for c in unicodedata.normalize("NFKD", x.casefold()) if unicodedata.category(c) not in ("Mn", "Cf"))
+    return entry_trim(x)
+
+
+def peel(text, wrappers):
+    """One peel (README step 2): the longest prefix the text starts with, followed by a space; else the longest suffix
+    it ends with, preceded by a space unless the suffix starts with '-'. The rest, trimmed, or None when none fits."""
+    for p in sorted(wrappers["prefixes"], key=len, reverse=True):
+        if text.startswith(p + " "):
+            return entry_trim(text[len(p) + 1:])
+    for s in sorted(wrappers["suffixes"], key=len, reverse=True):
+        tail = s if s.startswith("-") else " " + s
+        if text.endswith(tail):
+            return entry_trim(text[:-len(tail)])
+    return None
+
+
+def split_pattern(separators):
+    """A separator matches with ASCII case ignored; a space in it matches a White_Space run."""
+    ws = "[" + "".join(re.escape(c) for c in sorted(WHITE_SPACE)) + "]+"
+    alt = ("".join(ws if c == " " else f"[{c}{c.upper()}]" if c.isalpha() else re.escape(c) for c in s)
+           for s in sorted(separators, key=len, reverse=True))
+    return re.compile("|".join(alt))
+
+
+def resolve_entry(typed, syn_file):
+    """README steps 1, 2 and 2a: each part of a typed entry with the term it hits, or None for a miss. The whole entry
+    is one part; on a miss, the parts between separators that fold to something other than a lone wrapper, or the
+    whole entry when no such part is left."""
+    terms, wrappers = {s["term"] for s in syn_file["synonyms"]}, syn_file["wrappers"]
+
+    def lookup(text):
+        while text and text not in terms:
+            text = peel(text, wrappers)
+        return text or None
+
+    whole = entry_fold(typed)
+    if lookup(whole):
+        return [(whole, lookup(whole))]
+    lone = {entry_fold(w) for ws in wrappers.values() for w in ws}
+    parts = [f for f in map(entry_fold, split_pattern(syn_file["separators"]).split(typed)) if f and f not in lone]
+    return [(p, lookup(p)) for p in parts] if parts else [(whole, None)]
 
 
 @functools.cache
@@ -1820,7 +1872,57 @@ NEEDED_PRESETS = tuple(BY_NAME) + ("gluten_free",)
 NEEDED_ATTRS = {"temp": 0, "price": 3}  # attribute -> the highest value the checker compares against
 
 
-def enum_errors(e, synonyms):
+def entry_rule_errors(syn_file, class_ids):
+    """Checks on the wrappers and separators that README steps 2 and 2a read. They keep the peel and split from ever
+    cutting into a term."""
+    out, wrappers, seps = [], syn_file["wrappers"], syn_file["separators"]
+    terms = {s["term"] for s in syn_file["synonyms"]}
+    for side, ws in sorted(wrappers.items()):
+        if ws != sorted(ws):
+            out.append(f"wrappers {side}: sort the list")
+        if len(set(ws)) != len(ws):
+            out.append(f"wrappers {side}: a wrapper is listed twice")
+        for w in ws:
+            key = w[1:] if side == "suffixes" and w.startswith("-") else w
+            if entry_fold(w) != key:
+                out.append(f"wrapper {w!r}: store it folded, with no leading or trailing hyphen"
+                           + (" (a suffix may start with one '-')" if side == "suffixes" else ""))
+            elif len(key) < 2:
+                out.append(f"wrapper {w!r}: under 2 characters")
+            elif key in terms or key in class_ids:
+                out.append(f"wrapper {w!r}: equals a synonym term or class id; a term must never be peeled away")
+        for a in ws:
+            for b in ws:
+                tail = a if a.startswith("-") else " " + a
+                cut = (b + " ").startswith(a + " ") if side == "prefixes" else (" " + b).endswith(tail)
+                if a != b and cut:
+                    out.append(f"wrappers {side}: {a!r} overlaps {b!r}")
+    by_term = {s["term"]: s for s in reversed(syn_file["synonyms"])}
+    for syn in syn_file["synonyms"]:
+        t = syn["term"]
+        rest = peel(t, wrappers)
+        while rest and rest not in terms:
+            rest = peel(rest, wrappers)
+        other = by_term.get(rest) if rest else None
+        if other and any(sorted(syn.get(k) or []) != sorted(other.get(k) or []) for k in ("ingredients", "classes")) \
+                or other and syn.get("preset") != other.get("preset"):
+            out.append(f"synonym {t!r}: peels to {rest!r} but maps differently; map both the same")
+    if seps != sorted(seps):
+        out.append("separators: sort the list by code point")
+    if len(set(seps)) != len(seps):
+        out.append("separators: a separator is listed twice")
+    for sep in seps:
+        if not (len(sep) == 1 and sep.isascii() and unicodedata.category(sep)[0] == "P"
+                or re.fullmatch(r" [a-z]+ ", sep)):
+            out.append(f"separator {sep!r}: one ASCII punctuation character, or a lower-case ASCII word with one space "
+                       "before and after")
+        for t in sorted(terms | {w for ws in wrappers.values() for w in ws}):
+            if sep in t:
+                out.append(f"separator {sep!r}: occurs inside {t!r}; change the separator list first")
+    return out
+
+
+def enum_errors(e, syn_file):
     """Checks on enums.json and synonyms.json. Every table the checker indexes by class must name known classes, so a
     bad vocabulary reports here instead of crashing a dish check."""
     out = []
@@ -1862,6 +1964,8 @@ def enum_errors(e, synonyms):
             out.append(f"classImplies {c}: unknown class {', '.join(sorted(({c} | set(ps)) - ids))}")
         elif c in closure[c]:
             out.append(f"classImplies {c}: implies itself")
+    synonyms = syn_file["synonyms"]
+    out += entry_rule_errors(syn_file, ids)
     seen = set()
     for t in (s["term"] for s in synonyms):
         if entry_fold(t) != t:
@@ -2011,6 +2115,11 @@ def vocab_file_bad():
     ("sentinels.json: sentinels[0].require[0][0]: must be a string, not a list",
      lambda v: _first(v, "sentinels.json", "sentinels").update(require=[[["x"]]])),
     ("synonyms.json: synonyms: must be a list, not an object", lambda v: v["synonyms.json"].update(synonyms={})),
+    ("synonyms.json: wrappers.prefixes: missing", lambda v: v["synonyms.json"]["wrappers"].pop("prefixes")),
+    ("synonyms.json: wrappers.infixes: unknown key", lambda v: v["synonyms.json"]["wrappers"].update(infixes=["x"])),
+    ("synonyms.json: wrappers.suffixes: must not be empty", lambda v: v["synonyms.json"]["wrappers"].update(suffixes=[])),
+    ("synonyms.json: separators[0]: must be a string, not a number", lambda v: v["synonyms.json"].update(separators=[1])),
+    ("synonyms.json: separators: missing", lambda v: v["synonyms.json"].pop("separators")),
     (f"questions.json: questions[{Q0}].options[{OPT0}].match.table: missing",
      lambda v: _first(v, "questions.json", "questions")["options"][0].update(match={"attr": "temp"})),
     ("questions.json: (file): cannot read", lambda v: v.update({"questions.json": "{not json"})),
@@ -2406,10 +2515,11 @@ def self_test():
             if eligible(extras[i], p) != w:
                 failures.append(f"GOOD_EXTRA[{i}] {p}: expected {w}")
 
-    def enum_case(want, fe=lambda e: None, fs=lambda s: None):
-        e, syn = copy.deepcopy(E), copy.deepcopy(SYNONYMS)
+    def enum_case(want, fe=lambda e: None, fs=lambda s: None, fw=lambda f: None):
+        e, syn = copy.deepcopy(E), copy.deepcopy(VOCAB["synonyms.json"])
         fe(e)
-        fs(syn)
+        fs(syn["synonyms"])
+        fw(syn)
         got = enum_errors(e, syn)
         if not any(want in g for g in got):
             failures.append(f"enum fixture {want!r}: got {got}")
@@ -2429,8 +2539,54 @@ def self_test():
                        ("weißwurst", "store the term folded, 'weisswurst'"), ("tree  nut", "store the term folded"),
                        ("x", "under 2 characters"), ("nuts", "listed twice")):
         enum_case(f"synonym {term!r}: {want}", fs=lambda syn, t=term: syn.append(dict(syn[0], term=t)))
-    if entry_fold("  Wei\u00dfwurst\u3000\tJALAPE\u00d1O ") != "weisswurst jalapeno" or entry_fold("a\x1cb") != "a\x1cb":
-        failures.append("entry_fold: case folding, marks or White_Space")
+    for raw, want in (("  Wei\u00dfwurst\u3000\tJALAPE\u00d1O ", "weisswurst jalapeno"), ("a\x1cb", "a\x1cb"),
+                      ("\ufeffpea\u200bnut", "peanut"), ("\u00a1\u00bfPeanut?!\u201d", "peanut"),
+                      ("(cow's milk)", "cow's milk"), ("+peanut$", "+peanut$"), ("- . -", "")):
+        if entry_fold(raw) != want:
+            failures.append(f"entry_fold({raw!r}): {entry_fold(raw)!r}, want {want!r}")
+    syn_file = VOCAB["synonyms.json"]
+    for raw, want in (("Peanut-Free", [("peanut-free", "peanut")]),
+                      ("no tree nut allergy", [("no tree nut allergy", "tree nut allergy")]),
+                      ("no peanut free", [("no peanut free", "peanut")]),
+                      ("Allergic to: \u200bgluten!", [("gluten", "gluten")]),
+                      ("allergy", [("allergy", None)]),
+                      ("shellfish\u3000AND\tsoy", [("shellfish", "shellfish"), ("soy", "soy")]),
+                      ("PEANUT, allergy", [("peanut, allergy", "peanut")]),
+                      ("dairy-free / egg-free", [("dairy-free", "dairy"), ("egg-free", "egg")]),
+                      ("fish, ;", [("fish", "fish")]),
+                      ("No: peanut; soy", [("peanut", "peanut"), ("soy", "soy")]),
+                      ("shellfish and soy allergy", [("shellfish", "shellfish"), ("soy allergy", "soy")]),
+                      ("sandwich", [("sandwich", None)])):
+        if resolve_entry(raw, syn_file) != want:
+            failures.append(f"resolve_entry({raw!r}): {resolve_entry(raw, syn_file)}, want {want}")
+
+    def wrap(side, f):
+        return lambda syn: f(syn["wrappers"][side])
+    for want, fw in (
+            ("wrappers prefixes: sort the list", wrap("prefixes", lambda ws: ws.reverse())),
+            ("wrappers suffixes: a wrapper is listed twice", wrap("suffixes", lambda ws: ws.insert(0, ws[0]))),
+            ("wrapper '-no': store it folded", wrap("prefixes", lambda ws: ws.insert(0, "-no"))),
+            ("wrapper 'no-': store it folded", wrap("prefixes", lambda ws: ws.append("no-"))),
+            ("wrapper '--free': store it folded", wrap("suffixes", lambda ws: ws.insert(0, "--free"))),
+            ("wrapper 'free-': store it folded", wrap("suffixes", lambda ws: ws.append("free-"))),
+            ("wrapper 'Avoid': store it folded", wrap("prefixes", lambda ws: ws.append("Avoid"))),
+            ("wrapper '-x': under 2 characters", wrap("suffixes", lambda ws: ws.insert(0, "-x"))),
+            ("wrapper 'peanut': equals a synonym term or class id", wrap("suffixes", lambda ws: ws.append("peanut"))),
+            ("wrapper 'tree_nut': equals a synonym term or class id", wrap("suffixes", lambda ws: ws.append("tree_nut"))),
+            ("wrappers prefixes: 'no' overlaps 'no more'", wrap("prefixes", lambda ws: ws.append("no more"))),
+            ("wrappers suffixes: 'allergy' overlaps 'food allergy'", wrap("suffixes", lambda ws: ws.append("food allergy"))),
+            ("wrappers suffixes: '-free' overlaps 'gluten-free'", wrap("suffixes", lambda ws: ws.append("gluten-free"))),
+            ("separators: sort the list by code point", lambda syn: syn["separators"].reverse()),
+            ("separators: a separator is listed twice", lambda syn: syn["separators"].append(";")),
+            ("separator ' And ': one ASCII punctuation", lambda syn: syn["separators"].insert(0, " And ")),
+            ("separator 'and': one ASCII punctuation", lambda syn: syn["separators"].append("and")),
+            ("separator '\u2013': one ASCII punctuation", lambda syn: syn["separators"].append("\u2013")),
+            ("separator '+': one ASCII punctuation", lambda syn: syn["separators"].insert(0, "+")),
+            ("separator '-': occurs inside 'jell-o'", lambda syn: syn["separators"].insert(4, "-")),
+            ("separator '-': occurs inside '-free'", lambda syn: syn["separators"].insert(4, "-"))):
+        enum_case(want, fw=fw)
+    enum_case("synonym 'egg allergy': peels to 'egg' but maps differently",
+              fs=lambda syn: [s["classes"].append("dairy") for s in syn if s["term"] == "egg allergy"])
     for ings, rules, equipment, want, *ing_rules in VOCAB_BAD:
         got = vocab_errors(ings, rules, equipment, *ing_rules)
         if not any(want in g for g in got):
@@ -2585,7 +2741,8 @@ def self_test():
 
 
 def main(argv):
-    bad = enum_errors(E, SYNONYMS) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES) + question_errors(QUESTIONS)
+    bad = (enum_errors(E, VOCAB["synonyms.json"]) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
+           + question_errors(QUESTIONS))
     if bad:
         for m in bad:
             print(f"vocabulary: {m}")
