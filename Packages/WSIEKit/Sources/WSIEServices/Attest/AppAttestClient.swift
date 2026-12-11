@@ -169,8 +169,9 @@ public actor AppAttestClient: AppAttesting {
         case EdgeError.rateLimited.status:
             // Minting another key would spend another registration.
             return .retryLater
-        case EdgeError.attestFailed.status where !YelpEdgeProvider.isAttestRefusal(data: data, response: response):
-            // The gateway refused the anon key; the key was never looked at.
+        case EdgeError.attestFailed.status where EdgeError.code(in: data) != .attestFailed:
+            // The gateway refused the anon key; the attest key was never
+            // looked at.
             return .retryLater
         case 400..<500:
             return .rejected

@@ -59,13 +59,13 @@ public struct EdgeConfig: Sendable, Hashable {
 
 /// The edge functions' error body: `{ "error": "<code>" }`.
 struct EdgeErrorBody: Decodable {
-    let error: String
+    let error: EdgeError
 }
 
 /// The only error codes the edge functions return, each with its one status.
 /// `ContractTests` holds them to supabase/contract.json, as the server's
 /// `contract_test.ts` holds `ERROR_STATUS`.
-enum EdgeError: String, CaseIterable, Sendable {
+enum EdgeError: String, CaseIterable, Sendable, Decodable {
     case badRequest = "bad_request"
     case attestFailed = "attest_failed"
     case rateLimited = "rate_limited"
@@ -85,7 +85,7 @@ enum EdgeError: String, CaseIterable, Sendable {
     /// The code an answer's body names, if it is an error body. The gateway's
     /// own refusals have another shape, so they give nil.
     static func code(in data: Data) -> EdgeError? {
-        (try? JSONDecoder().decode(EdgeErrorBody.self, from: data)).flatMap { EdgeError(rawValue: $0.error) }
+        (try? JSONDecoder().decode(EdgeErrorBody.self, from: data))?.error
     }
 }
 

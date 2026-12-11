@@ -52,9 +52,9 @@ public struct YelpEdgeProvider: RestaurantProvider {
         return try await Self.gate.run {
             var headers = await attestor.assertionHeaders(for: body, installID: installID)
             var (data, response) = try await post(body, headers: headers, config: config)
-            // Only the function's own `attest_failed` is about the key. A
-            // gateway 401 (the anon key refused) leaves the key alone: it
-            // would refuse a fresh key the same way.
+            // Only the function's own `attest_failed` is about the attest
+            // key. A gateway 401 (the anon key refused) leaves the attest key
+            // alone; a fresh one would meet the same refusal.
             if !headers.isEmpty && Self.isAttestRefusal(data: data, response: response) {
                 await attestor.invalidate()
                 // Under grace, a key the server no longer knows should not
@@ -119,14 +119,12 @@ public struct YelpEdgeProvider: RestaurantProvider {
             return try decode(data, ladder: ladder, unappliedQualifiers: unappliedQualifiers)
         case EdgeError.badRequest.status:
             throw ProviderFailure.badRequest
-        case EdgeError.attestFailed.status where isAttestRefusal(data: data, response: response):
+        case EdgeError.attestFailed.status where EdgeError.code(in: data) == .attestFailed:
             throw ProviderFailure.attestRejected
-        case EdgeError.attestFailed.status:
-            // A 401 without `attest_failed`: the gateway refused the anon
-            // key. As good as no key.
-            throw ProviderFailure.notConfigured
-        case 404:
-            // The function is not deployed: as good as no key.
+        case EdgeError.attestFailed.status, 404:
+            // The gateway refused the anon key (a 401 without
+            // `attest_failed`), or the function is not deployed: as good as
+            // no key.
             throw ProviderFailure.notConfigured
         case EdgeError.rateLimited.status:
             throw ProviderFailure.rateLimited

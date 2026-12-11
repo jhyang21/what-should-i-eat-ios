@@ -301,9 +301,7 @@ struct TelemetryTests {
         // A minute window's 429, then the clock goes back an hour: the wait
         // was a minute from the 429, so it is over, not an hour longer.
         let clock = FixedClock(Self.now)
-        let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: [
-            "Retry-After": "60", "Date": "Fri, 15 Jan 2027 08:00:00 GMT",
-        ])
+        let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": "60"])
         let transport = StubTransport([limited], fallback: Self.ok)
         let telemetry = client(transport: transport, clock: clock)
         await telemetry.record(event())

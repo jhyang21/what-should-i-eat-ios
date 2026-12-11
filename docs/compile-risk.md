@@ -94,19 +94,13 @@ built):
   `MKError(_:userInfo:)` built in a test.
 - `Tests/WSIEServicesTests/AppAttestClientTests.swift:9`,
   `NetworkTimingTests.swift:6` — the `.timeLimit(.minutes(1))` suite trait.
-- `Network/EdgeConfig.swift:75-83` — a `switch` expression as a computed
-  property's body; `Places/YelpEdgeProvider.swift:120-133` and the
-  telemetry and registration switches — `case EdgeError.x.status:`
-  expression patterns on an `Int`, some with `where`.
 - `Tests/WSIEServicesTests/ContractTests.swift:13,63` — reads
   `supabase/contract.json` by `#filePath` from inside the iOS Simulator.
   Written from memory that a simulator test can read the host's source
   tree; if CI says the file is missing, the fallback is a bundle resource
-  copied from the repo root by the package manifest. `:147-152` —
+  copied from the repo root by the package manifest. `:148-149` —
   `FileManager.enumerator(at:includingPropertiesForKeys:)` used as a
-  sequence with `compactMap`, and `String(contentsOf:encoding:)`.
-- `Tests/WSIEServicesTests/TelemetryTests.swift:267` — a parameterized
-  test whose arguments are a static and a raw string literal.
+  sequence with `compactMap`.
 
 Open (run-time only; CI cannot prove them):
 
@@ -174,8 +168,8 @@ Contract notes (not compile risks)
   `{"error":"attest_failed"}`. Any other 401 is the gateway refusing the
   anon key: search throws `notConfigured` (Apple Maps), registration keeps
   the key with no back-off, and telemetry keeps the batch without counting
-  an attempt. `wsie_event` has no App Attest, so every 401 it sends is the
-  gateway's. No build with search reaches testers before the smoke run's
+  an attempt (while the gateway refuses, each flush sends one request).
+  `wsie_event` has no App Attest, so every 401 it sends is the gateway's. No build with search reaches testers before the smoke run's
   gateway check passes (supabase/README.md, setup step 5).
 - `wsie_nearby` takes every diet word as `qualifiers: [String]`. The client
   sends each active word the function accepts, in catalogue preset order,

@@ -112,8 +112,9 @@ struct ContractTests {
 
     @Test func aBatchSendsOnlyContractFields() throws {
         let event = try contract().event
+        let dish = try #require(KnownDishIDs(["pho-bo"]).id("pho-bo"))
         let full = try #require(TelemetryEvent(
-            .dishShown, at: TelemetryTests.now, dishID: KnownDishIDs(["pho-bo"]).id("pho-bo"), mode: .guided,
+            .dishShown, at: TelemetryTests.now, dishID: dish, mode: .guided,
             milliseconds: 1, questions: 1, rung: 1, source: .yelp, first: true
         ))
         let batch = EventBatchBody(installId: TestValues.installID.value, appVersion: "1.0", batchId: "b", events: [full])
@@ -150,7 +151,7 @@ struct ContractTests {
         #expect(files.count > 10, "the scan found the sources")
         for file in files where file.lastPathComponent != "EdgeConfig.swift" {
             let text = try String(contentsOf: file, encoding: .utf8)
-            #expect(!text.contains("URLRequest("), "\(file.lastPathComponent)")
+            #expect(!text.contains("URLRequest(") && !text.contains("URLRequest.init"), "\(file.lastPathComponent)")
         }
     }
 }

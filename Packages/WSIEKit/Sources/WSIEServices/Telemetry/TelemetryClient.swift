@@ -67,13 +67,12 @@ public actor TelemetryClient: TelemetryRecording {
     /// `wsie_event`'s longest window is the UTC day and its `Retry-After` is
     /// the seconds until that window ends, so a true one never runs past the
     /// day's end on the server's clock. The client only estimates that
-    /// clock: the `Date` header is whole seconds, stamped after the server
-    /// computed `Retry-After`, and missing it the phone's clock stands in,
-    /// which may run ahead. The margin keeps those errors from cutting a
-    /// true wait short. Its size matters little either way: it only binds a
-    /// `Retry-After` past the day's end, which is a bad header, so five
-    /// minutes extra costs nothing; and a wait cut short costs one refused
-    /// request, which charges no limit and brings a fresh `Retry-After`.
+    /// clock: `Date` is whole seconds and stamped after `Retry-After` was
+    /// set, and without it the phone's clock, which may run ahead, stands
+    /// in. The margin keeps those errors from cutting a true wait short. Its
+    /// size matters little: it binds only a `Retry-After` past the day's
+    /// end, and a wait cut short costs one refused request, which charges no
+    /// limit.
     ///
     /// Owner: services. Changes when `wsie_event` gets a window longer than
     /// a UTC day.
@@ -98,8 +97,8 @@ public actor TelemetryClient: TelemetryRecording {
     private var queue: [TelemetryEvent]
     private var pending: TelemetryBatch?
     private var isFlushing = false
-    /// Set by a 429: no request in this span.
-    private var rateLimit: RateLimitWait?
+    /// Set by a 429: no request in this span of the phone's clock.
+    private var rateLimit: Range<Date>?
     /// Device clock minus server clock, from the last `Date` header seen.
     private var serverClockLead: TimeInterval?
 
@@ -212,7 +211,7 @@ public actor TelemetryClient: TelemetryRecording {
                 return finish(.deferred)
             case .rateLimited(let wait):
                 let now = clock.now()
-                rateLimit = RateLimitWait(from: now, until: now.addingTimeInterval(min(wait, longestWait(at: now))))
+                rateLimit = now..<now.addingTimeInterval(min(wait, longestWait(at: now)))
                 return finish(.deferred)
             case .keyRefused:
                 // About the build's key, not this batch: keep it, uncounted.
@@ -225,12 +224,10 @@ public actor TelemetryClient: TelemetryRecording {
     }
 
     /// A 429's wait still holds. A wait is a span from the 429, not a time
-    /// of day: a clock moved back before the 429 ends it, so it can never
-    /// last longer than the server asked.
+    /// of day: a clock moved back before the 429 ends it. A smaller step
+    /// back adds no more than the time already waited.
     private var isRateLimited: Bool {
-        guard let rateLimit else { return false }
-        let now = clock.now()
-        return rateLimit.from <= now && now < rateLimit.until
+        rateLimit?.contains(clock.now()) == true
     }
 
     /// The longest 429 wait obeyed at `now`: until the server's UTC day ends,
@@ -346,12 +343,6 @@ public actor TelemetryClient: TelemetryRecording {
         }
     }
 
-}
-
-/// A 429's wait: nothing is sent from `from` until `until`.
-struct RateLimitWait: Sendable, Equatable {
-    let from: Date
-    let until: Date
 }
 
 /// One batch for `wsie_event`. `batchID` stays with it across retries and
