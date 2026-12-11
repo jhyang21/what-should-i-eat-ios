@@ -261,50 +261,25 @@ the SQL together.
    five `wsie_metric_*` views and the `wsie-prune-rate` and `wsie-prune-events` cron jobs. All of it is service-role
    only. The cron jobs (and `create extension if not exists pg_cron`, a no-op where another app already enabled it) are
    the one thing outside the `wsie_` prefix: they are rows in the project's `cron.job` table, named `wsie-prune-rate`
-   and `wsie-prune-events`. After applying, check that `anon` and `authenticated` hold no EXECUTE:
-   `select proname, proacl from pg_proc where proname like 'wsie_%';`. No draft of this file has been applied to the
-   project; check that before running it. If an earlier draft was applied (the `pg_proc` query above, run first, lists a
-   `wsie_` function), drop the old function first
-   (`drop function if exists public.wsie_consume_rate(text, text, int,
-   int);`) and then the three `wsie_` tables; no
-   data has been written yet. Then run this check of the all-or-nothing rate function in the SQL editor. It keeps
-   nothing: its last step raises, which undoes the block, and the editor shows the notice
-   `wsie_consume_rates check passed`. Any other message is a failure; do not deploy.
+   and `wsie-prune-events`.
 
-   ```sql
-   do $$
-   declare
-     r int;
-     n int;
-     k text[] := array['wsie-check:a', 'wsie-check:b'];
-     w text[] := array['2000-01-01', '2000-01-01'];
-   begin
-     begin
-       -- b is full: nothing is charged and no row is written.
-       r := public.wsie_consume_rates(k, w, array[5, 1], array[1, 2]);
-       select count(*) into n from public.wsie_rate where key like 'wsie-check:%';
-       if r <> 2 or n <> 0 then raise exception 'refusal charged: result %, rows %', r, n; end if;
-       -- Both have room: both are charged.
-       r := public.wsie_consume_rates(k, w, array[5, 5], array[1, 2]);
-       select count(*) into n from public.wsie_rate where key like 'wsie-check:%';
-       if r <> 0 or n <> 2 then raise exception 'charge failed: result %, rows %', r, n; end if;
-       -- b would pass its limit: a keeps its count of 1.
-       r := public.wsie_consume_rates(k, w, array[5, 2], array[1, 1]);
-       select count into n from public.wsie_rate where key = 'wsie-check:a' and window_start = '2000-01-01';
-       if r <> 2 or n <> 1 then raise exception 'partial charge: result %, a at %', r, n; end if;
-       -- A missing limit is refused, not read as no limit.
-       begin
-         r := public.wsie_consume_rates(k, w, array[5, null], array[1, 1]);
-         raise exception 'null limit accepted';
-       exception when raise_exception then
-         if sqlerrm = 'null limit accepted' then raise; end if;
-       end;
-       raise exception using errcode = 'WR002';
-     exception when sqlstate 'WR002' then
-       raise notice 'wsie_consume_rates check passed';
-     end;
-   end $$;
+   The reference SQL has never been run on the project; check that before running it. Run
+   `select proname, proacl from pg_proc where proname like 'wsie_%';` first. If it lists any `wsie_` function, an
+   earlier draft was applied: drop the old function
+   (`drop function if exists public.wsie_consume_rate(text, text, int, int);`) and the three `wsie_` tables first (no
+   data has been written yet). After applying, run the same query again: `anon` and `authenticated` must hold no
+   EXECUTE. Then run the check of the all-or-nothing rate function, from the repo root, with a connection string for the
+   `postgres` role:
+
+   ```sh
+   WSIE_DB_URL='<connection string>' supabase/checks/wsie_rate_check.sh
    ```
+
+   It ends with `wsie_rate_check passed: both parts`; anything else is a failure, so do not deploy. Part 1
+   (`checks/wsie_consume_rates_check.sql`, which can also be pasted into the SQL editor alone) shows that a refusal
+   charges nothing and writes no row, and that a missing limit and a repeated key are refused. Part 2 runs two calls
+   that share counters in opposite orders while a third session holds one of them, so that locking in any order but the
+   sorted one would deadlock. It deletes every row it wrote.
 2. Set the secrets:
 
    ```sh
@@ -375,12 +350,13 @@ the SQL together.
   the control. Removed when step 4 passes, with `clientIp` changed if it says so.
 - **Gateway key.** That `verify_jwt = true` lets the key through on `apikey` alone (Supabase's pages disagree; see
   "Contract"). Removed when the smoke run's gateway check passes.
-- **All-or-nothing rate SQL.** `wsie_consume_rates` has not run on Postgres. The handler tests hold the functions to its
-  contract through an in-memory double (`memoryRates` in `functions/_shared_wsie/testing.ts`), and
-  `sql_reference_test.ts` pins its text. When the check in setup step 1 passes, this item shrinks to one part that the
-  check cannot reach: two calls that share counters do not deadlock because both lock rows in key order, which rests on
-  how the executor takes rows from the sort, not on a documented promise. A deadlock would show as a
-  `rate_limit_unavailable` log line and an `upstream` answer (fail closed), never as a limit switched off.
+- **All-or-nothing rate SQL.** `wsie_consume_rates` has never run on a real Postgres. The handler tests hold the
+  functions to its contract through an in-memory double (`memoryRates` in `functions/_shared_wsie/testing.ts`), and
+  `sql_reference_test.ts` pins its text; neither runs SQL. The lock order (a loop over the charges sorted by key, so two
+  calls that share counters cannot deadlock) rests on reading the Postgres docs. A deadlock would show as a
+  `rate_limit_unavailable` log line and an `upstream` answer (fail closed), never as a limit switched off. Removed when
+  `supabase/checks/wsie_rate_check.sh` passes in setup step 1: one refusal leaves the counts unchanged, and two sessions
+  with shared counters in opposite orders do not deadlock.
 
 ## Tests
 
