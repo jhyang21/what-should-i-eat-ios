@@ -44,7 +44,7 @@
    "availability": 4,
    "ingredients": [
     "beef",
-    "beef_bone_broth",
+    "beef_stock",
     "wheat_noodle",
     "bok_choy",
     "pickled_mustard_greens",
@@ -64,13 +64,13 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [
-    "pork_bone_broth"
-   ],
+   "absentChecked": [],
    "claims": [
     "egg_free",
-    "shellfish_free"
+    "shellfish_free",
+    "fish_free"
    ],
    "search": {
     "term": "beef noodle soup",
@@ -88,7 +88,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork_bone_broth"
+   ]
   },
   {
    "id": "lu-rou-fan",
@@ -150,8 +153,13 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock",
+    "chinese_house_stock"
+   ],
    "claims": [
     "dairy_free",
     "fish_free"
@@ -223,17 +231,20 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
-   "absentChecked": [
-    "oyster_sauce"
+   "crossContact": [
+    "fish",
+    "egg",
+    "meat",
+    "pork",
+    "beef"
    ],
+   "equipment": [
+    "wok"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
-    "kosher"
+    "dairy_free"
    ],
    "search": {
     "term": "three cup chicken",
@@ -251,7 +262,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "oyster_sauce"
+   ]
   },
   {
    "id": "gua-bao",
@@ -307,14 +321,19 @@
     "peanut",
     "sugar"
    ],
+   "sometimes": [
+    "oyster_sauce"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
-    "shellfish_free"
+    "fish_free"
    ],
    "search": {
     "term": "pork belly bao",
@@ -387,19 +406,23 @@
     "thai_basil",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "oyster_sauce"
+   ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "dairy",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "kosher"
-   ],
+   "claims": [],
    "search": {
     "term": "popcorn chicken",
     "alt": [
@@ -469,7 +492,12 @@
    "mayContain": [
     "dairy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "fish"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "rice_wine",
@@ -481,7 +509,6 @@
     "butter"
    ],
    "claims": [
-    "fish_free",
     "shellfish_free"
    ],
    "search": {
@@ -547,10 +574,16 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "crossContactChecked": [
-    "fryer"
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "dairy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "soy_sauce",
@@ -560,9 +593,6 @@
    ],
    "claims": [
     "vegetarian",
-    "dairy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -597,6 +627,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.3,
     "afternoon": 1,
@@ -635,17 +666,23 @@
    "mayContain": [
     "soy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "gluten",
+    "egg",
+    "tree_nut"
+   ],
+   "equipment": [
+    "boba_shaker"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "halal",
-    "kosher"
+    "kosher",
+    "sesame_free"
    ],
    "search": {
     "term": "boba milk tea",
@@ -679,6 +716,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.3,
     "afternoon": 1,
@@ -716,11 +754,19 @@
     "pineapple",
     "honey",
     "simple_syrup",
-    "tapioca_pearl",
-    "fruit_ice"
+    "tapioca_pearl"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "gluten",
+    "dairy",
+    "egg",
+    "tree_nut",
+    "soy"
+   ],
+   "equipment": [
+    "boba_shaker"
+   ],
    "adaptable": [],
    "absentChecked": [
     "milk",
@@ -730,14 +776,11 @@
    ],
    "claims": [
     "vegetarian",
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
-    "kosher"
+    "kosher",
+    "sesame_free"
    ],
    "search": {
     "term": "fruit tea boba",
@@ -804,21 +847,23 @@
     "shaved_snow",
     "mango",
     "condensed_milk",
-    "simple_syrup",
+    "simple_syrup"
+   ],
+   "sometimes": [
+    "custard",
+    "gelatin",
     "vanilla_extract"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "gluten_free",
-    "egg_free",
     "soy_free",
     "fish_free",
-    "shellfish_free",
-    "kosher"
+    "shellfish_free"
    ],
    "search": {
     "term": "mango shaved snow",
@@ -831,6 +876,259 @@
    },
    "imageKey": "dish/mango-shaved-snow",
    "blurb": "Milky shaved snow piled with fresh mango and a condensed milk drizzle",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "dou-jiang",
+   "name": "Sweet soy milk (dou jiang)",
+   "aliases": [
+    "dou jiang",
+    "doujiang",
+    "tian dou jiang",
+    "taiwanese soy milk"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "soy_milk",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "sesame"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "taiwanese breakfast",
+    "alt": [
+     "soy milk",
+     "dou jiang"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/dou-jiang",
+   "blurb": "Fresh soy milk sweetened with sugar, served hot or iced",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher",
+    "nut_free"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "sweet-potato-congee",
+   "name": "Sweet potato congee",
+   "aliases": [
+    "di gua zhou",
+    "sweet potato porridge"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.5,
+    "dinner": 0.2,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "soupy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 1,
+   "ingredients": [
+    "white_rice",
+    "sweet_potato"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock",
+    "chinese_house_stock",
+    "chicken",
+    "soy_sauce",
+    "dark_soy_sauce",
+    "oyster_sauce",
+    "rice_wine",
+    "shaoxing_wine",
+    "cooking_wine"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "sweet potato congee",
+    "alt": [
+     "taiwanese porridge",
+     "congee"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/sweet-potato-congee",
+   "blurb": "Plain rice porridge cooked with chunks of sweet potato",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "douhua",
+   "name": "Douhua (tofu pudding)",
+   "aliases": [
+    "tofu pudding",
+    "dou hua",
+    "tofu flower"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.4,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "silken_tofu",
+    "brown_sugar",
+    "ginger"
+   ],
+   "sometimes": [
+    "peanut",
+    "tapioca_pearl",
+    "adzuki_bean"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "douhua",
+    "alt": [
+     "tofu pudding",
+     "dou hua"
+    ],
+    "fallback": "taiwanese dessert"
+   },
+   "imageKey": "dish/douhua",
+   "blurb": "Silky soft tofu in ginger brown sugar syrup",
    "review": {
     "status": "draft",
     "commit": null,

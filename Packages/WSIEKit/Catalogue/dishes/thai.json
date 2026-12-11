@@ -3,10 +3,10 @@
  "dishes": [
   {
    "id": "pad-thai",
-   "name": "Pad thai",
+   "name": "Chicken pad thai",
    "aliases": [
     "phad thai",
-    "chicken pad thai"
+    "pad thai"
    ],
    "cuisines": [
     "thai"
@@ -60,7 +60,14 @@
     "lime"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -88,11 +95,11 @@
   },
   {
    "id": "pad-see-ew",
-   "name": "Pad see ew",
+   "name": "Chicken pad see ew",
    "aliases": [
     "pad siew",
     "pad see eiw",
-    "chicken pad see ew"
+    "pad see ew"
    ],
    "cuisines": [
     "thai"
@@ -140,7 +147,14 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -168,11 +182,12 @@
   },
   {
    "id": "drunken-noodles",
-   "name": "Drunken noodles (pad kee mao)",
+   "name": "Chicken drunken noodles (pad kee mao)",
    "aliases": [
     "pad kee mao",
     "pad kii mao",
-    "spicy basil noodles"
+    "spicy basil noodles",
+    "drunken noodles"
    ],
    "cuisines": [
     "thai"
@@ -223,7 +238,14 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -251,11 +273,11 @@
   },
   {
    "id": "green-curry",
-   "name": "Green curry",
+   "name": "Chicken green curry",
    "aliases": [
     "gaeng keow wan",
     "thai green curry",
-    "chicken green curry"
+    "green curry"
    ],
    "cuisines": [
     "thai"
@@ -303,15 +325,15 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -335,11 +357,11 @@
   },
   {
    "id": "red-curry",
-   "name": "Red curry",
+   "name": "Chicken red curry",
    "aliases": [
     "gaeng phet",
     "thai red curry",
-    "chicken red curry"
+    "red curry"
    ],
    "cuisines": [
     "thai"
@@ -386,15 +408,15 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -418,10 +440,11 @@
   },
   {
    "id": "massaman-curry",
-   "name": "Massaman curry",
+   "name": "Beef massaman curry",
    "aliases": [
     "massaman beef",
-    "gaeng massaman"
+    "gaeng massaman",
+    "massaman curry"
    ],
    "cuisines": [
     "thai"
@@ -471,15 +494,15 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -503,10 +526,11 @@
   },
   {
    "id": "panang-curry",
-   "name": "Panang curry",
+   "name": "Chicken panang curry",
    "aliases": [
     "penang curry",
-    "panang gai"
+    "panang gai",
+    "panang curry"
    ],
    "cuisines": [
     "thai"
@@ -549,15 +573,15 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -640,6 +664,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -665,11 +690,12 @@
   },
   {
    "id": "tom-yum-soup",
-   "name": "Tom yum soup",
+   "name": "Shrimp tom yum soup",
    "aliases": [
     "tom yum goong",
     "tom yam",
-    "shrimp tom yum"
+    "shrimp tom yum",
+    "tom yum soup"
    ],
    "cuisines": [
     "thai"
@@ -719,6 +745,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -800,6 +827,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -826,10 +854,11 @@
   },
   {
    "id": "thai-fried-rice",
-   "name": "Thai fried rice",
+   "name": "Thai fried rice with chicken",
    "aliases": [
     "khao pad",
-    "khao pad gai"
+    "khao pad gai",
+    "thai fried rice"
    ],
    "cuisines": [
     "thai"
@@ -878,7 +907,14 @@
     "lime"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -906,10 +942,11 @@
   },
   {
    "id": "pineapple-fried-rice",
-   "name": "Pineapple fried rice",
+   "name": "Shrimp pineapple fried rice",
    "aliases": [
     "khao pad sapparot",
-    "thai pineapple fried rice"
+    "thai pineapple fried rice",
+    "pineapple fried rice"
    ],
    "cuisines": [
     "thai"
@@ -958,14 +995,23 @@
     "sugar",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "chinese_sausage",
+    "chicken",
+    "pork_floss"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "sesame_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "pineapple fried rice",
@@ -1041,7 +1087,14 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1069,11 +1122,11 @@
   },
   {
    "id": "larb",
-   "name": "Larb",
+   "name": "Chicken larb (larb gai)",
    "aliases": [
     "laab",
-    "larb gai",
-    "laap"
+    "laap",
+    "larb"
    ],
    "cuisines": [
     "thai"
@@ -1117,16 +1170,22 @@
     "sugar",
     "lettuce"
    ],
+   "sometimes": [
+    "asian_chicken_stock"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "shellfish_free",
     "sesame_free",
     "halal"
    ],
@@ -1199,6 +1258,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1283,14 +1343,23 @@
     "chili_pepper",
     "red_curry_paste"
    ],
+   "sometimes": [
+    "condensed_milk",
+    "sesame_oil"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
-    "sesame_free",
     "halal"
    ],
    "search": {
@@ -1360,23 +1429,26 @@
     "cilantro"
    ],
    "mayContain": [
-    "egg",
-    "animal_product"
+    "egg"
    ],
    "crossContact": [
-    "fish",
-    "shellfish"
+    "shellfish",
+    "dairy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
-    "fish_sauce",
     "oyster_sauce",
     "shrimp_paste",
     "nam_prik_pao"
    ],
    "claims": [
-    "vegetarian",
-    "dairy_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1397,7 +1469,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "fish_sauce"
+   ]
   },
   {
    "id": "crying-tiger",
@@ -1455,7 +1530,13 @@
     "tomato"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1539,15 +1620,20 @@
     "egg"
    ],
    "crossContact": [
-    "shellfish"
+    "dairy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "sesame_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "whole fried fish",
@@ -1566,7 +1652,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "shrimp_paste"
+   ]
   },
   {
    "id": "mango-sticky-rice",
@@ -1620,6 +1709,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -1667,6 +1757,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.6,
     "afternoon": 1,
@@ -1700,8 +1791,12 @@
     "condensed_milk",
     "evaporated_milk"
    ],
+   "sometimes": [
+    "vanilla_extract"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1712,8 +1807,8 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "halal",
-    "kosher"
+    "kosher",
+    "nut_free"
    ],
    "search": {
     "term": "thai iced tea",

@@ -54,21 +54,24 @@
     "dried_chile",
     "scallion"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "dairy"
+   ],
    "crossContact": [
     "fish",
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
    ],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
    ],
-   "claims": [
-    "dairy_free",
-    "kosher"
-   ],
+   "claims": [],
    "search": {
     "term": "orange chicken",
     "alt": [
@@ -142,14 +145,16 @@
     "dried_chile",
     "scallion",
     "broccoli",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "sesame_oil"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "meat",
-    "pork"
+    "beef"
+   ],
+   "equipment": [
+    "wok"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -226,15 +231,19 @@
     "celery",
     "vegetable_oil",
     "sesame_oil",
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "kung pao chicken",
     "alt": [
@@ -300,15 +309,18 @@
     "ginger",
     "sesame_oil",
     "vegetable_oil",
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "beef and broccoli",
     "alt": [
@@ -373,7 +385,7 @@
     "chili_oil",
     "soy_sauce",
     "shaoxing_wine",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "cornstarch",
     "garlic",
     "ginger",
@@ -381,15 +393,19 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "oyster_sauce"
+    "oyster_sauce",
+    "ground_beef"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "mapo tofu",
     "alt": [
@@ -457,15 +473,19 @@
     "sesame_oil",
     "vegetable_oil",
     "garlic",
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "chicken lo mein",
     "alt": [
@@ -536,13 +556,16 @@
     "garlic"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "vegetable lo mein",
     "alt": [
@@ -558,7 +581,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chinese_house_stock"
+   ]
   },
   {
    "id": "shrimp-fried-rice",
@@ -611,13 +637,16 @@
     "garlic"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "shrimp fried rice",
     "alt": [
@@ -633,7 +662,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chinese_house_stock"
+   ]
   },
   {
    "id": "vegetable-fried-rice",
@@ -683,13 +715,16 @@
     "garlic"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "vegetable fried rice",
     "alt": [
@@ -705,7 +740,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chinese_house_stock"
+   ]
   },
   {
    "id": "dan-dan-noodles",
@@ -758,19 +796,22 @@
     "peanut",
     "sugar",
     "shaoxing_wine",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
    ],
-   "claims": [
-    "fish_free",
-    "shellfish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "dan dan noodles",
     "alt": [
@@ -787,7 +828,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ground_beef"
+   ]
   },
   {
    "id": "hot-and-sour-soup",
@@ -830,7 +874,7 @@
    "availability": 5,
    "ingredients": [
     "pork_bone_broth",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "pork",
     "egg",
     "tofu",
@@ -845,11 +889,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free"
+    "fish_free"
    ],
    "search": {
     "term": "hot and sour soup",
@@ -864,7 +908,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "shaoxing_wine",
+    "shrimp"
+   ]
   },
   {
    "id": "wonton-soup",
@@ -906,7 +954,7 @@
    "availability": 5,
    "ingredients": [
     "pork_bone_broth",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "wonton_wrapper",
     "ground_pork",
     "shrimp",
@@ -920,11 +968,10 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "wonton soup",
     "alt": [
@@ -940,7 +987,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "dried_flounder"
+   ]
   },
   {
    "id": "egg-rolls",
@@ -993,17 +1043,20 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "shrimp"
+    "shrimp",
+    "shaoxing_wine",
+    "chicken"
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "dairy",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free"
-   ],
+   "claims": [],
    "search": {
     "term": "egg rolls",
     "alt": [
@@ -1076,13 +1129,21 @@
     "fish",
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "dairy",
+    "poultry",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "shaoxing_wine",
+    "rice_wine",
+    "sake",
+    "mirin"
+   ],
    "claims": [
     "vegetarian",
-    "dairy_free",
     "halal",
     "kosher"
    ],
@@ -1155,7 +1216,12 @@
    "mayContain": [],
    "crossContact": [
     "meat",
-    "pork"
+    "pork",
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -1230,15 +1296,15 @@
    ],
    "sometimes": [
     "oyster_sauce",
-    "shrimp"
+    "shrimp",
+    "chinese_house_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "fish_free"
    ],
    "search": {
@@ -1309,18 +1375,25 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "oyster_sauce"
+    "oyster_sauce",
+    "shaoxing_wine"
    ],
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "steamer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "fish_free",
-    "halal"
+    "fish_free"
    ],
    "search": {
     "term": "vegetable dumplings",
@@ -1380,7 +1453,6 @@
    "ingredients": [
     "dumpling_wrapper",
     "ground_pork",
-    "gelatin",
     "pork_bone_broth",
     "ginger",
     "scallion",
@@ -1391,13 +1463,16 @@
     "black_vinegar"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
+   "equipment": [
+    "steamer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free"
+    "fish_free"
    ],
    "search": {
     "term": "xiao long bao",
@@ -1415,7 +1490,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chinese_house_stock",
+    "gelatin"
+   ]
   },
   {
    "id": "har-gow",
@@ -1472,6 +1551,9 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [
+    "steamer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1493,6 +1575,17 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
+   },
+   "sometimes": [
+    "shaoxing_wine"
+   ],
+   "crossContactChecked": {
+    "steamer": [
+     "shellfish",
+     "meat",
+     "poultry",
+     "pork"
+    ]
    }
   },
   {
@@ -1548,7 +1641,10 @@
     "egg"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1619,7 +1715,11 @@
     "shaoxing_wine"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
@@ -1693,7 +1793,7 @@
    "availability": 3,
    "ingredients": [
     "beef_tallow",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "chili_oil",
     "doubanjiang",
     "sichuan_peppercorn",
@@ -1714,10 +1814,12 @@
     "sesame_paste",
     "sesame_oil",
     "cilantro",
-    "scallion"
+    "scallion",
+    "pork"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -1738,7 +1840,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "catfish",
+    "frog_legs"
+   ]
   },
   {
    "id": "pork-century-egg-congee",
@@ -1798,10 +1904,13 @@
    ],
    "sometimes": [
     "dried_scallop",
-    "dried_flounder"
+    "dried_flounder",
+    "chinese_house_stock",
+    "shaoxing_wine"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -1877,14 +1986,19 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "fish",
+    "shellfish",
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "fish_free",
-    "shellfish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "scallion pancake",
     "alt": [
@@ -1961,14 +2075,16 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "egg_free",
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "buddha's delight",
     "alt": [
@@ -1985,7 +2101,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chinese_house_stock"
+   ]
   },
   {
    "id": "smashed-cucumber-salad",
@@ -2038,19 +2157,19 @@
     "cilantro",
     "sesame_seed"
    ],
+   "sometimes": [
+    "chicken_bouillon"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "cucumber salad",
@@ -2120,18 +2239,21 @@
     "gluten"
    ],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "fish",
+    "soy",
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
    ],
-   "claims": [
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "sesame balls",
     "alt": [
@@ -2196,15 +2318,16 @@
     "egg",
     "sugar",
     "milk",
-    "evaporated_milk",
-    "vanilla_extract"
+    "evaporated_milk"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free"
    ],
@@ -2218,6 +2341,96 @@
    },
    "imageKey": "dish/egg-tarts",
    "blurb": "Flaky pastry shell with a smooth baked egg custard",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "crossContactChecked": {
+    "bakery_case": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "sometimes": [
+    "margarine",
+    "vanilla_extract"
+   ]
+  },
+  {
+   "id": "tanghulu",
+   "name": "Tanghulu",
+   "aliases": [
+    "candied fruit skewer",
+    "bing tang hu lu"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "strawberry",
+    "grape",
+    "sugar"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "tanghulu",
+    "alt": [
+     "candied fruit"
+    ],
+    "fallback": "chinese dessert"
+   },
+   "imageKey": "dish/tanghulu",
+   "blurb": "Fruit on a skewer in a thin, glassy shell of hard candy",
    "review": {
     "status": "draft",
     "commit": null,

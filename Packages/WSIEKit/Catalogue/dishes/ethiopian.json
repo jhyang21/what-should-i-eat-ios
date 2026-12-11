@@ -56,6 +56,7 @@
     "alcohol"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -137,7 +138,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "niter_kibbeh"
+     ],
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens cook the lentils in oil for the fasting (vegan) version.",
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#2. Misir Wot' under 'Vegetarian | Vegan'",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Misir' under 'Vegan'"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -222,7 +236,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "niter_kibbeh"
+     ],
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens cook shiro in oil for the fasting (vegan) version.",
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#3. Shiro Wot' under 'Vegetarian | Vegan'",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Shekla Shiro' under 'Vegan'"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",
@@ -311,7 +338,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "niter_kibbeh"
+     ],
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens sell a vegan combination cooked in oil.",
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#1. Vegetarian/Vegan Combo', dishes #1-6",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Vegan Platter' under 'Combo Plates'"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",
@@ -393,6 +433,7 @@
     "alcohol"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -468,6 +509,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -545,7 +587,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "niter_kibbeh"
+     ],
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens cook the greens in oil for the fasting (vegan) version.",
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#5. Gomen' under 'Vegetarian | Vegan'",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Gomen' under 'Vegan'"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",
@@ -587,6 +642,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 0.6,
     "afternoon": 0.9,
@@ -618,27 +674,25 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "fish_free",
+    "vegetarian",
     "gluten_free",
-    "halal",
-    "kosher",
-    "nut_free",
-    "sesame_free",
-    "shellfish_free",
+    "egg_free",
     "soy_free",
-    "vegan",
-    "vegetarian"
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "ethiopian coffee",
     "alt": [
-     "buna",
-     "coffee ceremony"
+     "buna"
     ],
     "fallback": "ethiopian"
    },
@@ -650,7 +704,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "niter_kibbeh"
+   ]
   }
  ]
 }

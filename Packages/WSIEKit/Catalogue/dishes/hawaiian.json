@@ -54,17 +54,16 @@
    ],
    "sometimes": [
     "inamona",
-    "mirin"
+    "mirin",
+    "imitation_crab"
    ],
    "mayContain": [],
-   "crossContact": [
-    "shellfish"
-   ],
+   "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "kosher"
+    "dairy_free"
    ],
    "search": {
     "term": "poke bowl",
@@ -147,13 +146,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "loco moco",
@@ -170,7 +168,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ground_pork",
+    "tuna",
+    "imitation_crab"
+   ]
   },
   {
    "id": "spam-musubi",
@@ -217,16 +220,14 @@
     "soy_sauce",
     "sugar",
     "mirin",
-    "furikake",
     "vegetable_oil"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "shellfish_free",
     "nut_free"
    ],
@@ -245,7 +246,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "furikake"
+   ]
   },
   {
    "id": "kalua-pork-plate",
@@ -301,12 +305,10 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -326,7 +328,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "tuna",
+    "imitation_crab"
+   ]
   },
   {
    "id": "huli-huli-chicken",
@@ -389,14 +395,22 @@
    "sometimes": [
     "worcestershire",
     "sesame_oil",
-    "sherry"
+    "sherry",
+    "tuna",
+    "imitation_crab"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -475,14 +489,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "garlic shrimp",
@@ -500,7 +512,13 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine",
+    "soy_sauce",
+    "tuna",
+    "imitation_crab"
+   ]
   },
   {
    "id": "hawaiian-mac-salad",
@@ -550,17 +568,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "macaroni salad",
@@ -578,7 +591,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "tuna",
+    "imitation_crab"
+   ]
   },
   {
    "id": "malasadas",
@@ -627,20 +644,29 @@
     "butter",
     "sugar",
     "vegetable_oil",
-    "salt",
+    "salt"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "kosher"
    ],
@@ -708,6 +734,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -734,6 +761,252 @@
    },
    "imageKey": "dish/shave-ice",
    "blurb": "Fine shaved ice soaked in fruit syrups with a condensed milk drizzle",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "haupia",
+   "name": "Haupia",
+   "aliases": [
+    "coconut pudding",
+    "hawaiian coconut pudding"
+   ],
+   "cuisines": [
+    "hawaiian"
+   ],
+   "course": "dessert",
+   "format": "plate",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.6
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "coconut_milk",
+    "sugar",
+    "cornstarch",
+    "salt"
+   ],
+   "sometimes": [
+    "milk"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract",
+    "egg",
+    "custard",
+    "leche_flan",
+    "gelatin"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "haupia",
+    "alt": [
+     "coconut pudding"
+    ],
+    "fallback": "hawaiian"
+   },
+   "imageKey": "dish/haupia",
+   "blurb": "Firm coconut milk pudding cut into squares",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "poi",
+   "name": "Poi",
+   "aliases": [
+    "hawaiian poi",
+    "taro poi"
+   ],
+   "cuisines": [
+    "hawaiian"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.6
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 1,
+    "familiar": 0,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "sticky",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.05,
+   "availability": 1,
+   "ingredients": [
+    "taro"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "poi",
+    "alt": [
+     "hawaiian plate lunch"
+    ],
+    "fallback": "hawaiian"
+   },
+   "imageKey": "dish/poi",
+   "blurb": "Pounded taro root, smooth and slightly sour",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "pineapple-soft-serve",
+   "name": "Pineapple soft serve",
+   "aliases": [
+    "pineapple whip"
+   ],
+   "cuisines": [
+    "hawaiian"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "pineapple",
+    "sugar",
+    "coconut_oil"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "dairy",
+    "animal_product"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "pineapple soft serve",
+    "alt": [
+     "pineapple whip"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/pineapple-soft-serve",
+   "blurb": "Tangy pineapple soft serve swirled into a cup",
    "review": {
     "status": "draft",
     "commit": null,

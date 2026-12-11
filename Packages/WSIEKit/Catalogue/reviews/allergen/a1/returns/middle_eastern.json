@@ -1,0 +1,185 @@
+{
+ "round": "a1",
+ "cuisine": "middle_eastern",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "baba-ghanoush",
+   "fingerprint": "da974dbac7cc62e60906e1d92a1c229103b4c10a4c8d0d5c6bacb45ba9fdabe3",
+   "checked": "Eggplant charring method, tahini, yogurt add-ins, walnut or pomegranate garnish, pita and where it is warmed.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Kebab houses often char the eggplant and warm the pita on the same charbroiler that cooks shrimp skewers; nothing in the record covers that grill."},
+    {"class": "fish", "want": "crossContact", "note": "Same shared charbroiler concern as shellfish: fish kebabs and salmon skewers go on the grill where the eggplant is blistered."}
+   ]
+  },
+  {
+   "dish": "beef-shawarma-plate",
+   "fingerprint": "1a52377a9dff6fdb802dc305badc15dd34ac719ed5c151cccb94e018ce03184f",
+   "checked": "Spit marinade (vinegar, spices, no wine), pre-made cones, vermicelli rice in bouillon, hummus, toum, pickled turnip, pita.",
+   "findings": []
+  },
+  {
+   "dish": "chicken-and-rice-platter",
+   "fingerprint": "f74bf3813b1e74359d703dbf53187faa0200372b6f44c8463e2d7dce958d1d51",
+   "checked": "Yogurt marinade, halal-cart white sauce, yellow rice stock, and the griddle or charbroiler the chicken shares with gyro and kebabs.",
+   "findings": [
+    {"class": "meat", "want": "crossContact", "note": "Chicken over rice is chopped and seared on the same flat-top as lamb or beef gyro at carts and on the kebab grill at restaurants."},
+    {"class": "beef", "want": "crossContact", "note": "Gyro and kofta on that shared griddle are usually beef or beef-lamb blends, so beef needs its own cross-contact mark, not only meat."},
+    {"class": "fish", "want": "crossContact", "note": "The record lacks the grill rule that shish tawook and kofta get, though the chicken is grilled on the same equipment as fish skewers."},
+    {"class": "shellfish", "want": "crossContact", "note": "Shrimp kebabs share the charbroiler with grilled chicken in most Lebanese and Mediterranean kitchens; status should match the other grilled plates."}
+   ]
+  },
+  {
+   "dish": "chicken-shawarma-wrap",
+   "fingerprint": "5f2fe9a97dba658b81895a876acc2790c2aa9ca3cdad360f1d979b0f52ddbc51",
+   "checked": "Chicken spit marinade, pre-formed cones and their binders, toum, tahini, pickles, the plancha used to crisp meat before wrapping.",
+   "findings": [
+    {"class": "meat", "want": "crossContact", "note": "Shops crisp shaved chicken and beef or lamb shawarma side by side on one plancha and cutting board before rolling the wrap."},
+    {"class": "beef", "want": "crossContact", "note": "The neighboring spit is nearly always beef, so the shared plancha brings beef, not just generic meat."},
+    {"class": "soy", "want": "mayContain", "note": "Frozen pre-made shawarma can use a soy protein binder (Super Chick shawarma ingredient list, Morrisons); UK source, so US prevalence is uncertain, hence the stricter ask."}
+   ]
+  },
+  {
+   "dish": "falafel-wrap",
+   "fingerprint": "c08084b933b38a7c0eb93ada2096045d3f6da55c4dc9b10b61ee969cdc6edd49",
+   "checked": "Falafel mix and binders, fryer partners (kibbeh, wings, fries, calamari), tahini, toum or tzatziki, pita.",
+   "findings": [
+    {"class": "beef", "want": "crossContact", "note": "Meat is marked for the shared fryer but beef is not; the main fried meat item there is kibbeh, which is beef and lamb."},
+    {"class": "poultry", "want": "crossContact", "note": "Many Lebanese menus deep-fry chicken wings (jawaneh) or kids' tenders in the one fryer that also does falafel."},
+    {"class": "soy", "want": "mayContain", "note": "The Halal Guys allergen listing marks its falafel as containing soy; commercial mixes can carry it, so soy_free is not safe."}
+   ]
+  },
+  {
+   "dish": "fattoush",
+   "fingerprint": "61884a6b258befa75db41fd900962e0e20d8cada81a222c8e204b2ace2e42322",
+   "checked": "Fried pita and which fryer it goes into, sumac and pomegranate dressing, feta add-on, za'atar on chips.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "The pita pieces are deep-fried (the traditional method per The Mediterranean Dish), usually in the shared fryer; the egg_free claim ignores that."},
+    {"class": "fish", "want": "crossContact", "note": "Mediterranean fryers commonly also do fried fish or calamari, and the fattoush croutons go into that same oil."},
+    {"class": "shellfish", "want": "crossContact", "note": "Fried calamari and shrimp are standard appetizers at these restaurants and share oil with the pita croutons."},
+    {"class": "meat", "want": "crossContact", "note": "Kibbeh is fried alongside the bread pieces in most Lebanese kitchens, which adds meat through the oil."},
+    {"class": "beef", "want": "crossContact", "note": "Because the kibbeh in that oil is beef-based, beef should be marked alongside meat."},
+    {"class": null, "want": null, "note": "Fried pita is the defining part of fattoush, yet the dish matched no equipment:fryer rule; the lint should treat fried bread like other fried items."}
+   ]
+  },
+  {
+   "dish": "ful-medames",
+   "fingerprint": "b3dc87da2814b89f6132d6e2196724f3f18a9e0fd8f13256cffdff8f52ee0415",
+   "checked": "Fava stewing, samneh or ghee finish, tahini drizzle, boiled-egg topping, any meat versions, and pita.",
+   "findings": []
+  },
+  {
+   "dish": "grilled-halloumi",
+   "fingerprint": "44d42af5ebc350665b4ca277cc5e1376815483061b86082070c83af74bfc6790",
+   "checked": "Halloumi rennet, honey or za'atar finish, pita side, and the grill or plancha it is seared on next to kebabs.",
+   "findings": [
+    {"class": "meat", "want": "crossContact", "note": "Halloumi slices are seared on the kebab grill next to lamb and kofta; only fish and shellfish are marked from that grill."},
+    {"class": "beef", "want": "crossContact", "note": "Beef kofta and beef kebabs share that grill surface, so beef should be marked with meat."},
+    {"class": "poultry", "want": "crossContact", "note": "Shish tawook is the busiest item on the same grill, so chicken juices reach the cheese."}
+   ]
+  },
+  {
+   "dish": "hummus",
+   "fingerprint": "c0c6ac43c1f05028c40208575f9a15a7574a42a04cc3128693774340826aca56",
+   "checked": "Chickpea and tahini base, yogurt or butter in some versions, pine nut or meat toppings, pita and how it is heated.",
+   "findings": [
+    {"class": "fish", "want": "crossContact", "note": "Grill restaurants commonly warm the pita served with hummus on the charbroiler used for fish skewers."},
+    {"class": "shellfish", "want": "crossContact", "note": "The pita heated on that charbroiler also picks up residue from shrimp kebabs; an allergy filter should not see this as absent."}
+   ]
+  },
+  {
+   "dish": "kibbeh",
+   "fingerprint": "2e7ac6109b6e32b4fb90ab535aadc020634429d84c94d9c6fbc2e1f2e1c2cbe1",
+   "checked": "Bulgur shell, beef and lamb filling, pine nuts or walnuts, samneh, yogurt side, frozen supplier product, fryer partners.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "Fried chicken wings and tenders often share the deep fryer with kibbeh in Lebanese kitchens."}
+   ]
+  },
+  {
+   "dish": "kunafa",
+   "fingerprint": "5a50564769a72e49f87f601fe30ae9d69257f681b4b777e6803c868febe7caf4",
+   "checked": "Kataifi dough, akkawi or mozzarella filling, ashta cream, ghee, syrup flavorings, pistachio garnish, honey and vanilla promises.",
+   "findings": []
+  },
+  {
+   "dish": "lahmajoun",
+   "fingerprint": "1bce9abab426700207323a1e33b16e94c206c6a50a063a6149c96475f740bad9",
+   "checked": "Dough enrichment, pepper and tomato paste topping, pomegranate molasses, butter brushing, and the shared bakery oven.",
+   "findings": []
+  },
+  {
+   "dish": "lamb-kofta",
+   "fingerprint": "de566869b355c6d4a68005be47836a9cba33ee9568e56e6cca758389497cc0d7",
+   "checked": "Kofta binders (bread, egg), beef blending, pine nuts, grill partners, tahini, vermicelli rice in bouillon.",
+   "findings": []
+  },
+  {
+   "dish": "lentil-soup",
+   "fingerprint": "cc02fa1bb8f5b6a4e8296fbc50a8782d8619789ee3ffe6f1bb2e1fd232e27b28",
+   "checked": "Stock base (vegetable, chicken, bouillon), added rice or vermicelli, fried pita croutons, lemon and cumin finish.",
+   "findings": []
+  },
+  {
+   "dish": "manakish-zaatar",
+   "fingerprint": "6df2caf32c4ca827bf755da1fa13fb9da94a184dbfb0df2bd6f1b2bb1e26d0af",
+   "checked": "Dough with or without milk, za'atar blend fillers, labneh and cheese toppings, oven shared with meat pies.",
+   "findings": []
+  },
+  {
+   "dish": "mint-tea",
+   "fingerprint": "ac04f82de5d0e20b9c42eda14f560aab2a301a61e958271e4a8af2a5a72fb6a8",
+   "checked": "Green tea, fresh mint, sugar, honey offered on the side, pine nut garnish in Tunisian style.",
+   "findings": []
+  },
+  {
+   "dish": "mixed-grill",
+   "fingerprint": "4164adfab9bd40a1a5792f417725586ddfd98e2583c57e6eb0cb0302a522a3b6",
+   "checked": "Chicken, lamb and kofta marinades, beef kebab swaps, sujuk, grill partners, rice, hummus, toum and pita.",
+   "findings": []
+  },
+  {
+   "dish": "mujaddara",
+   "fingerprint": "a157008d64e21cdaa8f7658e67af2d0f143e93c95baea3f0e0b3625814850629",
+   "checked": "Lentils and rice, flour-dusted onions and where they are deep-fried, butter or samneh, yogurt side.",
+   "findings": [
+    {"class": "fish", "want": "crossContact", "note": "Restaurants fry the floured onion topping in batches, often in the main deep fryer that also handles fish; home recipes use a pan, kitchens may not."},
+    {"class": "shellfish", "want": "crossContact", "note": "If the crispy onions go through the house fryer, they share oil with fried calamari or shrimp."},
+    {"class": "egg", "want": "crossContact", "note": "The egg_free claim does not account for egg-battered items cooked in the fryer used for the onions."},
+    {"class": "meat", "want": "crossContact", "note": "Kibbeh in the same fryer oil reaches the onion garnish, so meat is not truly absent."},
+    {"class": "beef", "want": "crossContact", "note": "That fried kibbeh is usually beef-based, so beef needs marking with meat."}
+   ]
+  },
+  {
+   "dish": "shakshuka",
+   "fingerprint": "2f7888fcfd28309f50ac740627a3bf2bc5371699aca12c1b6814bc701e65c855",
+   "checked": "Tomato and pepper base, harissa, feta or labneh, merguez as an add-on only, tahini drizzle, bread served with it.",
+   "findings": []
+  },
+  {
+   "dish": "shish-tawook",
+   "fingerprint": "9c0e3a830c094b1be0b5b1561f6b49e5b49b52d6e63ed7b7bf4eec906e561fa8",
+   "checked": "Yogurt and tomato paste marinade, toum, pita, grilled tomato, and the meats sharing the kebab grill.",
+   "findings": [
+    {"class": "meat", "want": "crossContact", "note": "Tawook skewers are grilled next to lamb kebab and kofta; meat is left absent although the grill rule already applies here."},
+    {"class": "beef", "want": "crossContact", "note": "Kofta and beef kebabs on that same charbroiler carry beef onto the chicken."}
+   ]
+  },
+  {
+   "dish": "tabbouleh",
+   "fingerprint": "222efc64dcfb28e267fae6f53e8ed860cedcc08046c5cccc3a08f7d616cc3189",
+   "checked": "Bulgur, parsley, mint, tomato, lemon and olive oil dressing, quinoa swaps, no dairy or honey in the dressing.",
+   "findings": []
+  },
+  {
+   "dish": "turkish-coffee",
+   "fingerprint": "09d174ea1494f08ee03040f2f3c59426b9e5e590dd34828a8a2ac65e79293e3f",
+   "checked": "Ground coffee, sugar, cardamom, milk versions, and the Turkish delight often served beside it.",
+   "findings": []
+  }
+ ],
+ "overBlock": [
+  {"dish": "baba-ghanoush", "class": "dairy", "note": "The ingredient record carries dairy as a class while its own note says only some versions add yogurt; mayContain would fit, and animal_product would follow."},
+  {"dish": "mint-tea", "class": "sesame", "note": "The cuisine default puts sesame on a cup of tea with mint and sugar, where nothing in the recipe or service brings it."},
+  {"dish": "turkish-coffee", "class": "sesame", "note": "Coffee, sugar and cardamom have no sesame; the cuisine default blocks sesame-allergic users from a plain drink."}
+ ]
+}

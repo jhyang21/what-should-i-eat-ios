@@ -51,20 +51,16 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
-    "fish_sauce",
     "shrimp_paste"
    ],
    "claims": [
     "dairy_free",
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "chicken adobo",
@@ -82,7 +78,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork_belly",
+    "oyster_sauce",
+    "fish_sauce"
+   ]
   },
   {
    "id": "pancit-bihon",
@@ -141,8 +142,12 @@
     "calamansi",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "chinese_sausage"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -218,7 +223,14 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg",
+    "dairy",
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -226,8 +238,6 @@
     "shrimp_paste"
    ],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "nut_free"
    ],
@@ -305,11 +315,15 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -390,12 +404,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "sesame_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "kare kare",
@@ -413,7 +427,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork"
+   ]
   },
   {
    "id": "sinigang",
@@ -457,7 +474,7 @@
    "availability": 3,
    "ingredients": [
     "pork_ribs",
-    "pork_bone_broth",
+    "pork_stock",
     "tamarind",
     "tomato",
     "onion",
@@ -476,11 +493,13 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "nut_free"
+    "nut_free",
+    "sesame_free"
    ],
    "search": {
     "term": "sinigang",
@@ -553,20 +572,21 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "pork"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "fish_sauce",
     "shrimp_paste"
    ],
    "claims": [
-    "dairy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "tapsilog",
@@ -584,7 +604,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "worcestershire",
+    "oyster_sauce",
+    "margarine"
+   ]
   },
   {
    "id": "lumpia-shanghai",
@@ -638,20 +663,22 @@
     "sweet_chili_sauce"
    ],
    "sometimes": [
-    "shrimp"
+    "shrimp",
+    "ground_beef",
+    "fish_sauce",
+    "sesame_oil",
+    "chicken"
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "dairy"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
-    "fish_sauce",
     "shrimp_paste"
    ],
    "claims": [
-    "dairy_free",
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -716,21 +743,25 @@
     "jackfruit",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "condensed_milk"
+   ],
    "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "poultry",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
    ],
    "claims": [
     "vegetarian",
-    "dairy_free",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -818,15 +849,18 @@
     "gluten"
    ],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "peanut",
+    "sesame"
+   ],
+   "equipment": [
+    "scoop_well"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
-    "shellfish_free",
-    "sesame_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "halo halo",
@@ -838,6 +872,253 @@
    },
    "imageKey": "dish/halo-halo",
    "blurb": "Shaved ice and milk with sweet beans, fruit, jelly, flan and ube ice cream",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "taho",
+   "name": "Taho",
+   "aliases": [
+    "filipino silken tofu",
+    "taho with sago"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.5,
+    "afternoon": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 0,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 2,
+   "ingredients": [
+    "silken_tofu",
+    "brown_sugar",
+    "tapioca_pearl"
+   ],
+   "sometimes": [
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "taho",
+    "alt": [
+     "filipino bakery"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/taho",
+   "blurb": "Warm silken tofu with brown sugar syrup and tapioca pearls",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "biko",
+   "name": "Biko",
+   "aliases": [
+    "sticky rice cake",
+    "bibingkang malagkit"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "plate",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "sticky",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "sticky_rice",
+    "coconut_milk",
+    "brown_sugar",
+    "salt",
+    "coconut"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "biko",
+    "alt": [
+     "kakanin",
+     "rice cake"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/biko",
+   "blurb": "Sticky rice cake cooked in coconut milk and brown sugar",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "ginataang-bilo-bilo",
+   "name": "Ginataang bilo-bilo",
+   "aliases": [
+    "bilo bilo",
+    "ginataan"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soupy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "sweet_rice_flour",
+    "coconut_milk",
+    "sugar",
+    "tapioca_pearl",
+    "jackfruit",
+    "plantain",
+    "sweet_potato"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "ginataang bilo bilo",
+    "alt": [
+     "bilo bilo",
+     "ginataan"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/ginataang-bilo-bilo",
+   "blurb": "Rice balls, sago, saba and jackfruit in warm sweet coconut milk",
    "review": {
     "status": "draft",
     "commit": null,

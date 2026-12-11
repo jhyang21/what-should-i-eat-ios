@@ -1,0 +1,79 @@
+{
+ "round": "a1",
+ "cuisine": "salvadoran",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "casamiento",
+   "fingerprint": "e46085e53bc7d77c9160d8b3a5edf97093ca40de3424b22b3d0c2b9887e0e94c",
+   "checked": "Bean type, frying fat (oil or lard), bouillon, Worcestershire dash, beef stock, crema on the plate and how the rice is reheated at breakfast.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "US Salvadoran kitchens re-fry casamiento on the breakfast flat-top next to huevos picados and fried eggs, so egg contact on the griddle is likely; no source, kitchen practice."}
+   ]
+  },
+  {
+   "dish": "curtido",
+   "fingerprint": "713a8db48e594cde92bfacd4f1b1981c5146cae52af1d470818ee9d03a80079b",
+   "checked": "Looked for sugar, fish sauce, fermentation starters, flavored or malt vinegar and any meat stock in the brine; the cabbage slaw stays plant-only and needs no change.",
+   "findings": []
+  },
+  {
+   "dish": "pan-con-pollo",
+   "fingerprint": "937cc3f6ebba577eb3406c4fbe2ff839a5e68ae842c8857373af43fd0c85616a",
+   "checked": "Stewing sauce (recado, relajo, Worcestershire, soy), wine or beer in the braise, bread, mayo-mustard dressing, garnishes and the halal claim.",
+   "findings": [
+    {"class": null, "want": null, "note": "The halal claim promises more than the classes can show: a typical US restaurant buys ordinary chicken, not zabiha, and nothing in the record tracks slaughter method."}
+   ]
+  },
+  {
+   "dish": "platanos-fritos",
+   "fingerprint": "4c3c4783d358a47308ff6e5ca7dff087d693f8a6721ac3010681bb9693eb1d32",
+   "checked": "Fryer contents, fat in the frijoles fritos, crema type, cheese served on the side, sugar sprinkle and whether nuts or sesame ever appear.",
+   "findings": [
+    {"class": "animal_rennet", "want": "mayContain", "note": "Many Salvadoran places plate this with crumbled queso duro, an aged hard cheese often set with animal rennet, the same reason cotija carries it here; no source."}
+   ]
+  },
+  {
+   "dish": "pupusa-frijol-queso",
+   "fingerprint": "b632fdd03e6ec8b80cb96e6320e031c2613d137d9c5505c78ecfc86096015979",
+   "checked": "Masa additions, bean fat, cheese blend (quesillo, mozzarella), curtido, salsa base and what else shares the pupusa plancha.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Shrimp pupusas cook on the same plancha at many US pupuserias (menus: Salvadoreno Restaurant #3 on Toast, El Salvador Pupuseria San Diego on MenuPages)."},
+    {"class": "egg", "want": "crossContact", "note": "Pupuserias that serve desayuno tipico scramble eggs on that same flat-top, so the griddle can carry egg onto the bean and cheese pupusa."}
+   ]
+  },
+  {
+   "dish": "pupusa-revuelta",
+   "fingerprint": "34f462f5e80b8275a004210ea40976a133a5cdf7ec1fa6e6663d41e83feb839f",
+   "checked": "How the chicharron filling is seasoned, bean fat, cheese, curtido and salsa, plus griddle sharing with shrimp, egg and other fillings.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Revueltas and shrimp-filled pupusas go on one shared griddle in US shops that offer both; Toast and MenuPages menus list shrimp as a filling."},
+    {"class": "egg", "want": "crossContact", "note": "Breakfast eggs share the plancha at pupuserias serving morning plates, the same surface where revueltas are griddled."}
+   ]
+  },
+  {
+   "dish": "quesadilla-salvadorena",
+   "fingerprint": "74f222463130e0601b5085c2a569e9065b31cd5f1c570dcf9184c0c54d8b913b",
+   "checked": "Flour mix, cheese (queso duro, parmesan substitution), crema, eggs, leavening, vanilla, sesame topping and other panaderia items on shared trays.",
+   "findings": []
+  },
+  {
+   "dish": "tamales-de-elote",
+   "fingerprint": "096cb5d86f5ceed1e278f7e692c6d9dd11d1bcb472ffe0b0021586c94f38d160",
+   "checked": "Wheat flour or baking powder in the corn batter, fat (butter, lard, oil), condensed milk, eggs, cheese and the crema served alongside; no wheat-flour Salvadoran version turned up.",
+   "findings": []
+  },
+  {
+   "dish": "yuca-frita",
+   "fingerprint": "dbffe58cd077f0d616bea014da8e4ce7375e5d398f09ed6bfefbf62b040faf22",
+   "checked": "Fryer sharing, chicharron style, curtido, salsa base, lime, and the pepesca topping that often joins or replaces the pork.",
+   "findings": [
+    {"class": "fish", "want": "mayContain", "note": "Pepescas (fried baby sardines) are a standard topping with or in place of chicharron on yuca frita (Wikipedia, Salvadoran cuisine; recetassalvador.com), so fish is more than fryer contact."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "casamiento", "class": "dairy", "note": "Dairy comes only from the bouillon cube; most casamiento recipes fry leftover rice and beans in oil with no bouillon at all."},
+  {"dish": "quesadilla-salvadorena", "class": "alcohol", "note": "Traditional quesadilla batter has no vanilla; a sometimes or mayContain entry would fit better than contains for alcohol."}
+ ]
+}

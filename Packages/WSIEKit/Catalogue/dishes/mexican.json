@@ -60,13 +60,18 @@
     "dairy",
     "soy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -141,16 +146,23 @@
    ],
    "sometimes": [
     "worcestershire",
-    "beer"
+    "beer",
+    "lard",
+    "cotija"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "poultry"
+   ],
+   "equipment": [
+    "grill",
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -225,12 +237,21 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard"
+   ],
    "claims": [
-    "soy_free",
     "sesame_free",
     "nut_free",
     "kosher"
@@ -312,16 +333,21 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "pork"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard"
+   ],
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "birria tacos",
@@ -339,7 +365,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "beer",
+    "sesame_seed"
+   ]
   },
   {
    "id": "potato-egg-breakfast-taco",
@@ -393,13 +423,18 @@
     "lard"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -479,15 +514,21 @@
     "guacamole"
    ],
    "sometimes": [
-    "worcestershire"
+    "worcestershire",
+    "beer"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg"
+   ],
+   "equipment": [
+    "grill",
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -563,13 +604,18 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -642,14 +688,19 @@
     "lard"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -724,13 +775,18 @@
     "refried_beans"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -801,14 +857,21 @@
     "mexican_rice",
     "refried_beans"
    ],
+   "sometimes": [
+    "chili_gravy"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -885,14 +948,15 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "chilaquiles",
@@ -910,7 +974,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "lard"
+   ]
   },
   {
    "id": "huevos-rancheros",
@@ -962,12 +1029,18 @@
     "cilantro"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "beef"
+   ],
+   "equipment": [
+    "fryer",
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1039,11 +1112,15 @@
     "mexican_rice",
     "refried_beans"
    ],
+   "sometimes": [
+    "ground_beef"
+   ],
    "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1124,12 +1201,17 @@
     "worcestershire"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1203,6 +1285,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1287,6 +1370,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1372,6 +1456,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1444,6 +1529,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1471,11 +1557,12 @@
   },
   {
    "id": "loaded-nachos",
-   "name": "Loaded nachos",
+   "name": "Loaded beef nachos",
    "aliases": [
     "nachos",
     "beef nachos",
-    "nachos supreme"
+    "nachos supreme",
+    "loaded nachos"
    ],
    "cuisines": [
     "mexican"
@@ -1525,13 +1612,13 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1606,16 +1693,26 @@
     "gluten",
     "fish",
     "shellfish",
-    "animal_product"
+    "egg",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "cotija"
+     ],
+     "ask": "leave_off",
+     "note": "Crumbled over the finished guacamole (Cactus, Seattle; Tortazo, New York); hold the cotija."
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -1637,7 +1734,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cotija"
+   ]
   },
   {
    "id": "elote",
@@ -1692,6 +1792,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1777,6 +1878,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1858,14 +1960,18 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -1932,13 +2038,16 @@
     "vanilla_extract",
     "cinnamon"
    ],
+   "sometimes": [
+    "whipped_topping"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -2011,6 +2120,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2053,6 +2163,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.7,
     "afternoon": 0.9,
@@ -2085,13 +2196,16 @@
     "white_rice",
     "milk",
     "sugar",
-    "cinnamon",
+    "cinnamon"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [
     "tree_nut"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2134,6 +2248,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.7,
     "afternoon": 0.9,
@@ -2169,6 +2284,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2215,6 +2331,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "lunch": 0.2,
     "afternoon": 0.5,
@@ -2252,6 +2369,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2334,6 +2452,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2341,8 +2460,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "mexican rice",
@@ -2360,7 +2478,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "lard"
+   ]
   },
   {
    "id": "refried-beans",
@@ -2404,12 +2525,12 @@
     "lard",
     "onion",
     "garlic",
-    "chicken_bouillon",
     "cumin",
     "cheddar"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2434,7 +2555,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chicken_bouillon"
+   ]
   },
   {
    "id": "chips-and-salsa",
@@ -2481,18 +2605,24 @@
     "garlic",
     "cilantro",
     "lime",
-    "salt",
+    "salt"
+   ],
+   "sometimes": [
     "chicken_bouillon"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg",
+    "meat",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -2568,16 +2698,19 @@
     "salsa"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -2597,7 +2730,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "beer",
+    "cotija",
+    "milk"
+   ]
   },
   {
    "id": "tacos-de-lengua",
@@ -2651,20 +2789,26 @@
     "salsa"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "gluten",
+    "shellfish",
+    "egg",
+    "fish"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "cotija",
+    "queso_fresco",
+    "crema"
+   ],
    "claims": [
-    "gluten_free",
     "dairy_free",
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "tacos de lengua",
@@ -2682,7 +2826,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "lard"
+   ]
   },
   {
    "id": "tacos-de-tripas",
@@ -2733,16 +2880,24 @@
     "salsa"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "gluten",
+    "shellfish",
+    "egg",
+    "fish"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "cotija",
+    "queso_fresco",
+    "crema"
+   ],
    "claims": [
-    "gluten_free",
     "dairy_free",
-    "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -2776,6 +2931,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "lunch": 0.2,
     "afternoon": 0.5,
@@ -2812,6 +2968,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2837,6 +2994,177 @@
    },
    "imageKey": "dish/paloma",
    "blurb": "Tequila and grapefruit soda with lime over ice, salted rim",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "cafe-de-olla",
+   "name": "Café de olla",
+   "aliases": [
+    "cafe de olla",
+    "mexican spiced coffee"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.6,
+    "afternoon": 0.7,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 1,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soupy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "coffee",
+    "piloncillo",
+    "cinnamon"
+   ],
+   "sometimes": [
+    "star_anise"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "cafe de olla",
+    "alt": [
+     "mexican coffee"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/cafe-de-olla",
+   "blurb": "Coffee simmered in a clay pot with piloncillo and cinnamon, served black",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "fruit-paleta",
+   "name": "Fruit paleta",
+   "aliases": [
+    "paleta de agua",
+    "mexican fruit ice pop"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.5,
+    "winter": 0.5
+   },
+   "popularity": 0.25,
+   "availability": 3,
+   "ingredients": [
+    "strawberry",
+    "mango",
+    "lime",
+    "sugar"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract",
+    "honey"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "paleta",
+    "alt": [
+     "paleteria",
+     "fruit popsicle"
+    ],
+    "fallback": "paleteria"
+   },
+   "imageKey": "dish/fruit-paleta",
+   "blurb": "Frozen ice pop packed with real fruit, made with water",
    "review": {
     "status": "draft",
     "commit": null,

@@ -54,7 +54,15 @@
     "chicken_bouillon"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -76,9 +84,6 @@
     "panel": null
    },
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ]
@@ -134,7 +139,15 @@
     "chicken_bouillon"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -156,9 +169,6 @@
     "panel": null
    },
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ]
@@ -220,6 +230,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -294,10 +305,17 @@
     "salt",
     "chicken_bouillon"
    ],
+   "sometimes": [
+    "sardine"
+   ],
    "mayContain": [],
    "crossContact": [
-    "fish",
-    "shellfish"
+    "egg",
+    "shellfish",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -319,7 +337,6 @@
     "panel": null
    },
    "claims": [
-    "egg_free",
     "sesame_free",
     "nut_free"
    ]
@@ -374,7 +391,12 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -396,7 +418,6 @@
     "panel": null
    },
    "claims": [
-    "egg_free",
     "sesame_free",
     "nut_free"
    ]
@@ -445,12 +466,16 @@
     "garlic",
     "bell_pepper",
     "cilantro",
-    "chicken_bouillon",
     "vegetable_oil",
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -471,12 +496,14 @@
     "panel": null
    },
    "claims": [
-    "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
+   ],
+   "sometimes": [
+    "lard",
+    "worcestershire",
+    "chicken_bouillon"
    ]
   },
   {
@@ -527,6 +554,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -613,6 +641,7 @@
     "soy"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -634,15 +663,15 @@
     "panel": null
    },
    "claims": [
-    "vegetarian",
     "gluten_free",
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
+   ],
+   "sometimes": [
+    "lard",
+    "egg"
    ]
   },
   {
@@ -692,13 +721,21 @@
     "egg",
     "milk",
     "sugar",
-    "sesame_seed",
+    "sesame_seed"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [
     "soy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -722,7 +759,6 @@
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "nut_free",
     "kosher"
    ]
   }

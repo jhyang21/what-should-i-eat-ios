@@ -56,13 +56,19 @@
     "onion"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "fish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal"
    ],
    "search": {
@@ -144,10 +150,10 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "halal"
@@ -168,7 +174,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "toum"
+   ]
   },
   {
    "id": "chicken-and-rice-platter",
@@ -229,12 +238,19 @@
     "onion"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "halal"
    ],
    "search": {
@@ -311,20 +327,25 @@
     "pickle"
    ],
    "sometimes": [
-    "tzatziki"
+    "tzatziki",
+    "toum"
    ],
    "mayContain": [],
    "crossContact": [
-    "meat"
+    "meat",
+    "fish",
+    "shellfish",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -398,15 +419,20 @@
     "onion",
     "pickle"
    ],
-   "mayContain": [
-    "soy"
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
-   "crossContact": [],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "halal"
    ],
    "search": {
@@ -487,12 +513,17 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "halal"
    ],
    "search": {
@@ -512,7 +543,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ground_beef"
+   ]
   },
   {
    "id": "mixed-grill",
@@ -575,12 +609,17 @@
     "tomato"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "halal"
    ],
    "search": {
@@ -600,7 +639,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ground_beef"
+   ]
   },
   {
    "id": "mujaddara",
@@ -644,6 +686,7 @@
     "lentil",
     "white_rice",
     "onion",
+    "crispy_onion",
     "wheat_flour",
     "vegetable_oil",
     "olive_oil",
@@ -652,17 +695,33 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "butter"
+     ],
+     "ask": "kitchen_version",
+     "note": "US Lebanese kitchens label mujaddara vegan.",
+     "sources": [
+      "Olive Tree, Milford, CT: https://www.olivetree-milford.com/: 'Mujadara Platter', 'Vegan'",
+      "Aladdin's Eatery (chain), Westerville, OH: https://aladdins.com/menu/mujadara-plate/: 'Mujadara Plate', labelled Vegan"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -682,7 +741,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "butter"
+   ]
   },
   {
    "id": "ful-medames",
@@ -738,14 +800,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -767,7 +826,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ghee",
+    "egg"
+   ]
   },
   {
    "id": "shakshuka",
@@ -823,11 +886,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -899,15 +962,20 @@
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [
-    "dairy",
-    "animal_product"
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "labneh"
+     ],
+     "ask": "leave_off",
+     "note": "Spread or dolloped on the baked flatbread (Manakish, Walnut Creek); hold the labneh."
+    }
    ],
-   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -932,7 +1000,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "labneh"
+   ]
   },
   {
    "id": "lahmajoun",
@@ -989,6 +1060,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1076,7 +1148,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "chicken_stock"
+     ],
+     "ask": "kitchen_version",
+     "note": "US Lebanese kitchens label lentil soup vegan.",
+     "sources": [
+      "Ya Hala Restaurant, Portland, OR: https://yahalarestaurant.com/menu: 'Lentil Soup (VG, GF)'",
+      "Aladdin's Eatery (chain), Westerville, OH: https://aladdins.com/menu/lentil/: 'Lentil' soup, labelled Vegan"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",
@@ -1153,6 +1238,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1160,7 +1246,6 @@
     "vegan",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -1227,15 +1312,13 @@
     "parsley",
     "pita"
    ],
-   "mayContain": [
-    "egg"
-   ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -1309,20 +1392,21 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "crossContactChecked": [
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
     "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "kibbeh",
@@ -1341,7 +1425,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ghee"
+   ]
   },
   {
    "id": "grilled-halloumi",
@@ -1389,16 +1476,22 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -1418,7 +1511,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pita"
+   ]
   },
   {
    "id": "tabbouleh",
@@ -1469,6 +1565,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1545,25 +1642,40 @@
     "scallion",
     "mint",
     "parsley",
-    "pita",
+    "fried_pita",
     "vegetable_oil",
     "sumac",
     "pomegranate_molasses",
     "olive_oil",
     "lemon"
    ],
+   "sometimes": [
+    "feta"
+   ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "feta"
+     ],
+     "ask": "leave_off",
+     "note": "Crumbled over the finished salad (Le Kabob); hold the feta."
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -1635,7 +1747,12 @@
     "pistachio"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [
     "honey",
@@ -1681,6 +1798,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 0.4,
     "afternoon": 0.8,
@@ -1713,6 +1831,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1725,7 +1844,9 @@
     "fish_free",
     "shellfish_free",
     "halal",
-    "kosher"
+    "kosher",
+    "sesame_free",
+    "nut_free"
    ],
    "search": {
     "term": "turkish coffee",
@@ -1756,6 +1877,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "afternoon": 0.8,
     "dinner": 0.5,
@@ -1788,6 +1910,430 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "mint tea",
+    "alt": [
+     "moroccan mint tea"
+    ],
+    "fallback": "cafe"
+   },
+   "imageKey": "dish/mint-tea",
+   "blurb": "Hot green tea steeped with fresh mint and sugar",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "simit",
+   "name": "Simit",
+   "aliases": [
+    "turkish sesame bagel",
+    "turkish bagel",
+    "sesame bread ring"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "snack",
+   "format": "bread",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.5,
+    "afternoon": 0.6
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 2,
+   "ingredients": [
+    "wheat_flour",
+    "grape_molasses",
+    "sesame_seed",
+    "sugar",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "animal_product",
+    "egg",
+    "fish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "simit",
+    "alt": [
+     "turkish bakery"
+    ],
+    "fallback": "turkish"
+   },
+   "imageKey": "dish/simit",
+   "blurb": "Bread ring dipped in grape molasses and crusted thick with sesame",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "soy_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": [
+    "bagel_counter"
+   ]
+  },
+  {
+   "id": "muhammara",
+   "name": "Muhammara",
+   "aliases": [
+    "red pepper walnut dip",
+    "mhammara"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.4,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 3,
+   "ingredients": [
+    "bell_pepper",
+    "walnut",
+    "pomegranate_molasses",
+    "olive_oil",
+    "garlic",
+    "cumin",
+    "chili_pepper",
+    "lemon",
+    "salt",
+    "pita",
+    "plain_breadcrumbs"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "muhammara",
+    "alt": [
+     "red pepper dip"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/muhammara",
+   "blurb": "Roasted red pepper and walnut dip with pomegranate molasses and pita",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "batata-harra",
+   "name": "Batata harra",
+   "aliases": [
+    "lebanese spicy potatoes",
+    "batata harra lebnaniyeh"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.4,
+    "dinner": 0.8,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 3,
+   "ingredients": [
+    "potato",
+    "vegetable_oil",
+    "garlic",
+    "cilantro",
+    "chili_pepper",
+    "lemon",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "dairy",
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef",
+    "animal_product"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "batata harra",
+    "alt": [
+     "lebanese potatoes"
+    ],
+    "fallback": "lebanese"
+   },
+   "imageKey": "dish/batata-harra",
+   "blurb": "Crisp potato cubes tossed with garlic, cilantro, chili and lemon",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "fried-cauliflower-tahini",
+   "name": "Fried cauliflower with tahini",
+   "aliases": [
+    "arnabeet mekleh",
+    "crispy cauliflower tahini"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.3,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 3,
+   "ingredients": [
+    "cauliflower",
+    "vegetable_oil",
+    "tahini_sauce",
+    "lemon",
+    "garlic",
+    "parsley",
+    "salt"
+   ],
+   "sometimes": [
+    "yogurt",
+    "pine_nut"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fried cauliflower",
+    "alt": [
+     "cauliflower tahini",
+     "arnabeet"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/fried-cauliflower-tahini",
+   "blurb": "Deep-fried cauliflower florets with lemony tahini sauce",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "loubieh-bi-zeit",
+   "name": "Loubieh bi zeit",
+   "aliases": [
+    "lebanese green beans",
+    "loubia bzeit"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "green_bean",
+    "tomato",
+    "onion",
+    "garlic",
+    "olive_oil",
+    "cinnamon",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1803,14 +2349,15 @@
     "kosher"
    ],
    "search": {
-    "term": "mint tea",
+    "term": "loubieh bi zeit",
     "alt": [
-     "moroccan mint tea"
+     "green bean stew",
+     "lebanese green beans"
     ],
-    "fallback": "cafe"
+    "fallback": "lebanese"
    },
-   "imageKey": "dish/mint-tea",
-   "blurb": "Hot green tea steeped with fresh mint and sugar",
+   "imageKey": "dish/loubieh-bi-zeit",
+   "blurb": "Green beans stewed slowly in tomato, onion and olive oil",
    "review": {
     "status": "draft",
     "commit": null,

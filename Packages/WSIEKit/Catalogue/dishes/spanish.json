@@ -6,8 +6,7 @@
    "name": "Paella",
    "aliases": [
     "paella mixta",
-    "seafood paella",
-    "paella valenciana"
+    "seafood paella"
    ],
    "cuisines": [
     "spanish"
@@ -45,7 +44,7 @@
     "shrimp",
     "mussel",
     "chicken",
-    "chorizo",
+    "spanish_chorizo",
     "sofrito",
     "saffron",
     "chicken_stock",
@@ -61,6 +60,7 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -89,7 +89,6 @@
    "id": "tortilla-espanola",
    "name": "Tortilla española",
    "aliases": [
-    "Spanish omelet",
     "tortilla de patatas",
     "potato omelet"
    ],
@@ -133,21 +132,28 @@
     "olive_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer",
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "butter",
-    "milk",
     "cream",
-    "pancake_batter"
+    "pancake_batter",
+    "white_wine",
+    "red_wine"
    ],
    "claims": [
     "vegetarian",
-    "gluten_free",
-    "dairy_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -156,7 +162,6 @@
    "search": {
     "term": "tortilla espanola",
     "alt": [
-     "spanish omelette",
      "tortilla de patatas"
     ],
     "fallback": "spanish"
@@ -169,7 +174,16 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "crossContactChecked": {
+    "griddle": [
+     "egg"
+    ]
+   },
+   "sometimes": [
+    "baguette",
+    "milk"
+   ]
   },
   {
    "id": "patatas-bravas",
@@ -228,9 +242,27 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
    ],
-   "adaptable": [],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [
+    {
+     "remove": [
+      "chicken_stock"
+     ],
+     "ask": "kitchen_version",
+     "note": "US tapas bars list bravas as vegetarian.",
+     "sources": [
+      "Barra Oliba, San Diego, CA: https://barraoliba.com/menu: 'Patatas bravas -v,vn,gf'",
+      "Buena Vida Tapas Bar, Atlanta, GA: https://www.buenavidatapas.com/menu: 'PATATAS BRAVAS (V)'"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "sesame_free",
@@ -300,22 +332,25 @@
     "olive_oil",
     "garlic"
    ],
+   "sometimes": [
+    "serrano_ham",
+    "anchovy"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
     "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "pan con tomate",
@@ -388,11 +423,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "sesame_free",
     "nut_free"
@@ -460,20 +495,22 @@
     "butter",
     "wheat_flour",
     "egg",
-    "breadcrumbs",
+    "plain_breadcrumbs",
     "vegetable_oil",
     "onion"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -492,14 +529,16 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chicken_stock"
+   ]
   },
   {
    "id": "pimientos-de-padron",
    "name": "Pimientos de padrón",
    "aliases": [
-    "padron peppers",
-    "blistered peppers"
+    "padron peppers"
    ],
    "cuisines": [
     "spanish"
@@ -540,18 +579,32 @@
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
+   "crossContact": [
+    "gluten",
+    "fish",
+    "shellfish",
+    "dairy",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [
+    {
+     "remove": [
+      "aioli"
+     ],
+     "ask": "leave_off",
+     "note": "Aioli comes in a bowl on the side for dipping (Kitchen Confidante's recipe); ask for the peppers without it."
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -560,8 +613,7 @@
    "search": {
     "term": "pimientos de padron",
     "alt": [
-     "padron peppers",
-     "shishito peppers"
+     "padron peppers"
     ],
     "fallback": "tapas"
    },
@@ -573,7 +625,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "aioli"
+   ]
   },
   {
    "id": "gazpacho",
@@ -624,14 +679,22 @@
     "olive_oil",
     "red_wine_vinegar"
    ],
-   "mayContain": [
-    "gluten"
+   "sometimes": [
+    "egg",
+    "serrano_ham",
+    "shrimp",
+    "worcestershire",
+    "white_bread",
+    "almond"
    ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
     "asian_chicken_stock",
+    "chinese_house_stock",
     "chicken_bouillon",
     "beef_stock",
     "beef_bone_broth",
@@ -646,20 +709,11 @@
     "tomato_bouillon",
     "dashi_scratch",
     "clam_juice",
-    "white_bread"
+    "white_wine",
+    "red_wine"
    ],
    "claims": [
-    "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "gazpacho",
@@ -731,14 +785,18 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -771,6 +829,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "afternoon": 0.6,
     "dinner": 0.7,
@@ -811,6 +870,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -836,6 +896,180 @@
    },
    "imageKey": "dish/sangria",
    "blurb": "Red wine punch with brandy, orange, apple and lemon over ice",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "aceitunas-alinadas",
+   "name": "Aceitunas aliñadas (marinated olives)",
+   "aliases": [
+    "aceitunas alinadas",
+    "marinated olives",
+    "spanish olives"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.8,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 1,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "olive",
+    "garlic",
+    "olive_oil",
+    "red_wine_vinegar",
+    "oregano",
+    "thyme",
+    "bay_leaf",
+    "salt"
+   ],
+   "sometimes": [
+    "orange",
+    "paprika",
+    "cumin"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "tapas",
+    "alt": [
+     "marinated olives"
+    ],
+    "fallback": "spanish"
+   },
+   "imageKey": "dish/aceitunas-alinadas",
+   "blurb": "Olives dressed with garlic, herbs, vinegar and olive oil",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "champinones-al-ajillo",
+   "name": "Champiñones al ajillo",
+   "aliases": [
+    "garlic mushrooms",
+    "champinones al ajillo"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.4,
+    "dinner": 0.9,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "mushroom",
+    "olive_oil",
+    "garlic",
+    "parsley",
+    "chili_pepper",
+    "salt"
+   ],
+   "sometimes": [
+    "white_wine",
+    "sherry"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "garlic mushrooms",
+    "alt": [
+     "champinones al ajillo",
+     "tapas"
+    ],
+    "fallback": "tapas"
+   },
+   "imageKey": "dish/champinones-al-ajillo",
+   "blurb": "Mushrooms sizzled in olive oil with garlic, chili and parsley",
    "review": {
     "status": "draft",
     "commit": null,

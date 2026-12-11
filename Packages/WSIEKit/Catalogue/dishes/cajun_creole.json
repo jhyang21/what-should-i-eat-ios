@@ -70,11 +70,11 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "seafood gumbo",
@@ -93,7 +93,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "beer"
+   ]
   },
   {
    "id": "jambalaya",
@@ -148,18 +151,23 @@
     "cajun_seasoning",
     "vegetable_oil",
     "hot_sauce",
-    "worcestershire",
     "bay_leaf",
     "thyme",
     "scallion",
     "parsley"
    ],
+   "sometimes": [
+    "worcestershire"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "roux",
-    "wheat_flour"
+    "wheat_flour",
+    "white_wine",
+    "red_wine"
    ],
    "claims": [
     "egg_free",
@@ -232,7 +240,7 @@
     "celery",
     "bell_pepper",
     "garlic",
-    "seafood_stock",
+    "shellfish_stock",
     "cajun_seasoning",
     "hot_sauce",
     "scallion",
@@ -242,13 +250,13 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "crawfish etouffee",
@@ -266,7 +274,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine",
+    "chicken_stock"
+   ]
   },
   {
    "id": "red-beans-and-rice",
@@ -327,18 +339,21 @@
     "parsley"
    ],
    "sometimes": [
-    "chicken_bouillon"
+    "chicken_bouillon",
+    "worcestershire",
+    "cornbread"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
-    "egg_free",
-    "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "red beans and rice",
@@ -413,14 +428,22 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "meat"
+    "meat",
+    "poultry",
+    "pork",
+    "beef",
+    "other_animal"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard",
+    "bacon_fat"
+   ],
    "claims": [
-    "soy_free",
     "sesame_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -440,7 +463,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut_oil"
+   ]
   },
   {
    "id": "blackened-catfish",
@@ -492,17 +518,22 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "egg_free",
     "soy_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "blackened catfish",
@@ -520,15 +551,19 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine",
+    "wheat_flour",
+    "remoulade"
+   ]
   },
   {
    "id": "crawfish-boil",
    "name": "Crawfish boil",
    "aliases": [
     "crawfish boil platter",
-    "boiled crawfish",
-    "Cajun seafood boil"
+    "boiled crawfish"
    ],
    "cuisines": [
     "cajun_creole"
@@ -580,10 +615,10 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -594,7 +629,6 @@
     "term": "crawfish boil",
     "alt": [
      "boiled crawfish",
-     "cajun boil",
      "crawfish"
     ],
     "fallback": "cajun"
@@ -607,7 +641,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "beer"
+   ]
   },
   {
    "id": "boudin",
@@ -659,10 +696,10 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
     "soy_free",
@@ -687,7 +724,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "saltine_cracker",
+    "chicken_liver"
+   ]
   },
   {
    "id": "beignets",
@@ -734,21 +775,30 @@
     "egg",
     "sugar",
     "butter",
-    "vegetable_oil",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "peanut_oil",
     "vanilla_extract"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -816,15 +866,13 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [
-    "tree_nut"
-   ],
+   "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -846,7 +894,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pecan"
+   ]
   }
  ]
 }

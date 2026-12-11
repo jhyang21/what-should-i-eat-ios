@@ -47,17 +47,23 @@
     "olive_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "vegetarian",
     "egg_free",
-    "soy_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -127,16 +133,22 @@
     "olive_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "egg_free",
-    "soy_free",
-    "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "pepperoni pizza",
@@ -205,13 +217,13 @@
     "soy"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "spaghetti and meatballs",
@@ -228,7 +240,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "red_wine",
+    "pine_nut"
+   ]
   },
   {
    "id": "fettuccine-alfredo",
@@ -276,6 +292,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -285,7 +302,6 @@
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -303,7 +319,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine"
+   ]
   },
   {
    "id": "chicken-parmesan",
@@ -356,16 +375,20 @@
     "basil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "chicken parmesan",
@@ -383,7 +406,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "red_wine"
+   ]
   },
   {
    "id": "eggplant-parmesan",
@@ -435,18 +461,18 @@
     "basil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "poultry"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "eggplant parmesan",
@@ -463,7 +489,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "red_wine",
+    "bolognese"
+   ]
   },
   {
    "id": "lasagna",
@@ -520,6 +550,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -597,6 +628,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -621,7 +653,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine"
+   ]
   },
   {
    "id": "cacio-e-pepe",
@@ -670,8 +705,12 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "vegetarian",
     "soy_free",
@@ -747,6 +786,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -821,18 +861,15 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [
-    {
-     "remove": "parmesan",
-     "note": "Most places will leave off the cheese."
-    }
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
    ],
-   "absentChecked": [],
    "claims": [
-    "vegetarian",
     "egg_free",
     "soy_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
@@ -855,7 +892,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "anchovy"
+   ]
   },
   {
    "id": "linguine-alle-vongole",
@@ -908,12 +948,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -933,7 +972,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "anchovy",
+    "fresh_pasta",
+    "pancetta"
+   ]
   },
   {
    "id": "mushroom-risotto",
@@ -984,6 +1028,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1069,11 +1114,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
@@ -1094,7 +1139,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chicken_stock",
+    "anchovy",
+    "pancetta"
+   ]
   },
   {
    "id": "chicken-piccata",
@@ -1147,6 +1197,7 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1224,13 +1275,12 @@
     "tree_nut"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1252,7 +1302,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "baguette"
+   ]
   },
   {
    "id": "bruschetta",
@@ -1302,10 +1355,10 @@
     "salt"
    ],
    "mayContain": [
-    "dairy",
-    "animal_product"
+    "sesame"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1314,8 +1367,6 @@
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -1334,7 +1385,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "parmesan",
+    "pesto"
+   ]
   },
   {
    "id": "minestrone",
@@ -1391,18 +1446,21 @@
     "parmesan"
    ],
    "sometimes": [
-    "pancetta"
+    "pancetta",
+    "white_wine",
+    "pesto",
+    "beef_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "minestrone",
@@ -1469,18 +1527,20 @@
     "marinara"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "egg_free",
-    "soy_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -1553,15 +1613,20 @@
     "vegetable_oil",
     "marinara"
    ],
+   "sometimes": [
+    "bolognese"
+   ],
    "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -1630,19 +1695,18 @@
     "vanilla_extract"
    ],
    "sometimes": [
-    "amaretto"
+    "amaretto",
+    "gelatin"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "tiramisu",
@@ -1708,13 +1772,17 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
-    "shellfish_free",
-    "sesame_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "cannoli",
@@ -1777,21 +1845,20 @@
     "gelato",
     "vanilla_extract"
    ],
-   "mayContain": [
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [
     "gluten",
     "peanut",
-    "tree_nut"
+    "tree_nut",
+    "sesame"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -1858,16 +1925,13 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "panna cotta",
@@ -1884,7 +1948,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cookie",
+    "pistachio",
+    "almond"
+   ]
   },
   {
    "id": "cappuccino",
@@ -1897,6 +1966,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 1,
     "brunch": 0.8,
@@ -1928,18 +1998,22 @@
     "milk"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "soy",
+    "gluten"
+   ],
+   "equipment": [
+    "steam_wand"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -1971,6 +2045,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "afternoon": 0.7,
     "dinner": 0.7,
@@ -2006,6 +2081,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2031,6 +2107,249 @@
    },
    "imageKey": "dish/aperol-spritz",
    "blurb": "Bittersweet orange aperitif with prosecco and soda over ice",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "espresso",
+   "name": "Espresso",
+   "aliases": [
+    "caffe",
+    "shot of espresso"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.6,
+    "lunch": 0.4,
+    "afternoon": 0.9,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "espresso"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "espresso",
+    "alt": [
+     "espresso bar"
+    ],
+    "fallback": "coffee"
+   },
+   "imageKey": "dish/espresso",
+   "blurb": "A short, strong shot of coffee with a layer of crema",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "bellini",
+   "name": "Bellini",
+   "aliases": [
+    "peach bellini"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": true,
+   "slots": {
+    "brunch": 0.9,
+    "breakfast": 0.2,
+    "afternoon": 0.6,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3
+   },
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "sparkling_wine",
+    "peach"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "bellini",
+    "alt": [
+     "peach bellini"
+    ],
+    "fallback": "brunch"
+   },
+   "imageKey": "dish/bellini",
+   "blurb": "Prosecco poured over white peach puree",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "pizza-marinara",
+   "name": "Pizza marinara",
+   "aliases": [
+    "marinara pizza",
+    "pizza alla marinara"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.9,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 4,
+   "ingredients": [
+    "pizza_dough",
+    "marinara",
+    "garlic",
+    "oregano",
+    "olive_oil",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "animal_product",
+    "fish",
+    "tree_nut"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "pizza marinara",
+    "alt": [
+     "neapolitan pizza",
+     "marinara pizza"
+    ],
+    "fallback": "pizza"
+   },
+   "imageKey": "dish/pizza-marinara",
+   "blurb": "Thin pizza with tomato sauce, garlic, oregano and olive oil",
    "review": {
     "status": "draft",
     "commit": null,

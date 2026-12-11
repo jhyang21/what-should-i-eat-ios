@@ -1,0 +1,96 @@
+{
+ "round": "a1",
+ "cuisine": "caribbean",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "ackee-and-saltfish",
+   "fingerprint": "05f5c89d3e24fa80bcf4995fca01c70971bccb93bbc2046b8439f8f4a568450c",
+   "checked": "Sauté fat, salt cod species (cod and pollock are kosher), bacon or salt pork, and the fried dumpling or johnny cake that comes on the breakfast plate.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "The plate usually comes with fried dumplings or johnny cakes made of wheat flour (PBS 'Saltfish and Ackee with Fried Dumplings'; Saveur 'Jamaican Johnnycakes')."},
+    {"class": "dairy", "want": "mayContain", "note": "Dumpling dough often takes butter (PBS recipe, Chubby's Jamaican Kitchen), and some cooks sauté the ackee in butter instead of oil."}
+   ]
+  },
+  {
+   "dish": "curry-goat",
+   "fingerprint": "1f7a64f2fe0836ab0ea984783dbead6a996a8c81fda91ed02fdd872abc15694e",
+   "checked": "Curry powder blend, stock or bouillon in the pot, coconut milk, rum, and the rice-and-peas side, weighed against the halal claim.",
+   "findings": [
+    {"class": "poultry", "want": "mayContain", "note": "Many recipes season the pot with chicken bouillon powder or cubes (A Spicy Perspective, African Bites); the record lists no bouillon at all."},
+    {"class": "pork", "want": "mayContain", "note": "Served by default with rice and peas, whose own record lists salt pork as a sometimes item; this undercuts the halal claim for the plate."}
+   ]
+  },
+  {
+   "dish": "doubles",
+   "fingerprint": "e87a7b5da8f946b1af385bfa755aa39c358ccbb123ed87d798855c0aff6d3924",
+   "checked": "Bara dough (flour, yeast, turmeric, water; no egg or milk per several recipes), channa seasoning, chutneys and pepper sauce, and the frying oil.",
+   "findings": [
+    {"class": null, "want": null, "note": "Bara is deep-fried, yet the equipment:fryer rule did not match this dish while it did for festival and escovitch fish; the rule seems to miss fried breads named by their own ingredient."},
+    {"class": "fish", "want": "crossContact", "note": "Roti shops that sell doubles often fry saltfish accra or fish in the same kitchen oil; unsure how often the bara pot is shared, so asking for the stricter status."},
+    {"class": "shellfish", "want": "crossContact", "note": "Same frying-oil doubt as for fish: shrimp is a common fried item at Trinidadian shops, and no dedicated-fryer promise backs the bara."}
+   ]
+  },
+  {
+   "dish": "escovitch-fish",
+   "fingerprint": "067c778a362fe538ce13d2f06cef76f6c438b892ccf375af78117c5768962181",
+   "checked": "Flour dredge, frying oil and shared fryer, fish species used (snapper, kingfish, parrotfish all have scales), the vinegar pickle, and the festival or bammy side.",
+   "findings": [
+    {"class": "dairy", "want": "mayContain", "note": "Fried fish is classically served with festival, which carries milk in this catalogue's own record; crossContact understates a side that is on the plate."}
+   ]
+  },
+  {
+   "dish": "festival",
+   "fingerprint": "66b1d42d13000ca2d229755528e411e07e36872a4b505fe4bb8d2852459696da",
+   "checked": "Dough (flour, cornmeal, sugar, baking powder, milk or water, vanilla, butter), nutmeg (not a tree nut), egg in some recipes, and the shared fryer.",
+   "findings": []
+  },
+  {
+   "dish": "jamaican-beef-patty",
+   "fingerprint": "11a42ab7d00f7a130d632852b9992f160659e1f55e7d2155f3a2baad8e2cc79a",
+   "checked": "Commercial patty labels (most US shops reheat Golden Krust or Tower Isle's), crust fat, filling binders, and the coco bread it is often served in.",
+   "findings": [
+    {"class": "soy", "want": "contains", "note": "Golden Krust beef patties state 'Contains: wheat, soy' (goldenkrust.com); retailer panels list textured soy protein or soy sauce, and Tower Isle's lists soy too."}
+   ]
+  },
+  {
+   "dish": "jerk-chicken",
+   "fingerprint": "f7cfa48e57967803385672d9061003c3d3ba933d7b64fac27b1114f243ec2002",
+   "checked": "Bottled and house jerk pastes (Grace labels), grill or drum shared with jerk shrimp and fish, the rice-and-peas side, and the kosher claim.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Jerk shrimp is a common menu item cooked on the same jerk grill or drum; the record lists no shared equipment."},
+    {"class": "fish", "want": "crossContact", "note": "Jerk salmon or jerk fish often goes on that same grate, so a fish-allergic diner faces the same shared-surface exposure."},
+    {"class": "dairy", "want": "mayContain", "note": "The plate normally includes rice and peas, which this catalogue already marks dairy mayContain (butter or bouillon); the dairy-free claim ignores it."},
+    {"class": "pork", "want": "mayContain", "note": "That rice-and-peas side can be cooked with salt pork per its own record, which matters for the kosher claim on the plate."}
+   ]
+  },
+  {
+   "dish": "oxtail-stew",
+   "fingerprint": "32eae66eef08beac9581b0e0a73c8d7dc39caaf5762a542fb2c6c58de8b8a1f0",
+   "checked": "Browning, soy and Worcestershire, bouillon, flour or spinners, oyster sauce in Chinese-Jamaican versions, and wine or rum in the braise.",
+   "findings": [
+    {"class": "shellfish", "want": "mayContain", "note": "Some popular versions season the braise with oyster sauce (Ahead of Thyme 'Jamaican Oxtail', 3 tbsp), reflecting Chinese-Jamaican cooking."}
+   ]
+  },
+  {
+   "dish": "rice-and-peas",
+   "fingerprint": "78ce5979d92cbcf45be701b99dfd733e3624776f739f6b3e753140d90648538d",
+   "checked": "Coconut milk (not a tree nut), bouillon, butter, salt pork or pigtail, allspice, and whether any beef stock or seafood enters the pot.",
+   "findings": []
+  },
+  {
+   "dish": "steamed-callaloo",
+   "fingerprint": "5b80a01f69ea10568da2e03d15359a363d94968a123ad80f13cba3a0f7b66e99",
+   "checked": "Jamaican steamed greens with optional saltfish or butter, plus what a diner gets when a Trinidadian place lists plain 'callaloo'.",
+   "findings": [
+    {"class": null, "want": null, "note": "The alias and search term 'callaloo' also match Trinidad's callaloo soup of dasheen, okra, coconut milk, crab and salted pigtail (Food Network, Caribbean Pot)."},
+    {"class": "shellfish", "want": "mayContain", "note": "Through that alias, crab is a standard part of Trinidadian callaloo, so the shellfish-free claim cannot stand for the name as searched."},
+    {"class": "pork", "want": "mayContain", "note": "Salted pigtail goes into Trinidadian callaloo (caribbeanpot.com), and some Jamaican cooks start the greens with bacon or salt pork."},
+    {"class": "meat", "want": "mayContain", "note": "Follows from the pigtail and salt pork above; the halal and kosher claims should not pass this dish as named."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "oxtail-stew", "class": "dairy", "note": "Dairy contains rests only on the generic beef bouillon; the braise itself has no milk, so mayContain would describe it better (both still fail a dairy filter)."}
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "round": "a1",
+ "cuisine": "filipino",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "chicken-adobo",
+   "fingerprint": "d81bc514edbb61b26866322f7609f3488df68f3e679bc79a487e3272f01f0650",
+   "checked": "Braising liquid (soy, vinegar, oyster sauce, patis), searing fat, garlic rice side, and the fish and shellfish free claims.",
+   "findings": [
+    {"class": "shellfish", "want": "mayContain", "note": "Many cooks add oyster sauce to the soy-vinegar braise for body and sweetness (several recipes in a web search, e.g. RecipeTin Eats style versions); the shellfish_free claim does not hold for those kitchens."},
+    {"class": "fish", "want": "mayContain", "note": "Some kitchens season adobo with patis or swap part of the soy for fish sauce; a fish-sauce adobo turned up in the same search, so the absentChecked fish_sauce promise is too firm."}
+   ]
+  },
+  {
+   "dish": "halo-halo",
+   "fingerprint": "f59ff0d8416fdfecdd08fce66e84525e94a7620a23c2b79e4cd7a95ee34fdb19",
+   "checked": "Each layer (milks, flan, ube jam, ice cream, jellies, beans, cereal toppings) and the scoops shared with other ice cream flavours.",
+   "findings": [
+    {"class": "peanut", "want": "crossContact", "note": "Tree nut is flagged for shared ice cream scoops and dipping wells; the same scoops also serve peanut-butter and nut-crunch flavours, so peanut deserves the same flag."}
+   ]
+  },
+  {
+   "dish": "kare-kare",
+   "fingerprint": "bf9014832244c4b039b6757ddf44f2df70833f007fe8391bf287ae0c93e92267",
+   "checked": "Peanut sauce, toasted rice thickener, annatto, oxtail stock, bagoong side and any frying of the meat; looked for egg, sesame and tree nut.",
+   "findings": []
+  },
+  {
+   "dish": "lechon-kawali",
+   "fingerprint": "f534934ae53362d036ed9adf36c55f5f3d6d7b7dd62756716e2469216923db05",
+   "checked": "Boiling aromatics, the deep fryer, liver sauce, toyomansi and bagoong dips; found the bagoong-tomato dip belongs to bagnet, not this dish.",
+   "findings": []
+  },
+  {
+   "dish": "lumpia-shanghai",
+   "fingerprint": "18195dcb603ced05981f205264b0ce11561203e09c779be15c619f0419317562",
+   "checked": "Filling seasonings (sesame oil, oyster sauce, soy), the meat blend, wrapper, fryer and sweet chili dip.",
+   "findings": [
+    {"class": "sesame", "want": "mayContain", "note": "Sesame oil goes into the pork filling in Panlasang Pinoy, Food Network and Pepper.ph recipes, so the sesame_free claim is unsafe for a fair share of kitchens."},
+    {"class": "poultry", "want": "mayContain", "note": "Some kitchens roll lumpia with ground chicken or a pork-chicken mix; I am not sure how common this is, so I chose the stricter status."}
+   ]
+  },
+  {
+   "dish": "pancit-bihon",
+   "fingerprint": "41662a9e56426c5e8b48d3d24bef09c648374db297667a95c46a7113c056471f",
+   "checked": "Stir-fry sauce, stock base, Chinese sausage, fish balls, egg garnish and the wok; looked for alcohol and sesame.",
+   "findings": [
+    {"class": "alcohol", "want": "mayContain", "note": "Chinese sausage (lap cheong, cured with rice wine) is a usual add-in: Food Network, Salu-Salo and Casa Baluarte pancit bihon recipes all use it."}
+   ]
+  },
+  {
+   "dish": "sinigang",
+   "fingerprint": "2ecd3ac6ab089a65f690cec16b02329764225dd4c59640b428d39429e93f522a",
+   "checked": "Tamarind souring (fresh or packet mix), broth source, patis, vegetables; tested egg, tree nut and beef as absent.",
+   "findings": []
+  },
+  {
+   "dish": "sisig",
+   "fingerprint": "e3d5802be7fec0c874c4b22d6f91b530aadc910b63b806ed46b8029544db3707",
+   "checked": "Grilled or fried pork parts, liver, mayo and egg finish, seasoning sauces, and the sizzling plates and griddle.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Menus that sell pork sisig usually also sell squid or seafood sisig on the same griddle and sizzling plates, and the pork is often charred on a grill shared with inihaw na pusit; shellfish_free overstates it."}
+   ]
+  },
+  {
+   "dish": "tapsilog",
+   "fingerprint": "ce012a89e244d38a3f157be5ae19f1cf4c4cf6a64e2bf53f1d7eed6b16b2efa7",
+   "checked": "Tapa cure, garlic fried rice fat, fried egg fat, the silog griddle shared with longganisa and tocino, and the halal claim.",
+   "findings": [
+    {"class": "shellfish", "want": "mayContain", "note": "Oyster sauce appears in tapa marinades (Kwok Lynwan's Philippine tapsilog uses it with soy and sugar), so shellfish_free is not safe."},
+    {"class": "dairy", "want": "mayContain", "note": "Some brunch kitchens fry the egg or the garlic rice in butter or margarine instead of oil."},
+    {"class": "pork", "want": "crossContact", "note": "Silog menus cook tapa, longganisa and tocino side by side on one griddle or pan, so pork touches the beef and the rice."},
+    {"class": null, "want": null, "note": "The halal claim cannot stand: typical US restaurant beef is not halal-slaughtered and the shared silog griddle carries pork."}
+   ]
+  },
+  {
+   "dish": "turon",
+   "fingerprint": "332a5bcba1fecd8c850bf13f8591e70f54708e837a533607448890dd96a0ccbb",
+   "checked": "Wrapper, caramel, fryer partners (lumpia, fried chicken, beef lumpia), à la mode ice cream, and the vegetarian, halal and kosher claims.",
+   "findings": [
+    {"class": "soy", "want": "crossContact", "note": "The fryer also cooks pork lumpia seasoned with soy sauce, so soy_free should not pass a soy allergy filter."},
+    {"class": "poultry", "want": "crossContact", "note": "Filipino restaurant fryers commonly fry chicken too, the same oil that turon goes into."},
+    {"class": "beef", "want": "crossContact", "note": "Beef lumpia is a common variant cooked in the same fryer, matching the pork entry already listed."},
+    {"class": null, "want": null, "note": "Halal and kosher claims, and arguably vegetarian, fail when turon shares fry oil with pork lumpia and lechon kawali; observant diners treat shared oil as disqualifying."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "kare-kare", "class": "dairy", "note": "Dairy comes only from a commercial beef base; kare-kare is normally built on the liquid from simmering the oxtail itself."},
+  {"dish": "sinigang", "class": "gluten", "note": "Gluten is contains only through vegetable bouillon; sinigang uses the rib broth, and the packet mix that carries wheat is already a sometimes item, so mayContain fits."},
+  {"dish": "sinigang", "class": "dairy", "note": "Milk shows up in the Knorr sinigang mix, not in fresh tamarind soup; a vegetable cube is not a standard part, so contains overstates it."},
+  {"dish": "sinigang", "class": "soy", "note": "Soy rests on the vegetable bouillon alone; the classic soup of ribs, tamarind and patis has none."},
+  {"dish": "sinigang", "class": "sesame", "note": "Sesame comes from a tonkotsu-style base; sinigang broth is simply boiled pork ribs and never takes sesame oil."},
+  {"dish": "turon", "class": "egg", "note": "The wrapper record says only some lumpia wrappers contain egg; common spring roll pastry is flour, water, salt and oil, so mayContain would fit."}
+ ]
+}

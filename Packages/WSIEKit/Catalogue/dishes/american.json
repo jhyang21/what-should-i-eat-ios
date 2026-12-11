@@ -47,21 +47,21 @@
     "salt",
     "black_pepper"
    ],
+   "sometimes": [
+    "egg",
+    "chili_crisp"
+   ],
    "mayContain": [
-    "dairy",
-    "sesame",
-    "animal_product"
+    "dairy"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -131,23 +131,28 @@
    "mayContain": [
     "gluten"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "peanut",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
-    "butter",
     "milk",
     "cream",
     "pancake_batter"
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -166,7 +171,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "butter",
+    "cashew"
+   ]
   },
   {
    "id": "buttermilk-pancakes",
@@ -216,17 +225,22 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "peanut",
+    "meat",
+    "pork",
+    "beef",
+    "poultry"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -245,7 +259,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cooking_spray"
+   ]
   },
   {
    "id": "french-toast",
@@ -293,16 +310,27 @@
     "vanilla_extract",
     "sugar"
    ],
+   "sometimes": [
+    "pecan",
+    "challah"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -371,6 +399,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -398,9 +427,9 @@
   },
   {
    "id": "breakfast-burrito",
-   "name": "Breakfast burrito",
+   "name": "Bacon breakfast burrito",
    "aliases": [
-    "bacon breakfast burrito"
+    "breakfast burrito"
    ],
    "cuisines": [
     "american",
@@ -445,18 +474,17 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [
-    {
-     "remove": "bacon",
-     "note": "Most places will leave out the bacon."
-    }
+   "crossContact": [
+    "shellfish",
+    "fish",
+    "beef"
    ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -475,7 +503,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cooking_spray"
+   ]
   },
   {
    "id": "bacon-egg-and-cheese",
@@ -523,19 +554,17 @@
     "butter"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [
-    {
-     "remove": "bacon",
-     "note": "Most places will leave out the bacon."
-    }
+   "crossContact": [
+    "tree_nut",
+    "fish"
    ],
+   "equipment": [
+    "bagel_counter"
+   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "nut_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "bacon egg and cheese",
@@ -553,7 +582,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cooking_spray"
+   ]
   },
   {
    "id": "spinach-cheese-omelette",
@@ -605,16 +637,23 @@
    "mayContain": [
     "gluten"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "meat",
+    "pork",
+    "beef",
+    "poultry"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -634,7 +673,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "cooking_spray"
+   ]
   },
   {
    "id": "home-fries",
@@ -683,11 +725,19 @@
     "black_pepper"
    ],
    "sometimes": [
-    "bacon_fat"
+    "bacon_fat",
+    "cooking_spray"
    ],
    "mayContain": [],
    "crossContact": [
-    "gluten"
+    "gluten",
+    "egg",
+    "peanut",
+    "beef",
+    "poultry"
+   ],
+   "equipment": [
+    "griddle"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -695,12 +745,9 @@
     "beef_flavoring"
    ],
    "claims": [
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "home fries",
@@ -762,20 +809,25 @@
     "salt"
    ],
    "sometimes": [
-    "beef_flavoring"
+    "beef_flavoring",
+    "bacon_fat",
+    "cooking_spray"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "peanut",
+    "poultry"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "hash browns",
@@ -836,16 +888,20 @@
     "cream_cheese"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "bagel_counter"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
-    "fish_free",
     "shellfish_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -915,21 +971,25 @@
     "blueberry",
     "granola",
     "honey",
-    "coconut",
-    "peanut_butter"
+    "coconut"
    ],
    "mayContain": [
     "soy"
    ],
    "crossContact": [],
+   "equipment": [
+    "blender"
+   ],
    "adaptable": [],
+   "sometimes": [
+    "peanut_butter"
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -949,6 +1009,13 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
+   },
+   "crossContactChecked": {
+    "blender": [
+     "gluten",
+     "peanut",
+     "soy"
+    ]
    }
   },
   {
@@ -998,10 +1065,14 @@
     "cinnamon",
     "salt"
    ],
+   "sometimes": [
+    "peanut_butter"
+   ],
    "mayContain": [
     "tree_nut"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1079,19 +1150,18 @@
     "salt"
    ],
    "mayContain": [
-    "dairy",
     "tree_nut",
-    "sesame",
-    "animal_product"
+    "sesame"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -1113,7 +1183,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "tamari",
+    "feta"
+   ]
   },
   {
    "id": "cheeseburger",
@@ -1165,14 +1239,17 @@
     "ketchup",
     "yellow_mustard",
     "burger_sauce",
-    "worcestershire",
     "butter",
     "vegetable_oil",
     "salt",
     "black_pepper"
    ],
+   "sometimes": [
+    "worcestershire"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1249,7 +1326,16 @@
    "mayContain": [
     "tree_nut"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "meat",
+    "pork",
+    "beef",
+    "poultry"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "worcestershire",
@@ -1331,19 +1417,20 @@
     "blue_cheese_dressing",
     "ranch_dressing"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
    "crossContact": [
-    "fish",
-    "shellfish"
+    "shellfish",
+    "sesame",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "sesame_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -1362,7 +1449,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut_oil",
+    "worcestershire"
+   ]
   },
   {
    "id": "grilled-cheese-tomato-soup",
@@ -1420,10 +1511,10 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -1446,7 +1537,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "gruyere",
+    "mayonnaise"
+   ]
   },
   {
    "id": "chicken-caesar-salad",
@@ -1494,12 +1589,18 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -1580,12 +1681,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1605,7 +1705,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sherry",
+    "chowder_base"
+   ]
   },
   {
    "id": "lobster-roll",
@@ -1661,12 +1765,20 @@
    "mayContain": [
     "sesame"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "fish",
+    "meat",
+    "pork",
+    "beef",
+    "poultry"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -1733,15 +1845,18 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -1762,7 +1877,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "worcestershire",
+    "soy_sauce"
+   ]
   },
   {
    "id": "philly-cheesesteak",
@@ -1815,10 +1934,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "worcestershire"
+   ],
    "claims": [
-    "egg_free",
     "fish_free",
     "shellfish_free",
     "nut_free",
@@ -1840,7 +1961,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "mayonnaise"
+   ]
   },
   {
    "id": "french-fries",
@@ -1886,20 +2010,23 @@
     "salt"
    ],
    "sometimes": [
-    "beef_flavoring"
+    "beef_flavoring",
+    "peanut_oil"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg",
+    "soy",
+    "poultry",
+    "pork"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "soy_free",
     "sesame_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -1931,6 +2058,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "afternoon": 0.9,
     "dinner": 0.5,
@@ -1970,16 +2098,19 @@
    "crossContact": [
     "gluten",
     "peanut",
-    "tree_nut"
+    "tree_nut",
+    "sesame"
+   ],
+   "equipment": [
+    "blender",
+    "scoop_well"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -2012,6 +2143,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.7,
     "afternoon": 1,
@@ -2045,6 +2177,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2090,6 +2223,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 1,
     "brunch": 0.7,
@@ -2123,6 +2257,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2168,6 +2303,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "brunch": 1,
     "breakfast": 0.4,
@@ -2198,6 +2334,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2284,15 +2421,19 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "peanut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "apple pie",
@@ -2361,15 +2502,20 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -2435,21 +2581,20 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "gluten",
     "fish",
     "shellfish",
-    "animal_product"
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -2469,7 +2614,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut_oil"
+   ]
   },
   {
    "id": "curly-fries",
@@ -2519,20 +2667,26 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "beef_flavoring"
+    "beef_flavoring",
+    "peanut_oil"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "soy"
+   ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
-    "soy_free",
     "sesame_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -2594,13 +2748,21 @@
     "maple_syrup",
     "strawberry",
     "blueberry",
-    "banana"
+    "banana",
+    "vanilla_extract"
    ],
-   "mayContain": [
-    "tree_nut"
-   ],
+   "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "granola"
+     ],
+     "ask": "leave_off",
+     "note": "Granola goes on top as a topping (Kafe Mera, Chicago); hold the granola, which can hold honey or butter."
+    }
+   ],
    "absentChecked": [
     "egg",
     "milk",
@@ -2613,15 +2775,10 @@
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -2640,7 +2797,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "granola"
+   ]
   },
   {
    "id": "green-smoothie",
@@ -2654,6 +2814,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 1,
     "brunch": 0.8,
@@ -2691,16 +2852,19 @@
    "mayContain": [
     "tree_nut"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "gluten",
+    "soy"
+   ],
+   "equipment": [
+    "blender"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -2717,6 +2881,592 @@
    },
    "imageKey": "dish/green-smoothie",
    "blurb": "Spinach and kale blended with banana, pineapple, mango and ginger",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "sometimes": [
+    "yogurt"
+   ]
+  },
+  {
+   "id": "green-juice",
+   "name": "Green juice",
+   "aliases": [
+    "cold-pressed green juice",
+    "kale juice"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "breakfast": 0.7,
+    "brunch": 0.6,
+    "lunch": 0.5,
+    "afternoon": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 0,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "kale",
+    "spinach",
+    "cucumber",
+    "celery",
+    "apple",
+    "lemon",
+    "ginger"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "green juice",
+    "alt": [
+     "juice bar",
+     "cold pressed juice"
+    ],
+    "fallback": "juice bar"
+   },
+   "imageKey": "dish/green-juice",
+   "blurb": "Kale, spinach, cucumber, celery, apple, lemon and ginger pressed into juice",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "fresh-orange-juice",
+   "name": "Fresh orange juice",
+   "aliases": [
+    "fresh squeezed orange juice",
+    "fresh oj"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "orange_juice"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "fresh orange juice",
+    "alt": [
+     "fresh squeezed juice"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/fresh-orange-juice",
+   "blurb": "Oranges squeezed to order",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "fresh-fruit-bowl",
+   "name": "Fresh fruit bowl",
+   "aliases": [
+    "fruit bowl",
+    "seasonal fruit"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.9,
+    "lunch": 0.3,
+    "afternoon": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 5,
+   "ingredients": [
+    "melon",
+    "grape",
+    "strawberry",
+    "pineapple",
+    "blueberry"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "honey"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fruit bowl",
+    "alt": [
+     "fruit cup",
+     "fresh fruit"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/fresh-fruit-bowl",
+   "blurb": "Cut melon, grapes, strawberries, pineapple and blueberries",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "peanut-butter-bagel",
+   "name": "Bagel with peanut butter",
+   "aliases": [
+    "peanut butter bagel"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "creamy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 5,
+   "ingredients": [
+    "bagel",
+    "peanut_butter"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "animal_product",
+    "egg",
+    "fish",
+    "tree_nut"
+   ],
+   "equipment": [
+    "bagel_counter"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "butter",
+    "honey"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "soy_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "bagel",
+    "alt": [
+     "bagel shop",
+     "peanut butter bagel"
+    ],
+    "fallback": "bagels"
+   },
+   "imageKey": "dish/peanut-butter-bagel",
+   "blurb": "A toasted plain bagel spread with peanut butter",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "half-grapefruit",
+   "name": "Half grapefruit",
+   "aliases": [
+    "grapefruit half",
+    "fresh grapefruit"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3
+   },
+   "popularity": 0.15,
+   "availability": 3,
+   "ingredients": [
+    "grapefruit"
+   ],
+   "sometimes": [
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "honey",
+    "butter"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grapefruit",
+    "alt": [
+     "half grapefruit"
+    ],
+    "fallback": "diner"
+   },
+   "imageKey": "dish/half-grapefruit",
+   "blurb": "Half a chilled grapefruit, cut into sections",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "waffle-fries",
+   "name": "Waffle fries",
+   "aliases": [
+    "waffle potato fries",
+    "lattice fries"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "afternoon": 0.6,
+    "dinner": 0.7,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "potato",
+    "vegetable_oil",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "dairy",
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef",
+    "animal_product"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "beef_tallow",
+    "beef_flavoring",
+    "peanut_oil"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "waffle fries",
+    "alt": [
+     "waffle cut fries"
+    ],
+    "fallback": "fast food"
+   },
+   "imageKey": "dish/waffle-fries",
+   "blurb": "Lattice-cut potatoes fried crisp and salted",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "italian-ice",
+   "name": "Italian ice",
+   "aliases": [
+    "water ice",
+    "fruit ice"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.5,
+    "winter": 0.5
+   },
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "fruit_ice"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "italian ice",
+    "alt": [
+     "water ice"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/italian-ice",
+   "blurb": "Smooth shaved fruit ice in flavors like lemon and cherry",
    "review": {
     "status": "draft",
     "commit": null,

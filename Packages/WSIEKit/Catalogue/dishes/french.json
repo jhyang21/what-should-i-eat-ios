@@ -44,16 +44,17 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "peanut",
+    "sesame"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -119,15 +120,15 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "sesame"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -197,13 +198,16 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "kosher"
    ],
@@ -275,6 +279,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -350,10 +355,13 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -429,11 +437,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
@@ -453,7 +461,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "chicken_stock",
+    "worcestershire"
+   ]
   },
   {
    "id": "steak-frites",
@@ -503,23 +515,26 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "bearnaise"
+    "bearnaise",
+    "duck_fat",
+    "worcestershire",
+    "peanut_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "crossContactChecked": [
-    "fryer"
+   "crossContact": [
+    "shellfish",
+    "soy",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
    ],
    "adaptable": [],
    "absentChecked": [
     "beef_flavoring"
    ],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "steak frites",
@@ -588,22 +603,23 @@
    ],
    "sometimes": [
     "beef_tallow",
-    "mayonnaise"
+    "mayonnaise",
+    "peanut_oil",
+    "bacon"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "crossContactChecked": [
-    "fryer"
+   "crossContact": [
+    "fish",
+    "soy",
+    "poultry"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "beef_flavoring"
    ],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "moules frites",
@@ -675,20 +691,14 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "gluten_free",
-    "dairy_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -704,7 +714,14 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "white_wine",
+    "parmesan",
+    "baguette",
+    "pesto"
+   ],
+   "adaptable": []
   },
   {
    "id": "creme-brulee",
@@ -749,18 +766,20 @@
     "sugar",
     "vanilla_extract"
    ],
+   "sometimes": [
+    "almond",
+    "cookie"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -827,8 +846,10 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "peanut",
-    "soy"
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -836,7 +857,6 @@
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -855,7 +875,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "dark_chocolate"
+   ]
   }
  ]
 }

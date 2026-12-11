@@ -1,0 +1,161 @@
+{
+ "run": "p1",
+ "batch": "batch-31",
+ "dishes": [
+  {
+   "id": "soy-milk-and-youtiao",
+   "name": "Soy milk and fried cruller",
+   "aliases": [
+    "dou jiang and you tiao",
+    "soy milk and fried dough",
+    "youtiao"
+   ],
+   "cuisines": [
+    "Taiwanese"
+   ],
+   "description": "Warm sweet soy milk with a long crisp fried dough stick for dipping"
+  },
+  {
+   "id": "spaghetti-aglio-e-olio",
+   "name": "Spaghetti aglio e olio",
+   "aliases": [
+    "aglio e olio",
+    "garlic and oil pasta"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Spaghetti tossed in garlic, olive oil, chili flakes and parsley"
+  },
+  {
+   "id": "spaghetti-and-meatballs",
+   "name": "Spaghetti and meatballs",
+   "aliases": [
+    "spaghetti with meatballs"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Spaghetti and beef-and-pork meatballs in tomato sauce with grated cheese"
+  },
+  {
+   "id": "spaghetti-carbonara",
+   "name": "Spaghetti carbonara",
+   "aliases": [
+    "carbonara",
+    "pasta carbonara"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Spaghetti with crisp pancetta, egg, cheese and black pepper"
+  },
+  {
+   "id": "spam-musubi",
+   "name": "Spam musubi",
+   "aliases": [
+    "musubi"
+   ],
+   "cuisines": [
+    "Hawaiian"
+   ],
+   "description": "Grilled glazed Spam on pressed rice wrapped in seaweed"
+  },
+  {
+   "id": "spanakopita",
+   "name": "Spanakopita",
+   "aliases": [
+    "spinach pie",
+    "spinach and feta pie"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Flaky phyllo filled with spinach, feta and herbs"
+  },
+  {
+   "id": "spicy-garlic-edamame",
+   "name": "Spicy garlic edamame",
+   "aliases": [
+    "garlic edamame",
+    "spicy edamame"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Edamame in the pod tossed in a wok with garlic, chili, soy and sesame oil"
+  },
+  {
+   "id": "spicy-miso-ramen",
+   "name": "Spicy miso ramen",
+   "aliases": [
+    "miso ramen",
+    "spicy ramen"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Noodles in chili-spiked miso broth with ground pork, corn and egg"
+  },
+  {
+   "id": "spicy-tuna-roll",
+   "name": "Spicy tuna roll",
+   "aliases": [
+    "spicy tuna maki"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Chopped tuna in spicy mayo rolled in rice and seaweed"
+  },
+  {
+   "id": "spinach-cheese-omelette",
+   "name": "Spinach and cheese omelette",
+   "aliases": [
+    "spinach omelet"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Folded three-egg omelette with spinach and melted cheddar"
+  },
+  {
+   "id": "steak-frites",
+   "name": "Steak frites",
+   "aliases": [
+    "steak and fries",
+    "bistro steak"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Pan-seared steak with herb butter and a pile of crisp fries"
+  },
+  {
+   "id": "steamed-callaloo",
+   "name": "Steamed callaloo",
+   "aliases": [
+    "jamaican callaloo",
+    "callaloo"
+   ],
+   "cuisines": [
+    "Caribbean"
+   ],
+   "description": "Jamaican greens steamed with onion, tomato, thyme and Scotch bonnet"
+  }
+ ],
+ "inputs": {
+  "soy-milk-and-youtiao": "567964850880aa0dde487ee949bc0886afda3475c31a6aa90b16523f19ebc7e4",
+  "spaghetti-aglio-e-olio": "7a3794d173927f385ea2c5b2913a9c0f5c018f3ea768d983cee4270c48ee80c4",
+  "spaghetti-and-meatballs": "3863499e06b52aa9fcaeb0a2486ab0c9a90135ac91c88d75f90c6ccdef2a2047",
+  "spaghetti-carbonara": "83deb33d05a9356c5935c38fd67e4e2fb313a551cc29d41b3278e5b2509c4119",
+  "spam-musubi": "7a8759d8c2e65b1c19765f93a536df93df83b77afda76ba2245aed33917fcfa5",
+  "spanakopita": "c5d8de7995de89ca32ea5a9662a8d0868ad5bd65773a751bec22383caa86e763",
+  "spicy-garlic-edamame": "c0bbefe8577b7fafe79baa40cf4d6dd7685ad01872e840b357209ab9b6f4a7c0",
+  "spicy-miso-ramen": "c9000d3f3df2e264e1a26ceae77c4f02619cfa908002a4aa7d8669deb106915b",
+  "spicy-tuna-roll": "f700a70b773be56d3721dd3c1fb67f40a760edb0dc1f2d4c69606bc6c030616a",
+  "spinach-cheese-omelette": "1a339cacf8c6fd8f5c05cc1b7ff759100e73181a70c2d81fbdcd780bde51fef8",
+  "steak-frites": "d231d0dc049a5581eff0c031473ebb1bd3731ceaa70bf9e963bbc7cbafe3bc6c",
+  "steamed-callaloo": "bd119cedf459f5cc2de436babe2d9f6c83c67428e4297009e3158b1e90ed7e92"
+ }
+}

@@ -1,0 +1,147 @@
+{
+ "run": "p1",
+ "batch": "batch-35",
+ "dishes": [
+  {
+   "id": "vegetable-samosa",
+   "name": "Vegetable samosa",
+   "aliases": [
+    "samosa",
+    "samosas"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Crisp fried pastry filled with spiced potato and peas, with chutney"
+  },
+  {
+   "id": "vegetable-spring-rolls",
+   "name": "Vegetable spring rolls",
+   "aliases": [],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Thin crisp wrappers filled with cabbage, carrot and mushroom"
+  },
+  {
+   "id": "vegetable-tempura",
+   "name": "Vegetable tempura",
+   "aliases": [
+    "assorted vegetable tempura"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Sweet potato, broccoli and zucchini fried in light batter with dipping sauce"
+  },
+  {
+   "id": "veggie-burger",
+   "name": "Veggie burger",
+   "aliases": [
+    "veggie burgers"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Veggie patty with lettuce, tomato and mayo on a bun"
+  },
+  {
+   "id": "vietnamese-iced-coffee",
+   "name": "Vietnamese iced coffee",
+   "aliases": [
+    "ca phe sua da",
+    "Vietnamese coffee",
+    "iced condensed milk coffee"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Strong drip coffee sweetened with condensed milk over ice"
+  },
+  {
+   "id": "wonton-soup",
+   "name": "Wonton soup",
+   "aliases": [],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Pork and shrimp wontons in a light savory broth"
+  },
+  {
+   "id": "xiao-long-bao",
+   "name": "Soup dumplings (xiao long bao)",
+   "aliases": [
+    "xiao long bao",
+    "xlb",
+    "pork soup dumplings",
+    "soup dumplings"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Thin-skinned steamed dumplings holding pork and hot broth"
+  },
+  {
+   "id": "yachaejeon",
+   "name": "Vegetable pancake (yachaejeon)",
+   "aliases": [
+    "korean vegetable pancake",
+    "yachae buchimgae"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Pan-fried batter pancake with zucchini, carrot and onion and a soy dip"
+  },
+  {
+   "id": "yakitori",
+   "name": "Yakitori",
+   "aliases": [
+    "chicken skewers",
+    "grilled chicken skewers",
+    "negima"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Charcoal-grilled chicken and scallion skewers glazed in sweet soy tare"
+  },
+  {
+   "id": "yuca-con-mojo",
+   "name": "Yuca con mojo",
+   "aliases": [
+    "cassava with garlic sauce",
+    "yuca mojo"
+   ],
+   "cuisines": [
+    "Cuban"
+   ],
+   "description": "Boiled cassava tossed in warm garlic and sour orange sauce with onion"
+  },
+  {
+   "id": "yuca-frita",
+   "name": "Yuca frita con chicharrón",
+   "aliases": [
+    "fried yuca with pork",
+    "yuca con chicharron"
+   ],
+   "cuisines": [
+    "Salvadoran"
+   ],
+   "description": "Fried cassava with fried pork pieces, curtido and salsa"
+  }
+ ],
+ "inputs": {
+  "vegetable-samosa": "5d20f6b7f2f11107decc0934d101a76a08d227cb3a2a00f9b424312aa30003ba",
+  "vegetable-spring-rolls": "d9b4475e9814024f96a429db5ba5cf61159c992d8d43d1e3efc8a21c14ac5c44",
+  "vegetable-tempura": "3f83890f2e399077ea32bcac02d1ee7e438163075a070ae1ee6637609e2c5fde",
+  "veggie-burger": "f5be55cd4b8ba2e4db08e279e2747dcec9f3c97e7da13140d5aef3b970ea05f7",
+  "vietnamese-iced-coffee": "01413cc795fbd580212204525d621704cf56f7bc5abb2e6aa6200f211118023d",
+  "wonton-soup": "e4dc58ead42f26c4f171fde790d2d55ef94084516ac0d6f13c1f761125623242",
+  "xiao-long-bao": "97bd58e04d9da613866e1ffd41c18cd55f104aa289f682ceeee64826de771d8e",
+  "yachaejeon": "45fd7569fee4ed026bf90f8a05ddf5ded4e5e8a764dd972528b8f353a133ac28",
+  "yakitori": "b04014bab62ba7f868e9a9a488cd1ede0a6e79859f414969f964a8491ad8f977",
+  "yuca-con-mojo": "97b9542cc07f8472d55170e2f1fcf44490718d773ef5701514eec87b34c16c2f",
+  "yuca-frita": "8802d2d296cea0eb339337a16c0a17b196b5b343b4af8c6c174cd289d6d22a70"
+ }
+}

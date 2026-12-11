@@ -61,13 +61,18 @@
     "pine_nut"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "egg_free"
-   ],
+   "claims": [],
    "search": {
     "term": "galbi",
     "alt": [
@@ -139,12 +144,21 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "rice_wine",
+    "mirin"
+   ],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "nut_free"
    ],
    "search": {
@@ -220,17 +234,22 @@
    "sometimes": [
     "oyster_sauce",
     "fish_sauce",
-    "mirin"
+    "mirin",
+    "pine_nut"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "egg_free",
-    "nut_free"
-   ],
+   "claims": [],
    "search": {
     "term": "bulgogi",
     "alt": [
@@ -251,10 +270,11 @@
   },
   {
    "id": "bibimbap",
-   "name": "Bibimbap",
+   "name": "Beef bibimbap",
    "aliases": [
     "dolsot bibimbap",
-    "korean rice bowl"
+    "korean rice bowl",
+    "bibimbap"
    ],
    "cuisines": [
     "korean"
@@ -307,23 +327,17 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "mirin"
+    "mirin",
+    "kimchi"
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [
-    {
-     "remove": "beef",
-     "note": "Most places will leave out the beef."
-    }
-   ],
+   "equipment": [],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "fish_free",
-    "shellfish_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "bibimbap",
@@ -410,7 +424,13 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -491,6 +511,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -513,7 +534,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "rice_wine",
+    "beef_bouillon"
+   ]
   },
   {
    "id": "sundubu-jjigae",
@@ -577,8 +602,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "rice_wine",
+    "mirin"
+   ],
    "claims": [
     "nut_free"
    ],
@@ -598,7 +627,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ground_beef"
+   ]
   },
   {
    "id": "budae-jjigae",
@@ -644,7 +676,7 @@
    "ingredients": [
     "spam",
     "hot_dog",
-    "wheat_noodle",
+    "instant_ramyeon",
     "beef_bouillon",
     "kimchi",
     "tofu",
@@ -662,10 +694,10 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "nut_free"
    ],
    "search": {
@@ -684,7 +716,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "rice_wine",
+    "egg"
+   ]
   },
   {
    "id": "japchae",
@@ -740,23 +776,23 @@
     "egg"
    ],
    "sometimes": [
-    "mirin"
+    "mirin",
+    "pork",
+    "oyster_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [
-    {
-     "remove": "beef",
-     "note": "Most places will leave out the beef."
-    }
+   "crossContact": [
+    "fish",
+    "poultry"
    ],
+   "equipment": [
+    "wok"
+   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "fish_free",
-    "shellfish_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "japchae",
@@ -777,9 +813,10 @@
   },
   {
    "id": "kimchi-fried-rice",
-   "name": "Kimchi fried rice",
+   "name": "Kimchi fried rice with pork",
    "aliases": [
-    "kimchi bokkeumbap"
+    "kimchi bokkeumbap",
+    "kimchi fried rice"
    ],
    "cuisines": [
     "korean"
@@ -830,10 +867,18 @@
     "sugar"
    ],
    "sometimes": [
-    "butter"
+    "butter",
+    "mirin",
+    "spam"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -914,12 +959,15 @@
    ],
    "sometimes": [
     "naengmyeon_broth",
-    "fish_sauce"
+    "fish_sauce",
+    "chicken_stock",
+    "pork_bone_broth"
    ],
    "mayContain": [
     "alcohol"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "sesame_paste",
@@ -999,10 +1047,13 @@
    "sometimes": [
     "anchovy",
     "squid",
-    "mussel"
+    "mussel",
+    "spam",
+    "hot_dog"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "pork_bone_broth",
@@ -1019,8 +1070,7 @@
     "tare"
    ],
    "claims": [
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "korean ramen",
@@ -1096,10 +1146,12 @@
     "sesame_seed"
    ],
    "sometimes": [
-    "dried_shrimp"
+    "dried_shrimp",
+    "beef_bouillon"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1179,10 +1231,12 @@
     "salt"
    ],
    "sometimes": [
-    "imitation_crab"
+    "imitation_crab",
+    "beef"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1260,10 +1314,12 @@
     "vegetable_oil",
     "soy_sauce",
     "rice_vinegar",
-    "gochugaru"
+    "gochugaru",
+    "sesame_seed"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "milk",
@@ -1273,8 +1329,6 @@
     "butter"
    ],
    "claims": [
-    "dairy_free",
-    "fish_free",
     "nut_free",
     "halal"
    ],
@@ -1294,7 +1348,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "anchovy_broth"
+   ]
   },
   {
    "id": "yachaejeon",
@@ -1344,11 +1401,13 @@
     "vegetable_oil",
     "soy_sauce",
     "rice_vinegar",
-    "gochugaru"
+    "gochugaru",
+    "sesame_seed"
    ],
    "mayContain": [],
-   "crossContact": [
-    "shellfish"
+   "crossContact": [],
+   "equipment": [
+    "griddle"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -1359,12 +1418,8 @@
     "butter"
    ],
    "claims": [
-    "vegetarian",
-    "dairy_free",
-    "fish_free",
     "nut_free",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "search": {
     "term": "korean vegetable pancake",
@@ -1382,6 +1437,14 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
+   },
+   "sometimes": [
+    "anchovy_broth"
+   ],
+   "crossContactChecked": {
+    "griddle": [
+     "egg"
+    ]
    }
   },
   {
@@ -1444,13 +1507,18 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "fish",
+    "shellfish",
+    "poultry"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "fish_free",
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -1469,7 +1537,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "rice_wine"
+   ]
   },
   {
    "id": "korean-corn-dog",
@@ -1529,12 +1600,15 @@
     "soy"
    ],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "fish"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
     "nut_free"
    ],
    "search": {
@@ -1609,20 +1683,23 @@
     "sesame_seed",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "hotteok_mix",
+    "egg"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
-    "egg",
     "pancake_batter",
     "waffle_batter",
-    "butter",
     "vanilla_extract"
    ],
    "claims": [
     "vegetarian",
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "halal",
@@ -1644,6 +1721,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
+   },
+   "crossContactChecked": {
+    "griddle": [
+     "egg"
+    ]
    }
   },
   {
@@ -1694,17 +1776,18 @@
     "adzuki_bean",
     "sugar",
     "condensed_milk",
-    "tteok",
+    "injeolmi",
     "mochi",
     "ice_cream",
-    "strawberry",
-    "vanilla_extract"
+    "strawberry"
    ],
    "mayContain": [
-    "tree_nut",
-    "soy"
+    "tree_nut"
    ],
    "crossContact": [],
+   "equipment": [
+    "scoop_well"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1723,6 +1806,307 @@
    },
    "imageKey": "dish/patbingsu",
    "blurb": "Shaved milk ice with sweet red beans, rice cakes and condensed milk",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "sometimes": [
+    "peanut",
+    "vanilla_extract",
+    "misugaru"
+   ],
+   "crossContactChecked": {
+    "scoop_well": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   }
+  },
+  {
+   "id": "hobakjuk",
+   "name": "Hobakjuk (pumpkin porridge)",
+   "aliases": [
+    "hobak juk",
+    "korean pumpkin porridge",
+    "pumpkin juk"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.5,
+    "lunch": 0.7,
+    "afternoon": 0.4,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 0,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "autumn": 1.3,
+    "winter": 1.2,
+    "summer": 0.7
+   },
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "pumpkin",
+    "sweet_rice_flour",
+    "sugar",
+    "salt"
+   ],
+   "sometimes": [
+    "adzuki_bean",
+    "pine_nut"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [
+    "asian_chicken_stock",
+    "chinese_house_stock",
+    "chicken_stock",
+    "chicken"
+   ],
+   "search": {
+    "term": "korean porridge",
+    "alt": [
+     "hobakjuk",
+     "juk"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/hobakjuk",
+   "blurb": "Smooth sweet pumpkin porridge thickened with sweet rice flour",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "kongguksu",
+   "name": "Kongguksu (cold soy milk noodles)",
+   "aliases": [
+    "kong guksu",
+    "cold soybean noodle soup"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "main",
+   "format": "noodle_soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "creamy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "summer": 1.5,
+    "winter": 0.5
+   },
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "soybean",
+    "wheat_noodle",
+    "cucumber",
+    "sesame_seed",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_stock",
+    "chicken_bouillon",
+    "beef_stock",
+    "beef_bone_broth",
+    "pork_bone_broth",
+    "pork_stock",
+    "fish_stock",
+    "seafood_stock",
+    "shellfish_stock",
+    "anchovy_broth",
+    "dashi",
+    "vegetable_stock",
+    "vegetable_bouillon",
+    "beef_bouillon",
+    "tomato_bouillon",
+    "dashi_scratch",
+    "clam_juice",
+    "asian_chicken_stock",
+    "chinese_house_stock"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "kongguksu",
+    "alt": [
+     "kong guksu"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/kongguksu",
+   "blurb": "Wheat noodles in a chilled soup of ground soybeans, with cucumber",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "gamja-jeon",
+   "name": "Gamja jeon (potato pancake)",
+   "aliases": [
+    "korean potato pancake",
+    "gamjajeon"
+   ],
+   "cuisines": [
+    "korean"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.5,
+    "dinner": 0.8,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 3,
+   "ingredients": [
+    "potato",
+    "potato_starch",
+    "salt",
+    "vegetable_oil",
+    "soy_sauce",
+    "rice_vinegar"
+   ],
+   "sometimes": [
+    "onion",
+    "scallion"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "egg",
+    "animal_product"
+   ],
+   "equipment": [
+    "griddle"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "anchovy_broth",
+    "fish_sauce",
+    "egg",
+    "milk",
+    "buttermilk",
+    "butter",
+    "pancake_batter",
+    "waffle_batter"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "gamja jeon",
+    "alt": [
+     "potato pancake"
+    ],
+    "fallback": "korean"
+   },
+   "imageKey": "dish/gamja-jeon",
+   "blurb": "Grated potato pancake fried crisp, with a soy vinegar dip",
    "review": {
     "status": "draft",
     "commit": null,

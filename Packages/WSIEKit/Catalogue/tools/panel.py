@@ -3,10 +3,10 @@
 Usage (from the Catalogue folder):
     python -I tools/panel.py batches --run <id> --judges opus:anthropic,sonnet:anthropic [--size 12] [--note <text>]
     python -I tools/panel.py validate --run <id>      check every answer file; prints counts, never reasons
-    python -I tools/panel.py score --run <id>         score the answers against the catalogue; writes findings
+    python -I tools/panel.py score --run <id> [--rescore]  score the answers against the catalogue; writes findings
     python -I tools/panel.py sheet --seed <n> [--size 300] [--drafts] [--out <dir>]
     python -I tools/panel.py sheet-check <xlsx or csv>
-    python -I tools/panel.py --self-test
+    python -I tools/panel.py --self-test [--require-xlsx]   --require-xlsx: a missing openpyxl fails (CI passes it)
 
 Judges see only a dish's name, other names, cuisines and blurb, so stored answers stay valid after a fix to the dish's
 ingredients; score can run again after each fix. A change to what judges see sends the dish back to the judges.
@@ -15,7 +15,6 @@ ingredients; score can run again after each fix. A change to what judges see sen
 import csv
 import datetime
 import hashlib
-import inspect
 import json
 import os
 import random
@@ -66,45 +65,8 @@ def input_hash(d):
     return sha(json.dumps(judge_input(d), sort_keys=True, ensure_ascii=False))
 
 
-# ---------------------------------------------------------------- scoring (frozen per run by its scorer hash)
+# The scorer (AT_RISK, allergy_classes, tier, over_block) lives in dish_check, which pins its hash on approval.
 
-
-AT_RISK = ("absent", "crossContact")  # our statuses that pass some preset a judge's answer would fail
-
-
-def allergy_classes():
-    out = set()
-    for p in dc.PRESETS.values():
-        if p["allergy"]:
-            out |= set(p["excludes"]) | {c for pair in p.get("excludesTogether", []) for c in pair}
-    return out
-
-
-def tier(ours, answers, allergy):
-    """1: every judge says contains or some_kitchens. 2: a judge says contains. 3: a judge says shared_equipment on an
-    allergy class we call absent. 4: any other judge claim against us; listed, no finding. 0: no disagreement.
-    Tiers 1 to 3 open a finding. Only cells we let through some preset (AT_RISK) are scored."""
-    if ours not in AT_RISK:
-        return 0
-    heavy = [a in ("contains", "some_kitchens") for a in answers]
-    if all(heavy):
-        return 1
-    if "contains" in answers:
-        return 2
-    if ours == "absent" and allergy and "shared_equipment" in answers:
-        return 3
-    if any(heavy) or (ours == "absent" and "shared_equipment" in answers):
-        return 4
-    return 0
-
-
-def over_block(ours, answers):
-    """We say contains and every judge says absent: a note for the editor, never a finding."""
-    return ours == "contains" and all(a == "absent" for a in answers)
-
-
-def scorer_hash():
-    return sha("\n".join(inspect.getsource(f) for f in (tier, over_block, allergy_classes)) + repr(AT_RISK))
 
 # ---------------------------------------------------------------- batches
 
@@ -122,6 +84,15 @@ def catalogue():
     return {d["id"]: d for _, d in loaded}
 
 
+def needs_judges(d, led):
+    """Whether dish d goes to a new run: no run has a result for it, its judge input changed since the newest run
+    that does, or reviews/prompts.json lists a newer judge prompt whose re-judge scope covers it (the dishes a new
+    prompt sends back), or does not list that run's prompt."""
+    run = dc.newest_run(d["id"], led)
+    return (run is None or led["results"][(d["id"], run)]["input"] != input_hash(d)
+            or dc.prompt_problem(d, dc.fingerprint(d), run, led) is not None)
+
+
 def cmd_batches(run, judges, size, note):
     if not re.match(r"^[a-z0-9][a-z0-9-]*$", run):
         sys.exit("panel: a run id is lower-case letters, digits and hyphens")
@@ -132,7 +103,11 @@ def cmd_batches(run, judges, size, note):
     js = [dict(zip(("model", "vendor"), j.split(":", 1))) for j in judges.split(",")]
     if len(js) < 2 or any(len(j) != 2 or not all(j.values()) for j in js) or len({j["model"] for j in js}) < len(js):
         sys.exit("panel: --judges takes two or more distinct model:vendor pairs")
-    dishes = sorted(catalogue().values(), key=lambda d: d["id"])
+    cat = catalogue()  # refuses on a ledger fault too
+    led = dc.load_ledger(dc.REVIEWS, lambda ln: None)
+    dishes = [d for _, d in sorted(cat.items()) if needs_judges(d, led)]
+    if not dishes:
+        sys.exit("panel: every dish has a verdict from its newest run under a current judge prompt; nothing to judge")
     prompt = dc.render_prompt()
     os.makedirs(run_dir(run))
     with open(os.path.join(run_dir(run), "prompt.md"), "w", encoding="utf-8", newline="") as f:
@@ -143,7 +118,7 @@ def cmd_batches(run, judges, size, note):
             "run": run, "batch": name, "dishes": [judge_input(d) for d in dishes[k:k + size]],
             "inputs": {d["id"]: input_hash(d) for d in dishes[k:k + size]}})
     panel["runs"].append({"id": run, "date": datetime.date.today().isoformat(), "judges": js, "prompt": dc.prompt_sha(),
-                          "scorer": scorer_hash(), "note": note})
+                          "scorer": dc.scorer_sha(), "note": note})
     write_json(panel_path, panel)
     print(f"panel: run {run}: {len(dishes)} dishes in {-(-len(dishes) // size)} batches for {len(js)} judges")
     print(f"panel: each judge writes reviews/panel/{run}/answers/<model>/<batch>.json")
@@ -290,15 +265,20 @@ def cmd_validate(run, emit=print):
 # ---------------------------------------------------------------- score
 
 
+def next_finding_number(findings):
+    """The number after the highest F-<n> finding id."""
+    return 1 + max([int(f["id"][2:]) for f in findings if re.match(r"^F-\d+$", f["id"])] or [0])
+
+
 def score(run, rec, batches, answers, dishes, ledger):
     """Pure scoring. answers: model -> dish id -> classes. ledger: the findings.json data (findings appended in
     place). Returns (summary, results) where results map dish id -> result record or None (re-judge)."""
-    allergy = allergy_classes()
+    allergy = dc.allergy_classes()
     by_cell = {}
     for f in ledger["findings"]:
         if f["source"] == run:
             by_cell.setdefault((f["dish"], f["class"]), []).append(f)
-    next_id = 1 + max([int(f["id"][2:]) for f in ledger["findings"] if re.match(r"^F-\d+$", f["id"])] or [0])
+    next_id = next_finding_number(ledger["findings"])
     summary = {"cells": [], "overBlock": [], "rejudge": [], "missing": [], "newFindings": 0}
     results = {}
     for b in batches.values():
@@ -315,8 +295,8 @@ def score(run, rec, batches, answers, dishes, ledger):
             open_cells = 0
             for c in dc.CLASSES:
                 said = [answers[j["model"]][did][c]["answer"] for j in rec["judges"]]
-                t = tier(st[c], said, c in allergy)
-                if over_block(st[c], said):
+                t = dc.tier(st[c], said, c in allergy)
+                if dc.over_block(st[c], said):
                     summary["overBlock"].append({"dish": did, "class": c})
                 if not t:
                     continue
@@ -335,14 +315,17 @@ def score(run, rec, batches, answers, dishes, ledger):
                 if not any(f["status"] in ("closed", "held") for f in fs):
                     open_cells += 1
             results[did] = {"dish": did, "run": run, "input": ih, "fingerprint": dc.fingerprint(d),
-                            "result": "findings" if open_cells else "pass"}
+                            "scorer": dc.scorer_sha(), "result": "findings" if open_cells else "pass"}
     return summary, results
 
 
-def cmd_score(run):
+def cmd_score(run, rescore=False):
+    """Scores with the current scoring code and records its hash on every result. When that code changed since the
+    run's batches, --rescore is required: the run record keeps the scorer it froze, the results name the one used."""
     panel, rec, batches = load_run(run)
-    if rec["scorer"] != scorer_hash():
-        sys.exit("panel: the scoring code changed since this run's answers were requested; start a new run")
+    if rec["scorer"] != dc.scorer_sha() and not rescore:
+        sys.exit("panel: the scoring code changed since this run's answers were requested; pass --rescore to score "
+                 "with the current code (each result records it), or start a new run")
     if cmd_validate(run, emit=lambda ln: None):
         sys.exit("panel: refused; run validate and fix the faults first")
     answers = {}
@@ -355,7 +338,7 @@ def cmd_score(run):
     panel["results"] = [r for r in panel["results"] if not (r["run"] == run and r["dish"] in results)]
     panel["results"] += [r for _, r in sorted(results.items()) if r]
     panel["results"].sort(key=lambda r: (r["run"], r["dish"]))
-    write_json(os.path.join(run_dir(run), "score.json"), dict(summary, run=run, scorer=rec["scorer"]))
+    write_json(os.path.join(run_dir(run), "score.json"), dict(summary, run=run, scorer=dc.scorer_sha()))
     write_json(fpath, ledger)
     write_json(os.path.join(dc.REVIEWS, "panel.json"), panel)
     tiers = [sum(1 for x in summary["cells"] if x["tier"] == t) for t in (1, 2, 3, 4)]
@@ -374,18 +357,20 @@ SHEET_COLUMNS = ("cell", "dish", "other names", "description", "cuisines", "clas
 VERDICTS = ("absent", "some kitchens", "typically contains", "unsure")
 
 
-def sample_cells(dishes, ledger, results, drafts):
-    """Absent cells of dishes ready to ship: approved, or with a panel pass at their current facts. With drafts,
-    every dish without an open finding (for a trial sheet before approvals exist)."""
-    open_dishes = {f["dish"] for f in ledger["findings"] if f["status"] == "open"}
+def sample_cells(dishes, led, drafts):
+    """Absent cells of dishes ready to ship: approved, or passed at their current facts by their newest panel run
+    under a judge prompt that still covers them (led: the ledger as dish_check loads it). With drafts, every dish
+    without an open finding (for a trial sheet before approvals exist)."""
+    open_dishes = {f["dish"] for f in led["findings"] if f["status"] == "open"}
     cells = []
     for did, d in sorted(dishes.items()):
         if drafts:
             ready = did not in open_dishes
         else:
-            fp = dc.fingerprint(d)
-            ready = d["review"]["status"] == "approved" or any(
-                r["dish"] == did and r["result"] == "pass" and r["fingerprint"] == fp for r in results)
+            fp, run = dc.fingerprint(d), dc.newest_run(did, led)
+            res = led["results"].get((did, run))
+            ready = d["review"]["status"] == "approved" or bool(
+                res and res["result"] == "pass" and res["fingerprint"] == fp and not dc.prompt_problem(d, fp, run, led))
         if ready:
             st = dc.statuses(d, True)
             cells += [(did, c) for c in dc.CLASSES if st[c] == "absent"]
@@ -412,9 +397,7 @@ INSTRUCTIONS = [
 
 def cmd_sheet(seed, size, drafts, out):
     dishes = catalogue()
-    ledger = read_json(os.path.join(dc.REVIEWS, "findings.json"))
-    results = read_json(os.path.join(dc.REVIEWS, "panel.json"))["results"]
-    cells = sample_cells(dishes, ledger, results, drafts)
+    cells = sample_cells(dishes, dc.load_ledger(dc.REVIEWS, lambda ln: None), drafts)
     if len(cells) < size:
         sys.exit(f"sheet: {len(cells)} cells qualify, fewer than {size}; approve or panel-pass more dishes first")
     chosen = sorted(random.Random(seed).sample(cells, size))
@@ -493,7 +476,7 @@ def cmd_sheet_check(path):
 # ---------------------------------------------------------------- self-test
 
 
-def self_test():
+def self_test(require_xlsx=False):
     import contextlib
     import io
     import tempfile
@@ -506,12 +489,12 @@ def self_test():
              ("mayContain", ["contains", "contains"], True, 0), ("contains", ["absent", "absent"], True, 0),
              ("absent", ["absent", "absent"], True, 0)]
     for ours, said, allergy, want in table:
-        if tier(ours, said, allergy) != want:
-            failures.append(f"tier({ours}, {said}, allergy={allergy}) = {tier(ours, said, allergy)}, want {want}")
-    if not over_block("contains", ["absent", "absent"]) or over_block("contains", ["absent", "contains"]):
+        if dc.tier(ours, said, allergy) != want:
+            failures.append(f"tier({ours}, {said}, allergy={allergy}) = {dc.tier(ours, said, allergy)}, want {want}")
+    if not dc.over_block("contains", ["absent", "absent"]) or dc.over_block("contains", ["absent", "contains"]):
         failures.append("over_block")
-    if "gluten" not in allergy_classes() or "meat" in allergy_classes():
-        failures.append(f"allergy classes: {sorted(allergy_classes())}")
+    if "gluten" not in dc.allergy_classes() or "meat" in dc.allergy_classes():
+        failures.append(f"allergy classes: {sorted(dc.allergy_classes())}")
     # validation: varied answers pass, a template or an echo of the input fails, shape faults are caught
     names = ["Bean bowl", "Lamb stew", "Pad thai", "Fish tacos", "Miso soup", "Caesar salad", "Pho", "Paella",
              "Falafel wrap", "Shakshuka", "Ramen", "Gumbo"]
@@ -572,6 +555,20 @@ def self_test():
     d = json.loads(json.dumps(dc.GOOD))
     rec = {"id": "r1", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}]}
     batches = {"batch-01": {"run": "r1", "batch": "batch-01", "dishes": [judge_input(d)], "inputs": {d["id"]: input_hash(d)}}}
+    # which dishes a new run batches: none judged, input changed, or a newer prompt's scope covers the dish
+    fp = dc.fingerprint(d)
+
+    def led(input_=None, prompts=(dc.prompt_sha(),), rejudge=({"kind": "all"},), results=True):
+        return {"runs": {"r1": {"id": "r1", "prompt": prompts[0]}}, "reviews": {}, "findings": [],
+                "results": {(d["id"], "r1"): {"input": input_ or input_hash(d), "fingerprint": fp, "result": "pass"}}
+                if results else {},
+                "prompts": [{"id": f"j{n}", "sha256": h, "rejudge": list(rejudge)} for n, h in enumerate(prompts)]}
+    for want, ledger_ in ((True, led(results=False)), (False, led()), (True, led(input_="0" * 64)),
+                          (True, led(prompts=("1" * 64, dc.prompt_sha()))),
+                          (False, led(prompts=("1" * 64, dc.prompt_sha()), rejudge=({"kind": "dishes", "dishes": ["x"]},))),
+                          (True, dict(led(), prompts=[]))):  # the run's prompt is not listed
+        if needs_judges(d, ledger_) != want:
+            failures.append(f"needs_judges: want {want} for {ledger_}")
 
     def said(**kw):
         return {c: {"answer": kw.get(c, "absent")} for c in dc.CLASSES}
@@ -582,6 +579,8 @@ def self_test():
     tiers = {(x["class"], x["tier"]) for x in summary["cells"]}
     if tiers != {("gluten", 2), ("egg", 4)} or len(ledger["findings"]) != 1 or results[d["id"]]["result"] != "findings":
         failures.append(f"score: tiers {tiers}, findings {ledger['findings']}, result {results}")
+    if results[d["id"]]["scorer"] != dc.scorer_sha():
+        failures.append("a result does not record the scorer that produced it")
     if summary["overBlock"] != [{"dish": d["id"], "class": c} for c in ("dairy", "animal_product")]:
         failures.append(f"over-block notes: {summary['overBlock']}")
     again = score("r1", rec, batches, ans, {d["id"]: d}, ledger)
@@ -598,10 +597,12 @@ def self_test():
         failures.append("a changed blurb does not send the dish back to the judges")
     # sample sheet: seeded, no ingredient facts, the size limit holds
     dishes = {d["id"]: d}
-    cells = sample_cells(dishes, {"findings": []}, [], True)
-    if not cells or sample_cells(dishes, {"findings": []}, [], False):
+    cells = sample_cells(dishes, led(results=False), True)
+    if not cells or sample_cells(dishes, led(results=False), False):
         failures.append("sample population: drafts must qualify only with --drafts")
-    if sample_cells(dishes, {"findings": [{"dish": d["id"], "status": "open"}]}, [], True):
+    if not sample_cells(dishes, led(), False) or sample_cells(dishes, led(prompts=("1" * 64, dc.prompt_sha())), False):
+        failures.append("sample population: a panel pass qualifies only while no newer judge prompt covers the dish")
+    if sample_cells(dishes, dict(led(results=False), findings=[{"dish": d["id"], "status": "open"}]), True):
         failures.append("sample population includes a dish with an open finding")
     if random.Random(7).sample(cells, 5) != random.Random(7).sample(cells, 5):
         failures.append("sample is not seeded")
@@ -620,13 +621,16 @@ def self_test():
                 paths = [os.path.join(tmp, name + ext) for ext in (".csv", ".xlsx")]
             except SystemExit:
                 paths = [os.path.join(tmp, name + ".csv")]
-                print("self-test: openpyxl missing; the xlsx sheet was not tested")
+                if require_xlsx:
+                    failures.append("openpyxl missing; --require-xlsx makes the xlsx sheet test required")
+                else:
+                    print("self-test: openpyxl missing; the xlsx sheet was not tested")
             for p in paths:
                 with contextlib.redirect_stdout(io.StringIO()):
                     rc = cmd_sheet_check(p)
                 if rc != (0 if name == "ok" else 1):
                     failures.append(f"sheet-check {os.path.basename(p)}: exit {rc}")
-    if dc.CHECKER_SCHEMA < 1 or len(scorer_hash()) != 64:
+    if dc.CHECKER_SCHEMA < 1 or len(dc.scorer_sha()) != 64:
         failures.append("scorer hash")
     for f in failures:
         print("FAIL", f)
@@ -642,13 +646,13 @@ def main(argv):
         return 2
     cmd = argv[0]
     if cmd == "--self-test":
-        return self_test()
+        return self_test("--require-xlsx" in argv)
     if cmd == "batches" and opt("--run") and opt("--judges"):
         return cmd_batches(opt("--run"), opt("--judges"), int(opt("--size", "12")), opt("--note", ""))
     if cmd == "validate" and opt("--run"):
         return cmd_validate(opt("--run"))
     if cmd == "score" and opt("--run"):
-        return cmd_score(opt("--run"))
+        return cmd_score(opt("--run"), "--rescore" in argv)
     if cmd == "sheet" and opt("--seed"):
         return cmd_sheet(int(opt("--seed")), int(opt("--size", "300")), "--drafts" in argv, opt("--out", SAMPLES))
     if cmd == "sheet-check" and len(argv) == 2:

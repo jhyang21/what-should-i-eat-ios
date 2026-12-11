@@ -50,7 +50,14 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -70,14 +77,12 @@
     "panel": null
    },
    "claims": [
-    "dairy_free",
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
+   ],
+   "sometimes": [
+    "rice_and_peas"
    ]
   },
   {
@@ -132,13 +137,13 @@
     "browning_sauce",
     "soy_sauce",
     "worcestershire",
-    "beef_bouillon",
     "wheat_flour",
     "vegetable_oil",
     "brown_sugar"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -159,10 +164,13 @@
    },
    "claims": [
     "egg_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
+   ],
+   "sometimes": [
+    "beef_bouillon",
+    "oyster_sauce"
    ]
   },
   {
@@ -217,12 +225,13 @@
     "potato",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "dairy",
-    "soy"
+   "sometimes": [
+    "chicken_bouillon",
+    "rice_and_peas"
    ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -247,8 +256,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ]
   },
   {
@@ -302,8 +310,14 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -324,13 +338,12 @@
     "panel": null
    },
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "nut_free",
-    "halal",
     "kosher"
+   ],
+   "sometimes": [
+    "festival"
    ]
   },
   {
@@ -384,7 +397,14 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "soy",
+    "shellfish",
+    "poultry",
+    "beef"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -405,15 +425,12 @@
     "panel": null
    },
    "claims": [
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
+   ],
+   "sometimes": [
+    "salt_pork",
+    "fried_dumpling"
    ]
   },
   {
@@ -461,7 +478,8 @@
     "egg",
     "turmeric",
     "ground_beef",
-    "breadcrumbs",
+    "textured_soy_protein",
+    "plain_breadcrumbs",
     "onion",
     "scallion",
     "scotch_bonnet",
@@ -470,10 +488,9 @@
     "garlic",
     "salt"
    ],
-   "mayContain": [
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -496,9 +513,10 @@
    "claims": [
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
+   ],
+   "sometimes": [
+    "lard"
    ]
   },
   {
@@ -556,7 +574,19 @@
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "fish",
+    "shellfish",
+    "animal_product",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -579,11 +609,6 @@
    "claims": [
     "vegetarian",
     "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -638,12 +663,16 @@
     "black_pepper"
    ],
    "sometimes": [
-    "chicken_bouillon"
+    "chicken_bouillon",
+    "salt_pork"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chorizo"
+   ],
    "search": {
     "term": "rice and peas",
     "alt": [
@@ -666,8 +695,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ]
   },
   {
@@ -722,7 +750,15 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -745,7 +781,6 @@
    },
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "kosher"
@@ -755,8 +790,7 @@
    "id": "steamed-callaloo",
    "name": "Steamed callaloo",
    "aliases": [
-    "jamaican callaloo",
-    "callaloo"
+    "jamaican callaloo"
    ],
    "cuisines": [
     "caribbean"
@@ -801,26 +835,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
-    "term": "callaloo",
+    "term": "jamaican callaloo",
     "alt": [
-     "jamaican callaloo",
      "steamed callaloo"
     ],
     "fallback": "caribbean"
@@ -833,7 +861,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "butter",
+    "salt_cod",
+    "salt_pork"
+   ]
   }
  ]
 }

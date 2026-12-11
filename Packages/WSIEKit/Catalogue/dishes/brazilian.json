@@ -51,12 +51,18 @@
     "chicken_bouillon"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "worcestershire"
+   ],
    "claims": [
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -136,18 +142,17 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "egg"
-   ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
+   "sometimes": [
+    "banana_milanesa"
+   ],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -222,11 +227,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "sesame_free",
@@ -249,7 +254,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "butter"
+   ]
   },
   {
    "id": "pao-de-queijo",
@@ -298,6 +306,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -370,19 +379,24 @@
     "cream_cheese",
     "butter",
     "onion",
-    "breadcrumbs",
+    "plain_breadcrumbs",
     "egg",
     "vegetable_oil"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
     "nut_free",
     "halal"
    ],
@@ -451,17 +465,19 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy",
     "fish",
-    "shellfish"
+    "shellfish",
+    "peanut",
+    "poultry"
    ],
+   "equipment": [],
    "adaptable": [],
+   "sometimes": [
+    "beef_bouillon"
+   ],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "sesame_free",
-    "nut_free",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "pastel",
@@ -521,13 +537,15 @@
     "condensed_milk",
     "cocoa_powder",
     "butter",
-    "chocolate_sprinkles",
-    "vanilla_extract"
+    "chocolate_sprinkles"
    ],
    "mayContain": [],
    "crossContact": [
     "peanut",
-    "tree_nut"
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -537,7 +555,6 @@
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -556,7 +573,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pistachio",
+    "vanilla_extract"
+   ]
   },
   {
    "id": "brazilian-lemonade",
@@ -569,6 +590,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.6,
     "afternoon": 0.9,
@@ -604,6 +626,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -644,6 +667,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "dinner": 0.8,
     "late": 0.7,
@@ -678,6 +702,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

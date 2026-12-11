@@ -60,15 +60,17 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "gluten"
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "tandoor"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal"
    ],
@@ -87,7 +89,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "asafoetida"
+   ]
   },
   {
    "id": "butter-chicken",
@@ -144,17 +149,22 @@
     "garam_masala",
     "chili_powder"
    ],
+   "sometimes": [
+    "tandoori_masala"
+   ],
    "mayContain": [],
    "crossContact": [
-    "gluten"
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "tandoor"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal"
    ],
@@ -241,13 +251,13 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal"
    ],
    "search": {
@@ -265,7 +275,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "mirchi_ka_salan"
+   ]
   },
   {
    "id": "lamb-rogan-josh",
@@ -328,10 +341,10 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -354,7 +367,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "asafoetida"
+   ]
   },
   {
    "id": "tandoori-chicken",
@@ -408,17 +424,22 @@
     "garam_masala",
     "chili_powder"
    ],
+   "sometimes": [
+    "tandoori_masala"
+   ],
    "mayContain": [],
    "crossContact": [
-    "gluten"
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "tandoor"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal"
    ],
@@ -496,6 +517,7 @@
     "gluten"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -581,6 +603,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -665,6 +688,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -750,6 +774,7 @@
     "gluten"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -834,15 +859,19 @@
    "mayContain": [
     "gluten"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "tandoor"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "egg_free",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -925,13 +954,16 @@
     "garam_masala",
     "chili_powder"
    ],
+   "sometimes": [
+    "asafoetida"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -1016,15 +1048,23 @@
     "chili_powder"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1101,16 +1141,17 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -1129,7 +1170,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sesame_oil"
+   ]
   },
   {
    "id": "idli-sambar",
@@ -1190,7 +1234,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "ghee"
+     ],
+     "ask": "kitchen_version",
+     "note": "US South Indian kitchens sell idli and sambar as vegan; ghee is added at the end.",
+     "sources": [
+      "Ananda, New York, NY: https://theanandanyc.com/menu: 'Idli in Sambar or Rasam bowl', 'Vegan and gluten-free.'",
+      "SPICE ROOM, Arvada, CO: https://denverspiceroom.com/south-indian-food/: 'Idli' with sambar, tagged Vegan"
+     ]
+    }
+   ],
    "absentChecked": [
     "butter",
     "cream",
@@ -1281,8 +1338,32 @@
     "sesame_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [
+    {
+     "remove": [
+      "ghee"
+     ],
+     "ask": "kitchen_version",
+     "note": "Vada is fried in oil; US South Indian kitchens list it as vegan.",
+     "sources": [
+      "Ananda, New York, NY: https://theanandanyc.com/menu: 'Medhu Vada', 'Vegan and gluten-free.'",
+      "SPICE ROOM, Arvada, CO: https://denverspiceroom.com/south-indian-food/: 'Medu Vada', tagged Vegan"
+     ]
+    }
+   ],
    "absentChecked": [
     "butter",
     "cream",
@@ -1291,10 +1372,6 @@
    ],
    "claims": [
     "vegetarian",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "halal",
     "kosher"
    ],
@@ -1374,14 +1451,19 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1456,6 +1538,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1542,14 +1625,21 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "egg",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1631,22 +1721,25 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "animal_product"
+    "egg",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
     "ghee",
     "butter",
     "cream",
-    "yogurt",
     "milk"
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1667,7 +1760,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "yogurt"
+   ]
   },
   {
    "id": "pani-puri",
@@ -1723,9 +1819,9 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
-    "ghee",
     "butter",
     "cream",
     "yogurt",
@@ -1733,8 +1829,6 @@
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -1759,7 +1853,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "ghee"
+   ]
   },
   {
    "id": "garlic-naan",
@@ -1804,14 +1901,16 @@
     "cilantro"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1876,6 +1975,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1956,6 +2056,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -1998,6 +2099,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.7,
     "afternoon": 0.7,
@@ -2033,14 +2135,19 @@
     "cardamom"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "gluten",
+    "peanut",
+    "soy"
+   ],
+   "equipment": [
+    "blender"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -2076,6 +2183,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 0.6,
     "afternoon": 1,
@@ -2116,6 +2224,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2127,7 +2236,8 @@
     "shellfish_free",
     "sesame_free",
     "halal",
-    "kosher"
+    "kosher",
+    "nut_free"
    ],
    "search": {
     "term": "masala chai",

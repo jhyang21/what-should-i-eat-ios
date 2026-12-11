@@ -67,13 +67,17 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock",
+    "chinese_house_stock"
+   ],
    "claims": [
     "egg_free",
     "shellfish_free",
-    "sesame_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "pho",
@@ -91,7 +95,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork_stock"
+   ]
   },
   {
    "id": "pho-ga",
@@ -157,6 +164,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -247,20 +255,34 @@
    ],
    "sometimes": [
     "fish_sauce",
-    "oyster_sauce"
+    "oyster_sauce",
+    "asian_chicken_stock",
+    "beef_bone_broth"
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "fish_sauce",
+      "oyster_sauce",
+      "asian_chicken_stock",
+      "beef_bone_broth"
+     ],
+     "ask": "kitchen_version",
+     "note": "US pho shops sell vegan pho on a vegetable broth, with no beef broth and no fish or oyster sauce.",
+     "sources": [
+      "Pho Skyline, Philadelphia, PA: https://phoskyline.com/menu: 'S1. Pho Chay (GF) Vegan Pho'",
+      "The Pho, Stockton, CA: https://thephostockton.com/c/vegan/: 'Vegan Pho / Pho Chay', '100% veggie broth'"
+     ]
+    }
+   ],
    "absentChecked": [
     "nuoc_cham",
-    "shrimp_paste",
-    "beef_bone_broth",
-    "chicken_stock",
-    "asian_chicken_stock"
+    "shrimp_paste"
    ],
    "claims": [
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -346,8 +368,13 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock",
+    "chinese_house_stock"
+   ],
    "claims": [
     "egg_free",
     "sesame_free"
@@ -413,7 +440,7 @@
    "popularity": 0.2,
    "availability": 2,
    "ingredients": [
-    "pork_bone_broth",
+    "pork_stock",
     "rice_vermicelli",
     "crab",
     "ground_pork",
@@ -434,9 +461,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [],
+   "claims": [
+    "sesame_free"
+   ],
    "search": {
     "term": "bun rieu",
     "alt": [
@@ -453,7 +483,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork_blood"
+   ]
   },
   {
    "id": "banh-mi-thit",
@@ -518,7 +551,12 @@
     "sesame_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -598,15 +636,37 @@
     "fish_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
+   "crossContact": [
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [
+    {
+     "remove": [
+      "fish_sauce",
+      "butter",
+      "mayonnaise"
+     ],
+     "ask": "kitchen_version",
+     "note": "US banh mi shops sell a vegetarian tofu banh mi, vegan with vegan mayo.",
+     "sources": [
+      "Pho Skyline, Philadelphia, PA: https://phoskyline.com/menu: 'H6. Banh Mi Dau Hu - Vegetarian Tofu Banh Mi | Optional : Vegan'",
+      "Lucy's Vietnamese, Ridgewood, Queens, NY: https://ridgewood.lucysvietnamese.com/product/lemongrass-tofu-banh-mi/83: 'Vegan option available with vegan mayo'"
+     ]
+    }
+   ],
    "absentChecked": [
     "nuoc_cham",
     "shrimp_paste",
     "pate"
    ],
    "claims": [
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -695,16 +755,21 @@
    ],
    "sometimes": [
     "oyster_sauce",
-    "sesame_oil"
+    "sesame_oil",
+    "egg_roll_wrapper",
+    "condensed_milk"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "egg_free"
-   ],
+   "claims": [],
    "search": {
     "term": "bun thit nuong",
     "alt": [
@@ -784,7 +849,13 @@
     "condensed_milk"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -863,12 +934,19 @@
     "oyster_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -942,15 +1020,24 @@
     "oyster_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer",
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [
     "nuoc_cham",
     "shrimp_paste"
    ],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -1024,12 +1111,15 @@
     "lime",
     "salt"
    ],
+   "sometimes": [
+    "egg"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -1103,16 +1193,14 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "shellfish_free",
-    "sesame_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "ca kho to",
@@ -1130,7 +1218,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pork_belly",
+    "soy_sauce"
+   ]
   },
   {
    "id": "banh-xeo",
@@ -1184,13 +1276,13 @@
     "cilantro",
     "nuoc_cham"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
-    "egg",
     "pancake_batter",
     "waffle_batter",
     "milk",
@@ -1199,7 +1291,6 @@
    ],
    "claims": [
     "dairy_free",
-    "egg_free",
     "soy_free",
     "sesame_free"
    ],
@@ -1219,6 +1310,15 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
+   },
+   "sometimes": [
+    "egg",
+    "beer"
+   ],
+   "crossContactChecked": {
+    "griddle": [
+     "egg"
+    ]
    }
   },
   {
@@ -1277,6 +1377,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1358,15 +1459,15 @@
     "nuoc_cham"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "crossContactChecked": [
-    "fryer"
+   "crossContact": [
+    "dairy",
+    "poultry",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "soy_free",
     "sesame_free"
    ],
    "search": {
@@ -1385,7 +1486,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "soy_sauce"
+   ]
   },
   {
    "id": "fish-sauce-wings",
@@ -1435,20 +1539,21 @@
     "chili_pepper",
     "cilantro"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
    "crossContact": [
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "egg",
+    "dairy",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -1468,7 +1573,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "soy_sauce"
+   ]
   },
   {
    "id": "vietnamese-iced-coffee",
@@ -1483,6 +1591,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 0.6,
     "brunch": 0.5,
@@ -1518,6 +1627,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1529,7 +1639,8 @@
     "shellfish_free",
     "sesame_free",
     "halal",
-    "kosher"
+    "kosher",
+    "nut_free"
    ],
    "search": {
     "term": "vietnamese iced coffee",
@@ -1602,15 +1713,14 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
    ],
    "claims": [
     "vegetarian",
-    "vegan",
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -1636,7 +1746,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "condensed_milk"
+   ]
   },
   {
    "id": "banh-flan",
@@ -1681,11 +1794,14 @@
     "egg",
     "condensed_milk",
     "milk",
-    "sugar",
+    "sugar"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1707,6 +1823,89 @@
    },
    "imageKey": "dish/banh-flan",
    "blurb": "Silky egg and milk custard under a layer of dark caramel",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "che-chuoi",
+   "name": "Chè chuối",
+   "aliases": [
+    "che chuoi",
+    "vietnamese banana tapioca dessert"
+   ],
+   "cuisines": [
+    "vietnamese"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "banana",
+    "tapioca_pearl",
+    "coconut_milk",
+    "sugar",
+    "salt",
+    "peanut",
+    "sesame_seed"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "che chuoi",
+    "alt": [
+     "che",
+     "vietnamese dessert"
+    ],
+    "fallback": "vietnamese dessert"
+   },
+   "imageKey": "dish/che-chuoi",
+   "blurb": "Warm banana and tapioca pearls in coconut milk with peanuts",
    "review": {
     "status": "draft",
     "commit": null,

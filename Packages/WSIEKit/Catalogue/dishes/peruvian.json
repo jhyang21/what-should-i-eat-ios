@@ -54,16 +54,18 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "egg",
+    "sesame",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "wok"
    ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "egg_free",
-    "sesame_free",
-    "nut_free"
-   ],
+   "claims": [],
    "search": {
     "term": "lomo saltado",
     "alt": [
@@ -132,16 +134,21 @@
     "tomato",
     "aji_verde"
    ],
+   "sometimes": [
+    "worcestershire"
+   ],
    "mayContain": [],
    "crossContact": [
-    "fish",
-    "shellfish"
+    "shellfish",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "peruvian chicken",
@@ -213,6 +220,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -298,6 +306,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -321,7 +330,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "peanut"
+   ]
   },
   {
    "id": "anticuchos",
@@ -371,20 +383,23 @@
     "aji_amarillo_paste"
    ],
    "mayContain": [
-    "gluten",
-    "dairy",
     "egg",
     "soy",
     "alcohol"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "anticuchos",
@@ -401,7 +416,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "aji_de_huacatay"
+   ]
   },
   {
    "id": "papa-a-la-huancaina",
@@ -448,6 +466,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -525,13 +544,27 @@
     "clove",
     "orange"
    ],
+   "sometimes": [
+    "pisco",
+    "beer"
+   ],
    "mayContain": [
     "egg",
     "animal_product"
    ],
    "crossContact": [
+    "dairy",
+    "peanut",
+    "soy",
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -539,11 +572,7 @@
    ],
    "claims": [
     "vegetarian",
-    "dairy_free",
-    "soy_free",
     "sesame_free",
-    "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -608,16 +637,18 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "peanut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -636,7 +667,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "walnut",
+    "margarine"
+   ]
   },
   {
    "id": "chicha-morada",
@@ -647,6 +682,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.6,
     "afternoon": 0.6,
@@ -685,6 +721,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -729,6 +766,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "afternoon": 0.3,
     "dinner": 0.8,
@@ -762,6 +800,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -785,6 +824,91 @@
    },
    "imageKey": "dish/pisco-sour",
    "blurb": "Pisco shaken with lime, syrup and egg white, topped with bitters",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "mazamorra-morada",
+   "name": "Mazamorra morada",
+   "aliases": [
+    "purple corn pudding",
+    "peruvian purple corn pudding"
+   ],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.5
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.05,
+   "availability": 1,
+   "ingredients": [
+    "purple_corn",
+    "pineapple",
+    "raisin",
+    "cinnamon",
+    "clove",
+    "sugar",
+    "cornstarch",
+    "lime"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "mazamorra morada",
+    "alt": [
+     "purple corn pudding"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/mazamorra-morada",
+   "blurb": "Spiced purple corn pudding with pineapple and dried fruit",
    "review": {
     "status": "draft",
     "commit": null,

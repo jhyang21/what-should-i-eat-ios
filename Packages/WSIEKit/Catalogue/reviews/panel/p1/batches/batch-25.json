@@ -1,0 +1,163 @@
+{
+ "run": "p1",
+ "batch": "batch-25",
+ "dishes": [
+  {
+   "id": "pancit-bihon",
+   "name": "Pancit bihon",
+   "aliases": [
+    "pancit",
+    "rice noodle pancit",
+    "bihon guisado"
+   ],
+   "cuisines": [
+    "Filipino"
+   ],
+   "description": "Stir-fried rice noodles with chicken, pork, shrimp and vegetables"
+  },
+  {
+   "id": "pani-puri",
+   "name": "Pani puri",
+   "aliases": [
+    "golgappa",
+    "puchka"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Hollow crisp shells filled with potato, chickpeas and tangy spiced water"
+  },
+  {
+   "id": "panna-cotta",
+   "name": "Panna cotta",
+   "aliases": [
+    "panna cotta with berries"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Chilled, wobbly vanilla cream set with gelatin, topped with berry sauce"
+  },
+  {
+   "id": "pao-de-queijo",
+   "name": "Pão de queijo",
+   "aliases": [
+    "Brazilian cheese bread"
+   ],
+   "cuisines": [
+    "Brazilian"
+   ],
+   "description": "Warm, chewy cheese rolls made with tapioca starch"
+  },
+  {
+   "id": "papa-a-la-huancaina",
+   "name": "Papa a la huancaína",
+   "aliases": [
+    "Papa a la huancaina"
+   ],
+   "cuisines": [
+    "Peruvian"
+   ],
+   "description": "Boiled potatoes under a cool, creamy cheese and yellow chili sauce"
+  },
+  {
+   "id": "papaya-salad",
+   "name": "Green papaya salad (som tam)",
+   "aliases": [
+    "som tam",
+    "som tum",
+    "papaya salad"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Shredded green papaya pounded with lime, chili, tomato, beans and peanuts"
+  },
+  {
+   "id": "pastel",
+   "name": "Pastel (fried pastry)",
+   "aliases": [
+    "Pastel de carne"
+   ],
+   "cuisines": [
+    "Brazilian"
+   ],
+   "description": "Crisp fried pastry filled with seasoned ground beef, olive and egg"
+  },
+  {
+   "id": "pastelitos-de-guayaba",
+   "name": "Pastelitos de guayaba",
+   "aliases": [
+    "guava pastry",
+    "guava and cheese pastelito"
+   ],
+   "cuisines": [
+    "Cuban"
+   ],
+   "description": "Flaky puff pastry filled with sweet guava paste and cream cheese"
+  },
+  {
+   "id": "pastitsio",
+   "name": "Pastitsio",
+   "aliases": [
+    "pastitsada",
+    "greek baked pasta"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Baked tube pasta with cinnamon beef sauce and a thick bechamel top"
+  },
+  {
+   "id": "patatas-bravas",
+   "name": "Patatas bravas",
+   "aliases": [
+    "bravas",
+    "spicy potatoes"
+   ],
+   "cuisines": [
+    "Spanish"
+   ],
+   "description": "Fried potato cubes with spicy tomato sauce and garlic aioli"
+  },
+  {
+   "id": "patbingsu",
+   "name": "Bingsu (shaved milk ice)",
+   "aliases": [
+    "bingsu",
+    "patbingsu",
+    "korean shaved ice",
+    "red bean bingsu"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Shaved milk ice with sweet red beans, rice cakes and condensed milk"
+  },
+  {
+   "id": "peach-cobbler",
+   "name": "Peach cobbler",
+   "aliases": [
+    "southern peach cobbler"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Baked spiced peaches under a buttery crust"
+  }
+ ],
+ "inputs": {
+  "pancit-bihon": "569fdf4660c4ae2ffb8136cb7eb18d1932e3d97233884e567c2f1554e7a6de53",
+  "pani-puri": "158bba49e4c1ff1a042743e25d5c04a6f1256696491ecc6e94adaa41f19150c6",
+  "panna-cotta": "00df7d2b5b381c451654a689d466123c002a0de0ed0d41b3be442b899edc5cb0",
+  "pao-de-queijo": "b42d202cc09b667a00bbcad64c5f9d893d5f63bf1b7ed695100800c7f162f213",
+  "papa-a-la-huancaina": "b9d07c832f2e000aae10068904b6977c2f06a9292ddd4f74996c0c2a2773834d",
+  "papaya-salad": "630c4426f267fe462bd3d47a3f16ed249cc7ec5b326d0b1c9751a54b980a72c5",
+  "pastel": "6529bb43f8836496335fca377d09bd5819920dd112e12e1e78d6ac817b9a2246",
+  "pastelitos-de-guayaba": "1a3b5f8d2544e2ebf08afad35cb27ed7df3beab05df61b1ccc627767c5d13acf",
+  "pastitsio": "af80ccde113a1714049d2c90684321e264700f26424a88e2a916805df74d433b",
+  "patatas-bravas": "c5b0b3d7c25b9e135222de655a5d19c8d4eb214704332fef60374376319a1569",
+  "patbingsu": "dfe7c73c73aefdbff7a3825a2d03349500acc49a4275d8cae579a929e89e1b0d",
+  "peach-cobbler": "f7bc5836785e2c9838d49a4dc44a487186f5264a806c38a9a3d0a129b7be8cf1"
+ }
+}

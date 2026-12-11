@@ -1,0 +1,165 @@
+{
+ "run": "p1",
+ "batch": "batch-03",
+ "dishes": [
+  {
+   "id": "banh-xeo",
+   "name": "Banh xeo (sizzling crepe)",
+   "aliases": [
+    "Vietnamese crepe",
+    "sizzling pancake"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Crisp turmeric rice crepe with shrimp, pork and sprouts, wrapped in lettuce"
+  },
+  {
+   "id": "bbq-ribs",
+   "name": "BBQ pork ribs",
+   "aliases": [
+    "barbecue ribs",
+    "smoked pork ribs",
+    "baby back ribs"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Smoked pork ribs with a spice rub and sticky barbecue glaze"
+  },
+  {
+   "id": "bean-and-cheese-burrito",
+   "name": "Bean and cheese burrito",
+   "aliases": [
+    "bean burrito",
+    "bean and cheese burritos"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Refried beans and melted cheese rolled in a flour tortilla with rice and salsa"
+  },
+  {
+   "id": "beef-and-broccoli",
+   "name": "Beef and broccoli",
+   "aliases": [
+    "broccoli beef"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Sliced beef and broccoli in a savory brown sauce"
+  },
+  {
+   "id": "beef-noodle-soup",
+   "name": "Taiwanese beef noodle soup",
+   "aliases": [
+    "niu rou mian",
+    "braised beef noodle soup"
+   ],
+   "cuisines": [
+    "Taiwanese"
+   ],
+   "description": "Braised beef shank and chewy noodles in a spiced beef broth with pickled greens"
+  },
+  {
+   "id": "beef-shawarma-plate",
+   "name": "Beef shawarma plate",
+   "aliases": [
+    "beef shawarma platter",
+    "shawarma plate"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Spiced shaved beef over rice with hummus, salad, pickles and pita"
+  },
+  {
+   "id": "beef-tibs",
+   "name": "Beef tibs",
+   "aliases": [
+    "Tibs",
+    "Siga tibs"
+   ],
+   "cuisines": [
+    "Ethiopian"
+   ],
+   "description": "Sauteed beef cubes with onion, jalapeno and rosemary in spiced butter, on injera"
+  },
+  {
+   "id": "beignets",
+   "name": "Beignets",
+   "aliases": [
+    "New Orleans beignets",
+    "beignets with powdered sugar"
+   ],
+   "cuisines": [
+    "Cajun & Creole"
+   ],
+   "description": "Square fried dough puffs buried in powdered sugar"
+  },
+  {
+   "id": "bibimbap",
+   "name": "Bibimbap",
+   "aliases": [
+    "dolsot bibimbap",
+    "korean rice bowl"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Rice topped with seasoned vegetables, beef and a fried egg, mixed with gochujang"
+  },
+  {
+   "id": "birria-tacos",
+   "name": "Birria tacos",
+   "aliases": [
+    "quesabirria",
+    "birria quesatacos",
+    "quesataco"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Chile-braised beef and melted cheese in crisped tortillas, with broth"
+  },
+  {
+   "id": "biscuits-and-gravy",
+   "name": "Biscuits and gravy",
+   "aliases": [
+    "country gravy biscuits",
+    "sausage gravy and biscuits"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Split buttermilk biscuits under peppery sausage gravy"
+  },
+  {
+   "id": "blackened-catfish",
+   "name": "Blackened catfish",
+   "aliases": [
+    "cajun blackened catfish",
+    "blackened catfish filet"
+   ],
+   "cuisines": [
+    "Cajun & Creole"
+   ],
+   "description": "Catfish fillet seared in a smoky spice crust with lemon butter"
+  }
+ ],
+ "inputs": {
+  "banh-xeo": "8d49928b35304d8879aed46a84462dd4f3d5c319fb304e5e05df9e0892dee65e",
+  "bbq-ribs": "391c38d56c8cef05e8d7733adbd5aa2c5b81ea78632237c9c88d0fe1d7032eeb",
+  "bean-and-cheese-burrito": "5edc72b8e460cdc31819cc0a28ff4670b734bfdb284092786767e51aa1b4eb34",
+  "beef-and-broccoli": "95e4b19893d29081913f408c864354d9d8c33a64f74d76bf298d9223d05fe4a0",
+  "beef-noodle-soup": "e8894e9fbd5e468ace91540225d39f8e37a9b3d4a47180df3ac54ae84ec19524",
+  "beef-shawarma-plate": "080574bb29b3ad82fbfab230d875312109377f3e957119e3ad1e07a42f6c51a4",
+  "beef-tibs": "388fcff5ee376cc8370fb856ea563cd72f047ee82328df9f6d01642d56a841bf",
+  "beignets": "56ad7a1dabd6f3794de97a55c673e65e8ba10a18882f969a90da36b8642d74e5",
+  "bibimbap": "99a31fa0dd0693b61877aa4a81838d4f953618fcdb9b197faa3a024be1053b51",
+  "birria-tacos": "68883cdbb860245909549f9df5e5c9129dc3d26166d1225b79e73494d73202f7",
+  "biscuits-and-gravy": "f255a726984b44ab8d61ace9fa90970ac71826022238be876e0db0af03c9695b",
+  "blackened-catfish": "7c0155878a6a3426d853aab233edb9a7de20b33e9b965c16d618d8bc86bf4362"
+ }
+}

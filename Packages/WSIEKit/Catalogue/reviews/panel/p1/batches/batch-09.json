@@ -1,0 +1,159 @@
+{
+ "run": "p1",
+ "batch": "batch-09",
+ "dishes": [
+  {
+   "id": "chole-bhature",
+   "name": "Chole bhature",
+   "aliases": [
+    "chhole bhature",
+    "chana bhatura"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Spiced chickpea curry with puffy fried bread"
+  },
+  {
+   "id": "churros",
+   "name": "Churros",
+   "aliases": [
+    "cinnamon churros"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Fried dough sticks rolled in cinnamon sugar, with a chocolate dip"
+  },
+  {
+   "id": "churros-con-chocolate",
+   "name": "Churros con chocolate",
+   "aliases": [
+    "chocolate churros",
+    "churros and chocolate"
+   ],
+   "cuisines": [
+    "Spanish"
+   ],
+   "description": "Fried dough sticks rolled in cinnamon sugar with thick chocolate to dip"
+  },
+  {
+   "id": "clam-chowder",
+   "name": "New England clam chowder",
+   "aliases": [
+    "chowder",
+    "clam chowda"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Creamy soup of clams, potato and bacon served with oyster crackers"
+  },
+  {
+   "id": "cold-brew",
+   "name": "Cold brew coffee",
+   "aliases": [
+    "iced cold brew"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Coffee steeped in cold water for hours and served over ice"
+  },
+  {
+   "id": "coleslaw",
+   "name": "Coleslaw",
+   "aliases": [
+    "slaw",
+    "creamy coleslaw"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Shredded cabbage and carrot in a tangy-sweet creamy dressing"
+  },
+  {
+   "id": "collard-greens",
+   "name": "Collard greens",
+   "aliases": [
+    "collards"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Collards simmered long with smoked ham hock until silky"
+  },
+  {
+   "id": "com-tam",
+   "name": "Broken rice with grilled pork chop (com tam)",
+   "aliases": [
+    "com tam suon",
+    "broken rice plate"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Broken rice with a grilled lemongrass pork chop, fried egg and pickles"
+  },
+  {
+   "id": "cornbread",
+   "name": "Cornbread",
+   "aliases": [
+    "skillet cornbread",
+    "corn bread"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Lightly sweet corn bread baked in a skillet and served with butter"
+  },
+  {
+   "id": "coxinha",
+   "name": "Coxinha",
+   "aliases": [],
+   "cuisines": [
+    "Brazilian"
+   ],
+   "description": "Teardrop fritter of shredded chicken and cream cheese in a crisp crust"
+  },
+  {
+   "id": "crab-rangoon",
+   "name": "Crab rangoon",
+   "aliases": [
+    "crab wontons",
+    "cream cheese wontons"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Fried wontons stuffed with cream cheese and crab"
+  },
+  {
+   "id": "crawfish-boil",
+   "name": "Crawfish boil",
+   "aliases": [
+    "crawfish boil platter",
+    "boiled crawfish",
+    "Cajun seafood boil"
+   ],
+   "cuisines": [
+    "Cajun & Creole"
+   ],
+   "description": "Spicy boiled crawfish with corn, potatoes and sausage, eaten by hand"
+  }
+ ],
+ "inputs": {
+  "chole-bhature": "b97b86180cc7c3f4ec2cbbd1a89dc8834f7901271313694a045e2808f5a6bbb0",
+  "churros": "9cf2cbfef891457c8407adcfcfef968179b4762ab3479239d5d13a5333953e85",
+  "churros-con-chocolate": "130016d7804e31a674be5e391b8feeb9e929af96dffa9e8c71839fa2ee14465b",
+  "clam-chowder": "30271b9b0078ede4769e372a0933a0b1ea62e3c9b4b0aaebd522c9ad43713e8b",
+  "cold-brew": "22f7431ce196864daa0f3eaa7ec2c26f39c3d1318759d3a887c34f81eac66215",
+  "coleslaw": "64985add96cfa3cc90613a8a78a71d51d6ba3ed57aa5e535a5009e3da686a3ca",
+  "collard-greens": "55b51d47e7f4b32b23be35fa90b14b791bc0921c13e34a48e827af605ed7c353",
+  "com-tam": "c0da824750b731140c52598e1611b4208cc25e944e950939627f160af3b25d60",
+  "cornbread": "ec943c488ae30e5db3097e2920adb8e54d0a0cd62ea5a9ee5d0f21dfb9799446",
+  "coxinha": "4b4b84c09b48882689bfb251ac3923df377327ee27ad2f5712f1c1946300504c",
+  "crab-rangoon": "f800043b25f9c0d8428ff1c30c08cc4fa7db9481a737f8554818d342b65fc837",
+  "crawfish-boil": "dd2565d45c271f6a0e1fbfa3eba8fc5fe7b9ec917b4e67cedc2f0fc3d95c5531"
+ }
+}

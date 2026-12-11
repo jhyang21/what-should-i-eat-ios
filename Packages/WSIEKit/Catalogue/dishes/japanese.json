@@ -51,11 +51,15 @@
     "fish_roe"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free"
    ],
    "search": {
@@ -129,12 +133,15 @@
     "soy"
    ],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "dairy"
+   ],
+   "equipment": [
+    "sushi_bar"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free",
     "halal",
     "kosher"
@@ -203,17 +210,17 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "sushi_bar"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -231,7 +238,11 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "soy_sauce",
+    "mirin"
+   ]
   },
   {
    "id": "sashimi-platter",
@@ -280,19 +291,21 @@
     "lemon"
    ],
    "sometimes": [
-    "shrimp"
+    "shrimp",
+    "soy_sauce",
+    "tamagoyaki"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "sashimi",
@@ -360,18 +373,19 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "animal_product"
+    "animal_product",
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "sushi_bar"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "vegan",
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
     "nut_free",
     "halal",
     "kosher"
@@ -392,7 +406,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "soy_sauce"
+   ]
   },
   {
    "id": "chirashi-bowl",
@@ -452,10 +469,14 @@
     "sesame_seed"
    ],
    "sometimes": [
-    "shrimp"
+    "shrimp",
+    "eel"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "sushi_bar"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -477,6 +498,14 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
+   },
+   "crossContactChecked": {
+    "sushi_bar": [
+     "dairy",
+     "egg",
+     "fish",
+     "shellfish"
+    ]
    }
   },
   {
@@ -537,10 +566,12 @@
    ],
    "sometimes": [
     "dashi_scratch",
-    "dried_scallop"
+    "dried_scallop",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -620,13 +651,15 @@
     "corn",
     "scallion",
     "ajitama",
-    "nori"
+    "nori",
+    "asian_chicken_stock"
    ],
    "sometimes": [
     "dried_scallop"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -702,10 +735,13 @@
     "scallion"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "crossContactChecked": [
-    "fryer"
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -782,14 +818,17 @@
    "crossContact": [
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "dairy",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "chicken katsu",
@@ -807,14 +846,17 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sake"
+   ]
   },
   {
    "id": "katsu-curry",
-   "name": "Katsu curry",
+   "name": "Chicken katsu curry",
    "aliases": [
-    "chicken katsu curry",
-    "japanese curry"
+    "japanese curry",
+    "katsu curry"
    ],
    "cuisines": [
     "japanese"
@@ -863,11 +905,12 @@
    "crossContact": [
     "shellfish"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "nut_free"
-   ],
+   "claims": [],
    "search": {
     "term": "katsu curry",
     "alt": [
@@ -884,7 +927,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sake"
+   ]
   },
   {
    "id": "chicken-teriyaki",
@@ -936,13 +982,20 @@
     "butter"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -1016,6 +1069,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1087,10 +1141,13 @@
     "daikon"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "crossContactChecked": [
-    "fryer"
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1164,8 +1221,13 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1244,13 +1306,10 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "nut_free"
    ],
    "search": {
@@ -1269,7 +1328,13 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sake",
+    "asian_chicken_stock",
+    "oyster_sauce",
+    "ponzu"
+   ]
   },
   {
    "id": "karaage",
@@ -1330,12 +1395,16 @@
     "fish",
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "dairy",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free",
     "kosher"
    ],
@@ -1403,14 +1472,21 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "nut_free",
     "kosher"
    ],
@@ -1486,7 +1562,15 @@
     "nori"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1562,12 +1646,19 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "egg",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "nut_free",
     "kosher"
    ],
@@ -1633,6 +1724,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1711,17 +1803,14 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
     "dairy_free",
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -1790,13 +1879,13 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
     "shellfish_free",
     "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -1814,7 +1903,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "sake"
+   ]
   },
   {
    "id": "salmon-onigiri",
@@ -1862,13 +1954,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "dairy_free",
     "egg_free",
-    "soy_free",
     "shellfish_free",
     "nut_free",
     "halal",
@@ -1890,7 +1981,10 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "soy_sauce"
+   ]
   },
   {
    "id": "matcha-latte",
@@ -1904,6 +1998,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 0.5,
     "brunch": 0.6,
@@ -1936,19 +2031,24 @@
     "simple_syrup"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "soy",
+    "gluten"
+   ],
+   "equipment": [
+    "steam_wand"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "nut_free",
     "halal",
-    "kosher"
+    "kosher",
+    "sesame_free"
    ],
    "search": {
     "term": "matcha latte",
@@ -2018,17 +2118,17 @@
     "vanilla_extract"
    ],
    "mayContain": [
-    "soy"
+    "gluten"
    ],
    "crossContact": [
     "peanut",
     "tree_nut"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "fish_free",
     "shellfish_free",
     "kosher"
@@ -2100,19 +2200,21 @@
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "egg",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "spicy garlic edamame",
@@ -2130,7 +2232,12 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   }
+   },
+   "sometimes": [
+    "mirin",
+    "oyster_sauce",
+    "butter"
+   ]
   },
   {
    "id": "hot-sake",
@@ -2144,6 +2251,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "dinner": 0.8,
     "late": 0.8
@@ -2175,6 +2283,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2187,7 +2296,8 @@
     "fish_free",
     "shellfish_free",
     "nut_free",
-    "kosher"
+    "kosher",
+    "sesame_free"
    ],
    "search": {
     "term": "hot sake",
@@ -2199,6 +2309,419 @@
    },
    "imageKey": "dish/hot-sake",
    "blurb": "Rice wine served warm in a small flask",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "umeboshi-onigiri",
+   "name": "Umeboshi onigiri",
+   "aliases": [
+    "ume onigiri",
+    "plum rice ball",
+    "pickled plum onigiri"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 0.6,
+    "lunch": 0.8,
+    "afternoon": 0.6,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 2,
+   "ingredients": [
+    "white_rice",
+    "umeboshi",
+    "nori",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "onigiri",
+    "alt": [
+     "umeboshi onigiri",
+     "rice ball"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/umeboshi-onigiri",
+   "blurb": "Hand-pressed rice triangle around a salty-sour pickled plum, wrapped in nori",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "cucumber-roll",
+   "name": "Cucumber roll",
+   "aliases": [
+    "kappa maki",
+    "kappa roll"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 5,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "nori",
+    "cucumber",
+    "sesame_seed"
+   ],
+   "sometimes": [
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "animal_product",
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "cucumber roll",
+    "alt": [
+     "kappa maki"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/cucumber-roll",
+   "blurb": "Crisp cucumber rolled in seasoned rice and seaweed",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "oshinko-roll",
+   "name": "Oshinko roll",
+   "aliases": [
+    "oshinko maki",
+    "pickled radish roll",
+    "takuan roll"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 4,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "nori",
+    "pickled_radish",
+    "sesame_seed"
+   ],
+   "sometimes": [
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "animal_product",
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "oshinko roll",
+    "alt": [
+     "oshinko maki"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/oshinko-roll",
+   "blurb": "Tangy yellow pickled radish rolled in seasoned rice and seaweed",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "daifuku",
+   "name": "Daifuku",
+   "aliases": [
+    "daifuku mochi",
+    "red bean mochi"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 3,
+   "ingredients": [
+    "sweet_rice_flour",
+    "sugar",
+    "potato_starch",
+    "anko"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "daifuku",
+    "alt": [
+     "mochi",
+     "japanese sweets"
+    ],
+    "fallback": "japanese dessert"
+   },
+   "imageKey": "dish/daifuku",
+   "blurb": "Soft, chewy rice cake filled with sweet red bean paste",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "mitarashi-dango",
+   "name": "Mitarashi dango",
+   "aliases": [
+    "mitarashi",
+    "dango"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "sweet_rice_flour",
+    "soy_sauce",
+    "mirin",
+    "sugar",
+    "potato_starch"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "mitarashi dango",
+    "alt": [
+     "dango"
+    ],
+    "fallback": "japanese dessert"
+   },
+   "imageKey": "dish/mitarashi-dango",
+   "blurb": "Grilled rice dumplings on a skewer in a sweet soy glaze",
    "review": {
     "status": "draft",
     "commit": null,

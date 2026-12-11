@@ -49,10 +49,14 @@
     "butter"
    ],
    "sometimes": [
-    "mayonnaise"
+    "mayonnaise",
+    "salami"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "alcohol"
+   ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -129,13 +133,13 @@
     "oregano",
     "bay_leaf",
     "white_wine",
-    "beef_bouillon",
     "olive",
     "caper",
     "olive_oil"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -157,10 +161,14 @@
    },
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
+   ],
+   "sometimes": [
+    "beef_bouillon",
+    "chicken_stock",
+    "worcestershire"
    ]
   },
   {
@@ -212,6 +220,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -294,10 +303,20 @@
     "olive_oil"
    ],
    "sometimes": [
-    "worcestershire"
+    "worcestershire",
+    "ground_pork",
+    "egg"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "shellfish",
+    "soy",
+    "poultry"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -318,10 +337,6 @@
     "panel": null
    },
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ]
@@ -373,7 +388,15 @@
     "gluten",
     "fish",
     "shellfish",
-    "animal_product"
+    "egg",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -396,14 +419,13 @@
    },
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
     "kosher"
+   ],
+   "sometimes": [
+    "butter"
    ]
   },
   {
@@ -454,9 +476,23 @@
     "gluten",
     "fish",
     "shellfish",
-    "animal_product"
+    "dairy",
+    "soy",
+    "poultry",
+    "beef"
    ],
-   "adaptable": [],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [
+    {
+     "remove": [
+      "mojo_dip"
+     ],
+     "ask": "leave_off",
+     "note": "The mojo dip comes on the side (Mojo Cuban Kitchen, Tucson; Soul de Cuba Cafe, New Haven); ask for it without. Mayo-ketchup (Mayo Ketchup, St. Louis) is a second dip; a vegan plate needs both left off, which one entry cannot ask, so mayonnaise stays a sometimes item."
+    }
+   ],
    "absentChecked": [],
    "search": {
     "term": "tostones",
@@ -476,15 +512,12 @@
     "panel": null
    },
    "claims": [
-    "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
+   ],
+   "sometimes": [
+    "mayonnaise",
+    "mojo_dip"
    ]
   },
   {
@@ -531,6 +564,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -609,7 +643,14 @@
     "lard"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -631,9 +672,7 @@
    },
    "claims": [
     "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "shellfish_free"
    ]
   },
   {
@@ -648,6 +687,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 1,
     "brunch": 0.6,
@@ -681,6 +721,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -727,6 +768,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "afternoon": 0.6,
     "dinner": 0.8,
@@ -763,6 +805,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -795,6 +838,162 @@
     "nut_free",
     "kosher"
    ]
+  },
+  {
+   "id": "daiquiri",
+   "name": "Daiquiri",
+   "aliases": [
+    "classic daiquiri",
+    "rum daiquiri"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": true,
+   "slots": {
+    "afternoon": 0.5,
+    "dinner": 0.8,
+    "late": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "rum",
+    "lime",
+    "simple_syrup"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "daiquiri",
+    "alt": [
+     "classic daiquiri"
+    ],
+    "fallback": "cocktail bars"
+   },
+   "imageKey": "dish/daiquiri",
+   "blurb": "White rum shaken with lime juice and sugar",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "cuba-libre",
+   "name": "Cuba libre",
+   "aliases": [
+    "rum and cola with lime"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": true,
+   "slots": {
+    "afternoon": 0.4,
+    "dinner": 0.7,
+    "late": 0.8
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "rum",
+    "cola",
+    "lime"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "cuba libre",
+    "alt": [
+     "rum and cola"
+    ],
+    "fallback": "bars"
+   },
+   "imageKey": "dish/cuba-libre",
+   "blurb": "Rum and cola over ice with fresh lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "equipment": []
   }
  ]
 }

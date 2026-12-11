@@ -1,0 +1,164 @@
+{
+ "run": "p1",
+ "batch": "batch-10",
+ "dishes": [
+  {
+   "id": "crawfish-etouffee",
+   "name": "Crawfish étouffée",
+   "aliases": [
+    "etouffee",
+    "crawfish etouffee"
+   ],
+   "cuisines": [
+    "Cajun & Creole"
+   ],
+   "description": "Crawfish tails smothered in a buttery roux gravy over rice"
+  },
+  {
+   "id": "creme-brulee",
+   "name": "Crème brûlée",
+   "aliases": [
+    "creme brulee",
+    "burnt cream"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Chilled vanilla custard under a crackling burnt sugar top"
+  },
+  {
+   "id": "crispy-whole-fish",
+   "name": "Crispy whole fish with chili sauce",
+   "aliases": [
+    "pla tod",
+    "thai fried whole fish",
+    "pla rad prik",
+    "fried red snapper"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Whole fried fish with crisp skin under a sweet, sour and spicy chili sauce"
+  },
+  {
+   "id": "croissant",
+   "name": "Butter croissant",
+   "aliases": [
+    "plain croissant",
+    "French croissant"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Flaky, buttery layered pastry baked golden"
+  },
+  {
+   "id": "croque-madame",
+   "name": "Croque madame",
+   "aliases": [
+    "croque madame sandwich"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Grilled ham and Gruyere sandwich with bechamel and a fried egg"
+  },
+  {
+   "id": "croquetas",
+   "name": "Croquetas de jamón",
+   "aliases": [
+    "ham croquettes",
+    "croquetas de jamon",
+    "jamon croquettes"
+   ],
+   "cuisines": [
+    "Spanish"
+   ],
+   "description": "Crisp fried bites with creamy bechamel and serrano ham inside"
+  },
+  {
+   "id": "crying-tiger",
+   "name": "Crying tiger steak",
+   "aliases": [
+    "suea rong hai",
+    "thai grilled steak",
+    "tiger cry beef"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Grilled sliced steak with a hot lime, fish sauce and toasted rice dipping sauce"
+  },
+  {
+   "id": "cuban-sandwich",
+   "name": "Cuban sandwich",
+   "aliases": [
+    "cubano"
+   ],
+   "cuisines": [
+    "Cuban"
+   ],
+   "description": "Roast pork, ham, Swiss, pickle and mustard on pressed Cuban bread"
+  },
+  {
+   "id": "curly-fries",
+   "name": "Curly fries",
+   "aliases": [
+    "seasoned curly fries"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Spiral-cut potatoes in a seasoned coating, fried crisp"
+  },
+  {
+   "id": "curry-goat",
+   "name": "Curry goat",
+   "aliases": [
+    "goat curry",
+    "curried goat"
+   ],
+   "cuisines": [
+    "Caribbean"
+   ],
+   "description": "Bone-in goat simmered with Jamaican curry powder, thyme and potato"
+  },
+  {
+   "id": "curtido",
+   "name": "Curtido",
+   "aliases": [
+    "salvadoran pickled cabbage",
+    "pickled cabbage"
+   ],
+   "cuisines": [
+    "Salvadoran"
+   ],
+   "description": "Lightly pickled cabbage, carrot and onion with oregano and vinegar"
+  },
+  {
+   "id": "dal-makhani",
+   "name": "Dal makhani",
+   "aliases": [
+    "black lentil dal"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Black lentils and kidney beans slow-cooked with butter and cream"
+  }
+ ],
+ "inputs": {
+  "crawfish-etouffee": "8c7008fa02aba763172de41086bd111b5e7fa544b4a9beedc7fe1c73ccaa2579",
+  "creme-brulee": "e551f0352759cef566a3b35cdb0aecaee44e2fcfbc5ff2a04493fd5939e4c71b",
+  "crispy-whole-fish": "8f5833cdf88b279cd3aab36f15e81c7d93e4e4bdbb9ba6f247f7e5a1ae78a3e5",
+  "croissant": "9ae3b9b36f93bcc8769c085b5da2470cbe69a57753d31a26516e6c1731ebcf42",
+  "croque-madame": "8488e76bde25665e3cd99bad43077ba6344f23f1cfafd6f101cff4bbedc634f2",
+  "croquetas": "b9cd01a929f9cbcd810e143bcee9372bc07db47d70f01be76bd5e095cde76fd2",
+  "crying-tiger": "0fe9f66cc57cc89dc520a19b32ae7a2da99b667b4b91490e92864a34c842d917",
+  "cuban-sandwich": "b990365d7e93daf71784b677e5a77e7a5000770bc8874ce31e22939529f2cfa4",
+  "curly-fries": "0b648a9251128636ef9da1e549b1af5b78c9505f07c9aeda22f4a6bc888c642f",
+  "curry-goat": "931e8633d02fcac9001dd14786f819a4d2b8e704c959b8f43ee1ee369547cafa",
+  "curtido": "73fabfca611edaac87fbfd8bfcb1d7de573494ba58c7bba7bcaf18faed9dbc03",
+  "dal-makhani": "27c8c3ab9174e727d940aad94817e261d093625bd906ceb32faad8ee12da3212"
+ }
+}
