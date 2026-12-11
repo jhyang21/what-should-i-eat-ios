@@ -669,9 +669,7 @@
    "crossContact": [
     "dairy"
    ],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "shrimp_paste"
@@ -752,9 +750,7 @@
     "meat",
     "pork"
    ],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"

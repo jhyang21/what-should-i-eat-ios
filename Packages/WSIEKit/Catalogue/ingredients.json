@@ -125,6 +125,7 @@
       "name": "Bao bun",
       "classes": ["gluten", "dairy", "animal_product"],
       "mayContain": ["soy"],
+      "equipment": ["steamer"],
       "notes": "Steamed buns; many doughs contain milk. Some frozen buns list soy flour in the bread improver (Lee Kum Kee, itsu) and some do not (Ichiban), so soy is a may-contain."
     },
     {"id": "bara", "name": "Bara", "classes": ["gluten"], "equipment": ["fryer"], "notes": "Turmeric yeast flatbread, deep-fried until puffed; the bread in doubles (Food52, Food Network)."},
@@ -208,6 +209,7 @@
       "name": "Beer batter",
       "classes": ["gluten", "egg", "alcohol", "animal_product"],
       "base": true,
+      "equipment": ["fryer"],
       "notes": "Many restaurant beer batters add egg."
     },
     {"id": "bell_pepper", "name": "Bell pepper", "classes": []},
@@ -262,7 +264,7 @@
       "classes": ["gluten", "dairy", "animal_product", "animal_rennet"],
       "notes": "Italian-style breadcrumbs often contain parmesan or Romano (animal rennet)."
     },
-    {"id": "breading_mix", "name": "Breading mix", "classes": ["gluten"], "base": true, "notes": "Seasoned flour dredge."},
+    {"id": "breading_mix", "name": "Breading mix", "classes": ["gluten"], "base": true, "equipment": ["fryer"], "notes": "Seasoned flour dredge."},
     {
       "id": "breakfast_sausage",
       "name": "Breakfast sausage",
@@ -418,7 +420,7 @@
       "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
     },
     {"id": "chicken_liver", "name": "Chicken liver", "classes": ["poultry", "animal_product"]},
-    {"id": "chicken_nugget", "name": "Chicken nugget", "classes": ["gluten", "egg", "soy", "poultry", "animal_product"]},
+    {"id": "chicken_nugget", "name": "Chicken nugget", "classes": ["gluten", "egg", "soy", "poultry", "animal_product"], "equipment": ["fryer"]},
     {
       "id": "chicken_stock",
       "name": "Chicken stock",
@@ -499,6 +501,7 @@
       "name": "Churro dough",
       "classes": ["gluten", "dairy", "egg", "animal_product"],
       "base": true,
+      "equipment": ["fryer"],
       "notes": "US churros are mostly choux-style, with butter and often milk."
     },
     {"id": "ciabatta", "name": "Ciabatta", "classes": ["gluten"]},
@@ -549,7 +552,7 @@
     {"id": "cream_cheese", "name": "Cream cheese", "classes": ["dairy", "animal_product"]},
     {"id": "crema", "name": "Crema", "classes": ["dairy", "animal_product"], "notes": "Mexican crema."},
     {"id": "creme_fraiche", "name": "Crème fraîche", "classes": ["dairy", "animal_product"]},
-    {"id": "crepe", "name": "Crêpe", "classes": ["gluten", "dairy", "egg", "animal_product"], "notes": "Crêpe batter: flour, milk, egg."},
+    {"id": "crepe", "name": "Crêpe", "classes": ["gluten", "dairy", "egg", "animal_product"], "equipment": ["griddle"], "notes": "Crêpe batter: flour, milk, egg."},
     {"id": "crispy_onion", "name": "Crispy onion", "classes": [], "equipment": ["fryer"], "notes": "Onion slices fried crisp in deep oil, as on mujaddara (America's Test Kitchen, Saveur). A floured coating is listed apart."},
     {"id": "croissant", "name": "Croissant", "classes": ["gluten", "dairy", "egg", "animal_product"], "mayContain": ["soy"], "notes": "Frozen bake-off doughs (Pillsbury) list soy lecithin."},
     {"id": "croutons", "name": "Croutons", "classes": ["gluten", "dairy", "animal_product"], "mayContain": ["soy"], "notes": "Bagged croutons often list soy: Fresh Gourmet Caesar (soy sauce solids), Fresh Gourmet Italian (hydrolyzed soy protein)."},
@@ -604,6 +607,7 @@
       "name": "Dosa batter",
       "classes": [],
       "base": true,
+      "equipment": ["griddle"],
       "notes": "Fermented rice and urad dal batter. List the pan fat (ghee or oil) on its own."
     },
     {
@@ -640,7 +644,7 @@
     },
     {"id": "egg", "name": "Egg", "classes": ["egg", "animal_product"]},
     {"id": "egg_noodle", "name": "Egg noodle", "classes": ["gluten", "egg", "animal_product"]},
-    {"id": "egg_roll_wrapper", "name": "Egg roll wrapper", "classes": ["gluten", "egg", "animal_product"], "base": true},
+    {"id": "egg_roll_wrapper", "name": "Egg roll wrapper", "classes": ["gluten", "egg", "animal_product"], "base": true, "equipment": ["fryer"]},
     {"id": "eggplant", "name": "Eggplant", "classes": []},
     {
       "id": "empanada_dough",
@@ -725,6 +729,7 @@
       "id": "french_fries",
       "name": "French fries",
       "classes": ["gluten"],
+      "equipment": ["fryer"],
       "notes": "Many restaurant fries are coated with wheat batter; some chains add beef flavor (see beef_tallow rule)."
     },
     {"id": "fresh_pasta", "name": "Fresh pasta", "classes": ["gluten", "egg", "animal_product"], "notes": "Fresh pasta is made with egg."},
@@ -1052,6 +1057,7 @@
       "name": "Lumpia wrapper",
       "classes": ["gluten", "egg", "animal_product"],
       "base": true,
+      "equipment": ["fryer"],
       "notes": "Wheat; some contain egg."
     },
     {"id": "macadamia", "name": "Macadamia", "classes": ["tree_nut"]},
@@ -1288,7 +1294,7 @@
       "base": true,
       "notes": "Contains shrimp paste; some include peanuts."
     },
-    {"id": "pancake_batter", "name": "Pancake batter", "classes": ["gluten", "dairy", "egg", "animal_product"], "mayContain": ["alcohol", "soy"], "base": true, "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Krusteaz professional mix lists soy flour, Bisquick mixes declare soy."},
+    {"id": "pancake_batter", "name": "Pancake batter", "classes": ["gluten", "dairy", "egg", "animal_product"], "mayContain": ["alcohol", "soy"], "base": true, "equipment": ["griddle"], "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Krusteaz professional mix lists soy flour, Bisquick mixes declare soy."},
     {"id": "pancetta", "name": "Pancetta", "classes": ["meat", "pork", "animal_product"]},
     {"id": "pancit_canton_noodle", "name": "Pancit canton noodles", "classes": ["gluten", "egg", "animal_product"]},
     {"id": "pandan", "name": "Pandan", "classes": []},
@@ -1316,6 +1322,7 @@
       "name": "Pastel dough",
       "classes": ["gluten", "alcohol"],
       "base": true,
+      "equipment": ["fryer"],
       "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell."
     },
     {"id": "pastrami", "name": "Pastrami", "classes": ["meat", "beef", "animal_product"]},
@@ -1718,6 +1725,7 @@
       "name": "Spring roll wrapper",
       "classes": ["gluten"],
       "base": true,
+      "equipment": ["fryer"],
       "notes": "Wheat wrappers for fried Chinese spring rolls."
     },
     {
@@ -1811,6 +1819,7 @@
       "name": "Tater tots",
       "classes": [],
       "mayContain": ["gluten", "dairy", "egg", "animal_product"],
+      "equipment": ["fryer"],
       "notes": "Shredded potato nuggets, fried; the common frozen brands list no wheat, but Great Value's bag says it may contain milk, eggs and wheat. A shared fryer goes in the dish's crossContact."
     },
     {"id": "teff_flour", "name": "Teff flour", "classes": []},
@@ -1820,6 +1829,7 @@
       "name": "Tempura batter",
       "classes": ["gluten", "egg", "animal_product"],
       "base": true,
+      "equipment": ["fryer"],
       "notes": "Wheat flour and egg."
     },
     {"id": "tenkasu", "name": "Tenkasu", "classes": ["gluten", "egg", "animal_product"], "notes": "Tempura bits."},
@@ -1856,7 +1866,7 @@
       "notes": "Fruit-and-vegetable sauce with soy; brands vary and some include fish or anchovy."
     },
     {"id": "toor_dal", "name": "Toor dal", "classes": [], "notes": "Split pigeon peas, the usual sambar dal."},
-    {"id": "tortilla_chips", "name": "Tortilla chips", "classes": [], "notes": "Often fried in shared oil; see README fryer rule."},
+    {"id": "tortilla_chips", "name": "Tortilla chips", "classes": [], "equipment": ["fryer"], "notes": "Restaurants often fry their own chips on site, in a fryer shared with breaded foods (Celiac.com, BIDMC Celiac Center)."},
     {"id": "tostada_shell", "name": "Tostada shell", "classes": []},
     {
       "id": "toum",
@@ -2004,6 +2014,7 @@
       "id": "youtiao",
       "name": "Youtiao (fried cruller)",
       "classes": ["gluten", "egg", "animal_product"],
+      "equipment": ["fryer"],
       "notes": "Fried cruller: wheat dough fried in oil. Many frozen and shop versions add egg."
     },
     {"id": "yuba", "name": "Yuba", "classes": ["soy"], "notes": "Tofu skin."},

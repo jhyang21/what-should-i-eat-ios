@@ -722,15 +722,15 @@
     "egg_roll_wrapper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy"
+   ],
    "equipment": [
     "grill"
    ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free"
-   ],
+   "claims": [],
    "search": {
     "term": "bun thit nuong",
     "alt": [
@@ -1418,9 +1418,7 @@
    "crossContact": [
     "dairy"
    ],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

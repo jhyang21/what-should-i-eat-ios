@@ -1048,9 +1048,7 @@
     "fish",
     "dairy"
    ],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -1129,9 +1127,7 @@
     "pork",
     "dairy"
    ],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "shaoxing_wine",
@@ -1631,9 +1627,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "equipment": [
-    "steamer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

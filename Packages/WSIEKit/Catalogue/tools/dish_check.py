@@ -70,7 +70,7 @@ VOCAB_SHAPES = {
         "rules": [{"id": str, "match": {"?cuisines": [str], "?courses": [str], "?formats": [str],
                                         "?ingredientsAny": [str], "?nameKeywords": [str], "?exceptions": [str]},
                    "require": [[str, ...], ...], "why": str}, ...],
-        "equipmentRules": [{"id": str, "?ingredientsAny": [str], "?nameKeywords": [str], "?exceptions": [str],
+        "equipmentRules": [{"id": str, "?nameKeywords": [str], "?exceptions": [str],
                             "shares": [str], "why": str}],
         "ingredientRules": [{"id": str, "why": str, "classes": [str, ...],
                              "census": {"classes": [str], "words": [str, ...]},
@@ -390,10 +390,10 @@ def rule_matches(m, d, names, ings, cuisines):
                                                     for n in names for k in m["nameKeywords"])))
 
 
-def equipment_matches(q, names, ings):
-    """An equipment rule matches on a name keyword (outside its exceptions) or on any of its ingredients."""
-    return bool(set(q.get("ingredientsAny", [])) & set(ings)) or any(
-        hits(n, k, q.get("exceptions", [])) for n in names for k in q.get("nameKeywords", []))
+def equipment_matches(q, names):
+    """An equipment rule matches on a name keyword outside its exceptions. Ingredients bring equipment through their
+    equipment fact (inherited_equipment), not through the rule."""
+    return any(hits(n, k, q.get("exceptions", [])) for n in names for k in q.get("nameKeywords", []))
 
 
 def inherited_equipment(d):
@@ -406,11 +406,11 @@ def inherited_equipment(d):
     return out
 
 
-def equipment_rules(d, names, ings):
+def equipment_rules(d, names):
     """The equipment rules a dish's approval rests on: those in its equipment field or inherited from an ingredient,
-    and those its names or ingredients hit (the cross-check)."""
+    and those its names hit (the cross-check)."""
     used = set(strings(d.get("equipment"))) | set(inherited_equipment(d))
-    return [q for q in EQUIPMENT if q["id"] in used or equipment_matches(q, names, ings)]
+    return [q for q in EQUIPMENT if q["id"] in used or equipment_matches(q, names)]
 
 
 def base_words(proteins, counter=None):
@@ -441,7 +441,7 @@ def fingerprint(d):
     facts = {"schema": CHECKER_SCHEMA, "dish": {k: v for k, v in d.items() if k != "review"},
              "ingredients": {i: INGS.get(i) for i in sorted(named)},
              "rules": [r for r in RULES if rule_matches(r["match"], d, names, ings, cus)],
-             "equipment": equipment_rules(d, names, ings),
+             "equipment": equipment_rules(d, names),
              "cuisineMayContain": {c: MAYC.get(c) for c in sorted(set(cus))}}
     return hashlib.sha256(json.dumps(facts, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
                           .encode("utf-8")).hexdigest()
@@ -761,8 +761,8 @@ def check_dish(d, cuisine, ship, err, ledger):
     # equipment rules (hidden-ingredients.json equipmentRules). A dish states the shared equipment it is cooked on in
     # equipment, or inherits it from an ingredient's equipment fact (bara -> fryer). It carries every class the rule
     # says that equipment shares (in its recipe or in crossContact), and states anything else it cooks in
-    # crossContact, or names the rule in crossContactChecked once a reviewer found nothing to add. Name keywords and
-    # ingredientsAny stay as a cross-check: a rule they hit must be among the dish's equipment.
+    # crossContact, or names the rule in crossContactChecked once a reviewer found nothing to add. Name keywords stay as
+    # a cross-check: a rule they hit must be among the dish's equipment.
     eq = d.get("equipment", [])
     if not str_list(eq) or len(set(eq)) != len(eq):
         err("equipment", "equipment must be a list of equipment rule ids without repeats")
@@ -783,8 +783,8 @@ def check_dish(d, cuisine, ship, err, ledger):
             err("cross-contact-checked", f"unknown equipment rule {x!r}")
     for q in EQUIPMENT:
         hit = q["id"] in used
-        if equipment_matches(q, names, ings) and not hit:
-            err(f"equipment:{q['id']}", f"the name or ingredients say {q['id']}; add {q['id']!r} to equipment "
+        if equipment_matches(q, names) and not hit:
+            err(f"equipment:{q['id']}", f"the name says {q['id']}; add {q['id']!r} to equipment "
                 f"({q['why']})")
         lack = [c for c in q["shares"] if st_full[c] == "absent"] if hit else []
         if lack:
@@ -1615,6 +1615,8 @@ GOOD = {
 # what a good fryer dish adds to crossContact: the fryer's shares that GOOD's own ingredients do not contain
 FRYER_SHARES = [c for c in next(q["shares"] for q in EQUIPMENT if q["id"] == "fryer")
                 if c not in classes_of(GOOD["ingredients"])]
+# a fried ingredient a kitchen buys already cooked, so it carries no equipment fact (fried_shallots)
+FRIED_NO_FACT = next(i for i in sorted(INGS) if i.startswith("fried_") and not INGS[i].get("equipment"))
 
 
 def _set(path, value):
@@ -1687,12 +1689,17 @@ BAD = [
     ("equipment:fryer", _set(["equipment"], ["fryer"])),
     ("equipment:fryer", lambda d: d["ingredients"].append("bara")),
     ("equipment:fryer", _set(["sometimes"], ["bara"])),
-    # the cross-check: a name keyword or a listed ingredient says the rule, so equipment must hold it, even when
-    # crossContact already holds every class the rule shares
+    ("equipment:fryer", _set(["ingredients"], ["brown_rice", "black_bean", "cheddar", "tempura_batter"])),
+    # the cross-check: a name keyword says the rule, so equipment must hold it, even when crossContact already
+    # holds every class the rule shares
     ("equipment:fryer", _set(["name"], "Fried veggie bowl")),
     ("equipment:fryer", _many(_set(["name"], "Fried veggie bowl"), _set(["crossContact"], FRYER_SHARES),
                               _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]))),
-    ("equipment:fryer", _set(["ingredients"], ["brown_rice", "black_bean", "cheddar", "tempura_batter"])),
+    # a fried ingredient that lacks the equipment fact (bought already cooked) brings no rule, but the fried name
+    # still does
+    ("equipment:fryer", _many(_set(["name"], f"{INGS[FRIED_NO_FACT]['name']} bowl"),
+                              lambda d: d["ingredients"].append(FRIED_NO_FACT), _set(["crossContact"], FRYER_SHARES),
+                              _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]))),
     ("equipment", _set(["equipment"], ["unicorn_oven"])),
     ("equipment", _set(["equipment"], ["fryer", "fryer"])),
     ("equipment", _set(["equipment"], "fryer")),
@@ -1706,7 +1713,7 @@ BAD = [
                               _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]))),
     ("cross-contact-checked", _set(["crossContactChecked"], ["griddle"])),
     # a check mark and a shared class in crossContact contradict each other
-    ("cross-contact-checked", _many(_set(["name"], "Fried test bowl"), _set(["equipment"], ["fryer"]),
+    ("cross-contact-checked", _many(_set(["name"], "Fried test bowl"),
                                     _set(["crossContactChecked"], ["fryer"]), _set(["crossContact"], ["fish"]),
                                     _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]),
                                     _set(["sometimes"], ["tempura_batter", "shrimp"]))),
@@ -1901,8 +1908,7 @@ GOOD_EXTRA = {
     "shared_fryer": _set(["crossContact"], ["shellfish", "pork", "meat"]),
     # fries: beef flavoring in sometimes accounts for itself, and its classes cover beef tallow (and the fryer's gluten)
     "fries": _many(_set(["name"], "Fries test bowl"), lambda d: d["ingredients"].append("french_fries"),
-                   _set(["sometimes"], ["beef_flavoring", "peanut_oil"]), _set(["crossContact"], ["egg", "fish", "shellfish"]),
-                   _set(["equipment"], ["fryer"])),
+                   _set(["sometimes"], ["beef_flavoring", "peanut_oil"]), _set(["crossContact"], ["egg", "fish", "shellfish"])),
     # sometimes brings the ingredient's classes and its own mayContain
     "sometimes_fold": _many(_set(["name"], "Stock test bowl"), _set(["sometimes"], ["chicken_stock"])),
     # soup: one stock in sometimes and the rest checked absent accounts for the whole group
@@ -1916,8 +1922,7 @@ GOOD_EXTRA = {
     "fryer_inherited": _many(lambda d: d["ingredients"].append("bara"),
                              _set(["crossContact"], [c for c in FRYER_SHARES if c != "gluten"])),
     # the recipe already carries every class the fryer shares, so a reviewer checks the rule instead
-    "fryer_checked": _many(_set(["name"], "Fried test bowl"), _set(["equipment"], ["fryer"]),
-                           _set(["crossContactChecked"], ["fryer"]),
+    "fryer_checked": _many(_set(["name"], "Fried test bowl"), _set(["crossContactChecked"], ["fryer"]),
                            _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]),
                            _set(["sometimes"], ["tempura_batter", "shrimp", "cod"])),
     "fryer_exception": _many(_set(["name"], "Stir fried veggie bowl"), _set(["crossContact"], ["fish", "shellfish"]),
@@ -1931,7 +1936,7 @@ GOOD_EXTRA = {
     # steak frites: the steak covers beef tallow and beef flavoring is checked absent
     "steak_frites": _many(_set(["name"], "Steak frites test plate"), _set(["ingredients"], ["steak", "french_fries", "cheddar"]),
                           _set(["proteins"], ["beef"]), _set(["absentChecked"], ["beef_flavoring", "worcestershire", "peanut_oil"]),
-                          _set(["crossContact"], ["egg", "fish", "shellfish"]), _set(["equipment"], ["fryer", "grill"])),
+                          _set(["crossContact"], ["egg", "fish", "shellfish"]), _set(["equipment"], ["grill"])),
     # kosher pairs: crossContact counts as absent for non-allergy presets, so poultry with a shared fish fryer passes
     "kosher_pair_cross": _many(_set(["name"], "Chicken test plate"),
                                _set(["ingredients"], ["chicken", "brown_rice", "vegetable_oil"]),
@@ -2028,9 +2033,6 @@ def vocab_errors(ings, rules, equipment, ing_rules=()):
                 if x in g and y not in g:
                     out.append(f"rule {r['id']}: a group with {x} must also list {y}")
     for q in equipment:
-        for i in q.get("ingredientsAny", []):
-            if i not in ings:
-                out.append(f"equipment rule {q['id']}: unknown ingredient {i!r}")
         if set(q.get("shares", [])) - set(CLASSES):
             out.append(f"equipment rule {q['id']}: unknown class {', '.join(sorted(set(q['shares']) - set(CLASSES)))}")
     known = {q["id"] for q in equipment}
@@ -2257,7 +2259,6 @@ VOCAB_BAD = [
     ({}, [{"id": "pilaf", "require": [["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock",
                                                          "vegetable_bouillon"]]}], [],
      "rule pilaf: a group with chicken_stock must also list asian_chicken_stock"),
-    ({}, [], [{"id": "fryer", "ingredientsAny": ["unicorn_batter"]}], "equipment rule fryer: unknown ingredient"),
     ({}, [], [{"id": "grill", "shares": ["fish", "gravel"]}], "equipment rule grill: unknown class gravel"),
     ({"fry_bread": {"id": "fry_bread", "classes": ["gluten"], "equipment": ["fryer", "unicorn_oven"]}}, [],
      [{"id": "fryer", "shares": ["gluten"]}], "ingredient fry_bread: equipment must be equipment rule ids"),

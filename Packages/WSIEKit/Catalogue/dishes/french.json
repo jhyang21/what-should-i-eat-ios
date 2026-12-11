@@ -201,9 +201,7 @@
    "crossContact": [
     "peanut"
    ],
-   "equipment": [
-    "griddle"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -527,7 +525,6 @@
     "shellfish"
    ],
    "equipment": [
-    "fryer",
     "grill"
    ],
    "adaptable": [],
@@ -613,9 +610,7 @@
    "crossContact": [
     "fish"
    ],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "beef_flavoring"

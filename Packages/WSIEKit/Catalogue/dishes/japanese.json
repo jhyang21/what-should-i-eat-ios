@@ -736,9 +736,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "crossContactChecked": [
     "fryer"
    ],
@@ -1140,9 +1138,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "crossContactChecked": [
     "fryer"
    ],
@@ -1221,9 +1217,7 @@
    "crossContact": [
     "shellfish"
    ],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

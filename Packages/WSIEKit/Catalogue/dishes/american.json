@@ -225,9 +225,7 @@
    "crossContact": [
     "tree_nut"
    ],
-   "equipment": [
-    "griddle"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1992,9 +1990,7 @@
     "shellfish",
     "egg"
    ],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2545,9 +2541,7 @@
     "fish",
     "shellfish"
    ],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [

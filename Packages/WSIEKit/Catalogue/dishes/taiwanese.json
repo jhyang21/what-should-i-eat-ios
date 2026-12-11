@@ -320,9 +320,7 @@
    "crossContact": [
     "shellfish"
    ],
-   "equipment": [
-    "steamer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -574,9 +572,7 @@
     "shellfish",
     "dairy"
    ],
-   "equipment": [
-    "fryer"
-   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "soy_sauce",
