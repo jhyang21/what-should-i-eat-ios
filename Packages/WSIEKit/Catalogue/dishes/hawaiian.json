@@ -646,7 +646,9 @@
     "butter",
     "sugar",
     "vegetable_oil",
-    "salt",
+    "salt"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [],

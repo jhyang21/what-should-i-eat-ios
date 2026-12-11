@@ -719,7 +719,9 @@
     "egg",
     "milk",
     "sugar",
-    "sesame_seed",
+    "sesame_seed"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [

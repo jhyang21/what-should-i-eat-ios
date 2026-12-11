@@ -1773,8 +1773,7 @@
     "tteok",
     "mochi",
     "ice_cream",
-    "strawberry",
-    "vanilla_extract"
+    "strawberry"
    ],
    "mayContain": [
     "tree_nut"
@@ -1809,7 +1808,8 @@
     "panel": null
    },
    "sometimes": [
-    "peanut"
+    "peanut",
+    "vanilla_extract"
    ],
    "crossContactChecked": {
     "scoop_well": [

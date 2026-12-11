@@ -1790,7 +1790,9 @@
     "egg",
     "condensed_milk",
     "milk",
-    "sugar",
+    "sugar"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [],

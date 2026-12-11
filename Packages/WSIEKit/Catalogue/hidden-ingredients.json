@@ -760,7 +760,7 @@
     },
     {
       "id": "dessert_vanilla",
-      "why": "Desserts are usually flavored with vanilla extract (alcohol).",
+      "why": "Desserts are often flavored with vanilla extract (alcohol). List it in sometimes where many kitchens leave it out.",
       "match": {"courses": ["dessert"]},
       "require": [["vanilla_extract"]]
     },

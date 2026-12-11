@@ -2316,8 +2316,7 @@
     "egg",
     "sugar",
     "milk",
-    "evaporated_milk",
-    "vanilla_extract"
+    "evaporated_milk"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -2355,7 +2354,8 @@
     ]
    },
    "sometimes": [
-    "margarine"
+    "margarine",
+    "vanilla_extract"
    ]
   },
   {

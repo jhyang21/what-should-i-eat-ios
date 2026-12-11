@@ -774,11 +774,11 @@
     "egg",
     "sugar",
     "butter",
-    "vegetable_oil",
-    "vanilla_extract"
+    "vegetable_oil"
    ],
    "sometimes": [
-    "peanut_oil"
+    "peanut_oil",
+    "vanilla_extract"
    ],
    "mayContain": [],
    "crossContact": [

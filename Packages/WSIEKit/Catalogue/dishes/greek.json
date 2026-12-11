@@ -1473,8 +1473,7 @@
     "sugar",
     "cinnamon",
     "clove",
-    "lemon",
-    "vanilla_extract"
+    "lemon"
    ],
    "mayContain": [],
    "crossContact": [
@@ -1511,7 +1510,8 @@
     "panel": null
    },
    "sometimes": [
-    "peanut"
+    "peanut",
+    "vanilla_extract"
    ]
   },
   {
@@ -1560,11 +1560,11 @@
     "honey",
     "sugar",
     "cinnamon",
-    "walnut",
-    "vanilla_extract"
+    "walnut"
    ],
    "sometimes": [
-    "sesame_seed"
+    "sesame_seed",
+    "vanilla_extract"
    ],
    "mayContain": [
     "dairy",

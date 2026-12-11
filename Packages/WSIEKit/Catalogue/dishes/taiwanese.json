@@ -842,12 +842,12 @@
     "shaved_snow",
     "mango",
     "condensed_milk",
-    "simple_syrup",
-    "vanilla_extract"
+    "simple_syrup"
    ],
    "sometimes": [
     "custard",
-    "gelatin"
+    "gelatin",
+    "vanilla_extract"
    ],
    "mayContain": [],
    "crossContact": [],

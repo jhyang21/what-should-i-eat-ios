@@ -1788,6 +1788,9 @@
     "condensed_milk",
     "evaporated_milk"
    ],
+   "sometimes": [
+    "vanilla_extract"
+   ],
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
@@ -1801,7 +1804,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "halal",
     "kosher"
    ],
    "search": {

@@ -2192,7 +2192,9 @@
     "white_rice",
     "milk",
     "sugar",
-    "cinnamon",
+    "cinnamon"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [

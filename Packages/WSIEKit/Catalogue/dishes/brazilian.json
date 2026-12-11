@@ -540,8 +540,7 @@
     "condensed_milk",
     "cocoa_powder",
     "butter",
-    "chocolate_sprinkles",
-    "vanilla_extract"
+    "chocolate_sprinkles"
    ],
    "mayContain": [],
    "crossContact": [
@@ -579,7 +578,8 @@
     "panel": null
    },
    "sometimes": [
-    "pistachio"
+    "pistachio",
+    "vanilla_extract"
    ]
   },
   {
