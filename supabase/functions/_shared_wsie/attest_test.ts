@@ -4,10 +4,11 @@
 // device key, and a test can generate one. An attestation cannot -- its chain
 // ends at Apple's root, and nothing local can mint a certificate under it. So
 // `verifyAttestation` is covered by a fixture captured from a real device,
-// and the test that reads it skips itself until that file exists. See
+// and the tests that read it skip themselves unless that file exists and the
+// run has --allow-read. CI runs without it, so CI always skips them. See
 // fixtures/README.md for how to capture one.
 //
-// Run: deno test --allow-net --allow-env supabase/functions/
+// Run: deno test --frozen --allow-env supabase/functions/
 
 import { assert, assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {

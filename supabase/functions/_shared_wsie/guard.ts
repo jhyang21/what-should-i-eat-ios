@@ -5,7 +5,18 @@
 // through `deps.env` inside a call, never at import time.
 
 import { sha256 as sha256Bytes, type verifyAssertion, type verifyAttestation } from './attest.ts';
-import { clientIp, hmacHex, hourKey, isUuid, type JsonObject, log, logError, onlyKeys, WsieError } from './http.ts';
+import {
+  clientIp,
+  errorName,
+  hmacHex,
+  hourKey,
+  isUuid,
+  type JsonObject,
+  log,
+  logError,
+  onlyKeys,
+  WsieError,
+} from './http.ts';
 
 /** What every wsie_ handler needs. Injected so tests never open a socket. */
 export interface GuardDeps {
@@ -97,7 +108,7 @@ export async function withinRate(
   try {
     return await deps.consumeRate(key, window, limit, cost);
   } catch (error) {
-    logError(tag, { event: 'rate_limit_unavailable', message: error instanceof Error ? error.name : 'unknown' });
+    logError(tag, { event: 'rate_limit_unavailable', message: errorName(error) });
     throw new WsieError('upstream', 'rate limiter unavailable');
   }
 }
@@ -118,7 +129,7 @@ export interface RateRule {
 export async function enforceRates(deps: GuardDeps, tag: string, caller: Caller, rules: RateRule[]): Promise<void> {
   for (const rule of rules) {
     const key = `${rule.prefix}:${rule.by === 'install' ? caller.install : caller.ip}`;
-    if (!(await withinRate(deps, tag, key, rule.window, rule.limit, rule.cost ?? 1))) {
+    if (!(await withinRate(deps, tag, key, rule.window, rule.limit, rule.cost))) {
       throw new WsieError('rate_limited');
     }
   }
@@ -193,7 +204,7 @@ export async function checkAssertion(
   try {
     row = await deps.getAttestKey(keyIdHeader);
   } catch (error) {
-    logError(tag, { event: 'attest_lookup_failed', user: caller.tag, message: String(error) });
+    logError(tag, { event: 'attest_lookup_failed', user: caller.tag, message: errorName(error) });
     throw new WsieError('upstream', 'attest store unavailable');
   }
 
@@ -207,7 +218,7 @@ export async function checkAssertion(
       clientDataHash: await sha256Bytes(bodyBytes),
       publicKeyJwk: JSON.parse(row.public_key),
       rpId: row.rp_id,
-      previousCounter: Number(row.counter ?? 0),
+      previousCounter: row.counter,
     }));
   } catch (error) {
     logError(tag, { event: 'assertion_rejected', user: caller.tag, message: String(error) });
@@ -221,7 +232,7 @@ export async function checkAssertion(
   try {
     advanced = await deps.advanceAttestCounter(keyIdHeader, counter, deps.now());
   } catch (error) {
-    logError(tag, { event: 'attest_counter_failed', user: caller.tag, message: String(error) });
+    logError(tag, { event: 'attest_counter_failed', user: caller.tag, message: errorName(error) });
     throw new WsieError('upstream', 'attest store unavailable');
   }
   if (!advanced) {
@@ -305,7 +316,7 @@ export async function registerKey(
     if (inserted) return;
     existing = await deps.getAttestKey(keyId);
   } catch (error) {
-    logError(tag, { event: 'attest_store_failed', user: caller.tag, message: String(error) });
+    logError(tag, { event: 'attest_store_failed', user: caller.tag, message: errorName(error) });
     throw new WsieError('upstream', 'attest store unavailable');
   }
   if (existing && existing.install_id === caller.install) return;

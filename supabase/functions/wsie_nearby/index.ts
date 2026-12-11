@@ -113,7 +113,7 @@ export interface Deps extends GuardDeps, AttestDeps {
   yelpTimeoutMs?: number;
 }
 
-export interface NearbyRequest {
+interface NearbyRequest {
   installId: string;
   terms: string[];
   /** Diet words put in front of every term, in the order sent. Empty when
@@ -122,7 +122,7 @@ export interface NearbyRequest {
   filters: SearchFilters;
 }
 
-export interface NearbyResponse {
+interface NearbyResponse {
   source: 'yelp';
   /** The term from `terms` that produced `places`, without the qualifiers.
    * Null when every rung came back empty. */

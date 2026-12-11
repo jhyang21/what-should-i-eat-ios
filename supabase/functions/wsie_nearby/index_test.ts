@@ -1,7 +1,7 @@
 // Tests for wsie_nearby. Every dependency is injected, so nothing here opens a
 // socket or needs a database.
 //
-// Run: deno test --allow-net --allow-env supabase/functions/
+// Run: deno test --frozen --allow-env supabase/functions/
 
 import { assert, assertEquals, assertFalse, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
@@ -973,27 +973,35 @@ Deno.test('an assertion the verifier rejects moves no counter and reaches no Yel
 });
 
 Deno.test('a key store that will not answer is an outage, not a forgery', async () => {
-  const { response, json } = await call(
-    searchBody(),
-    { attestMode: 'enforce', getAttestKey: () => Promise.reject(new Error('db down')) },
-    ASSERTION_HEADERS,
+  const { result: { response, json }, logs } = await captureLogs(() =>
+    call(
+      searchBody(),
+      { attestMode: 'enforce', getAttestKey: () => Promise.reject(new Error(`db down for ${INSTALL}`)) },
+      ASSERTION_HEADERS,
+    )
   );
   assertEquals(response.status, 502);
   assertEquals(json, { error: 'upstream' });
+  assertStringIncludes(logs, '"attest_lookup_failed"');
+  assertFalse(logs.includes('db down'), `log leaked the database message: ${logs}`);
 });
 
 Deno.test('a counter write that fails is upstream: replay protection is never skipped', async () => {
-  const { response, calls } = await call(
-    searchBody(),
-    {
-      attestMode: 'enforce',
-      attestKeys: [storedKey()],
-      advanceAttestCounter: () => Promise.reject(new Error('db down')),
-    },
-    ASSERTION_HEADERS,
+  const { result: { response, calls }, logs } = await captureLogs(() =>
+    call(
+      searchBody(),
+      {
+        attestMode: 'enforce',
+        attestKeys: [storedKey()],
+        advanceAttestCounter: () => Promise.reject(new Error(`db down for ${INSTALL}`)),
+      },
+      ASSERTION_HEADERS,
+    )
   );
   assertEquals(response.status, 502);
   assertEquals(calls.yelp.length, 0);
+  assertStringIncludes(logs, '"attest_counter_failed"');
+  assertFalse(logs.includes('db down'), `log leaked the database message: ${logs}`);
 });
 
 Deno.test('a counter write that changes no row is a replay', async () => {
@@ -1117,8 +1125,12 @@ Deno.test('an attestation the verifier rejects stores nothing', async () => {
 });
 
 Deno.test('a key store that will not write is an outage, not a bad key', async () => {
-  const { response } = await call(registration(), { insertAttestKey: () => Promise.reject(new Error('db down')) });
+  const { result: { response }, logs } = await captureLogs(() =>
+    call(registration(), { insertAttestKey: () => Promise.reject(new Error(`db down for ${INSTALL}`)) })
+  );
   assertEquals(response.status, 502);
+  assertStringIncludes(logs, '"attest_store_failed"');
+  assertFalse(logs.includes('db down'), `log leaked the database message: ${logs}`);
 });
 
 Deno.test('registration is limited per IP and per install', async () => {

@@ -211,7 +211,7 @@ select
   count(*) filter (where type = 'guided_abandoned') as abandoned,
   round(
     (count(*) filter (where type = 'guided_completed'))::numeric
-      / nullif(count(*) filter (where type in ('guided_completed', 'guided_abandoned')), 0),
+      / nullif(count(*), 0),
     3
   ) as completion_rate
 from public.wsie_events

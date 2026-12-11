@@ -26,7 +26,8 @@ Both functions fail closed: if the rate limiter cannot answer, the request is `u
 
 ### Errors
 
-One shape for every failure: `{ "error": "<code>" }`.
+One shape for every failure: `{ "error": "<code>" }`. The one exception is `OPTIONS`, which gets an empty 204 and no
+CORS headers (the app is not a browser).
 
 | Code             | Status | When                                                                                                                                                                                                |
 | ---------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -238,6 +239,7 @@ deno test --frozen --allow-env supabase/functions/
 Every dependency is injected: no test opens a socket or needs a database, and the tests run without `--allow-net`.
 `--allow-env` is there for one library that reads an env var at import. `deno.json` turns off the `no-import-prefix`
 lint rule, because the functions import by URL the way Supabase bundles them. The two App Attest tests that need a real
-device attestation are skipped until `functions/_shared_wsie/fixtures/attestation.json` exists (see the README there).
+device attestation run only when `functions/_shared_wsie/fixtures/attestation.json` exists and the run has
+`--allow-read`, so CI always skips them (see the README there).
 
 The `deno` job in `.github/workflows/ci.yml` runs the same four commands. It needs no secrets.

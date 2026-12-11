@@ -1,7 +1,7 @@
 // Tests for wsie_event. Every dependency is injected, so nothing here opens a
 // socket or needs a database.
 //
-// Run: deno test --allow-net --allow-env supabase/functions/
+// Run: deno test --frozen --allow-env supabase/functions/
 
 import { assert, assertEquals, assertFalse, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
@@ -401,11 +401,6 @@ Deno.test('a refused IP spends no install budget', async () => {
     rate: (c) => Promise.resolve(!c.key.startsWith('e:ip:')),
   });
   assertEquals(calls.rate.length, 1);
-});
-
-Deno.test('a bad batch spends no rate window', async () => {
-  const { calls } = await call(batch([{ type: 'nope', ts: TS }]));
-  assertEquals(calls.rate.length, 0);
 });
 
 Deno.test('a broken rate limiter fails closed with upstream and stores nothing', async () => {

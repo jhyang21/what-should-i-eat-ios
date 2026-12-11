@@ -60,6 +60,12 @@ export function logError(tag: string, fields: Record<string, unknown>): void {
   console.error(JSON.stringify({ tag, ...fields }));
 }
 
+/** What a log line may say about a thrown value: its class name only. A
+ * message can carry upstream text, keys or row data. */
+export function errorName(error: unknown): string {
+  return error instanceof Error ? error.name : 'unknown';
+}
+
 /**
  * The shell of every wsie_ function: POST only, any thrown error answered
  * with the `{ error }` envelope, and one log line per request whatever
@@ -84,7 +90,7 @@ export async function servePost(
   } catch (error) {
     if (!(error instanceof WsieError)) {
       // Only the error's class name: a message could carry request content.
-      logError(tag, { event: 'unhandled', error: error instanceof Error ? error.name : typeof error });
+      logError(tag, { event: 'unhandled', error: errorName(error) });
     }
     const code = error instanceof WsieError ? error.code : 'upstream';
     fields.code = code;

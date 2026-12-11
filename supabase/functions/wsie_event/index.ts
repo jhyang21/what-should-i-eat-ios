@@ -22,6 +22,7 @@
 import { enforceRates, type GuardDeps, identify } from '../_shared_wsie/guard.ts';
 import {
   dayKey,
+  errorName,
   isInt,
   isPlainObject,
   isUuid,
@@ -185,7 +186,7 @@ function parseEvent(raw: unknown, seq: number, base: BaseRow, now: Date, dishIds
   };
 }
 
-export interface ParsedBatch {
+interface ParsedBatch {
   installId: string;
   appVersion: string;
   batchId: string | null;
@@ -249,7 +250,7 @@ export function handleRequest(req: Request, deps: Deps): Promise<Response> {
       logError(TAG, {
         event: 'insert_failed',
         user: caller.tag,
-        message: error instanceof Error ? error.name : 'unknown',
+        message: errorName(error),
       });
       throw new WsieError('upstream', 'insert');
     }

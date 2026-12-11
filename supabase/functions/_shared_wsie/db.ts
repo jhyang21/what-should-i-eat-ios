@@ -49,14 +49,7 @@ export function productionAttestDeps(): AttestDeps {
         .eq('key_id', keyId)
         .maybeSingle();
       if (error) throw new Error(error.message);
-      if (!data) return null;
-      return {
-        key_id: data.key_id,
-        install_id: data.install_id,
-        rp_id: data.rp_id,
-        public_key: data.public_key,
-        counter: Number(data.counter ?? 0),
-      };
+      return data ? { ...data, counter: Number(data.counter ?? 0) } : null;
     },
     async insertAttestKey(row) {
       // ON CONFLICT DO NOTHING: an existing key is never overwritten, so its

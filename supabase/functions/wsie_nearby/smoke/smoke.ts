@@ -112,7 +112,7 @@ if (import.meta.main) {
       lat: args.lat,
       lng: args.lng,
       terms: ladder.terms,
-      ...(ladder.qualifier ? { qualifier: ladder.qualifier } : {}),
+      ...(ladder.qualifier ? { qualifiers: [ladder.qualifier] } : {}),
     };
     const started = Date.now();
     let row: string;
