@@ -358,7 +358,10 @@ the SQL together.
   calls that share counters cannot deadlock) rests on reading the Postgres docs. A deadlock would show as a
   `rate_limit_unavailable` log line and an `upstream` answer (fail closed), never as a limit switched off. Removed when
   `supabase/checks/wsie_rate_check.sh` passes in setup step 1: one refusal leaves the counts unchanged, and two sessions
-  with shared counters in opposite orders do not deadlock.
+  with shared counters in opposite orders do not deadlock. The script itself has never run either: it was written where
+  no `psql` or database was at hand and checked only by reading, so its first run on the project is also its own test.
+  If it fails for a reason in the script rather than the function, fix the script and run it again before relying on
+  either.
 
 ## Tests
 
