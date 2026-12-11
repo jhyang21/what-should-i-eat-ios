@@ -46,6 +46,12 @@ enum TourID {
 /// Every state the tour visits, one line each. A new screen state is one
 /// new line here (CLAUDE.md, Design: every new screen state gets a tour
 /// entry and passes the accessibility audit).
+///
+/// Only gallery pages are tied to this list by a check (`check_tour` in
+/// scripts/lint_design.py). Feature screens (WSIEFeatures) have no fixture
+/// list yet, so nothing fails when one has no line here. Owner: phase 8 of
+/// docs/PLAN.md (app shell, fixtures, tour registry), which adds the
+/// fixture list and extends `check_tour` to it.
 @MainActor
 enum TourRegistry {
     static let states: [TourState] = [
@@ -65,6 +71,7 @@ enum TourRegistry {
         .gallery("reveal"),
         .gallery("diet"),
         .gallery("places"),
+        .gallery("longPlaces"),
         .gallery("states"),
         .gallery("map"),
         .gallery("coveredEnd", endLineIsCovered: true),

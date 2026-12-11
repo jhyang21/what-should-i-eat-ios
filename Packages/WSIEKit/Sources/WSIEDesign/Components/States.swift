@@ -142,10 +142,16 @@ public extension View {
 /// area on a `background` bar with a hairline above it. At accessibility
 /// sizes the action scrolls with the content instead, so it never covers
 /// large text.
+///
+/// The bar is an overlay, and the content gets a bottom margin of the bar's
+/// measured height so its end clears the bar. Not `safeAreaInset`: with the
+/// bar there, the audit's clipped-text findings on the content lost their
+/// element, and as an overlay they name it (screenshots run 48773169558).
 public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
     private let content: Content
     private let action: Action
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var barHeight: CGFloat = 0
 
     public init(@ViewBuilder content: () -> Content, @ViewBuilder action: () -> Action) {
         self.content = content()
@@ -167,9 +173,11 @@ public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
             ScrollView {
                 content
             }
+            .contentMargins(.bottom, barHeight)
             .background(WSIEColor.background)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
+            .overlay(alignment: .bottom) {
                 WSIEPinnedActionBar { action }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
             }
         }
     }
@@ -185,7 +193,9 @@ public nonisolated enum WSIETourID {
 }
 
 /// The bar `WSIEPinnedActionLayout` pins: a hairline, then the action on an
-/// opaque `background`, so Reduce Transparency needs nothing more.
+/// opaque `background`, so Reduce Transparency needs nothing more. The
+/// `.contain` grouping keeps the identifier the tour finds the bar by; in
+/// run 48773169558 the bar without it carried no identifier.
 struct WSIEPinnedActionBar<Action: View>: View {
     private let action: Action
 

@@ -343,8 +343,8 @@ class Repository(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
-    CHECKS = ("check_ui_imports", "check_tour", "check_waivers", "check_no_element", "check_audit_policy",
-              "check_color_pairs")
+    CHECKS = ("check_ui_imports", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
+              "check_long_list", "check_color_pairs")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -465,79 +465,75 @@ class Waivers(unittest.TestCase):
         self.assertTrue(any("design review" in p for p in problems), problems)
 
 
-class NoElement(unittest.TestCase):
-    GOOD = {
-        "state": "gallery-dish", "config": "small-default", "text": "t", "count": 2,
-        "probeRun": "48752992540", "owner": "design module", "probedOnXcode": "27.2", "reason": "r",
-    }
+class Baseline(unittest.TestCase):
+    GOOD = {"state": "gallery-places", "type": "contrast", "key": "finding places", "configs": ["large-light"]}
 
-    CONFIGS = {"small-default": False, "small-ax3": True}
+    CONFIGS = {"large-light": False, "small-ax3": True}
 
-    def check(self, entries, xcode="27.2", states=frozenset({"gallery-dish", "gallery-index"})):
-        return lint_design.check_no_element(entries, states=states, xcode=xcode, configs=self.CONFIGS)
+    def check(self, entries):
+        return lint_design.check_baseline(entries, states={"gallery-places"}, ratcheted={"contrast", "textClipped"},
+                                          configs=self.CONFIGS)
 
-    def test_shipped_entries_are_well_formed(self):
-        self.assertEqual(lint_design.check_no_element(), [])
+    def test_shipped_baseline_is_well_formed(self):
+        self.assertEqual(lint_design.check_baseline(), [])
 
     def test_good_entry_passes(self):
-        self.assertEqual(self.check([dict(self.GOOD)]), [])
+        self.assertEqual(self.check([dict(self.GOOD), dict(self.GOOD, key="", configs=["small-ax3"])]), [])
 
     def test_missing_field_is_caught(self):
-        for field in lint_design.NO_ELEMENT_FIELDS:
+        for field in lint_design.BASELINE_FIELDS:
             entry = dict(self.GOOD)
             del entry[field]
             problems = self.check([entry])
-            self.assertTrue(any(field in p for p in problems), (field, problems))
+            self.assertTrue(any(f"no {field}" in p for p in problems), (field, problems))
 
     def test_unknown_field_is_caught(self):
-        problems = self.check([dict(self.GOOD, identifier="x")])
-        self.assertTrue(any("unknown field identifier" in p for p in problems), problems)
-
-    def test_unknown_state_and_config_are_caught(self):
-        for key, value, word in (("state", "gallery-nowhere", "TourRegistry"), ("config", "huge-light", "screenshots.yml")):
-            problems = self.check([dict(self.GOOD, **{key: value})])
-            self.assertEqual(len(problems), 1, (key, problems))
-            self.assertIn(word, problems[0])
-
-    def test_count_must_be_positive_whole(self):
-        for count in (0, -1, 1.5, "2", True):
-            problems = self.check([dict(self.GOOD, count=count)])
-            self.assertTrue(any("count" in p for p in problems), (count, problems))
-
-    def test_probe_run_must_be_a_run_id(self):
-        problems = self.check([dict(self.GOOD, probeRun="run 4875")])
-        self.assertTrue(any("probeRun" in p for p in problems), problems)
+        problems = self.check([dict(self.GOOD, reason="x")])
+        self.assertTrue(any("unknown field reason" in p for p in problems), problems)
 
     def test_text_fields_must_be_text(self):
-        problems = self.check([dict(self.GOOD, probeRun=48752992540)])
+        problems = self.check([dict(self.GOOD, key=3)])
         self.assertTrue(any("must be text" in p for p in problems), problems)
 
-    def test_new_xcode_needs_a_new_probe(self):
-        # "" stands for a macos.env with no XCODE_VERSION (None reads the file).
-        for xcode in ("27.3", ""):
-            problems = self.check([dict(self.GOOD)], xcode=xcode)
-            self.assertTrue(any("rerun the probe" in p for p in problems), (xcode, problems))
+    def test_unknown_names_are_caught(self):
+        cases = (("state", "gallery-nowhere", "TourRegistry"), ("type", "trait", "does not ratchet"),
+                 ("configs", ["huge-light"], "screenshots.yml"), ("configs", [], "no configs"),
+                 ("configs", "large-light", "no configs"))
+        for key, value, word in cases:
+            problems = self.check([dict(self.GOOD, **{key: value})])
+            self.assertEqual(len(problems), 1, (key, value, problems))
+            self.assertIn(word, problems[0])
 
     def test_repeat_is_caught(self):
-        problems = self.check([dict(self.GOOD), dict(self.GOOD, count=1)])
+        problems = self.check([dict(self.GOOD), dict(self.GOOD, configs=["small-ax3"])])
         self.assertTrue(any("repeats" in p for p in problems), problems)
 
-    def test_long_list_goes_to_review(self):
-        states = [f"gallery-{n}" for n in range(lint_design.MAX_NO_ELEMENT + 1)]
-        entries = [dict(self.GOOD, state=state) for state in states]
-        problems = self.check(entries, states=set(states))
-        self.assertTrue(any("design review" in p for p in problems), problems)
-
-    def test_missing_key_is_caught(self):
-        # The tour's decoder needs the key even when the list is empty.
-        with mock.patch.object(lint_design, "AUDIT_WAIVERS") as path:
-            path.read_text.return_value = '{"waivers": []}'
-            with self.assertRaises(KeyError):
-                lint_design.check_no_element()
+    def test_ratcheted_types_are_read_from_the_policy(self):
+        policy = ('AuditTypePolicy(name: "contrast", rule: .ratcheted(AuditExemption(\n'
+                  'AuditTypePolicy(name: "trait", rule: .failing),\n')
+        self.assertEqual(lint_design.policy_types(policy), {"contrast": "ratcheted", "trait": "failing"})
+        self.assertEqual({n for n, r in lint_design.policy_types().items() if r != "failing"},
+                         {"contrast", "textClipped"})
+        for type_name, count in (("trait", 1), ("textClipped", 0)):
+            problems = lint_design.check_baseline([dict(self.GOOD, type=type_name)], states={"gallery-places"},
+                                                  configs=self.CONFIGS)
+            self.assertEqual(len(problems), count, (type_name, problems))
 
     def test_state_names_are_read_from_the_registry(self):
         registry = 'TourState(\n    name: "gallery-index",\n)\n.gallery("dish"),\n.gallery("coveredEnd", endLineIsCovered: true),\n'
         self.assertEqual(lint_design.tour_state_names(registry), {"gallery-index", "gallery-dish", "gallery-coveredEnd"})
+
+
+class LongList(unittest.TestCase):
+    def test_shipped_lengths_match(self):
+        self.assertEqual(lint_design.check_long_list(), [])
+
+    def test_drift_is_caught(self):
+        filters = "public static let maximumLimit = 20\n"
+        self.assertEqual(lint_design.check_long_list(filters, "static let longestPlaceList = 20\n"), [])
+        for samples in ("static let longestPlaceList = 5\n", ""):
+            problems = lint_design.check_long_list(filters, samples)
+            self.assertEqual(len(problems), 1, (samples, problems))
 
 
 class AuditPolicy(unittest.TestCase):
@@ -545,8 +541,12 @@ class AuditPolicy(unittest.TestCase):
     ENV = "MACOS_RUNNER=xcode-27\nXCODE_VERSION=27.2\n"
     TYPOGRAPHY = 'enum WSIELineLimitID: String {\n    case one = "a.b"\n    case two = "c.d"\n}\n'
 
+    TIMEOUT = 'AuditTimeout(\n    state: "gallery-places",\n    type: "contrast",\n    configs: ["large-light"],\n'
+    TYPES = 'AuditTypePolicy(name: "contrast", rule: .ratcheted(\n'
+
     def check(self, policy=POLICY, env=ENV, typography=TYPOGRAPHY):
-        return lint_design.check_audit_policy(policy, env, typography)
+        return lint_design.check_audit_policy(policy, env, typography, states={"gallery-places"},
+                                              configs={"large-light": False})
 
     def test_shipped_policy_is_well_formed(self):
         self.assertEqual(lint_design.check_audit_policy(), [])
@@ -569,6 +569,17 @@ class AuditPolicy(unittest.TestCase):
     def test_empty_line_limit_enum_is_caught(self):
         problems = self.check(policy='probedOnXcode: "27.2"\nstatic let lineLimited: Set<String> = []\n', typography="")
         self.assertTrue(any("WSIELineLimitID not found" in p for p in problems), problems)
+
+    def test_good_timeout_passes(self):
+        self.assertEqual(self.check(self.POLICY + self.TYPES + self.TIMEOUT), [])
+
+    def test_timeout_names_are_checked(self):
+        cases = (('"gallery-places"', '"gallery-nowhere"', "TourRegistry"), ('type: "contrast"', 'type: "colors"', "AuditPolicy.types"),
+                 ('["large-light"]', '["huge-light"]', "screenshots.yml"), ('["large-light"]', '[]', "no configs"))
+        for old, new, word in cases:
+            problems = self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace(old, new))
+            self.assertEqual(len(problems), 1, (new, problems))
+            self.assertIn(word, problems[0])
 
     def test_drifted_line_limited_copy_is_caught(self):
         problems = self.check(typography=self.TYPOGRAPHY.replace('"c.d"', '"e.f"'))

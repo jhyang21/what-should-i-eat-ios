@@ -1,6 +1,7 @@
 """Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
 
 import sys
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -96,12 +97,22 @@ class ContactSheet(unittest.TestCase):
                     (folder / f"{state}-{screen:02d}.png").write_bytes(b"")
                 (folder / f"{state}.audit.txt").write_text(audit_text + "\n", encoding="utf-8")
                 (folder / f"{state}.reported.txt").write_text(reported_text + "\n", encoding="utf-8")
+                (folder / f"{state}.calls.tsv").write_text(
+                    "screen\ttype\tseconds\tresult\n"
+                    f"{state}-01\tcontrast\t2.5\tran\n{state}-02\tcontrast\t{1.0 if config == 'large-light' else 4.0}\t"
+                    f"{'did not run' if state == 'gallery-chips' else 'ran'}\n{state}-01\ttrait\t0.5\tran\n",
+                    encoding="utf-8")
+            (folder / "baseline.json").write_text(json.dumps({"findings": [
+                {"state": "gallery-chips", "type": "contrast", "key": "one", "configs": [config]},
+                {"state": "gallery-index", "type": "textClipped", "key": config, "configs": [config]},
+            ]}), encoding="utf-8")
 
     def test_configs_keep_the_fixed_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            table, _, _ = contact_sheet.scan(Path(tmp))
+            table, _, _, calls = contact_sheet.scan(Path(tmp))
         self.assertEqual(list(table), ["large-light", "small-ax3"])
+        self.assertEqual(calls["small-ax3"]["gallery-index"], [("contrast", 2.5, True), ("contrast", 4.0, True), ("trait", 0.5, True)])
         self.assertEqual(len(table["large-light"]["gallery-chips"]), 2)
 
     def test_clean_run_has_no_problems(self):
@@ -123,6 +134,25 @@ class ContactSheet(unittest.TestCase):
             summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
         self.assertEqual(problems, [])
         self.assertIn("| gallery-chips | 2 screens, audit ok, 1 reported | 2 screens, audit ok, 1 reported |", summary)
+
+    def test_call_table_shows_slowest_call_and_calls_that_did_not_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+        self.assertEqual(problems, [])
+        self.assertIn("| State | contrast | trait |", summary)
+        self.assertIn("| gallery-chips | 4.0 s, 2 did not run | 0.5 s |", summary)
+        self.assertIn("| gallery-index | 4.0 s | 0.5 s |", summary)
+
+    def test_baselines_merge_across_configs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            merged = contact_sheet.proposed_baseline(Path(tmp))
+        self.assertEqual(merged["findings"], [
+            {"state": "gallery-chips", "type": "contrast", "key": "one", "configs": ["large-light", "small-ax3"]},
+            {"state": "gallery-index", "type": "textClipped", "key": "large-light", "configs": ["large-light"]},
+            {"state": "gallery-index", "type": "textClipped", "key": "small-ax3", "configs": ["small-ax3"]},
+        ])
 
     def test_missing_state_is_a_problem(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -459,36 +459,49 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
 ## 9. Accessibility checklist per state
 
 - Passes `performAccessibilityAudit` in the tour under the audit policy,
-  which is data in `UITests/AuditPolicy.swift`, not a waiver per finding:
+  which is data in `Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift`,
+  keyed by audit-type name, not a waiver per finding. `AuditLedger` in the
+  same target applies it; `TourAuditTests` test it on every platform:
   - **Failing types:** element description, hit region, traits, Dynamic
     Type, and element detection ("potentially inaccessible text"). Fix
-    each finding in a component. A finding with no element is traced to
-    its elements and fixed, or taken to the design owner; never excluded
-    blind.
-  - Each exemption below records its reason, the gate that replaces the
-    audit, its owner (design module), when it goes back to failing, and
-    the Xcode it was probed on. The lint fails when
-    `.github/macos.env` names another Xcode, until someone reruns the
+    each finding in a component.
+  - **A finding with no element fails** under every rule. Trace it to its
+    elements and fix the layout, or take it to the design owner. A probe
+    (screenshots run 48773169558) traced the last such findings to text
+    under the pinned action bar: `.safeAreaInset` left the text with no
+    element. The bar now sits in an overlay, and its `.contain` group keeps
+    its identifier (`WSIEPinnedActionLayout`).
+  - **Ratcheted types: contrast, and clipped text on uncapped text.** A
+    finding passes only when `UITests/AuditBaseline.json` lists it: its
+    state, its type, its key (the element's identifier, or else its label
+    in lower case with runs of white space joined) and the configurations
+    it shows in. A new finding fails the tour. A baseline entry that no
+    finding matched in a configuration it lists fails as stale, so the file
+    only shrinks unless someone adds to it in a reviewed commit. Runs
+    48758382196 and 48764898174 found the same 107 contrast and 34 clipped
+    text findings, so the ratchet does not flap.
+  - Each exemption records its reason, the gate that replaces the audit,
+    its owner (design module), when it goes back to failing, and the Xcode
+    it was probed on. The lint fails when `.github/macos.env` names another
+    Xcode, and the tour fails when it runs on another Xcode
+    (`WSIE_TOUR_XCODE`, set by `run_tour.sh`), until someone reruns the
     probe there and updates the record.
-  - **Contrast is report-only.** Our own math gates contrast (next item).
-    The audit's contrast check samples pixels at a scroll position it picks,
-    flags pairs we compute at 7 to 15:1, and changes between runs. Its
-    findings are saved per state as `<state>.reported.txt` and counted in
-    the run summary, but do not fail the tour. It goes back to failing
-    after two consecutive tour runs whose contrast findings match each
-    other and name no pair above its threshold.
-  - **Clipped text fails only on capped text.** A finding fails when it
-    names no element (except under a `noElement` entry, below), or an element `.wsieLineLimit` caps in that
-    configuration (an id in `WSIELineLimitID`, at default text sizes).
-    Findings on other text are reported. The audit predicts clipping; the
-    tour measures it. It flagged uncapped text that wraps in full at AX3
-    and fits its frame at default sizes, and a probe (screenshots run
+  - **Contrast.** Our own math gates contrast (next item). The audit's
+    contrast check samples pixels at a scroll position it picks and flags
+    pairs we compute at 7 to 15:1. It goes back to failing when a probe on
+    a newer Xcode shows no contrast finding on a pair our math passes.
+  - **Clipped text.** A finding fails when it names an element
+    `.wsieLineLimit` caps in that configuration (an id in
+    `WSIELineLimitID`, at default text sizes), unless a waiver names it.
+    On other text it is ratcheted. The audit predicts clipping; the tour
+    measures it. It flagged uncapped text that wraps in full at AX3 and
+    fits its frame at default sizes, and a probe (screenshots run
     48734451280) showed the flag follows the string, not its position,
-    font or grouping, and clears with tracking or uppercase off while
-    other strings in the same style pass. The gate instead: the AX3 tour
+    font or grouping, and clears with tracking or uppercase off while other
+    strings in the same style pass. The gate instead: the AX3 tour
     configuration, the lint refusing `.lineLimit`, `.truncationMode` and
-    fixed heights on text (section 6), and the PNG inspection each pull
-    request body lists. It goes back to failing when a probe on a newer
+    fixed heights on text (section 6), and the baseline, which fails on
+    every new finding. It goes back to failing when a probe on a newer
     Xcode shows no finding on uncapped text that the PNGs show whole.
   - **Clipped-text waivers** live in one data file,
     `UITests/AuditWaivers.json`, never in code comments, and only for an
@@ -497,20 +510,20 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     tour configurations (default text sizes only; nothing truncates at
     accessibility sizes) and the reason. Its `id` must be a
     `WSIELineLimitID` value. The tour fails on a clipped-text finding on
-    capped text that no entry names, and, in a full run, on an entry that matched
-    nothing in a listed configuration. The lint checks the fields, that some view passes the
-    id's case to `.wsieLineLimit(…, id:)`, and fails past 10 entries; a longer list goes to the design
-    owner first.
-  - **Clipped-text findings with no element** fail, with one narrow
-    exception, the `noElement` list in the same file. An entry is allowed
-    only after a probe traced the findings to text the PNGs show whole and
-    never covered. It names the state, one configuration, the text the
-    probe identified, the most findings allowed (`count`), the probe run,
-    the owner and the Xcode it was probed on. The tour fails when the state
-    has more findings than `count`, none at all (stale), or no element
-    carrying the text. The lint checks the fields, that the state and
-    configuration exist, that the Xcode matches `.github/macos.env`, and
-    fails past 3 entries. Each entry's `reason` records its probe.
+    capped text that no entry names, and, in a full run, on an entry that
+    matched nothing in a listed configuration. The lint checks the fields,
+    that some view passes the id's case to `.wsieLineLimit(…, id:)`, and
+    fails past 10 entries; a longer list goes to the design owner first.
+  - **An audit call that does not finish** (the audit gives up on its own
+    clock) fails the tour, unless an `AuditTimeout` in the policy names
+    its state, type and configuration, with an owner and a removal
+    condition. A call that did not run skips the stale check for that
+    state and type. Each state's `<state>.calls.tsv` records every call's
+    time and result, and the run summary shows the slowest call and the
+    calls that did not run per type. The `longPlaces` gallery page shows
+    as many place rows as one search returns (`PlaceFilters.maximumLimit`;
+    the lint checks the two match), so the tour times the audit on the
+    longest list a screen shows.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the
@@ -526,11 +539,14 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
 - State is never shown by color alone: selected chips get a checkmark,
   closed places say "Closed now", diet notes have an icon and words.
 - Reduce Motion, Reduce Transparency (use opaque `surface` for the bottom
-  bar) and Bold Text are checked on the reveal. WSIEDesign maps each face
-  one step heavier when `legibilityWeight == .bold` (Regular to Medium,
-  Medium to Bold; Bold and Display Bold stay). This rests on an unverified
-  belief that `Font.custom` ignores Bold Text; see
-  `docs/compile-risk.md`, "Bold Text".
+  bar) and Bold Text: no tour configuration turns them on, so no screenshot
+  or audit checks them. Unit tests check the logic: `DesignLogicTests`
+  shows that Reduce Motion plays only the reveal and turns every motion
+  into a fade, and that Bold Text moves each face one step heavier
+  (Regular to Medium, Medium to Bold; Bold and Display Bold stay, when
+  `legibilityWeight == .bold`). Whether the screens look right with them
+  on is not checked. This also rests on an unverified belief that
+  `Font.custom` ignores Bold Text; see `docs/compile-risk.md`, "Bold Text".
 
 ## 10. Checks, gallery and screenshot tour
 
@@ -572,11 +588,14 @@ These rules are enforced by checks, not by review.
   - a malformed entry in `UITests/AuditWaivers.json`: a waiver that lacks a
     field or has an unknown one, names an id outside `WSIELineLimitID`, an
     id no view passes to `.wsieLineLimit(…, id:)` or an AX configuration,
-    or repeats; a `noElement` entry that lacks a field
-    or has an unknown one, names an unknown state or configuration, has a
-    count below 1 or a probe run that is not a run id, repeats a state and
-    configuration, or records another Xcode than `.github/macos.env`; and
-    either list past its cap (section 9);
+    or repeats; and the list past its cap (section 9);
+  - a malformed entry in `UITests/AuditBaseline.json`: one that lacks a
+    field or has an unknown one, names a state the tour lacks, a type the
+    policy does not ratchet or an unknown configuration, or repeats a
+    state, type and key (section 9);
+  - an `AuditTimeout` that names a state, type or configuration the tour
+    lacks, and a `longestPlaceList` in the gallery that differs from
+    `PlaceFilters.maximumLimit` (section 9);
   - a color pair `tokens.json` does not declare: text in a color on the
     page grounds (`contrastGrounds.page`) or on a fill around it, a
     `.background` or `.fill` a pair does not name the view in (`views`), or
@@ -629,8 +648,10 @@ These rules are enforced by checks, not by review.
 - **Tour.** `UITests/TourRegistry.swift` lists one line per state. The tour
   launches each state, saves a PNG and the accessibility tree, and runs
   `performAccessibilityAudit` once per audit type under the audit policy
-  (section 9), saving `<state>.audit.txt` (failing findings) and
-  `<state>.reported.txt` (report-only and waived findings). One call per
+  (section 9), saving `<state>.audit.txt` (failing findings),
+  `<state>.reported.txt` (baseline and waived findings), `<state>.calls.tsv`
+  (each call's time and result) and, per configuration, `baseline.json`
+  (every ratcheted finding seen). One call per
   type, because a single call for every type timed out on the longest page
   (screenshots run 48714540114) while each type alone takes under 6 s
   (run 48719310864). It
@@ -644,5 +665,10 @@ These rules are enforced by checks, not by review.
   one line there.
 - **Workflow.** `.github/workflows/screenshots.yml` runs the tour on the
   largest iPhone (light, dark) and the smallest (default, AX3), one job
-  per configuration, and uploads the PNGs and one contact sheet per state. It runs on every pull request
-  that touches UI paths, and by hand.
+  per configuration, and uploads the PNGs and one contact sheet per state.
+  The `contact-sheets` artifact also holds `AuditBaseline.json`, every
+  configuration's findings merged in the shape of the committed file: to
+  remove fixed findings or accept new ones after review, copy it over
+  `UITests/AuditBaseline.json`. It runs on every pull request that touches
+  UI paths or the tour's build (the Xcode and XcodeGen scripts, `Config/`),
+  and by hand.

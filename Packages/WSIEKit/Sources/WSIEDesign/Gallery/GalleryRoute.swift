@@ -15,6 +15,9 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
     case reveal
     case diet
     case places
+    /// As many place rows as one search returns, so the tour times the
+    /// audit on the longest list a screen shows (DesignDoc.md, section 9).
+    case longPlaces
     case states
     case map
     /// A fixture that breaks a rule on purpose: its end line sits under the
@@ -36,6 +39,7 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
         case .reveal: return "Reveal"
         case .diet: return "Diet notes"
         case .places: return "Places"
+        case .longPlaces: return "Places, longest list"
         case .states: return "Empty and error states"
         case .map: return "Map card"
         case .coveredEnd: return "Fixture: end line under the bar"

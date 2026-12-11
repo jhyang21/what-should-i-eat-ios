@@ -11,6 +11,9 @@
 #   TOUR_OUT    host folder the tour writes into
 #   DERIVED_DATA  the build-for-testing derived data
 #
+# The tour also gets the Xcode version this runner selected, so it can fail
+# when an audit exemption was probed on another (AuditPolicy.xcodeProblems).
+#
 # xcodebuild passes TEST_RUNNER_<NAME> to the test runner as <NAME>, which
 # is how ScreenshotTour.swift sees WSIE_TOUR_*.
 set -euo pipefail
@@ -24,7 +27,10 @@ xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi \
 xcrun simctl ui "$UDID" appearance "$APPEARANCE"
 mkdir -p "$TOUR_OUT" build/logs build/results
 
+XCODE=$(xcodebuild -version | awk 'NR == 1 { print $2 }')
+
 status=0
+TEST_RUNNER_WSIE_TOUR_XCODE="$XCODE" \
 TEST_RUNNER_WSIE_TOUR_OUT="$TOUR_OUT" \
 TEST_RUNNER_WSIE_TOUR_CONFIG="$CONFIG" \
 TEST_RUNNER_WSIE_TOUR_TEXT_SIZE="${TEXT_SIZE:-}" \

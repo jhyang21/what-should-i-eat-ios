@@ -20,13 +20,18 @@ on:
       - "Packages/WSIEKit/Sources/WSIEDesign/**"
       - "Packages/WSIEKit/Sources/WSIEFeatures/**"
       - "Packages/WSIEKit/Package.swift"
+      - "Packages/WSIEKit/Sources/TourAudit/**"
       - "design/tokens.json"
       - "design/fonts/**"
       - "design/glyphs/**"
       - "project.yml"
+      - "Config/**"
       - "scripts/screenshots/**"
       - ".github/workflows/screenshots.yml"
+      - ".github/workflows/macos-target.yml"
       - ".github/macos.env"
+      - "scripts/ci/select-xcode.sh"
+      - "scripts/ci/install-xcodegen.sh"
   workflow_dispatch:
     inputs:
       only:
@@ -78,9 +83,7 @@ jobs:
         run: bash scripts/ci/select-xcode.sh
 
       - name: Install XcodeGen
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-        run: brew install xcodegen
+        run: bash scripts/ci/install-xcodegen.sh
 
       - name: Generate Xcode project
         run: xcodegen generate

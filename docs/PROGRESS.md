@@ -98,3 +98,8 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 - 2026-12-10: tour audit policy. Contrast is gated by token math over
   declared pairs; the XCUITest contrast audit is report-only (owner and
   removal condition in `DesignDoc.md`). Other audit types fail the run.
+- 2026-12-11: the tour audit ratchets contrast and clipped text against
+  a committed baseline (`UITests/AuditBaseline.json`) instead of reporting
+  them: a new finding fails, a gone one is flagged stale. A finding with no
+  element always fails. Policy and ledger live in the `TourAudit` target,
+  tested on every platform.

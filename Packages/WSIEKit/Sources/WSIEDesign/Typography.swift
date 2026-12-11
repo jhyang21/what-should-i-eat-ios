@@ -15,8 +15,8 @@ public extension View {
     ///
     /// Sets `id` as the accessibility identifier: the screenshot tour fails
     /// a clipped-text finding on a capped element at default text sizes
-    /// unless a waiver names it, and reports one on uncapped text
-    /// (UITests/AuditPolicy.swift).
+    /// unless a waiver names it, and holds one on uncapped text to the
+    /// audit baseline (TourAudit/AuditPolicy.swift).
     func wsieLineLimit(_ lines: Int, id: WSIELineLimitID) -> some View {
         modifier(WSIELineLimitModifier(lines: lines))
             .accessibilityIdentifier(id.rawValue)

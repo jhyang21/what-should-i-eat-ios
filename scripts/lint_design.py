@@ -38,14 +38,14 @@ copied identifiers drift from the app's, or when a clipped-text waiver
 (UITests/AuditWaivers.json) lacks a field or has an unknown one, names an
 identifier no view passes to .wsieLineLimit, names an unknown configuration or one at an
 accessibility text size, repeats, or the list grows past MAX_WAIVERS; when
-a noElement entry in the same file lacks a field or has an unknown one,
-names a state the tour lacks or a configuration screenshots.yml lacks, has
-a count below 1 or a probe run that is not a run id, repeats a state and
-configuration, records another Xcode than .github/macos.env, or the list
-grows past MAX_NO_ELEMENT; and when the audit policy
-(UITests/AuditPolicy.swift) records a probe on an Xcode that
-.github/macos.env no longer names, or its copy of the line-limited
-identifiers drifts from WSIELineLimitID.
+an audit baseline entry (UITests/AuditBaseline.json) lacks a field or has
+an unknown one, names a state the tour lacks, a type the policy does not
+ratchet or a configuration screenshots.yml lacks, or repeats; when the
+audit policy (Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift)
+records a probe on an Xcode that .github/macos.env no longer names, its
+copy of the line-limited identifiers drifts from WSIELineLimitID, or a
+timeout names a state, type or configuration the tour lacks; and when the
+gallery's longest place list differs from PlaceFilters.maximumLimit.
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -78,18 +78,18 @@ GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
 AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
-AUDIT_POLICY = ROOT / "UITests" / "AuditPolicy.swift"
+AUDIT_BASELINE = ROOT / "UITests" / "AuditBaseline.json"
+AUDIT_POLICY = SOURCES / "TourAudit" / "AuditPolicy.swift"
+PLACE_FILTERS = SOURCES / "WSIEServices" / "Places" / "PlaceFilters.swift"
+GALLERY_SAMPLES = GALLERY_DIR / "GallerySamples.swift"
 MACOS_ENV = ROOT / ".github" / "macos.env"
 SCREENSHOTS_WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
 TOKENS = ROOT / "design" / "tokens.json"
 WAIVER_FIELDS = ("identifier", "configs", "reason")
-NO_ELEMENT_FIELDS = ("state", "config", "text", "count", "probeRun", "owner", "probedOnXcode", "reason")
+BASELINE_FIELDS = ("state", "type", "key", "configs")
 # The design owner reviews the list once it passes this many entries
 # (DesignDoc.md, section 9). Raise it only with that review on record.
 MAX_WAIVERS = 10
-# Same owner and rule for the noElement list: each entry is a probe-backed
-# exception to "a finding with no element fails", so the list stays short.
-MAX_NO_ELEMENT = 3
 
 ALLOW = re.compile(r"//\s*design-lint:\s*allow\b(.*)$")
 
@@ -681,7 +681,9 @@ def toured_pages(registry):
 
 def check_tour():
     """Every WSIEGalleryPage case has a `.gallery("<case>")` line in the tour
-    registry, and the identifiers the tour copies match the app's."""
+    registry, and the identifiers the tour copies match the app's. Feature
+    screen states are not checked yet: phase 8 (docs/PLAN.md) adds their
+    fixture list, and this check with it."""
     problems = []
     route = GALLERY_ROUTE.read_text(encoding="utf-8")
     registry = TOUR_REGISTRY.read_text(encoding="utf-8")
@@ -813,61 +815,62 @@ def xcode_version(macos_env=None):
     return match.group(1) if match else None
 
 
-def check_no_element(entries=None, states=None, xcode=None, configs=None):
-    """Every noElement entry (textClipped findings with no element, accepted
-    on one state in one configuration) names a toured state and a tour
-    configuration, has every field DesignDoc.md section 9 asks for, a
-    positive count, a numeric probe run, and was probed on the Xcode that
-    .github/macos.env names."""
+def policy_types(policy=None):
+    """{type name: rule case} from the AuditPolicy.types table."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    return dict(re.findall(r"AuditTypePolicy\(\s*name:\s*\"(\w+)\",\s*rule:\s*\.(\w+)", policy))
+
+
+def check_baseline(entries=None, states=None, ratcheted=None, configs=None):
+    """Every audit baseline entry names a toured state, a ratcheted audit
+    type and tour configurations, has a text key, and is the only entry for
+    its state, type and key."""
     if entries is None:
-        # The key is required: the tour's decoder throws without it.
-        entries = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["noElement"]
+        entries = json.loads(AUDIT_BASELINE.read_text(encoding="utf-8"))["findings"]
     states = tour_state_names() if states is None else states
-    xcode = xcode_version() if xcode is None else xcode
+    if ratcheted is None:
+        ratcheted = {name for name, rule in policy_types().items() if rule != "failing"}
     configs = tour_configs() if configs is None else configs
-    where = "AuditWaivers.json"
+    where = "AuditBaseline.json"
     problems = []
-    if len(entries) > MAX_NO_ELEMENT:
-        problems.append(f"{where}: {len(entries)} noElement entries, more than {MAX_NO_ELEMENT}; "
-                        "send the list for design review")
     seen = set()
     for number, entry in enumerate(entries, 1):
-        label = f"{where}: noElement entry {number}"
-        unknown = sorted(set(entry) - set(NO_ELEMENT_FIELDS))
+        label = f"{where}: finding {number}"
+        unknown = sorted(set(entry) - set(BASELINE_FIELDS))
         if unknown:
             problems.append(f"{label} has unknown field {', '.join(unknown)}")
-        missing = [field for field in NO_ELEMENT_FIELDS if field not in entry or entry[field] in ("", None)]
+        missing = [field for field in BASELINE_FIELDS if field not in entry]
         if missing:
             problems.append(f"{label} has no {', '.join(missing)}")
             continue
-        strings = [field for field in NO_ELEMENT_FIELDS if field != "count" and not isinstance(entry[field], str)]
-        if strings:
-            problems.append(f"{label}: {', '.join(strings)} must be text")
+        if not all(isinstance(entry[field], str) for field in ("state", "type", "key")):
+            problems.append(f"{label}: state, type and key must be text")
             continue
         if entry["state"] not in states:
             problems.append(f"{label} names state '{entry['state']}', which TourRegistry.swift lacks")
-        if entry["config"] not in configs:
-            problems.append(f"{label} names configuration '{entry['config']}', which screenshots.yml lacks")
-        count = entry["count"]
-        if isinstance(count, bool) or not isinstance(count, int) or count < 1:
-            problems.append(f"{label}: count must be a whole number of findings, 1 or more")
-        if not entry["probeRun"].isdigit():
-            problems.append(f"{label}: probeRun must be the screenshots run id, digits only")
-        if entry["probedOnXcode"] != xcode:
-            problems.append(f"{label} was probed on Xcode {entry['probedOnXcode']}, but .github/macos.env names "
-                            f"{xcode or 'no XCODE_VERSION'}; rerun the probe on that Xcode and update the entry")
-        key = (entry["state"], entry["config"])
+        if entry["type"] not in ratcheted:
+            problems.append(f"{label} names type '{entry['type']}', which AuditPolicy does not ratchet")
+        if not isinstance(entry["configs"], list) or not entry["configs"]:
+            problems.append(f"{label} lists no configs")
+        else:
+            for config in entry["configs"]:
+                if config not in configs:
+                    problems.append(f"{label} names configuration '{config}', which screenshots.yml lacks")
+        key = (entry["state"], entry["type"], entry["key"])
         if key in seen:
-            problems.append(f"{label} repeats {entry['state']} in {entry['config']}")
+            problems.append(f"{label} repeats {entry['state']} {entry['type']} '{entry['key']}'")
         seen.add(key)
     return problems
 
 
-def check_audit_policy(policy=None, macos_env=None, typography=None):
-    """Every report-only audit rule was probed on the Xcode that
-    .github/macos.env names, and the policy's copy of the line-limited
-    identifiers matches WSIELineLimitID."""
+def check_audit_policy(policy=None, macos_env=None, typography=None, states=None, configs=None):
+    """Every audit exemption and timeout was probed on the Xcode that
+    .github/macos.env names, the policy's copy of the line-limited
+    identifiers matches WSIELineLimitID, and every timeout names a toured
+    state, a policy type and tour configurations."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    states = tour_state_names() if states is None else states
+    configs = tour_configs() if configs is None else configs
     where = "AuditPolicy.swift"
     problems = []
 
@@ -887,7 +890,36 @@ def check_audit_policy(policy=None, macos_env=None, typography=None):
         problems.append("Typography.swift: WSIELineLimitID not found or empty")
     if capped != copied:
         problems.append(f"{where}: lineLimited {sorted(copied)} must equal WSIELineLimitID's values {sorted(capped)}")
+
+    types = policy_types(policy)
+    timeouts = re.findall(r"AuditTimeout\(\s*state:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\]", policy)
+    for state, type_name, listed in timeouts:
+        names = re.findall(r"\"([^\"]*)\"", listed)
+        if state not in states:
+            problems.append(f"{where}: a timeout names state '{state}', which TourRegistry.swift lacks")
+        if type_name not in types:
+            problems.append(f"{where}: a timeout names type '{type_name}', which AuditPolicy.types lacks")
+        if not names:
+            problems.append(f"{where}: the {type_name} timeout on {state} lists no configs")
+        for config in names:
+            if config not in configs:
+                problems.append(f"{where}: the {type_name} timeout on {state} names configuration '{config}', "
+                                "which screenshots.yml lacks")
     return problems
+
+
+def check_long_list(filters=None, samples=None):
+    """The gallery's longest place list is as long as a search may return
+    (PlaceFilters.maximumLimit), so the tour times the audit on the longest
+    list a screen will show."""
+    filters = PLACE_FILTERS.read_text(encoding="utf-8") if filters is None else filters
+    samples = GALLERY_SAMPLES.read_text(encoding="utf-8") if samples is None else samples
+    limit = re.search(r"\bstatic let maximumLimit\s*=\s*(\d+)", filters)
+    rows = re.search(r"\bstatic let longestPlaceList\s*=\s*(\d+)", samples)
+    if not limit or not rows or limit.group(1) != rows.group(1):
+        return [f"GallerySamples.swift: longestPlaceList ({rows and rows.group(1)}) must equal "
+                f"PlaceFilters.maximumLimit ({limit and limit.group(1)})"]
+    return []
 
 
 # ---------------------------------------------------------------- color pairs
@@ -1163,14 +1195,14 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_tour(), *check_waivers(), *check_no_element(), *check_audit_policy(),
-                    *check_color_pairs(files=files)]:
+    for message in [*check_ui_imports(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+                    *check_long_list(), *check_color_pairs(files=files)]:
         print(message)
         failures += 1
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers and policy well formed")
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline and policy well formed")
     return 0
 
 

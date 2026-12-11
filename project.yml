@@ -95,6 +95,9 @@ targets:
       - path: UITests
     dependencies:
       - target: WhatShouldIEat
+      # The audit policy and its bookkeeping, unit-tested in the package.
+      - package: WSIEKit
+        product: TourAudit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.immform.whatshouldieat.uitests

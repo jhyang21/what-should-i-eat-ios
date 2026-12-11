@@ -68,6 +68,7 @@ struct WSIEGalleryPageView: View {
         case .reveal: WSIEGalleryRevealPage()
         case .diet: WSIEGalleryDietPage()
         case .places: WSIEGalleryPlacesPage()
+        case .longPlaces: WSIEGalleryLongPlacesPage()
         case .states: WSIEGalleryStatesPage()
         case .map: WSIEGalleryMapPage()
         case .coveredEnd: WSIEGalleryCoveredEndPage()

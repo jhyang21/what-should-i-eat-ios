@@ -13,6 +13,16 @@ nonisolated enum WSIEGallerySample {
     }
 
     static let hero = dish("Pad kra pao")
+
+    /// Rows on the long places page: as many as one search returns
+    /// (`PlaceFilters.maximumLimit` in WSIEServices, which this module does
+    /// not import; the design lint checks the two match).
+    static let longestPlaceList = 20
+    /// Names the long places page cycles through: short, two lines, long.
+    static let placeNames = [
+        "Thai Basil Kitchen", "Siam Street Food and Noodle Bar on the Corner", "Lotus Thai",
+        "The Original Family Kitchen of Northern and Northeastern Thai Cooking",
+    ]
     static let alternatives = [dish("Pho bo"), dish("Bibimbap"), dish("Doro wat")]
 
     /// The answer card eyebrow: "Thai · Rice plate" (set in capitals by the style).

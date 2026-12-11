@@ -1,16 +1,18 @@
+import TourAudit
 import XCTest
 
 /// Visits every `TourRegistry` state. For each it saves a PNG per screen
 /// (scrolling until a drag leaves `tour.end` in place, then checking that it
 /// is on screen and clear of the pinned action bar), the accessibility tree,
-/// and the accessibility audit, one call per type in `AuditPolicy.types`.
-/// A finding that its rule fails and no `AuditWaivers.json` entry names
-/// fails the tour (only textClipped findings can be waived); a waiver that
-/// matched nothing in a full run fails it too. A `noElement` entry fails the
-/// tour when its state, once visited, had no finding with no element, had
-/// more than the entry's count, or shows no element with the entry's text.
-/// Findings a rule reports, and waived ones, go to `<state>.reported.txt`
-/// (DesignDoc.md, section 9).
+/// and the accessibility audit, one call per type in `AuditPolicy.types`
+/// (TourAudit package target). `AuditLedger` judges each finding: it fails
+/// the tour unless its type is ratcheted and `AuditBaseline.json` lists it,
+/// or it is capped text that `AuditWaivers.json` waives. A baseline entry
+/// the state no longer shows fails it too, as does, in a full run, a waiver
+/// that matched nothing. Findings that do not fail go to
+/// `<state>.reported.txt`, each audit call's time to `<state>.calls.tsv`,
+/// and every ratcheted finding seen to `baseline.json`, this configuration's
+/// part of a proposed baseline (DesignDoc.md, section 9).
 ///
 /// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
 /// `TEST_RUNNER_WSIE_TOUR_OUT` through), so the plain CI test run skips it.
@@ -20,6 +22,9 @@ import XCTest
 ///     WSIE_TOUR_TEXT_SIZE  a UIContentSizeCategory raw value, e.g.
 ///                          UICTContentSizeCategoryAccessibilityXL (AX3)
 ///     WSIE_TOUR_ONLY       comma-separated state names to visit
+///     WSIE_TOUR_XCODE      the Xcode version the run uses; the tour fails
+///                          when an audit exemption was probed on another
+///                          (`AuditPolicy.xcodeProblems`)
 ///
 /// Appearance is set on the simulator before the run (`simctl ui appearance`).
 final class ScreenshotTour: XCTestCase {
@@ -74,25 +79,37 @@ final class ScreenshotTour: XCTestCase {
         XCTAssertFalse(states.isEmpty, "WSIE_TOUR_ONLY matched no state")
         XCTAssertEqual(Set(TourRegistry.states.map(\.name)).count, TourRegistry.states.count, "state names must be unique")
 
-        let ledger = AuditLedger(file: try AuditWaivers.load(), config: config)
+        // An exemption holds only on the Xcode its probe ran on.
+        let xcode = env["WSIE_TOUR_XCODE"] ?? ""
+        XCTAssertFalse(xcode.isEmpty, "WSIE_TOUR_XCODE is empty; run_tour.sh passes the Xcode version")
+        for problem in AuditPolicy.xcodeProblems(running: xcode) {
+            XCTFail(problem)
+        }
+        XCTAssertEqual(Set(AuditPolicy.typeNames), Set(AuditTypes.byName.keys), "AuditTypes.byName must map every AuditPolicy type")
+
+        let ledger = AuditLedger(
+            config: config,
+            accessibilitySize: accessibilitySize,
+            waivers: try AuditFiles.waivers(from: AuditTypes.bundled("AuditWaivers")),
+            baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline"))
+        )
         for state in states {
             XCTContext.runActivity(named: state.name) { _ in
-                visit(state, config: config, extraArguments: extraArguments, accessibilitySize: accessibilitySize,
-                      folder: folder, ledger: ledger)
+                visit(state, config: config, extraArguments: extraArguments, folder: folder, ledger: ledger)
             }
         }
+        save(try AuditFiles.encode(ledger.observed), to: folder.appendingPathComponent("baseline.json"))
         // A part run may skip the page a waiver is for, so only a full run
         // can call a waiver unused.
         if only == nil {
-            for waiver in ledger.unused {
+            for waiver in ledger.unusedWaivers {
                 XCTFail("AuditWaivers.json: the waiver for '\(waiver.identifier)' matched no textClipped finding in \(config); remove it or drop \(config) from it")
             }
         }
     }
 
     @MainActor
-    private func visit(_ state: TourState, config: String, extraArguments: [String], accessibilitySize: Bool,
-                       folder: URL, ledger: AuditLedger) {
+    private func visit(_ state: TourState, config: String, extraArguments: [String], folder: URL, ledger: AuditLedger) {
         let app = XCUIApplication()
         app.launchArguments = state.launchArguments + extraArguments
         app.launch()
@@ -105,16 +122,13 @@ final class ScreenshotTour: XCTestCase {
             return
         }
         state.check?(app)
-        if let entry = ledger.noElementEntry(state: state.name),
-           !app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", entry.text)).firstMatch.exists {
-            XCTFail("AuditWaivers.json: the noElement entry for \(state.name) names text no element here carries: \(entry.text)")
-        }
 
         let end = app.descendants(matching: .any)[TourID.end]
         var failed: [String] = []
         // Kept apart from `failed`: contact_sheet.py counts every line of
         // <state>.audit.txt as an audit issue.
         var reported: [String] = []
+        var calls: [String] = []
         var scrollLog: [String] = []
         var reachedBottom = false
         for screen in 1...Self.maxScreensPerState {
@@ -128,8 +142,7 @@ final class ScreenshotTour: XCTestCase {
             add(attachment)
 
             let shownY = end.exists ? end.frame.minY : nil
-            audit(app, state: state.name, screen: stem, accessibilitySize: accessibilitySize, ledger: ledger,
-                  failed: &failed, reported: &reported)
+            audit(app, state: state.name, screen: stem, ledger: ledger, failed: &failed, reported: &reported, calls: &calls)
             // No end line: one screen is enough to show the page; the
             // failure is reported below.
             guard let shownY else { break }
@@ -161,9 +174,11 @@ final class ScreenshotTour: XCTestCase {
         } else {
             XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")
         }
-        // Here, not in testTour: only a state whose audit ran can call its entry unused.
-        if ledger.noElementUnused(state: state.name) {
-            XCTFail("AuditWaivers.json: the noElement entry for \(state.name) in \(config) matched no finding; remove it")
+        // Here, not in testTour: only a state whose screens were all
+        // audited can call its baseline entries stale.
+        for problem in ledger.stale(state: state.name) {
+            failed.append(problem)
+            XCTFail(problem)
         }
 
         save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
@@ -171,6 +186,8 @@ final class ScreenshotTour: XCTestCase {
              to: folder.appendingPathComponent("\(state.name).audit.txt"))
         save((reported.isEmpty ? ["none"] : reported).joined(separator: "\n") + "\n",
              to: folder.appendingPathComponent("\(state.name).reported.txt"))
+        save((["screen\ttype\tseconds\tresult"] + calls).joined(separator: "\n") + "\n",
+             to: folder.appendingPathComponent("\(state.name).calls.tsv"))
         save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
     }
 
@@ -215,40 +232,46 @@ final class ScreenshotTour: XCTestCase {
     }
 
     /// Audits what is on screen, one call per type in `AuditPolicy.types`.
-    /// A finding its rule fails and no waiver names goes to `failed` and
-    /// fails the test (the handler returns false); reported and waived
-    /// findings go to `reported`.
+    /// A finding the ledger fails goes to `failed` and fails the test (the
+    /// handler returns false); the others go to `reported`. Each call's time
+    /// and whether it ran go to `calls`, one tab-separated line each.
     @MainActor
-    private func audit(_ app: XCUIApplication, state: String, screen: String, accessibilitySize: Bool, ledger: AuditLedger,
-                       failed: inout [String], reported: inout [String]) {
-        for (name, type, rule) in AuditPolicy.types {
+    private func audit(_ app: XCUIApplication, state: String, screen: String, ledger: AuditLedger,
+                       failed: inout [String], reported: inout [String], calls: inout [String]) {
+        for policy in AuditPolicy.types {
+            let name = policy.name
+            guard let type = AuditTypes.byName[name] else { continue }
             var fails: [String] = []
             var reports: [String] = []
+            let started = Date()
+            var result = "ran"
             do {
                 try app.performAccessibilityAudit(for: type) { issue in
                     let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier) frame=\($0.frame)" } ?? "no element"
                     let line = "\(screen): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
-                    if !rule.fails(identifier: issue.element?.identifier, accessibilitySize: accessibilitySize) {
-                        reports.append(line)
+                    let finding = issue.element.map { AuditFinding(type: name, identifier: $0.identifier, label: $0.label) }
+                        ?? AuditFinding(type: name)
+                    switch ledger.judge(finding, state: state) {
+                    case .fails(let why):
+                        fails.append("\(line) | \(why)")
+                        return false
+                    case .reported(let why):
+                        reports.append("\(line) | \(why)")
                         return true
                     }
-                    if ledger.waive(issue.auditType, identifier: issue.element?.identifier, state: state) {
-                        reports.append("\(screen): waived: [\(name)] \(issue.compactDescription) | \(element)")
-                        return true
-                    }
-                    fails.append(line)
-                    return false
                 }
             } catch {
+                result = "did not run"
                 let line = "\(screen): [\(name)] audit did not run: \(error)"
-                // A rule that can fail a finding fails a call that did not run.
-                if rule.fails(identifier: nil, accessibilitySize: accessibilitySize) {
-                    fails.append(line)
-                    XCTFail(line)
-                } else {
-                    reports.append(line)
+                switch ledger.didNotRun(type: name, state: state) {
+                case .fails(let why):
+                    fails.append("\(line) | \(why)")
+                    XCTFail("\(line) | \(why)")
+                case .reported(let why):
+                    reports.append("\(line) | \(why)")
                 }
             }
+            calls.append("\(screen)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)")
             failed += fails
             reported += reports
         }

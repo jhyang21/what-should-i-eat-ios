@@ -4,8 +4,11 @@ import PackageDescription
 // Layering (each target may import only the ones to its left):
 //   DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
 //
-// DishCatalogue, DishEngine, their tests and the two CLIs are Foundation-only
-// and also build on Windows (the native toolchain via scripts\swiftw.cmd) and
+// TourAudit (the screenshot tour's audit policy and bookkeeping, linked by
+// the UI test target) stands apart and imports Foundation only.
+//
+// DishCatalogue, DishEngine, TourAudit, their tests and the two CLIs are
+// Foundation-only and also build on Windows (the native toolchain via scripts\swiftw.cmd) and
 // Linux (the `linux` CI job). Everything else needs Apple SDKs or GRDB, so it
 // is added only when the manifest is evaluated on macOS, the host xcodebuild
 // uses for iOS builds.
@@ -13,6 +16,7 @@ import PackageDescription
 var products: [Product] = [
     .library(name: "DishCatalogue", targets: ["DishCatalogue"]),
     .library(name: "DishEngine", targets: ["DishEngine"]),
+    .library(name: "TourAudit", targets: ["TourAudit"]),
     .executable(name: "catalogue-lint", targets: ["catalogue-lint"]),
     .executable(name: "wsie-sim", targets: ["wsie-sim"]),
 ]
@@ -22,10 +26,12 @@ var dependencies: [Package.Dependency] = []
 var targets: [Target] = [
     .target(name: "DishCatalogue"),
     .target(name: "DishEngine", dependencies: ["DishCatalogue"]),
+    .target(name: "TourAudit"),
     .executableTarget(name: "catalogue-lint", dependencies: ["DishCatalogue"]),
     .executableTarget(name: "wsie-sim", dependencies: ["DishCatalogue", "DishEngine"]),
     .testTarget(name: "DishCatalogueTests", dependencies: ["DishCatalogue"]),
     .testTarget(name: "DishEngineTests", dependencies: ["DishEngine", "DishCatalogue"]),
+    .testTarget(name: "TourAuditTests", dependencies: ["TourAudit"]),
 ]
 
 #if os(macOS)

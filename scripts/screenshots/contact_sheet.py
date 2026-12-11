@@ -4,16 +4,21 @@
 
 SHOTS holds one folder per configuration (large-light, large-dark,
 small-default, small-ax3), each with the tour's `<state>-NN.png`,
-`<state>.tree.txt` and `<state>.audit.txt`. OUT gets one
-`contact-<state>.png` per state (rows are screens, columns are
-configurations, so the same screen sits side by side) and `summary.md`, a
-table of screens and audit results that the workflow adds to the run page.
+`<state>.tree.txt`, `<state>.audit.txt`, `<state>.reported.txt`,
+`<state>.calls.tsv` and `baseline.json`. OUT gets one `contact-<state>.png`
+per state (rows are screens, columns are configurations, so the same screen
+sits side by side); `summary.md`, a table of screens and audit results and
+a table of audit calls per type (slowest call, calls that did not run),
+which the workflow adds to the run page; and `AuditBaseline.json`, the
+run's ratcheted findings merged across configurations in the shape of
+UITests/AuditBaseline.json, to diff against that file.
 
 Needs Pillow. Exits 1 if a configuration is missing a state another one
 has, or an audit log is missing or reports issues, so the summary job
 fails the same way the tour does.
 """
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -30,12 +35,12 @@ MISSING_COLOR = (220, 214, 204)
 
 def scan(shots):
     """{config: {state: [png paths in screen order]}}, the failing audit logs
-    and the report-only audit logs (AuditPolicy.swift)."""
+    and the baseline and waived audit findings (TourAudit/AuditPolicy.swift)."""
     configs = sorted(
         (p for p in shots.iterdir() if p.is_dir()),
         key=lambda p: (CONFIG_ORDER.index(p.name) if p.name in CONFIG_ORDER else len(CONFIG_ORDER), p.name),
     )
-    table, audits, reported = {}, {}, {}
+    table, audits, reported, calls = {}, {}, {}, {}
     for folder in configs:
         states = {}
         for png in sorted(folder.glob("*.png")):
@@ -51,7 +56,22 @@ def scan(shots):
             log.name[: -len(".reported.txt")]: log.read_text(encoding="utf-8").strip()
             for log in folder.glob("*.reported.txt")
         }
-    return table, audits, reported
+        calls[folder.name] = {
+            log.name[: -len(".calls.tsv")]: read_calls(log.read_text(encoding="utf-8"))
+            for log in folder.glob("*.calls.tsv")
+        }
+    return table, audits, reported, calls
+
+
+def read_calls(text):
+    """[(type, seconds, ran)] from a `<state>.calls.tsv`: a header line, then
+    screen, type, seconds and "ran" or "did not run", tab-separated."""
+    rows = []
+    for line in text.splitlines()[1:]:
+        fields = line.split("\t")
+        if len(fields) == 4:
+            rows.append((fields[1], float(fields[2]), fields[3] == "ran"))
+    return rows
 
 
 def audit_result(text, clean="no issues"):
@@ -63,7 +83,7 @@ def audit_result(text, clean="no issues"):
     return str(len([line for line in text.splitlines() if line.strip()]))
 
 
-def summarize(table, audits, reported):
+def summarize(table, audits, reported, calls=None):
     """Markdown summary and the list of problems."""
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
@@ -71,8 +91,8 @@ def summarize(table, audits, reported):
     lines = [
         "## Screenshot tour",
         "",
-        "Screens per state, failing accessibility audit issues (ok = none) and report-only findings, "
-        "which never fail the tour (UITests/AuditPolicy.swift). Contact sheets are in the `contact-sheets` artifact.",
+        "Screens per state, failing accessibility audit issues (ok = none) and findings the baseline "
+        "or a waiver accepts (DesignDoc.md, section 9). Contact sheets are in the `contact-sheets` artifact.",
         "",
         "| State | " + " | ".join(configs) + " |",
         "|---|" + "---|" * len(configs),
@@ -95,9 +115,66 @@ def summarize(table, audits, reported):
             cells.append(cell)
         lines.append(f"| {state} | " + " | ".join(cells) + " |")
     lines.append("")
+    lines += call_table(states, calls or {})
     if problems:
         lines += ["### Problems", "", *[f"- {p}" for p in problems], ""]
     return "\n".join(lines), problems
+
+
+def call_table(states, calls):
+    """Markdown lines: per state and audit type, the slowest call over every
+    screen and configuration, and how many calls did not run."""
+    types = []
+    for per_config in calls.values():
+        for rows in per_config.values():
+            for type_name, _, _ in rows:
+                if type_name not in types:
+                    types.append(type_name)
+    if not types:
+        return []
+    lines = [
+        "### Audit calls",
+        "",
+        "Slowest call per type over every screen and configuration, and calls that did not run "
+        "(each needs an AuditPolicy timeout, or it fails the tour).",
+        "",
+        "| State | " + " | ".join(types) + " |",
+        "|---|" + "---|" * len(types),
+    ]
+    for state in states:
+        rows = [row for per_config in calls.values() for row in per_config.get(state, [])]
+        cells = []
+        for type_name in types:
+            mine = [row for row in rows if row[0] == type_name]
+            if not mine:
+                cells.append("-")
+                continue
+            cell = f"{max(seconds for _, seconds, _ in mine):.1f} s"
+            missed = sum(1 for _, _, ran in mine if not ran)
+            if missed:
+                cell += f", {missed} did not run"
+            cells.append(cell)
+        lines.append(f"| {state} | " + " | ".join(cells) + " |")
+    lines.append("")
+    return lines
+
+
+def proposed_baseline(shots):
+    """Every configuration's `baseline.json` merged into one list in the
+    shape of UITests/AuditBaseline.json: one entry per state, type and key,
+    listing the configurations that saw it."""
+    merged = {}
+    for path in sorted(shots.glob("*/baseline.json")):
+        for entry in json.loads(path.read_text(encoding="utf-8"))["findings"]:
+            key = (entry["state"], entry["type"], entry["key"])
+            merged.setdefault(key, set()).update(entry["configs"])
+    order = {config: index for index, config in enumerate(CONFIG_ORDER)}
+    findings = [
+        {"state": state, "type": type_name, "key": key,
+         "configs": sorted(configs, key=lambda c: (order.get(c, len(order)), c))}
+        for (state, type_name, key), configs in sorted(merged.items())
+    ]
+    return {"findings": findings}
 
 
 def sheet(state, table):
@@ -143,11 +220,13 @@ def main():
         print(f"error: {shots} is not a folder", file=sys.stderr)
         return 1
     out.mkdir(parents=True, exist_ok=True)
-    table, audits, reported = scan(shots)
+    table, audits, reported, calls = scan(shots)
     if not table:
         print(f"error: no configuration folders in {shots}", file=sys.stderr)
         return 1
-    summary, problems = summarize(table, audits, reported)
+    summary, problems = summarize(table, audits, reported, calls)
+    baseline = json.dumps(proposed_baseline(shots), indent=2, ensure_ascii=False) + "\n"
+    (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")
     states = sorted({state for per_config in table.values() for state in per_config})
     for state in states:
         sheet(state, table).save(out / f"contact-{state}.png", optimize=True)

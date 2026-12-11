@@ -201,12 +201,11 @@ names, the waiver file as a bundle resource, the map card's height,
 glyph images from the package bundle and the four font names. Runs
 48719310864 and 48723806209 proved one audit call per type
 (`performAccessibilityAudit(for:)` with a single type) and the issue's
-element identifier, which the audit policy and waivers read. Run
-48758382196 proved the `noElement` text check
-(`XCUIElementQuery.matching(_:)` with an `NSPredicate` on `label`): green
-in all four configurations, with gallery-dish's two findings waived at
-small default. The entries left are behavior the tour shows but does not
-test.
+element identifier, which the audit policy and waivers read. Probe run
+48773169558 proved that a bar in an `.overlay` with `.contain` keeps the
+content's elements and the bar's identifier, which let the `noElement`
+exception go. The entries left are behavior the tour shows but does not
+test, and the tour changes below that no run has compiled yet.
 
 ### Views
 
@@ -223,6 +222,25 @@ test.
    build on CI proves they compile; a feature screen that uses them is the
    runtime proof.
 
+7. `Components/States.swift:176-180` — `WSIEPinnedActionLayout` moved
+   the bar from `.safeAreaInset` to `.overlay(alignment: .bottom)` and
+   reserves its height with `.contentMargins(.bottom, barHeight)`, the
+   height read by `onGeometryChange(for:_:action:)`. The probe used the
+   overlay and `.contain`, not `contentMargins`. The tour's end-line check
+   (`gallery-coveredEnd` must still report, every other page must not)
+   shows whether the margin keeps the last line clear of the bar.
+
+### The tour and the TourAudit target
+
+12. `project.yml` — the UI test target links the `TourAudit` package
+    product. Swift tests on Windows build the target; the first macOS run
+    proves the UI test bundle links it.
+13. `UITests/AuditTypes.swift:23` — `CocoaError(.fileNoSuchFile,
+    userInfo: [NSFilePathErrorKey: …])` when a JSON resource is missing.
+14. `UITests/ScreenshotTour.swift` — `xcodebuild -version` parsed in
+    `run_tour.sh` and passed as `TEST_RUNNER_WSIE_TOUR_XCODE`; the tour
+    fails if it arrives empty.
+
 ### Runtime checks the compiler will not make
 
 8. **Line height.** `lineSpacing` comes from each font's `hhea` metrics.
@@ -231,7 +249,7 @@ test.
 9. **Tracking and line spacing are fixed points** and do not scale with
    Dynamic Type. The largest is 1 pt. Every element the textClipped audit
    flagged in run 48723806209 has nonzero tracking, though none is
-   clipped in the PNGs (UITests/AuditPolicy.swift, textClipped reason).
+   clipped in the PNGs (TourAudit/AuditPolicy.swift, textClipped reason).
 10. **Glyph SVGs.** Asset-catalog SVG import with "Preserve Vector Data"
     may not support group `opacity`. If a glyph renders wrong on the
     gallery glyph page, bake opacity into fills in `design/glyphs/`.

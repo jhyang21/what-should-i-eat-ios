@@ -1,0 +1,175 @@
+import Foundation
+
+/// What the screenshot tour does with the findings of one accessibility
+/// audit type. The policy is data in `AuditPolicy.types`, keyed by the
+/// type's name; `UITests/ScreenshotTour.swift` maps each name to its
+/// `XCUIAccessibilityAuditType` (DesignDoc.md, section 9).
+public enum AuditRule: Sendable, Equatable {
+    /// Every finding fails the tour.
+    case failing
+    /// A finding fails unless `UITests/AuditBaseline.json` lists it for the
+    /// state and configuration. A listed finding the state no longer shows
+    /// is stale and fails too, so the list only shrinks by hand.
+    case ratcheted(AuditExemption)
+    /// As `.ratcheted`, except on capped text (`AuditPolicy.lineLimited`,
+    /// at default text sizes; `.wsieLineLimit` lifts the cap at
+    /// accessibility sizes): there a finding fails unless an
+    /// `AuditWaivers.json` entry names the element.
+    case ratchetedUnlessCapped(AuditExemption)
+
+    var exemption: AuditExemption? {
+        switch self {
+        case .failing: nil
+        case .ratcheted(let exemption), .ratchetedUnlessCapped(let exemption): exemption
+        }
+    }
+}
+
+/// Why an audit type is checked against a baseline instead of failing on
+/// every finding, what gates the same risk as well, and when it goes back
+/// to failing.
+public struct AuditExemption: Sendable, Equatable {
+    public let reason: String
+    /// The checks that fail besides the baseline.
+    public let gate: String
+    public let owner: String
+    public let removeWhen: String
+    /// The Xcode whose audit showed the behavior in `reason`. The design lint
+    /// fails when `.github/macos.env` names another XCODE_VERSION, and the
+    /// tour fails when it runs on another Xcode, until someone reruns the
+    /// probe there and updates this.
+    public let probedOnXcode: String
+}
+
+/// One audit type and its rule.
+public struct AuditTypePolicy: Sendable, Equatable {
+    public let name: String
+    public let rule: AuditRule
+}
+
+/// An audit call that may end without running ("Audit failed to complete in
+/// time") on one state. The tour reports such a call instead of failing.
+/// Every other call that does not run fails the tour.
+public struct AuditTimeout: Sendable, Equatable {
+    /// A `TourState` name.
+    public let state: String
+    /// An `AuditPolicy.types` name.
+    public let type: String
+    /// Tour configurations where the call may end without running.
+    public let configs: Set<String>
+    public let reason: String
+    public let owner: String
+    public let removeWhen: String
+    public let probedOnXcode: String
+}
+
+public enum AuditPolicy {
+    /// One audit call per type, in this order. A single `.all` call ran past
+    /// XCTest's time limit ("Audit failed to complete in time") on
+    /// gallery-places-02 in three of four configurations, retry included
+    /// (screenshots run 48714540114); type by type, every call on that page
+    /// ended in under 6 s in all four (run 48719310864).
+    public static let types: [AuditTypePolicy] = [
+        AuditTypePolicy(name: "contrast", rule: .ratcheted(AuditExemption(
+            reason: """
+                This audit samples pixels at a scroll position it picks and flags pairs we compute at \
+                7 to 15:1 (screenshots runs 48708700729 and 48714540114). Its findings repeat run to \
+                run once labels are compared without case (runs 48758382196 and 48764898174: 107 \
+                findings each, all shared), so a baseline can hold them.
+                """,
+            gate: """
+                gen_tokens.py --check on every declared color pair (text 4.5:1, edges and marks 3:1); \
+                the design lint fails a view that draws an undeclared pair.
+                """,
+            owner: "design module",
+            removeWhen: """
+                a probe on a newer Xcode shows no contrast finding on a pair our math passes; then the \
+                type fails on every finding and its baseline entries go
+                """,
+            probedOnXcode: "27.2"
+        ))),
+        AuditTypePolicy(name: "elementDetection", rule: .failing),
+        AuditTypePolicy(name: "hitRegion", rule: .failing),
+        AuditTypePolicy(name: "sufficientElementDescription", rule: .failing),
+        AuditTypePolicy(name: "dynamicType", rule: .failing),
+        AuditTypePolicy(name: "textClipped", rule: .ratchetedUnlessCapped(AuditExemption(
+            reason: """
+                The audit predicts clipping at larger sizes; the tour measures it. It flags uncapped \
+                text that wraps in full at AX3 and fits its frame at default sizes (shaped widths \
+                equal the frames). Probe in screenshots run 48734451280: the same eyebrow string is \
+                flagged in any position, in the system font, and as its own element, and clears with \
+                tracking or uppercase off, while other strings in the same style are not flagged. \
+                Every element flagged in run 48723806209 has nonzero tracking, but most tracked text \
+                is not flagged.
+                """,
+            gate: """
+                the AX3 configuration of this tour; the design lint refusing .lineLimit, \
+                .truncationMode and fixed heights on text containers.
+                """,
+            owner: "design module",
+            removeWhen: """
+                a probe on a newer Xcode shows no finding on uncapped text that the PNGs show whole
+                """,
+            probedOnXcode: "27.2"
+        ))),
+        AuditTypePolicy(name: "trait", rule: .failing),
+    ]
+
+    /// Identifiers of the elements `.wsieLineLimit` caps at default text
+    /// sizes: a copy of `WSIELineLimitID` in WSIEDesign, which this target
+    /// does not import. The design lint checks that the two match.
+    public static let lineLimited: Set<String> = ["place.row.meta", "place.row.name"]
+
+    /// Calls the tour reports, rather than fails, when they do not run.
+    public static let timeouts: [AuditTimeout] = [
+        AuditTimeout(
+            state: "gallery-places",
+            type: "contrast",
+            configs: ["large-light", "large-dark", "small-default"],
+            reason: """
+                On the second screen the contrast call ended with "Audit failed to complete in time" \
+                (Code=-56) in these three configurations of runs 48758382196 and 48764898174; every \
+                other type ran there, and at AX3 every call ran on every screen.
+                """,
+            owner: "design module",
+            removeWhen: """
+                the call runs on every screen of the state in two full tour runs in a row (the summary's \
+                "did not run" table shows 0)
+                """,
+            probedOnXcode: "27.2"
+        ),
+    ]
+
+    /// Every audit type name, in call order.
+    public static var typeNames: [String] { types.map(\.name) }
+
+    /// The rule for a type name, nil for a name the policy lacks.
+    public static func rule(for type: String, in types: [AuditTypePolicy] = types) -> AuditRule? {
+        types.first { $0.name == type }?.rule
+    }
+
+    /// One line per exemption or timeout probed on another Xcode than
+    /// `running`, the Xcode the tour runs on (`xcodebuild -version`).
+    public static func xcodeProblems(
+        running: String,
+        types: [AuditTypePolicy] = types,
+        timeouts: [AuditTimeout] = timeouts
+    ) -> [String] {
+        var problems: [String] = []
+        for type in types {
+            if let exemption = type.rule.exemption, exemption.probedOnXcode != running {
+                problems.append("""
+                    AuditPolicy: the \(type.name) exemption was probed on Xcode \(exemption.probedOnXcode), \
+                    but the tour runs on \(running); rerun its probe there and update reason and probedOnXcode
+                    """)
+            }
+        }
+        for timeout in timeouts where timeout.probedOnXcode != running {
+            problems.append("""
+                AuditPolicy: the \(timeout.type) timeout on \(timeout.state) was probed on Xcode \
+                \(timeout.probedOnXcode), but the tour runs on \(running); rerun it there and update it
+                """)
+        }
+        return problems
+    }
+}

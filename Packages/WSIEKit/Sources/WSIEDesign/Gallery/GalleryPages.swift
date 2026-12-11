@@ -400,28 +400,57 @@ struct WSIEGalleryPlaceRows: View {
                 number: 1, name: "Thai Basil Kitchen", meta: "0.3\u{00A0}mi · 6\u{00A0}min walk · $$",
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
                 isNearest: true, directionsLabel: "Directions to Thai Basil Kitchen", onDirections: {}
-            ) { rating("128 reviews") }
+            ) { WSIEGalleryRating(reviewCount: "128 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8\u{00A0}mi · 4\u{00A0}min drive · $",
                 metaAccessibilityLabel: "0.8 miles, 4 minute drive, inexpensive",
                 isNearest: false, directionsLabel: "Directions to Siam Street Food and Noodle Bar on the Corner", onDirections: {},
                 save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
-            ) { rating("42 reviews") }
+            ) { WSIEGalleryRating(reviewCount: "42 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 3, name: "Lotus Thai", meta: "1.1\u{00A0}mi · 5\u{00A0}min drive · $$$",
                 closedLabel: "Closed now",
                 isNearest: false, directionsLabel: "Directions to Lotus Thai", onDirections: {}
-            ) { rating("9 reviews") }
+            ) { WSIEGalleryRating(reviewCount: "9 reviews") }
         }
     }
+}
 
-    private func rating(_ count: String) -> some View {
-        WSIEProviderAttribution(reviewCount: count, link: nil, linkTitle: nil) {
+/// A sample row's rating line, with stand-in provider art.
+struct WSIEGalleryRating: View {
+    let reviewCount: String
+
+    var body: some View {
+        WSIEProviderAttribution(reviewCount: reviewCount, link: nil, linkTitle: nil) {
             WSIEGalleryProviderArt(label: "Rating art")
         } logo: {
             WSIEGalleryProviderArt(label: "Logo")
+        }
+    }
+}
+
+// MARK: - Long place list
+
+struct WSIEGalleryLongPlacesPage: View {
+    var body: some View {
+        WSIEGalleryPageFrame(page: .longPlaces) {
+            WSIEGallerySection(title: "Longest list") {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(1...WSIEGallerySample.longestPlaceList, id: \.self) { number in
+                        if number > 1 {
+                            Divider().overlay(WSIEColor.hairline)
+                        }
+                        let name = WSIEGallerySample.placeNames[(number - 1) % WSIEGallerySample.placeNames.count]
+                        WSIEPlaceRow(
+                            number: number, name: name, meta: "1.2\u{00A0}mi · 6\u{00A0}min walk · $$",
+                            metaAccessibilityLabel: "1.2 miles, 6 minute walk, moderately priced",
+                            isNearest: number == 1, directionsLabel: "Directions to \(name)", onDirections: {}
+                        ) { WSIEGalleryRating(reviewCount: "\(number) reviews") }
+                    }
+                }
+            }
         }
     }
 }

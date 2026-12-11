@@ -1,0 +1,4 @@
+{
+  "_rule": "Findings of the ratcheted audit types (contrast, textClipped on uncapped text) that a reviewer accepted, per tour state, type, element key and configuration. The tour fails on a finding this list lacks and on an entry its state no longer shows. The contact-sheet job writes the run's findings in this shape (AuditBaseline.json in the contact-sheets artifact); diff it against this file. Rules: DesignDoc.md, section 9. scripts/lint_design.py checks the fields.",
+  "findings": []
+}
