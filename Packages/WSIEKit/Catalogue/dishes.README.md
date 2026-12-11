@@ -298,7 +298,7 @@ Your drafts folder holds `<cuisine>.json` and, if needed, `<cuisine>.missing.jso
 
 ## Review log
 
-Five allergen reviews read the first 419 dishes. Each kind of finding below says whether a check now catches it fully, partly or not at all, and where the reviewer must still look.
+Five allergen reviews read the first 419 dishes. They came before the review ledger and do not count toward approval; the allergen round in `reviews/README.md` replaces them. Each kind of finding below says whether a check now catches it fully, partly or not at all, and where the reviewer must still look.
 
 | Finding | Example | Caught | By |
 |---|---|---|---|

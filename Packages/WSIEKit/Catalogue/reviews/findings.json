@@ -7,7 +7,10 @@
    "date": "2026-12-10",
    "by": "catalogue editor",
    "dishes": [
-    "naengmyeon"
+    {
+     "dish": "naengmyeon",
+     "fingerprint": null
+    }
    ],
    "note": "Broth and base label audit; sources in dishes.README.md, Broth label audit."
   }

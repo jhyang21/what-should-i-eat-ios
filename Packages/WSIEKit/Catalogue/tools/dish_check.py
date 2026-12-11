@@ -757,9 +757,9 @@ def approval_errors(d, rv, ledger):
     if opened:
         out.append(("review-findings", "open findings in reviews/findings.json: " + ", ".join(opened)))
     r = ledger["reviews"].get(rv["allergenReview"])
-    if not r or r["kind"] != "allergen" or did not in r["dishes"]:
+    if not r or not reviewed_at(r, did, fp):
         out.append(("review-findings", f"allergenReview {rv['allergenReview']!r} is not an allergen review of this "
-                    "dish in reviews/findings.json"))
+                    "dish's current facts in reviews/findings.json"))
     res = ledger["results"].get((did, rv["panel"]))
     if not res or res["result"] != "pass" or res["fingerprint"] != fp:
         out.append(("review-panel", f"panel run {rv['panel']!r} has no pass for this dish's current facts in "
@@ -777,14 +777,19 @@ def approval_record(d, ledger):
     """The review --approve writes (commit aside) and the conditions it fails: the latest allergen review that covers
     the dish, and the latest panel run that passed its current facts."""
     did, fp = d["id"], fingerprint(d)
-    reviews = sorted((r["date"], r["id"]) for r in ledger["reviews"].values()
-                     if r["kind"] == "allergen" and did in r["dishes"])
+    reviews = sorted((r["date"], r["id"]) for r in ledger["reviews"].values() if reviewed_at(r, did, fp))
     runs = sorted((ledger["runs"][run]["date"], run) for (x, run), res in ledger["results"].items()
                   if x == did and run in ledger["runs"] and res["result"] == "pass" and res["fingerprint"] == fp
                   and ledger["runs"][run]["prompt"] == prompt_sha() and res["scorer"] == scorer_sha())
     rv = {"status": "approved", "commit": None, "fingerprint": fp,
           "allergenReview": reviews[-1][1] if reviews else None, "panel": runs[-1][1] if runs else None}
     return rv, [m for _, m in approval_errors(d, rv, ledger)]
+
+
+def reviewed_at(r, did, fp):
+    """An allergen review covers a dish only at the fingerprint it recorded: a later change to the dish's facts needs
+    a reviewer again (reviews/README.md, "The allergen round")."""
+    return r["kind"] == "allergen" and {"dish": did, "fingerprint": fp} in r["dishes"]
 
 # ---------------------------------------------------------------- review ledger (reviews/README.md)
 
@@ -793,12 +798,17 @@ REVIEWS = os.path.join(CAT, "reviews")
 JUDGE_PROMPT = os.path.join(REVIEWS, "judge-prompt.md")
 
 
-def render_prompt():
-    """The judge prompt as judges read it: reviews/judge-prompt.md with {classes} filled from enums.json."""
-    with open(JUDGE_PROMPT, encoding="utf-8") as f:
+def render(path):
+    """A reviewer prompt as its reader sees it: the file with {classes} filled from enums.json."""
+    with open(path, encoding="utf-8") as f:
         text = f.read()
     classes = "\n".join(f"- `{c['id']}` ({c['label']}): {c['covers']}" for c in E["allergenClasses"])
     return text.replace("{classes}", classes)
+
+
+def render_prompt():
+    """The judge prompt as judges read it: reviews/judge-prompt.md rendered."""
+    return render(JUDGE_PROMPT)
 
 
 @functools.lru_cache(maxsize=None)
@@ -859,7 +869,8 @@ PINS = tuple(k for k, r in sorted(RANK.items(), key=lambda kv: -kv[1]) if r > 0)
 LEDGER_SHAPES = {
     "findings.json": {
         "version": int,
-        "reviews": [{"id": str, "kind": str, "date": str, "by": str, "dishes": [str], "note": str}],
+        "reviews": [{"id": str, "kind": str, "date": str, "by": str, "dishes": [{"dish": str, "fingerprint": (str, None)}],
+                     "note": str}],
         "findings": [{"id": str, "dish": str, "class": (str, None), "source": str, "status": str, "note": str,
                       "resolution": (str, None), "commit": (str, None), "?pin": str}]},
     "panel.json": {
@@ -915,8 +926,13 @@ def check_ledger(led, folder, known, clean, emit):
             err(fpath, r["id"], "review-ledger", f"kind must be one of {', '.join(REVIEW_KINDS)}")
         if not DATE.match(r["date"]):
             err(fpath, r["id"], "review-ledger", "date must be YYYY-MM-DD")
-        for x in sorted(set(r["dishes"]) - known):
+        covered = [c["dish"] for c in r["dishes"]]
+        for x in sorted(set(covered) - known):
             err(fpath, r["id"], "review-ledger", f"unknown dish {x!r}")
+        if not covered or len(set(covered)) != len(covered):
+            err(fpath, r["id"], "review-ledger", "a review lists one dish or more, each once")
+        if r["kind"] == "allergen" and not all(c["fingerprint"] and SHA256.match(c["fingerprint"]) for c in r["dishes"]):
+            err(fpath, r["id"], "review-ledger", "an allergen review records each dish's fingerprint (sha256)")
     sources = set(led["reviews"]) | set(led["runs"])
     for f in led["findings"]:
         who, st, pin = f["id"], f["status"], f.get("pin")
@@ -1899,13 +1915,15 @@ def shape_locations(v, s, path=(), form=(), seen=None):
         yield from shape_locations(v[k], ks, path + (k,), form + (f,), seen)
 
 
-def ledger_files(fp, reviews=None, findings=(), results=None):
-    """A review ledger for the GOOD dish: one allergen review and one panel run that passed fingerprint fp."""
+def ledger_files(fp, reviews=None, findings=(), results=None, review_fp=None):
+    """A review ledger for the GOOD dish: one allergen review at review_fp (default fp) and one panel run that passed
+    fingerprint fp."""
     did = GOOD["id"]
     run_rec = {"id": "panel-1", "date": "2026-12-10", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}],
                "prompt": prompt_sha(), "scorer": scorer_sha(), "note": "test"}
     return ({"version": 1, "findings": list(findings), "reviews": reviews if reviews is not None else [
-                {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "test", "dishes": [did], "note": "t"}]},
+                {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "test",
+                 "dishes": [{"dish": did, "fingerprint": review_fp or fp}], "note": "t"}]},
             {"version": 1, "runs": [run_rec], "results": results if results is not None else [
                 {"dish": did, "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "scorer": scorer_sha(),
                  "result": "pass"}]})
@@ -1962,17 +1980,30 @@ def review_test():
         (["review-findings"], approved, ledger_files(fp, findings=[finding("open")])),
         (["review-findings"], with_review(allergenReview="allergen-2"), ledger_files(fp)),
         (["review-findings"], approved, ledger_files(fp, reviews=[
-            {"id": "allergen-1", "kind": "editor", "date": "2026-12-10", "by": "t", "dishes": [GOOD["id"]], "note": "t"}])),
+            {"id": "allergen-1", "kind": "editor", "date": "2026-12-10", "by": "t",
+             "dishes": [{"dish": GOOD["id"], "fingerprint": fp}], "note": "t"}])),
+        (["review-findings"], approved, ledger_files(fp, review_fp="d" * 64)),
         (["review-panel"], approved, ledger_files(fp, results=[])),
         (["review-panel"], approved, old_prompt),
         (["review-panel"], approved, old_scorer),
-        (["review-panel"], approved, ledger_files("e" * 64)),
+        (["review-panel"], approved, ledger_files("e" * 64, review_fp=fp)),
         (["review-panel"], approved, ledger_files(fp, results=[
             {"dish": GOOD["id"], "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "scorer": scorer_sha(),
              "result": "findings"}])),
         (["review"], with_review(commit=None), ledger_files(fp)),
         (["review-held"], approved, ledger_files(fp, findings=[finding("held", "crossContact", **{"class": "egg"})])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("closed", commit=None)])),
+        (["review-ledger"], GOOD, ledger_files(fp, reviews=[
+            {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "t",
+             "dishes": [{"dish": GOOD["id"], "fingerprint": None}], "note": "t"}])),
+        (["review-ledger"], GOOD, ledger_files(fp, reviews=[
+            {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "t", "dishes": [], "note": "t"}])),
+        (["review-ledger"], GOOD, ledger_files(fp, reviews=[
+            {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "t",
+             "dishes": [{"dish": GOOD["id"], "fingerprint": fp}] * 2, "note": "t"}])),
+        ([], GOOD, ledger_files(fp, reviews=[
+            {"id": "allergen-1", "kind": "editor", "date": "2026-12-10", "by": "t",
+             "dishes": [{"dish": GOOD["id"], "fingerprint": None}], "note": "t"}])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", source="nowhere")])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", dish="no-such-dish")])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", "mayContain")])),

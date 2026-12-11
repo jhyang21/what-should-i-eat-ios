@@ -252,6 +252,11 @@ def cmd_validate(run, emit=print):
 # ---------------------------------------------------------------- score
 
 
+def next_finding_number(findings):
+    """The number after the highest F-<n> finding id."""
+    return 1 + max([int(f["id"][2:]) for f in findings if re.match(r"^F-\d+$", f["id"])] or [0])
+
+
 def score(run, rec, batches, answers, dishes, ledger):
     """Pure scoring. answers: model -> dish id -> classes. ledger: the findings.json data (findings appended in
     place). Returns (summary, results) where results map dish id -> result record or None (re-judge)."""
@@ -260,7 +265,7 @@ def score(run, rec, batches, answers, dishes, ledger):
     for f in ledger["findings"]:
         if f["source"] == run:
             by_cell.setdefault((f["dish"], f["class"]), []).append(f)
-    next_id = 1 + max([int(f["id"][2:]) for f in ledger["findings"] if re.match(r"^F-\d+$", f["id"])] or [0])
+    next_id = next_finding_number(ledger["findings"])
     summary = {"cells": [], "overBlock": [], "rejudge": [], "missing": [], "newFindings": 0}
     results = {}
     for b in batches.values():
