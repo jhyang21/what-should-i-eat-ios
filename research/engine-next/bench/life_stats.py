@@ -1,8 +1,9 @@
 """Statistics for lives (PREREGISTRATION 8.4 to 8.6).
 
 Input per arm: columns over lives, one row a life (bench.lives.summarise
-values plus "key", "family", "world"). Arms are paired by life key: every arm
-ran the same lives, schedules and contexts.
+values plus "key", "family", "cluster"). Arms are paired by life key: every
+arm ran the same lives, schedules and contexts. CIs resample persona clusters
+(stats.cluster_ratio_bootstrap; eval review B1).
 """
 import numpy as np
 
@@ -15,6 +16,8 @@ EARLY_MARGIN = -0.01    # 8.5 H2: pooled lower 95% bound in guided sessions 1-5
 EARLY_FAMILY_FLOOR = -0.02  # 8.5 H2: no family point difference below this
 LEARN_BUCKETS = (3, 4)  # 8.6: buckets 21-50 and 51+
 AA_ARM = "baseline#aa"
+REPEAT_LAST = "floor:repeat_last"       # 8.6 Guard 1: learning must beat plain repetition too
+BOREDOM = "boredom"                     # 8.3: the second truth view, boredom only (amendment 6)
 
 
 def bucket_names():
@@ -38,11 +41,15 @@ def bucket_diffs(a, b, prefix):
     ia, ib = stats.pair(a, b)
     res = []
     for i in range(len(BUCKETS)):
-        pt, draws = stats.stratified_ratio_bootstrap(a[f"{prefix}_hit_{i}"][ia], b[f"{prefix}_hit_{i}"][ib],
-                                                     a["family"][ia], a[f"{prefix}_n_{i}"][ia],
-                                                     b[f"{prefix}_n_{i}"][ib])
+        pt, draws = stats.cluster_ratio_bootstrap(a[f"{prefix}_hit_{i}"][ia], b[f"{prefix}_hit_{i}"][ib],
+                                                  a["family"][ia], a["cluster"][ia], a[f"{prefix}_n_{i}"][ia],
+                                                  b[f"{prefix}_n_{i}"][ib])
+        with np.errstate(invalid="ignore", divide="ignore"):
+            d = (a[f"{prefix}_hit_{i}"][ia] / a[f"{prefix}_n_{i}"][ia]
+                 - b[f"{prefix}_hit_{i}"][ib] / b[f"{prefix}_n_{i}"][ib])
         res.append({"diff": pt, "lo": float(np.nanquantile(draws, 0.025)), "hi": float(np.nanquantile(draws, 0.975)),
-                    "p": stats.one_sided_p(draws, 0.0)})
+                    "p": stats.one_sided_p(draws, 0.0),
+                    "persona_power": stats.power_report(draws, d, a["cluster"][ia], stats.TEST_LIFE_PERSONAS)})
     return res
 
 
@@ -56,11 +63,11 @@ def h1(arm, base, aa, seed=0):
     late_b = base["late_p_hit"][ib][ja]
     harm = (late_b - arm["late_p_hit"][ia][ja] >= HARM_DROP).astype(float)
     harm_aa = (late_b - aa["late_p_hit"][jb] >= HARM_DROP).astype(float)
-    fam = arm["family"][ia][ja]
+    fam, cl = arm["family"][ia][ja], arm["cluster"][ia][ja]
     out = {}
     for f in sorted(set(fam.tolist())):
         m = fam == f
-        pt, draws = stats.stratified_ratio_bootstrap(harm[m], harm_aa[m], fam[m], seed=seed)
+        pt, draws = stats.cluster_ratio_bootstrap(harm[m], harm_aa[m], fam[m], cl[m], seed=seed)
         out[f] = {"harmed": float(harm[m].mean()), "harmed_aa": float(harm_aa[m].mean()), "diff": pt,
                   "upper": float(np.nanquantile(draws, 0.95)),
                   "p": stats.one_sided_p(draws, HARM_MARGIN, higher_is_better=False)}
@@ -69,8 +76,8 @@ def h1(arm, base, aa, seed=0):
 
 def h2(arm, base):
     ia, ib = stats.pair(arm, base)
-    pt, draws = stats.stratified_ratio_bootstrap(arm["early_hit"][ia], base["early_hit"][ib], arm["family"][ia],
-                                                 arm["early_n"][ia], base["early_n"][ib])
+    pt, draws = stats.cluster_ratio_bootstrap(arm["early_hit"][ia], base["early_hit"][ib], arm["family"][ia],
+                                              arm["cluster"][ia], arm["early_n"][ia], base["early_n"][ib])
     fams = {}
     for f in sorted(set(arm["family"][ia].tolist())):
         m = arm["family"][ia] == f
@@ -97,17 +104,31 @@ def report(results, prototypes, full):
         arms[name] = a
     claims = {}
     names = [n for n in prototypes if n in results]
+    rl = results.get(REPEAT_LAST)
     if base is None or aa is None or not names:
         return {"arms": arms, "prototypes": claims}
     for n in names:
-        claims[n] = {"H1": h1(results[n], base, aa), "H2": h2(results[n], base)}
+        claims[n] = {"H1": h1(results[n], base, aa), "H2": h2(results[n], base),
+                     "learn_pass": True, "guard1_pass": rl is not None,
+                     "vs_repeat_last": bucket_diffs(results[n], rl, "guided") if rl is not None else None}
+        if rl is None:                    # missing or disqualified: Guard 1 cannot pass
+            claims[n]["guard1_missing"] = f"{REPEAT_LAST} did not run"
     for key, pick in (("H1_p", lambda c: max((v["p"] for v in c["H1"].values()), default=1.0)),
                       ("H2_p", lambda c: c["H2"]["p"])):
         for n, adj in zip(names, stats.holm([pick(claims[n]) for n in names])):
             claims[n][key + "_holm"] = adj
     for i in LEARN_BUCKETS:
-        for n, adj in zip(names, stats.holm([arms[n]["vs_baseline_guided"][i]["p"] for n in names])):
-            claims[n][f"learn_p_holm_{bucket_names()[i]}"] = adj
+        b = bucket_names()[i]
+        rows = {n: arms[n]["vs_baseline_guided"][i] for n in names}
+        for n, adj in zip(names, stats.holm([rows[n]["p"] for n in names])):
+            claims[n][f"learn_p_holm_{b}"] = adj
+            claims[n]["learn_pass"] &= bool(rows[n]["diff"] > 0 and adj < stats.ALPHA)
+        if rl is None:
+            continue
+        rows = {n: claims[n]["vs_repeat_last"][i] for n in names}
+        for n, adj in zip(names, stats.holm([rows[n]["p"] for n in names])):
+            claims[n][f"guard1_p_holm_{b}"] = adj
+            claims[n]["guard1_pass"] &= bool(rows[n]["diff"] > 0 and adj < stats.ALPHA)
     for n in names:
         c = claims[n]
         c["H1_pass"] = bool(c["H1_p_holm"] < stats.ALPHA)
@@ -115,7 +136,24 @@ def report(results, prototypes, full):
         c["late_gate"] = bool(arms[n]["late_step_ratio"] <= stats.STEP_RATIO_GATE)     # 8.4: sessions 51+
         c["learns_better"] = None
         if full:
-            c["learns_better"] = bool(c["H1_pass"] and c["H2_pass"] and c["late_gate"] and all(
-                arms[n]["vs_baseline_guided"][i]["diff"] > 0 and c[f"learn_p_holm_{bucket_names()[i]}"] < stats.ALPHA
-                for i in LEARN_BUCKETS))
+            c["learns_better"] = bool(c["H1_pass"] and c["H2_pass"] and c["late_gate"] and c["learn_pass"]
+                                      and c["guard1_pass"])
     return {"arms": arms, "prototypes": claims}
+
+
+def guard2(memoryless, boredom, personas):
+    """8.6 Guard 2, a label rule: for each prototype, the late buckets whose
+    pooled point difference against the baseline is positive under memoryless
+    truth and zero or below under boredom-only truth. `personas` is (with a
+    boredom curve, in the life pool); it prints beside the label."""
+    out = {}
+    for n in memoryless["prototypes"]:
+        flips = []
+        for i in LEARN_BUCKETS:
+            m = memoryless["arms"][n]["vs_baseline_guided"][i]["diff"]
+            b = ((boredom["arms"].get(n) or {}).get("vs_baseline_guided") or [None] * len(BUCKETS))[i]
+            if m > 0 and b is not None and np.isfinite(b["diff"]) and b["diff"] <= 0:
+                flips.append(bucket_names()[i])
+        out[n] = {"label": "depends on repeat behaviour" if flips else None, "buckets": flips,
+                  "boredom_personas": personas[0], "life_pool": personas[1]}
+    return out

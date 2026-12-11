@@ -75,8 +75,11 @@ A prototype is **better than the baseline** only if all of these hold:
 
 1. On the primary metric, the paired difference against the baseline is
    positive, and its Holm-adjusted one-sided p-value over the 4 comparisons
-   is below 0.05. Paired bootstrap over users, 2,000 resamples, 10,000 users
-   per family.
+   is below 0.05. Paired bootstrap over personas (amendment 7: every user
+   of a persona, in every family, is drawn together; a user with no persona
+   is its own unit), 2,000 resamples, 10,000 users per family. A gain below
+   the detectable gain at the test set's 23 personas (amendment 7) is
+   reported as "not detected", never as "no gain".
 2. It wins (has a positive point difference) in at least 17 of 20 worlds.
    Worlds are drawn from the ranges in `bench/users.py` (WORLD_RANGES) with
    the verdict seed. The report gives the between-world SD of the difference
@@ -88,9 +91,9 @@ A prototype is **better than the baseline** only if all of these hold:
    freeze). "Holds" means a positive point difference in each cell. A
    result that holds in some cells and not others is reported as "depends
    on X", not as a win.
-5. The held-out test set agrees. It is generated after the freeze from a seed
-   derived from the frozen commit hashes (`heldout/README.md`), and run at
-   most three times, each run logged.
+5. The held-out test set agrees. It runs with a random seed kept in the
+   private folder (amendment 5 replaced the seed derived from commit hashes;
+   `heldout/README.md`), and at most three times, each run logged.
 
 No quality winner is declared from the synthetic catalogues (1,000 and 2,500
 dishes). Those runs measure latency and memory only.
@@ -240,8 +243,10 @@ Personas of kind craving, mood and open (dev truth for the dev runs).
    to another persona of the pool. Buckets are also reported by sessions
    since the shift.
 5. **habit** and 6. **variety**: defined from the repeat truth (8.3), not
-   from any engine's assumptions. Until that truth exists these two families
-   do not run, and no learning result is called final.
+   from any engine's assumptions. Not tested: too few personas (amendment
+   6). Habit is empty, as staples and routines did not pass the agreement
+   floor; variety has 2 dev and 0 test personas, under the minimum of 8.
+   Neither family runs, and no claim about habit or variety can be made.
 
 ### 8.3 Repeat behaviour comes from persona truth
 
@@ -260,8 +265,14 @@ separately (same panel rules and method audit as section L; prompt in
 Pooling: a staple or routine counts only when both judges name it;
 tolerance is the mean of the two. Agreement is reported per persona as the
 Jaccard index of the two judges' staple sets and of their routine sets
-(both empty counts as 1), and as the share of personas whose tolerances are
-within one step at every D. A persona with low agreement has no repeat
+(when neither judge names one there is no index: it counts neither as
+agreement nor as low agreement, amendment 6), and as the share of personas
+whose tolerances are within one step at every D. Set floor (amendment 6):
+a part (staples, routines) whose mean index, over the personas where at
+least one judge named one, is below 1/3 is emptied from every profile, in
+dev and test alike; tolerance stays. On dev both parts fell below it
+(staples 0.19 over 29 personas, routines 0.32 over 11), so the repeat truth
+holds tolerance alone: it is **boredom only**. A persona with low agreement has no repeat
 behaviour (memoryless, tolerance 1, no staples or routines, in neither
 repeat family): staple Jaccard below 1/3, or routine Jaccard below 1/3, or
 tolerances more than one step apart at any D. There is no third vote (the
@@ -282,10 +293,14 @@ too small and not tested.
 
 ### 8.4 Measures
 
-Every learning result is reported twice: under repeat truth (8.3) and under
-memoryless truth (no repeat file; habit and variety do not run). A gain that
-exists only under repeat truth is labelled "repeat truth only": it rests on
-judge opinion about repetition.
+Every learning result is measured under memoryless truth (no repeat file).
+Beside it the report prints the same table under boredom-only truth (8.3,
+amendment 6), with the number of personas that have a boredom curve (a
+tolerance below 1 at some D): 17 of 37 in the dev life pool, 8 of 18 in
+the test life pool. Boredom-only truth carries no claim and no veto. Its
+bias is stated: it can only punish repetition (no staples, no routines), so
+it favours engines that rotate; and it rests on judge opinion, not observed
+behaviour. Its one use is Guard 2 (8.6).
 
 Per life family and pooled (families weighted equally), for every arm:
 - slate hit (section 2's success) in guided sessions, by session bucket
@@ -293,8 +308,9 @@ Per life family and pooled (families weighted equally), for every arm:
 - the same for instant sessions, reported on its own and never pooled with
   guided;
 - paired difference against the baseline port on the same lives, contexts
-  and draws; bootstrap over whole lives, stratified by family, 2,000
-  resamples;
+  and draws; bootstrap over personas (all lives of a persona, in every
+  family, move together; an unsteady life is its own unit), 2,000
+  resamples (amendment 7);
 - step time p95 in sessions 51+ (history is longest there), as a ratio to
   the baseline port's in the same sessions; the section 3 gate (at most 10)
   applies to every Python arm here too, as amendment 3 states.
@@ -325,10 +341,26 @@ learning table), clairvoyant, and the prototypes.
 
 ### 8.6 What can be said
 
-"Learns better than the baseline" needs: a positive pooled paired difference
-in buckets 21-50 and 51+, Holm-adjusted one-sided p below 0.05 in each; H1
-and H2 pass; under memoryless truth, with repeat truth as a veto only
-(amendment 6); at answer noise `flip`. `flip_low` runs at the
+"Learns better than the baseline" needs, under memoryless truth at answer
+noise `flip`:
+- a positive pooled paired difference against the baseline in buckets
+  21-50 and 51+, Holm-adjusted one-sided p below 0.05 in each;
+- Guard 1 (amendment 6): a positive pooled paired difference against the
+  repeat-last floor in buckets 21-50 and 51+, Holm-adjusted one-sided p
+  below 0.05 in each, so a gain that plain repetition also earns is not
+  called learning;
+- H1 and H2 pass.
+Guard 2 (amendment 6) is a label rule, never a pass line: if the pooled
+point difference against the baseline in bucket 21-50 or 51+ is positive
+under memoryless truth and zero or below under boredom-only truth, the
+claim carries the label "depends on repeat behaviour". The count of
+personas with a boredom curve prints beside it; with 8 in the test set it
+cannot support more than a label.
+The unit of this claim is the persona: the test life pool holds 18
+(craving, mood and open), and the bootstrap resamples personas (amendment
+7). A gain below the detectable gain at 18 personas (amendment 7) is
+reported as "not detected", never as "no gain".
+Habit and variety are not tested: too few personas (8.2). `flip_low` runs at the
 fast tier as a sensitivity row, not as a condition (a second full run per
 prototype would double the cost below). Anything less is described, not
 claimed. Tiers: fast, 10 lives per family in 3 worlds (direction only);
@@ -543,3 +575,125 @@ without the catalogue's attributes.
     to the frozen grading prompt (section L) and would move the dev numbers
     while the eval reviewer works on 48a399e. Batch 19's two personas stay
     unused.
+- 2026-12-10, amendment 6 revised (it replaces the veto above), after the
+  coordinator's ruling and before any prototype ran a life. Seen first: the
+  repeat agreement table recomputed without the both-empty case, the label
+  counts per set, and the harness's own baseline and floor lives on dev. No
+  prototype has run on the bench.
+  - Both-empty is not agreement. Before, two empty sets scored Jaccard 1,
+    which hid how little the judges agreed. Recomputed on the 49 dev
+    personas: a staple was named by either judge for 29; mean Jaccard over
+    them 0.19 (4 at exactly 1, 21 at exactly 0). A routine was named for 11;
+    mean 0.32 (3 at 1, 7 at 0). Tolerance was within one step for 49 of 49,
+    which proves little on a four-step scale. No persona's low-agreement
+    label changes (both-empty was never low agreement).
+  - Set floor, set after seeing these figures and before any prototype
+    life: a part whose mean index (over personas where either judge named
+    one) is below 1/3 is emptied from every profile, dev and test alike
+    (`DEV_DROPPED_PARTS` in `repeat_truth.py`). Staples and routines both
+    fail. Who is memoryless does not change; tolerance stays. Without this
+    floor, 3 dev personas in the life pool (1 in test) had a pooled routine
+    that would raise a weekday dish to grade 3, so the second truth could
+    reward repetition; with it, the second truth can only punish
+    repetition, and is named **boredom only**.
+  - Boredom-only truth carries no claim and no veto (8.4). The veto above
+    is withdrawn: it let a thin truth block a claim.
+  - Guard 1 (8.6): the learning claim also needs a positive paired
+    difference against the repeat-last floor in buckets 21-50 and 51+, with
+    Holm.
+  - Guard 2 (8.6): a sign change of the late difference under boredom-only
+    truth labels the claim "depends on repeat behaviour"; a label rule
+    only, with the count of personas behind it (17 dev, 8 test).
+  - Habit and variety are not tested: too few personas (habit 0 after the
+    floor; variety 2 dev, 0 test; minimum 8).
+  - New SHA-256 (files as written by `repeat_truth.py collect`):
+    - `truth/repeat.json` 9c843179272ef3197d8b63647c12b6824045fcabc369cc2466e5a5f2383b75e2
+      (before: 3f592a8242d85d2faca89574e683530ea9b61ad5bb1dbe0b8a976487072dad93)
+    - `truth/repeat_report.json` 3c6dedf622a110be950da62d5e5a0a3ae4eb914a492ffa9c11faa6cadd924679
+    - the test set's `repeat.json` (private folder) 688c53324539ae51de6be4c3e68740d04dbbad26095587f89dd6a45b0a05af89
+    - `truth/tools/repeat_truth.py`: the hash of the file in the commit
+      that adds this entry (git records it).
+- 2026-12-10, amendment 7, after the eval reviewer's finding B1 and before
+  any prototype ran on the bench. Seen first: the harness's own arms on dev
+  (49 personas, 1,000 users a family, 4 worlds, `flip`).
+  - The unit of a claim is the persona, not the user. Users drawn from one
+    persona share its grades, so a bootstrap over users made the intervals
+    too narrow. Every interval now resamples personas: all users of a
+    persona, in every family, are drawn together; a user with no persona is
+    its own unit; in lives an unsteady life is its own unit. Sections 4, 8.4
+    and 8.6 say so.
+  - Each comparison against the baseline reports its effective SD (the
+    bootstrap SE times the square root of the persona count) and the gain
+    the test set could detect with it: z x SD / sqrt(n), z = 3.083 (one-sided
+    alpha 0.05 with Holm over 4 prototypes, power 0.80), n = 23 test
+    personas for first sessions, 18 for lives. A smaller gain is reported as
+    "not detected", never as "no gain".
+  - Measured effective SDs of the harness's own arms against the baseline:
+    0.044 (random primary) to 0.214 (popularity); the arms nearest the
+    baseline about 0.08. Planning values, printed before every run and on
+    every board, are 0.08 and 0.21 (`PLANNING_SD` in `bench/stats.py`). At
+    23 personas they detect 5.1 and 13.5 points; at 18, 5.8 and 15.3. A
+    4-point gain needs 39 personas at 0.08 and 262 at 0.21; a 5-point gain
+    25 and 168. They are replaced by the four prototypes' measured effective
+    SDs after the prototypes' dev fast tier, recorded as a further amendment
+    before any test run.
+  - Lives on dev (37 life-pool personas, 111 lives a family, 3 worlds,
+    `flip`), buckets 21-50 and 51+ against the baseline: effective SD 0.087
+    to 0.092 (prior-only), 0.112 to 0.124 (clairvoyant), 0.124 to 0.144
+    (repeat-last); 0.017 for the A/A copy. At 18 test personas an SD of 0.09
+    detects 6.5 points and 0.14 detects 10.2.
+  - Nothing was tuned in response to these figures.
+- 2026-12-10, amendment 8, after the eval reviewer's findings B2 and B3 and
+  before any prototype ran on the bench.
+  - No state across users (B2). The engine host deep-copies the engine as
+    built, and every module loaded from outside the Python install, and
+    restores that copy before every session; names added to those modules
+    after the build are removed. Module globals, class attributes and
+    mutable defaults reset. The engine may not write, rename or delete
+    files, or set environment variables. The runner replays the first 20
+    users of each family in world 0 in reverse order, and life 0 after all
+    lives; a different trace disqualifies the arm. Tests:
+    `tests/test_engine_host.py` (an engine that counts in four places and
+    tries to write a file sees 1 each session and is refused) and
+    `tests/test_order.py`.
+  - Freeze (B3). The four prototypes are frozen by a hash over every file
+    in the engine folder (`bench/freeze.py`), listed in
+    `heldout/frozen_engines.json` with branch and commit:
+    - bayes, 637e709, `bayes/bayes/harness_engine.py`, 5e525f33f7b4c016c6b3dc969c6f619aa1ea4e8b3cbb7c8a558d2bfeab5d1951
+    - policy, b88f007, `policy/harness_engine.py`, 43636ce80348ce0c3b4639f69bb94f154c6b40bd0465cf5f5fb046552e6c8bbf
+    - personal, 03dd496, `personal/engine_personal.py`, 490d7c4c9ac32a2f2f94ed35e472c0f839b19ade59444d2a54831c193d0c5088
+    - embed, 1bc6104, `embed/engine.py`, 3c382145a766235ff70e1d103492b27225d9212c6b4334033334cb2fe2f40f79
+    `heldout/run_final.py` refuses any engine whose hash is not listed. It
+    logs every start in the private folder, whatever the output folder, and
+    refuses a fourth start (section 4 item 5: one run and two restarts).
+    The hash counts untracked files, so a final run uses clean checkouts of
+    these commits. A changed prototype needs a new entry here and a new
+    audit of its writer.
+  - Writer audit (B3). `heldout/writer_audit.py` scans the session
+    transcripts of each prototype's writer, the agents it spawned and any
+    agent working in its folder, and records counts and agent labels, no
+    content. Result in `heldout/writer_audit.json`: none of the four
+    writers' 1,390 tool calls named the private folder. An agent that
+    cannot be scanned is labelled "writer not audited". The control is
+    audit, not prevention (VALIDITY.md section 5b).
+  - Sanity cards (section 5) are read on the CI of the paired difference,
+    not the point. A card fails when the point is on the wrong side
+    (strict orderings: at or below zero; popularity <= baseline: upper
+    bound below zero). A strict ordering whose CI includes zero is "not
+    detected". A failed card voids the run, as section 5 says; a "not
+    detected" card does not void it, but no "better" verdict is given from
+    that run.
+  - Safety oracle mutation test (`tests/test_safety_mutation.py`): the
+    oracle and the diet filter agree on every single preset and every pair;
+    each oracle rule removed in turn (cross-contact for allergies, may
+    contain, cuisine may contain, excludes-together, the allergy flag, class
+    implications) lets through a dish the filter blocks. Implications only
+    on made-up ingredients: the catalogue already lists implied classes.
+  - A harness bug fixed: the cuisine columns read a field the catalogue
+    does not have (`cuisine`, not `cuisines`), so `cuisines_on_slate` was
+    always 1 and `worst_cuisine` empty on every earlier board. No verdict
+    used them.
+  - Lives, amendment 6 as coded: Guard 1 runs against `floor:repeat_last`
+    with Holm over the prototypes; Guard 2 labels a claim and prints the
+    count of personas with a boredom curve; the claim is made only under
+    memoryless truth at `flip` on the full tier.

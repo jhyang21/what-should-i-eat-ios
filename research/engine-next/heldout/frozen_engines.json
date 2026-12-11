@@ -1,0 +1,17 @@
+{
+ "note": "PREREGISTRATION.md amendment 8. hash = bench/freeze.py digest of research/engine-next/<folder>/ at <commit>; check with: python -I -B bench/freeze.py --commit <commit> <folder>. heldout/run_final.py refuses any engine whose folder hash is not here, so run it from a clean checkout of the commit. A new hash needs its writer's transcript scan (heldout/writer_audit.json) before it is listed.",
+ "engines": [
+  {"name": "bayes", "branch": "engine-next-bayes", "commit": "637e709b68fdad19862c0635d7af405c9853ad44",
+   "folder": "bayes", "entry": "bayes/bayes/harness_engine.py", "files": 12,
+   "hash": "5e525f33f7b4c016c6b3dc969c6f619aa1ea4e8b3cbb7c8a558d2bfeab5d1951"},
+  {"name": "policy", "branch": "engine-next-policy", "commit": "b88f007add8cab750c378231566597f54d8a0bbd",
+   "folder": "policy", "entry": "policy/harness_engine.py", "files": 79,
+   "hash": "43636ce80348ce0c3b4639f69bb94f154c6b40bd0465cf5f5fb046552e6c8bbf"},
+  {"name": "personal", "branch": "engine-next-personal", "commit": "03dd496ecb51e5108fd3aee169f28a2c267fe759",
+   "folder": "personal", "entry": "personal/engine_personal.py", "files": 41,
+   "hash": "490d7c4c9ac32a2f2f94ed35e472c0f839b19ade59444d2a54831c193d0c5088"},
+  {"name": "embed", "branch": "engine-next-embed", "commit": "1bc61048982c8e8a2ca2fecfd37e5377d453fbac",
+   "folder": "embed", "entry": "embed/engine.py", "files": 22,
+   "hash": "3c382145a766235ff70e1d103492b27225d9212c6b4334033334cb2fe2f40f79"}
+ ]
+}

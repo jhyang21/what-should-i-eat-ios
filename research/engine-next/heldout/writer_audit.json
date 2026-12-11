@@ -1,0 +1,79 @@
+{
+ "scanned_at": "2026-12-11T01:44:34+00:00",
+ "private_folder": "wsie-eval-private",
+ "transcripts_in_session": 183,
+ "writers": [
+  {
+   "prototype": "bayes",
+   "agent": "ae70c29f986b24205",
+   "label": "next-bayes",
+   "status": "clean",
+   "agents_in_scope": 1,
+   "agents_without_transcript": 0,
+   "tool_calls": 352,
+   "strict": 0,
+   "loose": 0,
+   "results_naming_folder": 0,
+   "agents_naming_folder": [],
+   "other_agents_editing_its_worktree": [],
+   "other_agents_naming_its_worktree_in_shell": [
+    "eval-review",
+    "next-harness"
+   ]
+  },
+  {
+   "prototype": "embed",
+   "agent": "a0795fe10a3504808",
+   "label": "next-embed",
+   "status": "clean",
+   "agents_in_scope": 1,
+   "agents_without_transcript": 0,
+   "tool_calls": 289,
+   "strict": 0,
+   "loose": 0,
+   "results_naming_folder": 0,
+   "agents_naming_folder": [],
+   "other_agents_editing_its_worktree": [],
+   "other_agents_naming_its_worktree_in_shell": [
+    "eval-review",
+    "next-harness"
+   ]
+  },
+  {
+   "prototype": "personal",
+   "agent": "a6db915434c45e4dd",
+   "label": "next-personal",
+   "status": "clean",
+   "agents_in_scope": 2,
+   "agents_without_transcript": 0,
+   "tool_calls": 422,
+   "strict": 0,
+   "loose": 0,
+   "results_naming_folder": 0,
+   "agents_naming_folder": [],
+   "other_agents_editing_its_worktree": [],
+   "other_agents_naming_its_worktree_in_shell": [
+    "eval-review",
+    "next-harness"
+   ]
+  },
+  {
+   "prototype": "policy",
+   "agent": "ab3a2e5357d2f3848",
+   "label": "next-policy",
+   "status": "clean",
+   "agents_in_scope": 1,
+   "agents_without_transcript": 0,
+   "tool_calls": 327,
+   "strict": 0,
+   "loose": 0,
+   "results_naming_folder": 0,
+   "agents_naming_folder": [],
+   "other_agents_editing_its_worktree": [],
+   "other_agents_naming_its_worktree_in_shell": [
+    "eval-review",
+    "next-harness"
+   ]
+  }
+ ]
+}

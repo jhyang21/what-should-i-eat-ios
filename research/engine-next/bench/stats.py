@@ -4,11 +4,16 @@
 - krippendorff_interval: Krippendorff's alpha, interval metric, any number
   of raters per unit (missing values as None).
 - paired_bootstrap: interval for mean(a - b) over paired units, resampling
-  units (whole users for long-lived users).
+  units (calibration only; the bench resamples personas).
+- cluster_ratio_bootstrap: the bench's interval, resampling persona clusters
+  (eval review B1); detectable / personas_needed / persona_split go with it.
 - holm: Holm-Bonferroni step-down adjusted p-values.
 - world_split: total variance of a paired difference split into the part
   between user-model worlds and the part from sampling inside worlds.
 """
+import warnings
+from statistics import NormalDist
+
 import numpy as np
 
 BOOTSTRAP_REPS = 2000   # 2,000 resamples: percentile CI endpoints stable to about 0.1 point at n >= 1,000
@@ -86,36 +91,177 @@ def p95_ms(steps):
     return float(np.percentile(steps, 95) * 1000) if len(steps) else float("nan")
 
 
-BOOT_CHUNK = 200        # resamples drawn at once; keeps memory flat at 10,000 users per stratum
+BOOT_CELLS = 4_000_000  # resamples x clusters drawn at once; keeps memory flat at 200,000 one-user clusters
+POWER = 0.80            # detectable effect: power of the one-sided test (eval review B1)
+PLANNED_PROTOTYPES = 4  # detectable effect: Holm's first step tests at ALPHA / 4 (four researchers, one prototype
+                        # each). Owner: harness owner; changes if a fifth prototype enters
+TEST_PERSONAS = 23      # graded personas in the test set (PREREGISTRATION amendment 5): the unit of a first-session claim
+TEST_LIFE_PERSONAS = 18  # test life pool, craving, mood and open (8.6): the unit of a learning claim
+# Effective SD per persona of a paired success difference (SE x sqrt(personas)),
+# measured on dev for the harness's own arms against the baseline: 0.044 to
+# 0.214, with the arms nearest the baseline at about 0.08. Planning values
+# only: they print the detectable gain before and after a run. Owner: harness
+# owner. Replaced by the four prototypes' measured effective SDs after their
+# dev fast tier (coordinator ruling, amendment 7).
+PLANNING_SD = (0.08, 0.21)
+PLANNING_GAINS = (0.04, 0.05)   # gains the owner asked about: personas needed for 4 and 5 points
 
 
-def stratified_ratio_bootstrap(a_num, b_num, strata, a_den=None, b_den=None, seed=0, reps=BOOTSTRAP_REPS):
+def unit_cluster(persona_id, key):
+    """The resampling unit of a user or life (eval review B1): its persona,
+    so every user and world of one persona moves together. A user with no
+    persona (attribute_target: a synthetic profile) is its own unit."""
+    return f"persona:{persona_id}" if persona_id else f"unit:{key}"
+
+
+def _components(si, ci, n_strata):
+    """Strata linked by a shared cluster, transitively (union-find). A
+    persona in two families ties them: its draws must be shared."""
+    parent = list(range(n_strata))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    first = {}
+    for s, c in zip(si.tolist(), ci.tolist()):
+        if c in first:
+            a, b = find(first[c]), find(s)
+            if a != b:
+                parent[max(a, b)] = min(a, b)
+        else:
+            first[c] = s
+    return [find(s) for s in range(n_strata)]
+
+
+def cluster_index(strata, clusters):
+    _, si = np.unique(np.asarray(strata).astype(str), return_inverse=True)
+    _, ci = np.unique(np.asarray(clusters).astype(str), return_inverse=True)
+    return si, ci, int(si.max()) + 1, int(ci.max()) + 1
+
+
+def cluster_weights(si, ci, S, C, reps, seed):
+    """Yields (first resample, weights): how often each cluster is drawn in
+    each resample. Clusters are drawn with replacement, all at once for strata
+    that share any cluster (a persona in the craving and noisy families comes
+    back in both or neither); a group of strata keeps its cluster count."""
+    root = _components(si, ci, S)
+    groups = [np.unique(ci[np.isin(si, [s for s in range(S) if root[s] == r])]) for r in sorted(set(root))]
+    rng = np.random.default_rng(seed)
+    chunk = max(1, min(reps, BOOT_CELLS // C))
+    for lo in range(0, reps, chunk):
+        n = min(chunk, reps - lo)
+        w = np.zeros((n, C))
+        for g in groups:
+            w[:, g] = rng.multinomial(len(g), np.full(len(g), 1.0 / len(g)), size=n)
+        yield lo, w
+
+
+def cluster_ratio_bootstrap(a_num, b_num, strata, clusters, a_den=None, b_den=None, seed=0, reps=BOOTSTRAP_REPS):
     """Paired difference of sum(num)/sum(den) between two arms, computed per
     stratum and averaged with equal stratum weights (PREREGISTRATION section 2:
-    families weighted equally). Units are resampled inside each stratum; a unit
-    is one user, so its a and b values move together. Missing (nan) units drop
-    out. With den None the ratio is a plain mean. Returns (point, draws)."""
+    families weighted equally).
+
+    The resampled unit is the cluster (eval review B1): a persona, with all its
+    users, worlds and families inside it. Users of one persona share its
+    grades, so resampling users would treat a few dozen personas as thousands
+    of independent people (cluster_weights). Missing (nan) units drop out; a
+    stratum that a draw leaves empty drops out of that draw's mean. With den
+    None the ratio is a plain mean. Returns (point, draws)."""
     a_num, b_num = np.asarray(a_num, float), np.asarray(b_num, float)
     a_den = np.ones_like(a_num) if a_den is None else np.asarray(a_den, float)
     b_den = np.ones_like(b_num) if b_den is None else np.asarray(b_den, float)
-    strata = np.asarray(strata)
-    rng = np.random.default_rng(seed)
-    points, draws = [], []
-    for s in sorted(set(strata.tolist())):
-        ok = (strata == s) & np.isfinite(a_num) & np.isfinite(b_num)
-        na, nb, da, db = a_num[ok], b_num[ok], a_den[ok], b_den[ok]
-        if len(na) == 0 or da.sum() == 0 or db.sum() == 0:
-            continue
-        points.append(na.sum() / da.sum() - nb.sum() / db.sum())
-        d = np.empty(reps)
-        for lo in range(0, reps, BOOT_CHUNK):
-            idx = rng.integers(0, len(na), size=(min(BOOT_CHUNK, reps - lo), len(na)))
-            with np.errstate(invalid="ignore", divide="ignore"):
-                d[lo:lo + len(idx)] = na[idx].sum(1) / da[idx].sum(1) - nb[idx].sum(1) / db[idx].sum(1)
-        draws.append(d)
-    if not points:
+    ok = np.isfinite(a_num) & np.isfinite(b_num)
+    strata, clusters = np.asarray(strata)[ok].astype(str), np.asarray(clusters)[ok].astype(str)
+    if len(strata) == 0:
         return float("nan"), np.full(reps, np.nan)
-    return float(np.mean(points)), np.nanmean(np.vstack(draws), axis=0)
+    si, ci, S, C = cluster_index(strata, clusters)
+    sums = np.zeros((4, C, S))
+    for k, v in enumerate((a_num[ok], a_den[ok], b_num[ok], b_den[ok])):
+        np.add.at(sums[k], (ci, si), v)
+    tot = sums.sum(1)
+    valid = (tot[1] > 0) & (tot[3] > 0)
+    if not valid.any():
+        return float("nan"), np.full(reps, np.nan)
+    point = float(np.mean((tot[0] / np.where(valid, tot[1], 1) - tot[2] / np.where(valid, tot[3], 1))[valid]))
+    draw_tot = np.zeros((reps, 4, S))
+    for lo, w in cluster_weights(si, ci, S, C, reps, seed):
+        draw_tot[lo:lo + len(w)] = np.einsum("rc,kcs->rks", w, sums)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        per = draw_tot[:, 0] / draw_tot[:, 1] - draw_tot[:, 2] / draw_tot[:, 3]
+    per[:, ~valid] = np.nan
+    per[~np.isfinite(per)] = np.nan
+    with np.errstate(invalid="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return point, np.nanmean(per, axis=1)
+
+
+def clusters_in(clusters):
+    """Number of persona clusters (the n behind every CI; unit clusters excluded)."""
+    return len({c for c in np.asarray(clusters).astype(str).tolist() if c.startswith("persona:")})
+
+
+def detectable(se, n_now, n_at=None, tests=PLANNED_PROTOTYPES, power=POWER):
+    """Smallest true gain the one-sided test finds with the given power, at
+    Holm's first step (ALPHA / tests), from a bootstrap SE measured with n_now
+    persona clusters, scaled to n_at clusters (SE ~ 1 / sqrt(n)). A smaller
+    gain is "not detected", never "no gain"."""
+    n_at = n_now if n_at is None else n_at
+    z = NormalDist().inv_cdf(1 - ALPHA / tests) + NormalDist().inv_cdf(power)
+    return float(z * se * np.sqrt(n_now / n_at))
+
+
+def personas_needed(se, n_now, gain, tests=PLANNED_PROTOTYPES, power=POWER):
+    """Persona clusters needed for `detectable` to reach `gain`."""
+    z = NormalDist().inv_cdf(1 - ALPHA / tests) + NormalDist().inv_cdf(power)
+    return int(np.ceil(n_now * (z * se / gain) ** 2))
+
+
+def planning(n_at, sds=PLANNING_SD, gains=PLANNING_GAINS):
+    """Detectable gain at n_at personas, and personas needed for each gain,
+    for each planning SD (an SE of sd / sqrt(n) at n personas)."""
+    return [{"effective_sd": sd, "personas": n_at, "detectable": detectable(sd, 1, n_at),
+             "personas_needed": {f"{g:g}": personas_needed(sd, 1, g) for g in gains}} for sd in sds]
+
+
+def power_report(draws, d, clusters, n_test):
+    """For one paired comparison: the persona count, the bootstrap SE, the
+    gain this run could detect (`detectable`) and the gain the test set's
+    n_test personas could, the SD per persona that the SE implies (SE x
+    sqrt(personas), family weights included) and the variance split of the
+    per-unit difference d (persona_split). The SE also carries the
+    single-unit clusters (users with no persona, unsteady lives) while n
+    counts personas only, so effective_sd and both detectable gains lean
+    high: a cautious approximation, chosen on purpose."""
+    n = clusters_in(clusters)
+    se = float(np.nanstd(draws, ddof=1))
+    return {"se": se, "detectable": detectable(se, n) if n else float("nan"),
+            "detectable_at_test": detectable(se, n, n_test) if n else float("nan"), "test_personas": n_test,
+            "effective_sd": se * float(np.sqrt(n)), **persona_split(d, clusters)}
+
+
+def persona_split(d, clusters):
+    """Variance of a paired per-unit difference d split by persona cluster
+    (method of moments): between-persona SD of the true persona means, and
+    the within-persona SD of single units. Unit clusters are left out."""
+    d, clusters = np.asarray(d, float), np.asarray(clusters).astype(str)
+    keep = np.isfinite(d) & np.char.startswith(clusters, "persona:")
+    d, clusters = d[keep], clusters[keep]
+    names = sorted(set(clusters.tolist()))
+    if len(names) < 2:
+        return {"personas": len(names)}
+    means = np.array([d[clusters == c].mean() for c in names])
+    within = np.array([d[clusters == c].var(ddof=1) if (clusters == c).sum() > 1 else np.nan for c in names])
+    sizes = np.array([(clusters == c).sum() for c in names])
+    raw = float(means.var(ddof=1))
+    if not np.isfinite(within).any():          # one unit per persona: no split possible
+        return {"personas": len(names), "units_per_persona": float(sizes.mean()), "persona_mean_sd": float(np.sqrt(raw))}
+    noise = float(np.nanmean(within / sizes))
+    return {"personas": len(names), "units_per_persona": float(sizes.mean()), "mean": float(means.mean()),
+            "between_sd": float(np.sqrt(max(raw - noise, 0.0))), "persona_mean_sd": float(np.sqrt(raw)),
+            "within_sd": float(np.sqrt(np.nanmean(within))), "noise_share_of_persona_mean_var":
+            float(noise / raw) if raw > 0 else float("nan")}
 
 
 def one_sided_p(draws, margin, higher_is_better=True):

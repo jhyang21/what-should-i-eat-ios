@@ -15,3 +15,14 @@ sessions under each of the three time models, then lives. Worlds and every
 user draw come from a held-out seed kept there; the repo holds only this
 code. Results go to PRIVATE_DIR/final/<part>/ unless `--out` is given. Engine modules are
 scanned before a run; any that names this folder or `bench.users` is refused.
+
+Guards (PREREGISTRATION.md amendment 8):
+- Only engines whose freeze hash is in `frozen_engines.json` run. Check out
+  each prototype's listed commit clean (no untracked files) and point
+  `--engine` at the listed entry file; `python -I -B bench/freeze.py
+  --commit COMMIT FOLDER` hashes a commit without a checkout.
+- Every start is logged in `PRIVATE_DIR/final_runs.jsonl`; a fourth start is
+  refused (one run and two restarts), whatever `--out` says.
+- `writer_audit.py` scans the session transcripts of each prototype's
+  writer for the private folder's name and records counts only, in
+  `writer_audit.json`. Rerun it for any prototype that changes.

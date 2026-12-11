@@ -71,6 +71,13 @@ class Lives:
     def families(self):
         return [f for f in FAMILIES if self.pools[f]]
 
+    def boredom_personas(self):
+        """(personas in the life pool with a boredom curve, life-pool size): a
+        tolerance below 1 at some D (8.4). Printed beside every boredom-only figure."""
+        pool = {p["id"] for f, ps in self.pools.items() if f not in REPEAT_FAMILIES for p in ps}
+        curve = {pid for pid in pool if any(v < 1 for v in ((self.repeat or {}).get(pid) or {}).get("tolerance", {}).values())}
+        return len(curve), len(pool)
+
     def _user(self, persona, uid, world, aa):
         grades = persona_grades(self.truth, persona["id"], uid, world["id"])
         judges = self.truth.judges_for(persona["id"])
@@ -94,6 +101,12 @@ class Lives:
         for d, src in zip(moved, order):
             g[d] = u.grades.get(src, 0)
         u.grades = g
+
+    def home(self, family, k):
+        """The persona a life belongs to, for resampling (eval review B1); None
+        for unsteady, whose sessions draw from the whole pool (VALIDITY.md:
+        its CI treats each life as its own unit)."""
+        return None if family == "unsteady" else self.pools[family][k % len(self.pools[family])]["id"]
 
     def schedule(self, family, world, k):
         """(mode, day, persona) for each session of life k; the same for every arm."""
@@ -145,7 +158,9 @@ class Lives:
                          "primary": primary,
                          "primary_taken": float(primary is not None and r.get("accepted") == primary),
                          "p_primary": r.get("p_primary", 0.0),
-                         "steps": r["step_seconds"], "state_bytes": len(state or b"")})
+                         "steps": r["step_seconds"], "state_bytes": len(state or b""),
+                         # for the order gate: every question, the whole slate and the refinement
+                         "trace": (tuple(r["questions"]), tuple(r["shown"] or ()), r.get("refinement"))})
         return recs, shift_at
 
 

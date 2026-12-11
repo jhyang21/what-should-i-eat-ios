@@ -138,12 +138,12 @@ is a warning: do not tune slates against users built from your own kernel.
 
 **Repeat truth is judge opinion, not observed behaviour.** Staples,
 routines and boredom come from two language-model judges reading a
-persona's story. Nobody watched these people eat. So every learning result
-is reported twice, under repeat truth and under memoryless truth (a fresh
-accept draw each session from the grade alone), and a gain that exists only
-under repeat truth is labelled "repeat truth only" in `lives.md`. The
-repeat-last floor is in every learning table, so a learning engine can be
-read against plain repetition.
+persona's story. Nobody watched these people eat. Every learning result is
+measured under memoryless truth (a fresh accept draw each session from the
+grade alone). `lives.md` prints the same table under **boredom-only**
+truth beside it, with no claim and no veto (amendment 6). The repeat-last
+floor is in every learning table, and the claim must beat it (Guard 1), so
+a learning engine is read against plain repetition.
 
 There is no third vote on repeat ratings: the approved plan has opus and
 sonnet only, and the haiku grading route is blocked (section 2). Repeat
@@ -156,27 +156,34 @@ tolerance more than one step apart) has no repeat behaviour.
 personas, opus and sonnet), files as hashed in amendment 4. Every run used
 only the Read tool, passed the method audit and gave a well-formed answer;
 the largest used about 199k tokens, under the 200k stop. Two-judge
-agreement (`truth/repeat_report.json`; the test set's report is private):
+agreement on dev (`truth/repeat_report.json`; the test set's report is
+private), counted only where at least one judge named something. The first
+version of this table counted two empty sets as Jaccard 1 and showed 0.52
+and 0.85; that hid the split.
 
-| | dev (49 rated) | test (23 rated) |
-|---|---|---|
-| mean staples Jaccard | 0.52 | 0.50 |
-| mean routines Jaccard | 0.85 | 0.78 |
-| tolerance within one step | 1.00 | 1.00 |
-| low agreement (no repeat behaviour) | 51% | 52% |
-| habit / variety personas | 6 / 2 | 1 / 0 |
+| dev, 49 rated by both | named by either | mean Jaccard | exactly 1 | exactly 0 |
+|---|---|---|---|---|
+| staples | 29 | 0.19 | 4 | 21 |
+| routines | 11 | 0.32 | 3 | 7 |
+
+Tolerance was within one step for 49 of 49, but on a four-step scale that
+proves little. Low agreement (no repeat behaviour): 51% of dev personas.
 
 **The two judges split on staples.** opus names staples for most personas;
 sonnet names them for few, and two sonnet batches (04 and 05) named none at
-all. Low agreement comes almost all from this. Where both named none, they
-agree, and the persona keeps its pooled tolerance curve with no staples.
+all. Low agreement comes almost all from this.
 
-So repeat truth is thin: 6 habit personas in dev and 1 in test. It cannot
-carry a pass line. Under amendment 6 it is a veto only: failing H1 or H2
-under repeat truth blocks the learning claim, but no gain under it counts.
-The claim rests on memoryless truth, and every repeat-truth figure prints
-its persona count. p73 and p74 have no
-grades and no repeat ratings.
+So staples and routines fail the set floor (mean Jaccard 1/3) and are
+emptied from every profile, dev and test alike (amendment 6). Before the
+floor, 3 dev personas in the life pool (1 in test) had a pooled routine,
+which raises a weekday dish to grade 3 and so rewards repetition. After it
+the second truth holds tolerance curves alone: it is boredom only, and can
+only punish repetition. That bias favours engines that rotate; so it
+carries no claim and no veto, and serves only as Guard 2's label rule. 17
+of 37 dev life-pool personas and 8 of 18 test life-pool personas have a
+boredom curve. Habit (0 after the floor) and variety (2 dev, 0 test) are
+not tested: too few personas. p73 and p74 have no grades and no repeat
+ratings.
 
 Simplifications: answers to questions do not reflect boredom, only
 acceptance does; the 3:1 guided-to-instant mix and the 1 to 3 day gaps are
@@ -222,12 +229,57 @@ shows fewer when the rest share the primary's family or are too similar
 in none of 5,400 first-session users; the permuted-attributes control did
 it in 4 and was disqualified, so its sanity card could not be read. The
 check now allows short slates; a short slate costs any-success and shows
-in the Shown column. A test covers both sides. With the fix, every sanity
-card passes on the fast tier (rerun after the seed change in amendment 5).
-The permuted-attributes arm scores only 0.017 to 0.025 below the baseline,
-depending on answer noise (both CIs exclude zero): under blind-judge truth the
-baseline gains little from the hand-set attribute values. That is a finding
-about the baseline, not a flaw in the card.
+in the Shown column. A test covers both sides.
+
+**At persona level the bench cannot show that the baseline's attribute
+data or its question order helps (CIs include 0, 49 personas).** The
+earlier reading, "every sanity card passes, both CIs exclude zero", came
+from a bootstrap over users, which made intervals too narrow (amendment 7).
+Resampling personas, on dev (1,000 users a family, 4 worlds, `flip`):
+
+| Arm minus baseline | Difference | 95% CI | Effective SD |
+|---|---|---|---|
+| permuted attributes | -0.018 | -0.039 to +0.005 | 0.077 |
+| random questions | -0.013 | -0.035 to +0.008 | 0.077 |
+| random primary | -0.026 | -0.039 to -0.015 | 0.044 |
+| prior-only | -0.062 | -0.124 to -0.005 | 0.208 |
+
+So the permuted-attributes card reads "not detected", not "pass"; no
+"better" verdict comes from a run where a card is not detected (amendment
+8). Under blind-judge truth the baseline may gain little from the hand-set
+attribute values and from choosing its questions; this is a finding about
+the baseline and the bench's power, not a flaw in the card. Nothing was
+tuned in response.
+
+Found while adding the order gate: the cuisine columns read a field the
+catalogue does not have (`cuisine`; the field is `cuisines`), so every
+earlier board showed `cuisines_on_slate` as 1 and `worst_cuisine` as n/a.
+No verdict used them. Fixed, with a test that users carry a target cuisine
+and that slates count more than one cuisine.
+
+**What an engine can see (amendment 8).** The host blocks engines from the
+private folder, resets every engine and module it loaded before each
+session, and refuses file writes; the runner replays users in reverse order.
+That stops state passing between users at run time. It does not stop a
+prototype's author from reading the test set while writing the engine: the
+folder is readable on disk by any agent on this machine; the control is
+audit, not prevention; encryption with an owner-held key is the stronger
+option and is the owner's call. The audit has two parts: the four
+prototypes are frozen by hash (`heldout/frozen_engines.json`) and the final
+runner refuses any other; and a transcript scan of each writer and its
+helpers (`heldout/writer_audit.py`, counts only) found none naming the
+folder in 1,390 tool calls. A scan cannot see an agent whose transcript is
+gone or that read the folder by a path the patterns miss; such a writer is
+labelled "writer not audited".
+
+**The test set holds out personas, not dishes.** The 419 dishes, and the
+blind raters' attribute values that some user families perceive dishes
+through, are the same in dev and test (`truth/tools/split_truth.py` copies
+the rater files to both). An engine fitted to how dev users perceive dishes
+meets the same perception in test; only the personas' grades and answers
+are new. So the test set guards against tuning to people, not to the
+catalogue or the raters. A dish-level hold-out would need a second
+catalogue the prototypes never saw.
 
 Three smaller fixes from the review before the first rating run: lives
 passed `{}` instead of None as the previous opener in a user's first

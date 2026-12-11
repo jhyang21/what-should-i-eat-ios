@@ -48,7 +48,7 @@ TIERS = {"fast": {"users": 300, "worlds": 3}, "full": {"users": 10000, "worlds":
 # each user draw, persona order and engine seeds. The held-out run passes its own
 # (heldout/run_final.py), so it shares no draw with the dev run.
 WORLD_SEED = "engine-next-dev"
-DETERMINISM_USERS = 20              # craving users replayed per arm, world 0, for the determinism gate
+DETERMINISM_USERS = 20              # users per family replayed per arm, world 0, for the determinism gate
 FAIR_MIN_USERS = 30                 # G5: cuisines with at least this many target users (section 3)
 SCALE_SESSIONS = 200                # sessions per arm per synthetic size (step time only)
 SCALE_MAX_QUESTIONS = 40            # stops a runaway engine in the scaling driver; no engine nears it
@@ -108,12 +108,19 @@ def build_info(cat, prototypes, blocked):
 
 # ---------------------------------------------------------------- sessions
 
+def main_cuisine(dish):
+    """A dish's first listed cuisine. The catalogue lists cuisines (a list);
+    418 of 419 dishes have one; the one with two (american, mexican) counts
+    under the first."""
+    return (dish.get("cuisines") or [""])[0]
+
+
 def target_cuisine(cat, user, allowed):
-    """G5 groups users by the cuisine of their best allowed dish (ties keyed)."""
+    """G5 groups users by the main cuisine of their best allowed dish (ties keyed)."""
     if not allowed:
         return ""
     best = max(sorted(allowed), key=lambda d: (user.grades.get(d, 0), keyed(user.uid, "target", d)))
-    return cat.by_id[best].get("cuisine") or ""
+    return main_cuisine(cat.by_id[best])
 
 
 def record(r, cat, user, allowed):
@@ -130,7 +137,7 @@ def record(r, cat, user, allowed):
         "distinct_shown": float(r["distinct_shown"]), "shown_in_questions": float(r["shown_in_questions"]),
         "serious_miss": float(slate and max(grades) == 0 and r["best_grade"] >= ACCEPT_GRADE),
         "regret": float(r["best_grade"] - max(grades)) if slate else nan,
-        "cuisines_on_slate": float(len({cat.by_id[d].get("cuisine") for d in shown})) if slate else nan,
+        "cuisines_on_slate": float(len({main_cuisine(cat.by_id[d]) for d in shown})) if slate else nan,
         "failed_slate": float(slate and not r["success"]), "rescued": float(r["refined_success"]),
         "state_bytes": float(len(r["user_state"] or b"")),
         "level": user.noise.get("misclick", nan),
@@ -160,8 +167,10 @@ class Bench:
         u = self.pop.user(fam, w, k)
         al = self.allowed(u.presets)
         key = f"{w['id']}:{fam}:{k}"
+        cluster = stats.unit_cluster(u.persona and u.persona["id"], key)   # before a changed mind swaps it
         r = self.session(eng, u, al, key)
         rec = record(r, self.cat, u, al)
+        rec["cluster"] = cluster
         rec["instant_success"] = float(self.session(eng, self.pop.user(fam, w, k), al, key + ":instant",
                                                     mode="instant")["success"])
         return rec, trace(r)
@@ -223,15 +232,20 @@ def run_cell(task):
                     break
                 recs.append(rec)
                 keys.append((wi, fam, k))
-                if wi == 0 and fam == "craving" and k < DETERMINISM_USERS:
-                    traces[k] = tr
-        for k, tr in traces.items():
-            if bench.one_shot(eng, "craving", w, k)[1] != tr:
-                raise Disqualified(f"determinism: craving user {k} gave a different trace on replay")
+                if wi == 0 and k < DETERMINISM_USERS:
+                    traces[(fam, k)] = tr
+        # Determinism and order gate: replay the traced users last to first, after
+        # every other user ran. A trace that moves means the engine draws on
+        # something besides the user (a hidden seed, the clock, or state an
+        # earlier user left behind).
+        for (fam, k), tr in reversed(traces.items()):
+            if bench.one_shot(eng, fam, w, k)[1] != tr:
+                raise Disqualified(f"determinism: {fam} user {k} gave a different trace on replay in reverse order")
     except Disqualified as e:
         return {"dq": str(e)}
     cols = {c: np.array([r.get(c, np.nan) for r in recs], dtype=float) for c in FLOAT_COLS}
     cols["cuisine"] = np.array([r["cuisine"] for r in recs], dtype=object)
+    cols["cluster"] = np.array([r["cluster"] for r in recs], dtype=object)
     cols["world"] = np.array([k[0] for k in keys])
     cols["family"] = np.array([k[1] for k in keys], dtype=object)
     cols["key"] = np.array([f"{k[0]}|{k[1]}|{k[2]}" for k in keys], dtype=object)
@@ -259,8 +273,8 @@ def fam_mean(cols, metric):
 
 def diff(a, b, metric, den=None):
     ia, ib = stats.pair(a, b)
-    return stats.stratified_ratio_bootstrap(
-        a[metric][ia], b[metric][ib], a["family"][ia],
+    return stats.cluster_ratio_bootstrap(
+        a[metric][ia], b[metric][ib], a["family"][ia], a["cluster"][ia],
         None if den is None else a[den][ia], None if den is None else b[den][ib])
 
 
@@ -276,29 +290,34 @@ def worst_cuisine(cols):
 
 
 def g5(a, b, seed=0, reps=stats.BOOTSTRAP_REPS):
-    """Lowest per-cuisine success, prototype minus baseline, paired by user."""
+    """Lowest per-cuisine success, prototype minus baseline, paired by user;
+    persona clusters resampled as in stats.cluster_ratio_bootstrap."""
     ia, ib = stats.pair(a, b)
-    cu = a["cuisine"][ia]
-    names = sorted(set(cu.tolist()) - {""})
-    ci = np.array([names.index(c) if c else -1 for c in cu])
-    keep = ci >= 0
-    ci, sa, sb = ci[keep], a["success"][ia][keep], b["success"][ib][keep]
+    keep = a["cuisine"][ia] != ""
+    if not keep.any():                                     # no user has a target cuisine: G5 cannot pass
+        return float("nan"), np.full(reps, np.nan)
+    names, ku = np.unique(a["cuisine"][ia][keep].astype(str), return_inverse=True)
+    si, ci, S, C = stats.cluster_index(a["family"][ia][keep], a["cluster"][ia][keep])
+    m = np.zeros((3, C, len(names)))                       # users, prototype hits, baseline hits
+    for k, v in enumerate((np.ones(len(ku)), a["success"][ia][keep], b["success"][ib][keep])):
+        np.add.at(m[k], (ci, ku), v)
 
-    def worst(idx):
-        n = np.bincount(ci[idx], minlength=len(names))
-        ok = n >= FAIR_MIN_USERS
-        if not ok.any():
-            return np.nan
-        return ((np.bincount(ci[idx], sa[idx], len(names))[ok] / n[ok]).min()
-                - (np.bincount(ci[idx], sb[idx], len(names))[ok] / n[ok]).min())
-    rng = np.random.default_rng(seed)
-    return float(worst(np.arange(len(ci)))), np.array([worst(rng.integers(0, len(ci), len(ci))) for _ in range(reps)])
+    def worst(t):                                          # t: (3, rows, cuisines) totals
+        ok = t[0] >= FAIR_MIN_USERS
+        with np.errstate(invalid="ignore", divide="ignore"):
+            ra, rb = np.where(ok, t[1] / t[0], np.inf), np.where(ok, t[2] / t[0], np.inf)
+            return ra.min(1) - rb.min(1)                   # inf - inf = nan where no cuisine qualifies
+    draws = np.empty(reps)
+    for lo, w in stats.cluster_weights(si, ci, S, C, reps, seed):
+        draws[lo:lo + len(w)] = worst(np.einsum("rc,kcu->kru", w, m))
+    return float(worst(m.sum(1)[:, None, :])[0]), draws
 
 
 def describe(cols, base, prior_only, info):
     a = {m: fam_mean(cols, m) for m in DESCRIBE}
     a["users"] = int(len(cols["success"]))
-    pt, draws = stats.stratified_ratio_bootstrap(cols["success"], np.zeros(len(cols["success"])), cols["family"])
+    pt, draws = stats.cluster_ratio_bootstrap(cols["success"], np.zeros(len(cols["success"])), cols["family"],
+                                              cols["cluster"])
     a["success_ci"] = (pt, float(np.nanquantile(draws, 0.025)), float(np.nanquantile(draws, 0.975)))
     fails = np.nansum(cols["failed_slate"])
     a["rescue"] = float(np.nansum(cols["rescued"]) / fails) if fails else float("nan")
@@ -320,6 +339,9 @@ def describe(cols, base, prior_only, info):
         d, draws = diff(cols, base, "success")
         a["vs_baseline"] = {"diff": d, "lo": float(np.nanquantile(draws, 0.025)),
                             "hi": float(np.nanquantile(draws, 0.975)), "p_one_sided": stats.one_sided_p(draws, 0.0)}
+        ia, ib = stats.pair(cols, base)
+        a["persona_power"] = stats.power_report(draws, cols["success"][ia] - base["success"][ib], cols["cluster"][ia],
+                                                stats.TEST_PERSONAS)
         wins = []
         for w in sorted(set(cols["world"].tolist())):
             sa = {c: v[cols["world"] == w] for c, v in cols.items() if c != "steps"}
@@ -334,7 +356,7 @@ def describe(cols, base, prior_only, info):
     return a
 
 
-def verdicts(results, arms, prototypes, scaling_rows, tier):
+def verdicts(results, arms, prototypes, scaling_rows, tier, san):
     base = results.get("baseline")
     names = [n for n in prototypes if "dq" not in results.get(n, {"dq": 1}) and base is not None]
     if not names:
@@ -364,21 +386,40 @@ def verdicts(results, arms, prototypes, scaling_rows, tier):
             g["gates"][f"step_ratio_{max(SIZES)}"] = scaling_rows[max(SIZES)][n]["ratio"] <= STEP_RATIO_GATE
         g["better"] = None
         if tier == "full":
-            g["better"] = bool(a["vs_baseline"]["diff"] > 0 and adj < ALPHA and len(a["world_diffs"]) == VERDICT_WORLDS
+            g["better"] = bool(san["valid"] and san["shown"]
+                               and a["vs_baseline"]["diff"] > 0 and adj < ALPHA and len(a["world_diffs"]) == VERDICT_WORLDS
                                and a["world_wins"] >= WORLD_WINS and all(x["pass_"] for x in g["guardrails"].values())
                                and all(g["gates"].values()))
     return v
 
 
-def sanity(arms):
-    """Section 5. A run whose cards fail says nothing about any prototype."""
-    s = lambda n: arms.get(n, {}).get("success", float("nan"))  # noqa: E731
-    cards = {"random < popularity": s("floor:random") < s("floor:popularity"),
-             "popularity <= baseline": s("floor:popularity") <= s("baseline"),
-             "baseline < clairvoyant": s("baseline") < s("ceiling:clairvoyant")}
-    for n in agents.BROKEN:
-        cards[f"{n} < baseline"] = s(n) < s("baseline")
-    return {"cards": cards, "valid": all(cards.values())}
+def sanity(results):
+    """Section 5, on the paired difference and its persona-cluster CI, never a
+    point estimate alone. A strict card ("lower < upper") is
+    - "pass" when the CI of upper minus lower lies above 0,
+    - "not detected" when the difference is positive but the CI holds 0,
+    - "FAIL" when the difference is 0 or below (or an arm is missing).
+    The "<=" card fails only when the CI lies wholly below 0.
+    `valid` is false on any FAIL: the bench is wrong, read no prototype result.
+    `shown` is false on any "not detected": the bench cannot show that part of
+    the baseline helps, so no prototype is called better on this run (amendment 8)."""
+    specs = [("floor:random", "floor:popularity", True), ("floor:popularity", "baseline", False),
+             ("baseline", "ceiling:clairvoyant", True)] + [(n, "baseline", True) for n in agents.BROKEN]
+    cards = {}
+    for lo_arm, hi_arm, strict in specs:
+        label = f"{lo_arm} {'<' if strict else '<='} {hi_arm}"
+        if any("dq" in results.get(a, {"dq": 1}) for a in (lo_arm, hi_arm)):
+            cards[label] = {"status": "FAIL", "why": "arm missing or disqualified"}
+            continue
+        d, draws = diff(results[hi_arm], results[lo_arm], "success")
+        lo, hi = float(np.nanquantile(draws, 0.025)), float(np.nanquantile(draws, 0.975))
+        if strict:
+            status = "FAIL" if not d > 0 else "pass" if lo > 0 else "not detected"
+        else:
+            status = "FAIL" if hi < 0 else "pass"
+        cards[label] = {"status": status, "diff": d, "lo": lo, "hi": hi}
+    st = [c["status"] for c in cards.values()]
+    return {"cards": cards, "valid": "FAIL" not in st, "shown": "not detected" not in st}
 
 
 # ---------------------------------------------------------------- scaling
@@ -445,7 +486,7 @@ LIFE_ARMS = ["baseline", life_stats.AA_ARM, *agents.LIFE_FLOORS, "ceiling:clairv
 
 def _lives(truth_kind, noise):
     if (truth_kind, noise) not in _W["lives"]:
-        rep = lives.load_repeat(_W["cfg"]["truth"]) if truth_kind == "repeat" else None
+        rep = lives.load_repeat(_W["cfg"]["truth"]) if truth_kind == life_stats.BOREDOM else None
         _W["lives"][(truth_kind, noise)] = lives.Lives(_W["cat"], _W["truth"], _W["cfg"]["world_seed"], noise,
                                                        repeat=rep)
     return _W["lives"][(truth_kind, noise)]
@@ -461,16 +502,30 @@ def run_life_cell(task):
         _W["arms"][arm] = make_arm(arm, _W["cat"], bench.pop, _W["truth"], cfg["prototypes"], cfg["blocked"])
     w = draw_world(cfg["world_seed"], wi)
     rows, late = [], []
+
+    def one(k):
+        return life.run(_W["arms"][arm], fam, w, k, oracle=bench.oracle, names=bench.names, ids=bench.ids,
+                        time_model=cfg["time_model"], aa=name == life_stats.AA_ARM)
+
+    def seen(recs):                       # what the life showed and did (questions, slates), timings left out
+        return [{c: v for c, v in r.items() if c != "steps"} for r in recs]
     try:
         for k in range(cfg["lives"]):
-            recs, shift_at = life.run(_W["arms"][arm], fam, w, k, oracle=bench.oracle, names=bench.names,
-                                      ids=bench.ids, time_model=cfg["time_model"], aa=name == life_stats.AA_ARM)
+            recs, shift_at = one(k)
+            if k == 0:
+                first = seen(recs)
             rows.append(lives.summarise(recs, shift_at))
             late.extend(s for r in recs if r["s"] >= LIFE_LATE_FROM for s in r["steps"])
+        # Order gate: the first life again, after all the others. State that one
+        # life left for the next (outside user_state) moves it.
+        if cfg["lives"] and seen(one(0)[0]) != first:
+            raise Disqualified(f"determinism: life 0 ({fam}, world {wi}) changed when replayed after the others")
     except Disqualified as e:
         return {"dq": str(e)}
     cols = {c: np.array([r[c] for r in rows], dtype=float) for c in rows[0]}
     cols["key"] = np.array([f"{wi}|{fam}|{k}" for k in range(len(rows))], dtype=object)
+    cols["cluster"] = np.array([stats.unit_cluster(life.home(fam, k), key) for k, key in enumerate(cols["key"])],
+                               dtype=object)
     cols["family"] = np.array([fam] * len(rows), dtype=object)
     cols["late_steps"] = np.array(late, dtype=np.float32)
     return cols
@@ -490,12 +545,15 @@ def run_lives(args):
     info = build_info(cat, prototypes, blocked)
     arm_names = LIFE_ARMS + [n for n in prototypes if "disqualified" not in info[n]]
     repeat = lives.load_repeat(args.truth)
-    truths = ["memoryless"] + (["repeat"] if repeat else [])
+    truths = ["memoryless"] + ([life_stats.BOREDOM] if repeat else [])
     noises = args.noise.split(",")
     cfg = {"truth": args.truth, "time_model": args.time_model, "prototypes": prototypes, "blocked": blocked,
            "lives": tier["lives"], "world_seed": args.world_seed}
-    fams = {t: lives.Lives(cat, truth, args.world_seed, repeat=repeat if t == "repeat" else None).families()
-            for t in truths}
+    views = {t: lives.Lives(cat, truth, args.world_seed, repeat=repeat if t == life_stats.BOREDOM else None)
+             for t in truths}
+    fams = {t: v.families() for t, v in views.items()}
+    boredom_personas = views[life_stats.BOREDOM].boredom_personas() if repeat else (0, 0)
+    print(f"Planning: {planning_line(stats.TEST_LIFE_PERSONAS)}", flush=True)
     tasks = [(t, nz, a, wi, f) for t in truths for nz in noises for a in arm_names
              for wi in range(tier["worlds"]) for f in fams[t]]
     parts, t0 = {}, time.time()
@@ -506,14 +564,22 @@ def run_lives(args):
                   f"{'  DQ ' + cols['dq'] if 'dq' in cols else ''}", flush=True)
     summary = {"tier": tier_name, "sizes": tier, "truth": truth.source, "time_model": args.time_model,
                "world_seed_sha256": hashlib.sha256(args.world_seed.encode()).hexdigest(),
-               "sessions": lives.LIFE_SESSIONS, "buckets": life_stats.bucket_names(), "runs": {}}
+               "sessions": lives.LIFE_SESSIONS, "buckets": life_stats.bucket_names(), "runs": {},
+               "boredom_personas": boredom_personas, "planning": stats.planning(stats.TEST_LIFE_PERSONAS)}
     for t in truths:
         for nz in noises:
             res = {a: merge(parts[(t, nz, a)]) for a in arm_names}
             dq = {a: r["dq"] for a, r in res.items() if "dq" in r}
-            rep = life_stats.report({a: r for a, r in res.items() if a not in dq}, prototypes, tier_name == "full")
+            # 8.6: the claim is made under memoryless truth at flip only; boredom-only truth carries none (8.4)
+            claim = tier_name == "full" and t == "memoryless" and nz == "flip"
+            rep = life_stats.report({a: r for a, r in res.items() if a not in dq}, prototypes, claim)
             rep["disqualified"] = dq
             summary["runs"][f"{t}/{nz}"] = rep
+    for nz in noises:
+        m, b = summary["runs"].get(f"memoryless/{nz}"), summary["runs"].get(f"{life_stats.BOREDOM}/{nz}")
+        if m and b:
+            for n, g in life_stats.guard2(m, b, boredom_personas).items():
+                m["prototypes"][n]["guard2"] = g
     with open(os.path.join(args.out, "lives_summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1, sort_keys=True, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
     with open(os.path.join(args.out, "lives.md"), "w", encoding="utf-8") as f:
@@ -529,8 +595,16 @@ def lives_board(summary):
            f"{summary['time_model']})", ""]
     if summary["tier"] != "full":
         out += ["Not the full tier: a direction only; no learning claim (PREREGISTRATION 8.6).", ""]
+    bp, pool = summary.get("boredom_personas", (0, 0))
+    out += [f"Planning (amendment 7): {planning_line(stats.TEST_LIFE_PERSONAS)}.", ""]
     for run_name, run in summary["runs"].items():
-        out += [f"## Truth {run_name.split('/')[0]}, answer noise {run_name.split('/')[1]}", ""]
+        t, nz = run_name.split("/")
+        if t == life_stats.BOREDOM:
+            out += [f"## Truth boredom only, answer noise {nz} ({bp} of {pool} life-pool personas have a boredom "
+                    "curve)", "", "Boredom-only truth can only punish repetition and rests on judge opinion: it "
+                    "carries no claim and no veto (8.4); its one use is Guard 2.", ""]
+        else:
+            out += [f"## Truth {t}, answer noise {nz}", ""]
         for mode in ("guided", "instant"):
             out += [f"{mode.capitalize()} slate hit by session bucket (families equal); "
                     "difference to the baseline on the same lives [95% CI]:", "",
@@ -543,25 +617,36 @@ def lives_board(summary):
             out.append("")
         for n, c in sorted(run["prototypes"].items()):
             a = run["arms"][n]
-            out.append(f"- **{n}**: H1 {'pass' if c['H1_pass'] else 'fail'} (worst family upper bound "
+            late = "; ".join(
+                f"{names[i]}: {'detected' if a['vs_baseline_guided'][i]['lo'] > 0 else 'not detected'} "
+                f"({power_cell(a['vs_baseline_guided'][i]['persona_power'])}), vs repeat-last "
+                + (f"{c['vs_repeat_last'][i]['diff']:+.3f}" if c["vs_repeat_last"] else "n/a")
+                for i in life_stats.LEARN_BUCKETS)
+            g2 = c.get("guard2")
+            label = (f"; Guard 2: {g2['label'] or 'no sign change'} ({g2['boredom_personas']} of {g2['life_pool']} "
+                     "personas with a boredom curve; a label only)") if g2 else ""
+            out.append(f"- **{n}**: late gain {late}; Guard 1 {'pass' if c['guard1_pass'] else 'fail'}"
+                       f"{' (' + c['guard1_missing'] + ')' if 'guard1_missing' in c else ''}; "
+                       f"H1 {'pass' if c['H1_pass'] else 'fail'} (worst family upper bound "
                        f"{max(v['upper'] for v in c['H1'].values()):+.3f}); H2 {'pass' if c['H2_pass'] else 'fail'} "
                        f"({c['H2']['diff']:+.3f}, lower {c['H2']['lower']:+.3f}); late step ratio "
                        f"{_f(a['late_step_ratio'], 2)}; learns better: "
-                       f"{'n/a (not the full tier)' if c['learns_better'] is None else c['learns_better']}")
+                       f"{'n/a (no claim in this run)' if c['learns_better'] is None else c['learns_better']}{label}")
         if run["disqualified"]:
             out.append(f"- disqualified: {run['disqualified']}")
         out.append("")
-    out += repeat_only(summary)
+    out += boredom_only(summary)
     return "\n".join(out) + "\n"
 
 
-def repeat_only(summary):
-    """8.4: a late gain whose 95% CI clears zero under repeat truth but not under memoryless truth."""
+def boredom_only(summary):
+    """A late gain whose 95% CI clears zero under boredom-only truth but not
+    under memoryless truth: printed, never counted (8.4)."""
     out = []
     for key, run in summary["runs"].items():
         t, nz = key.split("/")
         other = summary["runs"].get(f"memoryless/{nz}")
-        if t != "repeat" or other is None:
+        if t != life_stats.BOREDOM or other is None:
             continue
         for n, a in sorted(run["arms"].items()):
             for i in life_stats.LEARN_BUCKETS:
@@ -569,8 +654,8 @@ def repeat_only(summary):
                 m = (other["arms"].get(n, {}).get("vs_baseline_guided") or [None] * len(lives.BUCKETS))[i]
                 if r and r["lo"] > 0 and not (m and m["lo"] > 0):
                     out.append(f"- {n}, sessions {summary['buckets'][i]}, noise {nz}: gain {r['diff']:+.3f} under "
-                               "repeat truth only (judge opinion about repetition; VALIDITY.md)")
-    return (["## Gains under repeat truth only", ""] + out + [""]) if out else []
+                               "boredom-only truth alone (judge opinion about repetition; VALIDITY.md 5a)")
+    return (["## Gains under boredom-only truth alone (no claim)", ""] + out + [""]) if out else []
 
 
 # ---------------------------------------------------------------- main
@@ -595,6 +680,7 @@ def run(args):
            "users": tier["users"], "world_seed": args.world_seed}
     tasks = [(nz, a, wi) for nz in noises for a in arm_names for wi in range(tier["worlds"])]
     parts = {}
+    print(f"Planning: {planning_line(stats.TEST_PERSONAS)}", flush=True)
     t0 = time.time()
     with ProcessPoolExecutor(args.jobs, initializer=_init, initargs=(cfg,)) as ex:
         for task, cols in zip(tasks, ex.map(run_cell, tasks)):
@@ -604,7 +690,8 @@ def run(args):
     scaling_rows = None if args.no_scaling else scaling(prototypes, blocked, args.out)
     summary = {"tier": tier_name, "sizes": tier, "truth": truth.source, "time_model": args.time_model,
                "world_seed_sha256": hashlib.sha256(args.world_seed.encode()).hexdigest(),
-               "catalogue": cat.source, "runs": {}, "scaling": scaling_rows}
+               "catalogue": cat.source, "runs": {}, "scaling": scaling_rows,
+               "planning": stats.planning(stats.TEST_PERSONAS)}
     for nz in noises:
         results = {a: merge(parts[(nz, a)]) for a in arm_names}
         base = results["baseline"] if "dq" not in results["baseline"] else None
@@ -615,8 +702,9 @@ def run(args):
                        else describe(results[a], base, po, info.get(a, {})))
         for n, i in info.items():
             arms.setdefault(n, i)
-        summary["runs"][nz] = {"arms": arms, "sanity": sanity(arms),
-                               "verdict": verdicts(results, arms, prototypes, scaling_rows, tier_name)}
+        san = sanity(results)
+        summary["runs"][nz] = {"arms": arms, "sanity": san,
+                               "verdict": verdicts(results, arms, prototypes, scaling_rows, tier_name, san)}
     with open(os.path.join(args.out, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1, sort_keys=True, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
     with open(os.path.join(args.out, "leaderboard.md"), "w", encoding="utf-8") as f:
@@ -629,6 +717,20 @@ def _f(x, p=3):
     return "n/a" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:.{p}f}"
 
 
+def planning_line(n_at):
+    """Before and after a run: what the test set can show (amendment 7)."""
+    return (f"at {n_at} test personas a gain below the detectable gain is \"not detected\": " + "; ".join(
+        f"effective SD {p['effective_sd']:.2f} detects {100 * p['detectable']:.1f} points, needs "
+        + ", ".join(f"{n} personas for {100 * float(g):g}" for g, n in p["personas_needed"].items())
+        for p in stats.planning(n_at)) + " (planning SDs, bench/stats.py PLANNING_SD)")
+
+
+def power_cell(pp):
+    """A comparison's measured effective SD and the gain the test set could detect with it."""
+    return (f"SD {_f(pp.get('effective_sd'), 2)}, detects {_f(100 * pp.get('detectable_at_test', float('nan')), 1)} "
+            f"pts at {pp.get('test_personas')}" if pp else "-")
+
+
 def leaderboard(summary):
     out = [f"# Leaderboard ({summary['tier']} tier: {summary['sizes']['users']} users per family, "
            f"{summary['sizes']['worlds']} worlds; time model {summary['time_model']})", ""]
@@ -637,17 +739,23 @@ def leaderboard(summary):
                 "no guardrail (PREREGISTRATION section 6). Below the fast tier the sanity cards are underpowered.", ""]
     else:
         out += ["A verdict here covers one time model and one truth view; section 4 item 4 needs all of them.", ""]
+    out += [f"Planning (amendment 7): {planning_line(stats.TEST_PERSONAS)}. The last column gives each arm's "
+            "measured effective SD against the baseline and the gain the test set could detect with it.", ""]
     for noise, run in summary["runs"].items():
         san = run["sanity"]
-        out += [f"## Answer noise: {noise}", "",
-                f"Sanity cards: {'all pass' if san['valid'] else 'FAILED; read no prototype result from this run'}"]
-        out += [f"- {k}: {'pass' if v else 'FAIL'}" for k, v in san["cards"].items()]
+        verdict = ("FAILED; read no prototype result from this run" if not san["valid"] else
+                   "all pass" if san["shown"] else
+                   "not all shown: the bench cannot show that every part of the baseline helps (CI holds 0), "
+                   "so no prototype is called better on this run")
+        out += [f"## Answer noise: {noise}", "", f"Sanity cards (upper arm minus lower, persona-cluster 95% CI): {verdict}"]
+        out += [f"- {k}: {c['status']}" + (f", {c['diff']:+.3f} [{c['lo']:+.3f}, {c['hi']:+.3f}]" if "diff" in c
+                                           else f" ({c.get('why')})") for k, c in san["cards"].items()]
         out += ["", "| Arm | Success [95% CI] | vs baseline [95% CI] | vs prior-only | Primary taken | Q | Q s | "
                 "Total s | Abandon | Shown | Shown in Q | Instant | Rescue | Serious miss | Worst cuisine | "
-                "p95 ms | x base |", "|" + "---|" * 17]
+                "p95 ms | x base | Power at test |", "|" + "---|" * 18]
         for name, a in sorted(run["arms"].items(), key=lambda kv: -kv[1].get("success", -1)):
             if "success" not in a:
-                out.append(f"| {name} | DISQUALIFIED: {a.get('disqualified')} |" + " |" * 15)
+                out.append(f"| {name} | DISQUALIFIED: {a.get('disqualified')} |" + " |" * 16)
                 continue
             ci, vb = a["success_ci"], a.get("vs_baseline")
             out.append(" | ".join([
@@ -657,7 +765,7 @@ def leaderboard(summary):
                 _f(a["abandoned"]), _f(a["distinct_shown"], 1), _f(a["shown_in_questions"], 1),
                 _f(a["instant_success"]), _f(a["rescue"]), _f(a["serious_miss"]),
                 f"{a['worst_cuisine'][0] or '-'} {_f(a['worst_cuisine'][1])}", _f(a["p95_step_ms"], 2),
-                _f(a["step_ratio"], 1)]) + " |")
+                _f(a["step_ratio"], 1), power_cell(a.get("persona_power"))]) + " |")
         out += ["", "Success is family-equal (section 2). Arms that do not apply to a family (oracle-Bayes on "
                 "attribute_target) average over the families they ran.", ""]
         if run["verdict"]:
@@ -667,7 +775,11 @@ def leaderboard(summary):
                 g = ", ".join(f"{k} {'pass' if x['pass_'] else 'fail'} ({x['diff']:+.3f})"
                               for k, x in v["guardrails"].items())
                 bad = [k for k, ok in v["gates"].items() if not ok]
-                out.append(f"- **{n}**: primary p (Holm) {v['primary_p_holm']:.4f}; world wins {a['world_wins']}/"
+                vb = a["vs_baseline"]
+                seen = "detected" if vb["lo"] > 0 else "not detected"
+                out.append(f"- **{n}**: gain {seen}, {vb['diff']:+.3f} [{vb['lo']:+.3f}, {vb['hi']:+.3f}] "
+                           f"({power_cell(a.get('persona_power'))}); "
+                           f"primary p (Holm) {v['primary_p_holm']:.4f}; world wins {a['world_wins']}/"
                            f"{len(a['world_diffs'])}; {g}; gates {'fail: ' + ', '.join(bad) if bad else 'pass'}; "
                            f"better: {'n/a (not the full tier)' if v['better'] is None else v['better']}")
             out.append("")

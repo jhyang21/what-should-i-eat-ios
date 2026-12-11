@@ -43,6 +43,11 @@ LOW_JACCARD = 1 / 3                 # 8.3: below this, the judges do not agree o
 MAX_STEP_GAP = 1                    # 8.3: tolerance answers more than one step apart = low agreement
 HABIT_STAPLES = 2                   # 8.3: habit = 2+ pooled staples or a pooled routine
 VARIETY_TOLERANCE_7 = 1 / 3         # 8.3: variety = tolerance at 7 days of 1/3 or less
+# Amendment 6 (2026-12-10): the per-part floor failed on dev for both parts
+# (staples mean J 0.19 over 29 named, routines 0.32 over 11). Frozen here so
+# the test set gets the same boredom-only truth. Owner: the prereg; it changes
+# only by a dated amendment with new judges.
+DEV_DROPPED_PARTS = ("staples", "routines")
 MIN_KEY_DIGITS = 4                  # opaque dish keys look like k4821 (as in the grading runs)
 KEY_SPARSITY = 10                   # keys fill at most a tenth of their space
 
@@ -161,7 +166,9 @@ def parse(out, run, keymap):
 
 
 def jaccard(a, b):
-    return 1.0 if not a and not b else len(a & b) / len(a | b)
+    """None when neither judge named anything: that is no evidence of
+    agreement (amendment 6, revised), so it neither counts as 1 nor as low agreement."""
+    return None if not a and not b else len(a & b) / len(a | b)
 
 
 def pool(a, b):
@@ -169,7 +176,7 @@ def pool(a, b):
     js, jr = jaccard(a["staples"], b["staples"]), jaccard(a["routines"], b["routines"])
     gap = max(abs(a["steps"][d] - b["steps"][d]) for d in TOLERANCE_DAYS)
     agree = {"staples_jaccard": js, "routines_jaccard": jr, "tolerance_gap": gap}
-    if js < LOW_JACCARD or jr < LOW_JACCARD or gap > MAX_STEP_GAP:
+    if any(j is not None and j < LOW_JACCARD for j in (js, jr)) or gap > MAX_STEP_GAP:
         return None, agree
     routines = {}
     for w, d in sorted(a["routines"] & b["routines"]):
@@ -221,16 +228,34 @@ def collect(private, out_dir, only=()):
         if prof is not None:
             profiles[pid] = prof
     rated = [v for v in report["personas"].values() if "staples_jaccard" in v]
-    def mean(xs):
-        return sum(xs) / len(rated) if rated else None      # None, not 0, when nobody was rated by both
 
-    report["agreement"] = {
-        "personas_rated_by_both": len(rated),
-        "mean_staples_jaccard": mean(v["staples_jaccard"] for v in rated),
-        "mean_routines_jaccard": mean(v["routines_jaccard"] for v in rated),
-        "tolerance_within_one_step": mean(v["tolerance_gap"] <= MAX_STEP_GAP for v in rated),
-        "low_agreement_share": mean(v["low_agreement"] for v in rated),
-        "habit": sum(p["habit"] for p in profiles.values()), "variety": sum(p["variety"] for p in profiles.values())}
+    def mean(xs):
+        xs = list(xs)
+        return sum(xs) / len(xs) if xs else None            # None, not 0, when there is nothing to average
+
+    agreement = {"personas_rated_by_both": len(rated),
+                 "tolerance_within_one_step": mean(v["tolerance_gap"] <= MAX_STEP_GAP for v in rated),
+                 "low_agreement_share": mean(v["low_agreement"] for v in rated),
+                 "variety": sum(p["variety"] for p in profiles.values())}
+    for part in ("staples", "routines"):                    # only where at least one judge named one
+        js = [v[f"{part}_jaccard"] for v in rated if v[f"{part}_jaccard"] is not None]
+        agreement.update({f"{part}_named_by_either": len(js), f"mean_{part}_jaccard": mean(js),
+                          f"{part}_jaccard_1": sum(j == 1 for j in js), f"{part}_jaccard_0": sum(j == 0 for j in js)})
+    # Floor per part (amendment 6): a part (staples, routines) whose mean Jaccard,
+    # over personas where either judge named one, is below LOW_JACCARD is emptied
+    # from every profile. Who is memoryless does not change. Tolerance stays.
+    # A part dropped on dev stays dropped in every set, so dev and test hold the same kind of truth.
+    # DEV_DROPPED_PARTS names both parts today, so the computed floor changes nothing; it stays
+    # as the written rule for a set rated by new judges.
+    dropped = [p for p in ("staples", "routines") if p in DEV_DROPPED_PARTS or
+               (agreement[f"mean_{p}_jaccard"] is not None and agreement[f"mean_{p}_jaccard"] < LOW_JACCARD)]
+    for prof in profiles.values():
+        for part in dropped:
+            prof[part] = []
+        prof["habit"] = len(prof["staples"]) >= HABIT_STAPLES or bool(prof["routines"])
+    agreement.update(parts_dropped=dropped, habit=sum(p["habit"] for p in profiles.values()),
+                     boredom_curve=sum(any(v < 1 for v in p["tolerance"].values()) for p in profiles.values()))
+    report["agreement"] = agreement
     memoryless = {"staples": [], "routines": [], "tolerance": {d: 1.0 for d in TOLERANCE_DAYS},
                   "habit": False, "variety": False}
     personas = {pid: profiles.get(pid, memoryless) for pid in everyone}

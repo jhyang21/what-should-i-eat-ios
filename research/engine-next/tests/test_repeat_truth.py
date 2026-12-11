@@ -37,6 +37,12 @@ class Pool(unittest.TestCase):
         self.assertTrue(prof["variety"])
         self.assertFalse(prof["habit"])
 
+    def test_both_empty_is_no_evidence(self):
+        """Amendment 6: two empty sets are neither agreement (J=1) nor low agreement."""
+        prof, agree = pool(rating(), rating())
+        self.assertIsNone(agree["staples_jaccard"])
+        self.assertIsNotNone(prof)
+
     def test_parse_rejects_keys_outside_liked(self):
         run = {"run": "opus_00", "personas": [{"id": "p", "liked": [{"key": "k1"}]}]}
         out = {"run": "opus_00",
@@ -96,6 +102,25 @@ class Collect(unittest.TestCase):
         self.assertEqual(report["runs"]["sonnet_00"]["error"], "no answer")
         self.assertTrue(report["personas"]["dev1"]["missing_judge"])
         self.assertIsNone(report["agreement"]["mean_staples_jaccard"])
+
+    def test_dropped_parts_are_emptied_but_tolerance_stays(self):
+        """Amendment 6: staples and routines failed the dev floor, so no set keeps them,
+        even one where the judges agree; who is memoryless does not change."""
+        tol = dict.fromkeys(TOLERANCE_DAYS, "probably")
+        for judge in JUDGES:                            # valid answers this time
+            name = f"{judge}_00"
+            self._put("out", name, {"run": name, "personas": {"dev1": {"staples": ["k1"], "routines": [], "tolerance": tol},
+                                                              "test1": {"staples": ["k2"], "routines": [], "tolerance": tol}}})
+        collect(self.private, self.out, ["dev1"])
+        with open(os.path.join(self.out, "repeat.json"), encoding="utf-8") as f:
+            prof = json.load(f)["personas"]["dev1"]
+        report = json.loads(self._report())
+        self.assertEqual(report["agreement"]["mean_staples_jaccard"], 1.0)   # agreed, still dropped
+        self.assertEqual((prof["staples"], prof["routines"], prof["habit"]), ([], [], False))
+        self.assertEqual(report["agreement"]["parts_dropped"], ["staples", "routines"])
+        self.assertFalse(report["personas"]["dev1"]["low_agreement"])
+        self.assertLess(prof["tolerance"]["7"], 1)
+        self.assertEqual(report["agreement"]["boredom_curve"], 1)
 
 
 class AuditRule(unittest.TestCase):

@@ -145,6 +145,7 @@ class Guardrails(unittest.TestCase):
         import numpy as np
         fam = np.array(["stable", "shift"] * (n // 2), dtype=object)
         return {"key": np.array([f"0|{f}|{i}" for i, f in enumerate(fam)], dtype=object), "family": fam,
+                "cluster": np.array([f"persona:p{i % 20}" for i in range(n)], dtype=object),
                 "late_p_hit": np.full(n, late), "early_hit": np.full(n, early_hit), "early_n": np.full(n, 4.0)}
 
     def test_equal_arms_pass_and_a_drop_fails(self):

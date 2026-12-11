@@ -37,7 +37,8 @@ section 2 to 5); the second writes `lives_summary.json` and `lives.md`
 | `bench/users.py`, `bench/population.py` | Simulated users (truth view only) and the user families. |
 | `bench/protocol.py` | One session: questions, slate, refinement, time, exposure, gates. |
 | `bench/agents.py` | Floors and ceilings that appear in every table. |
-| `bench/stats.py` | Paired, family-stratified bootstrap and Holm. |
+| `bench/stats.py` | Paired bootstrap that resamples personas (a persona and all its users go together), Holm, detectable gains. |
+| `bench/freeze.py` | The freeze hash of an engine folder; `heldout/run_final.py` runs only frozen engines. |
 | `bench/lives.py`, `bench/life_stats.py` | Lives: one persona over 100 sessions; learning metrics and H1/H2. |
 | `bench/scaling.py` | Synthetic 1,000 and 2,500 dish catalogues for the step-time gate. |
 | `run.py` | The one command: every arm, paired seeds, sanity cards, leaderboard. |
@@ -77,6 +78,24 @@ blob = session.close()                 # optional bytes (<= 64 KiB), returned as
   already on the slate), but each missing
   alternative is a lost chance at any-success.
 - Determinism: same context and answers, same steps. Seed from `context.seed`.
+- **No state across users.** One user's sessions may not change what another
+  user sees. The only state that lives past a session is the `user_state`
+  blob you return from `close()`; the harness hands it back to the same
+  user only. The host enforces this (amendment 8):
+  - after `make_engine`, it takes a deep copy of the engine and of every
+    module loaded from outside the Python install (your code and its data),
+    and restores that copy before every session. Module globals, class
+    attributes and mutable defaults all reset. So the engine and its
+    modules must survive `copy.deepcopy`; a build that cannot be copied
+    fails the run.
+  - the engine may read files but not write, rename or delete them, or set
+    environment variables. A write raises `PermissionError`.
+  - the runner replays a sample of users in reverse order; a different
+    trace disqualifies the arm.
+- Final runs use only engines whose freeze hash is listed in
+  `heldout/frozen_engines.json` (`python -I -B bench/freeze.py path/to/engine.py`
+  prints yours). Any change to a file in your engine folder changes the
+  hash, untracked files included, so run from a clean checkout.
 
 ### Questions are the engine's own
 
@@ -145,9 +164,11 @@ gate. In short:
    is in `truth/README.md`), their grades, and the world seed. They live in a
    private folder outside the repo, read only by `heldout/run_final.py`
    (lead and harness owner). Dev runs use `truth/` and the dev seed.
-5. **Statistics:** paired seeds across engines, bootstrap intervals,
-   Holm correction across the metric family, and variance from user-model
-   parameters reported apart from sampling noise.
+5. **Statistics:** paired seeds across engines, bootstrap intervals that
+   resample personas, Holm correction across the metric family, and
+   variance from user-model parameters reported apart from sampling noise.
+   Every board prints the gain the test set could detect (23 personas for
+   first sessions, 18 for lives); a smaller gain reads "not detected".
 
 Open doubts: the time costs beyond the spec's three; whether "in
 ingredients" options can be limited by rule rather than by review.
