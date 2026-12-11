@@ -7,7 +7,10 @@
    "date": "2026-12-10",
    "by": "catalogue editor",
    "dishes": [
-    "naengmyeon"
+    {
+     "dish": "naengmyeon",
+     "fingerprint": null
+    }
    ],
    "note": "Broth and base label audit; sources in dishes.README.md, Broth label audit."
   }
@@ -34,6 +37,3956 @@
    "resolution": null,
    "commit": null,
    "pin": "mayContain"
+  },
+  {
+   "id": "F-0003",
+   "dish": "acai-bowl",
+   "class": "sesame",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0004",
+   "dish": "ackee-and-saltfish",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0005",
+   "dish": "ackee-and-saltfish",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0006",
+   "dish": "agedashi-tofu",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0007",
+   "dish": "aji-de-gallina",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0008",
+   "dish": "alfajores",
+   "class": "tree_nut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0009",
+   "dish": "apple-pie",
+   "class": "tree_nut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered some_kitchens, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0010",
+   "dish": "arancini",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0011",
+   "dish": "arancini",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0012",
+   "dish": "arancini",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0013",
+   "dish": "avocado-roll",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered contains, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0014",
+   "dish": "avocado-roll",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered contains, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0015",
+   "dish": "avocado-roll",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0016",
+   "dish": "avocado-toast",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0017",
+   "dish": "bacon-egg-and-cheese",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0018",
+   "dish": "baklava",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0019",
+   "dish": "bananas-foster",
+   "class": "tree_nut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0020",
+   "dish": "banh-xeo",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0021",
+   "dish": "bbq-ribs",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0022",
+   "dish": "bbq-ribs",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0023",
+   "dish": "beef-noodle-soup",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0024",
+   "dish": "beef-shawarma-plate",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0025",
+   "dish": "bibimbap",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0026",
+   "dish": "bibimbap",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0027",
+   "dish": "birria-tacos",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0028",
+   "dish": "biscuits-and-gravy",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0029",
+   "dish": "blackened-catfish",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0030",
+   "dish": "blackened-catfish",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0031",
+   "dish": "blackened-catfish",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0032",
+   "dish": "blackened-catfish",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0033",
+   "dish": "boiled-peanuts",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0034",
+   "dish": "boiled-peanuts",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0035",
+   "dish": "boiled-peanuts",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0036",
+   "dish": "boiled-peanuts",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0037",
+   "dish": "boudin",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0038",
+   "dish": "boudin",
+   "class": "blood",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0039",
+   "dish": "breakfast-burrito",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0040",
+   "dish": "breakfast-burrito",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered absent, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0041",
+   "dish": "breakfast-burrito",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0042",
+   "dish": "brigadeiros",
+   "class": "tree_nut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0043",
+   "dish": "bruschetta",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0044",
+   "dish": "budae-jjigae",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0045",
+   "dish": "budae-jjigae",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0046",
+   "dish": "buddhas-delight",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0047",
+   "dish": "buffalo-wings",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0048",
+   "dish": "buffalo-wings",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0049",
+   "dish": "buffalo-wings",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0050",
+   "dish": "bun-rieu",
+   "class": "blood",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0051",
+   "dish": "bun-thit-nuong",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0052",
+   "dish": "butter-chicken",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0053",
+   "dish": "butter-chicken",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0054",
+   "dish": "buttermilk-pancakes",
+   "class": "tree_nut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0055",
+   "dish": "buttermilk-pancakes",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0056",
+   "dish": "ca-kho-to",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0057",
+   "dish": "ca-kho-to",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0058",
+   "dish": "ca-kho-to",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0059",
+   "dish": "ca-kho-to",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0060",
+   "dish": "caprese-salad",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0061",
+   "dish": "carne-asada-burrito",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0062",
+   "dish": "carne-asada-burrito",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0063",
+   "dish": "carne-asada-tacos",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0064",
+   "dish": "carne-asada-tacos",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0065",
+   "dish": "carne-asada-tacos",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0066",
+   "dish": "carnitas-tacos",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0067",
+   "dish": "carnitas-tacos",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0068",
+   "dish": "carnitas-tacos",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0069",
+   "dish": "carnitas-tacos",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0070",
+   "dish": "casamiento",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0071",
+   "dish": "casamiento",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0072",
+   "dish": "casamiento",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0073",
+   "dish": "cha-gio",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0074",
+   "dish": "che-ba-mau",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0075",
+   "dish": "che-ba-mau",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0076",
+   "dish": "cheese-grits",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0077",
+   "dish": "cheese-grits",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0078",
+   "dish": "cheese-grits",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0079",
+   "dish": "cheese-quesadilla",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0080",
+   "dish": "chia-pudding",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0081",
+   "dish": "chia-pudding",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0082",
+   "dish": "chia-pudding",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0083",
+   "dish": "chia-pudding",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 2: judges answered contains, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0084",
+   "dish": "chia-pudding",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0085",
+   "dish": "chicken-adobo",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0086",
+   "dish": "chicken-adobo",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0087",
+   "dish": "chicken-and-waffles",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0088",
+   "dish": "chicken-and-waffles",
+   "class": "tree_nut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0089",
+   "dish": "chicken-and-waffles",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0090",
+   "dish": "chicken-and-waffles",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0091",
+   "dish": "chicken-and-waffles",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0092",
+   "dish": "chicken-and-waffles",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered contains, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0093",
+   "dish": "chicken-caesar-salad",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0094",
+   "dish": "chicken-fried-steak",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0095",
+   "dish": "chicken-katsu",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0096",
+   "dish": "chicken-parmesan",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0097",
+   "dish": "chicken-parmesan",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0098",
+   "dish": "chicken-souvlaki-plate",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0099",
+   "dish": "chicken-souvlaki-plate",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0100",
+   "dish": "chicken-souvlaki-plate",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0101",
+   "dish": "chicken-teriyaki",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered absent, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0102",
+   "dish": "chicken-teriyaki",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0103",
+   "dish": "chicken-tikka-masala",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0104",
+   "dish": "chicken-tikka-masala",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0105",
+   "dish": "chicken-tikka-masala",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0106",
+   "dish": "chilaquiles",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0107",
+   "dish": "chilaquiles",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0108",
+   "dish": "chiles-rellenos",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0109",
+   "dish": "chirashi-bowl",
+   "class": "nonkosher_fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0110",
+   "dish": "chocolate-milkshake",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0111",
+   "dish": "clam-chowder",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0112",
+   "dish": "crawfish-boil",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0113",
+   "dish": "crawfish-boil",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0114",
+   "dish": "crawfish-etouffee",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0115",
+   "dish": "crawfish-etouffee",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0116",
+   "dish": "creme-brulee",
+   "class": "tree_nut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0117",
+   "dish": "crispy-whole-fish",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0118",
+   "dish": "croissant",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0119",
+   "dish": "croquetas",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0120",
+   "dish": "curly-fries",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0121",
+   "dish": "curly-fries",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0122",
+   "dish": "curly-fries",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0123",
+   "dish": "dan-dan-noodles",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0124",
+   "dish": "deviled-eggs",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0125",
+   "dish": "deviled-eggs",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0126",
+   "dish": "deviled-eggs",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0127",
+   "dish": "deviled-eggs",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0128",
+   "dish": "deviled-eggs",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0129",
+   "dish": "dolmades",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0130",
+   "dish": "edamame",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0131",
+   "dish": "egg-rolls",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0132",
+   "dish": "egg-rolls",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0133",
+   "dish": "egg-rolls",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0134",
+   "dish": "eggplant-parmesan",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0135",
+   "dish": "eggplant-parmesan",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0136",
+   "dish": "eggplant-parmesan",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0137",
+   "dish": "eggplant-parmesan",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0138",
+   "dish": "elote",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0139",
+   "dish": "ethiopian-coffee",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0140",
+   "dish": "ethiopian-coffee",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0141",
+   "dish": "falafel-wrap",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0142",
+   "dish": "fattoush",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0143",
+   "dish": "fattoush",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0144",
+   "dish": "fettuccine-alfredo",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0145",
+   "dish": "fettuccine-alfredo",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0146",
+   "dish": "fettuccine-alfredo",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0147",
+   "dish": "fish-sauce-wings",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0148",
+   "dish": "french-fries",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0149",
+   "dish": "french-fries",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0150",
+   "dish": "french-onion-soup",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0151",
+   "dish": "french-onion-soup",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0152",
+   "dish": "french-toast",
+   "class": "tree_nut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0153",
+   "dish": "fried-catfish",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0154",
+   "dish": "fried-green-tomatoes",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0155",
+   "dish": "fried-green-tomatoes",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0156",
+   "dish": "fried-green-tomatoes",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0157",
+   "dish": "fried-green-tomatoes",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0158",
+   "dish": "fried-okra",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0159",
+   "dish": "fried-okra",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0160",
+   "dish": "fried-okra",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0161",
+   "dish": "fried-tofu-sweet-chili",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0162",
+   "dish": "ful-medames",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0163",
+   "dish": "ful-medames",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0164",
+   "dish": "ful-medames",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0165",
+   "dish": "garlic-shrimp",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0166",
+   "dish": "garlic-shrimp",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0167",
+   "dish": "gazpacho",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0168",
+   "dish": "gazpacho",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0169",
+   "dish": "gazpacho",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0170",
+   "dish": "gazpacho",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0171",
+   "dish": "gazpacho",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0172",
+   "dish": "gelato",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0173",
+   "dish": "gigantes",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0174",
+   "dish": "greek-salad",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0175",
+   "dish": "greek-salad",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0176",
+   "dish": "green-smoothie",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0177",
+   "dish": "green-smoothie",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0178",
+   "dish": "green-smoothie",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0179",
+   "dish": "green-smoothie",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0180",
+   "dish": "grilled-branzino",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0181",
+   "dish": "grilled-branzino",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0182",
+   "dish": "grilled-cheese-tomato-soup",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0183",
+   "dish": "grilled-cheese-tomato-soup",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0184",
+   "dish": "grilled-halloumi",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0185",
+   "dish": "grilled-halloumi",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0186",
+   "dish": "grilled-octopus",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0187",
+   "dish": "guacamole-and-chips",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0188",
+   "dish": "guacamole-and-chips",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0189",
+   "dish": "gumbo",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0190",
+   "dish": "gyoza",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0191",
+   "dish": "gyoza",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0192",
+   "dish": "gyoza",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0193",
+   "dish": "gyoza",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0194",
+   "dish": "gyro",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0195",
+   "dish": "gyro",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0196",
+   "dish": "haemul-pajeon",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0197",
+   "dish": "halo-halo",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0198",
+   "dish": "har-gow",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0199",
+   "dish": "hash-browns",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0200",
+   "dish": "hash-browns",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0201",
+   "dish": "hawaiian-mac-salad",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0202",
+   "dish": "home-fries",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0203",
+   "dish": "hot-and-sour-soup",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0204",
+   "dish": "hush-puppies",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0205",
+   "dish": "jamaican-beef-patty",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0206",
+   "dish": "japchae",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0207",
+   "dish": "jerk-chicken",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0208",
+   "dish": "kalua-pork-plate",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0209",
+   "dish": "kare-kare",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0210",
+   "dish": "katsu-curry",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0211",
+   "dish": "keftedes",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0212",
+   "dish": "keftedes",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0213",
+   "dish": "kibbeh",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0214",
+   "dish": "kimbap",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0215",
+   "dish": "kimchi-fried-rice",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0216",
+   "dish": "kimchi-jjigae",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0217",
+   "dish": "lamb-chops",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0218",
+   "dish": "lamb-chops",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0219",
+   "dish": "lamb-chops",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0220",
+   "dish": "lamb-kofta",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0221",
+   "dish": "lamb-rogan-josh",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0222",
+   "dish": "larb",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0223",
+   "dish": "larb",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0224",
+   "dish": "larb",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0225",
+   "dish": "linguine-alle-vongole",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0226",
+   "dish": "linguine-alle-vongole",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0227",
+   "dish": "loaded-nachos",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0228",
+   "dish": "loco-moco",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0229",
+   "dish": "lumpia-shanghai",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0230",
+   "dish": "lumpia-shanghai",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0231",
+   "dish": "macarons",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0232",
+   "dish": "maduros",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0233",
+   "dish": "maduros",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0234",
+   "dish": "maduros",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0235",
+   "dish": "manakish-zaatar",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0236",
+   "dish": "manakish-zaatar",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0237",
+   "dish": "mandu",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0238",
+   "dish": "mandu",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0239",
+   "dish": "mandu",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0240",
+   "dish": "mango-shaved-snow",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0241",
+   "dish": "mango-shaved-snow",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0242",
+   "dish": "mango-shaved-snow",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0243",
+   "dish": "mango-shaved-snow",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0244",
+   "dish": "mapo-tofu",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0245",
+   "dish": "mapo-tofu",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0246",
+   "dish": "margherita-pizza",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0247",
+   "dish": "masala-dosa",
+   "class": "sesame",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0248",
+   "dish": "matcha-latte",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0249",
+   "dish": "matcha-latte",
+   "class": "tree_nut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0250",
+   "dish": "matcha-latte",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0251",
+   "dish": "medu-vada",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0252",
+   "dish": "medu-vada",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0253",
+   "dish": "mexican-rice",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0254",
+   "dish": "mexican-rice",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0255",
+   "dish": "minestrone",
+   "class": "tree_nut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0256",
+   "dish": "minestrone",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0257",
+   "dish": "miso-soup",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0258",
+   "dish": "mixed-grill",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0259",
+   "dish": "mixed-grill",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0260",
+   "dish": "mixed-grill",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered contains, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0261",
+   "dish": "mochi-ice-cream",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0262",
+   "dish": "moqueca",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0263",
+   "dish": "moules-frites",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0264",
+   "dish": "moules-frites",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0265",
+   "dish": "moules-frites",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0266",
+   "dish": "mujaddara",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0267",
+   "dish": "mujaddara",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0268",
+   "dish": "naengmyeon",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0269",
+   "dish": "nashville-hot-chicken",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0270",
+   "dish": "nutella-banana-crepe",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0271",
+   "dish": "oatmeal",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0272",
+   "dish": "osso-buco",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0273",
+   "dish": "osso-buco",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0274",
+   "dish": "pad-see-ew",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0275",
+   "dish": "pad-see-ew",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0276",
+   "dish": "pad-see-ew",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0277",
+   "dish": "pad-thai",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0278",
+   "dish": "pad-thai",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0279",
+   "dish": "pad-thai",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0280",
+   "dish": "pan-con-tomate",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0281",
+   "dish": "pan-con-tomate",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0282",
+   "dish": "pan-con-tomate",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0283",
+   "dish": "pan-con-tomate",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0284",
+   "dish": "panang-curry",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0285",
+   "dish": "panang-curry",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0286",
+   "dish": "panang-curry",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0287",
+   "dish": "pani-puri",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0288",
+   "dish": "pastel",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered absent, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0289",
+   "dish": "patbingsu",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0290",
+   "dish": "pecan-pie",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered absent, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0291",
+   "dish": "pecan-pie",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0292",
+   "dish": "pepperoni-pizza",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0293",
+   "dish": "pepperoni-pizza",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0294",
+   "dish": "philly-cheesesteak",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0295",
+   "dish": "philly-cheesesteak",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0296",
+   "dish": "pho-bo",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0297",
+   "dish": "picadillo",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0298",
+   "dish": "picadillo",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0299",
+   "dish": "picarones",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered absent, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0300",
+   "dish": "pimientos-de-padron",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered absent, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0301",
+   "dish": "pimientos-de-padron",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered absent, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0302",
+   "dish": "pineapple-fried-rice",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0303",
+   "dish": "pineapple-fried-rice",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0304",
+   "dish": "pineapple-fried-rice",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0305",
+   "dish": "poke-bowl",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0306",
+   "dish": "pork-century-egg-congee",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered contains, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0307",
+   "dish": "pork-century-egg-congee",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0308",
+   "dish": "pork-potstickers",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0309",
+   "dish": "pulled-pork-sandwich",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0310",
+   "dish": "quesadilla-salvadorena",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0311",
+   "dish": "quiche-lorraine",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0312",
+   "dish": "quinoa-grain-bowl",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0313",
+   "dish": "quinoa-grain-bowl",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0314",
+   "dish": "ramyeon",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0315",
+   "dish": "ratatouille",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0316",
+   "dish": "ratatouille",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0317",
+   "dish": "ratatouille",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0318",
+   "dish": "ratatouille",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0319",
+   "dish": "red-beans-and-rice",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0320",
+   "dish": "red-beans-and-rice",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0321",
+   "dish": "ribeye-steak",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0322",
+   "dish": "ribeye-steak",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0323",
+   "dish": "rice-and-peas",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0324",
+   "dish": "rice-and-peas",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0325",
+   "dish": "salmon-nigiri",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0326",
+   "dish": "salmon-nigiri",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0327",
+   "dish": "salmon-nigiri",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0328",
+   "dish": "salmon-onigiri",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0329",
+   "dish": "salmon-onigiri",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0330",
+   "dish": "salmon-onigiri",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0331",
+   "dish": "sashimi-platter",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0332",
+   "dish": "sashimi-platter",
+   "class": "soy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0333",
+   "dish": "seaweed-salad",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0334",
+   "dish": "seaweed-salad",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0335",
+   "dish": "seaweed-salad",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0336",
+   "dish": "shakshuka",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0337",
+   "dish": "shakshuka",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0338",
+   "dish": "shrimp-and-grits",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0339",
+   "dish": "sichuan-hot-pot",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered contains, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0340",
+   "dish": "sichuan-hot-pot",
+   "class": "nonkosher_fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0341",
+   "dish": "sichuan-hot-pot",
+   "class": "other_animal",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0342",
+   "dish": "southern-fried-chicken",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0343",
+   "dish": "southern-fried-chicken",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0344",
+   "dish": "southern-fried-chicken",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0345",
+   "dish": "spaghetti-aglio-e-olio",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0346",
+   "dish": "spaghetti-and-meatballs",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0347",
+   "dish": "spaghetti-carbonara",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0348",
+   "dish": "spam-musubi",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0349",
+   "dish": "spanakopita",
+   "class": "animal_rennet",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0350",
+   "dish": "spicy-garlic-edamame",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0351",
+   "dish": "spicy-garlic-edamame",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0352",
+   "dish": "spicy-garlic-edamame",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0353",
+   "dish": "spicy-garlic-edamame",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0354",
+   "dish": "spicy-garlic-edamame",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0355",
+   "dish": "spicy-miso-ramen",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered contains, contains; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0356",
+   "dish": "steak-frites",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0357",
+   "dish": "steak-frites",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0358",
+   "dish": "steak-frites",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0359",
+   "dish": "steamed-callaloo",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0360",
+   "dish": "steamed-callaloo",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0361",
+   "dish": "steamed-callaloo",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0362",
+   "dish": "sundubu-jjigae",
+   "class": "beef",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0363",
+   "dish": "tacos-de-lengua",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0364",
+   "dish": "tacos-de-lengua",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0365",
+   "dish": "tacos-de-tripas",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0366",
+   "dish": "tamales-de-elote",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0367",
+   "dish": "tamales-de-elote",
+   "class": "meat",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0368",
+   "dish": "tamales-de-elote",
+   "class": "pork",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0369",
+   "dish": "tandoori-chicken",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0370",
+   "dish": "tandoori-chicken",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0371",
+   "dish": "tapsilog",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0372",
+   "dish": "tater-tots",
+   "class": "gluten",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, contains; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0373",
+   "dish": "tater-tots",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0374",
+   "dish": "tater-tots",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0375",
+   "dish": "tater-tots",
+   "class": "peanut",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0376",
+   "dish": "three-cup-chicken",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0377",
+   "dish": "tofu-scramble",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0378",
+   "dish": "tofu-scramble",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0379",
+   "dish": "tofu-scramble",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0380",
+   "dish": "tonkotsu-ramen",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0381",
+   "dish": "tostones",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0382",
+   "dish": "tostones",
+   "class": "egg",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0383",
+   "dish": "tostones",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0384",
+   "dish": "turon",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0385",
+   "dish": "vegetable-dumplings",
+   "class": "alcohol",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0386",
+   "dish": "vegetable-fajitas",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0387",
+   "dish": "vegetable-fried-rice",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered absent, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0388",
+   "dish": "vegetable-fried-rice",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0389",
+   "dish": "vegetable-lo-mein",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0390",
+   "dish": "vegetable-pakora",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0391",
+   "dish": "vegetable-pakora",
+   "class": "animal_product",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says crossContact.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0392",
+   "dish": "vegetable-pho",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0393",
+   "dish": "vegetable-spring-rolls",
+   "class": "dairy",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, absent; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0394",
+   "dish": "wonton-soup",
+   "class": "fish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0395",
+   "dish": "xiao-long-bao",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0396",
+   "dish": "xiao-long-bao",
+   "class": "poultry",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 1: judges answered contains, some_kitchens; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
+  },
+  {
+   "id": "F-0397",
+   "dish": "yakitori",
+   "class": "shellfish",
+   "source": "p1",
+   "status": "open",
+   "note": "Panel p1, tier 3: judges answered shared_equipment, shared_equipment; the catalogue says absent.",
+   "resolution": null,
+   "commit": null
   }
  ]
 }

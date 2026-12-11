@@ -1,0 +1,164 @@
+{
+ "run": "p1",
+ "batch": "batch-08",
+ "dishes": [
+  {
+   "id": "chicken-parmesan",
+   "name": "Chicken parmesan",
+   "aliases": [
+    "chicken parm",
+    "chicken parmigiana"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Breaded chicken cutlet baked with marinara and cheese, served over spaghetti"
+  },
+  {
+   "id": "chicken-piccata",
+   "name": "Chicken piccata",
+   "aliases": [
+    "piccata"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Pan-fried chicken cutlets in a lemon, butter and caper sauce"
+  },
+  {
+   "id": "chicken-satay",
+   "name": "Chicken satay",
+   "aliases": [
+    "satay chicken",
+    "chicken sate",
+    "thai satay"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Grilled turmeric chicken skewers with peanut sauce and cucumber relish"
+  },
+  {
+   "id": "chicken-shawarma-wrap",
+   "name": "Chicken shawarma wrap",
+   "aliases": [
+    "chicken shawarma sandwich",
+    "shawarma wrap"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Spiced shaved chicken, garlic sauce and pickles rolled in warm pita"
+  },
+  {
+   "id": "chicken-souvlaki-plate",
+   "name": "Chicken souvlaki plate",
+   "aliases": [
+    "chicken souvlaki",
+    "souvlaki platter",
+    "chicken skewer plate"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Grilled marinated chicken skewers with pita, tzatziki, tomato and onion"
+  },
+  {
+   "id": "chicken-teriyaki",
+   "name": "Chicken teriyaki",
+   "aliases": [
+    "teriyaki chicken",
+    "chicken teriyaki bowl"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Grilled chicken glazed in sweet soy teriyaki, with rice and steamed vegetables"
+  },
+  {
+   "id": "chicken-tikka-masala",
+   "name": "Chicken tikka masala",
+   "aliases": [
+    "tikka masala"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Grilled chicken in a creamy spiced tomato sauce"
+  },
+  {
+   "id": "chilaquiles",
+   "name": "Chilaquiles",
+   "aliases": [
+    "chilaquiles rojos",
+    "chilaquiles verdes"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Tortilla chips simmered in salsa, topped with egg, cheese and crema"
+  },
+  {
+   "id": "chiles-rellenos",
+   "name": "Chiles rellenos",
+   "aliases": [
+    "chile relleno",
+    "stuffed poblano peppers"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Poblano stuffed with cheese, fried in egg batter, in tomato sauce"
+  },
+  {
+   "id": "chips-and-salsa",
+   "name": "Chips and salsa",
+   "aliases": [
+    "salsa and chips",
+    "totopos con salsa"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Warm tortilla chips with a blended red table salsa"
+  },
+  {
+   "id": "chirashi-bowl",
+   "name": "Chirashi bowl",
+   "aliases": [
+    "chirashi",
+    "chirashi don",
+    "chirashi sushi"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Raw fish, egg omelet and roe laid over seasoned sushi rice"
+  },
+  {
+   "id": "chocolate-milkshake",
+   "name": "Chocolate milkshake",
+   "aliases": [
+    "chocolate shake"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Ice cream blended with milk and chocolate, topped with whipped cream"
+  }
+ ],
+ "inputs": {
+  "chicken-parmesan": "4731218cf05b5ef2bc3daeb4ce2a5c44aaec23f277911649901a32c89863bfd1",
+  "chicken-piccata": "c1be684c1de09fe26e94e0b095b1d7f9532d9663a487f714d0ded116aedb6dea",
+  "chicken-satay": "0ade06e653b473f089396e08cfdbdf0938d262837ccd75104c5a3a8ec2812aed",
+  "chicken-shawarma-wrap": "11d53b7a31617ae505b8224e3e160a8c5e013d9ac6c90ff92a2b5b6b3481ae39",
+  "chicken-souvlaki-plate": "04ecf0152bad3ee84a598cdbb2ac9bb77b1feeb0e2b0814ba7507ead4ecae277",
+  "chicken-teriyaki": "3eb54eccdcf0888f1a010e156fa5ca849f88a83b3e21f94598f5669ccf1b36e8",
+  "chicken-tikka-masala": "d977bdecbb1d7485b60424e8d08e8af1915ec0b55e3bfd00ebdd6c588a44205a",
+  "chilaquiles": "1b989e96d761d35df0029a674019933ee2e44351cda1257fbab26c03893a0345",
+  "chiles-rellenos": "ed298e3341f6c38d14f072689946f18e6c092a702b3c689bd2da98602bc93eea",
+  "chips-and-salsa": "c6591926bdce72397f4441bb86dfb459ddb487282439edaed2c3d38f8219562c",
+  "chirashi-bowl": "dd5a537bc900eb5bda3a95388d0da65e9fbbb38c8af7e87bdd4e7dec5a1608e9",
+  "chocolate-milkshake": "58351754e3d1e959a4df93f774b2eebd27d90018cd823409205907f94a6a9689"
+ }
+}

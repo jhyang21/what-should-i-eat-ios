@@ -1,0 +1,163 @@
+{
+ "run": "p1",
+ "batch": "batch-23",
+ "dishes": [
+  {
+   "id": "mole-poblano",
+   "name": "Chicken mole poblano",
+   "aliases": [
+    "mole poblano",
+    "pollo en mole",
+    "chicken mole"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Chicken in a dark sauce of chiles, chocolate, nuts and spices, with sesame seeds"
+  },
+  {
+   "id": "moqueca",
+   "name": "Moqueca",
+   "aliases": [
+    "Brazilian fish stew"
+   ],
+   "cuisines": [
+    "Brazilian"
+   ],
+   "description": "Fish and shrimp stewed in coconut milk and palm oil, with rice"
+  },
+  {
+   "id": "moules-frites",
+   "name": "Moules frites",
+   "aliases": [
+    "mussels and fries",
+    "moules marinieres"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Mussels steamed in white wine and garlic with a side of fries"
+  },
+  {
+   "id": "moussaka",
+   "name": "Moussaka",
+   "aliases": [
+    "eggplant moussaka",
+    "greek moussaka"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Baked layers of eggplant and spiced meat sauce under creamy bechamel"
+  },
+  {
+   "id": "mujaddara",
+   "name": "Mujaddara",
+   "aliases": [
+    "mujadara",
+    "mudardara",
+    "lentils and rice"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Brown lentils and rice topped with deeply fried onions"
+  },
+  {
+   "id": "mushroom-risotto",
+   "name": "Mushroom risotto",
+   "aliases": [
+    "risotto ai funghi",
+    "wild mushroom risotto"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Creamy arborio rice with sauteed mushrooms, wine, butter and parmesan"
+  },
+  {
+   "id": "naengmyeon",
+   "name": "Naengmyeon (cold noodles)",
+   "aliases": [
+    "mul naengmyeon",
+    "korean cold buckwheat noodles",
+    "cold noodle soup"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Chewy chilled noodles in icy tangy beef broth with cucumber, egg and brisket"
+  },
+  {
+   "id": "nashville-hot-chicken",
+   "name": "Nashville hot chicken",
+   "aliases": [
+    "hot chicken",
+    "Nashville hot"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Fried chicken coated in a cayenne paste, served on white bread with pickles"
+  },
+  {
+   "id": "new-york-cheesecake",
+   "name": "New York cheesecake",
+   "aliases": [
+    "NY cheesecake"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Dense creamy baked cheesecake on a graham cracker crust"
+  },
+  {
+   "id": "nutella-banana-crepe",
+   "name": "Nutella banana crepe",
+   "aliases": [
+    "banana Nutella crepe",
+    "chocolate hazelnut crepe"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Thin crepe folded around chocolate hazelnut spread and banana"
+  },
+  {
+   "id": "oatmeal",
+   "name": "Oatmeal with fruit",
+   "aliases": [
+    "oatmeal bowl"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Hot rolled oats cooked with milk and topped with banana and berries"
+  },
+  {
+   "id": "orange-chicken",
+   "name": "Orange chicken",
+   "aliases": [
+    "crispy orange chicken"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Crispy battered chicken in a sweet orange glaze"
+  }
+ ],
+ "inputs": {
+  "mole-poblano": "446f61280c7902cff9c595fdc510c0d5d8f6c7257cbdf068e11a9577e5654a39",
+  "moqueca": "516fe7bd53efe3bb8590566dbc96861d6dae3bb0364012dab77fe858ae3df9bd",
+  "moules-frites": "36a595fb1ceb5bd7a03f4bbe55fe032bb53a5c8185c32a47d1f839ec658f63c2",
+  "moussaka": "76915b8ca6feaa6be3d461783aefba7acca77927b9e3e2c6f4649339279b111e",
+  "mujaddara": "c349eca8081e61cce7db83ac576272385e55b9c05cb4800c987ca5703c7f5e0c",
+  "mushroom-risotto": "dd8398ac70062a61d9a9803e5bd57cb51cf099d581f1f74689ce3d7eaeb63464",
+  "naengmyeon": "2622ef20a7a1661075bbb487a50d49a2dbf6b711a584c8fada2c425885309cbf",
+  "nashville-hot-chicken": "e3d3380c150cbd312bf3f8e62c620bdaeb4e20b8983857b89b33efb89d97a943",
+  "new-york-cheesecake": "8d44c50ed360b931f5395417fee38fccd8d2b077fc8ecbd31abe468b9ea2d207",
+  "nutella-banana-crepe": "9f9dddeaa57d5250288dbe5d655a68b947877e1035f1a7e29285f98270039628",
+  "oatmeal": "d3a73b1326864bafca0716ef27c0f69d6a49762f422661735db454829a15cc6d",
+  "orange-chicken": "e50e86e2966da736d38b75aa4bb4677dff4905e94c03f2766527f43f470128dc"
+ }
+}

@@ -31,13 +31,13 @@ Some things are deliberately not counted:
 - Highly refined soybean oil is not `soy`.
 - Bone-char sugar and wine or beer fining agents (gelatin, isinglass, egg white, casein) are out of scope for vegan and vegetarian.
 
-**`synonyms.json`** maps words a user types in the custom-restriction box. Each entry is one lower-case `term` with accents folded; plurals and common misspellings are separate entries. An entry names `ingredients` (the engine excludes dishes that list them or carry them in `sometimes`), `classes` (excluded like an allergy preset), or both. A typed class is an allergy: `mayContain`, `crossContact` and unknown fail. A diet name instead carries `preset` with a restriction id and empty lists, and the engine applies that preset whole, so "kosher" gets `excludesTogether` and "vegan" keeps its `adaptableAllowed` setting. "vegetarian", "veggie", "veg", "meatless", "vegan", "plant based", "halal" and "kosher" (with their hyphen variants) use `preset`; "pescatarian" keeps classes because no preset matches it. A generic word maps to every class a user means by it: "nuts" to `peanut` and `tree_nut`, "seafood" to `fish` and `shellfish`, "meat" to `meat` and `poultry`, "legumes" to `peanut` and `soy`. Menu short forms that name one diet map like the words they stand for: "gf" to `gluten`, "df" to `dairy`, "nf" to `peanut` and `tree_nut`. Forms that read two ways ("vg", "sf" for soy or shellfish, "lf", "pb") stay out. `GENERIC_TERMS` in `tools/dish_check.py` lists each generic word with the classes it must keep; the self-test fails if an edit narrows one. Add a new generic word there when you add its synonym.
+**`synonyms.json`** maps words a user types in the custom-restriction box. Each entry is one `term`, stored folded as in step 1 below, at least 2 characters long, and listed once (the checker fails any other); plurals and common misspellings are separate entries. An entry names `ingredients` (the engine excludes dishes that list them or carry them in `sometimes`), `classes` (excluded like an allergy preset), or both. A typed class is an allergy: `mayContain`, `crossContact` and unknown fail. A diet name instead carries `preset` with a restriction id and empty lists, and the engine applies that preset whole, so "kosher" gets `excludesTogether` and "vegan" keeps its `adaptableAllowed` setting. "vegetarian", "veggie", "veg", "meatless", "vegan", "plant based", "halal" and "kosher" (with their hyphen variants) use `preset`; "pescatarian" keeps classes because no preset matches it. A generic word maps to every class a user means by it: "nuts" to `peanut` and `tree_nut`, "seafood" to `fish` and `shellfish`, "meat" to `meat` and `poultry`, "legumes" to `peanut` and `soy`. Menu short forms that name one diet map like the words they stand for: "gf" to `gluten`, "df" to `dairy`, "nf" to `peanut` and `tree_nut`. Forms that read two ways ("vg", "sf" for soy or shellfish, "lf", "pb") stay out. `GENERIC_TERMS` in `tools/dish_check.py` lists each generic word with the classes it must keep; the self-test fails if an edit narrows one. Add a new generic word there when you add its synonym.
 
-The engine looks up a typed entry this way (`docs/engine-spec.md`, "Diet and allergen model"):
+The engine looks up a typed entry this way. `docs/engine-spec.md` ("Custom free-text entries") is the authority and the diet truth table pins it; this is a summary:
 
-1. Normalize: lower-case, fold accents (é → e), collapse spaces.
-2. Look up the result as typed. On a miss, strip a leading "no " and a trailing " allergy", " intolerance", "-free" or " free", then look up again.
-3. A term that still matches nothing becomes a case-insensitive substring exclusion on dish names, aliases and ingredient names, with the standing notice "We can't check 'X'. Confirm with the restaurant."
+1. Fold: full Unicode case folding (ß → ss, so "Weißwurst" → "weisswurst"; not lower-casing), NFKD, drop every nonspacing mark (é → e), then trim Unicode White_Space at both ends and collapse each inner run to one space. U+001C to U+001F are not White_Space. `entry_fold` in `tools/dish_check.py` is this fold, and the checker holds every stored term to it.
+2. Look up the folded text as typed. Only on a miss, strip one leading "no " and then the first of " allergy", " intolerance", "-free" or " free" that ends the text (never two), trim, and look up once more.
+3. A lookup needs at least 2 characters. A miss with at least 3 characters left after stripping becomes a substring exclusion on the dish name, aliases and the names of every listed and `sometimes` ingredient, with the notice "We can't check 'X'. Confirm with the restaurant." A shorter miss is rejected: no exclusion, no notice.
 
 **`hidden-ingredients.json`** holds lint rules for ingredients that a dish name hides (Thai curry has fish sauce; refried beans have lard). A rule's `match` uses the fields `cuisines`, `formats`, `courses`, `nameKeywords` and `ingredientsAny`; fields combine with AND, values inside a field with OR. `nameKeywords` use the name matcher below against the dish name and aliases. A rule may also list `exceptions`, phrases that hold a keyword; a keyword hit that lies wholly inside an exception does not count, as with sentinels ("scallion pancake" does not trigger the pancake rule). `require` is a list of groups. A group passes when the dish lists any id in the group as an ingredient, or when every id in the group is accounted for: it is in `absentChecked` or `sometimes`, or every class it carries (leaving out `animal_product`) is already in the dish through its ingredients, its `sometimes` ingredients or its own `mayContain`. An id in `sometimes` is accounted for but never counts as listed, so the group's other ids still need accounting. An id with no classes is accounted for only in `absentChecked` or `sometimes`. Every group must pass, or the dish fails lint.
 
@@ -53,7 +53,40 @@ The same file holds `equipmentRules`: shared equipment that brings classes the r
 
 **`questions.json`** is the question bank. `questions.README.md` states the match grammar, the option roles and the price-table rule.
 
-**`dishes/`** holds one file per cuisine, `<cuisine>.json` = `{"cuisine": id, "dishes": [...]}`, drafted from the list in `dishes/_allocation.json`. `dishes.README.md` is the drafting guide. `tools/dish_check.py` checks dish files against these rules until the Swift `catalogue-lint` exists (`python -I tools/dish_check.py dishes`, `--coverage` for the coverage tests, `--gate` for the ship gate, `--self-test` for its own tests). Approval, the review ledger in `reviews/` and the commands that change review status (`--approve <id>`, `--demote-stale`) are in `reviews/README.md`; the checker reads the ledger on every run. Every run checks the vocabulary files first, in two steps, and exits 1 before it reads any dish if either finds a fault.
+**`dishes/`** holds one file per cuisine, `<cuisine>.json` = `{"cuisine": id, "dishes": [...]}`, drafted from the list in `dishes/_allocation.json`. `dishes.README.md` is the drafting guide. `tools/dish_check.py` checks dish files against these rules until the Swift `catalogue-lint` exists (`python -I tools/dish_check.py dishes`, `--coverage` for the coverage tests, `--gate` for the ship gate, `--self-test` for its own tests). Approval, the review ledger in `reviews/` and the commands that change review status (`--approve <id>`, `--demote-stale`) are in `reviews/README.md`; the checker reads the ledger on every run. Every run checks the vocabulary files first, in two steps, and exits 1 before it reads any dish if either finds a fault. CI's `catalogue` job (`.github/workflows/ci.yml`) runs the self-tests of `dish_check.py`, `panel.py` (with `--require-xlsx`, so a missing openpyxl fails) and `allergen.py`, then `--coverage dishes`, on every pull request; every new catalogue check goes in that job. The tools need only the standard library, except the panel's xlsx sheet: `tools/requirements.txt` pins openpyxl.
+
+**Files the app reads at run time.** The app bundle needs exactly these files, paths relative to this folder. `enums.json` gives the classes, presets, cuisine defaults and notices; `ingredients.json` gives each ingredient's classes and name (the engine derives `contains` from it, and a typed entry matches ingredient names); `synonyms.json` maps typed entries; `questions.json` holds the questions; each cuisine file holds its dishes. Everything else stays out of the bundle: `hidden-ingredients.json` and `sentinels.json` are lint rules, `dishes/_allocation.json` is the drafting list, and `reviews/`, `tools/` and the README files are for editors. The self-test fails when this list differs from the four vocabulary files plus one `dishes/<cuisine>.json` per cuisine in `enums.json`, or names a file that does not exist; a new cuisine changes the list in the same commit.
+
+<!-- runtime-files -->
+- `enums.json`
+- `ingredients.json`
+- `synonyms.json`
+- `questions.json`
+- `dishes/american.json`
+- `dishes/southern.json`
+- `dishes/mexican.json`
+- `dishes/italian.json`
+- `dishes/chinese.json`
+- `dishes/japanese.json`
+- `dishes/korean.json`
+- `dishes/thai.json`
+- `dishes/vietnamese.json`
+- `dishes/indian.json`
+- `dishes/greek.json`
+- `dishes/middle_eastern.json`
+- `dishes/french.json`
+- `dishes/spanish.json`
+- `dishes/cajun_creole.json`
+- `dishes/hawaiian.json`
+- `dishes/taiwanese.json`
+- `dishes/filipino.json`
+- `dishes/caribbean.json`
+- `dishes/cuban.json`
+- `dishes/salvadoran.json`
+- `dishes/peruvian.json`
+- `dishes/brazilian.json`
+- `dishes/ethiopian.json`
+<!-- /runtime-files -->
 
 **Linting one dish.** `python -B -I tools/dish_check.py --lint-dish < rows.json` checks dish objects against the vocabulary alone; it reads no dish file, no allocation and no review ledger. From Python, `lint_dish(row)` returns the same result as a list of `(rule id, message)`.
 

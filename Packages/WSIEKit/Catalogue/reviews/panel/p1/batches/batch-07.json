@@ -1,0 +1,155 @@
+{
+ "run": "p1",
+ "batch": "batch-07",
+ "dishes": [
+  {
+   "id": "cheeseburger",
+   "name": "Cheeseburger",
+   "aliases": [
+    "hamburger with cheese",
+    "cheese burger"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Griddled beef patty with melted cheese, pickles and lettuce on a bun"
+  },
+  {
+   "id": "chia-pudding",
+   "name": "Chia pudding",
+   "aliases": [
+    "chia seed pudding",
+    "coconut chia pudding"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Chia seeds set overnight in coconut milk, topped with berries and banana"
+  },
+  {
+   "id": "chicha-morada",
+   "name": "Chicha morada",
+   "aliases": [],
+   "cuisines": [
+    "Peruvian"
+   ],
+   "description": "Chilled purple corn drink spiced with cinnamon, clove and fruit"
+  },
+  {
+   "id": "chicken-adobo",
+   "name": "Chicken adobo",
+   "aliases": [
+    "adobo",
+    "filipino chicken adobo"
+   ],
+   "cuisines": [
+    "Filipino"
+   ],
+   "description": "Chicken braised in soy sauce, vinegar, garlic and bay leaf until sticky"
+  },
+  {
+   "id": "chicken-and-rice-platter",
+   "name": "Chicken and rice platter",
+   "aliases": [
+    "chicken over rice",
+    "chicken platter"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Spiced chicken over buttery vermicelli rice with salad, garlic sauce and pita"
+  },
+  {
+   "id": "chicken-and-waffles",
+   "name": "Chicken and waffles",
+   "aliases": [
+    "fried chicken and waffles"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Crisp fried chicken on a buttery waffle with maple syrup"
+  },
+  {
+   "id": "chicken-biryani",
+   "name": "Chicken biryani",
+   "aliases": [
+    "chicken dum biryani"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Spiced basmati rice layered with marinated chicken and fried onions"
+  },
+  {
+   "id": "chicken-caesar-salad",
+   "name": "Chicken Caesar salad",
+   "aliases": [
+    "Caesar salad with chicken"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Grilled chicken on romaine with Caesar dressing, parmesan and croutons"
+  },
+  {
+   "id": "chicken-enchiladas",
+   "name": "Chicken enchiladas",
+   "aliases": [
+    "enchiladas de pollo",
+    "red chicken enchiladas"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Corn tortillas rolled around chicken, covered in red sauce and melted cheese"
+  },
+  {
+   "id": "chicken-fried-steak",
+   "name": "Chicken fried steak",
+   "aliases": [
+    "country fried steak",
+    "CFS"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Breaded, fried beef cutlet smothered in peppery cream gravy"
+  },
+  {
+   "id": "chicken-katsu",
+   "name": "Chicken katsu",
+   "aliases": [
+    "katsu chicken",
+    "chicken cutlet"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Panko-crusted fried chicken cutlet with tonkatsu sauce, cabbage and rice"
+  },
+  {
+   "id": "chicken-lo-mein",
+   "name": "Chicken lo mein",
+   "aliases": [],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Soft egg noodles tossed with chicken and vegetables in soy sauce"
+  }
+ ],
+ "inputs": {
+  "cheeseburger": "d5da5b76e150f1bf31818677b1b5a71c8034b05ec2316a38560c8002b7198183",
+  "chia-pudding": "7bfbf637d4edeb73c132118953f8fa6a97a9e74e16fc48d8f17b431c059205ea",
+  "chicha-morada": "2fa9c69ad44f154f3e76ec267171d9a9ded8b860f5b5d7ebd8cc9ae6958ba946",
+  "chicken-adobo": "d7ed61641191a0b234e3c81478fde82e304eaf35cf864f349cd0c8becb77fe60",
+  "chicken-and-rice-platter": "d1f15d8d8d0dd058e0f4939df40ccafeebb3065f1de6572105c591ccf8493c41",
+  "chicken-and-waffles": "15c52396f79f17b947bbbbc4b6a21f134e241cb02d66705b7b0ffc342c4094f1",
+  "chicken-biryani": "266e3175c787145d459fdbfcacf87026a1be7c17bb88cf3ac380bd58d29f69cd",
+  "chicken-caesar-salad": "b9ee7912aac62ce528085da1754d5be55bb89860916bae4564e04b1da536e853",
+  "chicken-enchiladas": "adf4d9112dcb6aea4f4d0c7facb8645e9ad16d2cf347366c86873d0ad5c6bd80",
+  "chicken-fried-steak": "23d9fd8409ff058c306028bddcba222d99fbfed19624926881284892bc540b79",
+  "chicken-katsu": "2f7a044df4ca024e7639756aa437ad0fef18a7f7d3b201a2e1856e109033a06f",
+  "chicken-lo-mein": "3f3929ce2fd6a3519b56f5ae298a02a0c531fc3ca7b850d74dd2226ce450f63c"
+ }
+}

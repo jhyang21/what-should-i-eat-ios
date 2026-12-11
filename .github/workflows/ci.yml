@@ -48,13 +48,38 @@ jobs:
       - name: Check for private names and paths
         run: python3 scripts/ci/check-hygiene.py
 
-  # The catalogue's Python checks. Plain Python on the runner, no container.
+  # Every Python check of the dish catalogue runs here
+  # (Packages/WSIEKit/Catalogue/README.md, reviews/README.md). Add new
+  # catalogue checks as steps of this job. The swift image of `linux` has no
+  # python3. The panel self-test writes and reads an xlsx sheet, so openpyxl
+  # comes from tools/requirements.txt (pinned) in a venv; the runner's
+  # system Python refuses pip installs (PEP 668).
   catalogue:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Packages/WSIEKit/Catalogue
+    env:
+      PYTHONIOENCODING: utf-8
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Python packages
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -r tools/requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Self-tests
+        run: |
+          python3 -B -I tools/dish_check.py --self-test
+          python3 -B tools/panel.py --self-test --require-xlsx
+          python3 -B tools/allergen.py --self-test
+
+      - name: Lint and coverage of every dish file
+        run: python3 -B -I tools/dish_check.py --coverage dishes
 
       # Diet truth table (owner: spec owner (diet truth table);
       # Packages/WSIEKit/Tests/Fixtures/diet-truth-table.README.md). Shape and

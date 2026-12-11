@@ -1,0 +1,167 @@
+{
+ "run": "p1",
+ "batch": "batch-24",
+ "dishes": [
+  {
+   "id": "osso-buco",
+   "name": "Osso buco",
+   "aliases": [
+    "ossobuco",
+    "braised veal shank"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Veal shank braised in wine and tomato, with saffron risotto and gremolata"
+  },
+  {
+   "id": "oxtail-stew",
+   "name": "Oxtail stew",
+   "aliases": [
+    "jamaican oxtail",
+    "braised oxtail"
+   ],
+   "cuisines": [
+    "Caribbean"
+   ],
+   "description": "Oxtail braised until falling off the bone with butter beans in a rich gravy"
+  },
+  {
+   "id": "pad-krapow",
+   "name": "Basil chicken (pad krapow)",
+   "aliases": [
+    "pad kra pao",
+    "pad gra prow",
+    "thai basil chicken",
+    "spicy basil chicken"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Minced chicken stir-fried with holy basil and chili, topped with egg"
+  },
+  {
+   "id": "pad-see-ew",
+   "name": "Pad see ew",
+   "aliases": [
+    "pad siew",
+    "pad see eiw",
+    "chicken pad see ew"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Wide rice noodles wok-fried with egg, Chinese broccoli and sweet dark soy"
+  },
+  {
+   "id": "pad-thai",
+   "name": "Pad thai",
+   "aliases": [
+    "phad thai",
+    "chicken pad thai"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Stir-fried rice noodles with egg, tofu, bean sprouts and crushed peanuts"
+  },
+  {
+   "id": "paella",
+   "name": "Paella",
+   "aliases": [
+    "paella mixta",
+    "seafood paella",
+    "paella valenciana"
+   ],
+   "cuisines": [
+    "Spanish"
+   ],
+   "description": "Saffron rice with shrimp, mussels, chicken and chorizo"
+  },
+  {
+   "id": "pain-au-chocolat",
+   "name": "Pain au chocolat",
+   "aliases": [
+    "chocolate croissant",
+    "chocolatine"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Flaky croissant dough wrapped around bars of dark chocolate"
+  },
+  {
+   "id": "palak-paneer",
+   "name": "Palak paneer",
+   "aliases": [
+    "saag paneer"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Cubes of fresh cheese in a creamy spiced spinach sauce"
+  },
+  {
+   "id": "paloma",
+   "name": "Paloma",
+   "aliases": [
+    "tequila paloma",
+    "grapefruit paloma"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Tequila and grapefruit soda with lime over ice, salted rim"
+  },
+  {
+   "id": "pan-con-pollo",
+   "name": "Panes con pollo",
+   "aliases": [
+    "pan con pollo salvadoreno",
+    "salvadoran chicken sandwich"
+   ],
+   "cuisines": [
+    "Salvadoran"
+   ],
+   "description": "Roast chicken in a seasoned tomato sauce on a crusty roll with greens"
+  },
+  {
+   "id": "pan-con-tomate",
+   "name": "Pan con tomate",
+   "aliases": [
+    "pa amb tomaquet",
+    "tomato bread"
+   ],
+   "cuisines": [
+    "Spanish"
+   ],
+   "description": "Toasted bread rubbed with garlic and ripe tomato, drizzled with olive oil"
+  },
+  {
+   "id": "panang-curry",
+   "name": "Panang curry",
+   "aliases": [
+    "penang curry",
+    "panang gai"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Thick, rich and lightly sweet red curry with chicken, peppers and lime leaf"
+  }
+ ],
+ "inputs": {
+  "osso-buco": "18a3bcb5943f2595ce205dfe3787837096ece6933dab518e95d603666d200a32",
+  "oxtail-stew": "42ac70f0957fc0abc275990fee920a48ae99544fd361713d29a329bfd55f5508",
+  "pad-krapow": "a538fa9cf10837f1562d90809b9694353efe7759a79d246e3b7b45a8e007e1d2",
+  "pad-see-ew": "7a1608af8829ce5d6003c61bab73ea92ce6a3719698be1c541d179b05aa2e285",
+  "pad-thai": "f88f2866fe5213f23d1886e9fdbc625bcc4034f988ab8e7a9ffe93ebf3bc9a46",
+  "paella": "00f172b9404087cc92095c1c356a1c49b14351562bf1468b5c8185ee2c23b3c8",
+  "pain-au-chocolat": "9aee74e4819e33b4cdd602744b774f3a5f82446f9c62ec36601d177af9cc62ae",
+  "palak-paneer": "fb5b761eeed99e4b9a7c6f61255c93e6043042febb53b1ebcbf45f2c9c6cd4de",
+  "paloma": "1bfdc4caf8001f3d5c19813c0445d2e9f80784f2b92cea6426c3aacaeebcf0ed",
+  "pan-con-pollo": "2f39ec0b7caf3ab5bc165a5a2fd9ec584d6943f0f7ed8a2d4d6c2a7f7fa2ea8d",
+  "pan-con-tomate": "9f1ec5a2b89cac3a8bd3043f37eba79b7fc76400241a3cea7605697f0cadb098",
+  "panang-curry": "ba08cc41b0575292423081a4a33dc5d78d168acb87c57b58fdd6a06b35371813"
+ }
+}

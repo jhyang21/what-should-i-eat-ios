@@ -215,6 +215,17 @@ def fold(x):
     return "".join(c for c in x if not unicodedata.combining(c)).lower()
 
 
+# Unicode White_Space: str.isspace() also takes U+001C to U+001F, which the property leaves out.
+WHITE_SPACE = frozenset(c for c in map(chr, range(0x110000)) if c.isspace()) - frozenset(map(chr, range(0x1C, 0x20)))
+
+
+def entry_fold(x):
+    """The custom-entry fold (README "custom entries", step 1): full case folding, NFKD, drop nonspacing marks, then
+    trim White_Space and collapse inner runs to one space. Not the name matcher's fold."""
+    x = "".join(c for c in unicodedata.normalize("NFKD", x.casefold()) if unicodedata.category(c) != "Mn")
+    return " ".join(w for w in "".join(" " if c in WHITE_SPACE else c for c in x).split(" ") if w)
+
+
 @functools.cache
 def norm(x):
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9']+", " ", fold(x))).strip()
@@ -566,9 +577,9 @@ def check_dish(d, cuisine, ship, err, ledger):
             if RANK[st_full[need]] < RANK[st_full[c]]:
                 err("implied-class", f"{c!r} is {st_full[c]} but {need!r} is {st_full[need]}; every {c} is also {need} "
                     "(enums.json classImplies)")
-    # adaptable: each removal must change a status some opt-in preset reads. crossContact may name a class a removable
-    # ingredient brings: without the opt-in the class is adaptable (the ingredient is there); with it, crossContact
-    # (the kitchen holds the ingredient but cooks on the same grill).
+    # adaptable: each removal must change the status of a class an opt-in preset excludes. crossContact may name a class a removable
+    # ingredient brings (the kitchen holds the ingredient but cooks on the same grill). The status stays adaptable;
+    # only an opt-in preset judges the class again after the removal, as crossContact. Every other preset fails it.
     opt_presets = [p for p in PRESETS.values() if p["adaptableAllowed"]]
     read = {c for p in opt_presets for c in p["excludes"]} | {c for p in opt_presets
                                                              for pair in p.get("excludesTogether", []) for c in pair}
@@ -576,8 +587,8 @@ def check_dish(d, cuisine, ship, err, ledger):
         if r not in flagged:
             without = statuses(dict(clean, adaptable=[{"remove": x} for x in removed if x != r]), True)
             if all(without[c] == st_full[c] for c in read):
-                err("adaptable-no-effect", f"removing {r!r} changes no status that " + ", ".join(
-                    p["id"] for p in opt_presets) + " read; another ingredient keeps its classes")
+                err("adaptable-no-effect", f"removing {r!r} changes the status of no class " + " or ".join(
+                    p["id"] for p in opt_presets) + " excludes; another ingredient keeps its classes")
     if removed and all(r in ings for r in removed):
         rest = dict(clean, ingredients=fixed, adaptable=[])
         st = statuses(rest, True)
@@ -757,9 +768,9 @@ def approval_errors(d, rv, ledger):
     if opened:
         out.append(("review-findings", "open findings in reviews/findings.json: " + ", ".join(opened)))
     r = ledger["reviews"].get(rv["allergenReview"])
-    if not r or r["kind"] != "allergen" or did not in r["dishes"]:
+    if not r or not reviewed_at(r, did, fp):
         out.append(("review-findings", f"allergenReview {rv['allergenReview']!r} is not an allergen review of this "
-                    "dish in reviews/findings.json"))
+                    "dish's current facts in reviews/findings.json"))
     res = ledger["results"].get((did, rv["panel"]))
     if not res or res["result"] != "pass" or res["fingerprint"] != fp:
         out.append(("review-panel", f"panel run {rv['panel']!r} has no pass for this dish's current facts in "
@@ -767,6 +778,9 @@ def approval_errors(d, rv, ledger):
     elif ledger["runs"][rv["panel"]]["prompt"] != prompt_sha():
         out.append(("review-panel", f"panel run {rv['panel']!r} judged the dish with another judge prompt; the "
                     "current prompt (reviews/judge-prompt.md and the class list) has not judged it"))
+    elif res["scorer"] != scorer_sha():
+        out.append(("review-panel", f"panel run {rv['panel']!r} scored the dish with other scoring code; run "
+                    f"panel.py score --run {rv['panel']} --rescore"))
     return out
 
 
@@ -774,14 +788,19 @@ def approval_record(d, ledger):
     """The review --approve writes (commit aside) and the conditions it fails: the latest allergen review that covers
     the dish, and the latest panel run that passed its current facts."""
     did, fp = d["id"], fingerprint(d)
-    reviews = sorted((r["date"], r["id"]) for r in ledger["reviews"].values()
-                     if r["kind"] == "allergen" and did in r["dishes"])
+    reviews = sorted((r["date"], r["id"]) for r in ledger["reviews"].values() if reviewed_at(r, did, fp))
     runs = sorted((ledger["runs"][run]["date"], run) for (x, run), res in ledger["results"].items()
                   if x == did and run in ledger["runs"] and res["result"] == "pass" and res["fingerprint"] == fp
-                  and ledger["runs"][run]["prompt"] == prompt_sha())
+                  and ledger["runs"][run]["prompt"] == prompt_sha() and res["scorer"] == scorer_sha())
     rv = {"status": "approved", "commit": None, "fingerprint": fp,
           "allergenReview": reviews[-1][1] if reviews else None, "panel": runs[-1][1] if runs else None}
     return rv, [m for _, m in approval_errors(d, rv, ledger)]
+
+
+def reviewed_at(r, did, fp):
+    """An allergen review covers a dish only at the fingerprint it recorded: a later change to the dish's facts needs
+    a reviewer again (reviews/README.md, "The allergen round")."""
+    return r["kind"] == "allergen" and {"dish": did, "fingerprint": fp} in r["dishes"]
 
 # ---------------------------------------------------------------- review ledger (reviews/README.md)
 
@@ -790,12 +809,17 @@ REVIEWS = os.path.join(CAT, "reviews")
 JUDGE_PROMPT = os.path.join(REVIEWS, "judge-prompt.md")
 
 
-def render_prompt():
-    """The judge prompt as judges read it: reviews/judge-prompt.md with {classes} filled from enums.json."""
-    with open(JUDGE_PROMPT, encoding="utf-8") as f:
+def render(path):
+    """A reviewer prompt as its reader sees it: the file with {classes} filled from enums.json."""
+    with open(path, encoding="utf-8") as f:
         text = f.read()
     classes = "\n".join(f"- `{c['id']}` ({c['label']}): {c['covers']}" for c in E["allergenClasses"])
     return text.replace("{classes}", classes)
+
+
+def render_prompt():
+    """The judge prompt as judges read it: reviews/judge-prompt.md rendered."""
+    return render(JUDGE_PROMPT)
 
 
 @functools.lru_cache(maxsize=None)
@@ -804,6 +828,51 @@ def prompt_sha():
     to the prompt or to the class list sends every dish back to the judges (review-panel)."""
     return hashlib.sha256(render_prompt().encode("utf-8")).hexdigest()
 
+# The panel scorer (tools/panel.py score). It lives here because approval pins it: a result counts only when it was
+# scored by the current code (review-panel), so a scorer change sends every result back to be scored again.
+
+
+AT_RISK = ("absent", "crossContact")  # our statuses that pass some preset a judge's answer would fail
+
+
+def allergy_classes():
+    out = set()
+    for p in PRESETS.values():
+        if p["allergy"]:
+            out |= set(p["excludes"]) | {c for pair in p.get("excludesTogether", []) for c in pair}
+    return out
+
+
+def tier(ours, answers, allergy):
+    """1: every judge says contains or some_kitchens. 2: a judge says contains. 3: a judge says shared_equipment on an
+    allergy class we call absent. 4: any other judge claim against us; listed, no finding. 0: no disagreement.
+    Tiers 1 to 3 open a finding. Only cells we let through some preset (AT_RISK) are scored."""
+    if ours not in AT_RISK:
+        return 0
+    heavy = [a in ("contains", "some_kitchens") for a in answers]
+    if all(heavy):
+        return 1
+    if "contains" in answers:
+        return 2
+    if ours == "absent" and allergy and "shared_equipment" in answers:
+        return 3
+    if any(heavy) or (ours == "absent" and "shared_equipment" in answers):
+        return 4
+    return 0
+
+
+def over_block(ours, answers):
+    """We say contains and every judge says absent: a note for the editor, never a finding."""
+    return ours == "contains" and all(a == "absent" for a in answers)
+
+
+@functools.lru_cache(maxsize=None)
+def scorer_sha():
+    """sha256 of the scoring code: the three functions above and AT_RISK."""
+    import inspect
+    src = "\n".join(inspect.getsource(f) for f in (tier, over_block, allergy_classes)) + repr(AT_RISK)
+    return hashlib.sha256(src.encode("utf-8")).hexdigest()
+
 
 REVIEW_KINDS = ("allergen", "editor")
 FINDING_STATES = ("open", "held", "closed")
@@ -811,14 +880,15 @@ PINS = tuple(k for k, r in sorted(RANK.items(), key=lambda kv: -kv[1]) if r > 0)
 LEDGER_SHAPES = {
     "findings.json": {
         "version": int,
-        "reviews": [{"id": str, "kind": str, "date": str, "by": str, "dishes": [str], "note": str}],
+        "reviews": [{"id": str, "kind": str, "date": str, "by": str, "dishes": [{"dish": str, "fingerprint": (str, None)}],
+                     "note": str}],
         "findings": [{"id": str, "dish": str, "class": (str, None), "source": str, "status": str, "note": str,
                       "resolution": (str, None), "commit": (str, None), "?pin": str}]},
     "panel.json": {
         "version": int,
         "runs": [{"id": str, "date": str, "judges": [{"model": str, "vendor": str}], "prompt": str, "scorer": str,
                   "note": str}],
-        "results": [{"dish": str, "run": str, "input": str, "fingerprint": str, "result": str}]},
+        "results": [{"dish": str, "run": str, "input": str, "fingerprint": str, "scorer": str, "result": str}]},
 }
 EMPTY_LEDGER = {"reviews": {}, "findings": [], "runs": {}, "results": {}}
 
@@ -867,8 +937,13 @@ def check_ledger(led, folder, known, clean, emit):
             err(fpath, r["id"], "review-ledger", f"kind must be one of {', '.join(REVIEW_KINDS)}")
         if not DATE.match(r["date"]):
             err(fpath, r["id"], "review-ledger", "date must be YYYY-MM-DD")
-        for x in sorted(set(r["dishes"]) - known):
+        covered = [c["dish"] for c in r["dishes"]]
+        for x in sorted(set(covered) - known):
             err(fpath, r["id"], "review-ledger", f"unknown dish {x!r}")
+        if not covered or len(set(covered)) != len(covered):
+            err(fpath, r["id"], "review-ledger", "a review lists one dish or more, each once")
+        if r["kind"] == "allergen" and not all(c["fingerprint"] and SHA256.match(c["fingerprint"]) for c in r["dishes"]):
+            err(fpath, r["id"], "review-ledger", "an allergen review records each dish's fingerprint (sha256)")
     sources = set(led["reviews"]) | set(led["runs"])
     for f in led["findings"]:
         who, st, pin = f["id"], f["status"], f.get("pin")
@@ -906,8 +981,8 @@ def check_ledger(led, folder, known, clean, emit):
             err(ppath, did, "review-ledger", "unknown dish")
         if run not in led["runs"]:
             err(ppath, did, "review-ledger", f"unknown run {run!r}")
-        if not (SHA256.match(r["input"]) and SHA256.match(r["fingerprint"])):
-            err(ppath, did, "review-ledger", "input and fingerprint must be sha256s")
+        if not all(SHA256.match(r[k]) for k in ("input", "fingerprint", "scorer")):
+            err(ppath, did, "review-ledger", "input, fingerprint and scorer must be sha256s")
         if r["result"] not in ("pass", "findings"):
             err(ppath, did, "review-ledger", "result must be pass or findings")
 
@@ -1671,6 +1746,15 @@ def enum_errors(e, synonyms):
             out.append(f"classImplies {c}: unknown class {', '.join(sorted(({c} | set(ps)) - ids))}")
         elif c in closure[c]:
             out.append(f"classImplies {c}: implies itself")
+    seen = set()
+    for t in (s["term"] for s in synonyms):
+        if entry_fold(t) != t:
+            out.append(f"synonym {t!r}: store the term folded, {entry_fold(t)!r}; the engine looks up folded text")
+        elif len(t) < 2:
+            out.append(f"synonym {t!r}: under 2 characters; the engine never looks it up")
+        if t in seen:
+            out.append(f"synonym {t!r}: listed twice")
+        seen.add(t)
     syn = {s["term"]: set(s["classes"]) for s in synonyms}
     for t, need in GENERIC_TERMS.items():
         lack = need - syn.get(t, set())
@@ -1851,15 +1935,18 @@ def shape_locations(v, s, path=(), form=(), seen=None):
         yield from shape_locations(v[k], ks, path + (k,), form + (f,), seen)
 
 
-def ledger_files(fp, reviews=None, findings=(), results=None):
-    """A review ledger for the GOOD dish: one allergen review and one panel run that passed fingerprint fp."""
+def ledger_files(fp, reviews=None, findings=(), results=None, review_fp=None):
+    """A review ledger for the GOOD dish: one allergen review at review_fp (default fp) and one panel run that passed
+    fingerprint fp."""
     did = GOOD["id"]
     run_rec = {"id": "panel-1", "date": "2026-12-10", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}],
-               "prompt": prompt_sha(), "scorer": "0" * 64, "note": "test"}
+               "prompt": prompt_sha(), "scorer": scorer_sha(), "note": "test"}
     return ({"version": 1, "findings": list(findings), "reviews": reviews if reviews is not None else [
-                {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "test", "dishes": [did], "note": "t"}]},
+                {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "test",
+                 "dishes": [{"dish": did, "fingerprint": review_fp or fp}], "note": "t"}]},
             {"version": 1, "runs": [run_rec], "results": results if results is not None else [
-                {"dish": did, "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "result": "pass"}]})
+                {"dish": did, "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "scorer": scorer_sha(),
+                 "result": "pass"}]})
 
 
 def finding(status, pin=None, **kw):
@@ -1900,6 +1987,8 @@ def review_test():
         return d
     old_prompt = ledger_files(fp)
     old_prompt[1]["runs"][0]["prompt"] = "1" * 64
+    old_scorer = ledger_files(fp)
+    old_scorer[1]["results"][0]["scorer"] = "2" * 64
     held_dairy = finding("held", "mayContain")  # GOOD has cheddar: dairy contains ranks above the pin
     cases = [  # (wanted rules, dish, ledger files); [] means the dish passes
         ([], approved, ledger_files(fp)),
@@ -1911,15 +2000,30 @@ def review_test():
         (["review-findings"], approved, ledger_files(fp, findings=[finding("open")])),
         (["review-findings"], with_review(allergenReview="allergen-2"), ledger_files(fp)),
         (["review-findings"], approved, ledger_files(fp, reviews=[
-            {"id": "allergen-1", "kind": "editor", "date": "2026-12-10", "by": "t", "dishes": [GOOD["id"]], "note": "t"}])),
+            {"id": "allergen-1", "kind": "editor", "date": "2026-12-10", "by": "t",
+             "dishes": [{"dish": GOOD["id"], "fingerprint": fp}], "note": "t"}])),
+        (["review-findings"], approved, ledger_files(fp, review_fp="d" * 64)),
         (["review-panel"], approved, ledger_files(fp, results=[])),
         (["review-panel"], approved, old_prompt),
-        (["review-panel"], approved, ledger_files("e" * 64)),
+        (["review-panel"], approved, old_scorer),
+        (["review-panel"], approved, ledger_files("e" * 64, review_fp=fp)),
         (["review-panel"], approved, ledger_files(fp, results=[
-            {"dish": GOOD["id"], "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "result": "findings"}])),
+            {"dish": GOOD["id"], "run": "panel-1", "input": "0" * 64, "fingerprint": fp, "scorer": scorer_sha(),
+             "result": "findings"}])),
         (["review"], with_review(commit=None), ledger_files(fp)),
         (["review-held"], approved, ledger_files(fp, findings=[finding("held", "crossContact", **{"class": "egg"})])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("closed", commit=None)])),
+        (["review-ledger"], GOOD, ledger_files(fp, reviews=[
+            {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "t",
+             "dishes": [{"dish": GOOD["id"], "fingerprint": None}], "note": "t"}])),
+        (["review-ledger"], GOOD, ledger_files(fp, reviews=[
+            {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "t", "dishes": [], "note": "t"}])),
+        (["review-ledger"], GOOD, ledger_files(fp, reviews=[
+            {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "t",
+             "dishes": [{"dish": GOOD["id"], "fingerprint": fp}] * 2, "note": "t"}])),
+        ([], GOOD, ledger_files(fp, reviews=[
+            {"id": "allergen-1", "kind": "editor", "date": "2026-12-10", "by": "t",
+             "dishes": [{"dish": GOOD["id"], "fingerprint": None}], "note": "t"}])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", source="nowhere")])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", dish="no-such-dish")])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", "mayContain")])),
@@ -1933,7 +2037,7 @@ def review_test():
     one_judge = ledger_files(fp)
     one_judge[1]["runs"][0]["judges"].pop()
     bad_hash = ledger_files(fp, results=[{"dish": GOOD["id"], "run": "panel-1", "input": "x", "fingerprint": fp,
-                                          "result": "pass"}])
+                                          "scorer": scorer_sha(), "result": "pass"}])
     two_results = ledger_files(fp)
     two_results[1]["results"] *= 2
     cases += [(["review-ledger"], GOOD, one_judge), (["review-ledger"], GOOD, bad_hash),
@@ -2115,6 +2219,25 @@ def rule_id_test():
     return out
 
 
+RUNTIME_VOCAB = ("enums.json", "ingredients.json", "synonyms.json", "questions.json")
+
+
+def runtime_files_test():
+    """The runtime-files list in README.md (the app bundle's source) is the engine's vocabulary plus one dish file per
+    cuisine, and every listed file exists."""
+    with open(os.path.join(CAT, "README.md"), encoding="utf-8") as f:
+        text = f.read()
+    block = text[text.index("<!-- runtime-files -->"):text.index("<!-- /runtime-files -->")]
+    listed = re.findall(r"^- `([^`]+)`$", block, re.M)
+    want = set(RUNTIME_VOCAB) | {f"dishes/{c['id']}.json" for c in E["cuisines"]}
+    out = []
+    if len(listed) != len(set(listed)) or set(listed) != want:
+        out.append(f"README.md runtime files: lack {sorted(want - set(listed))}, extra {sorted(set(listed) - want)}, "
+                   f"{len(listed) - len(set(listed))} repeated")
+    out += [f"README.md runtime file {p} does not exist" for p in listed if not os.path.isfile(os.path.join(CAT, p))]
+    return out
+
+
 def self_test():
     import tempfile
     failures = []
@@ -2166,6 +2289,12 @@ def self_test():
               fs=lambda syn: [s["classes"].remove("other_animal") for s in syn if s["term"] == "pescatarian"])
     enum_case("synonym 'nuts': must map to tree_nut",
               fs=lambda syn: [s.update(classes=["peanut"]) for s in syn if s["term"] == "nuts"])
+    for term, want in (("Peanut", "store the term folded, 'peanut'"), ("jalapeño", "store the term folded, 'jalapeno'"),
+                       ("weißwurst", "store the term folded, 'weisswurst'"), ("tree  nut", "store the term folded"),
+                       ("x", "under 2 characters"), ("nuts", "listed twice")):
+        enum_case(f"synonym {term!r}: {want}", fs=lambda syn, t=term: syn.append(dict(syn[0], term=t)))
+    if entry_fold("  Wei\u00dfwurst\u3000\tJALAPE\u00d1O ") != "weisswurst jalapeno" or entry_fold("a\x1cb") != "a\x1cb":
+        failures.append("entry_fold: case folding, marks or White_Space")
     for ings, rules, equipment, want in VOCAB_BAD:
         got = vocab_errors(ings, rules, equipment)
         if not any(want in g for g in got):
@@ -2201,11 +2330,13 @@ def self_test():
         failures.append(f"lint_dish on a diet-only row: {lint_dish(diet)}")
     if [r for r, _ in lint_dish(dict(diet, claims=["vegan"]))] != ["claims", "claims-unclaimed"]:
         failures.append("lint_dish does not check given claims")
-    # a removable ingredient's class may also be shared equipment: adaptable without the opt-in, crossContact with it
+    # a removable ingredient's class may also be shared equipment: the status stays adaptable; vegetarian with the
+    # opt-in passes it (as crossContact after the removal), halal and kosher fail it even with the opt-in
     d = dict(diet, ingredients=["brown_rice", "black_bean", "bacon"], crossContact=["pork", "meat", "animal_product"],
              adaptable=[{"remove": "bacon", "note": "hold the bacon"}])
     st = statuses(d, True)
-    if lint_dish(d) or st["pork"] != "adaptable" or not passes(PRESETS["vegetarian"], st, True):
+    if (lint_dish(d) or st["pork"] != "adaptable" or not passes(PRESETS["vegetarian"], st, True)
+            or passes(PRESETS["vegetarian"], st) or any(passes(PRESETS[p], st, True) for p in ("halal", "kosher"))):
         failures.append(f"removable class in crossContact: {lint_dish(d)}")
     rows = json.dumps([dict(diet, row="ok"), dict(diet, row="bad", ingredients=["unicorn_x"])])
     for text, code, line in ((rows, 1, "bad: ingredient-unknown: "), ("[1]", 2, "-: file: "), ("{", 2, "-: file: ")):
@@ -2214,6 +2345,7 @@ def self_test():
             failures.append(f"--lint-dish {text[:20]!r}: {lines}")
     # the README rule-id list matches the ids the source emits
     failures += rule_id_test()
+    failures += runtime_files_test()
     # one error per cause: a removal a per-entry rule reports is not also reported as adaptable-no-effect
     d = copy.deepcopy(GOOD)
     d["ingredients"] = ["brown_rice", "black_bean", "bourbon"]

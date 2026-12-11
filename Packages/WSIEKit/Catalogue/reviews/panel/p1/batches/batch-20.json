@@ -1,0 +1,165 @@
+{
+ "run": "p1",
+ "batch": "batch-20",
+ "dishes": [
+  {
+   "id": "linguine-alle-vongole",
+   "name": "Linguine with clams",
+   "aliases": [
+    "linguine alle vongole",
+    "linguine and clams",
+    "linguine with clam sauce"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Linguine with clams in a garlic, white wine and parsley broth"
+  },
+  {
+   "id": "loaded-nachos",
+   "name": "Loaded nachos",
+   "aliases": [
+    "nachos",
+    "beef nachos",
+    "nachos supreme"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Chips piled with seasoned beef, beans, melted cheese and toppings"
+  },
+  {
+   "id": "lobster-roll",
+   "name": "Lobster roll",
+   "aliases": [
+    "Maine lobster roll",
+    "Connecticut lobster roll"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Chilled lobster meat with mayo in a buttered split-top bun"
+  },
+  {
+   "id": "loco-moco",
+   "name": "Loco moco",
+   "aliases": [
+    "loco moco plate"
+   ],
+   "cuisines": [
+    "Hawaiian"
+   ],
+   "description": "Rice topped with a beef patty, fried egg and brown gravy, with macaroni salad"
+  },
+  {
+   "id": "lomo-saltado",
+   "name": "Lomo saltado",
+   "aliases": [],
+   "cuisines": [
+    "Peruvian"
+   ],
+   "description": "Stir-fried beef, onion and tomato in soy sauce, with fries and rice"
+  },
+  {
+   "id": "loukoumades",
+   "name": "Loukoumades (honey puffs)",
+   "aliases": [
+    "honey puffs",
+    "greek donuts",
+    "greek doughnuts"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Fried yeast dough puffs with honey syrup, cinnamon and walnuts"
+  },
+  {
+   "id": "lu-rou-fan",
+   "name": "Braised pork rice (lu rou fan)",
+   "aliases": [
+    "lu rou fan",
+    "lo ro fan",
+    "minced pork rice"
+   ],
+   "cuisines": [
+    "Taiwanese"
+   ],
+   "description": "Soy-braised pork belly on rice with a braised egg and pickles"
+  },
+  {
+   "id": "lumpia-shanghai",
+   "name": "Lumpia shanghai",
+   "aliases": [
+    "lumpia",
+    "filipino egg rolls",
+    "shanghai rolls"
+   ],
+   "cuisines": [
+    "Filipino"
+   ],
+   "description": "Thin crisp rolls of seasoned ground pork and carrot with sweet chili sauce"
+  },
+  {
+   "id": "mac-and-cheese",
+   "name": "Mac and cheese",
+   "aliases": [
+    "macaroni and cheese",
+    "baked mac and cheese"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Elbow pasta baked in a creamy cheddar sauce with a crumb top"
+  },
+  {
+   "id": "macarons",
+   "name": "Macarons",
+   "aliases": [
+    "French macarons",
+    "macaron"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Almond meringue shells filled with buttercream"
+  },
+  {
+   "id": "maduros",
+   "name": "Maduros (sweet plantains)",
+   "aliases": [
+    "sweet plantains",
+    "platanos maduros"
+   ],
+   "cuisines": [
+    "Cuban"
+   ],
+   "description": "Ripe plantain slices fried until caramelized and soft"
+  },
+  {
+   "id": "malai-kofta",
+   "name": "Malai kofta",
+   "aliases": [
+    "malai kofta curry",
+    "veg kofta curry"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Fried potato and cheese dumplings in a rich cashew cream sauce"
+  }
+ ],
+ "inputs": {
+  "linguine-alle-vongole": "241114ed6f23d73ed5179fe162a822a925a00205c3c13a65e81d438ed71fcee2",
+  "loaded-nachos": "dcad366f50379afc8a48183a0951e31a677de0fbf49b6126fc211ec84da9e740",
+  "lobster-roll": "0bfdb6fe6bd610d953a1ad05bdc265e3b01333fdab3d47c9b42b54b668b90ce9",
+  "loco-moco": "478e4b872ebbcc94890d89e619f6622e9eed3f882b8da8e3d298826471f92e85",
+  "lomo-saltado": "815411d5f8d0750120637bed7685acf928415b77a6948000df68a36c094ae3bc",
+  "loukoumades": "b4915e03c57ce5a5ca14d6b3fac7eaadd053f8333844326834ad3eca5b4436b9",
+  "lu-rou-fan": "b7ab03eb436efeb1f1a9d7dceaac4aa353b171018763f69c12cb8a8c72148045",
+  "lumpia-shanghai": "f552aee38657cde83c83d098742e13298f08de8cbd28f49e3f5a65d0e7da5466",
+  "mac-and-cheese": "7a1a6ef9480f2e79c5f5ae8f9f7f6d022ce8e002f3e27d252a15b77c1b306a12",
+  "macarons": "688d37ca96e9770e49efcc593f842e6329f5bfdccafc68d6307d8c77a98802c3",
+  "maduros": "8be73e03f9d78443dde9d3dd42b5a08ffb5b7fa3105574b3727b78ac10863074",
+  "malai-kofta": "639c3451a6b13dee61b6fdf7189f99bbe4f3f867c3dfbf2fe29fb14a65c4b38e"
+ }
+}
