@@ -190,5 +190,5 @@ Contract notes (not compile risks)
   for grace mode. Once a headerless search has come back 401
   `{"error":"attest_failed"}` — only enforce mode answers that — it stops
   the headerless retry for the life of the provider
-  (`Places/YelpEdgeProvider.swift:73`). A gateway 401 (bad JWT) has a
+  (`Places/YelpEdgeProvider.swift:68`). A gateway 401 (bad JWT) has a
   different body and does not count.

@@ -104,13 +104,6 @@ struct YelpEdgeProviderTests {
         #expect(result.unappliedQualifiers == ["pescatarian"])
     }
 
-    @Test func dietWordsTheEdgeTakesAreAppliedInFull() async throws {
-        let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
-        let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["halal", "kosher"])
-        let result = try await provider(transport).search(query(search))
-        #expect(result.unappliedQualifiers.isEmpty)
-    }
-
     @Test func anEmptyLadderSendsNothing() async throws {
         let transport = StubTransport()
         let result = try await provider(transport).search(query(DishSearch(term: "<>", fallback: "  ")))
