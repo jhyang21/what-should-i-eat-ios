@@ -1,0 +1,179 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # The Foundation-only targets (DishCatalogue, DishEngine, the two CLIs and
+  # their tests). Package.swift leaves every other target out on Linux.
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.2.4
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Packages/WSIEKit
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Build
+        run: swift build
+
+      - name: Test
+        run: swift test
+
+  # Fails if a tracked file names a sibling product, a person or a local
+  # user path. The public repo must never carry them.
+  hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check for private names and paths
+        run: |
+          python3 scripts/ci/check-hygiene.py --self-test
+          python3 scripts/ci/check-hygiene.py
+
+  # The runner label comes from .github/macos.env, the one place that picks
+  # the macOS runner and Xcode (the fallback is written there).
+  target:
+    uses: ./.github/workflows/macos-target.yml
+
+  macos:
+    needs: target
+    runs-on: ${{ needs.target.outputs.runner }}
+    timeout-minutes: 45
+    env:
+      DERIVED_DATA: build/DerivedData
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: bash scripts/ci/select-xcode.sh
+
+      - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      # CI never needs real secrets: copying the example keeps the Info.plist
+      # $(VAR) substitutions deterministic.
+      - name: Placeholder secrets
+        run: cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
+
+      # Newest iOS runtime first, and never below the iOS 26.0 deployment
+      # target.
+      - name: Discover an iPhone simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          DEVICE_INFO=$(xcrun simctl list devices available --json | jq -r '
+            [ .devices
+              | to_entries[]
+              | select(.key | test("SimRuntime\\.iOS-[0-9]"))
+              | (.key | capture("iOS-(?<v>[0-9-]+)$").v | split("-") | map(tonumber)) as $ver
+              | select($ver[0] >= 26)
+              | .value[]
+              | select(.isAvailable == true and (.name | startswith("iPhone")))
+              | {ver: $ver, info: "\(.udid)|\(.name)|iOS \($ver | map(tostring) | join("."))"} ]
+            | sort_by(.ver)
+            | last
+            | .info // empty
+          ')
+          if [ -z "$DEVICE_INFO" ]; then
+            echo "No available iPhone simulator on iOS 26 or later." >&2
+            xcrun simctl list runtimes
+            exit 1
+          fi
+          IFS='|' read -r UDID NAME RUNTIME <<< "$DEVICE_INFO"
+          echo "Selected simulator: $NAME, $RUNTIME ($UDID)"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Simulator: $NAME, $RUNTIME" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build app and tests (unsigned)
+        run: |
+          set -euo pipefail
+          mkdir -p build/logs build/results
+          xcodebuild build-for-testing \
+            -project WhatShouldIEat.xcodeproj \
+            -scheme WhatShouldIEat \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -resultBundlePath build/results/app-build.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/logs/app-build.log
+
+      # The privacy manifest is picked up only because `App/` is a folder
+      # source in project.yml. A rename or a new exclude would drop it from
+      # the bundle silently, and the first sign would be a rejected upload.
+      - name: Check the privacy manifest reached the app bundle
+        run: |
+          set -euo pipefail
+          APP="$DERIVED_DATA/Build/Products/Debug-iphonesimulator/WhatShouldIEat.app"
+          test -d "$APP" || { echo "$APP not found" >&2; exit 1; }
+          test -f "$APP/PrivacyInfo.xcprivacy" || { echo "PrivacyInfo.xcprivacy missing from $APP" >&2; exit 1; }
+          echo "PrivacyInfo.xcprivacy found in $APP"
+
+      - name: Test app (unit + UI launch)
+        run: |
+          set -euo pipefail
+          xcodebuild test-without-building \
+            -project WhatShouldIEat.xcodeproj \
+            -scheme WhatShouldIEat \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -resultBundlePath build/results/app-tests.xcresult \
+            2>&1 | tee build/logs/app-tests.log
+
+      - name: Test WSIEKit
+        run: |
+          set -euo pipefail
+          cd Packages/WSIEKit
+          xcodebuild test \
+            -scheme WSIEKit-Package \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath ../../build/KitDerivedData \
+            -resultBundlePath ../../build/results/kit-tests.xcresult \
+            2>&1 | tee ../../build/logs/kit-tests.log
+
+      - name: Summarize result bundles
+        if: always()
+        run: |
+          mkdir -p build/diagnostics
+          for r in build/results/*.xcresult; do
+            [ -e "$r" ] || continue
+            n=$(basename "$r" .xcresult)
+            xcrun xcresulttool get build-results --path "$r" > "build/diagnostics/$n.build-results.json" 2>&1 || true
+            xcrun xcresulttool get test-results summary --path "$r" > "build/diagnostics/$n.test-summary.json" 2>&1 || true
+          done
+          ls -la build/diagnostics build/logs 2>/dev/null || true
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diagnostics
+          path: |
+            build/diagnostics
+            build/logs
+          if-no-files-found: warn
