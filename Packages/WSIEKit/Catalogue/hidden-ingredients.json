@@ -710,7 +710,7 @@
     },
     {
       "id": "fries_tallow",
-      "why": "Some fries and hash browns are fried in beef tallow, or coated with natural beef flavoring made from wheat and milk (not vegetarian).",
+      "why": "Some fries and hash browns are fried in beef tallow, or coated with natural beef flavoring made from wheat and milk (not vegetarian). Which fat or flavor a chain uses is restaurant_dependent: checking it absent is a judgment and never needs a source (owner direction 2026-12-11; reviews/findings.json rejectionReasons). The flavor's wheat and milk stay as the french_fries record's may-contains.",
       "match": {"nameKeywords": ["fries", "french fries", "frites", "poutine", "fish and chips", "hash brown", "hashbrowns"]},
       "require": [["beef_tallow", "beef_flavoring"]]
     },
@@ -1123,13 +1123,13 @@
     },
     {
       "id": "southern_lard",
-      "why": "Traditional Southern kitchens fry in lard or bacon grease and start grits and hash browns in bacon fat. List it in sometimes, or check both absent.",
+      "why": "Traditional Southern kitchens fry in lard or bacon grease and start grits and hash browns in bacon fat. List it in sometimes, or check both absent. Which fat a kitchen uses is restaurant_dependent: checking it absent is a judgment and never needs a source (owner direction 2026-12-11; reviews/findings.json rejectionReasons).",
       "match": {"cuisines": ["southern", "american", "cajun_creole"], "nameKeywords": ["fried", "chicken and waffles", "hash brown", "hashbrowns", "grits"], "exceptions": ["stir fried", "fried rice"]},
       "require": [["lard", "bacon_fat"]]
     },
     {
       "id": "latin_lard",
-      "why": "Taquerias oil the plancha and sear meat in lard, and many Mexican and Salvadoran kitchens fry rice, beans and tortillas in it. List it in sometimes, or check it absent.",
+      "why": "Taquerias oil the plancha and sear meat in lard, and many Mexican and Salvadoran kitchens fry rice, beans and tortillas in it. List it in sometimes, or check it absent. Which fat a kitchen uses is restaurant_dependent: checking it absent is a judgment and never needs a source (owner direction 2026-12-11; reviews/findings.json rejectionReasons).",
       "match": {"cuisines": ["mexican", "salvadoran"], "courses": ["main", "side"], "nameKeywords": ["taco", "rice", "arroz", "casamiento", "chilaquiles"]},
       "require": [["lard"]]
     },
@@ -1563,13 +1563,12 @@
   },
   "accountingExceptions": [
     {"record": "asian_chicken_stock", "classes": ["egg"], "dishes": ["crawfish-etouffee", "french-onion-soup", "osso-buco", "rice-and-peas"], "owner": "catalogue", "condition": "Delete when the owner asks for the fold-source work (owner direction 2026-12-11); each dish then answers this rule by its own evidence.", "why": "A twin of the stock the dish names: the same stock bought as another product, with may-contains that are not this dish's. Which stock product a kitchen pours is kitchen practice, and the fold-source work would settle the twin; until then the twin cannot be answered per dish without guessing."},
-    {"record": "chinese_house_stock", "classes": ["alcohol", "egg", "meat", "pork", "poultry"], "dishes": ["crawfish-etouffee", "french-onion-soup", "green-curry", "larb", "massaman-curry", "orange-chicken", "osso-buco", "panang-curry", "ramyeon", "red-curry", "rice-and-peas", "vegetable-pho"], "owner": "catalogue", "condition": "Delete when the owner asks for the fold-source work (owner direction 2026-12-11); each dish then answers this rule by its own evidence.", "why": "A twin of the stock the dish names: the same stock bought as another product, with may-contains that are not this dish's. Which stock product a kitchen pours is kitchen practice, and the fold-source work would settle the twin; until then the twin cannot be answered per dish without guessing."},
+    {"record": "chinese_house_stock", "classes": ["alcohol", "egg", "meat", "pork", "poultry"], "dishes": ["orange-chicken"], "owner": "catalogue", "condition": "Delete when the owner asks for the fold-source work (owner direction 2026-12-11); each dish then answers this rule by its own evidence.", "why": "A twin of the stock the dish names: the same stock bought as another product, with may-contains that are not this dish's. Which stock product a kitchen pours is kitchen practice, and the fold-source work would settle the twin; until then the twin cannot be answered per dish without guessing."},
     {"record": "chicken_stock", "classes": ["poultry"], "dishes": ["vegetable-pho"], "owner": "catalogue", "condition": "Delete when the owner asks for the fold-source work (owner direction 2026-12-11); each dish then answers this rule by its own evidence.", "why": "A twin of the stock the dish names: the same stock bought as another product, with may-contains that are not this dish's. Which stock product a kitchen pours is kitchen practice, and the fold-source work would settle the twin; until then the twin cannot be answered per dish without guessing. Here the dish has asian_chicken_stock in sometimes, removable by a kitchen_version ask."},
     {"record": "bbq_sauce", "classes": ["alcohol", "animal_fining"], "dishes": ["cheeseburger", "smoked-brisket"], "owner": "catalogue", "condition": "Delete when the owner asks for the fold-source work (owner direction 2026-12-11); each dish then answers this rule by its own evidence.", "why": "Coarse record: bbq_sauce carries alcohol and animal_fining for the bourbon, whiskey or beer some house sauces add, so every dish that answers the Worcestershire question through it inherits them."},
     {"record": "cajun_roux", "classes": ["peanut"], "dishes": ["jambalaya"], "owner": "catalogue", "condition": "Delete when the owner asks for the fold-source work (owner direction 2026-12-11); each dish then answers this rule by its own evidence.", "why": "Coarse record: cajun_roux carries peanut for kitchens that make the roux in peanut oil; one record stands for every roux fat."},
     {"record": "cotija", "classes": ["animal_rennet"], "dishes": ["birria-tacos", "potato-egg-breakfast-taco", "tacos-al-pastor"], "owner": "catalogue", "condition": "Delete when the owner asks for the fold-source work (owner direction 2026-12-11); each dish then answers this rule by its own evidence.", "why": "Coarse record: cotija carries animal_rennet for one brand and for the traditional cheese; taco_cheese asks for cotija, queso fresco or crema as one cheese."},
     {"record": "pita", "classes": ["soy"], "dishes": ["fattoush"], "owner": "catalogue", "condition": "Delete when the owner asks for the fold-source work (owner direction 2026-12-11); each dish then answers this rule by its own evidence.", "why": "Coarse record: pita carries soy and sesame from one US brand's flour blend (Kontos); bulgur_dishes asks for bulgur or pita as one wheat."},
-    {"record": "spanish_chorizo", "classes": ["beef"], "dishes": ["rice-and-peas"], "owner": "catalogue", "condition": "Delete when the owner asks for the fold-source work (owner direction 2026-12-11); each dish then answers this rule by its own evidence.", "why": "Coarse record: spanish_chorizo carries beef for the collagen casing of one brand (Goya); latin_beans asks for any cured pork."},
     {"record": "pork_bone_broth", "classes": ["sesame"], "dishes": ["bun-bo-hue", "pho-bo"], "owner": "catalogue", "condition": "Delete when the owner asks for the fold-source work (owner direction 2026-12-11); each dish then answers this rule by its own evidence.", "why": "Coarse record: pork_bone_broth stands for tonkotsu, Chinese soup and hot pot bases, whose labels add sesame oil; beef_broth_pork asks whether the beef broth has pork bones at all."},
     {"record": "sake", "classes": ["animal_fining"], "dishes": ["spicy-miso-ramen"], "owner": "catalogue", "condition": "Delete when the backlog question on sake in US miso ramen tare (reviews/backlog.md) is answered; then add sake to sometimes or absentChecked.", "why": "Two US pages opened (The Takeout, Tasting Table) give a mirin tare with no sake; two US sources that add sake (a Minneapolis izakaya chef, a Traverse City ramen shop) were seen only as search snippets."}
   ],
@@ -1578,6 +1577,7 @@
       "id": "chinese_house_stock",
       "replaces": "asian_chicken_stock",
       "cuisines": ["chinese", "taiwanese"],
+      "cuisineOnly": true,
       "why": "Chinese and Taiwanese kitchens cook with a house stock of chicken and pork bones; the generic Asian chicken stock carries no pork."
     },
     {
@@ -1590,6 +1590,7 @@
       "id": "vietnamese_pork_stock",
       "replaces": "pork_stock",
       "cuisines": ["vietnamese"],
+      "cuisineOnly": true,
       "why": "Vietnamese pork stock is often built on a pork soup base, and the US bases add shrimp and fish sauce (Quoc Viet Cot Sup Heo and Cot Hu Tieu); plain pork stock carries no fish or shellfish."
     },
     {
@@ -1608,6 +1609,7 @@
       "id": "spanish_chorizo",
       "replaces": "chorizo",
       "cuisines": ["spanish"],
+      "cuisineOnly": true,
       "why": "Spanish dishes use dry-cured Spanish chorizo; the generic chorizo record is the Mexican fresh sausage."
     }
   ]

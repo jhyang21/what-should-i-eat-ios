@@ -422,5 +422,9 @@
     {"name": "shishito peppers", "means": "a different pepper, often dressed with soy sauce, bonito or sesame"},
     {"name": "spanish omelet", "means": "the US diner omelet with peppers, onion and salsa, often cheese"},
     {"name": "spanish omelette", "means": "the US diner omelet with peppers, onion and salsa, often cheese"}
+  ],
+  "nameTermExceptions": [
+    {"term": "bread", "dishes": ["pao-de-queijo"], "owner": "catalogue", "condition": "Delete when the dish leaves the catalogue or drops the alias.", "why": "Brazilian cheese bread is made with tapioca starch, not wheat; the alias names the shape, not a wheat bread."},
+    {"term": "milk", "dishes": ["dou-jiang", "kongguksu", "soy-milk-and-youtiao"], "owner": "catalogue", "condition": "Delete when synonyms.json gains a soy milk term, which then wins as the longer term.", "why": "Soy milk is a drink made from soybeans, not dairy."}
   ]
 }

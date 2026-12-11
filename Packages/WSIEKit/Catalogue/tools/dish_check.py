@@ -81,7 +81,7 @@ VOCAB_SHAPES = {
         "ingredientRules": [{"id": str, "why": str, "classes": [str, ...],
                              "census": {"classes": [str], "words": [str, ...]},
                              "ingredients": [str], "exempt": {str: str}}],
-        "cuisineIds": [{"id": str, "replaces": str, "cuisines": [str, ...], "why": str}],
+        "cuisineIds": [{"id": str, "replaces": str, "cuisines": [str, ...], "?cuisineOnly": bool, "why": str}],
         "accountingExceptions": [{"record": str, "classes": [str, ...], "dishes": [str, ...], "owner": str,
                                   "condition": str, "why": str}],
         "counterChoice": {"baseWords": {str: [str]},
@@ -92,7 +92,9 @@ VOCAB_SHAPES = {
                       "slotCounts": {str: [str, ...]}, "cuisinesPerSlot": int, "tierAFormats": int,
                       "exceptions": [{"slot": str, "preset": str, "floor": int, "owner": str, "condition": str, "why": str}]},
     "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str, ...], ...], "?exceptions": [str]}],
-                       "otherDishNames": [{"name": str, "means": str}, ...]},
+                       "otherDishNames": [{"name": str, "means": str}, ...],
+                       "nameTermExceptions": [{"term": str, "dishes": [str, ...], "owner": str, "condition": str,
+                                               "why": str}]},
     "synonyms.json": {"version": int, "wrappers": {"prefixes": [str, ...], "suffixes": [str, ...]},
                       "separators": [str, ...],
                       "synonyms": [{"term": str, "ingredients": [str], "classes": [str], "?preset": str}, ...]},
@@ -186,6 +188,8 @@ EQUIPMENT_IDS = {q["id"] for q in EQUIPMENT}
 ING_RULES = VOCAB["hidden-ingredients.json"]["ingredientRules"]
 COUNTER = VOCAB["hidden-ingredients.json"]["counterChoice"]
 CUISINE_IDS = VOCAB["hidden-ingredients.json"]["cuisineIds"]
+# id -> its cuisines, for a cuisineIds entry marked cuisineOnly: a dish of no other cuisine is asked about it
+CUISINE_ONLY = {x["id"]: set(x["cuisines"]) for x in CUISINE_IDS if x.get("cuisineOnly")}
 # (dish id, ingredient id) -> the exception that lets that dish leave the ingredient's classes uncovered in a hidden-rule
 # group: a twin stock or a coarse record, held until the record is split or folded (README "hidden-ingredients.json")
 ACC_EX = {(dish, x["record"]): x for x in VOCAB["hidden-ingredients.json"]["accountingExceptions"] for dish in x["dishes"]}
@@ -329,6 +333,23 @@ def hits(text, word, exceptions=()):
     t = norm(text)
     ex = [sp for e in exceptions for sp in spans(t, e)]
     return any(not any(x <= a and b <= y for x, y in ex) for a, b in spans(t, word))
+
+
+def _name_term(x):
+    """What a synonyms.json term in a dish name promises: every class all its ingredients carry, and one of the
+    entry's own classes (meat: meat or poultry; nuts: peanut or tree nut), unless the first already gives one."""
+    each = [set(INGS[i]["classes"]) for i in x["ingredients"] if i in INGS]
+    every = set.intersection(*each) if each else set()
+    return every, set() if every & set(x["classes"]) else set(x["classes"])
+
+
+# obvious facts (owner direction 2026-12-11): NAME_TERMS holds each synonyms.json term that promises a class;
+# LONGER_TERMS, the terms that hold it, which win in a name ("cow milk" is not "cow")
+NAME_TERMS = {t: v for t, v in ((x["term"], _name_term(x)) for x in VOCAB["synonyms.json"]["synonyms"]) if any(v)}
+LONGER_TERMS = {t: [u["term"] for u in VOCAB["synonyms.json"]["synonyms"] if u["term"] != t and hits(u["term"], t)]
+                for t in NAME_TERMS}
+NAME_TERM_EX = {(dish, x["term"]): x for x in VOCAB["sentinels.json"]["nameTermExceptions"] for dish in x["dishes"]}
+
 
 # ---------------------------------------------------------------- derived statuses
 
@@ -902,6 +923,32 @@ def check_dish(d, cuisine, ship, err, ledger):
                 if not set(g) & have:
                     err(f"sentinel:{s['word']}", f"{found[0]} says {s['word']!r}; ingredients must give {' or '.join(g)}")
 
+    # obvious facts (owner direction 2026-12-11; README "What the catalogue promises"), checked apart from the preset
+    # rules so a preset or status change cannot loosen them. A dish whose ingredients give meat, poultry, fish or
+    # shellfish never passes or claims vegetarian or vegan; when its protein is one of them, no ask-without passes it
+    # either, since the protein is the dish. A name or alias that says a synonyms.json term carries what the term
+    # promises (NAME_TERMS) as contains, adaptable or mayContain, unless sentinels.json nameTermExceptions declares the miss.
+    prs = d.get("proteins") if str_list(d.get("proteins")) else []
+    flesh = sorted(have & NAMED_ONLY)
+    flesh_proteins = sorted(set(prs) & FLESH)
+    for p in ("vegetarian", "vegan") if flesh or flesh_proteins else ():
+        if p in cl or passes(PRESETS[p], st_full) or (flesh_proteins and ask_without(clean, p) is not None):
+            err("obvious-flesh", f"the dish has {', '.join(flesh + flesh_proteins)}, so it never passes {p}")
+    carried = {c for c, x in st_full.items() if x in ("contains", "adaptable", "mayContain")}
+    name_texts = [(w, x) for w, x in texts if w != "blurb"]
+    used_nt = set()
+    for t, (every, one_of) in NAME_TERMS.items():
+        found = [w for w, x in name_texts if hits(x, t, LONGER_TERMS[t])]
+        miss = sorted(every - carried) + ([" or ".join(sorted(one_of))] if one_of and not one_of & carried else [])
+        if found and miss and (d.get("id"), t) in NAME_TERM_EX:
+            used_nt.add(t)
+        elif found and miss:
+            err("name-term", f"{found[0]} says {t!r}, so the dish carries {', '.join(miss)} (contains, adaptable or "
+                "mayContain); list the ingredient, or declare the miss in sentinels.json nameTermExceptions")
+    for t in sorted(t for dish, t in NAME_TERM_EX if dish == d.get("id") and t not in used_nt):
+        err("name-term-exception", f"sentinels.json nameTermExceptions holds {t!r} for this dish, which no name or "
+            "alias needs now; drop it")
+
     # hidden-ingredient rules. A group passes when the dish lists one of its ids, or when each id is accounted for:
     # named in sometimes, or in absentChecked, or every class the id contains or may contain (its classes and its own
     # mayContain) is a contains or mayContain status of the dish, from any source (fixed ingredients, sometimes, the
@@ -912,10 +959,12 @@ def check_dish(d, cuisine, ship, err, ledger):
     # other ids must still be accounted for. A leave_off item is added at plating, and a rule asks about what is
     # cooked in, so an item an atPlating ask removes (leave_off) answers no rule, listed or in sometimes. A dish lists
     # its own side record (SIDE_OF: refried-beans lists refried_beans), since that record is the dish on another plate.
+    # A cuisineOnly id (hidden-ingredients.json cuisineIds) is accounted for in a dish of none of its cuisines: no
+    # other kitchen buys that product, so the rule does not ask about it there.
     # accountingExceptions (hidden-ingredients.json) holds dishes allowed past named classes of one record, while a
     # twin stock, a coarse record or a pending review ruling is settled. An exception is in use when it is what accounts
     # for the id in a group that is not listed; it stays in use while the group fails for another id. An unused one fails.
-    names = [x for w, x in texts if w != "blurb"]
+    names = [x for _, x in name_texts]
     listed = set(ings) - plated
     if isinstance(d.get("id"), str):
         listed |= set(SIDE_OF.get(d["id"], []))
@@ -924,6 +973,8 @@ def check_dish(d, cuisine, ship, err, ledger):
 
     def accounted(i, absent_ok):
         if (absent_ok and i in ab) or (i in so and i not in plated):
+            return True
+        if i in CUISINE_ONLY and not CUISINE_ONLY[i] & set(cu_list):
             return True
         k = set(INGS.get(i, {}).get("classes", [])) | set(INGS.get(i, {}).get("mayContain", []))
         if not k:
@@ -957,6 +1008,9 @@ def check_dish(d, cuisine, ship, err, ledger):
     for x in CUISINE_IDS:
         if set(x["cuisines"]) & set(cu_list) and x["replaces"] in ings + so:
             err("cuisine-id", f"{x['replaces']} in a {'/'.join(x['cuisines'])} dish: use {x['id']} ({x['why']})")
+        elif x.get("cuisineOnly") and not set(x["cuisines"]) & set(cu_list) and x["id"] in ings + so + ab:
+            err("cuisine-id", f"{x['id']} is a {'/'.join(x['cuisines'])} kitchen's product (cuisineOnly): a dish of "
+                f"another cuisine names {x['replaces']} or nothing")
 
     # equipment rules (hidden-ingredients.json equipmentRules). A dish states the shared equipment it is cooked on in
     # equipment, or inherits it from an ingredient's equipment fact (bara -> fryer). It carries every class the rule
@@ -1258,7 +1312,8 @@ def want_of(note):
 LEDGER_SHAPES = {
     "findings.json": {
         "version": int,
-        "rejectionReasons": [{"id": str, "means": str, "?classes": [(str, None), ...], "?needs": [str, ...]}, ...],
+        "rejectionReasons": [{"id": str, "means": str, "?classes": [(str, None), ...], "?needs": [str, ...],
+                              "?dietOnly": bool}, ...],
         "reviews": [{"id": str, "kind": str, "date": str, "by": str, "dishes": [{"dish": str, "fingerprint": (str, None)}],
                      "note": str}],
         "findings": [{"id": str, "dish": str, "class": (str, None), "source": str, "status": str, "note": str,
@@ -1341,6 +1396,9 @@ def check_ledger(led, folder, known, clean, emit):
             err(fpath, r["id"], "review-ledger", "classes lists class ids, or null for a finding on no class")
         if set(r.get("needs", [])) - set(FINDING_NOTES):
             err(fpath, r["id"], "review-ledger", f"needs lists finding fields among {', '.join(FINDING_NOTES)}")
+        if r.get("dietOnly") and ("classes" not in r or set(r["classes"]) & allergy_classes()):
+            err(fpath, r["id"], "review-ledger", "a dietOnly reason lists its classes, none of them a class an allergy "
+                "preset excludes: an allergen is never closed as kitchen practice")
     sources = set(led["reviews"]) | set(led["runs"])
     for f in led["findings"]:
         who, st, pin = f["id"], f["status"], f.get("pin")
@@ -1873,8 +1931,9 @@ def demote_stale(folder=DISHES, reviews=REVIEWS, emit=print):
 
 # ---------------------------------------------------------------- self-test
 
-# the soup_stock rule's ids; empty (and the soup fixtures fail) if the rule is gone
-SOUP_IDS = [i for r in RULES if r["id"] == "soup_stock" for g in r["require"] for i in g]
+# the soup_stock ids an American soup is asked about (every id but the cuisineOnly ones); empty, and the soup
+# fixtures fail, if the rule is gone
+SOUP_IDS = [i for r in RULES if r["id"] == "soup_stock" for g in r["require"] for i in g if i not in CUISINE_ONLY]
 GOOD = {
     "id": "veggie-test-bowl", "name": "Veggie test bowl", "aliases": ["test bowl"], "cuisines": ["american"],
     "course": "main", "format": "bowl",
@@ -2111,7 +2170,7 @@ BAD = [
     # a noAbsentCheck rule: checking every id absent does not pass it
     ("hidden:gazpacho", _many(_set(["aliases"], ["gazpacho"]), _set(["absentChecked"], ["baguette", "white_bread"]))),
     ("hidden:pho", _many(_set(["aliases"], ["veggie pho"]), _set(["absentChecked"], [
-        "beef_bone_broth", "chicken_stock", "asian_chicken_stock", "chinese_house_stock", "fish_sauce"]))),
+        "beef_bone_broth", "chicken_stock", "asian_chicken_stock", "fish_sauce"]))),
     ("hidden:bingsu_injeolmi", _set(["aliases"], ["patbingsu"])),
     ("hidden:chicken_fried_sawmill", _many(_set(["aliases"], ["chicken fried steak"]),
                                            lambda d: d["ingredients"].append("cream_gravy"))),
@@ -2127,6 +2186,20 @@ BAD = [
                                 _set(["sometimes"], SOUP_IDS[:1]))),
     # a dish lists its own side record only under its own id: this refried bean bowl is not the refried-beans dish
     ("hidden:refried_beans", _many(*REFRIED_TWIN[1:])),
+    # a cuisineOnly id is asked about in its own cuisine (a Chinese soup checks the house stock too) ...
+    ("hidden:soup_stock", _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]),
+                                _set(["cuisines"], ["american", "chinese"]),
+                                _set(["absentChecked"], SOUP_IDS))),
+    # ... and names it nowhere else
+    ("cuisine-id", _set(["absentChecked"], sorted(CUISINE_ONLY)[:1])),
+    # obvious facts: a meat ingredient under a vegetarian claim; a meat protein whose ask-without would pass the dish;
+    # a name term without its class
+    ("obvious-flesh", _set(["ingredients"], GOOD["ingredients"] + ["chicken"])),
+    ("obvious-flesh", _many(_set(["name"], "Chicken test bowl"), _set(["proteins"], ["chicken"]),
+                            _set(["ingredients"], GOOD["ingredients"] + ["chicken"]),
+                            _set(["claims"], [c for c in GOOD["claims"] if c not in ("vegetarian", "kosher")]),
+                            _set(["adaptable"], [{"remove": ["chicken"], "ask": "leave_off", "note": "no chicken"}]))),
+    ("name-term", _set(["aliases"], ["peanut bowl"])),
     # an ingredient match, not the name: whole beans on a Mexican plate need bouillon
     ("hidden:latin_bouillon_ingredients", _many(_set(["cuisines"], ["mexican"]),
                                                 _set(["ingredients"], ["corn_tortilla", "pinto_bean", "avocado"]))),
@@ -2158,7 +2231,7 @@ BAD = [
     # hidden-rule accounting is per id, over the id's classes and its own mayContain: chicken covers chicken stock's
     # poultry but not the gluten and soy its commercial bases may carry
     ("hidden:avgolemono", _many(_set(["name"], "Avgolemono test bowl"), _set(["ingredients"], GOOD["ingredients"] + ["egg", "chicken"]),
-                                _set(["absentChecked"], ["asian_chicken_stock", "chinese_house_stock"]))),
+                                _set(["absentChecked"], ["asian_chicken_stock"]))),
     # an item an atPlating ask removes (leave_off) is added at plating, so it answers no rule, listed or in sometimes
     ("hidden:caesar", _many(_set(["aliases"], ["caesar bowl"]), _set(["ingredients"], GOOD["ingredients"] + ["caesar_dressing"]),
                             _set(["adaptable"], [{"remove": ["caesar_dressing"], "ask": "leave_off", "note": "On the side."}]))),
@@ -2357,11 +2430,20 @@ BAD += [(f"equipment:{BY_CUISINE['id']}", _many(_set(["cuisines"], [next(iter(BY
 # and soy, cheddar dairy) and the stock's twins are checked absent
 GOOD_EXTRA["stock_covered"] = _many(_set(["name"], "Avgolemono test bowl"),
                                     _set(["ingredients"], GOOD["ingredients"] + ["egg", "chicken", "soy_sauce"]),
-                                    _set(["absentChecked"], ["asian_chicken_stock", "chinese_house_stock"]))
+                                    _set(["absentChecked"], ["asian_chicken_stock"]))
 # fattoush's accounting exception carries pita's soy; the dish covers pita's gluten and sesame itself
 GOOD_EXTRA["acc_exception"] = FATTOUSH
 # the refried-beans dish lists its own side record (SIDE_OF), which answers the refried_beans rule
 GOOD_EXTRA["own_side_record"] = _many(*REFRIED_TWIN)
+# a longer synonyms.json term wins in a name: "cow milk" asks for dairy (the cheddar), not for beef
+GOOD_EXTRA["longer_term"] = _set(["aliases"], ["cow milk bowl"])
+# a term's own classes are any-of: "nuts" passes with peanut alone
+GOOD_EXTRA["term_any_of"] = _many(_set(["aliases"], ["nuts bowl"]), _set(["ingredients"], GOOD["ingredients"] + ["peanut"]),
+                                  _set(["claims"], [c for c in GOOD["claims"] if c != "nut_free"]))
+# a cuisineOnly id is not asked about in a dish of another cuisine: an American soup checks only the stocks its
+# kitchen could buy
+GOOD_EXTRA["cuisine_only_elsewhere"] = _many(_set(["format"], "soup"), _set(["textures"], ["soupy"]),
+                                             _set(["absentChecked"], SOUP_IDS))
 # a twin side in sometimes, with the US menu read that shows it on the plate
 GOOD_EXTRA["side_source"] = _many(_set(["name"], "Bean test bowl"), _set(["sometimes"], ["cornbread"]),
                                   _set(["sources"], [{"kind": "us_menu", "for": ["cornbread"], "source": ONE_SOURCE[0]}]))
@@ -2544,6 +2626,25 @@ def accounting_exception_errors(xs, dish_ids=None):
             out.append(f"accounting exception {r}: needs an owner, a removal condition and a why")
     if len({x["record"] for x in xs}) != len(xs):
         out.append("accountingExceptions: a record has two entries")
+    return out
+
+
+def name_term_exception_errors(xs, dish_ids=None):
+    """nameTermExceptions: a term that promises a class, each dish once, an owner, a removal condition and a why, and,
+    when dish_ids is given (the allocation), dishes that exist."""
+    out = []
+    for x in xs:
+        t = x["term"]
+        if t not in NAME_TERMS:
+            out.append(f"name-term exception {t!r}: not a synonyms.json term that promises a class")
+        if not x["dishes"] or len(set(x["dishes"])) != len(x["dishes"]):
+            out.append(f"name-term exception {t!r}: dishes must be a non-empty list without repeats")
+        elif dish_ids is not None and set(x["dishes"]) - dish_ids:
+            out.append(f"name-term exception {t!r}: {', '.join(sorted(set(x['dishes']) - dish_ids))} is not a dish")
+        if not (x["owner"].strip() and x["condition"].strip() and x["why"].strip()):
+            out.append(f"name-term exception {t!r}: needs an owner, a removal condition and a why")
+    if len({x["term"] for x in xs}) != len(xs):
+        out.append("nameTermExceptions: a term has two entries")
     return out
 
 
@@ -3176,9 +3277,14 @@ def review_test():
         files[1]["runs"][0]["prompt"] = sha
         return files
 
-    def cert_reason(*findings, classes=(None, "alcohol")):  # a reason "cert" that closes findings on classes only
+    def cert_reason(*findings, classes=(None, "alcohol"), diet_only=False):  # a reason "cert" closing classes only
         files = ledger_files(fp, findings=findings)
-        files[0]["rejectionReasons"].append({"id": "cert", "means": "t", "classes": list(classes)})
+        r = {"id": "cert", "means": "t"}
+        if classes is not None:
+            r["classes"] = list(classes)
+        if diet_only:
+            r["dietOnly"] = True
+        files[0]["rejectionReasons"].append(r)
         return files
 
     def searched_reason(*findings, needs=("searched",)):  # a reason "unsourced" that needs the fields in needs
@@ -3257,6 +3363,10 @@ def review_test():
         ([], approved, cert_reason(finding("closed", reason="cert", **{"class": None}))),
         (["review-ledger"], GOOD, cert_reason(finding("closed", reason="cert"))),
         (["review-ledger"], GOOD, cert_reason(classes=["no_such_class"])),
+        # a dietOnly reason (restaurant_dependent) never closes an allergen: its classes leave out every allergy class
+        ([], approved, cert_reason(classes=[None, "pork"], diet_only=True)),
+        (["review-ledger"], GOOD, cert_reason(classes=[None, "pork", "dairy"], diet_only=True)),
+        (["review-ledger"], GOOD, cert_reason(classes=None, diet_only=True)),
         # a reason that needs searched closes a finding only with the list of what was searched (no_us_evidence)
         ([], approved, searched_reason(finding("closed", reason="unsourced", searched=["a US menu"]))),
         (["review-ledger"], GOOD, searched_reason(finding("closed", reason="unsourced"))),
@@ -3825,6 +3935,26 @@ def self_test():
         r = run_one(d)
         if want not in r:
             failures.append(f"BAD {want}: got {r}")
+    # obvious-flesh holds even when a preset stops excluding the flesh it names
+    keep = PRESETS["vegetarian"]["excludes"]
+    PRESETS["vegetarian"]["excludes"] = [c for c in keep if c != "poultry"]
+    try:
+        d = copy.deepcopy(GOOD)
+        d["ingredients"].append("chicken")
+        d["claims"] = [c for c in GOOD["claims"] if c not in ("vegetarian", "kosher")]
+        if "obvious-flesh" not in run_one(d):
+            failures.append("obvious-flesh: a preset change let a chicken dish pass vegetarian")
+    finally:
+        PRESETS["vegetarian"]["excludes"] = keep
+    # a declared miss silences name-term for its dish, and a declaration no name needs fails
+    NAME_TERM_EX[(GOOD["id"], "peanut")] = {"term": "peanut"}
+    try:
+        d = copy.deepcopy(GOOD)
+        d["aliases"] = ["peanut bowl"]
+        if "name-term" in run_one(d) or "name-term-exception" not in run_one(copy.deepcopy(GOOD)):
+            failures.append("nameTermExceptions: a declared miss still fails, or an unused one passes")
+    finally:
+        del NAME_TERM_EX[(GOOD["id"], "peanut")]
     # lint_dish gives the dish path's errors for every fixture that keeps every field (lint_dish fills a missing one),
     # less review (lint_dish always checks a draft) and the file's-cuisine check (it takes the row's first cuisine as
     # the file's); a diet-only row needs nothing else
@@ -3991,7 +4121,8 @@ def main(argv):
            + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
            + question_errors(VOCAB["questions.json"]) + counter_errors(COUNTER) + cuisine_id_errors(CUISINE_IDS)
            + accounting_exception_errors(VOCAB["hidden-ingredients.json"]["accountingExceptions"], planned)
-           + other_dish_name_errors(OTHER_DISH_LIST) + sentinel_errors(SENTINELS))
+           + other_dish_name_errors(OTHER_DISH_LIST) + sentinel_errors(SENTINELS)
+           + name_term_exception_errors(VOCAB["sentinels.json"]["nameTermExceptions"], planned))
     if "--no-spec" not in argv:
         if not os.path.exists(SPEC):
             bad.append(f"engine-spec.md: not found at {os.path.normpath(SPEC)}; pass --no-spec only for a copied catalogue")

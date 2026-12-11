@@ -2137,10 +2137,8 @@
     "soy",
     "poultry",
     "pork",
-    "dairy",
     "meat",
-    "beef",
-    "animal_product"
+    "beef"
    ],
    "equipment": [],
    "adaptable": [],
@@ -2150,7 +2148,6 @@
    ],
    "claims": [
     "vegetarian",
-    "vegan",
     "sesame_free",
     "halal",
     "kosher"

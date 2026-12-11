@@ -29,8 +29,11 @@ only an approved dish may show a class as absent.
     general worry, not a practice found in US kitchens. A finding about what a product sold to US kitchens may contain
     is adopted as a may-contain instead, never closed this way. A reason may list in `needs` the finding fields it
     requires; `no_us_evidence` needs `searched`, the list of sources looked at (a chain's allergen guide, a search of
-    US menus), so a later reviewer can repeat or widen the search. A new reason is a new entry here, with the lead's
-    say. The checker fails a `reason` on a finding that is not closed, that names no entry, or whose class the
+    US menus), so a later reviewer can repeat or widen the search. A fifth, `restaurant_dependent`, closes a finding
+    whose reason is kitchen practice that only changes a diet claim (lard in a tortilla, bacon fat in grits, bouillon
+    in a dressing): by owner direction (2026-12-11) that never blocks a diet claim, and the standing line covers it.
+    It carries `"dietOnly": true`; the checker fails a dietOnly reason whose `classes` are missing or name a class an
+    allergy preset excludes, so an allergen a practice brings is never closed this way. A new reason is a new entry here, with the lead's say. The checker fails a `reason` on a finding that is not closed, that names no entry, or whose class the
     reason's `classes` leaves out; it fails a needed field that is missing, blank or repeated, and the field on a
     finding whose reason does not need it. A rejection leaves the record below what the finding asked for: when the
     note starts `Wants <status>: ` and the dish's status for the class reaches that status, the checker fails

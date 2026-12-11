@@ -1886,7 +1886,6 @@
    "adaptable": [],
    "absentChecked": [
     "asian_chicken_stock",
-    "chinese_house_stock",
     "chicken_stock",
     "chicken"
    ],
@@ -1979,7 +1978,6 @@
     "beef_bone_broth",
     "pork_bone_broth",
     "pork_stock",
-    "vietnamese_pork_stock",
     "fish_stock",
     "seafood_stock",
     "shellfish_stock",
@@ -1991,8 +1989,7 @@
     "tomato_bouillon",
     "dashi_scratch",
     "clam_juice",
-    "asian_chicken_stock",
-    "chinese_house_stock"
+    "asian_chicken_stock"
    ],
    "claims": [
     "vegetarian",
@@ -2178,7 +2175,6 @@
    "adaptable": [],
    "absentChecked": [
     "asian_chicken_stock",
-    "chinese_house_stock",
     "chicken_stock",
     "chicken"
    ],

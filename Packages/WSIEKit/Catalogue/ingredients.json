@@ -840,9 +840,9 @@
       "name": "French fries",
       "classes": [],
       "equipment": ["fryer"],
-      "mayContain": ["gluten", "peanut"],
+      "mayContain": ["gluten", "dairy", "peanut", "animal_product"],
       "dish": {"id": "french-fries"},
-      "notes": "Some restaurant fries are coated with wheat batter (McCain SureCrisp Max; McDonald's US fries list wheat), while the big clear-coat lines use rice flour and starch (Lamb Weston Stealth, Simplot Conquest), so gluten is a may-contain. Some chains fry in peanut oil (the dish lists it under sometimes). Beef flavor or tallow at some chains is kitchen practice, not the dish: the dish checks both absent and the standing line covers it (owner direction 2026-12-11)."
+      "notes": "Some restaurant fries are coated with wheat batter (McCain SureCrisp Max; McDonald's US fries list wheat), while the big clear-coat lines use rice flour and starch (Lamb Weston Stealth, Simplot Conquest), so gluten is a may-contain. Some chains fry in peanut oil (the dish lists it under sometimes). Beef flavor or tallow at some chains is kitchen practice, not the dish: the dish checks both absent and the standing line covers it (owner direction 2026-12-11). The beef flavor is made with milk (McDonald's US fries list milk), and an allergen a practice brings stays, so dairy is a may-contain."
     },
     {"id": "fresh_pasta", "name": "Fresh pasta", "classes": ["gluten", "egg", "animal_product"], "notes": "Fresh pasta is made with egg."},
     {

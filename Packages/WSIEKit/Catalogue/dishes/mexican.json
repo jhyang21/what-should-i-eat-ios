@@ -2488,7 +2488,6 @@
     "tomato_bouillon",
     "chicken_stock",
     "asian_chicken_stock",
-    "chinese_house_stock",
     "lard"
    ],
    "claims": [
@@ -2582,7 +2581,6 @@
     "ham",
     "ham_hock",
     "chorizo",
-    "spanish_chorizo",
     "pork",
     "salt_pork",
     "linguica"

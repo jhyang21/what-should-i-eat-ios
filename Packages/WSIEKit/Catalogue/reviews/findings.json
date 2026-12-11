@@ -24,6 +24,22 @@
    "needs": [
     "searched"
    ]
+  },
+  {
+   "id": "restaurant_dependent",
+   "means": "The judge's reason is kitchen practice that only changes a diet claim: which fat or stock one kitchen uses and another does not (lard in a tortilla or a fryer, bacon fat in grits, bouillon in rice or a dressing). By owner direction (2026-12-11) such practice never blocks a diet claim; the dish checks it absent by judgment and the standing line \"typical recipe; confirm with the restaurant\" covers it. It closes only findings on no class or on a diet class; an allergen the practice brings (gluten or dairy in a chain's beef flavor) stays in the record.",
+   "classes": [
+    null,
+    "meat",
+    "poultry",
+    "pork",
+    "beef",
+    "animal_product",
+    "blood",
+    "nonkosher_meat",
+    "other_animal"
+   ],
+   "dietOnly": true
   }
  ],
  "reviews": [
@@ -2696,8 +2712,9 @@
    "source": "p1",
    "status": "closed",
    "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
-   "resolution": "Fixed by hidden rule southern_lard (bacon_fat). Now mayContain.",
-   "commit": "73949c2"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): the frying or cooking fat is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: Fixed by hidden rule southern_lard (bacon_fat). Now mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0077",
@@ -2706,8 +2723,9 @@
    "source": "p1",
    "status": "closed",
    "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
-   "resolution": "Fixed by hidden rule southern_lard (bacon_fat). Now mayContain.",
-   "commit": "73949c2"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): the frying or cooking fat is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: Fixed by hidden rule southern_lard (bacon_fat). Now mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0078",
@@ -3529,8 +3547,9 @@
    "source": "p1",
    "status": "closed",
    "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
-   "resolution": "Fixed by hidden rule southern_lard (lard). Now mayContain.",
-   "commit": "73949c2"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): the frying or cooking fat is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: Fixed by hidden rule southern_lard (lard). Now mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0160",
@@ -3539,8 +3558,9 @@
    "source": "p1",
    "status": "closed",
    "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
-   "resolution": "Fixed by hidden rule southern_lard (lard). Now mayContain.",
-   "commit": "73949c2"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): the frying or cooking fat is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: Fixed by hidden rule southern_lard (lard). Now mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0161",
@@ -3942,8 +3962,9 @@
    "source": "p1",
    "status": "closed",
    "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
-   "resolution": "Fixed by hidden rule southern_lard (bacon_fat). Now mayContain.",
-   "commit": "73949c2"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): the frying or cooking fat is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: Fixed by hidden rule southern_lard (bacon_fat). Now mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0201",
@@ -4477,8 +4498,9 @@
    "source": "p1",
    "status": "closed",
    "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
-   "resolution": "Fixed by hidden rule latin_lard (lard). Now mayContain.",
-   "commit": "73949c2"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): the frying or cooking fat is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: Fixed by hidden rule latin_lard (lard). Now mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0254",
@@ -4487,8 +4509,9 @@
    "source": "p1",
    "status": "closed",
    "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
-   "resolution": "Fixed by hidden rule latin_lard (lard). Now mayContain.",
-   "commit": "73949c2"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): the frying or cooking fat is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: Fixed by hidden rule latin_lard (lard). Now mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0255",
@@ -5632,8 +5655,9 @@
    "source": "p1",
    "status": "closed",
    "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
-   "resolution": "One-off: lard in sometimes, the dish-specific recipe the judges named; no rule covers it. Now mayContain.",
-   "commit": "73949c2"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): the frying or cooking fat is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: One-off: lard in sometimes, the dish-specific recipe the judges named; no rule covers it. Now mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0368",
@@ -5642,8 +5666,9 @@
    "source": "p1",
    "status": "closed",
    "note": "Panel p1, tier 1: judges answered some_kitchens, some_kitchens; the catalogue says absent.",
-   "resolution": "One-off: lard in sometimes, the dish-specific recipe the judges named; no rule covers it. Now mayContain.",
-   "commit": "73949c2"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): the frying or cooking fat is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: One-off: lard in sometimes, the dish-specific recipe the judges named; no rule covers it. Now mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0369",
@@ -7167,8 +7192,9 @@
    "source": "a1-chinese",
    "status": "closed",
    "note": "Wants mayContain: Chinese cold-dish dressings are often seasoned with chicken bouillon powder or chicken essence; recipe sites show it in smashed cucumber sauces (sudachirecipes.com, recipetineats.com).",
-   "resolution": "Adopted (group E, rules for unnamed sauces, stocks and fats): poultry went from absent to mayContain; the finding asked for mayContain.",
-   "commit": "f7da45a"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): chicken bouillon is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: Adopted (group E, rules for unnamed sauces, stocks and fats): poultry went from absent to mayContain; the finding asked for mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0518",
@@ -7177,8 +7203,9 @@
    "source": "a1-chinese",
    "status": "closed",
    "note": "Wants mayContain: Chicken bouillon in the dressing is an animal product, so the dish cannot pass a vegan filter as fully absent.",
-   "resolution": "Adopted (group E, rules for unnamed sauces, stocks and fats): animal_product went from absent to mayContain; the finding asked for mayContain.",
-   "commit": "f7da45a"
+   "resolution": "Taken back in b3a1f4b (owner direction 2026-12-11): chicken bouillon is kitchen practice, so the dish checks it absent and the standing line covers it. Earlier: Adopted (group E, rules for unnamed sauces, stocks and fats): animal_product went from absent to mayContain; the finding asked for mayContain.",
+   "commit": "b3a1f4b",
+   "reason": "restaurant_dependent"
   },
   {
    "id": "F-0519",
