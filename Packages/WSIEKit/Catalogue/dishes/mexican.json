@@ -1489,11 +1489,12 @@
   },
   {
    "id": "loaded-nachos",
-   "name": "Loaded nachos",
+   "name": "Loaded beef nachos",
    "aliases": [
     "nachos",
     "beef nachos",
-    "nachos supreme"
+    "nachos supreme",
+    "loaded nachos"
    ],
    "cuisines": [
     "mexican"

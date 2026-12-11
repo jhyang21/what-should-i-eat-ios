@@ -3,10 +3,10 @@
  "dishes": [
   {
    "id": "pad-thai",
-   "name": "Pad thai",
+   "name": "Chicken pad thai",
    "aliases": [
     "phad thai",
-    "chicken pad thai"
+    "pad thai"
    ],
    "cuisines": [
     "thai"
@@ -91,11 +91,11 @@
   },
   {
    "id": "pad-see-ew",
-   "name": "Pad see ew",
+   "name": "Chicken pad see ew",
    "aliases": [
     "pad siew",
     "pad see eiw",
-    "chicken pad see ew"
+    "pad see ew"
    ],
    "cuisines": [
     "thai"
@@ -174,11 +174,12 @@
   },
   {
    "id": "drunken-noodles",
-   "name": "Drunken noodles (pad kee mao)",
+   "name": "Chicken drunken noodles (pad kee mao)",
    "aliases": [
     "pad kee mao",
     "pad kii mao",
-    "spicy basil noodles"
+    "spicy basil noodles",
+    "drunken noodles"
    ],
    "cuisines": [
     "thai"
@@ -260,11 +261,11 @@
   },
   {
    "id": "green-curry",
-   "name": "Green curry",
+   "name": "Chicken green curry",
    "aliases": [
     "gaeng keow wan",
     "thai green curry",
-    "chicken green curry"
+    "green curry"
    ],
    "cuisines": [
     "thai"
@@ -344,11 +345,11 @@
   },
   {
    "id": "red-curry",
-   "name": "Red curry",
+   "name": "Chicken red curry",
    "aliases": [
     "gaeng phet",
     "thai red curry",
-    "chicken red curry"
+    "red curry"
    ],
    "cuisines": [
     "thai"
@@ -427,10 +428,11 @@
   },
   {
    "id": "massaman-curry",
-   "name": "Massaman curry",
+   "name": "Beef massaman curry",
    "aliases": [
     "massaman beef",
-    "gaeng massaman"
+    "gaeng massaman",
+    "massaman curry"
    ],
    "cuisines": [
     "thai"
@@ -512,10 +514,11 @@
   },
   {
    "id": "panang-curry",
-   "name": "Panang curry",
+   "name": "Chicken panang curry",
    "aliases": [
     "penang curry",
-    "panang gai"
+    "panang gai",
+    "panang curry"
    ],
    "cuisines": [
     "thai"
@@ -674,11 +677,12 @@
   },
   {
    "id": "tom-yum-soup",
-   "name": "Tom yum soup",
+   "name": "Shrimp tom yum soup",
    "aliases": [
     "tom yum goong",
     "tom yam",
-    "shrimp tom yum"
+    "shrimp tom yum",
+    "tom yum soup"
    ],
    "cuisines": [
     "thai"
@@ -835,10 +839,11 @@
   },
   {
    "id": "thai-fried-rice",
-   "name": "Thai fried rice",
+   "name": "Thai fried rice with chicken",
    "aliases": [
     "khao pad",
-    "khao pad gai"
+    "khao pad gai",
+    "thai fried rice"
    ],
    "cuisines": [
     "thai"
@@ -918,10 +923,11 @@
   },
   {
    "id": "pineapple-fried-rice",
-   "name": "Pineapple fried rice",
+   "name": "Shrimp pineapple fried rice",
    "aliases": [
     "khao pad sapparot",
-    "thai pineapple fried rice"
+    "thai pineapple fried rice",
+    "pineapple fried rice"
    ],
    "cuisines": [
     "thai"
@@ -1087,11 +1093,11 @@
   },
   {
    "id": "larb",
-   "name": "Larb",
+   "name": "Chicken larb (larb gai)",
    "aliases": [
     "laab",
-    "larb gai",
-    "laap"
+    "laap",
+    "larb"
    ],
    "cuisines": [
     "thai"

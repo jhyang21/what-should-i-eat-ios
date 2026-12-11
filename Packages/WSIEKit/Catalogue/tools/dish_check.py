@@ -73,7 +73,11 @@ VOCAB_SHAPES = {
                             "shares": [str], "why": str}],
         "ingredientRules": [{"id": str, "why": str, "classes": [str, ...],
                              "census": {"classes": [str], "words": [str, ...]},
-                             "ingredients": [str], "exempt": {str: str}}]},
+                             "ingredients": [str], "exempt": {str: str}}],
+        "counterChoice": {"baseWords": {str: [str]},
+                          "rules": [{"id": str, "why": str, "offers": [str, ...],
+                                     "match": {"?cuisines": [str], "nameKeywords": [str, ...], "?exceptions": [str]}},
+                                    ...]}},
     "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str, ...], ...], "?exceptions": [str]}]},
     "synonyms.json": {"version": int, "wrappers": {"prefixes": [str, ...], "suffixes": [str, ...]},
                       "separators": [str, ...],
@@ -164,6 +168,7 @@ RULES = VOCAB["hidden-ingredients.json"]["rules"]
 EQUIPMENT = VOCAB["hidden-ingredients.json"]["equipmentRules"]
 EQUIPMENT_IDS = {q["id"] for q in EQUIPMENT}
 ING_RULES = VOCAB["hidden-ingredients.json"]["ingredientRules"]
+COUNTER = VOCAB["hidden-ingredients.json"]["counterChoice"]
 BASE_IDS = sorted(i for i, x in INGS.items() if x.get("base"))
 SENTINELS = VOCAB["sentinels.json"]["sentinels"]
 QUESTIONS = VOCAB["questions.json"]["questions"]
@@ -243,8 +248,10 @@ def entry_fold(x):
 
 
 def peel(text, wrappers):
-    """One peel (README step 2): the longest prefix the text starts with, followed by a space; else the longest suffix
-    it ends with, preceded by a space unless the suffix starts with '-'. The rest, trimmed, or None when none fits."""
+    """One wrapper peel, as the lints model it: the longest prefix the text starts with, followed by a space; else the
+    longest suffix it ends with, preceded by a space unless the suffix starts with '-'. The rest, trimmed, or None.
+    docs/engine-spec.md ("Custom free-text entries") is the only text of the lookup rule; the lints use this to keep
+    a stored term from peeling into a term that maps differently."""
     for p in sorted(wrappers["prefixes"], key=len, reverse=True):
         if text.startswith(p + " "):
             return entry_trim(text[len(p) + 1:])
@@ -255,31 +262,12 @@ def peel(text, wrappers):
     return None
 
 
-def split_pattern(separators):
-    """A separator matches with ASCII case ignored; a space in it matches a White_Space run."""
-    ws = "[" + "".join(re.escape(c) for c in sorted(WHITE_SPACE)) + "]+"
-    alt = ("".join(ws if c == " " else f"[{c}{c.upper()}]" if c.isalpha() else re.escape(c) for c in s)
-           for s in sorted(separators, key=len, reverse=True))
-    return re.compile("|".join(alt))
-
-
-def resolve_entry(typed, syn_file):
-    """README steps 1, 2 and 2a: each part of a typed entry with the term it hits, or None for a miss. The whole entry
-    is one part; on a miss, the parts between separators that fold to something other than a lone wrapper, or the
-    whole entry when no such part is left."""
-    terms, wrappers = {s["term"] for s in syn_file["synonyms"]}, syn_file["wrappers"]
-
-    def lookup(text):
-        while text and text not in terms:
-            text = peel(text, wrappers)
-        return text or None
-
-    whole = entry_fold(typed)
-    if lookup(whole):
-        return [(whole, lookup(whole))]
-    lone = {entry_fold(w) for ws in wrappers.values() for w in ws}
-    parts = [f for f in map(entry_fold, split_pattern(syn_file["separators"]).split(typed)) if f and f not in lone]
-    return [(p, lookup(p)) for p in parts] if parts else [(whole, None)]
+def peel_to_term(text, terms, wrappers):
+    """The term a stored term peels to, peeling until a lookup hits, or None."""
+    rest = peel(text, wrappers)
+    while rest and rest not in terms:
+        rest = peel(rest, wrappers)
+    return rest or None
 
 
 @functools.cache
@@ -407,6 +395,20 @@ def equipment_matches(q, names, ings):
         hits(n, k, q.get("exceptions", [])) for n in names for k in q.get("nameKeywords", []))
 
 
+def base_words(proteins, counter=None):
+    """Words that name a dish's base protein (counterChoice baseWords). A dish with meat, poultry, fish or shellfish
+    names one of those; any other dish names one of its proteins or a 'none' word (vegetable)."""
+    keys = set(proteins) & FLESH or set(proteins) | {"none"}
+    return sorted({w for k in keys for w in (counter or COUNTER)["baseWords"].get(k, [])})
+
+
+def counter_matches(r, name, cuisines):
+    """A counterChoice rule matches on the dish name alone (the words the diner reads and orders by)."""
+    m = r["match"]
+    return (not ("cuisines" in m and not set(m["cuisines"]) & set(cuisines))
+            and any(hits(name, k, m.get("exceptions", [])) for k in m["nameKeywords"]))
+
+
 def strings(x):
     return [v for v in x if isinstance(v, str)] if isinstance(x, list) else []
 
@@ -441,6 +443,7 @@ DIET_WORDS = [("vegan", "vegan"), ("plant based", "vegan"), ("vegetarian", "vege
 PROTEIN_CLASS = {"beef": "beef", "pork": "pork", "chicken": "poultry", "duck": "poultry", "turkey": "poultry",
                  "lamb": "meat", "goat": "meat", "other_meat": "meat", "fish": "fish", "shellfish": "shellfish", "egg": "egg",
                  "cheese": "dairy", "tofu": "soy"}
+FLESH = {p for p, c in PROTEIN_CLASS.items() if c in NAMED_ONLY}  # proteins a no-meat or no-fish filter turns on
 
 
 def is_num(x):
@@ -780,6 +783,21 @@ def check_dish(d, cuisine, ship, err, ledger):
         c = PROTEIN_CLASS.get(p)
         if c and c not in have:
             err("proteins", f"protein {p!r} but no ingredient gives {c}")
+
+    # counter choice (hidden-ingredients.json counterChoice): where the counter asks which protein, a record that
+    # passes a filter some offered protein would fail says its own protein in the name, so the diner orders the plate
+    # the filter judged; a record with no meat or fish also says it in the search term, so Yelp finds a place that
+    # makes that version (README "Base order")
+    term = srch["term"] if isinstance(srch, dict) and isinstance(srch.get("term"), str) else ""
+    for r in COUNTER["rules"]:
+        open_ = [p for p in r["offers"] if st_full[PROTEIN_CLASS[p]] not in ("contains", "mayContain")]
+        if not open_ or not counter_matches(r, name, cu_list):
+            continue
+        words = base_words(pr)
+        for where, x in [("name", name)] + ([] if set(pr) & FLESH else [("search.term", term)]):
+            if not any(hits(x, w) for w in words):
+                err(f"counter-choice:{r['id']}", f"{where} must say this record's protein ({', '.join(words) or 'none'}); "
+                    f"the counter also offers {', '.join(open_)} ({r['why']})")
 
     # sanity
     temp = at.get("temp") if isinstance(at, dict) else None
@@ -1692,7 +1710,16 @@ BAD = [
 BAD += [(f"equipment:{q['id']}", _set(["name"], f"{q['nameKeywords'][0].capitalize()} test bowl"))
         for q in EQUIPMENT if q.get("nameKeywords")]
 # named fixtures that must pass; claims are filled in from eligibility
+# every counter-choice rule fires on its first keyword when the name does not say the protein
+BAD += [(f"counter-choice:{r['id']}", _many(_set(["name"], f"{r['match']['nameKeywords'][0].capitalize()} test bowl"),
+                                            _set(["cuisines"], r["match"].get("cuisines", ["american"])[:1])))
+        for r in COUNTER["rules"]]
 GOOD_EXTRA = {
+    # a counter-choice name that says the protein: a meat record needs it in the name, a vegetable record in the term too
+    "counter_meat": _many(_set(["name"], "Chicken nachos test bowl"), _set(["proteins"], ["chicken", "legumes"]),
+                          _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "olive_oil", "lime", "cheddar",
+                                                 "chicken"])),
+    "counter_vegetable": _many(_set(["name"], "Vegetable nachos test bowl"), _set(["search", "term"], "vegetable nachos")),
     # frog legs fail every preset that excludes other_animal, halal and kosher included
     "frog_legs": _many(_set(["name"], "Bean test bowl"), _set(["ingredients"], ["brown_rice", "black_bean", "frog_legs"]),
                        _set(["proteins"], ["legumes"])),
@@ -1794,6 +1821,33 @@ def census_hit(i, words):
     return bool(set(words) & (set(i["id"].split("_")) | set(norm(i.get("name", "")).split())))
 
 
+def counter_errors(cc):
+    """counterChoice: base words keyed by known proteins, stored as the matcher reads them and never under two proteins;
+    each rule offers meat, poultry, fish or shellfish (the proteins a filter turns on) and names known cuisines."""
+    out, owner = [], {}
+    for k, ws in cc["baseWords"].items():
+        if k not in E["proteins"]:
+            out.append(f"counterChoice baseWords: unknown protein {k!r}")
+        for w in ws:
+            if not w or norm(w) != w:
+                out.append(f"counterChoice baseWords {k}: store {w!r} as {norm(w)!r}")
+            if owner.setdefault(w, k) != k:
+                out.append(f"counterChoice baseWords: {w!r} is under {owner[w]} and {k}")
+    seen = set()
+    for r in cc["rules"]:
+        if r["id"] in seen:
+            out.append(f"counterChoice rule {r['id']}: listed twice")
+        seen.add(r["id"])
+        if not r["offers"] or set(r["offers"]) - FLESH:
+            out.append(f"counterChoice rule {r['id']}: offers must list meat, poultry, fish or shellfish proteins")
+        if set(r["match"].get("cuisines", [])) - set(CUISINES):
+            out.append(f"counterChoice rule {r['id']}: unknown cuisine")
+        for k in r["match"]["nameKeywords"] + r["match"].get("exceptions", []):
+            if norm(k) != k:
+                out.append(f"counterChoice rule {r['id']}: store {k!r} as {norm(k)!r}")
+    return out
+
+
 def vocab_errors(ings, rules, equipment, ing_rules=()):
     out = []
     for i in ings.values():
@@ -1873,8 +1927,8 @@ NEEDED_ATTRS = {"temp": 0, "price": 3}  # attribute -> the highest value the che
 
 
 def entry_rule_errors(syn_file, class_ids):
-    """Checks on the wrappers and separators that README steps 2 and 2a read. They keep the peel and split from ever
-    cutting into a term."""
+    """Checks on the wrappers and separators the custom-entry rule reads (docs/engine-spec.md). They keep the peel and
+    the split from ever cutting into a term or dropping one."""
     out, wrappers, seps = [], syn_file["wrappers"], syn_file["separators"]
     terms = {s["term"] for s in syn_file["synonyms"]}
     for side, ws in sorted(wrappers.items()):
@@ -1898,15 +1952,25 @@ def entry_rule_errors(syn_file, class_ids):
                 if a != b and cut:
                     out.append(f"wrappers {side}: {a!r} overlaps {b!r}")
     by_term = {s["term"]: s for s in reversed(syn_file["synonyms"])}
+    def mapping(s):
+        return [sorted(s.get(k) or []) for k in ("ingredients", "classes")] + [s.get("preset")]
     for syn in syn_file["synonyms"]:
         t = syn["term"]
-        rest = peel(t, wrappers)
-        while rest and rest not in terms:
-            rest = peel(rest, wrappers)
-        other = by_term.get(rest) if rest else None
-        if other and any(sorted(syn.get(k) or []) != sorted(other.get(k) or []) for k in ("ingredients", "classes")) \
-                or other and syn.get("preset") != other.get("preset"):
+        rest = peel_to_term(t, terms, wrappers)
+        if rest and mapping(syn) != mapping(by_term[rest]):
             out.append(f"synonym {t!r}: peels to {rest!r} but maps differently; map both the same")
+        # a multi-word term that does not peel to another term also has its hyphen form ("tree nut", "tree-nut"),
+        # mapped the same; a term that peels reaches the hyphen form through the term it peels to
+        if " " in t and not rest:
+            h = t.replace(" ", "-")
+            if h not in by_term:
+                out.append(f"synonym {t!r}: add its hyphen form {h!r}, mapped the same")
+            elif mapping(syn) != mapping(by_term[h]):
+                out.append(f"synonym {h!r}: maps differently from {t!r}; map both the same")
+    # a term equal to a bare wrapper or separator word would be dropped as a list part and never looked up
+    bare = {w.lstrip("-") for ws in wrappers.values() for w in ws} | {s.strip() for s in seps}
+    for t in sorted(terms & bare):
+        out.append(f"synonym {t!r}: equals a bare wrapper or separator word; it would be dropped as a list part")
     if seps != sorted(seps):
         out.append("separators: sort the list by code point")
     if len(set(seps)) != len(seps):
@@ -2544,21 +2608,6 @@ def self_test():
                       ("(cow's milk)", "cow's milk"), ("+peanut$", "+peanut$"), ("- . -", "")):
         if entry_fold(raw) != want:
             failures.append(f"entry_fold({raw!r}): {entry_fold(raw)!r}, want {want!r}")
-    syn_file = VOCAB["synonyms.json"]
-    for raw, want in (("Peanut-Free", [("peanut-free", "peanut")]),
-                      ("no tree nut allergy", [("no tree nut allergy", "tree nut allergy")]),
-                      ("no peanut free", [("no peanut free", "peanut")]),
-                      ("Allergic to: \u200bgluten!", [("gluten", "gluten")]),
-                      ("allergy", [("allergy", None)]),
-                      ("shellfish\u3000AND\tsoy", [("shellfish", "shellfish"), ("soy", "soy")]),
-                      ("PEANUT, allergy", [("peanut, allergy", "peanut")]),
-                      ("dairy-free / egg-free", [("dairy-free", "dairy"), ("egg-free", "egg")]),
-                      ("fish, ;", [("fish", "fish")]),
-                      ("No: peanut; soy", [("peanut", "peanut"), ("soy", "soy")]),
-                      ("shellfish and soy allergy", [("shellfish", "shellfish"), ("soy allergy", "soy")]),
-                      ("sandwich", [("sandwich", None)])):
-        if resolve_entry(raw, syn_file) != want:
-            failures.append(f"resolve_entry({raw!r}): {resolve_entry(raw, syn_file)}, want {want}")
 
     def wrap(side, f):
         return lambda syn: f(syn["wrappers"][side])
@@ -2585,8 +2634,35 @@ def self_test():
             ("separator '-': occurs inside 'jell-o'", lambda syn: syn["separators"].insert(4, "-")),
             ("separator '-': occurs inside '-free'", lambda syn: syn["separators"].insert(4, "-"))):
         enum_case(want, fw=fw)
+    enum_case("synonym 'and': equals a bare wrapper or separator word",
+              fs=lambda syn: syn.append(dict(syn[0], term="and")))
+    enum_case("synonym 'free': equals a bare wrapper or separator word",
+              fs=lambda syn: syn.append(dict(syn[0], term="free")))
+    enum_case("synonym 'tree nut': add its hyphen form 'tree-nut'",
+              fs=lambda syn: syn.remove(next(s for s in syn if s["term"] == "tree-nut")))
+    enum_case("synonym 'tree-nut': maps differently from 'tree nut'",
+              fs=lambda syn: [s.update(classes=["peanut"]) for s in syn if s["term"] == "tree-nut"])
     enum_case("synonym 'egg allergy': peels to 'egg' but maps differently",
               fs=lambda syn: [s["classes"].append("dairy") for s in syn if s["term"] == "egg allergy"])
+    for want, f in (("unknown protein 'veal'", lambda c: c["baseWords"].update(veal=["veal"])),
+                    ("store 'Pork' as 'pork'", lambda c: c["baseWords"]["pork"].append("Pork")),
+                    ("'pork' is under beef and pork", lambda c: c["baseWords"]["beef"].append("pork")),
+                    ("listed twice", lambda c: c["rules"].append(c["rules"][0])),
+                    ("offers must list meat", lambda c: c["rules"][0]["offers"].append("tofu")),
+                    ("offers must list meat", lambda c: c["rules"][0].update(offers=[])),
+                    ("unknown cuisine", lambda c: c["rules"][0]["match"].update(cuisines=["thai food"])),
+                    ("store 'Pad Thai' as 'pad thai'", lambda c: c["rules"][0]["match"]["nameKeywords"].append("Pad Thai"))):
+        c = copy.deepcopy(COUNTER)
+        f(c)
+        if not any(want in g for g in counter_errors(c)):
+            failures.append(f"counterChoice fixture {want!r}: got {counter_errors(c)}")
+    if counter_errors(COUNTER):
+        failures.append(f"counterChoice fails: {counter_errors(COUNTER)}")
+    # a vegetable record under a counter-choice name says so in the search term too
+    d = copy.deepcopy(GOOD)
+    d["name"] = "Vegetable nachos test bowl"
+    if not any("search.term must say" in ln for ln in run_lines(d)):
+        failures.append("counter-choice: a vegetable record's search term is not checked")
     for ings, rules, equipment, want, *ing_rules in VOCAB_BAD:
         got = vocab_errors(ings, rules, equipment, *ing_rules)
         if not any(want in g for g in got):
@@ -2742,7 +2818,7 @@ def self_test():
 
 def main(argv):
     bad = (enum_errors(E, VOCAB["synonyms.json"]) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
-           + question_errors(QUESTIONS))
+           + question_errors(QUESTIONS) + counter_errors(COUNTER))
     if bad:
         for m in bad:
             print(f"vocabulary: {m}")

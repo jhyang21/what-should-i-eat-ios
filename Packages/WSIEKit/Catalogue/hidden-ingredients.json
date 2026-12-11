@@ -1372,5 +1372,85 @@
       "shares": ["fish", "shellfish"],
       "nameKeywords": ["sushi", "maki", "avocado roll", "cucumber roll", "kappa", "futomaki", "temaki", "hand roll", "inari", "nigiri", "sashimi", "chirashi"]
     }
-  ]
+  ],
+  "counterChoice": {
+    "baseWords": {
+      "beef": ["asada", "beef", "brisket", "bulgogi", "steak"],
+      "pork": ["bacon", "carnitas", "ham", "pastor", "pork"],
+      "chicken": ["chicken", "gai", "pollo"],
+      "duck": ["duck"],
+      "turkey": ["turkey"],
+      "lamb": ["lamb"],
+      "goat": ["goat"],
+      "fish": ["ahi", "fish", "salmon", "tuna"],
+      "shellfish": ["crab", "goong", "lobster", "prawn", "seafood", "shrimp"],
+      "egg": ["egg"],
+      "tofu": ["tofu"],
+      "legumes": ["bean", "chickpea", "lentil"],
+      "cheese": ["cheese", "paneer"],
+      "none": ["vegetable"]
+    },
+    "rules": [
+      {
+        "id": "thai_protein_choice",
+        "why": "US Thai menus list these dishes once and ask for chicken, pork, beef, shrimp or tofu.",
+        "match": {"cuisines": ["thai"], "nameKeywords": ["pad thai", "pad see ew", "pad siew", "drunken noodles", "pad kee mao", "curry", "fried rice", "khao pad", "krapow", "kra pao", "larb", "laab", "laap", "tom yum", "tom kha", "pad prik"]},
+        "offers": ["beef", "chicken", "pork", "shellfish"]
+      },
+      {
+        "id": "chinese_protein_choice",
+        "why": "Chinese-American menus sell lo mein and fried rice by protein: chicken, pork, beef, shrimp or vegetable.",
+        "match": {"cuisines": ["chinese"], "nameKeywords": ["lo mein", "chow mein", "chow fun", "fried rice", "chop suey", "egg foo young"]},
+        "offers": ["beef", "chicken", "pork", "shellfish"]
+      },
+      {
+        "id": "indian_curry_choice",
+        "why": "Indian menus offer one sauce with chicken, lamb, shrimp, paneer or vegetables.",
+        "match": {"cuisines": ["indian"], "nameKeywords": ["tikka masala", "korma", "vindaloo", "curry", "saag", "jalfrezi", "biryani", "kadai", "karahi"]},
+        "offers": ["chicken", "goat", "lamb", "shellfish"]
+      },
+      {
+        "id": "japanese_protein_choice",
+        "why": "Katsu, teriyaki and curry come with chicken, pork, beef or shrimp at the diner's choice.",
+        "match": {"cuisines": ["japanese"], "nameKeywords": ["katsu", "teriyaki", "curry", "donburi"]},
+        "offers": ["beef", "chicken", "pork", "shellfish"]
+      },
+      {
+        "id": "korean_bowl_choice",
+        "why": "Bibimbap counters ask for beef, chicken, pork or tofu.",
+        "match": {"cuisines": ["korean"], "nameKeywords": ["bibimbap"]},
+        "offers": ["beef", "chicken", "pork"]
+      },
+      {
+        "id": "vietnamese_protein_choice",
+        "why": "Banh mi, vermicelli bowls and broken rice plates come with grilled pork, chicken, beef, shrimp or tofu.",
+        "match": {"cuisines": ["vietnamese"], "nameKeywords": ["banh mi", "vermicelli", "com tam", "broken rice"]},
+        "offers": ["beef", "chicken", "pork", "shellfish"]
+      },
+      {
+        "id": "mexican_protein_choice",
+        "why": "Burritos, nachos, fajitas, quesadillas, enchiladas and tortas are sold with a choice of meat.",
+        "match": {"cuisines": ["american", "mexican"], "nameKeywords": ["burrito", "nachos", "fajita", "quesadilla", "enchilada", "torta"]},
+        "offers": ["beef", "chicken", "pork"]
+      },
+      {
+        "id": "shawarma_choice",
+        "why": "Shawarma counters carve chicken, beef and lamb.",
+        "match": {"nameKeywords": ["shawarma"]},
+        "offers": ["beef", "chicken", "lamb"]
+      },
+      {
+        "id": "poke_choice",
+        "why": "Poke counters scoop tuna, salmon, shrimp or octopus at the diner's choice.",
+        "match": {"nameKeywords": ["poke"]},
+        "offers": ["fish", "shellfish"]
+      },
+      {
+        "id": "adobo_choice",
+        "why": "Filipino menus sell adobo as chicken, pork or both.",
+        "match": {"cuisines": ["filipino"], "nameKeywords": ["adobo"]},
+        "offers": ["chicken", "pork"]
+      }
+    ]
+  }
 }
