@@ -248,8 +248,10 @@ def entry_fold(x):
 
 
 def peel(text, wrappers):
-    """One peel (README step 2): the longest prefix the text starts with, followed by a space; else the longest suffix
-    it ends with, preceded by a space unless the suffix starts with '-'. The rest, trimmed, or None when none fits."""
+    """One wrapper peel, as the lints model it: the longest prefix the text starts with, followed by a space; else the
+    longest suffix it ends with, preceded by a space unless the suffix starts with '-'. The rest, trimmed, or None.
+    docs/engine-spec.md ("Custom free-text entries") is the only text of the lookup rule; the lints use this to keep
+    a stored term from peeling into a term that maps differently."""
     for p in sorted(wrappers["prefixes"], key=len, reverse=True):
         if text.startswith(p + " "):
             return entry_trim(text[len(p) + 1:])
@@ -260,31 +262,12 @@ def peel(text, wrappers):
     return None
 
 
-def split_pattern(separators):
-    """A separator matches with ASCII case ignored; a space in it matches a White_Space run."""
-    ws = "[" + "".join(re.escape(c) for c in sorted(WHITE_SPACE)) + "]+"
-    alt = ("".join(ws if c == " " else f"[{c}{c.upper()}]" if c.isalpha() else re.escape(c) for c in s)
-           for s in sorted(separators, key=len, reverse=True))
-    return re.compile("|".join(alt))
-
-
-def resolve_entry(typed, syn_file):
-    """README steps 1, 2 and 2a: each part of a typed entry with the term it hits, or None for a miss. The whole entry
-    is one part; on a miss, the parts between separators that fold to something other than a lone wrapper, or the
-    whole entry when no such part is left."""
-    terms, wrappers = {s["term"] for s in syn_file["synonyms"]}, syn_file["wrappers"]
-
-    def lookup(text):
-        while text and text not in terms:
-            text = peel(text, wrappers)
-        return text or None
-
-    whole = entry_fold(typed)
-    if lookup(whole):
-        return [(whole, lookup(whole))]
-    lone = {entry_fold(w) for ws in wrappers.values() for w in ws}
-    parts = [f for f in map(entry_fold, split_pattern(syn_file["separators"]).split(typed)) if f and f not in lone]
-    return [(p, lookup(p)) for p in parts] if parts else [(whole, None)]
+def peel_to_term(text, terms, wrappers):
+    """The term a stored term peels to, peeling until a lookup hits, or None."""
+    rest = peel(text, wrappers)
+    while rest and rest not in terms:
+        rest = peel(rest, wrappers)
+    return rest or None
 
 
 @functools.cache
@@ -1944,8 +1927,8 @@ NEEDED_ATTRS = {"temp": 0, "price": 3}  # attribute -> the highest value the che
 
 
 def entry_rule_errors(syn_file, class_ids):
-    """Checks on the wrappers and separators that README steps 2 and 2a read. They keep the peel and split from ever
-    cutting into a term."""
+    """Checks on the wrappers and separators the custom-entry rule reads (docs/engine-spec.md). They keep the peel and
+    the split from ever cutting into a term or dropping one."""
     out, wrappers, seps = [], syn_file["wrappers"], syn_file["separators"]
     terms = {s["term"] for s in syn_file["synonyms"]}
     for side, ws in sorted(wrappers.items()):
@@ -1969,15 +1952,25 @@ def entry_rule_errors(syn_file, class_ids):
                 if a != b and cut:
                     out.append(f"wrappers {side}: {a!r} overlaps {b!r}")
     by_term = {s["term"]: s for s in reversed(syn_file["synonyms"])}
+    def mapping(s):
+        return [sorted(s.get(k) or []) for k in ("ingredients", "classes")] + [s.get("preset")]
     for syn in syn_file["synonyms"]:
         t = syn["term"]
-        rest = peel(t, wrappers)
-        while rest and rest not in terms:
-            rest = peel(rest, wrappers)
-        other = by_term.get(rest) if rest else None
-        if other and any(sorted(syn.get(k) or []) != sorted(other.get(k) or []) for k in ("ingredients", "classes")) \
-                or other and syn.get("preset") != other.get("preset"):
+        rest = peel_to_term(t, terms, wrappers)
+        if rest and mapping(syn) != mapping(by_term[rest]):
             out.append(f"synonym {t!r}: peels to {rest!r} but maps differently; map both the same")
+        # a multi-word term that does not peel to another term also has its hyphen form ("tree nut", "tree-nut"),
+        # mapped the same; a term that peels reaches the hyphen form through the term it peels to
+        if " " in t and not rest:
+            h = t.replace(" ", "-")
+            if h not in by_term:
+                out.append(f"synonym {t!r}: add its hyphen form {h!r}, mapped the same")
+            elif mapping(syn) != mapping(by_term[h]):
+                out.append(f"synonym {h!r}: maps differently from {t!r}; map both the same")
+    # a term equal to a bare wrapper or separator word would be dropped as a list part and never looked up
+    bare = {w.lstrip("-") for ws in wrappers.values() for w in ws} | {s.strip() for s in seps}
+    for t in sorted(terms & bare):
+        out.append(f"synonym {t!r}: equals a bare wrapper or separator word; it would be dropped as a list part")
     if seps != sorted(seps):
         out.append("separators: sort the list by code point")
     if len(set(seps)) != len(seps):
@@ -2615,21 +2608,6 @@ def self_test():
                       ("(cow's milk)", "cow's milk"), ("+peanut$", "+peanut$"), ("- . -", "")):
         if entry_fold(raw) != want:
             failures.append(f"entry_fold({raw!r}): {entry_fold(raw)!r}, want {want!r}")
-    syn_file = VOCAB["synonyms.json"]
-    for raw, want in (("Peanut-Free", [("peanut-free", "peanut")]),
-                      ("no tree nut allergy", [("no tree nut allergy", "tree nut allergy")]),
-                      ("no peanut free", [("no peanut free", "peanut")]),
-                      ("Allergic to: \u200bgluten!", [("gluten", "gluten")]),
-                      ("allergy", [("allergy", None)]),
-                      ("shellfish\u3000AND\tsoy", [("shellfish", "shellfish"), ("soy", "soy")]),
-                      ("PEANUT, allergy", [("peanut, allergy", "peanut")]),
-                      ("dairy-free / egg-free", [("dairy-free", "dairy"), ("egg-free", "egg")]),
-                      ("fish, ;", [("fish", "fish")]),
-                      ("No: peanut; soy", [("peanut", "peanut"), ("soy", "soy")]),
-                      ("shellfish and soy allergy", [("shellfish", "shellfish"), ("soy allergy", "soy")]),
-                      ("sandwich", [("sandwich", None)])):
-        if resolve_entry(raw, syn_file) != want:
-            failures.append(f"resolve_entry({raw!r}): {resolve_entry(raw, syn_file)}, want {want}")
 
     def wrap(side, f):
         return lambda syn: f(syn["wrappers"][side])
@@ -2656,6 +2634,14 @@ def self_test():
             ("separator '-': occurs inside 'jell-o'", lambda syn: syn["separators"].insert(4, "-")),
             ("separator '-': occurs inside '-free'", lambda syn: syn["separators"].insert(4, "-"))):
         enum_case(want, fw=fw)
+    enum_case("synonym 'and': equals a bare wrapper or separator word",
+              fs=lambda syn: syn.append(dict(syn[0], term="and")))
+    enum_case("synonym 'free': equals a bare wrapper or separator word",
+              fs=lambda syn: syn.append(dict(syn[0], term="free")))
+    enum_case("synonym 'tree nut': add its hyphen form 'tree-nut'",
+              fs=lambda syn: syn.remove(next(s for s in syn if s["term"] == "tree-nut")))
+    enum_case("synonym 'tree-nut': maps differently from 'tree nut'",
+              fs=lambda syn: [s.update(classes=["peanut"]) for s in syn if s["term"] == "tree-nut"])
     enum_case("synonym 'egg allergy': peels to 'egg' but maps differently",
               fs=lambda syn: [s["classes"].append("dairy") for s in syn if s["term"] == "egg allergy"])
     for want, f in (("unknown protein 'veal'", lambda c: c["baseWords"].update(veal=["veal"])),
