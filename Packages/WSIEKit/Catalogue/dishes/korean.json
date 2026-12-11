@@ -1517,7 +1517,9 @@
     "fryer"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "sake"
+   ],
    "claims": [
     "nut_free"
    ],

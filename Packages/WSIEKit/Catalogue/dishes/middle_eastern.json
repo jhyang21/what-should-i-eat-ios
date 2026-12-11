@@ -719,7 +719,9 @@
      ]
     }
    ],
-   "absentChecked": [],
+   "absentChecked": [
+    "ghee"
+   ],
    "claims": [
     "vegetarian",
     "halal",

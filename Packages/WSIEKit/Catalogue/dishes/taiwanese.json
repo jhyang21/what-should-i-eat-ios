@@ -242,7 +242,11 @@
     "wok"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock",
+    "chinese_house_stock"
+   ],
    "claims": [
     "dairy_free"
    ],

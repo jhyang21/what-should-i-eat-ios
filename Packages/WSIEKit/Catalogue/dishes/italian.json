@@ -788,7 +788,10 @@
    "crossContact": [],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "egg_free",
     "soy_free",

@@ -208,8 +208,8 @@
     ]
   },
   "asks": [
-    {"id": "leave_off", "means": "The cook adds the item at plating and leaves it off on request: a garnish, topping or side sauce. One item, never a base ingredient.", "allowsBase": false, "minSources": 0, "manyItems": false},
-    {"id": "kitchen_version", "means": "Kitchens commonly make the dish without the items, under the same name (Ethiopian lentils cooked in oil instead of niter kibbeh for fasting; pho with vegetable broth and no fish sauce). The entry's sources name two US restaurants, each with its city and its own menu or site showing that whole version.", "allowsBase": true, "minSources": 2, "manyItems": true}
+    {"id": "leave_off", "means": "The cook adds the item at plating and leaves it off on request: a garnish, topping or side sauce. One item, never a base ingredient.", "allowsBase": false, "minSources": 0, "manyItems": false, "atPlating": true},
+    {"id": "kitchen_version", "means": "Kitchens commonly make the dish without the items, under the same name (Ethiopian lentils cooked in oil instead of niter kibbeh for fasting; pho with vegetable broth and no fish sauce). The entry's sources name two US restaurants, each with its city and its own menu or site showing that whole version.", "allowsBase": true, "minSources": 2, "manyItems": true, "atPlating": false}
   ],
   "sourceKinds": [
     {"id": "us_menu", "means": "A US restaurant's own menu or site (or the menu host it runs: Toast, SinglePlatform, Square), opened and read by the editor: the place, its city and state, the address read and the menu line. A listing or review site (Yelp, MenuPages, OpenTable, delivery apps), an article, a recipe or a search snippet is not one.", "provesSide": true}

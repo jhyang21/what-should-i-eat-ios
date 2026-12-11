@@ -1055,7 +1055,9 @@
    ],
    "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "sake"
+   ],
    "claims": [],
    "search": {
     "term": "egg rolls",
@@ -1390,7 +1392,9 @@
     "steamer"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "sake"
+   ],
    "claims": [
     "dairy_free",
     "fish_free"
@@ -1555,7 +1559,9 @@
     "steamer"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "sake"
+   ],
    "claims": [
     "fish_free"
    ],
@@ -1722,7 +1728,10 @@
    "equipment": [],
    "adaptable": [],
    "absentChecked": [
-    "oyster_sauce"
+    "oyster_sauce",
+    "chicken_stock",
+    "asian_chicken_stock",
+    "chinese_house_stock"
    ],
    "claims": [
     "dairy_free",
