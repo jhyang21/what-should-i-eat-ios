@@ -2177,6 +2177,10 @@ def vocab_errors(ings, rules, equipment, ing_rules=()):
             for x, y in TWINS:
                 if x in g and y not in g:
                     out.append(f"rule {r['id']}: a group with {x} must also list {y}")
+        m = r.get("match", {})
+        for x in m.get("exceptions", []):
+            if not any(spans(norm(x), k) for k in m.get("nameKeywords", [])):
+                out.append(f"rule {r['id']}: exception {x!r} holds none of its keywords")
     for q in equipment:
         if set(q.get("shares", [])) - set(CLASSES):
             out.append(f"equipment rule {q['id']}: unknown class {', '.join(sorted(set(q['shares']) - set(CLASSES)))}")
@@ -2440,6 +2444,8 @@ VOCAB_BAD = [
     ({}, [{"id": "pilaf", "require": [["butter", "ghee"], ["chicken_stock", "chicken_bouillon", "vegetable_stock",
                                                          "vegetable_bouillon"]]}], [],
      "rule pilaf: a group with chicken_stock must also list asian_chicken_stock"),
+    ({}, [{"id": "pancakes", "require": [["butter"]], "match": {"nameKeywords": ["pancake"], "exceptions": ["waffle fries"]}}],
+     [], "rule pancakes: exception 'waffle fries' holds none of its keywords"),
     ({}, [], [{"id": "grill", "shares": ["fish", "gravel"]}], "equipment rule grill: unknown class gravel"),
     ({}, [], [{"id": "grill", "shares": ["fish"], "nameKeywords": ["grilled"], "exceptions": ["grill cheese"]}],
      "equipment rule grill: exception 'grill cheese' holds none of its keywords"),
@@ -3069,6 +3075,17 @@ def self_test():
         for x in q.get("exceptions", []):
             if f"equipment:{q['id']}" in run_one(dict(GOOD, name=f"{x.capitalize()} test bowl")):
                 failures.append(f"equipment rule {q['id']}: the exception {x!r} still fires the rule")
+    # every hidden rule with exceptions matches a dish named by its first keyword and leaves one named by any of its
+    # exceptions alone (waffle fries are not waffles); the dish meets the rule's other match fields
+    for r in RULES:
+        m = r["match"]
+        if not m.get("exceptions"):
+            continue
+        d = {"course": m.get("courses", [None])[0], "format": m.get("formats", [None])[0]}
+        for name, want in [(m["nameKeywords"][0], True)] + [(x, False) for x in m["exceptions"]]:
+            if rule_matches(m, d, [f"{name.capitalize()} test bowl"], m.get("ingredientsAny", []),
+                            m.get("cuisines", [])) != want:
+                failures.append(f"rule {r['id']}: a dish named {name!r} {'does not match' if want else 'still matches'}")
     for i, want in GOOD_EXTRA_ASKS.items():
         for p, w in want.items():
             a = ask_without(extras[i], p)

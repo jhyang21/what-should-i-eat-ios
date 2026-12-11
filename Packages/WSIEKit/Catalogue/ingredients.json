@@ -67,6 +67,12 @@
     },
     {"id": "angostura_bitters", "name": "Angostura bitters", "classes": ["alcohol"], "notes": "Aromatic bitters, about 45% alcohol."},
     {
+      "id": "anko",
+      "name": "Sweet red bean paste (anko)",
+      "classes": [],
+      "notes": "Azuki beans cooked with sugar; Japanese recipes use no lard. Chinese red bean paste is red_bean_paste."
+    },
+    {
       "id": "aperitivo_bitter",
       "name": "Aperitivo bitter (Aperol)",
       "classes": ["alcohol"],
@@ -224,6 +230,12 @@
     {"id": "biscotti", "name": "Biscotti", "classes": ["gluten", "egg", "tree_nut", "animal_product"]},
     {"id": "biscuit", "name": "Biscuit", "classes": ["gluten", "dairy", "animal_product"], "notes": "Butter and buttermilk; some use lard."},
     {"id": "bison", "name": "Bison", "classes": ["meat", "animal_product"]},
+    {
+      "id": "bitter_greens",
+      "name": "Bitter greens",
+      "classes": [],
+      "notes": "Boiled wild or bitter greens such as dandelion, chicory or amaranth."
+    },
     {"id": "black_bean", "name": "Black bean", "classes": []},
     {"id": "black_bean_sauce", "name": "Black bean sauce", "classes": ["gluten", "soy"], "base": true},
     {"id": "black_eyed_pea", "name": "Black eyed pea", "classes": []},
@@ -519,6 +531,7 @@
     {"id": "cod", "name": "Cod", "classes": ["fish", "animal_product"]},
     {"id": "coffee", "name": "Coffee", "classes": []},
     {"id": "coffee_liqueur", "name": "Coffee liqueur", "classes": ["alcohol"]},
+    {"id": "cola", "name": "Cola", "classes": []},
     {"id": "coleslaw", "name": "Coleslaw", "classes": ["egg", "animal_product"], "notes": "Mayonnaise dressing."},
     {"id": "collard_greens", "name": "Collard greens", "classes": []},
     {"id": "condensed_milk", "name": "Condensed milk", "classes": ["dairy", "animal_product"]},
@@ -820,7 +833,15 @@
       "mayContain": ["sesame"],
       "notes": "Honey, oats and nuts; many restaurant granolas contain peanuts or butter, and some add sesame seeds (Grandy Organics classic, Puratos bulk granola)."
     },
+    {"id": "grape", "name": "Grape", "classes": []},
     {"id": "grape_leaves", "name": "Grape leaves", "classes": []},
+    {
+      "id": "grape_molasses",
+      "name": "Grape molasses",
+      "classes": [],
+      "notes": "Pekmez or petimezi: grape must boiled down to a syrup."
+    },
+    {"id": "grapefruit", "name": "Grapefruit", "classes": []},
     {"id": "grapefruit_soda", "name": "Grapefruit soda", "classes": [], "notes": "Grapefruit soda (Jarritos toronja, Squirt)."},
     {"id": "green_bean", "name": "Green bean", "classes": []},
     {
@@ -948,7 +969,8 @@
       "id": "inari",
       "name": "Inari (fried tofu pouch)",
       "classes": ["gluten", "soy", "alcohol"],
-      "notes": "Fried tofu pouch simmered in soy sauce, mirin and sugar."
+      "mayContain": ["fish", "animal_product"],
+      "notes": "Fried tofu pouch simmered in soy sauce, mirin and sugar. Some food-service pouches are seasoned with bonito dashi (Minami Sangyo's frozen Banrai seasoned fried bean curd: 'only natural dashi from bonito and seaweed', JETRO export sheet); retail packs such as Misuzu list none. Fish is a may-contain."
     },
     {
       "id": "injera",
@@ -1133,6 +1155,12 @@
       "name": "Meatball",
       "classes": ["gluten", "dairy", "egg", "meat", "pork", "beef", "animal_product", "animal_rennet"],
       "notes": "Typical restaurant meatballs: beef and pork with breadcrumbs, egg and parmesan (animal rennet)."
+    },
+    {
+      "id": "melon",
+      "name": "Melon",
+      "classes": [],
+      "notes": "Cantaloupe or honeydew."
     },
     {
       "id": "mentaiko",
@@ -1389,6 +1417,12 @@
       "mayContain": ["meat", "pork", "soy"],
       "notes": "Butter or shortening crust. Refrigerated crusts (Pillsbury) and some scratch crusts use lard, so pork is a may-contain. Bought frozen shells can list soy flour (Chef Pierre)."
     },
+    {
+      "id": "piloncillo",
+      "name": "Piloncillo",
+      "classes": [],
+      "notes": "Unrefined cone sugar from cane juice; panela, rapadura."
+    },
     {"id": "pine_nut", "name": "Pine nut", "classes": ["tree_nut"]},
     {"id": "pineapple", "name": "Pineapple", "classes": []},
     {"id": "pinto_bean", "name": "Pinto bean", "classes": []},
@@ -1461,7 +1495,13 @@
     },
     {"id": "pumpkin", "name": "Pumpkin", "classes": []},
     {"id": "pumpkin_seed", "name": "Pumpkin seed", "classes": []},
-    {"id": "puri", "name": "Puri", "classes": ["gluten"]},
+    {
+      "id": "puri",
+      "name": "Puri",
+      "classes": ["gluten"],
+      "mayContain": ["dairy", "animal_product"],
+      "notes": "Fried wheat shells for chaat: round pani puri shells and flat papdi. Many papdi recipes rub ghee into the dough (two of three Indian recipe sites checked; the third gives it as an option), so dairy is a may-contain."
+    },
     {"id": "purple_corn", "name": "Purple corn", "classes": [], "notes": "Dried purple corn, boiled for chicha morada."},
     {"id": "quail", "name": "Quail", "classes": ["poultry", "animal_product"]},
     {"id": "queso_fresco", "name": "Queso fresco", "classes": ["dairy", "animal_product"]},
@@ -1703,6 +1743,12 @@
       "base": true,
       "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
     },
+    {
+      "id": "soybean",
+      "name": "Soybean",
+      "classes": ["soy"],
+      "notes": "Dried soybeans, soaked and boiled."
+    },
     {"id": "soybean_sprout", "name": "Soybean sprout", "classes": ["soy"], "notes": "Kongnamul; used in bibimbap, namul and kongnamul guk."},
     {"id": "spam", "name": "Spam", "classes": ["meat", "pork", "animal_product"]},
     {"id": "sparkling_wine", "name": "Sparkling wine", "classes": ["alcohol"], "notes": "Champagne, prosecco, cava."},
@@ -1813,6 +1859,7 @@
       "base": true,
       "notes": "Yakitori and ramen seasoning: soy sauce, mirin, sake."
     },
+    {"id": "taro", "name": "Taro", "classes": []},
     {"id": "tartar_sauce", "name": "Tartar sauce", "classes": ["egg", "animal_product"], "notes": "Mayonnaise based."},
     {
       "id": "tater_tots",
@@ -1895,6 +1942,12 @@
       "notes": "Purple yam jam made with condensed milk and butter."
     },
     {"id": "udon", "name": "Udon", "classes": ["gluten"]},
+    {
+      "id": "umeboshi",
+      "name": "Umeboshi",
+      "classes": [],
+      "notes": "Salt-pickled ume plum, often with red shiso."
+    },
     {
       "id": "uni",
       "name": "Uni (sea urchin)",
@@ -2008,6 +2061,7 @@
       "notes": "Most Thai curry pastes contain shrimp paste."
     },
     {"id": "yellow_mustard", "name": "Yellow mustard", "classes": []},
+    {"id": "yellow_split_pea", "name": "Yellow split pea", "classes": []},
     {"id": "yellowtail", "name": "Yellowtail (hamachi)", "classes": ["fish", "animal_product"]},
     {"id": "yogurt", "name": "Yogurt", "classes": ["dairy", "animal_product"]},
     {

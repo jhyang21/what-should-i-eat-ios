@@ -904,6 +904,180 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "aceitunas-alinadas",
+   "name": "Aceitunas aliñadas (marinated olives)",
+   "aliases": [
+    "aceitunas alinadas",
+    "marinated olives",
+    "spanish olives"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.8,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 1,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "olive",
+    "garlic",
+    "olive_oil",
+    "red_wine_vinegar",
+    "oregano",
+    "thyme",
+    "bay_leaf",
+    "salt"
+   ],
+   "sometimes": [
+    "orange",
+    "paprika",
+    "cumin"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "tapas",
+    "alt": [
+     "marinated olives"
+    ],
+    "fallback": "spanish"
+   },
+   "imageKey": "dish/aceitunas-alinadas",
+   "blurb": "Olives dressed with garlic, herbs, vinegar and olive oil",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "champinones-al-ajillo",
+   "name": "Champiñones al ajillo",
+   "aliases": [
+    "garlic mushrooms",
+    "champinones al ajillo"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.4,
+    "dinner": 0.9,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "mushroom",
+    "olive_oil",
+    "garlic",
+    "parsley",
+    "chili_pepper",
+    "salt"
+   ],
+   "sometimes": [
+    "white_wine",
+    "sherry"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "garlic mushrooms",
+    "alt": [
+     "champinones al ajillo",
+     "tapas"
+    ],
+    "fallback": "tapas"
+   },
+   "imageKey": "dish/champinones-al-ajillo",
+   "blurb": "Mushrooms sizzled in olive oil with garlic, chili and parsley",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

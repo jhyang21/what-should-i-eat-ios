@@ -2309,6 +2309,419 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "umeboshi-onigiri",
+   "name": "Umeboshi onigiri",
+   "aliases": [
+    "ume onigiri",
+    "plum rice ball",
+    "pickled plum onigiri"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 0.6,
+    "lunch": 0.8,
+    "afternoon": 0.6,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 2,
+   "ingredients": [
+    "white_rice",
+    "umeboshi",
+    "nori",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "onigiri",
+    "alt": [
+     "umeboshi onigiri",
+     "rice ball"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/umeboshi-onigiri",
+   "blurb": "Hand-pressed rice triangle around a salty-sour pickled plum, wrapped in nori",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "cucumber-roll",
+   "name": "Cucumber roll",
+   "aliases": [
+    "kappa maki",
+    "kappa roll"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 5,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "nori",
+    "cucumber",
+    "sesame_seed"
+   ],
+   "sometimes": [
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "animal_product",
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "cucumber roll",
+    "alt": [
+     "kappa maki"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/cucumber-roll",
+   "blurb": "Crisp cucumber rolled in seasoned rice and seaweed",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "oshinko-roll",
+   "name": "Oshinko roll",
+   "aliases": [
+    "oshinko maki",
+    "pickled radish roll",
+    "takuan roll"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 4,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "nori",
+    "pickled_radish",
+    "sesame_seed"
+   ],
+   "sometimes": [
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "animal_product",
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "oshinko roll",
+    "alt": [
+     "oshinko maki"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/oshinko-roll",
+   "blurb": "Tangy yellow pickled radish rolled in seasoned rice and seaweed",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "daifuku",
+   "name": "Daifuku",
+   "aliases": [
+    "daifuku mochi",
+    "red bean mochi"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 3,
+   "ingredients": [
+    "sweet_rice_flour",
+    "sugar",
+    "potato_starch",
+    "anko"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "daifuku",
+    "alt": [
+     "mochi",
+     "japanese sweets"
+    ],
+    "fallback": "japanese dessert"
+   },
+   "imageKey": "dish/daifuku",
+   "blurb": "Soft, chewy rice cake filled with sweet red bean paste",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "mitarashi-dango",
+   "name": "Mitarashi dango",
+   "aliases": [
+    "mitarashi",
+    "dango"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "sweet_rice_flour",
+    "soy_sauce",
+    "mirin",
+    "sugar",
+    "potato_starch"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "mitarashi dango",
+    "alt": [
+     "dango"
+    ],
+    "fallback": "japanese dessert"
+   },
+   "imageKey": "dish/mitarashi-dango",
+   "blurb": "Grilled rice dumplings on a skewer in a sweet soy glaze",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

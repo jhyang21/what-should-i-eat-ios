@@ -2881,6 +2881,587 @@
    "sometimes": [
     "yogurt"
    ]
+  },
+  {
+   "id": "green-juice",
+   "name": "Green juice",
+   "aliases": [
+    "cold-pressed green juice",
+    "kale juice"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 0.7,
+    "brunch": 0.6,
+    "lunch": 0.5,
+    "afternoon": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 0,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "kale",
+    "spinach",
+    "cucumber",
+    "celery",
+    "apple",
+    "lemon",
+    "ginger"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "green juice",
+    "alt": [
+     "juice bar",
+     "cold pressed juice"
+    ],
+    "fallback": "juice bar"
+   },
+   "imageKey": "dish/green-juice",
+   "blurb": "Kale, spinach, cucumber, celery, apple, lemon and ginger pressed into juice",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "fresh-orange-juice",
+   "name": "Fresh orange juice",
+   "aliases": [
+    "fresh squeezed orange juice",
+    "fresh oj"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "orange_juice"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "fresh orange juice",
+    "alt": [
+     "fresh squeezed juice"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/fresh-orange-juice",
+   "blurb": "Oranges squeezed to order",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "fresh-fruit-bowl",
+   "name": "Fresh fruit bowl",
+   "aliases": [
+    "fruit bowl",
+    "seasonal fruit"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.9,
+    "lunch": 0.3,
+    "afternoon": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 5,
+   "ingredients": [
+    "melon",
+    "grape",
+    "strawberry",
+    "pineapple",
+    "blueberry"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "honey"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fruit bowl",
+    "alt": [
+     "fruit cup",
+     "fresh fruit"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/fresh-fruit-bowl",
+   "blurb": "Cut melon, grapes, strawberries, pineapple and blueberries",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "peanut-butter-bagel",
+   "name": "Bagel with peanut butter",
+   "aliases": [
+    "peanut butter bagel"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "creamy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 5,
+   "ingredients": [
+    "bagel",
+    "peanut_butter"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "animal_product",
+    "egg",
+    "fish",
+    "tree_nut"
+   ],
+   "equipment": [
+    "bagel_counter"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "butter",
+    "honey"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "soy_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "bagel",
+    "alt": [
+     "bagel shop",
+     "peanut butter bagel"
+    ],
+    "fallback": "bagels"
+   },
+   "imageKey": "dish/peanut-butter-bagel",
+   "blurb": "A toasted plain bagel spread with peanut butter",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "half-grapefruit",
+   "name": "Half grapefruit",
+   "aliases": [
+    "grapefruit half",
+    "fresh grapefruit"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3
+   },
+   "popularity": 0.15,
+   "availability": 3,
+   "ingredients": [
+    "grapefruit"
+   ],
+   "sometimes": [
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "honey",
+    "butter"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grapefruit",
+    "alt": [
+     "half grapefruit"
+    ],
+    "fallback": "diner"
+   },
+   "imageKey": "dish/half-grapefruit",
+   "blurb": "Half a chilled grapefruit, cut into sections",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "waffle-fries",
+   "name": "Waffle fries",
+   "aliases": [
+    "waffle potato fries",
+    "lattice fries"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "afternoon": 0.6,
+    "dinner": 0.7,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "potato",
+    "vegetable_oil",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "dairy",
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef",
+    "animal_product"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "beef_tallow",
+    "beef_flavoring",
+    "peanut_oil"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "waffle fries",
+    "alt": [
+     "waffle cut fries"
+    ],
+    "fallback": "fast food"
+   },
+   "imageKey": "dish/waffle-fries",
+   "blurb": "Lattice-cut potatoes fried crisp and salted",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "italian-ice",
+   "name": "Italian ice",
+   "aliases": [
+    "water ice",
+    "fruit ice"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.5,
+    "winter": 0.5
+   },
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "fruit_ice"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "italian ice",
+    "alt": [
+     "water ice"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/italian-ice",
+   "blurb": "Smooth shaved fruit ice in flavors like lemon and cherry",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

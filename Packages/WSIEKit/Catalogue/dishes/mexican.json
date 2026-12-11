@@ -2989,6 +2989,176 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "cafe-de-olla",
+   "name": "Café de olla",
+   "aliases": [
+    "cafe de olla",
+    "mexican spiced coffee"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.6,
+    "afternoon": 0.7,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 1,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soupy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "coffee",
+    "piloncillo",
+    "cinnamon"
+   ],
+   "sometimes": [
+    "star_anise"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "cafe de olla",
+    "alt": [
+     "mexican coffee"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/cafe-de-olla",
+   "blurb": "Coffee simmered in a clay pot with piloncillo and cinnamon, served black",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "fruit-paleta",
+   "name": "Fruit paleta",
+   "aliases": [
+    "paleta de agua",
+    "mexican fruit ice pop"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.5,
+    "winter": 0.5
+   },
+   "popularity": 0.25,
+   "availability": 3,
+   "ingredients": [
+    "strawberry",
+    "mango",
+    "lime",
+    "sugar"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract",
+    "honey"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "paleta",
+    "alt": [
+     "paleteria",
+     "fruit popsicle"
+    ],
+    "fallback": "paleteria"
+   },
+   "imageKey": "dish/fruit-paleta",
+   "blurb": "Frozen ice pop packed with real fruit, made with water",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

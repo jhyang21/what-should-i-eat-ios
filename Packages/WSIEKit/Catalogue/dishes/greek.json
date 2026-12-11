@@ -1625,8 +1625,7 @@
    "name": "Greek frappé",
    "aliases": [
     "frappe",
-    "iced greek coffee",
-    "nescafe frappe"
+    "iced greek coffee"
    ],
    "cuisines": [
     "greek"
@@ -1693,6 +1692,249 @@
    },
    "imageKey": "dish/greek-frappe",
    "blurb": "Shaken iced instant coffee with foam, sugar and milk",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "horta",
+   "name": "Horta (boiled greens)",
+   "aliases": [
+    "horta vrasta",
+    "greek greens"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "bitter_greens",
+    "olive_oil",
+    "lemon",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "horta",
+    "alt": [
+     "greek greens"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/horta",
+   "blurb": "Boiled wild greens dressed with olive oil and lemon",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "fava-santorini",
+   "name": "Fava (yellow split pea purée)",
+   "aliases": [
+    "santorini fava",
+    "greek fava"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "yellow_split_pea",
+    "onion",
+    "olive_oil",
+    "lemon",
+    "caper",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "greek fava",
+    "alt": [
+     "santorini fava",
+     "split pea dip"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/fava-santorini",
+   "blurb": "Smooth yellow split pea purée with olive oil, red onion and capers",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "fasolakia",
+   "name": "Fasolakia",
+   "aliases": [
+    "greek green beans",
+    "fasolakia lathera"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "green_bean",
+    "potato",
+    "tomato",
+    "onion",
+    "garlic",
+    "olive_oil",
+    "dill",
+    "parsley",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fasolakia",
+    "alt": [
+     "greek green beans"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/fasolakia",
+   "blurb": "Green beans and potatoes braised in tomato and olive oil",
    "review": {
     "status": "draft",
     "commit": null,

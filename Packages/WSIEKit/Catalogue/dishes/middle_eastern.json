@@ -1948,6 +1948,431 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "simit",
+   "name": "Simit",
+   "aliases": [
+    "turkish sesame bagel",
+    "turkish bagel",
+    "sesame bread ring"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "snack",
+   "format": "bread",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.5,
+    "afternoon": 0.6
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 2,
+   "ingredients": [
+    "wheat_flour",
+    "grape_molasses",
+    "sesame_seed",
+    "sugar",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "animal_product",
+    "egg",
+    "fish"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "simit",
+    "alt": [
+     "turkish bakery"
+    ],
+    "fallback": "turkish"
+   },
+   "imageKey": "dish/simit",
+   "blurb": "Bread ring dipped in grape molasses and crusted thick with sesame",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "soy_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": [
+    "bagel_counter"
+   ]
+  },
+  {
+   "id": "muhammara",
+   "name": "Muhammara",
+   "aliases": [
+    "red pepper walnut dip",
+    "mhammara"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.4,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 3,
+   "ingredients": [
+    "bell_pepper",
+    "walnut",
+    "pomegranate_molasses",
+    "olive_oil",
+    "garlic",
+    "cumin",
+    "chili_pepper",
+    "lemon",
+    "salt",
+    "pita"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "muhammara",
+    "alt": [
+     "red pepper dip"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/muhammara",
+   "blurb": "Roasted red pepper and walnut dip with pomegranate molasses and pita",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "batata-harra",
+   "name": "Batata harra",
+   "aliases": [
+    "lebanese spicy potatoes",
+    "batata harra lebnaniyeh"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.4,
+    "dinner": 0.8,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 3,
+   "ingredients": [
+    "potato",
+    "vegetable_oil",
+    "garlic",
+    "cilantro",
+    "chili_pepper",
+    "lemon",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "dairy",
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef",
+    "animal_product"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "batata harra",
+    "alt": [
+     "lebanese potatoes"
+    ],
+    "fallback": "lebanese"
+   },
+   "imageKey": "dish/batata-harra",
+   "blurb": "Crisp potato cubes tossed with garlic, cilantro, chili and lemon",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "fried-cauliflower-tahini",
+   "name": "Fried cauliflower with tahini",
+   "aliases": [
+    "arnabeet mekleh",
+    "crispy cauliflower tahini"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "afternoon": 0.3,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 3,
+   "ingredients": [
+    "cauliflower",
+    "vegetable_oil",
+    "tahini_sauce",
+    "lemon",
+    "garlic",
+    "parsley",
+    "salt"
+   ],
+   "sometimes": [
+    "yogurt",
+    "pine_nut"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fried cauliflower",
+    "alt": [
+     "cauliflower tahini",
+     "arnabeet"
+    ],
+    "fallback": "mediterranean"
+   },
+   "imageKey": "dish/fried-cauliflower-tahini",
+   "blurb": "Deep-fried cauliflower florets with lemony tahini sauce",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "loubieh-bi-zeit",
+   "name": "Loubieh bi zeit",
+   "aliases": [
+    "lebanese green beans",
+    "loubia bzeit"
+   ],
+   "cuisines": [
+    "middle_eastern"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "green_bean",
+    "tomato",
+    "onion",
+    "garlic",
+    "olive_oil",
+    "cinnamon",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "loubieh bi zeit",
+    "alt": [
+     "green bean stew",
+     "lebanese green beans"
+    ],
+    "fallback": "lebanese"
+   },
+   "imageKey": "dish/loubieh-bi-zeit",
+   "blurb": "Green beans stewed slowly in tomato, onion and olive oil",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

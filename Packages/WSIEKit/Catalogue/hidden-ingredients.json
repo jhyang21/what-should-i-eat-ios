@@ -486,7 +486,7 @@
     {
       "id": "custards",
       "why": "Crème brûlée, flan, puddings and custards: egg and dairy, flavored with vanilla extract (about a third alcohol) whatever the course.",
-      "match": {"nameKeywords": ["creme brulee", "flan", "custard", "pot de creme", "leche flan", "panna cotta", "pudding"], "exceptions": ["black pudding", "white pudding", "blood pudding", "yorkshire pudding"]},
+      "match": {"nameKeywords": ["creme brulee", "flan", "custard", "pot de creme", "leche flan", "panna cotta", "pudding"], "exceptions": ["black pudding", "white pudding", "blood pudding", "yorkshire pudding", "tofu pudding", "purple corn pudding"]},
       "require": [["egg", "custard", "leche_flan", "gelatin"], ["cream", "milk", "condensed_milk", "evaporated_milk", "custard", "leche_flan"], ["vanilla_extract"]]
     },
     {
@@ -717,7 +717,7 @@
       "why": "Pancakes, waffles and French toast: egg, milk, butter. Chinese scallion and mandarin pancakes are a plain wheat dough.",
       "match": {
         "nameKeywords": ["pancake", "pancakes", "waffle", "waffles", "french toast", "flapjack"],
-        "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake"]
+        "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake", "waffle fries", "waffle potato fries"]
       },
       "require": [["egg", "pancake_batter", "waffle_batter"], ["milk", "buttermilk", "pancake_batter", "waffle_batter"], ["butter"]]
     },
@@ -835,7 +835,7 @@
       "match": {
         "courses": ["dessert"],
         "nameKeywords": ["cake", "cupcake", "cookie", "brownie", "blondie", "cheesecake", "shortcake", "bundt", "madeleine", "bar"],
-        "exceptions": ["tiramisu cake"]
+        "exceptions": ["tiramisu cake", "sticky rice cake"]
       },
       "require": [
         ["wheat_flour", "sponge_cake", "graham_cracker", "cake_batter", "cookie", "brownie", "pie_crust"],
@@ -1242,7 +1242,7 @@
     {
       "id": "griddle_spray",
       "why": "Diner and breakfast griddles are greased with pan release spray, and the common sprays (PAM) list soy lecithin. List it in sometimes, or check it absent.",
-      "match": {"cuisines": ["american", "southern", "mexican", "cajun_creole"], "nameKeywords": ["pancake", "pancakes", "hotcakes", "breakfast burrito", "egg and cheese", "egg sandwich", "breakfast sandwich", "omelet", "omelette", "french toast", "waffle", "waffles", "hash browns", "scrambled eggs"], "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake", "seafood pancake"]},
+      "match": {"cuisines": ["american", "southern", "mexican", "cajun_creole"], "nameKeywords": ["pancake", "pancakes", "hotcakes", "breakfast burrito", "egg and cheese", "egg sandwich", "breakfast sandwich", "omelet", "omelette", "french toast", "waffle", "waffles", "hash browns", "scrambled eggs"], "exceptions": ["scallion pancake", "green onion pancake", "mandarin pancake", "seafood pancake", "waffle fries", "waffle potato fries"]},
       "require": [["cooking_spray"]]
     }
   ],

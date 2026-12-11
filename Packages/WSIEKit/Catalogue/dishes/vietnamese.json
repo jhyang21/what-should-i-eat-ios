@@ -1817,6 +1817,89 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "che-chuoi",
+   "name": "Chè chuối",
+   "aliases": [
+    "che chuoi",
+    "vietnamese banana tapioca dessert"
+   ],
+   "cuisines": [
+    "vietnamese"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "banana",
+    "tapioca_pearl",
+    "coconut_milk",
+    "sugar",
+    "salt",
+    "peanut",
+    "sesame_seed"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "che chuoi",
+    "alt": [
+     "che",
+     "vietnamese dessert"
+    ],
+    "fallback": "vietnamese dessert"
+   },
+   "imageKey": "dish/che-chuoi",
+   "blurb": "Warm banana and tapioca pearls in coconut milk with peanuts",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

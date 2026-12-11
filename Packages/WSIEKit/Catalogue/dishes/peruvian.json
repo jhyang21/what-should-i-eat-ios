@@ -830,6 +830,91 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "mazamorra-morada",
+   "name": "Mazamorra morada",
+   "aliases": [
+    "purple corn pudding",
+    "peruvian purple corn pudding"
+   ],
+   "cuisines": [
+    "peruvian"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.5
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.05,
+   "availability": 1,
+   "ingredients": [
+    "purple_corn",
+    "pineapple",
+    "raisin",
+    "cinnamon",
+    "clove",
+    "sugar",
+    "cornstarch",
+    "lime"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "mazamorra morada",
+    "alt": [
+     "purple corn pudding"
+    ],
+    "fallback": "peruvian"
+   },
+   "imageKey": "dish/mazamorra-morada",
+   "blurb": "Spiced purple corn pudding with pineapple and dried fruit",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

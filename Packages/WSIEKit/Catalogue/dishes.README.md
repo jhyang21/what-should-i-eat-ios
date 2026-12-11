@@ -38,7 +38,7 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
 |---|---|
 | `id` | from the allocation, unchanged |
 | `name` | from the allocation; the name a US menu prints |
-| `aliases` | other names people use, 0–4 (e.g. "beef pho"). No diet words. Aliases only match typed text; the app never shows one as the dish name, so an alias may drop the protein word a counter-choice name holds ("pad thai" for "Chicken pad thai"; README rule 11). |
+| `aliases` | other names people use, 0–4 (e.g. "beef pho"). No diet words. Aliases only match typed text; the app never shows one as the dish name, so an alias may drop the protein word a counter-choice name holds ("pad thai" for "Chicken pad thai"; README rule 11). No brand names in aliases or search terms ("dole whip", "nescafe frappe", "rum and coke"); a dish whose common menu name is the brand keeps it (Spam musubi, Aperol spritz, Nutella crepe). No list can name every brand, so the checker does not test this; the editor checks it before a dish lands. |
 | `cuisines` | your cuisine first; add a second only for a real fusion or shared dish |
 | `course` | `main`, `side`, `snack`, `dessert`, `drink` |
 | `format` | `bowl`, `noodles`, `noodle_soup`, `soup`, `rice`, `handheld`, `plate`, `salad`, `bread`, `shareable`, `pastry`, `drink`. A drink has course `drink` and format `drink`; nothing else uses either (rule `drink`). |

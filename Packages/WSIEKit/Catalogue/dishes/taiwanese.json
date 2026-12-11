@@ -874,6 +874,254 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "dou-jiang",
+   "name": "Sweet soy milk (dou jiang)",
+   "aliases": [
+    "dou jiang",
+    "doujiang",
+    "tian dou jiang",
+    "taiwanese soy milk"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "soy_milk",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "taiwanese breakfast",
+    "alt": [
+     "soy milk",
+     "dou jiang"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/dou-jiang",
+   "blurb": "Fresh soy milk sweetened with sugar, served hot or iced",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "sweet-potato-congee",
+   "name": "Sweet potato congee",
+   "aliases": [
+    "di gua zhou",
+    "sweet potato porridge"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.5,
+    "dinner": 0.2,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "soupy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 1,
+   "ingredients": [
+    "white_rice",
+    "sweet_potato"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock",
+    "chicken",
+    "soy_sauce",
+    "dark_soy_sauce",
+    "oyster_sauce",
+    "rice_wine",
+    "shaoxing_wine",
+    "cooking_wine"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "sweet potato congee",
+    "alt": [
+     "taiwanese porridge",
+     "congee"
+    ],
+    "fallback": "taiwanese"
+   },
+   "imageKey": "dish/sweet-potato-congee",
+   "blurb": "Plain rice porridge cooked with chunks of sweet potato",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "douhua",
+   "name": "Douhua (tofu pudding)",
+   "aliases": [
+    "tofu pudding",
+    "dou hua",
+    "tofu flower"
+   ],
+   "cuisines": [
+    "taiwanese"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.4,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "silken_tofu",
+    "brown_sugar",
+    "ginger"
+   ],
+   "sometimes": [
+    "peanut",
+    "tapioca_pearl",
+    "adzuki_bean"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "douhua",
+    "alt": [
+     "tofu pudding",
+     "dou hua"
+    ],
+    "fallback": "taiwanese dessert"
+   },
+   "imageKey": "dish/douhua",
+   "blurb": "Silky soft tofu in ginger brown sugar syrup",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

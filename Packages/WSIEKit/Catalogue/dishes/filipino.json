@@ -877,6 +877,253 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "taho",
+   "name": "Taho",
+   "aliases": [
+    "filipino silken tofu",
+    "taho with sago"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.5,
+    "afternoon": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 0,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 2,
+   "ingredients": [
+    "silken_tofu",
+    "brown_sugar",
+    "tapioca_pearl"
+   ],
+   "sometimes": [
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "taho",
+    "alt": [
+     "filipino bakery"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/taho",
+   "blurb": "Warm silken tofu with brown sugar syrup and tapioca pearls",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "biko",
+   "name": "Biko",
+   "aliases": [
+    "sticky rice cake",
+    "bibingkang malagkit"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "plate",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "sticky",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "sticky_rice",
+    "coconut_milk",
+    "brown_sugar",
+    "salt",
+    "coconut"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "biko",
+    "alt": [
+     "kakanin",
+     "rice cake"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/biko",
+   "blurb": "Sticky rice cake cooked in coconut milk and brown sugar",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "ginataang-bilo-bilo",
+   "name": "Ginataang bilo-bilo",
+   "aliases": [
+    "bilo bilo",
+    "ginataan"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soupy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "sweet_rice_flour",
+    "coconut_milk",
+    "sugar",
+    "tapioca_pearl",
+    "jackfruit",
+    "plantain",
+    "sweet_potato"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "ginataang bilo bilo",
+    "alt": [
+     "bilo bilo",
+     "ginataan"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/ginataang-bilo-bilo",
+   "blurb": "Rice balls, sago, saba and jackfruit in warm sweet coconut milk",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }

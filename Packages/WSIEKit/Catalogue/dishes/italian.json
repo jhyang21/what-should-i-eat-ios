@@ -2126,6 +2126,247 @@
     "allergenReview": null,
     "panel": null
    }
+  },
+  {
+   "id": "espresso",
+   "name": "Espresso",
+   "aliases": [
+    "caffe",
+    "shot of espresso"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.6,
+    "lunch": 0.4,
+    "afternoon": 0.9,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "espresso"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "espresso",
+    "alt": [
+     "espresso bar"
+    ],
+    "fallback": "coffee"
+   },
+   "imageKey": "dish/espresso",
+   "blurb": "A short, strong shot of coffee with a layer of crema",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "bellini",
+   "name": "Bellini",
+   "aliases": [
+    "peach bellini"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "slots": {
+    "brunch": 0.9,
+    "breakfast": 0.2,
+    "afternoon": 0.6,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3
+   },
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "sparkling_wine",
+    "peach"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "bellini",
+    "alt": [
+     "peach bellini"
+    ],
+    "fallback": "brunch"
+   },
+   "imageKey": "dish/bellini",
+   "blurb": "Prosecco poured over white peach puree",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "pizza-marinara",
+   "name": "Pizza marinara",
+   "aliases": [
+    "marinara pizza",
+    "pizza alla marinara"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.9,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 4,
+   "ingredients": [
+    "pizza_dough",
+    "marinara",
+    "garlic",
+    "oregano",
+    "olive_oil",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "animal_product",
+    "fish",
+    "tree_nut"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "pizza marinara",
+    "alt": [
+     "neapolitan pizza",
+     "marinara pizza"
+    ],
+    "fallback": "pizza"
+   },
+   "imageKey": "dish/pizza-marinara",
+   "blurb": "Thin pizza with tomato sauce, garlic, oregano and olive oil",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
   }
  ]
 }
