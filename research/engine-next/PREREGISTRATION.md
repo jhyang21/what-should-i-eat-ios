@@ -487,8 +487,12 @@ without the catalogue's attributes.
     refused by the session's permission checks, so it is not used;
   - the 72 graded personas go in 8 batches of 9: 16 runs, inside the
     approved 19; the two ungraded personas (amendment 5) are not rated.
-  Frozen before the first rating run, SHA-256 of the files as committed:
-  REPEAT_HASHES
+  Frozen before the first rating run, SHA-256 of the files as committed in
+  6a6d050:
+  - `truth/tools/repeat_prompt.md` bc31cf4604dd550d31683339718e5b10e0ecdf141329d27597897f4d28a400fb
+  - `truth/tools/repeat_truth.py` b2597c811d47657d2c690bad7b7e3814c15f057acbdf1d9e8f9e60dc75a37fca
+  - `truth/tools/audit_judge.py` 53f1b7580c5f573378ced5a14b2fd2e57218ad04e7e59d1044cf31246f48b91d
+  - `truth/tools/intake.py` 9d3a6b918ac74491d87ca11efd7c376e6e621344971d532c8cf00108d2175f5b
 - 2026-12-10, amendment 5: the dev/test split and the label set as it
   stands. No prototype has run on the bench.
   - Split (`truth/tools/split_truth.py`): within each persona kind, personas
