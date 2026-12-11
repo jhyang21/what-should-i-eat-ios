@@ -2080,6 +2080,8 @@ BAD = [
     ("hidden:griddle_spray", _set(["aliases"], ["home fries"])),
     ("other-dish-name", _set(["aliases"], ["Spanish Omelet"])),
     ("other-dish-name", _set(["search", "alt"], ["callaloo"])),
+    ("other-dish-name", _set(["aliases"], ["blistered peppers"])),
+    ("other-dish-name", _set(["search", "alt"], ["cajun boil"])),
     ("hidden:drink_vanilla", _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["aliases"], ["thai tea"]))),
     ("hidden:hawaiian_mac_salad", _many(_set(["cuisines"], ["hawaiian"]),
                                         _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "pasta"]))),

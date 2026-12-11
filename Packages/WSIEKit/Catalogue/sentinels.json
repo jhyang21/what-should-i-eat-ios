@@ -413,6 +413,8 @@
     {"word": "zabaglione", "require": [["alcohol"]]}
   ],
   "otherDishNames": [
+    {"name": "blistered peppers", "means": "any pan-blistered pepper; often shishito, dressed with soy sauce, bonito or sesame"},
+    {"name": "cajun boil", "means": "a mixed seafood boil; Viet-Cajun ones add fish sauce"},
     {"name": "cajun seafood boil", "means": "a mixed seafood boil; Viet-Cajun ones add fish sauce"},
     {"name": "callaloo", "means": "also Trinidad's callaloo soup, with crab, coconut milk and salted pigtail"},
     {"name": "coffee ceremony", "means": "the whole Ethiopian service, often with kolo (barley and peanuts) and bread"},
