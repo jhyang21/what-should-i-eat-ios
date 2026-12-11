@@ -1,16 +1,23 @@
 // Tests for App Attest verification.
 //
 // Assertions can be built here from scratch: an assertion is signed by the
-// device key, and a test can generate one. An attestation cannot -- its chain
-// ends at Apple's root, and nothing local can mint a certificate under it. So
-// `verifyAttestation` is covered by a fixture captured from a real device,
-// and the tests that read it skip themselves unless that file exists and the
-// run has --allow-read. CI runs without it, so CI always skips them. See
+// device key, and a test can generate one. An attestation's chain ends at
+// Apple's root, which nothing local can sign under, so these tests build their
+// own root, intermediate and leaf and pass that root to `verifyAttestation`.
+// Each check is then failed on its own, with every other part of the
+// attestation left valid. One more test confirms the default root rejects the
+// test chain, so production trusts Apple's root only.
+//
+// A fixture captured from a real device covers what a synthetic chain cannot:
+// that Apple's real certificates parse and verify. Those tests skip themselves
+// unless the file exists and the run may read it. CI may read only
+// supabase/migrations_reference, so CI always skips them. See
 // fixtures/README.md for how to capture one.
 //
-// Run: deno test --frozen --allow-env supabase/functions/
+// Run: deno test --frozen --allow-env --allow-read=supabase/migrations_reference supabase/functions/
 
 import { assert, assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { BasicConstraintsExtension, Extension, X509CertificateGenerator } from 'npm:@peculiar/x509@1.12.3';
 import {
   APP_IDS,
   AttestError,
@@ -31,7 +38,7 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-function concat(...parts: Uint8Array[]): Uint8Array {
+function concat(...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
   let offset = 0;
   for (const part of parts) {
@@ -320,8 +327,8 @@ Deno.test('a body that is not CBOR is rejected', async () => {
 
 const FIXTURE_PATH = new URL('./fixtures/attestation.json', import.meta.url);
 
-/** False when the fixture is absent and also when the suite was run without
- * `--allow-read`, which is how CI runs it. The permission is checked rather
+/** False when the fixture is absent and also when the suite may not read it,
+ * which is how CI runs it. The permission is checked rather
  * than tripped over so the run never stops on a prompt. */
 function fixtureExists(): boolean {
   try {
@@ -387,6 +394,171 @@ Deno.test({
     );
   },
 });
+
+// ---------------------------------------------------------------------------
+// Attestation, against a test chain
+// ---------------------------------------------------------------------------
+
+type CborValue = string | Uint8Array | CborValue[] | { [key: string]: CborValue };
+
+/** CBOR for the four shapes an attestation object uses, written by hand so
+ * the tests do not depend on an encoder as well as a decoder. */
+function cbor(value: CborValue): Uint8Array<ArrayBuffer> {
+  const head = (major: number, length: number): Uint8Array<ArrayBuffer> => {
+    if (length < 24) return new Uint8Array([(major << 5) | length]);
+    if (length < 256) return new Uint8Array([(major << 5) | 24, length]);
+    const out = new Uint8Array(3);
+    out[0] = (major << 5) | 25;
+    new DataView(out.buffer).setUint16(1, length, false);
+    return out;
+  };
+  if (typeof value === 'string') {
+    const bytes = new TextEncoder().encode(value);
+    return concat(head(3, bytes.length), bytes);
+  }
+  if (value instanceof Uint8Array) return concat(head(2, value.length), value);
+  if (Array.isArray(value)) return concat(head(4, value.length), ...value.map(cbor));
+  const keys = Object.keys(value);
+  return concat(head(5, keys.length), ...keys.flatMap((key) => [cbor(key), cbor(value[key])]));
+}
+
+/** The nonce extension as Apple writes it: SEQUENCE { [1] { OCTET STRING } }. */
+function nonceExtension(nonce: Uint8Array): Uint8Array<ArrayBuffer> {
+  const octets = concat(new Uint8Array([0x04, nonce.length]), nonce);
+  const wrapper = concat(new Uint8Array([0xa1, octets.length]), octets);
+  return concat(new Uint8Array([0x30, wrapper.length]), wrapper);
+}
+
+const NONCE_OID = '1.2.840.113635.100.8.2';
+const SIGNING = { name: 'ECDSA', hash: 'SHA-256' } as const;
+const CHAIN_NOW = new Date('2026-12-10T12:00:00Z');
+const VALIDITY = { notBefore: new Date('2026-12-01T00:00:00Z'), notAfter: new Date('2027-01-01T00:00:00Z') };
+const ATTEST_CLIENT_DATA_HASH = await sha256(new TextEncoder().encode('install|1765368000'));
+const PRODUCTION_AAGUID = concat(new TextEncoder().encode('appattest'), new Uint8Array(7));
+const DEVELOPMENT_AAGUID = new TextEncoder().encode('appattestdevelop');
+
+/** One field of an otherwise valid attestation, made wrong. */
+interface Spoil {
+  /** The intermediate is signed by a key the root never certified. */
+  strangerSignsIntermediate?: boolean;
+  /** The leaf is signed by a key the intermediate never certified. */
+  strangerSignsLeaf?: boolean;
+  /** The leaf carries a nonce over some other client data. */
+  wrongNonce?: boolean;
+  /** The reported key ID is not the hash of the leaf's key. */
+  wrongKeyId?: boolean;
+  appId?: string;
+  counter?: number;
+  aaguid?: Uint8Array;
+  /** The credential ID in the auth data is not the key ID. */
+  wrongCredentialId?: boolean;
+}
+
+/** A root, an intermediate and a leaf over a fresh device key, laid out the
+ * way Apple's attestation object is, with one field spoiled if asked. */
+async function makeAttestation(spoil: Spoil = {}) {
+  const generate = () => crypto.subtle.generateKey(EC_P256, true, ['sign', 'verify']);
+  const [rootKeys, intermediateKeys, strangerKeys, deviceKeys] = await Promise.all([
+    generate(),
+    generate(),
+    generate(),
+    generate(),
+  ]);
+  const ca = [new BasicConstraintsExtension(true, undefined, true)];
+
+  const root = await X509CertificateGenerator.createSelfSigned({
+    ...VALIDITY,
+    serialNumber: '01',
+    name: 'CN=Test App Attest Root',
+    keys: rootKeys,
+    signingAlgorithm: SIGNING,
+    extensions: ca,
+  });
+  const intermediate = await X509CertificateGenerator.create({
+    ...VALIDITY,
+    serialNumber: '02',
+    subject: 'CN=Test App Attest Intermediate',
+    issuer: root.subject,
+    publicKey: intermediateKeys.publicKey,
+    signingKey: (spoil.strangerSignsIntermediate ? strangerKeys : rootKeys).privateKey,
+    signingAlgorithm: SIGNING,
+    extensions: ca,
+  });
+
+  const keyIdBytes = await sha256(new Uint8Array(await crypto.subtle.exportKey('raw', deviceKeys.publicKey)));
+  const credentialId = spoil.wrongCredentialId ? new Uint8Array(32).fill(5) : keyIdBytes;
+  const counter = new Uint8Array(4);
+  new DataView(counter.buffer).setUint32(0, spoil.counter ?? 0, false);
+  const authData = concat(
+    await sha256(new TextEncoder().encode(spoil.appId ?? RP_ID)),
+    new Uint8Array([0x40]),
+    counter,
+    spoil.aaguid ?? PRODUCTION_AAGUID,
+    new Uint8Array([0x00, credentialId.length]),
+    credentialId,
+  );
+  const nonceClientData = spoil.wrongNonce ? await sha256(new TextEncoder().encode('other')) : ATTEST_CLIENT_DATA_HASH;
+
+  const leaf = await X509CertificateGenerator.create({
+    ...VALIDITY,
+    serialNumber: '03',
+    subject: 'CN=Test App Attest Leaf',
+    issuer: intermediate.subject,
+    publicKey: deviceKeys.publicKey,
+    signingKey: (spoil.strangerSignsLeaf ? strangerKeys : intermediateKeys).privateKey,
+    signingAlgorithm: SIGNING,
+    extensions: [new Extension(NONCE_OID, false, nonceExtension(await sha256(authData, nonceClientData)))],
+  });
+
+  const object = cbor({
+    fmt: 'apple-appattest',
+    attStmt: { x5c: [new Uint8Array(leaf.rawData), new Uint8Array(intermediate.rawData)], receipt: new Uint8Array(0) },
+    authData,
+  });
+  return {
+    root,
+    deviceKeys,
+    input: {
+      keyId: bytesToBase64(spoil.wrongKeyId ? new Uint8Array(32).fill(9) : keyIdBytes),
+      attestation: bytesToBase64(object),
+      clientDataHash: ATTEST_CLIENT_DATA_HASH,
+      now: CHAIN_NOW,
+    },
+  };
+}
+
+Deno.test('an attestation whose every check holds verifies and returns the device key', async () => {
+  const { root, deviceKeys, input } = await makeAttestation();
+  const result = await verifyAttestation(input, root);
+  assertEquals(result.rpId, RP_ID);
+  const expected = await crypto.subtle.exportKey('jwk', deviceKeys.publicKey);
+  assertEquals([result.publicKeyJwk.x, result.publicKeyJwk.y], [expected.x, expected.y]);
+});
+
+Deno.test("by default only Apple's root is trusted, so a chain under any other root fails", async () => {
+  const { input } = await makeAttestation();
+  await assertRejects(() => verifyAttestation(input), AttestError, 'bad_certificate_chain');
+});
+
+const ATTESTATION_FAILURES: [string, Spoil | 'expired', string][] = [
+  ['an intermediate the root never signed', { strangerSignsIntermediate: true }, 'bad_certificate_chain'],
+  ['a leaf the intermediate never signed', { strangerSignsLeaf: true }, 'bad_certificate_chain'],
+  ['a chain judged after it expired', 'expired', 'bad_certificate_chain'],
+  ['a nonce over other client data', { wrongNonce: true }, 'nonce_mismatch'],
+  ['a key ID that is not the hash of the key', { wrongKeyId: true }, 'key_id_mismatch'],
+  ['another App ID', { appId: 'SUFCW5V2QV.com.example.other' }, 'rp_id_mismatch'],
+  ['a key that has already signed', { counter: 1 }, 'bad_counter'],
+  ['a development-environment key', { aaguid: DEVELOPMENT_AAGUID }, 'bad_aaguid'],
+  ['a credential ID that is not the key ID', { wrongCredentialId: true }, 'credential_id_mismatch'],
+];
+
+for (const [what, spoil, code] of ATTESTATION_FAILURES) {
+  Deno.test(`an attestation with ${what} is rejected as ${code}`, async () => {
+    const { root, input } = await makeAttestation(spoil === 'expired' ? {} : spoil);
+    const judged = spoil === 'expired' ? { ...input, now: new Date('2027-02-01T00:00:00Z') } : input;
+    await assertRejects(() => verifyAttestation(judged, root), AttestError, code);
+  });
+}
 
 Deno.test('an attestation that is not CBOR is rejected before any crypto runs', async () => {
   await assertRejects(

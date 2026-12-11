@@ -306,7 +306,7 @@ export interface AttestationResult {
  * request costs it per request. */
 let cachedRoot: X509Certificate | null = null;
 
-function rootCertificate(): X509Certificate {
+function appleRoot(): X509Certificate {
   if (!cachedRoot) cachedRoot = new X509Certificate(APPLE_ROOT_CA_PEM);
   return cachedRoot;
 }
@@ -316,8 +316,15 @@ function rootCertificate(): X509Certificate {
  *
  * Throws `AttestError` at the first step that fails. Nothing partial is
  * returned: a caller either gets a key it may store or gets nothing.
+ *
+ * `trustRoot` is for tests only, which build their own chain because nothing
+ * local can mint one under Apple's root. Production code never passes it, so
+ * the embedded Apple root is the only root a deployed function trusts.
  */
-export async function verifyAttestation(input: AttestationInput): Promise<AttestationResult> {
+export async function verifyAttestation(
+  input: AttestationInput,
+  trustRoot: X509Certificate = appleRoot(),
+): Promise<AttestationResult> {
   const { keyId, attestation, clientDataHash, now } = input;
   const keyIdBytes = base64ToBytes(keyId);
   if (keyIdBytes.length !== 32) throw new AttestError('bad_key_id');
@@ -348,8 +355,7 @@ export async function verifyAttestation(input: AttestationInput): Promise<Attest
     throw new AttestError('bad_certificate_chain');
   }
 
-  const root = rootCertificate();
-  if (!(await verifyAgainstIssuer(intermediate, root, now))) throw new AttestError('bad_certificate_chain');
+  if (!(await verifyAgainstIssuer(intermediate, trustRoot, now))) throw new AttestError('bad_certificate_chain');
   if (!(await verifyAgainstIssuer(leaf, intermediate, now))) throw new AttestError('bad_certificate_chain');
 
   // --- 2/3. nonce --------------------------------------------------------

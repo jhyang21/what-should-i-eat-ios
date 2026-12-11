@@ -12,8 +12,11 @@
 # explicitly as --project-ref.
 project_id = "wsie"
 
-# The app authenticates with the publishable anon key, which satisfies the
-# gateway. There are no accounts: the real guards are the install ID, the
+# verify_jwt = true makes the gateway check the anon key, and that check reads
+# only the legacy JWT anon key: an sb_publishable_ key is not a JWT and gets a
+# 401. So the app ships the legacy key (testflight.yml checks its shape). If
+# the project retires legacy keys, set both to false in the same change. The
+# key is public either way; the real guards are the install ID, the
 # per-install and per-IP rate limits and App Attest inside each function.
 [functions.wsie_nearby]
 verify_jwt = true

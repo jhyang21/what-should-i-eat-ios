@@ -15,6 +15,7 @@ import {
   log,
   logError,
   onlyKeys,
+  RateLimited,
   WsieError,
 } from './http.ts';
 
@@ -67,7 +68,8 @@ export interface Caller {
   /** HMAC of the install ID, 64 hex characters. Stored in rate keys, event
    * rows and attest keys. */
   install: string;
-  /** HMAC of the client IP, 64 hex characters. Stored in rate keys only. */
+  /** HMAC of the client's address bucket (see `ipBucket`), 64 hex
+   * characters. Stored in rate keys only. */
   ip: string;
   /** First 12 characters of `install`, for log lines. */
   tag: string;
@@ -82,10 +84,52 @@ export interface Caller {
 export async function identify(req: Request, deps: GuardDeps, installId: string): Promise<Caller> {
   const secret = deps.env('WSIE_IP_HASH_KEY');
   if (!secret) throw new WsieError('not_configured', 'WSIE_IP_HASH_KEY');
-  const ip = clientIp(req);
-  if (!ip) throw new WsieError('bad_request', 'no client ip');
+  const raw = clientIp(req);
+  const bucket = raw === null ? null : ipBucket(raw);
+  if (!bucket) throw new WsieError('bad_request', 'no client ip');
   const install = await hmacHex(secret, `install:${installId}`);
-  return { install, ip: await hmacHex(secret, `ip:${ip}`), tag: install.slice(0, 12) };
+  return { install, ip: await hmacHex(secret, `ip:${bucket}`), tag: install.slice(0, 12) };
+}
+
+const IPV4 = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
+const HEXTET = /^[0-9a-f]{1,4}$/;
+
+/**
+ * The unit a per-IP limit counts. An IPv4 address is one caller. An IPv6
+ * caller is its /64: one home or phone is handed a whole /64 and can pick
+ * any of its 2^64 addresses per request, so counting addresses would give
+ * each caller unlimited fresh buckets. An IPv4-mapped IPv6 address counts as
+ * the IPv4 address. Anything else is not an address, and null makes the
+ * request a `bad_request` (fail closed, as for a missing address).
+ */
+export function ipBucket(raw: string): string | null {
+  const value = raw.trim().toLowerCase();
+  if (IPV4.test(value)) return value;
+  const hextets = ipv6Hextets(value.replace(/%.*$/, ''));
+  if (!hextets) return null;
+  const mapped = hextets.slice(0, 6).join(':') === '0:0:0:0:0:ffff';
+  if (mapped) return hextets.slice(6).flatMap((h) => [parseInt(h, 16) >> 8, parseInt(h, 16) & 255]).join('.');
+  return `${hextets.slice(0, 4).join(':')}::/64`;
+}
+
+/** The eight groups of an IPv6 address, without leading zeros, or null. A
+ * trailing dotted IPv4 part becomes the last two groups. */
+function ipv6Hextets(value: string): string[] | null {
+  const halves = value.split('::');
+  if (halves.length > 2) return null;
+  const groups = halves.map((half) => (half === '' ? [] : half.split(':')));
+  const last = groups[groups.length - 1];
+  const tail = last[last.length - 1];
+  if (tail !== undefined && tail.includes('.')) {
+    if (!IPV4.test(tail)) return null;
+    const [a, b, c, d] = tail.split('.').map(Number);
+    last.splice(-1, 1, ((a << 8) | b).toString(16), ((c << 8) | d).toString(16));
+  }
+  const count = groups.reduce((sum, g) => sum + g.length, 0);
+  if (groups.length === 1 ? count !== 8 : count > 7) return null;
+  const all = groups.length === 1 ? groups[0] : [...groups[0], ...Array(8 - count).fill('0'), ...groups[1]];
+  if (!all.every((h) => HEXTET.test(h))) return null;
+  return all.map((h) => parseInt(h, 16).toString(16));
 }
 
 // ---------------------------------------------------------------------------
@@ -114,23 +158,29 @@ export async function withinRate(
 }
 
 export interface RateRule {
-  /** Bucket prefix; the install or IP hash follows it. */
+  /** Bucket prefix; the install or IP hash follows it. A rule with no `by` is
+   * one bucket for everyone, keyed by the prefix alone. */
   prefix: string;
-  by: 'install' | 'ip';
+  by?: 'install' | 'ip';
   window: string;
   limit: number;
   /** Units this request spends. Defaults to 1. */
   cost?: number;
 }
 
+export function rateKey(rule: RateRule, caller: Caller): string {
+  if (rule.by === undefined) return rule.prefix;
+  return `${rule.prefix}:${rule.by === 'install' ? caller.install : caller.ip}`;
+}
+
 /** Consumes each rule in order and throws `rate_limited` at the first full
- * one. Callers list IP rules first, so a refused IP spends no install
- * budget. */
+ * one, with `Retry-After` set to when that window ends. Callers list IP
+ * rules first, so a refused IP spends no install budget, and shared buckets
+ * last, so a refused caller spends nothing of everyone's. */
 export async function enforceRates(deps: GuardDeps, tag: string, caller: Caller, rules: RateRule[]): Promise<void> {
   for (const rule of rules) {
-    const key = `${rule.prefix}:${rule.by === 'install' ? caller.install : caller.ip}`;
-    if (!(await withinRate(deps, tag, key, rule.window, rule.limit, rule.cost))) {
-      throw new WsieError('rate_limited');
+    if (!(await withinRate(deps, tag, rateKey(rule, caller), rule.window, rule.limit, rule.cost))) {
+      throw new RateLimited(rule.window, deps.now(), rule.prefix);
     }
   }
 }
@@ -142,26 +192,34 @@ export async function enforceRates(deps: GuardDeps, tag: string, caller: Caller,
 /**
  * How hard App Attest is enforced, from WSIE_ATTEST_MODE.
  *
- * Unset means `grace`: the Simulator cannot attest, and the app ships before
- * enforcement is switched on. A value that is set but unrecognized means
- * `enforce`, so a typo fails closed rather than silently turning the control
- * off.
+ * Unset is `not_configured`: a missing secret must not quietly mean a weaker
+ * control, so the owner sets `grace` on purpose (setup step 2). A value that
+ * is set but unrecognized means `enforce`, so a typo fails closed too.
  */
 export type AttestMode = 'enforce' | 'grace' | 'off';
 
 export function attestMode(raw: string | undefined): AttestMode {
-  if (raw === undefined || raw === '') return 'grace';
+  if (raw === undefined || raw === '') throw new WsieError('not_configured', 'WSIE_ATTEST_MODE');
   return raw === 'grace' || raw === 'off' ? raw : 'enforce';
 }
 
-/** A key ID is the base64 of a SHA-256: 43 characters and one pad. */
 /** The verifier's fixed code for a refusal; for anything else, the class name
  * only (a library's message can quote the bytes it choked on). */
 function rejectionReason(error: unknown): string {
   return error instanceof AttestError ? error.code : errorName(error);
 }
 
+/** A key ID is the base64 of a SHA-256: 43 characters and one pad. Either
+ * alphabet is accepted on the way in; see `canonicalKeyId`. */
 const KEY_ID_PATTERN = /^[A-Za-z0-9+/\-_]{43}=$/;
+
+/** Apple gives key IDs in standard base64, but a client may URL-encode one,
+ * and both spellings decode to the same key. Every key ID is stored and
+ * looked up in standard base64, so one key has one row and one counter; two
+ * rows would let each assertion be spent once per spelling. */
+export function canonicalKeyId(keyId: string): string {
+  return keyId.replaceAll('-', '+').replaceAll('_', '/');
+}
 const MAX_ATTESTATION_CHARS = 16_000;
 const MAX_ASSERTION_CHARS = 4_000;
 export const ATTESTS_PER_HOUR = 5;
@@ -206,9 +264,10 @@ export async function checkAssertion(
     throw new WsieError('attest_failed', 'malformed header');
   }
 
+  const keyId = canonicalKeyId(keyIdHeader);
   let row: AttestKeyRow | null;
   try {
-    row = await deps.getAttestKey(keyIdHeader);
+    row = await deps.getAttestKey(keyId);
   } catch (error) {
     logError(tag, { event: 'attest_lookup_failed', user: caller.tag, message: errorName(error) });
     throw new WsieError('upstream', 'attest store unavailable');
@@ -236,7 +295,7 @@ export async function checkAssertion(
   // counter; the other is the replay.
   let advanced: boolean;
   try {
-    advanced = await deps.advanceAttestCounter(keyIdHeader, counter, deps.now());
+    advanced = await deps.advanceAttestCounter(keyId, counter, deps.now());
   } catch (error) {
     logError(tag, { event: 'attest_counter_failed', user: caller.tag, message: errorName(error) });
     throw new WsieError('upstream', 'attest store unavailable');
@@ -266,7 +325,7 @@ export function parseRegistration(payload: JsonObject): Registration {
     throw new WsieError('bad_request');
   }
   if (typeof timestamp !== 'number' || !Number.isInteger(timestamp)) throw new WsieError('bad_request');
-  return { installId, keyId, attestation, timestamp };
+  return { installId, keyId: canonicalKeyId(keyId), attestation, timestamp };
 }
 
 /**

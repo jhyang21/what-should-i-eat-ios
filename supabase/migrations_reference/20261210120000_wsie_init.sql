@@ -3,9 +3,9 @@
 -- lives in `public`, the same choice the other apps made (a separate schema
 -- would need a project-wide PostgREST change). Nothing in this file reads,
 -- writes or references any other app's object. The one
--- exception to the prefix is the pg_cron job at the end: the extension and its
--- `cron.job` table belong to the project, and the job is named
--- `wsie-prune-rate`.
+-- exception to the prefix is the two pg_cron jobs at the end: the extension
+-- and its `cron.job` table belong to the project, and the jobs are named
+-- `wsie-prune-rate` and `wsie-prune-events`.
 --
 -- Every table is written only by the wsie_nearby and wsie_event edge functions
 -- through the service role. RLS is enabled with no policies, which denies
@@ -37,7 +37,7 @@ create table if not exists public.wsie_rate (
 alter table public.wsie_rate enable row level security;
 
 comment on table public.wsie_rate is
-  'WSIE rate-limit counters. key is "<prefix>:<hmac of install ID or IP>", or "n:g" for the global daily Yelp-call budget; window_start is a UTC minute, hour or day stamp. Disposable; pruned after two days. Service-role only.';
+  'WSIE rate-limit counters. key is "<prefix>:<hmac of install ID or IP>", or a bare prefix for a bucket shared by everyone ("n:g" the global daily Yelp-call budget, "e:g" the global daily event cap); window_start is a UTC minute, hour or day stamp. Disposable; pruned after two days. Service-role only.';
 
 -- Adds p_cost units to a window unless that would pass p_limit, atomically.
 -- The ceiling sits in the ON CONFLICT ... WHERE clause, so the check and the
@@ -146,7 +146,24 @@ create index if not exists wsie_events_install_ts_idx on public.wsie_events (ins
 create unique index if not exists wsie_events_batch_seq_idx on public.wsie_events (batch_id, seq);
 
 comment on table public.wsie_events is
-  'WSIE anonymous product events from the wsie_event edge function. No location, no free text: every column is an enum, a bounded number, a timestamp, a UUID, a catalogue dish slug or the HMAC of the install ID. ts is device time; received_at is server time. Service-role only.';
+  'WSIE anonymous product events from the wsie_event edge function. No location, no free text: every column is an enum, a bounded number, a timestamp, a UUID, a catalogue dish slug or the HMAC of the install ID. ts is device time; received_at is server time. Kept 180 days by device time (wsie_prune_events). Service-role only.';
+
+-- Retention: 180 days of device time. The metric views are weekly, and 26
+-- weeks show a trend across two quarters; no stated metric looks further
+-- back. The install HMAC still links one install's events, so rows are kept
+-- no longer than the metrics need. Owner: the edge-function owner. What
+-- changes it: a metric that needs a longer look-back (lengthen it here and
+-- in the README together).
+create or replace function public.wsie_prune_events()
+returns void
+language sql
+set search_path = ''
+as $$
+  delete from public.wsie_events where ts < now() - interval '180 days';
+$$;
+
+comment on function public.wsie_prune_events() is
+  'Deletes WSIE events whose device time is over 180 days old. Scheduled by pg_cron daily.';
 
 -- ---------------------------------------------------------------------------
 -- PRD metric views, one row per ISO week (Monday 00:00 UTC) of device time.
@@ -286,16 +303,17 @@ revoke all on public.wsie_metric_place_engagement from anon, authenticated;
 
 revoke all on function public.wsie_consume_rate(text, text, int, int) from public, anon, authenticated;
 revoke all on function public.wsie_prune_rate() from public, anon, authenticated;
+revoke all on function public.wsie_prune_events() from public, anon, authenticated;
 grant execute on function public.wsie_consume_rate(text, text, int, int) to service_role;
 
 -- Check after applying; anon and authenticated must not appear in any ACL:
 --   select proname, proacl from pg_proc where proname like 'wsie_%';
 
 -- ---------------------------------------------------------------------------
--- Prune job: the one object outside the wsie_ prefix (see the top). pg_cron
--- is already enabled for another app's prune job, so the extension statement is
--- a no-op there. Unscheduling by a lookup in cron.job keeps a re-run
--- idempotent without hiding real errors.
+-- Prune jobs: the only objects outside the wsie_ prefix (see the top).
+-- pg_cron is already enabled for another app's prune job, so the extension
+-- statement is a no-op there. Unscheduling by a lookup in cron.job keeps a
+-- re-run idempotent without hiding real errors.
 -- ---------------------------------------------------------------------------
 
 create extension if not exists pg_cron;
@@ -306,4 +324,12 @@ select cron.schedule(
   'wsie-prune-rate',
   '*/15 * * * *',
   $$select public.wsie_prune_rate()$$
+);
+
+select cron.unschedule(jobid) from cron.job where jobname = 'wsie-prune-events';
+
+select cron.schedule(
+  'wsie-prune-events',
+  '17 3 * * *',
+  $$select public.wsie_prune_events()$$
 );

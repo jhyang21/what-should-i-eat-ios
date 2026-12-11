@@ -44,9 +44,24 @@ export const MAX_EVENTS = 50;
 const MAX_BODY_BYTES = 64 * 1024;
 export const INSTALL_PER_MINUTE = 10;
 export const IP_PER_MINUTE = 60;
-/** Day caps count events, not requests. */
-export const INSTALL_EVENTS_PER_DAY = 2_000;
-export const IP_EVENTS_PER_DAY = 20_000;
+
+/**
+ * Day caps count events, not requests. The global cap bounds what a flood
+ * spread over many addresses can write to the shared database: at about 200
+ * bytes a row, 50,000 events is some 10 MB a day. A real session sends a few
+ * dozen events, so it is also room for a thousand or more active installs a
+ * day. One IP may take a tenth of it and one install a twenty-fifth, so no
+ * single caller can fill the day for everyone. The other caps derive from
+ * this one; the README gives the same reasoning.
+ *
+ * Owner: the edge-function owner. What changes it: daily active installs
+ * nearing a thousand (logs show `e:g` refusals), or the shared project's
+ * storage plan changing.
+ */
+export const EVENTS_PER_DAY = 50_000;
+export const GLOBAL_EVENTS_KEY = 'e:g';
+export const IP_EVENTS_PER_DAY = EVENTS_PER_DAY / 10;
+export const INSTALL_EVENTS_PER_DAY = EVENTS_PER_DAY / 25;
 
 /** How old a queued event may be (the app uploads late when offline) and how
  * far ahead of server time a device clock may run. */
@@ -234,13 +249,15 @@ export function handleRequest(req: Request, deps: Deps): Promise<Response> {
     fields.user = caller.tag;
     const rows = parseEvents(batch, caller.install, now, deps.dishIds);
 
-    // IP before install, so a refused IP spends no install budget. Day caps
-    // count events.
+    // IP before install, so a refused IP spends no install budget, and the
+    // global cap last, so a refused caller spends none of it. Day caps count
+    // events.
     await enforceRates(deps, TAG, caller, [
       { prefix: 'e:ip', by: 'ip', window: minuteKey(now), limit: IP_PER_MINUTE },
       { prefix: 'e:ipd', by: 'ip', window: dayKey(now), limit: IP_EVENTS_PER_DAY, cost: rows.length },
       { prefix: 'e:i', by: 'install', window: minuteKey(now), limit: INSTALL_PER_MINUTE },
       { prefix: 'e:id', by: 'install', window: dayKey(now), limit: INSTALL_EVENTS_PER_DAY, cost: rows.length },
+      { prefix: GLOBAL_EVENTS_KEY, window: dayKey(now), limit: EVENTS_PER_DAY, cost: rows.length },
     ]);
 
     let accepted: number;

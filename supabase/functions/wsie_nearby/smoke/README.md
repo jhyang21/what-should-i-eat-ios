@@ -13,9 +13,10 @@ addresses or ratings.
   `attest_failed`.
 - The function makes one Yelp call per term and stops at the first term that finds places, so a run costs at most the
   number of terms across the ladders it sends; the script prints that figure before it starts (86 for the full set
-  today). That is more than half of the default global budget of 150 Yelp calls a UTC day (`WSIE_YELP_DAILY_CAP`), which
-  real users share. Use `--id` to run a few, or run the full set on a day with no users. Once the budget is spent, every
-  call answers `upstream`.
+  today). One address may spend only a fifth of the day's Yelp cap (`WSIE_YELP_DAILY_CAP`; 30 of the default 150, see
+  "Yelp shares" in `supabase/README.md`), so past that every call answers `rate_limited` until the UTC day ends. Use
+  `--id` to run a few. To run the full set, set the cap to at least five times the printed figure for that day (430 for
+  86) and set it back afterwards; the full set still spends that many calls of the Yelp plan.
 
 ## Run
 
@@ -29,8 +30,8 @@ deno run --allow-net --allow-env supabase/functions/wsie_nearby/smoke/smoke.ts
 Options: `--lat <n> --lng <n>` (default: Union Square, San Francisco, a public landmark; do not use your own position),
 `--id <dish>` (repeatable).
 
-The calls are 2.1 s apart to stay under the per-IP limit of 30 a minute (the day limit is 300), and each uses a fresh
-install ID. The script exits 1 if any call fails.
+The calls are 2.1 s apart to stay under the per-IP limit of 30 requests a minute, and each uses a fresh install ID, so
+only the per-IP share of Yelp calls limits a run. The script exits 1 if any call fails.
 
 ## Reading the result
 

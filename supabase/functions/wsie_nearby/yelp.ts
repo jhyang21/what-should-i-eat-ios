@@ -24,15 +24,15 @@ export interface SearchFilters {
 export interface Place {
   id: string;
   name: string;
-  rating: number | null;
-  reviewCount: number | null;
+  rating: number;
+  reviewCount: number;
   price: string | null;
   distanceM: number | null;
   lat: number | null;
   lng: number | null;
   address: string | null;
   categories: string[];
-  url: string | null;
+  url: string;
   isClosedNow: boolean | null;
 }
 
@@ -85,13 +85,21 @@ function closedNow(value: unknown): boolean | null {
   return typeof isOpen === 'boolean' ? !isOpen : null;
 }
 
-/** One Yelp business reduced to the allow-list, or null when it lacks an id or
- * a name, or Yelp marks it permanently closed. */
+/**
+ * One Yelp business reduced to the allow-list, or null when it lacks an id or
+ * a name, Yelp marks it permanently closed, or it lacks what Yelp's display
+ * rules require the app to show: a yelp.com link, the star rating and the
+ * review count. A place the app cannot attribute is a place it cannot show.
+ */
 function toPlace(raw: unknown): Place | null {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const b = raw as Record<string, unknown>;
   if (typeof b.id !== 'string' || b.id.length === 0 || typeof b.name !== 'string' || b.name.length === 0) return null;
   if (b.is_closed === true) return null;
+  const url = yelpUrlOrNull(b.url);
+  const rating = finiteOrNull(b.rating);
+  const reviewCount = finiteOrNull(b.review_count);
+  if (url === null || rating === null || reviewCount === null) return null;
 
   const coordinates = (b.coordinates ?? {}) as Record<string, unknown>;
   const location = (b.location ?? {}) as Record<string, unknown>;
@@ -104,20 +112,19 @@ function toPlace(raw: unknown): Place | null {
       .filter((title): title is string => typeof title === 'string')
     : [];
   const distance = finiteOrNull(b.distance);
-  const reviewCount = finiteOrNull(b.review_count);
 
   return {
     id: b.id,
     name: b.name,
-    rating: finiteOrNull(b.rating),
-    reviewCount: reviewCount === null ? null : Math.round(reviewCount),
+    rating,
+    reviewCount: Math.round(reviewCount),
     price: typeof b.price === 'string' && /^\${1,4}$/.test(b.price) ? b.price : null,
     distanceM: distance === null ? null : Math.round(distance),
     lat: finiteOrNull(coordinates.latitude),
     lng: finiteOrNull(coordinates.longitude),
     address: displayAddress.length > 0 ? displayAddress.join(', ') : null,
     categories,
-    url: yelpUrlOrNull(b.url),
+    url,
     isClosedNow: closedNow(b.business_hours),
   };
 }

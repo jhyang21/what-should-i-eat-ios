@@ -1,19 +1,18 @@
 // Tests for wsie_nearby. Every dependency is injected, so nothing here opens a
 // socket or needs a database.
 //
-// Run: deno test --frozen --allow-env supabase/functions/
+// Run: deno test --frozen --allow-env --allow-read=supabase/migrations_reference supabase/functions/
 
 import { assert, assertEquals, assertFalse, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
   ATTRIBUTION,
   type Deps,
   handleRequest,
-  INSTALL_PER_DAY,
   INSTALL_PER_MINUTE,
-  IP_PER_DAY,
   IP_PER_MINUTE,
   YELP_BUDGET_KEY,
   YELP_DAILY_CAP_DEFAULT,
+  yelpShares,
 } from './index.ts';
 import { type AttestKeyRow, ATTESTS_PER_HOUR } from '../_shared_wsie/guard.ts';
 import { APP_IDS, AttestError, sha256 } from '../_shared_wsie/attest.ts';
@@ -27,6 +26,9 @@ const YELP_KEY = 'yelp-SECRET-key-do-not-leak-0123456789';
 const IP_HASH_KEY = 'test-ip-hash-secret';
 const CLIENT_IP = '203.0.113.7';
 const FIXED_NOW = new Date('2026-12-10T14:03:22.000Z');
+/** Seconds from FIXED_NOW to the end of its minute and of its UTC day. */
+const MINUTE_LEFT = '38';
+const DAY_LEFT = String(9 * 3600 + 56 * 60 + 38);
 const LAT = 37.78373;
 const LNG = -122.41721;
 
@@ -481,19 +483,78 @@ Deno.test('the older single qualifier goes on every rung but not into matchedTer
 });
 
 // ---------------------------------------------------------------------------
-// The global Yelp budget
+// The Yelp budget: each caller's share of the day, then the global cap
 // ---------------------------------------------------------------------------
 
 const budgetCalls = (calls: RateCall[]) => calls.filter((c) => c.key === YELP_BUDGET_KEY);
+const DEFAULT_SHARES = yelpShares(YELP_DAILY_CAP_DEFAULT);
 
-Deno.test('every Yelp call, not every request, spends one unit of the global day budget', async () => {
+Deno.test('every Yelp call, not every request, spends the IP share, the install share, then the global cap', async () => {
   const { calls } = await call(searchBody(), { yelp: [() => Promise.resolve(yelpOk(0))] });
   assertEquals(calls.yelp.length, 3);
-  assertEquals(budgetCalls(calls.rate), [
+  const perCall = [
+    { key: `n:ipd:${IP_HASH}`, window: '2026-12-10', limit: DEFAULT_SHARES.ip, cost: 1 },
+    { key: `n:id:${INSTALL_HASH}`, window: '2026-12-10', limit: DEFAULT_SHARES.install, cost: 1 },
     { key: 'n:g', window: '2026-12-10', limit: YELP_DAILY_CAP_DEFAULT, cost: 1 },
-    { key: 'n:g', window: '2026-12-10', limit: YELP_DAILY_CAP_DEFAULT, cost: 1 },
-    { key: 'n:g', window: '2026-12-10', limit: YELP_DAILY_CAP_DEFAULT, cost: 1 },
-  ]);
+  ];
+  assertEquals(calls.rate.slice(2), [...perCall, ...perCall, ...perCall]);
+});
+
+Deno.test('the shares follow the cap: an install a tenth, an IP a fifth, never under one full ladder', () => {
+  assertEquals(yelpShares(150), { install: 15, ip: 30 });
+  assertEquals(yelpShares(5_000), { install: 500, ip: 1_000 });
+  assertEquals(yelpShares(0), { install: 4, ip: 4 });
+  for (const cap of [40, 150, 1_000, 5_000, 100_000]) {
+    const { install, ip } = yelpShares(cap);
+    // No single install drains the cap, nor a single address.
+    assert(install * 10 <= cap && ip * 5 <= cap, String(cap));
+    // A full four-term ladder always fits.
+    assert(install >= 4 && ip >= 4, String(cap));
+  }
+});
+
+Deno.test('the shares are taken from WSIE_YELP_DAILY_CAP, not from the default', async () => {
+  const { calls } = await call(searchBody(), { env: { ...DEFAULT_ENV, WSIE_YELP_DAILY_CAP: '1000' } });
+  assertEquals(calls.rate.slice(2, 5).map((c) => c.limit), [200, 100, 1000]);
+});
+
+for (const prefix of ['n:ipd:', 'n:id:']) {
+  Deno.test(`a spent ${prefix} share is 429 until the UTC day ends, and spends no global budget`, async () => {
+    const { response, json, calls } = await call(searchBody(), {
+      rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
+    });
+    assertEquals(response.status, 429);
+    assertEquals(json, { error: 'rate_limited' });
+    assertEquals(response.headers.get('retry-after'), DAY_LEFT);
+    assertEquals(calls.yelp.length, 0);
+    assertEquals(budgetCalls(calls.rate).length, 0);
+  });
+}
+
+Deno.test('a caller share that runs out mid-ladder stops the walk and keeps what it found', async () => {
+  let spent = 0;
+  const { response, json, calls } = await call(searchBody(), {
+    rate: (c) => Promise.resolve(!c.key.startsWith('n:id:') || ++spent <= 1),
+    yelp: [() => Promise.resolve(yelpOk(2, 'thin'))],
+  });
+  assertEquals(response.status, 200);
+  assertEquals(calls.yelp.length, 1);
+  assertEquals(json.places.length, 2);
+  assertEquals(budgetCalls(calls.rate).length, 1);
+});
+
+Deno.test('a caller share that runs out mid-ladder with nothing found is 429, not an empty list', async () => {
+  let spent = 0;
+  const { logs, result: { response, calls } } = await captureLogs(() =>
+    call(searchBody(), {
+      rate: (c) => Promise.resolve(!c.key.startsWith('n:id:') || ++spent <= 1),
+      yelp: [() => Promise.resolve(yelpOk(0))],
+    })
+  );
+  assertEquals(response.status, 429);
+  assertEquals(response.headers.get('retry-after'), DAY_LEFT);
+  assertEquals(calls.yelp.length, 1);
+  assertStringIncludes(logs, '"detail":"yelp_caller_share"');
 });
 
 Deno.test('the budget comes from WSIE_YELP_DAILY_CAP, and a value that is not a whole number means 150', async () => {
@@ -606,20 +667,31 @@ Deno.test('only allow-listed fields leave, and a permanently closed business is 
   }
 });
 
-Deno.test('a business URL that is not an https Yelp page becomes null', async () => {
-  const urls = [
-    'http://www.yelp.com/biz/x',
-    'https://evil.example/biz/x',
-    'https://yelp.com.evil.example/x',
-    'not a url',
-    42,
+Deno.test('a business the app could not attribute to Yelp is dropped', async () => {
+  // Yelp's display rules need a link to the Yelp page, the stars and the
+  // review count. Each of these lacks one.
+  const unattributable = [
+    { url: 'http://www.yelp.com/biz/x' },
+    { url: 'https://evil.example/biz/x' },
+    { url: 'https://yelp.com.evil.example/x' },
+    { url: 'not a url' },
+    { url: 42 },
+    { url: undefined },
+    { rating: null },
+    { rating: '4.5' },
+    { rating: undefined },
+    { review_count: null },
+    { review_count: undefined },
   ];
-  const businesses = urls.map((url, i) => business(`u${i}`, { url }));
-  const { json } = await call(searchBody(), {
+  const businesses = [
+    ...unattributable.map((extra, i) => business(`u${i}`, extra)),
+    business('ok', { url: 'https://m.yelp.com/biz/ok' }),
+  ];
+  const { json } = await call(searchBody({ terms: ['pho'] }), {
     yelp: [() => Promise.resolve(new Response(JSON.stringify({ businesses }), { status: 200 }))],
   });
-  assertEquals(json.places.length, urls.length);
-  for (const place of json.places) assertEquals(place.url, null);
+  assertEquals(json.places.map((p: { id: string }) => p.id), ['ok']);
+  assertEquals(json.places[0].url, 'https://m.yelp.com/biz/ok');
 });
 
 Deno.test('a business with no id or no name is skipped, not passed through', async () => {
@@ -785,15 +857,13 @@ Deno.test('every stored rate key holds hashes, never the raw install ID or IP', 
 // Rate limits
 // ---------------------------------------------------------------------------
 
-Deno.test('the IP limits run before the install limits, with the right keys, windows and ceilings', async () => {
+Deno.test('the IP request limit runs before the install one, with the right keys, windows and ceilings', async () => {
   const { calls } = await call(searchBody());
-  assertEquals(calls.rate.slice(0, 4), [
+  assertEquals(calls.rate.slice(0, 2), [
     { key: `n:ip:${IP_HASH}`, window: '2026-12-10T14:03', limit: IP_PER_MINUTE, cost: 1 },
-    { key: `n:ipd:${IP_HASH}`, window: '2026-12-10', limit: IP_PER_DAY, cost: 1 },
     { key: `n:i:${INSTALL_HASH}`, window: '2026-12-10T14:03', limit: INSTALL_PER_MINUTE, cost: 1 },
-    { key: `n:id:${INSTALL_HASH}`, window: '2026-12-10', limit: INSTALL_PER_DAY, cost: 1 },
   ]);
-  assertEquals(IP_PER_DAY, 300);
+  assertEquals([IP_PER_MINUTE, INSTALL_PER_MINUTE], [30, 10]);
 });
 
 Deno.test('the IP bucket is the first forwarded hop, stable for one address and different for another', async () => {
@@ -804,14 +874,34 @@ Deno.test('the IP bucket is the first forwarded hop, stable for one address and 
   assert(a.calls.rate[0].key !== c.calls.rate[0].key);
 });
 
-for (const prefix of ['n:ip:', 'n:ipd:', 'n:i:', 'n:id:']) {
-  Deno.test(`a full ${prefix} window is 429 rate_limited and never reaches Yelp`, async () => {
+Deno.test('an IPv6 caller is bucketed by its /64, so a fresh address is not a fresh limit', async () => {
+  const sameNetwork = ['2001:db8:0:1::1', '2001:DB8:0:1:ffff:ffff:ffff:ffff', '2001:db8::1:abcd:0:0:7'];
+  const keys = [];
+  for (const ip of sameNetwork) keys.push((await call(searchBody(), {}, { 'x-forwarded-for': ip })).calls.rate[0].key);
+  assertEquals(new Set(keys).size, 1);
+  const otherNetwork = await call(searchBody(), {}, { 'x-forwarded-for': '2001:db8:0:2::1' });
+  assert(otherNetwork.calls.rate[0].key !== keys[0]);
+  // An IPv4 address written as IPv4-mapped IPv6 is the same caller.
+  const mapped = await call(searchBody(), {}, { 'x-forwarded-for': `::ffff:${CLIENT_IP}` });
+  assertEquals(mapped.calls.rate[0].key, `n:ip:${IP_HASH}`);
+});
+
+Deno.test('a forwarded value that is not an IP address is a bad request', async () => {
+  for (const value of ['junk', '256.1.1.1', '1.2.3.4:80', '1::2::3', '1:2:3:4:5:6:7:8:9']) {
+    const { response, calls } = await call(searchBody(), {}, { 'x-forwarded-for': value });
+    assertEquals(response.status, 400, value);
+    assertEquals(calls.rate.length, 0);
+  }
+});
+
+for (const prefix of ['n:ip:', 'n:i:']) {
+  Deno.test(`a full ${prefix} window is 429 until the minute ends and never reaches Yelp`, async () => {
     const { response, json, calls } = await call(searchBody(), {
       rate: (c) => Promise.resolve(!c.key.startsWith(prefix)),
     });
     assertEquals(response.status, 429);
     assertEquals(json, { error: 'rate_limited' });
-    assertEquals(response.headers.get('retry-after'), '60');
+    assertEquals(response.headers.get('retry-after'), MINUTE_LEFT);
     assertEquals(calls.yelp.length, 0);
   });
 }
@@ -859,8 +949,18 @@ Deno.test('a limiter that breaks on the budget check fails closed too', async ()
 
 const ASSERTION_HEADERS = { 'x-wsie-key-id': VALID_KEY_ID, 'x-wsie-assertion': 'c3R1Yi1hc3NlcnRpb24=' };
 
-Deno.test('an unset mode is grace: an unattested search is served and logged', async () => {
-  const { result, logs } = await captureLogs(() => call(searchBody(), { attestMode: null }));
+Deno.test('an unset mode is not_configured: nothing reaches Yelp until the owner picks a mode', async () => {
+  for (const attestMode of [null, '']) {
+    const { result, logs } = await captureLogs(() => call(searchBody(), { attestMode }));
+    assertEquals(result.response.status, 503);
+    assertEquals(result.json, { error: 'not_configured' });
+    assertEquals(result.calls.yelp.length, 0);
+    assertStringIncludes(logs, '"detail":"WSIE_ATTEST_MODE"');
+  }
+});
+
+Deno.test('grace serves an unattested search and logs it', async () => {
+  const { result, logs } = await captureLogs(() => call(searchBody(), { attestMode: 'grace' }));
   assertEquals(result.response.status, 200);
   assertStringIncludes(logs, '"event":"unattested"');
 });
@@ -870,7 +970,8 @@ Deno.test('enforce refuses an unattested search before Yelp, after the rate limi
   assertEquals(response.status, 401);
   assertEquals(json, { error: 'attest_failed' });
   assertEquals(calls.yelp.length, 0);
-  assertEquals(calls.rate.length, 4);
+  // The two request limits, and no Yelp share or budget.
+  assertEquals(calls.rate.map((c) => c.key.split(':')[1]), ['ip', 'i']);
 });
 
 Deno.test('a full rate window stops a key lookup: made-up key IDs cannot buy free database reads', async () => {
@@ -1090,6 +1191,29 @@ Deno.test('registering a stored key again for the same install succeeds and leav
   assertEquals(response.status, 204);
   assertEquals(calls.inserted.length, 1);
   assertEquals(keys.get(VALID_KEY_ID)!.counter, 41);
+});
+
+/** One key ID in both base64 alphabets. */
+const URL_SPELLED_KEY_ID = `-_${'A'.repeat(41)}=`;
+const STANDARD_KEY_ID = `+/${'A'.repeat(41)}=`;
+
+Deno.test('one key registered under both base64 spellings is stored once, in standard base64', async () => {
+  const harness = makeDeps();
+  const first = await handleRequest(post(registration({ keyId: URL_SPELLED_KEY_ID })), harness.deps);
+  const second = await handleRequest(post(registration({ keyId: STANDARD_KEY_ID })), harness.deps);
+  assertEquals([first.status, second.status], [204, 204]);
+  assertEquals([...harness.keys.keys()], [STANDARD_KEY_ID]);
+  assertEquals(harness.calls.inserted.map((row) => row.key_id), [STANDARD_KEY_ID, STANDARD_KEY_ID]);
+});
+
+Deno.test('an assertion sent under the URL spelling spends the one stored counter', async () => {
+  const { response, keys } = await call(
+    searchBody(),
+    { attestMode: 'enforce', attestKeys: [storedKey({ key_id: STANDARD_KEY_ID })] },
+    { 'x-wsie-key-id': URL_SPELLED_KEY_ID, 'x-wsie-assertion': 'c3R1Yi1hc3NlcnRpb24=' },
+  );
+  assertEquals(response.status, 200);
+  assertEquals(keys.get(STANDARD_KEY_ID)!.counter, 9);
 });
 
 Deno.test('a key already stored for another install cannot be registered to this one', async () => {

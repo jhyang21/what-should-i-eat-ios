@@ -66,10 +66,13 @@ jobs:
           deno-version: v2.9.5
 
       # esm.sh rebuilds modules, so the hash in deno.lock goes stale and a
-      # frozen run fails at random. npm: and jsr: content never changes.
+      # frozen run fails at random. npm: and jsr: content never changes. The
+      # pattern matches any quoted esm.sh URL, so static, dynamic
+      # (`import('...')`) and re-export imports are all caught; the lock file
+      # catches one pulled in by a dependency.
       - name: No esm.sh imports
         run: |
-          if grep -rnE "from ['\"]https://esm\.sh/" supabase/; then
+          if grep -rnE "['\"\`]https?://esm\.sh/" supabase/ || grep -n "esm\.sh" deno.lock; then
             echo "Import with npm: or jsr:, not esm.sh (see supabase/functions/_shared_wsie/db.ts)."
             exit 1
           fi
@@ -88,7 +91,7 @@ jobs:
           supabase/functions/wsie_nearby/smoke/smoke.ts
 
       - name: Test
-        run: deno test --frozen --allow-env supabase/functions/
+        run: deno test --frozen --allow-env --allow-read=supabase/migrations_reference supabase/functions/
 
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).

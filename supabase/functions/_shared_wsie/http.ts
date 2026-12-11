@@ -7,7 +7,7 @@
  * HTTP status, so the client can switch on either.
  *
  * - `bad_request`    the request is malformed or names a field we do not take.
- * - `rate_limited`   a per-install or per-IP window is full. Retry later.
+ * - `rate_limited`   a rate window is full. `Retry-After` says when it opens.
  * - `attest_failed`  App Attest refused the request or the key registration.
  * - `upstream`       Yelp, our own database or the rate limiter failed or
  *                    timed out, or the day's Yelp budget is spent.
@@ -37,9 +37,9 @@ export function jsonResponse(payload: unknown, status: number): Response {
   });
 }
 
-function errorResponse(code: ErrorCode): Response {
-  const response = jsonResponse({ error: code }, ERROR_STATUS[code]);
-  if (code === 'rate_limited') response.headers.set('Retry-After', '60');
+function errorResponse(error: WsieError): Response {
+  const response = jsonResponse({ error: error.code }, ERROR_STATUS[error.code]);
+  if (error instanceof RateLimited) response.headers.set('Retry-After', String(error.retryAfter));
   return response;
 }
 
@@ -56,6 +56,17 @@ export class WsieError extends Error {
     super(detail ?? code);
     this.code = code;
     this.detail = detail;
+  }
+}
+
+/** `rate_limited` for one full window. `Retry-After` is the seconds until that
+ * window ends, so a client that waits is not refused again by the same window.
+ * `detail` names the window's bucket prefix, never its key. */
+export class RateLimited extends WsieError {
+  readonly retryAfter: number;
+  constructor(window: string, now: Date, detail: string) {
+    super('rate_limited', detail);
+    this.retryAfter = secondsUntilWindowEnds(window, now);
   }
 }
 
@@ -93,15 +104,14 @@ export async function servePost(
     if (req.method !== 'POST') throw new WsieError('bad_request', 'method');
     response = await handle(fields);
   } catch (error) {
-    if (error instanceof WsieError) {
-      fields.code = error.code;
-      if (error.detail !== undefined) fields.detail = error.detail;
-    } else {
+    if (!(error instanceof WsieError)) {
       // Only the error's class name: a message could carry request content.
       logError(tag, { event: 'unhandled', error: errorName(error) });
-      fields.code = 'upstream';
     }
-    response = errorResponse(fields.code as ErrorCode);
+    const failure = error instanceof WsieError ? error : new WsieError('upstream');
+    fields.code = failure.code;
+    if (failure.detail !== undefined) fields.detail = failure.detail;
+    response = errorResponse(failure);
   }
   log(tag, { ms: Date.now() - startedAt, status: response.status, ...fields });
   return response;
@@ -122,6 +132,19 @@ export function hourKey(now: Date): string {
 
 export function dayKey(now: Date): string {
   return now.toISOString().slice(0, 10); // 2026-12-10
+}
+
+const WINDOW_LENGTH_MS: Record<number, number> = { 16: 60_000, 13: 3_600_000, 10: 86_400_000 };
+
+/** Whole seconds, at least 1, from `now` until the window stamped `window`
+ * (one of the three forms above) ends. */
+export function secondsUntilWindowEnds(window: string, now: Date): number {
+  const length = WINDOW_LENGTH_MS[window.length];
+  const start = Date.parse(
+    window.length === 10 ? `${window}T00:00Z` : window.length === 13 ? `${window}:00Z` : `${window}Z`,
+  );
+  if (length === undefined || Number.isNaN(start)) throw new Error('not a window stamp');
+  return Math.max(1, Math.ceil((start + length - now.getTime()) / 1000));
 }
 
 // ---------------------------------------------------------------------------
@@ -151,9 +174,10 @@ export async function hmacHex(secret: string, message: string): Promise<string> 
   return hex(await crypto.subtle.sign('HMAC', key, encoder.encode(message)));
 }
 
-/** First hop of X-Forwarded-For. The platform replaces whatever the caller
- * sent with the real client address (verified live for another app
- * on the same project on 2026-09-03), so later hops are our own proxies. */
+/** First hop of X-Forwarded-For. Observed live for another app on the same
+ * project on 2026-09-03: the platform put the real client address there,
+ * whatever the caller sent. Supabase's docs do not promise it, so setup step
+ * 4 in supabase/README.md checks it again on this function after deploy. */
 export function clientIp(req: Request): string | null {
   const header = req.headers.get('x-forwarded-for');
   if (!header) return null;
