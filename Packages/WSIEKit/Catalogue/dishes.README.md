@@ -226,7 +226,7 @@ For vegetarian and vegan only. Use it when a typical restaurant will leave an it
 - Removing it must matter to vegetarian or vegan. It never helps an allergy: "hold the peanuts" is not adaptable, because the kitchen still handles peanuts.
 - Removing it must change a status a vegetarian or vegan filter reads (`adaptable-no-effect`). Holding the cheese changes nothing when the butter keeps the dairy.
 - One error per cause: when one of the rules above already reports a removal (not listed, base, diet-only), `adaptable-no-effect` stays quiet about it.
-- A class only the removable item brings is `adaptable`, never `contains`. When the kitchen holds the item but still cooks the dish on the same grill or in the same fryer, also put the class in `crossContact` ("hold the bacon" on a shared flat-top): without the opt-in the dish reads `adaptable`, and with it the dish reads `crossContact` after the removal. Vegetarian and vegan accept `crossContact` with the notice; allergy presets fail both.
+- A class only the removable item brings is `adaptable`, never `contains`. When the kitchen holds the item but still cooks the dish on the same grill or in the same fryer, also put the class in `crossContact` ("hold the bacon" on a shared flat-top). The class's status stays `adaptable` whether or not the user opts in. Only a restriction that passes `adaptable` through the opt-in (vegetarian and vegan, `adaptableAllowed`) judges the class again after the removal, as `crossContact`, and the app shows both notices. Halal, kosher, the allergy presets and custom class entries fail it as before.
 - After every removal, the rest of the dish must pass vegetarian (or vegan, when what you remove is egg, dairy or honey).
 
 ### `claims`

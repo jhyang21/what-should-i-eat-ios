@@ -36,6 +36,29 @@ jobs:
       - name: Test
         run: swift test
 
+      # The catalogue's own checks (Packages/WSIEKit/Catalogue/README.md and
+      # reviews/README.md): the checker, panel and allergen-round self-tests,
+      # then the full lint of every dish file with the coverage tests. The
+      # Swift image is not built for Python, so the step installs python3
+      # from the image's own Ubuntu archive when it is missing.
+      - name: Python for the catalogue checks
+        run: command -v python3 || { apt-get update && apt-get install -y --no-install-recommends python3; }
+
+      - name: Catalogue self-tests
+        working-directory: Packages/WSIEKit/Catalogue
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python3 -B -I tools/dish_check.py --self-test
+          python3 -B tools/panel.py --self-test
+          python3 -B tools/allergen.py --self-test
+
+      - name: Catalogue lint and coverage
+        working-directory: Packages/WSIEKit/Catalogue
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python3 -B -I tools/dish_check.py --coverage dishes
+
   # Fails if a tracked file names a sibling product, a person or a local
   # user path. The public repo must never carry them.
   hygiene:

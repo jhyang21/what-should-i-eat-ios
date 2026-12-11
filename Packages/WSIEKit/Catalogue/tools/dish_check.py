@@ -567,8 +567,8 @@ def check_dish(d, cuisine, ship, err, ledger):
                 err("implied-class", f"{c!r} is {st_full[c]} but {need!r} is {st_full[need]}; every {c} is also {need} "
                     "(enums.json classImplies)")
     # adaptable: each removal must change a status some opt-in preset reads. crossContact may name a class a removable
-    # ingredient brings: without the opt-in the class is adaptable (the ingredient is there); with it, crossContact
-    # (the kitchen holds the ingredient but cooks on the same grill).
+    # ingredient brings (the kitchen holds the ingredient but cooks on the same grill). The status stays adaptable;
+    # only an opt-in preset judges the class again after the removal, as crossContact. Every other preset fails it.
     opt_presets = [p for p in PRESETS.values() if p["adaptableAllowed"]]
     read = {c for p in opt_presets for c in p["excludes"]} | {c for p in opt_presets
                                                              for pair in p.get("excludesTogether", []) for c in pair}
@@ -2304,11 +2304,13 @@ def self_test():
         failures.append(f"lint_dish on a diet-only row: {lint_dish(diet)}")
     if [r for r, _ in lint_dish(dict(diet, claims=["vegan"]))] != ["claims", "claims-unclaimed"]:
         failures.append("lint_dish does not check given claims")
-    # a removable ingredient's class may also be shared equipment: adaptable without the opt-in, crossContact with it
+    # a removable ingredient's class may also be shared equipment: the status stays adaptable; vegetarian with the
+    # opt-in passes it (as crossContact after the removal), halal and kosher fail it even with the opt-in
     d = dict(diet, ingredients=["brown_rice", "black_bean", "bacon"], crossContact=["pork", "meat", "animal_product"],
              adaptable=[{"remove": "bacon", "note": "hold the bacon"}])
     st = statuses(d, True)
-    if lint_dish(d) or st["pork"] != "adaptable" or not passes(PRESETS["vegetarian"], st, True):
+    if (lint_dish(d) or st["pork"] != "adaptable" or not passes(PRESETS["vegetarian"], st, True)
+            or passes(PRESETS["vegetarian"], st) or any(passes(PRESETS[p], st, True) for p in ("halal", "kosher"))):
         failures.append(f"removable class in crossContact: {lint_dish(d)}")
     rows = json.dumps([dict(diet, row="ok"), dict(diet, row="bad", ingredients=["unicorn_x"])])
     for text, code, line in ((rows, 1, "bad: ingredient-unknown: "), ("[1]", 2, "-: file: "), ("{", 2, "-: file: ")):
