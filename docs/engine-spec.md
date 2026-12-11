@@ -320,3 +320,7 @@ Every `DishPick`, primary or alternative, carries `notices`: the list the hard f
 - "Light" and "cheap" mean different things to different people.
 - Foundation on Linux differs on time zones: test both platforms.
 - Dish names Yelp search cannot find: `availability` and the fallback term.
+
+## Open items
+
+- **A grape-product class for the kosher wine notice.** The notice "Wine and grape products need kosher certification." fires on `alcohol`. So it shows on beer and sake, and it does not show on grape juice, wine vinegar or balsamic, which carry no class. The kosher disclosure names wine on every kosher result, so no dish passes kosher without a word about wine. A class such as `grape_product` that only fires this notice would make it exact; it would not change what kosher excludes. Owner: the diet-rules spec owner. Reopen it on a kosher user report or a review finding that the notice is wrong on beer or sake, or missing on grape juice, wine vinegar or balsamic.
