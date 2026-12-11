@@ -31,7 +31,12 @@ only an approved dish may show a class as absent.
     US menus), so a later reviewer can repeat or widen the search. A new reason is a new entry here, with the lead's
     say. The checker fails a `reason` on a finding that is not closed, that names no entry, or whose class the
     reason's `classes` leaves out; it fails a needed field that is missing, blank or repeated, and the field on a
-    finding whose reason does not need it.
+    finding whose reason does not need it. A rejection leaves the record below what the finding asked for: when the
+    note starts `Wants <status>: ` and the dish's status for the class reaches that status, the checker fails
+    (`review-rejected`), so a record cannot gain what the ledger says was turned down without the finding saying so. Panel findings
+    carry no asked-for status, so the check covers allergen-round findings only.
+  - A closed finding the editor neither adopted as asked nor rejected (a rule decided it another way: wine fining
+    became the `animal_fining` notice) has no `reason`; its `resolution` says what was done instead.
   - A held finding is an open question that does not block approval. It names a `class` and pins it at the stricter
     status the dish keeps until the question is settled: `"pin": "mayContain"` (or `contains`, `adaptable`,
     `crossContact`). The checker fails (`review-held`) when the dish's status for that class ranks below the pin
@@ -100,6 +105,7 @@ On every run, an approved dish must still meet all three conditions:
 | `review-findings` | the dish has an open finding, or `allergenReview` is not an allergen review that covers the dish at its current fingerprint |
 | `review-panel` | the `panel` run has no pass for the dish at its current fingerprint, is not the newest run with a result for the dish, ran under a judge prompt `prompts.json` does not list or that a later listed prompt's `rejudge` covers, or was scored by other scoring code |
 | `review-held` | a dish's status for a held finding's class ranks below the finding's `pin` |
+| `review-rejected` | a finding closed with a `reason` asked for a status (its note starts `Wants <status>: `, as the allergen round writes it) and the dish's status for the class now ranks at or above it: the record changed after the rejection, so the finding is closed as adopted or the change is taken back |
 | `review-approved` | `--ship` only: a dish is not approved |
 
 `python -I tools/dish_check.py --demote-stale` sets every approved dish whose fingerprint changed back to draft and

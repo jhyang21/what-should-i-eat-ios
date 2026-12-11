@@ -220,7 +220,7 @@ def record(rnd, packet, ret, dishes, ledger, today):
         for f in a["findings"]:
             ledger["findings"].append({
                 "id": f"F-{n:04d}", "dish": a["dish"], "class": f["class"], "source": rid, "status": "open",
-                "note": (f"Wants {f['want']}: " if f["want"] else "") + f["note"], "resolution": None, "commit": None})
+                "note": dc.want_note(f["want"], f["note"]), "resolution": None, "commit": None})
             n += 1
     return moved
 
@@ -308,7 +308,7 @@ def self_test():
         failures.append(f"record: review {rv}, moved {moved}")
     new = ledger["findings"][1:]
     if [f["id"] for f in new] != ["F-0008", "F-0009"] or {f["source"] for f in new} != {"a1-american"} \
-            or not new[0]["note"].startswith("Wants mayContain: "):
+            or dc.want_of(new[0]["note"]) != "mayContain":
         failures.append(f"record findings: {new}")
     ledger = {"version": 1, "reviews": [], "findings": []}
     changed = dict(d, blurb="Something else")

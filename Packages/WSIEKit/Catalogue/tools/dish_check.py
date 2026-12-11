@@ -1236,6 +1236,18 @@ REVIEW_KINDS = ("allergen", "editor")
 FINDING_STATES = ("open", "held", "closed")
 PINS = tuple(k for k, r in sorted(RANK.items(), key=lambda kv: -kv[1]) if r > 0)  # statuses a held finding may pin
 FINDING_NOTES = ("searched",)  # finding fields a rejection reason may require in its needs
+WANT_NOTE = re.compile(r"Wants (\w+): ")  # an allergen finding's note opens with the status the reviewer asked for
+
+
+def want_note(want, note):
+    """The note an allergen finding records: the asked-for status (one of PINS, or none) first, then the reason."""
+    return (f"Wants {want}: " if want else "") + note
+
+
+def want_of(note):
+    """The status want_note put at the start of a note, or None."""
+    m = WANT_NOTE.match(note)
+    return m[1] if m else None
 LEDGER_SHAPES = {
     "findings.json": {
         "version": int,
@@ -1354,11 +1366,16 @@ def check_ledger(led, folder, known, clean, emit):
             err(fpath, who, "review-ledger", "a held finding, and only a held finding, has a pin")
         elif pin is not None and (pin not in PINS or f["class"] is None):
             err(fpath, who, "review-ledger", f"a pin is one of {', '.join(PINS)} on the finding's class")
-        elif st == "held" and f["class"] in CLASSES and f["dish"] in clean:
-            now = statuses(clean[f["dish"]], True)[f["class"]]
-            if RANK[now] < RANK[pin]:
-                err(fpath, who, "review-held", f"{f['dish']} has {f['class']} {now}, below the {pin} this open question "
-                    "pins; an open question never loosens a verdict")
+        now = statuses(clean[f["dish"]], True)[f["class"]] if f["class"] in CLASSES and f["dish"] in clean else None
+        if st == "held" and pin in PINS and now is not None and RANK[now] < RANK[pin]:
+            err(fpath, who, "review-held", f"{f['dish']} has {f['class']} {now}, below the {pin} this open question "
+                "pins; an open question never loosens a verdict")
+        want = want_of(f["note"])
+        if want is not None and want not in PINS:
+            err(fpath, who, "review-ledger", f"a note that opens 'Wants <status>: ' names one of {', '.join(PINS)}")
+        elif st == "closed" and reason and want and now is not None and RANK[now] >= RANK[want]:
+            err(fpath, who, "review-rejected", f"{f['dish']} has {f['class']} {now}, which meets the {want} this "
+                "rejected finding asked for; the record changed, so close it as adopted or take the change back")
     hashes = [p["sha256"] for p in led["prompts"]]
     for n, p in enumerate(led["prompts"]):
         who = p["id"]
@@ -3202,6 +3219,15 @@ def review_test():
         (["review-held"], approved, ledger_files(fp, findings=[finding("held", "crossContact", **{"class": "egg"})])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("closed", commit=None)])),
         ([], approved, ledger_files(fp, findings=[finding("closed", reason="menu_variant")])),
+        # a rejected finding leaves the record below what it asked for (GOOD: dairy contains, egg absent)
+        ([], approved, ledger_files(fp, findings=[finding("closed", reason="menu_variant", note="Wants mayContain: t",
+                                                          **{"class": "egg"})])),
+        (["review-rejected"], approved, ledger_files(fp, findings=[finding("closed", reason="menu_variant",
+                                                                           note="Wants mayContain: t")])),
+        (["review-rejected"], approved, ledger_files(fp, findings=[finding("closed", reason="menu_variant",
+                                                                           note="Wants contains: t")])),
+        ([], approved, ledger_files(fp, findings=[finding("closed", note="Wants mayContain: t")])),  # adopted: no reason
+        (["review-ledger"], approved, ledger_files(fp, findings=[finding("closed", note="Wants maycontain: t")])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("closed", reason="looks_fine")])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", reason="menu_variant")])),
         # a reason with classes closes findings on those classes only (certification_outside_catalogue)

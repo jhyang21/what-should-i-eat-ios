@@ -1530,10 +1530,9 @@
       "id": "pastel_dough",
       "name": "Pastel dough",
       "classes": ["gluten", "alcohol"],
-      "mayContain": ["meat", "pork", "animal_product"],
       "base": true,
       "equipment": ["fryer"],
-      "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell. Feira-style dough is often shortened with lard (banha; TudoGostoso Dona Jura), and the kitchen's dough cannot be known, so meat and pork are may-contains."
+      "notes": "Brazilian pastel dough; many recipes add cachaca or vodka for a crisp shell. Brazilian feira recipes shorten it with lard, but no US pastel shop or US-sold dough label found says so, so it carries no lard may-contain (README, lard_tortilla)."
     },
     {"id": "pastrami", "name": "Pastrami", "classes": ["meat", "beef", "animal_product"]},
     {
