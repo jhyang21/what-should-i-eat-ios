@@ -976,14 +976,18 @@
     "sugar",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "chinese_sausage",
+    "chicken",
+    "pork_floss"
+   ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "sesame_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "pineapple fried rice",
@@ -1391,7 +1395,8 @@
     "egg"
    ],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -1400,7 +1405,6 @@
     "nam_prik_pao"
    ],
    "claims": [
-    "dairy_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -1568,11 +1572,12 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "dairy"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "sesame_free",
     "halal"
    ],
@@ -1596,9 +1601,6 @@
    },
    "sometimes": [
     "shrimp_paste"
-   ],
-   "crossContactChecked": [
-    "fryer"
    ]
   },
   {

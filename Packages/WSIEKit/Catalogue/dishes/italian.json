@@ -454,11 +454,9 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "soy_free",
     "sesame_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "eggplant parmesan",
@@ -477,7 +475,8 @@
     "panel": null
    },
    "sometimes": [
-    "red_wine"
+    "red_wine",
+    "bolognese"
    ]
   },
   {
@@ -1576,6 +1575,9 @@
     "wheat_flour",
     "vegetable_oil",
     "marinara"
+   ],
+   "sometimes": [
+    "bolognese"
    ],
    "mayContain": [],
    "crossContact": [

@@ -1008,7 +1008,8 @@
    ],
    "sometimes": [
     "shrimp",
-    "shaoxing_wine"
+    "shaoxing_wine",
+    "chicken"
    ],
    "mayContain": [],
    "crossContact": [
@@ -2160,14 +2161,14 @@
    "crossContact": [
     "shellfish",
     "egg",
-    "fish"
+    "fish",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
    ],
    "claims": [
-    "dairy_free",
     "soy_free"
    ],
    "search": {

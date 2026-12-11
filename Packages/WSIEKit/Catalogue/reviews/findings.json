@@ -1,5 +1,15 @@
 {
  "version": 1,
+ "rejectionReasons": [
+  {
+   "id": "menu_variant",
+   "means": "The judge's reason is a version ordered under another name (chicken alfredo, beef pad thai, bulgogi kimbap). The record is the base order, the plate a diner gets by saying only the dish's name (catalogue README rule 11)."
+  },
+  {
+   "id": "on_request",
+   "means": "The judge's reason is an add-on or swap the diner must ask for (soy or almond milk, extra bacon, add shrimp). It is not on the plate unless asked."
+  }
+ ],
  "reviews": [
   {
    "id": "broth-audit-2026-12-10",

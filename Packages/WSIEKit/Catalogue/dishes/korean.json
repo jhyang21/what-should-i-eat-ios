@@ -755,24 +755,19 @@
     "egg"
    ],
    "sometimes": [
-    "mirin"
+    "mirin",
+    "pork"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"
    ],
-   "adaptable": [
-    {
-     "remove": "beef",
-     "note": "Most places will leave out the beef."
-    }
-   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "japchae",
@@ -793,9 +788,10 @@
   },
   {
    "id": "kimchi-fried-rice",
-   "name": "Kimchi fried rice",
+   "name": "Kimchi fried rice with pork",
    "aliases": [
-    "kimchi bokkeumbap"
+    "kimchi bokkeumbap",
+    "kimchi fried rice"
    ],
    "cuisines": [
     "korean"
@@ -847,7 +843,8 @@
    ],
    "sometimes": [
     "butter",
-    "mirin"
+    "mirin",
+    "spam"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -1020,7 +1017,9 @@
    "sometimes": [
     "anchovy",
     "squid",
-    "mussel"
+    "mussel",
+    "spam",
+    "hot_dog"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -1040,8 +1039,7 @@
     "tare"
    ],
    "claims": [
-    "nut_free",
-    "halal"
+    "nut_free"
    ],
    "search": {
     "term": "korean ramen",

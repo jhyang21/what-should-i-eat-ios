@@ -55,12 +55,12 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "egg"
+    "egg",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -535,7 +535,8 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "peanut"
+    "peanut",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -543,7 +544,6 @@
    ],
    "claims": [
     "vegetarian",
-    "dairy_free",
     "soy_free",
     "sesame_free",
     "halal",

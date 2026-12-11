@@ -1326,9 +1326,6 @@
     "fish",
     "shellfish"
    ],
-   "crossContactChecked": [
-    "fryer"
-   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1569,14 +1566,15 @@
     "olive_oil",
     "lemon"
    ],
+   "sometimes": [
+    "feta"
+   ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",

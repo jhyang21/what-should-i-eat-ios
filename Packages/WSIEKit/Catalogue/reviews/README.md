@@ -10,10 +10,16 @@ only an approved dish may show a class as absent.
   names a role, never a person. `dishes` lists `{dish, fingerprint}`, each dish once: an allergen review records the
   fingerprint each dish had when the reviewer saw it, and covers the dish only while that fingerprint is current; an
   editor's audit may give `null`. `findings` lists what the rounds and the panel found:
-  `{id, dish, class, source, status, note, resolution, commit}` plus `pin` for a held finding.
+  `{id, dish, class, source, status, note, resolution, commit}` plus `pin` for a held finding and `reason` for a rejected one.
   - `source` names a review round or a panel run.
   - `status` is `open` (blocks approval), `held` or `closed`.
   - A closed finding records its `resolution` and the `commit` that made it. Only a closed finding has them.
+  - A closed finding the editor rejected, leaving the record as it was, also carries `reason`, one of the ids in
+    `rejectionReasons` at the top of the file: `menu_variant` (the judge's reason is a version ordered under another
+    name) or `on_request` (an add-on or swap the diner must ask for). Each entry says what its id `means`. These are the
+    two ways a judge's "some kitchens" can fall outside the base order (catalogue README rule 11); what some kitchens
+    plate unasked is adopted into the record, never rejected. A new reason is a new entry here, with the lead's say.
+    The checker fails a `reason` on a finding that is not closed or that names no entry.
   - A held finding is an open question that does not block approval. It names a `class` and pins it at the stricter
     status the dish keeps until the question is settled: `"pin": "mayContain"` (or `contains`, `adaptable`,
     `crossContact`). The checker fails (`review-held`) when the dish's status for that class ranks below the pin

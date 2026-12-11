@@ -760,6 +760,11 @@ def check_dish(d, cuisine, ship, err, ledger):
                 f"crossContactChecked when the dish already carries it all ({q['why']})")
         elif q["id"] in cx and not hit:
             err("cross-contact-checked", f"{q['id']!r} does not match this dish; remove it")
+        elif q["id"] in cx and set(q["shares"]) & set(cc):
+            # crossContactChecked says the recipe already carries all the equipment shares; a shared class held only as
+            # crossContact says the equipment is shared, which a typical kitchen's equipment is
+            err("cross-contact-checked", f"{q['id']!r} is checked, yet crossContact holds "
+                f"{', '.join(sorted(set(q['shares']) & set(cc)))}, which the {q['id']} shares; remove the check mark")
 
     # composites: a name that says a base ingredient (sauce, stock, dough, fat) lists it, unless the dish already
     # carries every class the composite brings, its own mayContain included
@@ -958,17 +963,18 @@ PINS = tuple(k for k, r in sorted(RANK.items(), key=lambda kv: -kv[1]) if r > 0)
 LEDGER_SHAPES = {
     "findings.json": {
         "version": int,
+        "rejectionReasons": [{"id": str, "means": str}, ...],
         "reviews": [{"id": str, "kind": str, "date": str, "by": str, "dishes": [{"dish": str, "fingerprint": (str, None)}],
                      "note": str}],
         "findings": [{"id": str, "dish": str, "class": (str, None), "source": str, "status": str, "note": str,
-                      "resolution": (str, None), "commit": (str, None), "?pin": str}]},
+                      "resolution": (str, None), "commit": (str, None), "?pin": str, "?reason": str}]},
     "panel.json": {
         "version": int,
         "runs": [{"id": str, "date": str, "judges": [{"model": str, "vendor": str}], "prompt": str, "scorer": str,
                   "note": str}],
         "results": [{"dish": str, "run": str, "input": str, "fingerprint": str, "scorer": str, "result": str}]},
 }
-EMPTY_LEDGER = {"reviews": {}, "findings": [], "runs": {}, "results": {}}
+EMPTY_LEDGER = {"reasons": {}, "reviews": {}, "findings": [], "runs": {}, "results": {}}
 
 
 def load_ledger(folder, emit):
@@ -991,6 +997,7 @@ def load_ledger(folder, emit):
         if faults:
             continue
         if name == "findings.json":
+            led["reasons"] = {r["id"]: r for r in data["rejectionReasons"]}
             led["reviews"] = {r["id"]: r for r in data["reviews"]}
             led["findings"] = data["findings"]
             continue
@@ -1022,6 +1029,9 @@ def check_ledger(led, folder, known, clean, emit):
             err(fpath, r["id"], "review-ledger", "a review lists one dish or more, each once")
         if r["kind"] == "allergen" and not all(c["fingerprint"] and SHA256.match(c["fingerprint"]) for c in r["dishes"]):
             err(fpath, r["id"], "review-ledger", "an allergen review records each dish's fingerprint (sha256)")
+    for r in led["reasons"].values():
+        if not re.fullmatch(r"[a-z][a-z_]*", r["id"]) or not r["means"].strip():
+            err(fpath, r["id"], "review-ledger", "a rejection reason has a snake_case id and says what it means")
     sources = set(led["reviews"]) | set(led["runs"])
     for f in led["findings"]:
         who, st, pin = f["id"], f["status"], f.get("pin")
@@ -1037,6 +1047,9 @@ def check_ledger(led, folder, known, clean, emit):
             err(fpath, who, "review-ledger", "a closed finding records its resolution and the commit that made it")
         elif st != "closed" and (f["resolution"] is not None or f["commit"] is not None):
             err(fpath, who, "review-ledger", "only a closed finding has a resolution and commit")
+        if "reason" in f and (st != "closed" or f["reason"] not in led["reasons"]):
+            err(fpath, who, "review-ledger", "a reason marks a closed finding the editor rejected; it is one of "
+                + ", ".join(sorted(led["reasons"])))
         if (st == "held") != (pin is not None):
             err(fpath, who, "review-ledger", "a held finding, and only a held finding, has a pin")
         elif pin is not None and (pin not in PINS or f["class"] is None):
@@ -1482,7 +1495,6 @@ def demote_stale(folder=DISHES, reviews=REVIEWS, emit=print):
 
 # the soup_stock rule's ids; empty (and the soup fixtures fail) if the rule is gone
 SOUP_IDS = [i for r in RULES if r["id"] == "soup_stock" for g in r["require"] for i in g]
-FRYER_SHARES = next(q["shares"] for q in EQUIPMENT if q["id"] == "fryer")  # what a good fryer dish carries
 GOOD = {
     "id": "veggie-test-bowl", "name": "Veggie test bowl", "aliases": ["test bowl"], "cuisines": ["american"],
     "course": "main", "format": "bowl",
@@ -1498,6 +1510,9 @@ GOOD = {
     "imageKey": "dish/veggie-test-bowl", "blurb": "Rice, black beans and avocado with lime",
     "review": {"status": "draft", "commit": None, "fingerprint": None, "allergenReview": None, "panel": None},
 }
+# what a good fryer dish adds to crossContact: the fryer's shares that GOOD's own ingredients do not contain
+FRYER_SHARES = [c for c in next(q["shares"] for q in EQUIPMENT if q["id"] == "fryer")
+                if c not in classes_of(GOOD["ingredients"])]
 
 
 def _set(path, value):
@@ -1572,6 +1587,11 @@ BAD = [
     ("equipment:fryer", _many(_set(["name"], "Fried veggie bowl"), _set(["crossContact"], ["shellfish"]),
                               _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]))),
     ("cross-contact-checked", _set(["crossContactChecked"], ["griddle"])),
+    # a check mark and a shared class in crossContact contradict each other
+    ("cross-contact-checked", _many(_set(["name"], "Fried test bowl"), _set(["crossContactChecked"], ["fryer"]),
+                                    _set(["crossContact"], ["fish"]),
+                                    _set(["absentChecked"], ["lard", "bacon_fat", "peanut_oil"]),
+                                    _set(["sometimes"], ["tempura_batter", "shrimp"]))),
     ("cross-contact-checked", _set(["crossContactChecked"], ["fryer"])),  # the dish does not match the fryer rule
     ("cross-contact-checked", _set(["crossContactChecked"], "fryer")),
     # composite: a name that says a base ingredient must list it, unless the dish already carries all its classes
@@ -1614,6 +1634,7 @@ BAD = [
                                 _set(["absentChecked"], SOUP_IDS[1:]))),
     ("hidden:caesar", _set(["aliases"], ["caesar bowl"])),
     ("hidden:pancakes", _set(["aliases"], ["pancake bowl"])),
+    ("hidden:sandwich_spread", _set(["aliases"], ["veggie sandwich"])),
     # crossContact is not a recipe status, so it covers nothing in the group
     ("hidden:fries_tallow", _many(_set(["name"], "Veggie fries bowl"), _set(["crossContact"], ["meat", "beef"]))),
     # beef flavoring checked absent leaves beef tallow, which nothing covers
@@ -2250,7 +2271,8 @@ def ledger_files(fp, reviews=None, findings=(), results=None, review_fp=None):
     did = GOOD["id"]
     run_rec = {"id": "panel-1", "date": "2026-12-10", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}],
                "prompt": prompt_sha(), "scorer": scorer_sha(), "note": "test"}
-    return ({"version": 1, "findings": list(findings), "reviews": reviews if reviews is not None else [
+    return ({"version": 1, "rejectionReasons": [{"id": "menu_variant", "means": "t"}],
+             "findings": list(findings), "reviews": reviews if reviews is not None else [
                 {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "test",
                  "dishes": [{"dish": did, "fingerprint": review_fp or fp}], "note": "t"}]},
             {"version": 1, "runs": [run_rec], "results": results if results is not None else [
@@ -2322,6 +2344,9 @@ def review_test():
         (["review"], with_review(commit=None), ledger_files(fp)),
         (["review-held"], approved, ledger_files(fp, findings=[finding("held", "crossContact", **{"class": "egg"})])),
         (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("closed", commit=None)])),
+        ([], approved, ledger_files(fp, findings=[finding("closed", reason="menu_variant")])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("closed", reason="looks_fine")])),
+        (["review-ledger"], GOOD, ledger_files(fp, findings=[finding("open", reason="menu_variant")])),
         (["review-ledger"], GOOD, ledger_files(fp, reviews=[
             {"id": "allergen-1", "kind": "allergen", "date": "2026-12-10", "by": "t",
              "dishes": [{"dish": GOOD["id"], "fingerprint": None}], "note": "t"}])),

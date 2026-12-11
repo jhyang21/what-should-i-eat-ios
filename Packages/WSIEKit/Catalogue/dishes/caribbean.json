@@ -302,7 +302,8 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "egg"
+    "egg",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -324,7 +325,6 @@
     "panel": null
    },
    "claims": [
-    "dairy_free",
     "soy_free",
     "sesame_free",
     "nut_free",

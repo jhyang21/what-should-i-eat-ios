@@ -1180,6 +1180,12 @@
       "require": [["oyster_sauce"]]
     },
     {
+      "id": "sandwich_spread",
+      "why": "Many sandwich shops spread mayonnaise on the roll, and some cooks brush it on the bread to toast a grilled cheese.",
+      "match": {"nameKeywords": ["sandwich", "sandwiches", "grilled cheese", "cheesesteak", "hoagie", "sub", "po boy", "torta", "panini", "melt", "club"]},
+      "require": [["mayonnaise"]]
+    },
+    {
       "id": "wonton_broth_fish",
       "why": "Cantonese wonton broths are often flavored with dried flounder.",
       "match": {"formats": ["soup", "noodle_soup"], "nameKeywords": ["wonton", "wontons", "won ton"]},
@@ -1309,8 +1315,8 @@
   "equipmentRules": [
     {
       "id": "fryer",
-      "why": "Restaurant fryers are shared: the same oil cooks breaded and egg-battered items, fish, shrimp and often pork.",
-      "shares": ["gluten", "egg", "fish", "shellfish"],
+      "why": "Restaurant fryers are shared: the same oil cooks breaded and egg-battered items, fish, shrimp, cheese items (mozzarella sticks, crab rangoon, cheese fritters) and often pork. Few restaurants keep a dedicated allergen-free fryer.",
+      "shares": ["gluten", "dairy", "egg", "fish", "shellfish"],
       "nameKeywords": ["fried", "fries", "frites", "tempura", "katsu", "croquette", "croqueta", "fritter", "pakora", "samosa", "rangoon", "egg roll", "spring roll", "lumpia", "churro", "hush puppy", "hush puppies", "tostones", "wings", "nuggets", "karaage", "chicharron", "calamari", "falafel", "doughnut", "donut", "beignet", "chimichanga", "taquito", "arancini", "kibbeh", "youtiao", "sesame balls", "onion rings", "fish and chips", "corn dog", "chicken parmesan", "chicken parm", "eggplant parmesan", "eggplant parm", "parmigiana", "vada", "maduros", "padron"],
       "exceptions": ["fried rice", "pan fried", "stir fried", "fresh spring roll", "fresh spring rolls", "summer roll", "summer rolls", "home fries"],
       "ingredientsAny": ["french_fries", "tempura_batter", "beer_batter", "breading_mix", "churro_dough", "egg_roll_wrapper", "lumpia_wrapper"]
@@ -1420,6 +1426,12 @@
         "why": "Bibimbap counters ask for beef, chicken, pork or tofu.",
         "match": {"cuisines": ["korean"], "nameKeywords": ["bibimbap"]},
         "offers": ["beef", "chicken", "pork"]
+      },
+      {
+        "id": "korean_fried_rice_choice",
+        "why": "Korean menus sell kimchi fried rice with pork, spam, beef, chicken or shrimp; many cook it with pork or spam unless the diner picks.",
+        "match": {"cuisines": ["korean"], "nameKeywords": ["fried rice", "bokkeumbap"]},
+        "offers": ["beef", "chicken", "pork", "shellfish"]
       },
       {
         "id": "vietnamese_protein_choice",

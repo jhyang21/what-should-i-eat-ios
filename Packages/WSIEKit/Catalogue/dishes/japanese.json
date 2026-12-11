@@ -795,12 +795,12 @@
    "crossContact": [
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free"
    ],
    "search": {
@@ -1351,12 +1351,12 @@
     "fish",
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "nut_free",
     "kosher"
    ],

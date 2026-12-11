@@ -396,12 +396,12 @@
     "fish",
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "kosher"
    ],
    "search": {
@@ -556,10 +556,8 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
-   ],
-   "crossContactChecked": [
-    "fryer"
+    "shellfish",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -570,7 +568,6 @@
    ],
    "claims": [
     "vegetarian",
-    "dairy_free",
     "halal",
     "kosher"
    ],
@@ -815,18 +812,19 @@
     "simple_syrup",
     "vanilla_extract"
    ],
+   "sometimes": [
+    "custard",
+    "gelatin"
+   ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
     "gluten_free",
-    "egg_free",
     "soy_free",
     "fish_free",
-    "shellfish_free",
-    "kosher"
+    "shellfish_free"
    ],
    "search": {
     "term": "mango shaved snow",

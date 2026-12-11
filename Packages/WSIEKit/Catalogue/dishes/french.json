@@ -518,9 +518,6 @@
    "crossContact": [
     "shellfish"
    ],
-   "crossContactChecked": [
-    "fryer"
-   ],
    "adaptable": [],
    "absentChecked": [
     "beef_flavoring"
@@ -597,14 +594,12 @@
    "sometimes": [
     "beef_tallow",
     "mayonnaise",
-    "peanut_oil"
+    "peanut_oil",
+    "bacon"
    ],
    "mayContain": [],
    "crossContact": [
     "fish"
-   ],
-   "crossContactChecked": [
-    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -759,6 +754,9 @@
     "sugar",
     "vanilla_extract"
    ],
+   "sometimes": [
+    "almond"
+   ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
@@ -770,7 +768,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {

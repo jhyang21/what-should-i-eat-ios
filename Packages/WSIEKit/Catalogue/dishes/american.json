@@ -47,17 +47,18 @@
     "salt",
     "black_pepper"
    ],
+   "sometimes": [
+    "egg"
+   ],
    "mayContain": [
     "dairy",
-    "sesame",
-    "animal_product"
+    "sesame"
    ],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
@@ -299,6 +300,9 @@
     "vanilla_extract",
     "sugar"
    ],
+   "sometimes": [
+    "pecan"
+   ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
@@ -308,7 +312,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -1019,6 +1022,9 @@
     "blueberry",
     "cinnamon",
     "salt"
+   ],
+   "sometimes": [
+    "peanut_butter"
    ],
    "mayContain": [
     "tree_nut"

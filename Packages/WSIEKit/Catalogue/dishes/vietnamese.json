@@ -706,15 +706,15 @@
    ],
    "sometimes": [
     "oyster_sauce",
-    "sesame_oil"
+    "sesame_oil",
+    "egg_roll_wrapper"
    ],
    "mayContain": [],
    "crossContact": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free"
+    "dairy_free"
    ],
    "search": {
     "term": "bun thit nuong",
@@ -1380,14 +1380,12 @@
     "nuoc_cham"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "crossContactChecked": [
-    "fryer"
+   "crossContact": [
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "sesame_free"
    ],
    "search": {
@@ -1464,12 +1462,12 @@
     "shellfish",
     "meat",
     "pork",
-    "egg"
+    "egg",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "sesame_free",
     "halal"
    ],

@@ -240,7 +240,8 @@
    "sometimes": [
     "lard",
     "peanut_oil",
-    "cooking_spray"
+    "cooking_spray",
+    "pecan"
    ]
   },
   {
@@ -1086,8 +1087,9 @@
     "remoulade"
    ],
    "mayContain": [],
-   "crossContact": [
-    "shellfish"
+   "crossContact": [],
+   "crossContactChecked": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -1113,7 +1115,8 @@
    },
    "sometimes": [
     "lard",
-    "peanut_oil"
+    "peanut_oil",
+    "shrimp"
    ]
   },
   {
@@ -1415,11 +1418,8 @@
    "absentChecked": [],
    "claims": [
     "soy_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "deviled eggs",
@@ -1439,7 +1439,10 @@
    },
    "sometimes": [
     "worcestershire",
-    "sour_cream"
+    "sour_cream",
+    "bacon",
+    "crab",
+    "shrimp"
    ]
   },
   {

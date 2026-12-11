@@ -220,7 +220,8 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "dairy"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -228,7 +229,6 @@
     "shrimp_paste"
    ],
    "claims": [
-    "dairy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -647,13 +647,14 @@
     "fish_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy"
+   ],
    "adaptable": [],
    "absentChecked": [
     "shrimp_paste"
    ],
    "claims": [
-    "dairy_free",
     "sesame_free",
     "nut_free"
    ],
@@ -673,10 +674,7 @@
     "fingerprint": null,
     "allergenReview": null,
     "panel": null
-   },
-   "crossContactChecked": [
-    "fryer"
-   ]
+   }
   },
   {
    "id": "turon",
@@ -722,6 +720,9 @@
     "jackfruit",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "condensed_milk"
+   ],
    "mayContain": [],
    "crossContact": [
     "fish",
@@ -735,7 +736,6 @@
    ],
    "claims": [
     "vegetarian",
-    "dairy_free",
     "soy_free",
     "sesame_free",
     "nut_free",
