@@ -344,7 +344,18 @@
    "equipment": [
     "fryer"
    ],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "tzatziki",
+     "ask": "leave_off",
+     "note": "One of several sauces chosen at assembly (UC Riverside Dining); ask for tahini only."
+    },
+    {
+     "remove": "toum",
+     "ask": "leave_off",
+     "note": "Garlic sauce is a choice at assembly (UC Riverside Dining); ask for tahini only."
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -710,7 +721,14 @@
     "beef"
    ],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "butter",
+     "ask": "kitchen_version",
+     "note": "US Lebanese kitchens label mujaddara vegan.",
+     "source": "Aladdin's Eatery, Hudson, OH, https://www.allmenus.com/oh/hudson/15545-aladdins-eatery/menu/; Habibi, Portland, OR, https://www.happycow.net/reviews/habibi-portland-321871"
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -958,7 +976,13 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "labneh",
+     "ask": "leave_off",
+     "note": "Spread or dolloped on the baked flatbread (Manakish, Walnut Creek); hold the labneh."
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -1135,7 +1159,14 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "chicken_stock",
+     "ask": "kitchen_version",
+     "note": "US Lebanese kitchens label lentil soup vegan.",
+     "source": "Aladdin's Eatery, Hudson, OH, https://www.allmenus.com/oh/hudson/15545-aladdins-eatery/menu/; Habibi, Portland, OR, https://www.happycow.net/reviews/habibi-portland-321871"
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",
@@ -1643,7 +1674,13 @@
     "beef"
    ],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "feta",
+     "ask": "leave_off",
+     "note": "Crumbled over the finished salad (Le Kabob); hold the feta."
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",

@@ -139,7 +139,14 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "niter_kibbeh",
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens cook the lentils in oil for the fasting (vegan) version.",
+     "source": "Lucy Ethiopian Restaurant, Silver Spring, MD, https://places.singleplatform.com/lucy-ethiopian-restaurant/menu; Makeda Ethiopian, Alexandria, VA, https://places.singleplatform.com/makeda-ethiopian-restaurant-0/menu"
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -225,7 +232,14 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "niter_kibbeh",
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens cook shiro in oil for the fasting (vegan) version.",
+     "source": "Lucy Ethiopian Restaurant, Silver Spring, MD, https://places.singleplatform.com/lucy-ethiopian-restaurant/menu; Makeda Ethiopian, Alexandria, VA, https://places.singleplatform.com/makeda-ethiopian-restaurant-0/menu"
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",
@@ -315,7 +329,14 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "niter_kibbeh",
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens sell a vegan combination cooked in oil; one reviewer was unsure, so ask.",
+     "source": "Lucy Ethiopian Restaurant, Silver Spring, MD, https://places.singleplatform.com/lucy-ethiopian-restaurant/menu; Nile Ethiopian, Aurora, CO, https://www.happycow.net/reviews/nile-ethiopian-restaurant-aurora-471761"
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",
@@ -552,7 +573,14 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "niter_kibbeh",
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens cook the greens in oil for the fasting (vegan) version.",
+     "source": "Lucy Ethiopian Restaurant, Silver Spring, MD, https://places.singleplatform.com/lucy-ethiopian-restaurant/menu; Ahadu Ethiopian, Seattle, WA, https://www.happycow.net/reviews/ahadu-ethiopian-restaurant-seattle-518263"
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",

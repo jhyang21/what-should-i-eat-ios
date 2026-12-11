@@ -143,7 +143,14 @@
    "equipment": [
     "griddle"
    ],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "butter",
+     "ask": "kitchen_version",
+     "note": "US brunch places sell tofu scramble as a vegan dish.",
+     "source": "Sabrina's Cafe, Philadelphia area, PA, https://happycow.net/reviews/sabrinas-cafe-wynnewood-321390; Jam on Hawthorne, Portland, OR, https://happycow.net/reviews/jam-on-hawthorne-portland-72751"
+    }
+   ],
    "absentChecked": [
     "milk",
     "cream",
@@ -2735,7 +2742,13 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "granola",
+     "ask": "leave_off",
+     "note": "Granola goes on top as a topping (Kafe Mera, Chicago); hold the granola, which can hold honey or butter."
+    }
+   ],
    "absentChecked": [
     "egg",
     "milk",

@@ -1700,7 +1700,13 @@
     "beef"
    ],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "cotija",
+     "ask": "leave_off",
+     "note": "Crumbled over the finished guacamole (Cactus, Seattle; Tortazo, New York); hold the cotija."
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",

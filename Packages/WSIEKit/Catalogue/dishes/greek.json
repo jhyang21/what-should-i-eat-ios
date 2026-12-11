@@ -225,7 +225,13 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
-   "adaptable": [],
+   "adaptable": [
+    {
+     "remove": "anchovy",
+     "ask": "leave_off",
+     "note": "Laid on top of the salad (Dengeos; Grecian Kitchen lets the diner pick dolmades or anchovies); hold the anchovy."
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "gluten_free",
