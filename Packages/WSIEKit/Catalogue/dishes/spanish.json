@@ -6,8 +6,7 @@
    "name": "Paella",
    "aliases": [
     "paella mixta",
-    "seafood paella",
-    "paella valenciana"
+    "seafood paella"
    ],
    "cuisines": [
     "spanish"
@@ -90,7 +89,6 @@
    "id": "tortilla-espanola",
    "name": "Tortilla española",
    "aliases": [
-    "Spanish omelet",
     "tortilla de patatas",
     "potato omelet"
    ],
@@ -168,7 +166,6 @@
    "search": {
     "term": "tortilla espanola",
     "alt": [
-     "spanish omelette",
      "tortilla de patatas"
     ],
     "fallback": "spanish"
@@ -612,8 +609,7 @@
    "search": {
     "term": "pimientos de padron",
     "alt": [
-     "padron peppers",
-     "shishito peppers"
+     "padron peppers"
     ],
     "fallback": "tapas"
    },

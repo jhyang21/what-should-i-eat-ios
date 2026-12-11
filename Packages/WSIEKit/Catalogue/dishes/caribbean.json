@@ -790,8 +790,7 @@
    "id": "steamed-callaloo",
    "name": "Steamed callaloo",
    "aliases": [
-    "jamaican callaloo",
-    "callaloo"
+    "jamaican callaloo"
    ],
    "cuisines": [
     "caribbean"
@@ -850,9 +849,8 @@
     "kosher"
    ],
    "search": {
-    "term": "callaloo",
+    "term": "jamaican callaloo",
     "alt": [
-     "jamaican callaloo",
      "steamed callaloo"
     ],
     "fallback": "caribbean"

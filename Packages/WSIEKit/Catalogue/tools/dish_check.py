@@ -85,7 +85,8 @@ VOCAB_SHAPES = {
                           "rules": [{"id": str, "why": str, "offers": [str, ...],
                                      "match": {"?cuisines": [str], "nameKeywords": [str, ...], "?exceptions": [str]}},
                                     ...]}},
-    "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str, ...], ...], "?exceptions": [str]}]},
+    "sentinels.json": {"version": int, "sentinels": [{"word": str, "require": [[str, ...], ...], "?exceptions": [str]}],
+                       "otherDishNames": [{"name": str, "means": str}, ...]},
     "synonyms.json": {"version": int, "wrappers": {"prefixes": [str, ...], "suffixes": [str, ...]},
                       "separators": [str, ...],
                       "synonyms": [{"term": str, "ingredients": [str], "classes": [str], "?preset": str}, ...]},
@@ -179,6 +180,8 @@ COUNTER = VOCAB["hidden-ingredients.json"]["counterChoice"]
 CUISINE_IDS = VOCAB["hidden-ingredients.json"]["cuisineIds"]
 BASE_IDS = sorted(i for i, x in INGS.items() if x.get("base"))
 SENTINELS = VOCAB["sentinels.json"]["sentinels"]
+OTHER_DISH_LIST = VOCAB["sentinels.json"]["otherDishNames"]
+OTHER_DISH_NAMES = {x["name"]: x["means"] for x in OTHER_DISH_LIST}
 QUESTIONS = VOCAB["questions.json"]["questions"]
 
 CLASSES = [c["id"] for c in E["allergenClasses"]]
@@ -779,6 +782,9 @@ def check_dish(d, cuisine, ship, err, ledger):
                 err("copy", f"{where} says {word!r}; never claim safety, certification, halal or kosher")
         if re.search(r"[a-z]-free\b", fold(x)) and where in ("blurb", "search"):
             err("copy", f"{where} says '-free'; diet claims belong in claims, not copy")
+        if norm(x) in OTHER_DISH_NAMES:
+            err("other-dish-name", f"{where} {x!r} names another dish ({OTHER_DISH_NAMES[norm(x)]}); every name a diner "
+                "may use must name this dish")
     for where, x in texts:
         for word, preset in DIET_WORDS:
             if hits(x, word) and preset not in cl:
@@ -1971,6 +1977,8 @@ BAD = [
     ("hidden:chinese_cold_dish_powder", _many(_set(["cuisines"], ["chinese"]), _set(["format"], "salad"))),
     ("hidden:peanut_oil_fryer", _set(["aliases"], ["beignets"])),
     ("hidden:griddle_spray", _set(["aliases"], ["home fries"])),
+    ("other-dish-name", _set(["aliases"], ["Spanish Omelet"])),
+    ("other-dish-name", _set(["search", "alt"], ["callaloo"])),
     ("hidden:drink_vanilla", _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["aliases"], ["thai tea"]))),
     ("hidden:hawaiian_mac_salad", _many(_set(["cuisines"], ["hawaiian"]),
                                         _set(["ingredients"], ["brown_rice", "black_bean", "avocado", "pasta"]))),
@@ -2180,6 +2188,19 @@ TWINS = [("chicken_stock", "asian_chicken_stock"), ("asian_chicken_stock", "chin
 def census_hit(i, words):
     """An ingredient record a census word names: a word of its id (split at "_") or of its folded name."""
     return bool(set(words) & (set(i["id"].split("_")) | set(norm(i.get("name", "")).split())))
+
+
+def other_dish_name_errors(xs):
+    """otherDishNames: each name written as the lint compares it (lower case, single spaces, no punctuation but
+    apostrophes), once, so no entry can sit in the list without ever matching."""
+    out, seen = [], set()
+    for x in xs:
+        if x["name"] != norm(x["name"]):
+            out.append(f"otherDishNames {x['name']!r}: write it as {norm(x['name'])!r}")
+        elif x["name"] in seen:
+            out.append(f"otherDishNames {x['name']!r}: listed twice")
+        seen.add(x["name"])
+    return out
 
 
 def cuisine_id_errors(xs):
@@ -3259,6 +3280,10 @@ def self_test():
                      ("replaced twice", [house, dict(house, id="chicken_stock")])):
         if not any(want in g for g in cuisine_id_errors(xs)):
             failures.append(f"cuisineIds fixture {want!r}: got {cuisine_id_errors(xs)}")
+    for want, xs in (("write it as 'spanish omelet'", [{"name": "Spanish omelet", "means": "m"}]),
+                     ("listed twice", [{"name": "callaloo", "means": "m"}] * 2)):
+        if not any(want in g for g in other_dish_name_errors(xs)):
+            failures.append(f"otherDishNames fixture {want!r}: got {other_dish_name_errors(xs)}")
     # a vegetable record under a counter-choice name says so in the search term too
     d = copy.deepcopy(GOOD)
     d["name"] = "Vegetable nachos test bowl"
@@ -3420,7 +3445,8 @@ def self_test():
 
 def main(argv):
     bad = (enum_errors(E, VOCAB["synonyms.json"]) + vocab_errors(INGS, RULES, EQUIPMENT, ING_RULES)
-           + question_errors(QUESTIONS) + counter_errors(COUNTER) + cuisine_id_errors(CUISINE_IDS))
+           + question_errors(QUESTIONS) + counter_errors(COUNTER) + cuisine_id_errors(CUISINE_IDS)
+           + other_dish_name_errors(OTHER_DISH_LIST))
     if bad:
         for m in bad:
             print(f"vocabulary: {m}")

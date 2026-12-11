@@ -411,5 +411,14 @@
     {"word": "yogurt", "require": [["dairy"]], "exceptions": ["coconut yogurt"]},
     {"word": "za'atar", "require": [["sesame"]]},
     {"word": "zabaglione", "require": [["alcohol"]]}
+  ],
+  "otherDishNames": [
+    {"name": "cajun seafood boil", "means": "a mixed seafood boil; Viet-Cajun ones add fish sauce"},
+    {"name": "callaloo", "means": "also Trinidad's callaloo soup, with crab, coconut milk and salted pigtail"},
+    {"name": "coffee ceremony", "means": "the whole Ethiopian service, often with kolo (barley and peanuts) and bread"},
+    {"name": "paella valenciana", "means": "the Valencian paella of chicken and rabbit"},
+    {"name": "shishito peppers", "means": "a different pepper, often dressed with soy sauce, bonito or sesame"},
+    {"name": "spanish omelet", "means": "the US diner omelet with peppers, onion and salsa, often cheese"},
+    {"name": "spanish omelette", "means": "the US diner omelet with peppers, onion and salsa, often cheese"}
   ]
 }

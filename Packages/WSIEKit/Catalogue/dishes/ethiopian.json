@@ -691,8 +691,7 @@
    "search": {
     "term": "ethiopian coffee",
     "alt": [
-     "buna",
-     "coffee ceremony"
+     "buna"
     ],
     "fallback": "ethiopian"
    },
