@@ -164,7 +164,7 @@ public struct CatalogueLinter: Sendable {
         }
         for url in dishFiles(paths) {
             let path = url.path
-            if url.lastPathComponent.hasSuffix(".missing.json") {
+            if Self.isMissingReport(url.lastPathComponent) {
                 checkMissingFile(url, &report)
                 continue
             }
@@ -214,12 +214,32 @@ public struct CatalogueLinter: Sendable {
         return FileManager.default.fileExists(atPath: u.path, isDirectory: &dir) && dir.boolValue
     }
 
+    /// The files the lint reads from a dish folder: `.json`, no leading `_`
+    /// (`_allocation.json` is read on its own).
+    static func isFolderFile(_ name: String) -> Bool {
+        name.hasSuffix(".json") && !name.hasPrefix("_")
+    }
+
+    /// A `<cuisine>.missing.json` report of ingredients the vocabulary lacks.
+    static func isMissingReport(_ name: String) -> Bool {
+        name.hasSuffix(".missing.json")
+    }
+
+    /// The one rule for which files in a dish folder hold dishes.
+    /// `Catalogue.unlinted` uses it; the lint lists `isFolderFile` names and
+    /// checks the `isMissingReport` ones as reports, so it parses the same
+    /// files. A file named just `.json` counts, so the lint reports it (no
+    /// cuisine id) instead of skipping it.
+    static func isDishFile(_ name: String) -> Bool {
+        isFolderFile(name) && !isMissingReport(name)
+    }
+
     func dishFiles(_ paths: [URL]) -> [URL] {
         var out: [URL] = []
         for p in paths {
             if isDirectory(p) {
                 let names = (try? FileManager.default.contentsOfDirectory(atPath: p.path)) ?? []
-                for n in names.sorted() where n.hasSuffix(".json") && !n.hasPrefix("_") {
+                for n in names.sorted() where Self.isFolderFile(n) {
                     out.append(p.appendingPathComponent(n))
                 }
             } else {

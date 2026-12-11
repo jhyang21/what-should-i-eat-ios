@@ -317,6 +317,34 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(try Catalogue.unlinted(vocabulary: Paths.catalogue, dishesIn: dir.url).encoded() == linted.encoded())
     }
 
+    /// The one dish-file rule, edge cases included.
+    @Test func dishFileRule() {
+        for n in ["american.json", "middle_eastern.json", ".json"] { #expect(CatalogueLinter.isDishFile(n), "\(n)") }
+        for n in ["_allocation.json", "american.missing.json", "american.json.bak", "american.JSON",
+                  "american"] {
+            #expect(!CatalogueLinter.isDishFile(n), "\(n)")
+        }
+    }
+
+    /// A file named just `.json` is a dish file to both loaders: the lint
+    /// reports it (its name is no cuisine id), and the unlinted load reads it.
+    @Test func bareDotJsonIsReadNotSkipped() throws {
+        let dir = try TempDir()
+        try dir.write(".json", dishFile("american", [fixtureDish("american", "oatmeal")]))
+        let report = Paths.linter.run(paths: [dir.url], ship: true)
+        #expect(report.errors.contains { URL(fileURLWithPath: $0.path).lastPathComponent == ".json" && $0.rule == "file" })
+        #expect(try Catalogue.unlinted(vocabulary: Paths.catalogue, dishesIn: dir.url).dishes.map(\.id) == ["oatmeal"])
+    }
+
+    /// The unlinted load throws on a folder it cannot list; it never yields
+    /// an empty catalogue.
+    @Test func unlintedLoadThrowsOnAMissingFolder() throws {
+        let dir = try TempDir()
+        #expect(throws: (any Error).self) {
+            try Catalogue.unlinted(vocabulary: Paths.catalogue, dishesIn: dir.url.appendingPathComponent("none"))
+        }
+    }
+
     /// The bundled resource must be the current merge of `Catalogue/`. If this
     /// fails, run `catalogue-lint --merge` and commit the result.
     @Test func bundledResourceIsCurrent() throws {
