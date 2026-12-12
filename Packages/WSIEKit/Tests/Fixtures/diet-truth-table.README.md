@@ -2,8 +2,8 @@
 
 `diet-truth-table.json` lists expected results for the diet and allergen
 hard filter and the diet rules of catalogue-lint. The rows were written by
-hand from `docs/engine-spec.md` ("Diet and allergen model" and
-"catalogue-lint") and from the catalogue vocabulary (`enums.json`,
+hand from `docs/engine-spec.md` ("Diet and allergen model", "Ask without",
+"Custom free-text entries" and "catalogue-lint") and from the catalogue vocabulary (`enums.json`,
 `synonyms.json`, and `ingredients.json` through a copy; see "Fixtures"). The
 author read no implementation, oracle or unit test, and ran the catalogue
 checker only as a black box from its README. A filter, its oracle and its
@@ -22,13 +22,14 @@ runs the filter, and compares:
   and then the custom entries (`custom:<text as typed>`, in entry order) that
   reject the dish.
 - `statuses`: every class not listed has the status in `otherClasses`
-  (`absent`, or `unknown` for draft dishes). Implied parent classes are
-  listed too (crossContact `pork` also gives crossContact `meat` and
-  `animal_product`).
+  (`absent`, or `unknown` for draft dishes). Records and dish fields carry
+  their parent classes; the engine adds none.
+- `status` and `ask` (when present): the dish fails, and under vegetarian or
+  vegan it is *adaptable* (spec "Ask without"): `status` is `adaptable` and
+  `ask` is the ask of the first entry whose removal makes it pass.
 - `notices`: `null` when the dish fails; otherwise the full list, in order.
   A `crossContact` item gives the class; its text is `crossContactNotice`
-  with `{class}` filled by that class's `sentenceLabel`. An `adaptableNote`
-  item gives the removed ingredient and its note.
+  with `{class}` filled by that class's `sentenceLabel`.
 - `disclosures`: keys into `texts`, plus `customDisclosure` (from
   `enums.json`), in the order shown.
 - `customRejected` (when present): entries rejected at input: every result
@@ -56,7 +57,13 @@ dish rows the same way.
 
 A dish's `review` is `{status}`: the engine reads only `review.status`
 (`approved` or `draft`). `sometimes` lists ingredients some kitchens add;
-`crossContactChecked` and `absentChecked` are read by lint only.
+`course` matters only as `drink` (no cuisine defaults); `format`,
+`alcoholic`, `crossContactChecked` and `absentChecked` are read by lint only.
+
+Row ids are stable: a cut row leaves a gap, and no id is reused. Rows hold
+only characters that Unicode 15.0 assigns, so the fold gives the same result
+on every runtime from 15.0 on; the validator prints the runtime's Unicode
+version and fails on a later character.
 
 Rows with `expect.lint` are catalogue-lint cases; `rules` names the checker's
 rule ids they must get, and nothing else. Filter rows on a dish that lint
@@ -93,22 +100,24 @@ whose results move, in the same commit.
 
 `deliberateDifferences` has four lists:
 
-- `ingredients`: fixture-only records (today `fixture_beef_child`, which lists
-  only child classes so PR10 and PR11 test the engine's own closure).
+- `ingredients`: fixture-only records (none today).
 - `synonyms`: fixture-only terms (today "wheat free", for the first lookup,
   and "surf and turf", for the whole-text lookup before any cut).
 - `synonymRows`: rows whose result differs when computed with the shipped
   `synonyms.json`; every other custom row must agree with it.
-- `checkerRows`: rows the catalogue checker rejects on purpose (child-only
-  data), each with the exact rule ids it prints and the reason. Any other
-  rule id on such a row fails the lint script.
+- `checkerRows`: rows the catalogue checker rejects on purpose (none today),
+  each with the exact rule ids it prints and the reason. Any other rule id on
+  such a row fails the lint script.
 
 ## Decisions
 
 `decisions` lists each point found open (A01 to A38), the decision now in the
 spec, and the rows that test it. C1 to C3 began as choices made where the
-decisions were silent; the coordinator accepted them. `openQuestions` lists
-what is still open; it is empty now.
+decisions were silent; the coordinator accepted them. The catalogue merge of
+2026-12-11 replaced the adaptable opt-in with the spec's "Ask without": the
+decisions it overrode (A15 to A17, A19, A27, A28, C1, C3) are one-line
+pointers marked `superseded`, and A18 (the engine's class closure) is gone.
+`openQuestions` lists what is still open; it is empty now.
 
 ## Checking the file
 

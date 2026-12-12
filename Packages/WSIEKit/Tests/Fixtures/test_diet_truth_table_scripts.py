@@ -74,6 +74,12 @@ def add_unused_fixture_ingredient(t):
     t["ingredientsFixture"] = dict(sorted(t["ingredientsFixture"].items()))
 
 
+def fixture_only_ingredient(t):
+    """A fixture ingredient the shipped ingredients.json lacks, used by a row, listed nowhere."""
+    t["ingredientsFixture"]["zz_fixture_only"] = {"name": "Fixture only", "classes": []}
+    row(t, "SC01")["dish"]["ingredients"].append("zz_fixture_only")
+
+
 def custom_kosher(t):
     """NT03 with the custom entry "kosher" in place of the kosher preset."""
     row(t, "NT03")["session"] = {"custom": ["kosher"]}
@@ -83,7 +89,7 @@ def custom_kosher(t):
 FAULTS = [
     # Shape and ids (validator).
     ("unknown_top", "validate", lambda t: t.update(extra=1)),
-    ("row_gap", "validate", lambda t: row(t, "SC02").update(id="SC99")),
+    ("row_order", "validate", lambda t: row(t, "SC02").update(id="SC99"), "row SC03: not numbered after SC99"),
     ("bad_rowref", "validate", lambda t: t["decisions"][0]["rows"].append("ZZ99")),
     ("dup_decision", "validate", lambda t: t["decisions"].append(copy.deepcopy(t["decisions"][0]))),
     ("extra_fixture", "validate", add_unused_fixture_ingredient),
@@ -96,7 +102,7 @@ FAULTS = [
     ("otherclasses", "validate", lambda t: first(t, passing)["expect"].update(otherClasses="unknown")),
     ("lint_rule_id", "validate", lambda t: row(t, "LT01")["expect"].update(rules=["not-a-rule"])),
     ("cc_notice_not_named", "validate",
-     lambda t: row(t, "RJ01")["session"].update(presets=["dairy_free"])),
+     lambda t: row(t, "NT25")["session"].update(presets=["dairy_free"]), "which no active preset names"),
     # Fixture drift (validator).
     ("d1_ingredient_drift", "validate",
      lambda t: t["ingredientsFixture"]["pasta"].update(classes=["gluten", "egg", "animal_product"])),
@@ -105,7 +111,7 @@ FAULTS = [
      lambda t: t["deliberateDifferences"]["ingredients"].append({"id": "pasta", "reason": "x"})),
     ("d4_listed_synonym_agrees", "validate",
      lambda t: t["deliberateDifferences"]["synonyms"].append({"term": "kosher", "reason": "x"})),
-    ("d5_fixture_only_unlisted", "validate", lambda t: t["deliberateDifferences"].update(ingredients=[])),
+    ("d5_fixture_only_unlisted", "validate", fixture_only_ingredient, "not in the shipped ingredients.json"),
     # Malformed input: an ERROR line, never a traceback (validator).
     ("row_not_object", "validate", lambda t: t["rows"].__setitem__(0, "oops")),
     ("dish_not_object", "validate", lambda t: t["rows"][1].update(dish=[])),
@@ -121,7 +127,7 @@ FAULTS = [
     ("unknown_preset", "validate", lambda t: row(t, "NT03")["session"].update(presets=["nope"])),
     ("question_case_string", "validate",
      lambda t: t["openQuestions"].append({"id": "Q99", "question": "x", "case": "x"})),
-    ("notice_class_list", "validate", lambda t: row(t, "RJ01")["expect"]["notices"][0].update({"class": ["x"]})),
+    ("notice_class_list", "validate", lambda t: row(t, "NT25")["expect"]["notices"][1].update({"class": ["x"]})),
     ("status_value_list", "validate", lambda t: row(t, "NT03")["expect"]["statuses"].update(gluten=["x"])),
     ("failedby_item_list", "validate",
      lambda t: first(t, lambda r: r["expect"].get("passes") is False)["expect"]["failedBy"].append(["x"])),
@@ -129,15 +135,30 @@ FAULTS = [
     ("statuses", "recompute", lambda t: row(t, "NT03")["expect"]["statuses"].update(gluten="mayContain")),
     ("custom_rejected", "recompute",
      lambda t: first(t, lambda r: "customRejected" in r["expect"])["expect"].pop("customRejected")),
-    ("notice_dropped", "recompute", lambda t: row(t, "RJ01")["expect"]["notices"].pop(0)),
+    ("notice_dropped", "recompute", lambda t: row(t, "NT25")["expect"]["notices"].pop(1), "NT25: notices"),
+    # Ask without: an adaptable result fails and names its ask; drinks take no cuisine defaults.
+    ("adaptable_result_passes", "validate", lambda t: row(t, "SA01")["expect"].update(passes=True, failedBy=[]),
+     "an adaptable result fails"),
+    ("adaptable_status_alone", "validate", lambda t: row(t, "SA01")["expect"].pop("ask"),
+     "states status: adaptable and its ask together"),
+    ("adaptable_unknown_ask", "validate", lambda t: row(t, "SA01")["dish"]["adaptable"][0].update(ask="nope"),
+     "not in enums.json asks"),
+    ("adaptable_ask_dropped", "recompute",
+     lambda t: [row(t, "SA01")["expect"].pop(k) for k in ("status", "ask")], "SA01: ask"),
+    ("adaptable_opt_in", "validate", lambda t: row(t, "SA01")["session"].update(adaptableOptIn=True),
+     "unknown key 'adaptableOptIn'"),
+    ("drink_takes_cuisine_defaults", "recompute", lambda t: row(t, "SC21")["dish"].pop("course"), "SC21: passes"),
+    ("character_after_15", "validate", lambda t: row(t, "SC01").update(about="\u2ffc"),
+     "U+2FFC is not assigned in Unicode 15.0"),
     ("python_split_reading", "recompute",
      lambda t: row(t, "CU70")["expect"].update(notices=[], disclosures=[], customRejected=["no\u001f"])),
     # Lint rules (checker harness).
     ("lint_rules", "lint", lambda t: row(t, "LT01")["expect"].update(rules=["claims"])),
     ("lint_reads_name", "lint", lambda t: row(t, "SS01")["dish"].update(name="Home fries")),
-    ("checker_row_rules", "lint",
-     lambda t: t["deliberateDifferences"]["checkerRows"][0].update(rules=["implied-class", "claims"])),
-    ("checker_row_no_rules", "validate", lambda t: t["deliberateDifferences"]["checkerRows"][0].pop("rules")),
+    ("checker_row_rules", "lint", lambda t: t["deliberateDifferences"]["checkerRows"].append(
+        {"row": "LT01", "rules": ["claims"], "reason": "x"}), "LT01: listed in deliberateDifferences.checkerRows"),
+    ("checker_row_no_rules", "validate", lambda t: t["deliberateDifferences"]["checkerRows"].append(
+        {"row": "LT01", "reason": "x"}), "missing 'rules'"),
     # Wrapper words and entry-check rows.
     ("wrapper_drift", "validate", lambda t: t["wrappersFixture"]["prefixes"].remove("avoid")),
     ("wrapper_not_folded", "validate", lambda t: t["wrappersFixture"]["suffixes"].append("Zz"),

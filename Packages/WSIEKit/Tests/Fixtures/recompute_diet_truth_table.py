@@ -149,21 +149,11 @@ class Vocab:
         self.preset_order = [r["id"] for r in enums["restrictions"]]
         self.cuisine_may = enums["cuisineMayContain"]
         self.ing = ingredients
-        self.parents = enums["classImplies"]
-
-    def close(self, classes):
-        """The classes plus their parents, transitively."""
-        out, todo = set(), list(classes)
-        while todo:
-            c = todo.pop()
-            if c not in out:
-                out.add(c)
-                todo.extend(self.parents.get(c, []))
-        return out
 
     def brings(self, ing_id):
+        """An ingredient's classes and mayContain. Records carry their parent classes; nothing is added."""
         rec = self.ing[ing_id]
-        return self.close(rec.get("classes", [])) | self.close(rec.get("mayContain", []))
+        return set(rec.get("classes", [])) | set(rec.get("mayContain", []))
 
 
 def is_approved(dish):
@@ -172,23 +162,24 @@ def is_approved(dish):
 
 
 def statuses(v, dish):
-    removable = {a["remove"] for a in dish["adaptable"]}
+    removable = {i for a in dish["adaptable"] for i in a["remove"]}
     contains, adapt = set(), set()
-    may = v.close(dish["mayContain"])
+    may = set(dish["mayContain"])
     for i in dish["ingredients"]:
         if i not in v.ing:
             continue
         if i in removable:
             adapt |= v.brings(i)
         else:
-            contains |= v.close(v.ing[i].get("classes", []))
-            may |= v.close(v.ing[i].get("mayContain", []))
+            contains |= set(v.ing[i].get("classes", []))
+            may |= set(v.ing[i].get("mayContain", []))
     for i in dish["sometimes"]:
         if i in v.ing:
             may |= v.brings(i)
-    for c in dish["cuisines"]:
-        may |= v.close(v.cuisine_may.get(c, []))
-    cross = v.close(dish["crossContact"])
+    if dish.get("course") != "drink":
+        for c in dish["cuisines"]:
+            may |= set(v.cuisine_may.get(c, []))
+    cross = set(dish["crossContact"])
     approved = is_approved(dish)
     out = {}
     for c in v.classes:
@@ -205,26 +196,43 @@ def statuses(v, dish):
     return out
 
 
-def rule_passes(st, rule, opt_in):
+def rule_passes(st, rule):
+    """adaptable never passes (spec "Ask without")."""
     def present(c):
         return st[c] != "absent" and (rule["allergy"] or st[c] != "crossContact")
 
-    for c in rule["excludes"]:
-        if present(c) and not (st[c] == "adaptable" and rule["adapt_ok"] and opt_in):
-            return False
-    return not any(present(a) and present(b) for a, b in rule["pairs"])
+    return not any(present(c) for c in rule["excludes"]) \
+        and not any(present(a) and present(b) for a, b in rule["pairs"])
 
 
 def preset_rule(v, pid):
     r = v.presets[pid]
     return {"excludes": r.get("excludes", []), "pairs": r.get("excludesTogether") or [],
-            "allergy": bool(r.get("allergy")), "adapt_ok": bool(r.get("adaptableAllowed"))}
+            "allergy": bool(r.get("allergy"))}
 
 
 def claims(v, dish):
-    """The presets the dish passes with the opt-in off, read as approved (lint item 3)."""
+    """The presets the dish passes, read as approved (lint item 3)."""
     st = statuses(v, dict(dish, review={"status": "approved"}))
-    return [p for p in v.preset_order if rule_passes(st, preset_rule(v, p), False)]
+    return [p for p in v.preset_order if rule_passes(st, preset_rule(v, p))]
+
+
+def ask(v, dish, failing):
+    """The ask of the first adaptable entry whose removal makes the dish pass every failing preset, or None.
+
+    Only presets with adaptableAllowed ask; the other entries' items stay (spec "Ask without")."""
+    if not is_approved(dish) or not failing or any(
+            p.startswith("custom:") or not v.presets[p].get("adaptableAllowed") for p in failing):
+        return None
+    for n, entry in enumerate(dish["adaptable"]):
+        gone = set(entry["remove"])
+        without = dict(dish, ingredients=[i for i in dish["ingredients"] if i not in gone],
+                       sometimes=[i for i in dish["sometimes"] if i not in gone],
+                       adaptable=dish["adaptable"][:n] + dish["adaptable"][n + 1:])
+        st = statuses(v, without)
+        if all(rule_passes(st, preset_rule(v, p)) for p in failing):
+            return entry["ask"]
+    return None
 
 
 def resolve(words, typed):
@@ -320,7 +328,6 @@ def evaluate(v, texts, words, dish, session):
     """Return (result, problems) for one dish and session, as the table states it."""
     problems = []
     st = statuses(v, dish)
-    opt_in = session["adaptableOptIn"]
     draft = not is_approved(dish)
 
     # Each active item has a label and a kind: preset or classes (both carry a
@@ -343,8 +350,7 @@ def evaluate(v, texts, words, dish, session):
                                "rule": preset_rule(v, hit["preset"])})
             if hit.get("classes"):
                 active.append({"label": label, "kind": "classes",
-                               "rule": {"excludes": hit["classes"], "pairs": [], "allergy": True,
-                                        "adapt_ok": False}})
+                               "rule": {"excludes": hit["classes"], "pairs": [], "allergy": True}})
             if hit.get("ingredients"):
                 active.append({"label": label, "kind": "ingredients", "ids": hit["ingredients"]})
         if not any_active:
@@ -356,7 +362,7 @@ def evaluate(v, texts, words, dish, session):
         if draft:
             ok = False
         elif item["kind"] in ("preset", "classes"):
-            ok = rule_passes(st, item["rule"], opt_in)
+            ok = rule_passes(st, item["rule"])
         elif item["kind"] == "ingredients":
             ok = not any(i in carried for i in item["ids"])
         else:
@@ -385,25 +391,14 @@ def evaluate(v, texts, words, dish, session):
                     if n["text"] not in text_key:
                         problems.append(f"texts lacks the {pid} notice {n['text']!r}")
                     notices.append({"key": text_key.get(n["text"]), "from": pid, "class": n["class"]})
-        named, excluded = set(), set()
+        named = set()
         for item in active:
             if item["kind"] == "preset":
                 named |= set(item["rule"]["excludes"])
                 for a, b in item["rule"]["pairs"]:
                     named |= {a, b}
-            if item["kind"] in ("preset", "classes"):
-                excluded |= set(item["rule"]["excludes"])
-        cross = v.close(dish["crossContact"])
-        for c in v.classes:
-            # An adaptable class the dish passed through the opt-in is judged
-            # again after removal: crossContact when the dish names it there.
-            rejudged = st[c] == "adaptable" and opt_in and c in cross
-            if c in named and (st[c] == "crossContact" or rejudged):
-                notices.append({"key": "crossContact", "class": c})
-        for a in dish["adaptable"]:
-            brought = v.brings(a["remove"]) if a["remove"] in v.ing else set()
-            if any(st[c] == "adaptable" and c in excluded for c in brought):
-                notices.append({"key": "adaptableNote", "remove": a["remove"], "text": a["note"]})
+        notices += [{"key": "crossContact", "class": c} for c in v.classes
+                    if c in named and st[c] == "crossContact"]
         quoted = []
         for item in active:
             if item["kind"] == "miss" and item["shown"] not in quoted:
@@ -433,6 +428,9 @@ def evaluate(v, texts, words, dish, session):
     }
     if rejected:
         result["customRejected"] = rejected
+    asked = ask(v, dish, failed_by)
+    if asked:
+        result.update(status="adaptable", ask=asked)
     return result, problems
 
 
@@ -458,8 +456,8 @@ def main(argv):
     faults = [e for e in (e1, e2, e3) if e]
     if not faults:
         faults = table_shape(table)
-        if not isinstance(enums, dict) or "classImplies" not in enums:
-            faults.append("enums.json lacks classImplies")
+        if not isinstance(enums, dict) or "cuisineMayContain" not in enums:
+            faults.append("enums.json lacks cuisineMayContain")
         if not isinstance(shipped, dict) or not isinstance(shipped.get("synonyms"), list):
             faults.append("synonyms.json has no synonyms list")
         else:

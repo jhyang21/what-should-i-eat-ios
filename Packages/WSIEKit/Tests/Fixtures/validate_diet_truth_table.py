@@ -54,16 +54,18 @@ ENTRY_EXPECT = {"recognised": {"part", "entryCheck", "term"},
                 "notRecognised": {"part", "entryCheck", "notice"},
                 "rejected": {"part", "entryCheck"}}
 WRAPPER_LISTS = ("prefixes", "suffixes")
-DISH_KEYS = {"name": STR, "aliases": STRS, "cuisines": STRS, "ingredients": STRS,
-             "sometimes": STRS, "mayContain": STRS, "crossContact": STRS,
-             "crossContactChecked": DICT, "absentChecked": STRS, "adaptable": LIST,
-             "review": DICT, "claims": STRS}
+DISH_KEYS = {"name": STR, "aliases": STRS, "cuisines": STRS, "course": STR, "format": STR,
+             "alcoholic": BOOL, "ingredients": STRS, "sometimes": STRS, "mayContain": STRS,
+             "crossContact": STRS, "crossContactChecked": DICT, "absentChecked": STRS,
+             "adaptable": LIST, "review": DICT, "claims": STRS}
+ADAPTABLE_KEYS = {"remove": STRS, "ask": STR, "note": STR, "sources": STRS}
 DEFAULT_DISH_KEYS = {"name", "aliases", "cuisines", "ingredients", "sometimes", "mayContain",
                      "crossContact", "adaptable", "review"}
 REVIEW_KEYS = {"status", "commit", "fingerprint", "allergenReview", "panel"}
-SESSION_KEYS = {"presets": STRS, "custom": STRS, "adaptableOptIn": BOOL}
+SESSION_KEYS = {"presets": STRS, "custom": STRS}
 FILTER_EXPECT_KEYS = {"passes", "failedBy", "statuses", "otherClasses", "notices",
-                      "disclosures", "customRejected"}
+                      "disclosures", "customRejected", "status", "ask"}
+OPTIONAL_EXPECT_KEYS = {"customRejected", "status", "ask"}
 CUSTOM_DISCLOSURE = "customDisclosure"
 DISCLOSURE_ORDER = ["disclosure.typical", "disclosure.soy_free", "disclosure.halal",
                     "disclosure.kosher", CUSTOM_DISCLOSURE]
@@ -71,12 +73,16 @@ PRESET_TEXTS = (("vegetarian", "disclosure.typical"), ("soy_free", "disclosure.s
                 ("halal", "disclosure.halal"), ("kosher", "disclosure.kosher"))
 # Restriction notices (texts keys "notice.*", one per enums.json notice text) come first, group 0.
 NOTICE_PREFIX = "notice."
-NOTICE_GROUP = {"crossContact": 1, "adaptableNote": 2, "customMiss": 3}
+NOTICE_GROUP = {"crossContact": 1, "customMiss": 2}
 INGREDIENT_FIELDS = ("name", "classes", "mayContain", "base")
 DIFFERENCE_LISTS = {"ingredients": "id", "synonyms": "term", "synonymRows": "row",
                     "checkerRows": "row"}
 ID_RE = re.compile(r"^[A-Z]{2}(?:[0-9]{2}|[1-9][0-9]{2})$")  # two letters, then two digits or 100 to 999
 RULE_LIST = re.compile(r"<!-- rule-ids -->(.*?)<!-- /rule-ids -->", re.S)
+# Rows use only characters assigned by Unicode 15.0 (spec, custom entries step 1), so the
+# fold gives the same results on every runtime from 15.0 on. Python names no character's
+# age, so each known runtime version lists what it assigned after 15.0.
+ASSIGNED_AFTER_15 = {"15.0.0": [], "15.1.0": [(0x2FFC, 0x2FFF), (0x31EF, 0x31EF), (0x2EBF0, 0x2EE5D)]}
 
 errors = []
 
@@ -266,18 +272,11 @@ class Vocab:
         self.presets = [r["id"] for r in enums["restrictions"]]
         self.preset_by_id = {r["id"]: r for r in enums["restrictions"]}
         self.cuisines = {c["id"] for c in enums["cuisines"]}
-        self.parents = enums["classImplies"]
+        self.asks = {a["id"] for a in enums["asks"]}
+        self.courses = set(enums["courses"])
+        self.formats = set(enums["formats"])
         self.ingredients = set(fixture_ids)
         self.shipped_ids = set(shipped_ids)
-
-    def close(self, classes):
-        out, todo = set(), list(classes)
-        while todo:
-            c = todo.pop()
-            if c not in out:
-                out.add(c)
-                todo.extend(self.parents.get(c, []))
-        return out
 
     def named(self, pid):
         """Classes a preset names in excludes or a pair."""
@@ -293,14 +292,14 @@ def enums_faults(enums):
     if not isinstance(enums, dict):
         return ["enums.json is not an object"]
     faults = []
-    for key in ("allergenClasses", "restrictions", "cuisines"):
+    for key in ("allergenClasses", "restrictions", "cuisines", "asks"):
         items = enums.get(key)
         if not (isinstance(items, list) and items
                 and all(isinstance(i, dict) and isinstance(i.get("id"), str) for i in items)):
             faults.append(f"enums.json {key} must be a non-empty list of objects with an id")
-    implies = enums.get("classImplies")
-    if not (isinstance(implies, dict) and all(kind_ok(v, STRS) for v in implies.values())):
-        faults.append("enums.json classImplies must map a class to a list of classes")
+    for key in ("courses", "formats"):
+        if not kind_ok(enums.get(key), STRS):
+            faults.append(f"enums.json {key} must be a list of strings")
     for key in ("crossContactNotice", CUSTOM_DISCLOSURE):
         if not isinstance(enums.get(key), str) or not enums[key]:
             faults.append(f"enums.json lacks {key}")
@@ -601,14 +600,21 @@ def check_dish(where, dish, vocab, on_purpose, lint_row):
     for p in dish.get("claims", []):
         if p not in vocab.presets:
             err(where, f"claim {p!r} not a preset")
+    for key, known in (("course", vocab.courses), ("format", vocab.formats)):
+        if key in dish and dish[key] not in known:
+            err(where, f"{key} {dish[key]!r} not in vocabulary")
     ok = True
     for a in dish.get("adaptable", []):
-        if not check_keys(f"{where} adaptable", a, {"remove": STR, "note": STR}, ("remove", "note")):
+        if not check_keys(f"{where} adaptable", a, ADAPTABLE_KEYS, ("remove", "ask", "note")):
             ok = False
             continue
+        if a["ask"] not in vocab.asks:
+            err(where, f"adaptable ask {a['ask']!r} not in enums.json asks")
         # A lint row may break this on purpose; the checker judges it there.
-        if not lint_row and a["remove"] not in dish.get("ingredients", []):
-            err(where, f"adaptable remove {a['remove']!r} not in the dish's ingredients")
+        listed = dish.get("ingredients", []) + dish.get("sometimes", [])
+        for i in a["remove"] if not lint_row else []:
+            if i not in listed:
+                err(where, f"adaptable remove {i!r} not in the dish's ingredients or sometimes")
     review = dish.get("review")
     if not check_keys(f"{where} review", review, {k: STR for k in REVIEW_KEYS}, ("status",)):
         return False
@@ -633,7 +639,6 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
         return
     if not expect["passes"]:
         err(where, "a failing row asserts no notices (use null)")
-    notes = {a["remove"]: a["note"] for a in dish["adaptable"]}
     reachable, missing_parts = set(session["presets"]), []
     for typed in session["custom"]:
         for part, hit, text in entry_parts(*words, typed):
@@ -643,7 +648,6 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
                 missing_parts.append(part)
     reachable &= set(vocab.presets)
     named = set().union(*(vocab.named(p) for p in reachable))
-    cross = vocab.close(dish["crossContact"])
     order_keys = []
     for n in expect["notices"]:
         if not (isinstance(n, dict) and all(isinstance(v, str) for v in n.values())):
@@ -660,19 +664,11 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
             if set(n) != {"key", "class"} or c not in vocab.classes:
                 err(where, "a crossContact notice is {key, class} with a known class")
                 continue
-            status = expect["statuses"].get(c)
-            # A class passed through the opt-in is judged again after removal (S-REJUDGE).
-            rejudged = status == "adaptable" and session["adaptableOptIn"] and c in cross
-            if status != "crossContact" and not rejudged:
-                err(where, f"crossContact notice for {c!r}, which is neither crossContact nor "
-                           "adaptable and in the dish's crossContact with the opt-in on")
+            if expect["statuses"].get(c) != "crossContact":
+                err(where, f"crossContact notice for {c!r}, which is not crossContact")
             if c not in named:
                 err(where, f"crossContact notice for {c!r}, which no active preset names")
             order_keys.append((group, vocab.class_order.index(c)))
-        elif key == "adaptableNote":
-            if set(n) != {"key", "remove", "text"} or notes.get(n.get("remove")) != n.get("text"):
-                err(where, "adaptableNote does not match a dish adaptable entry")
-            order_keys.append((group, 0))
         elif key == "customMiss":
             entry = n.get("entry")
             if set(n) != {"key", "entry", "text"} or entry not in missing_parts:
@@ -688,7 +684,7 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
                 err(where, f"notice {key} for a class the row leaves absent")
             order_keys.append((group, vocab.presets.index(n["from"])))
     if order_keys != sorted(order_keys):
-        err(where, "notices out of order (restriction, cross-contact, adaptable, miss)")
+        err(where, "notices out of order (restriction, cross-contact, miss)")
     quoted = [n.get("entry") for n in expect["notices"] if isinstance(n, dict) and n.get("key") == "customMiss"]
     if quoted != list(dict.fromkeys(missing_parts)):
         err(where, "customMiss notices are not one per distinct missing part, in entry and part order")
@@ -696,11 +692,11 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
 
 def check_filter_row(where, dish, row, vocab, texts, words, session):
     expect = row["expect"]
-    if set(expect) - FILTER_EXPECT_KEYS or not (FILTER_EXPECT_KEYS - {"customRejected"}) <= set(expect):
+    if set(expect) - FILTER_EXPECT_KEYS or not (FILTER_EXPECT_KEYS - OPTIONAL_EXPECT_KEYS) <= set(expect):
         err(where, f"expect keys {sorted(expect)}")
         return
     shapes = {"passes": BOOL, "failedBy": STRS, "statuses": DICT, "otherClasses": STR,
-              "disclosures": STRS, "customRejected": STRS}
+              "disclosures": STRS, "customRejected": STRS, "status": STR, "ask": STR}
     bad = [k for k, kind in shapes.items() if k in expect and not kind_ok(expect[k], kind)]
     for k in bad:
         err(where, f"expect.{k} must be {shapes[k]}")
@@ -708,6 +704,12 @@ def check_filter_row(where, dish, row, vocab, texts, words, session):
         return
     if expect["passes"] != (expect["failedBy"] == []):
         err(where, "passes and failedBy disagree")
+    # An adaptable result (spec "Ask without") fails and names the ask of one of the dish's entries.
+    if ("status" in expect) != ("ask" in expect) or expect.get("status", "adaptable") != "adaptable":
+        err(where, "an adaptable result states status: adaptable and its ask together")
+    elif "ask" in expect and (expect["passes"]
+                              or expect["ask"] not in {a["ask"] for a in dish["adaptable"]}):
+        err(where, "an adaptable result fails and names the ask of one of the dish's adaptable entries")
     active = set(session["presets"]) | {f"custom:{c}" for c in session["custom"]}
     for f in expect["failedBy"]:
         if f not in active:
@@ -835,9 +837,10 @@ def check_rows(table, vocab, rules, words):
             continue
         session = {**session_defaults, **row.get("session", {})}
         check_filter_row(where, dish, row, vocab, table["texts"], words, session)
+    # Ids are stable: a cut row leaves a gap, and no id is reused.
     for prev, cur in zip(order, order[1:]):
         if ID_RE.match(prev) and ID_RE.match(cur) and prev[:2] == cur[:2] \
-                and int(cur[2:]) != int(prev[2:]) + 1:
+                and int(cur[2:]) <= int(prev[2:]):
             err(f"row {cur}", f"not numbered after {prev}")
     prefixes = [rid[:2] for rid in order]
     blocks = [p for i, p in enumerate(prefixes) if i == 0 or prefixes[i - 1] != p]
@@ -876,6 +879,34 @@ def check_entries(table, vocab, row_ids):
         for rid, count in Counter(ids).items():
             if count > 1:
                 err(name, f"{rid} listed {count} times")
+
+
+def strings(value):
+    """Every string in a JSON value, keys included."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield k
+            yield from strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from strings(v)
+
+
+def check_unicode_age(table):
+    """Rows and word fixtures hold only characters Unicode 15.0 assigns (custom entries step 1)."""
+    version = unicodedata.unidata_version
+    print(f"Unicode data of this runtime: {version}")
+    if version not in ASSIGNED_AFTER_15:
+        err("unicode", f"this check knows Unicode {', '.join(ASSIGNED_AFTER_15)} only, not {version}; "
+                       "list what the new version assigned after 15.0 in ASSIGNED_AFTER_15")
+        return
+    late = ASSIGNED_AFTER_15[version]
+    held = [table["rows"], table["synonymsFixture"], table["wrappersFixture"], table["separatorsFixture"]]
+    for ch in sorted({ch for text in strings(held) for ch in text}):
+        if unicodedata.category(ch) == "Cn" or any(a <= ord(ch) <= b for a, b in late):
+            err("unicode", f"U+{ord(ch):04X} is not assigned in Unicode 15.0")
 
 
 def used_ingredients(table):
@@ -945,6 +976,7 @@ def validate(argv):
         words = (table["synonymsFixture"], table["wrappersFixture"], table["separatorsFixture"])
     if wrappers_ok:
         check_peeled_terms(shipped_synonyms, synonyms_data["wrappers"])
+    check_unicode_age(table)
     order = check_rows(table, vocab, rules, words)
     check_entries(table, vocab, set(order))
     return report((table, order))

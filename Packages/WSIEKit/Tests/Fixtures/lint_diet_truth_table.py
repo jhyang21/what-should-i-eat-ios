@@ -38,8 +38,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # with itself here.
 from recompute_diet_truth_table import Vocab, claims, load, table_shape  # noqa: E402
 
-DIET_FIELDS = ("name", "aliases", "cuisines", "ingredients", "sometimes", "mayContain", "crossContact",
-               "crossContactChecked", "adaptable", "absentChecked", "claims")
+DIET_FIELDS = ("name", "aliases", "cuisines", "course", "format", "alcoholic", "ingredients", "sometimes",
+               "mayContain", "crossContact", "crossContactChecked", "adaptable", "absentChecked", "claims")
 LINE = re.compile(r"^(?P<label>[^:]+): (?P<rule>\S+?): ")
 
 
