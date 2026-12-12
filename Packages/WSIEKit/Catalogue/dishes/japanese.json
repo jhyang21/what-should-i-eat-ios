@@ -73,10 +73,10 @@
    "imageKey": "dish/california-roll",
    "blurb": "Imitation crab, avocado and cucumber rolled in rice and sesame",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7cf0e71b09de8ae269de89e21a0550e550fdb5e96f97186f9cb6270b91b96aab",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -156,10 +156,10 @@
    "imageKey": "dish/spicy-tuna-roll",
    "blurb": "Chopped tuna in spicy mayo rolled in rice and seaweed",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "106fa856d8d847dddd0c32790a3ebf1f06d8e50f5b8d2e8aa1a4f3bb2b3f3da1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -233,10 +233,10 @@
    "imageKey": "dish/salmon-nigiri",
    "blurb": "Slices of raw salmon over small hand-pressed beds of seasoned rice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fcecad1d2398226237884d96f2d034db981961e1946fe126d87846d373b8e105",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -319,10 +319,10 @@
    "imageKey": "dish/sashimi-platter",
    "blurb": "Thin slices of raw tuna, salmon and yellowtail with daikon and wasabi",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ebabb7c7a48aed248b6499a6ce448c2cc13787a2468c709b6154c9f5d7ccf163",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -402,10 +402,10 @@
    "imageKey": "dish/avocado-roll",
    "blurb": "Sliced avocado rolled in seasoned rice, seaweed and sesame",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "03f92708b4e3e5680d8241bdcfb2579b8b55f579a9831562445bdb59091fd15e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -494,10 +494,10 @@
    "imageKey": "dish/chirashi-bowl",
    "blurb": "Raw fish, egg omelet and roe laid over seasoned sushi rice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "13d31baa4e92cb394c93c5184a92521c8a7233ea3da8321081a9319d0d45f0c0",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "crossContactChecked": {
@@ -589,10 +589,10 @@
    "imageKey": "dish/tonkotsu-ramen",
    "blurb": "Wheat noodles in creamy pork-bone broth with pork belly and egg",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9003a7918db073a177371d70df306b9faebe87a4dd0c4662a45f0b2ea1b084f6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -677,10 +677,10 @@
    "imageKey": "dish/spicy-miso-ramen",
    "blurb": "Noodles in chili-spiked miso broth with ground pork, corn and egg",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bc221187c4453fdf43d0a4f2bf7b903e60a9a88966b64a6e24e916b66ecedc15",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -759,10 +759,10 @@
    "imageKey": "dish/tempura-udon",
    "blurb": "Thick wheat noodles in soy-dashi broth with crisp shrimp tempura",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8c01bee0635f225af1035f9414a187770ddea5f23dc302f2e9aac969e9345c96",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -842,10 +842,10 @@
    "imageKey": "dish/chicken-katsu",
    "blurb": "Panko-crusted fried chicken cutlet with tonkatsu sauce, cabbage and rice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "26c256d3ecfebe471ee06ab90ba443658de9ad72e0c4e9a25cec2897f4f71f63",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -923,10 +923,10 @@
    "imageKey": "dish/katsu-curry",
    "blurb": "Fried breaded cutlet and rice under mild Japanese curry sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "263e3b905f69bd6f7d99fc5e1660dfc100ac477f79a86da00e0f231b4da92576",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1010,10 +1010,10 @@
    "imageKey": "dish/chicken-teriyaki",
    "blurb": "Grilled chicken glazed in sweet soy teriyaki, with rice and steamed vegetables",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "dfab7c70df9a4b48013940d284bd8b0375caf1d6288f2114174b136400e2205e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1088,10 +1088,10 @@
    "imageKey": "dish/gyudon",
    "blurb": "Thin beef and onion simmered in sweet soy dashi over rice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "56fd7827ac95814022ec811515c0b5b60c3e7c7b16228c7f60257261f02b9c9b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1165,10 +1165,10 @@
    "imageKey": "dish/shrimp-tempura",
    "blurb": "Light crisp batter-fried shrimp with soy-dashi dipping sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1b38313b0c5bc553e01c3055ebabbcc2d7c5db37671edc22fe1d42e5de5c3cda",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1245,10 +1245,10 @@
    "imageKey": "dish/vegetable-tempura",
    "blurb": "Sweet potato, broccoli and zucchini fried in light batter with dipping sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c2e9c2ba577e0a4e5e53b8303c1132225b579f31026c725031e22be08fb225e8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1324,10 +1324,10 @@
    "imageKey": "dish/gyoza",
    "blurb": "Pan-fried pork and cabbage dumplings with a soy-vinegar dip",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1d761082739e019034a1f784196871c402d3cc4995ac9ec9d1325df54bdb00b4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1420,10 +1420,10 @@
    "imageKey": "dish/karaage",
    "blurb": "Bite-size soy-ginger marinated chicken, fried crisp, with lemon and mayo",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "889657e4d3ab48afa69c748183263879fb5c7c05187d2c4eed4d948fa4ee2822",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1502,10 +1502,10 @@
    "imageKey": "dish/yakitori",
    "blurb": "Charcoal-grilled chicken and scallion skewers glazed in sweet soy tare",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2b49d3cf2820d59279b37ef81a41c32f0a425e6d8dcf4ca9263edb308a7ad6af",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1589,10 +1589,10 @@
    "imageKey": "dish/takoyaki",
    "blurb": "Crisp round batter balls with octopus, topped with sauce, mayo and bonito",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8bdfa6dc9d6b806836d2f74826f55bfa085e4b46aa453f5ac8cd7c5fd2f4f9e0",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1674,10 +1674,10 @@
    "imageKey": "dish/agedashi-tofu",
    "blurb": "Lightly fried silken tofu in warm soy-dashi broth with daikon and bonito",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "30416052c351a2fe83face8bd9db615517b72e133836e02f7e68dd77986da213",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1751,10 +1751,10 @@
    "imageKey": "dish/edamame",
    "blurb": "Steamed young soybeans in the pod, tossed with sea salt",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "88078f3c926bbafc6ec372c4f6d9106ff0ea479cc97e9a9746e816ba76e177b7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1825,10 +1825,10 @@
    "imageKey": "dish/seaweed-salad",
    "blurb": "Marinated wakame in a sweet sesame-soy dressing",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a65a50bd053f3006f9e3add4683aab8347738456c738107d00bc1207d57bbbee",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1899,10 +1899,10 @@
    "imageKey": "dish/miso-soup",
    "blurb": "Warm dashi broth with miso, soft tofu, wakame and scallion",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "834b91f76edbff2fefdb662391f16eb5e36c58dad03b7366de6aa6fdf5701b88",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1977,10 +1977,10 @@
    "imageKey": "dish/salmon-onigiri",
    "blurb": "Hand-pressed rice triangle filled with salted salmon, wrapped in nori",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "422f7ea14a6fe217bde9558becd76e10ad56b164d1f8badea1ce538d614c7587",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -2062,10 +2062,10 @@
    "imageKey": "dish/matcha-latte",
    "blurb": "Whisked green tea powder with steamed or iced milk, lightly sweet",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2e081d601b9671cca2c1d0e9c02064499013ecb3d530755c7623ff17978ce2d1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2145,10 +2145,10 @@
    "imageKey": "dish/mochi-ice-cream",
    "blurb": "Chewy rice-dough rounds wrapped around ice cream",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9fca5968f7ebd48d6d3ce73f6f8fa13ce7acd123c478ea9ce2ef95447c9c42be",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2228,10 +2228,10 @@
    "imageKey": "dish/spicy-garlic-edamame",
    "blurb": "Edamame in the pod tossed in a wok with garlic, chili, soy and sesame oil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "05f8b37be96ce3c545df08004df5f6b39371b7c196bd9b690e326e3c9921bcc8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -2311,10 +2311,10 @@
    "imageKey": "dish/hot-sake",
    "blurb": "Rice wine served warm in a small flask",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f20175e16956e80823c615d2371c88a0a873f34b3a1b69c112a9ada78197b0f8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2378,10 +2378,10 @@
    "imageKey": "dish/umeboshi-onigiri",
    "blurb": "Hand-pressed rice triangle around a salty-sour pickled plum, wrapped in nori",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a1da43dd0a89db6fdd9fecf597258b0f54f8d5b7c55902a96b5ab63103474461",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -2478,10 +2478,10 @@
    "imageKey": "dish/cucumber-roll",
    "blurb": "Crisp cucumber rolled in seasoned rice and seaweed",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "409a483fd48825fd1e64dfbf8475df8c455a9a421fc5fab2d0bc6ad340204399",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2565,10 +2565,10 @@
    "imageKey": "dish/oshinko-roll",
    "blurb": "Tangy yellow pickled radish rolled in seasoned rice and seaweed",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d93b96dd57e7c9d9af1931f1ac566526f7ccc2f650728b58cceebd8fb84a48c0",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2646,10 +2646,10 @@
    "imageKey": "dish/daifuku",
    "blurb": "Soft, chewy rice cake filled with sweet red bean paste",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2d80bbabda14eb152246e60e686885f18a441213e3868681cf075daf9aefb8ce",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2724,10 +2724,10 @@
    "imageKey": "dish/mitarashi-dango",
    "blurb": "Grilled rice dumplings on a skewer in a sweet soy glaze",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "184638c835046f6c50ddc9f112db6ac8d13ba8f2dd30688f53e105dda4896e62",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

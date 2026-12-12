@@ -83,10 +83,10 @@
    "imageKey": "dish/beef-noodle-soup",
    "blurb": "Braised beef shank and chewy noodles in a spiced beef broth with pickled greens",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2f62ba076db8dd09cd85b2f2a32a755d806963d5ee91fe23bcaadb68270282c1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -175,10 +175,10 @@
    "imageKey": "dish/lu-rou-fan",
    "blurb": "Soy-braised pork belly on rice with a braised egg and pickles",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7e6bca6d3d849dc29af93336a4aa6eaee9a1da1aadfe3d09e30f17256382e3be",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -261,10 +261,10 @@
    "imageKey": "dish/three-cup-chicken",
    "blurb": "Bone-in chicken braised in sesame oil, soy and rice wine with a lot of basil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "76d167b57e7a32cb2504f8b0ac25ead89554ef7a545d6783cbe4364dcefea053",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -350,10 +350,10 @@
    "imageKey": "dish/gua-bao",
    "blurb": "Steamed bun of braised pork belly, pickled greens and ground peanut",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6f41f0e7e03acea7a3447aa812545338d6d972a191d7628af833e360b4a682a3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -438,10 +438,10 @@
    "imageKey": "dish/popcorn-chicken",
    "blurb": "Bite-size fried chicken with five spice, white pepper and crisp fried basil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8f7137498479df8fe2f9626017b953fade47767c943da198d0bef4faab60c93c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -528,10 +528,10 @@
    "imageKey": "dish/dan-bing",
    "blurb": "Thin wheat crepe cooked with egg and scallion, rolled with soy glaze",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e86e166d33faa932d7d96b2413f9d86ea3bd510ad637b0496f0ea7b65e463776",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -613,10 +613,10 @@
    "imageKey": "dish/soy-milk-and-youtiao",
    "blurb": "Warm sweet soy milk with a long crisp fried dough stick for dipping",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c9fb13249f21f7a9ff3739edd7ef036a168e017f11de0115315fd4e856940d04",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -702,10 +702,10 @@
    "imageKey": "dish/boba-milk-tea",
    "blurb": "Iced black tea with milk and chewy tapioca pearls in brown sugar syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "88ea670d24d2992ed97503d73906ba81c89687f9e0cf7c799f1682d56fcdb1f8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -800,10 +800,10 @@
    "imageKey": "dish/fruit-tea-boba",
    "blurb": "Iced green tea with passion fruit, citrus and chewy tapioca pearls",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7a753f16e66b3790f1b001f05fba42dd2c7f18a49060004fa105d3f9170a7121",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -883,10 +883,10 @@
    "imageKey": "dish/mango-shaved-snow",
    "blurb": "Milky shaved snow piled with fresh mango and a condensed milk drizzle",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "cf0eafb57d632e6fbf3c70d33bd021cc8e31c65cf2657eb49b8e0a33d8d6acb9",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -950,10 +950,10 @@
    "imageKey": "dish/dou-jiang",
    "blurb": "Fresh soy milk sweetened with sugar, served hot or iced",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c32163e2db32de01b9281126c62f74fd62e851bd4fb9bd7f776021973a45727a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -1052,10 +1052,10 @@
    "imageKey": "dish/sweet-potato-congee",
    "blurb": "Plain rice porridge cooked with chunks of sweet potato",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bbaf360c8de081dc8c9eca811b3f83a2e63d1611a0dea48c358c239138029f57",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1136,10 +1136,10 @@
    "imageKey": "dish/douhua",
    "blurb": "Silky soft tofu in ginger brown sugar syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8b30b27397aa2d3a176991de2da209421e0c59161c4ea9740ae0d6230395d3a1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

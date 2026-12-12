@@ -75,10 +75,10 @@
    "imageKey": "dish/avocado-toast",
    "blurb": "Mashed avocado on toasted sourdough with lemon and chili flakes",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b40e344e6c4d55dceffa2213dcdc46743814121d8668f0b7b5825f5e3636750a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -166,10 +166,10 @@
    "imageKey": "dish/tofu-scramble",
    "blurb": "Crumbled tofu cooked with peppers, spinach and mushrooms",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3632ab272af5df4486f9078baf3c904a3bd3f3941c079f410afcf9a995258e18",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -254,10 +254,10 @@
    "imageKey": "dish/buttermilk-pancakes",
    "blurb": "Stack of fluffy griddle pancakes with butter and maple syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e11105da8172c00da7fa19a601898456833731c869ca2b60a2637be1a3954639",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -343,10 +343,10 @@
    "imageKey": "dish/french-toast",
    "blurb": "Egg-soaked thick bread griddled and served with butter and syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "88b451ff7a8ca3196f1e90fe2009d88c4c7bdb9489f880e59d6dd81bfefa0209",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -418,10 +418,10 @@
    "imageKey": "dish/eggs-benedict",
    "blurb": "Poached eggs and ham on an English muffin under hollandaise",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "69abc71f581fed3f704e8a3ec84e17bbff3653fcd9939ebed6a4b3e87ca40168",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -498,10 +498,10 @@
    "imageKey": "dish/breakfast-burrito",
    "blurb": "Eggs, bacon, potato and cheese rolled in a flour tortilla",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2b3c5a6dba20adcf0a059500dd42eac2053891ed1ee9aca5069e3847b87fa60b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -605,10 +605,10 @@
     }
    ],
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fbfe21a06218280992373f7d25c52ecd0b0e9f5d13c75562a3aa7a2e5e8b1b8d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -681,10 +681,10 @@
    "imageKey": "dish/bacon-egg-and-cheese",
    "blurb": "Fried egg, bacon and melted American cheese on a bagel",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "37e90e5e65fbf12756a20a3eb306b4d7bf570ea7fe2fd4424a8fb29a92cb976d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -772,10 +772,10 @@
    "imageKey": "dish/spinach-cheese-omelette",
    "blurb": "Folded three-egg omelette with spinach and melted cheddar",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9edecca38416b9be8956e3ecd58cc6ac84dbd966288244166138ea20811c0e54",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -868,10 +868,10 @@
    "imageKey": "dish/home-fries",
    "blurb": "Diced potatoes pan-fried with onion and peppers until browned",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2d9a8774c560592e6785af91e9ca7732e553147dc2fbc786a7f5d1842d064251",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -959,10 +959,10 @@
    "imageKey": "dish/hash-browns",
    "blurb": "Shredded potato griddled until crisp outside and soft inside",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "dd062d5532a7e5093857a1b9bb6ce2258a613e2c8123006c7787a7d5300e8c0c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1035,10 +1035,10 @@
    "imageKey": "dish/bagel-cream-cheese",
    "blurb": "Toasted chewy bagel spread with cream cheese",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1af821539966b6f8fc03237ca6649efcc592401af9d1f3694def50e6132ca6c6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1121,10 +1121,10 @@
    "imageKey": "dish/acai-bowl",
    "blurb": "Blended açaí topped with granola, banana, berries and honey",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8236e7ce83cf34c83f124bef884fc3b57737365f57ab5038a979aa4016cc9bdf",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "crossContactChecked": {
@@ -1213,10 +1213,10 @@
    "imageKey": "dish/oatmeal",
    "blurb": "Hot rolled oats cooked with milk and topped with banana and berries",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2f0eaac77b65a989f0218df37ceaeb56be750c18a5f27dda935238b8447efe0e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1295,10 +1295,10 @@
    "imageKey": "dish/quinoa-grain-bowl",
    "blurb": "Quinoa with roasted sweet potato, chickpeas, kale and avocado",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "717da2f2ef4f4797054658aaf5310dfb787e80288a5df27121906bd2e80881d7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1386,10 +1386,10 @@
    "imageKey": "dish/cheeseburger",
    "blurb": "Griddled beef patty with melted cheese, pickles and lettuce on a bun",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2e03a1b16d5c7327ae0d76ef05319b546a61d5b00b27f175759dcac2f920298f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1476,10 +1476,10 @@
    "imageKey": "dish/veggie-burger",
    "blurb": "Veggie patty with lettuce, tomato and mayo on a bun",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e7144f2e4db4927ca062b53ad4c00a4c1f6484d8d3494584a85fdb9193c454f3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1561,10 +1561,10 @@
    "imageKey": "dish/buffalo-wings",
    "blurb": "Fried chicken wings tossed in hot sauce with celery and dip",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c26cfadbc54131f5888307a3f62105e0932ae0e217750e6e49e26e0eb146036c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1652,10 +1652,10 @@
    "imageKey": "dish/grilled-cheese-tomato-soup",
    "blurb": "Griddled cheese sandwich with a bowl of creamy tomato soup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e5cc4586f985d7f84cd2335c5ccbcadb541c038001d018b6040f118069920e61",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1735,10 +1735,10 @@
    "imageKey": "dish/chicken-caesar-salad",
    "blurb": "Grilled chicken on romaine with Caesar dressing, parmesan and croutons",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e484753e2a63b41ed1266d9b174ec635da9a149ec7fa3391c7a6e202659553c4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1820,10 +1820,10 @@
    "imageKey": "dish/clam-chowder",
    "blurb": "Creamy soup of clams, potato and bacon served with oyster crackers",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7022a5a7b57339a3fba880f9b68cb03775213ba1850ecd5727310c7a70476b20",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1912,10 +1912,10 @@
    "imageKey": "dish/lobster-roll",
    "blurb": "Chilled lobster meat with mayo in a buttered split-top bun",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5514b949018f03a2cbb3a847d9d72ebd211dd40b1d318c44ee1e54f7f8ea967f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1992,10 +1992,10 @@
    "imageKey": "dish/ribeye-steak",
    "blurb": "Grilled bone-in or boneless ribeye finished with garlic butter",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "baba10b5118f693ff79924144c11b8ae3e77fcab6777d21b727eea21c6cbdcb5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -2076,10 +2076,10 @@
    "imageKey": "dish/philly-cheesesteak",
    "blurb": "Thin-sliced griddled beef and onions with melted cheese on a long roll",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "013203c5454362356becaaebd2c8935bc11ff5eba7aa7baa03f4b2c32f02d373",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -2169,10 +2169,10 @@
    "imageKey": "dish/french-fries",
    "blurb": "Deep-fried potato strips, crisp outside and soft inside",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3fb7ab35eb48b6bda27bcfbd590cb5e8b7f31209b918b76c239c954d6d7525c3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2254,10 +2254,10 @@
    "imageKey": "dish/chocolate-milkshake",
    "blurb": "Ice cream blended with milk and chocolate, topped with whipped cream",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "91901d4ff69b1b7db07d2689a2ae73a93d2e8ccecafe30f5a64cf74a098b55c4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2334,10 +2334,10 @@
    "imageKey": "dish/lemonade",
    "blurb": "Squeezed lemon juice, sugar syrup and ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e010c4b09b915a9b6dbefa5bd75a27b2fe888af756518a47b31edf78744ab7d2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2414,10 +2414,10 @@
    "imageKey": "dish/cold-brew",
    "blurb": "Coffee steeped in cold water for hours and served over ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7e964156bdb1f4ce1dfcaaa673bbe39d1cdb10c1f7afe4aad23e214ff3d8f4b4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2490,10 +2490,10 @@
    "imageKey": "dish/mimosa",
    "blurb": "Sparkling wine and orange juice in a flute",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "466895d558626122bd6524b74e24dedfa4b1d69de2f82d92091508d6978ae684",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2577,10 +2577,10 @@
    "imageKey": "dish/apple-pie",
    "blurb": "Spiced baked apples in a flaky double crust",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e432d5a9b693de62a42f61cd1bdc3fd00a9c01227dfb82e1b38a665f44317536",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2660,10 +2660,10 @@
    "imageKey": "dish/new-york-cheesecake",
    "blurb": "Dense creamy baked cheesecake on a graham cracker crust",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "85f8662490d885c3323dc12cf6d2b6b6dabd0446812aa4f5e0de97e2754310b0",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2740,10 +2740,10 @@
    "imageKey": "dish/tater-tots",
    "blurb": "Bite-size shredded potato nuggets, fried crisp and salted",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6b0136879715586257d9253275b060bde33946e46b6e5243059ce11bb26ede42",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -2839,10 +2839,10 @@
    "imageKey": "dish/curly-fries",
    "blurb": "Spiral-cut potatoes in a seasoned coating, fried crisp",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "692bca993ad35692854b8ed97d29187253c153104203ba4691cf68e5be7ad30c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2931,10 +2931,10 @@
    "imageKey": "dish/chia-pudding",
    "blurb": "Chia seeds set overnight in coconut milk, topped with berries and banana",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a2a5a46046fc36a5881f74bdc230d9d06d2ed7e3c0f680ab2aa8480b59f0e2bf",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -3021,10 +3021,10 @@
    "imageKey": "dish/green-smoothie",
    "blurb": "Spinach and kale blended with banana, pineapple, mango and ginger",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bfd1969b62d42997ce313c8ec627ace8811d8926015db76ef48e13bc255d958c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -3093,10 +3093,10 @@
    "imageKey": "dish/green-juice",
    "blurb": "Kale, spinach, cucumber, celery, apple, lemon and ginger pressed into juice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1489a251f4086ca13ba1bdcf4b51569d22f4ff3ec4e0bb7967c4fd295e9751f5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -3169,10 +3169,10 @@
    "imageKey": "dish/fresh-orange-juice",
    "blurb": "Oranges squeezed to order",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "19f96b08ae04f3dbb613d7c293c3d53e7205d527bccb4d3ea1e76da5eae0a3e5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -3270,10 +3270,10 @@
    "imageKey": "dish/fresh-fruit-bowl",
    "blurb": "Cut melon, grapes, strawberries, pineapple and blueberries",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "60a213eb2c4139df51ab59fe9fe802b7a52e734df5a09e89d4fb7cfad21e01fd",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -3353,10 +3353,10 @@
    "imageKey": "dish/peanut-butter-bagel",
    "blurb": "A toasted plain bagel spread with peanut butter",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "046a86f2c793ec225edef839d35dbf0ce8c87493c04f1ddee0e634b34ff47a5a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -3435,10 +3435,10 @@
    "imageKey": "dish/half-grapefruit",
    "blurb": "Half a chilled grapefruit, cut into sections",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1db70143886b6900b5387f545b2322d70f8d05d1676b90fe9ae04ab7d52bae1f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -3526,10 +3526,10 @@
    "imageKey": "dish/waffle-fries",
    "blurb": "Lattice-cut potatoes fried crisp and salted",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1040981d45ee0154ebbd1b8bcbb8b28249cf99f1ad38dc2e6375e81f99792f08",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -3607,10 +3607,10 @@
    "imageKey": "dish/italian-ice",
    "blurb": "Smooth shaved fruit ice in flavors like lemon and cherry",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "71cf0ab277cd08958843a00f5164c0bda7f364656ca2105f0498c038b0dd550f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -3694,10 +3694,10 @@
    "imageKey": "dish/egg-and-cheese",
    "blurb": "A fried egg and melted American cheese on a toasted bagel",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a196f9f9ebd3cb7bdcdff1de02aee8b9cf71e83d908f8aa65b11be20f0103315",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

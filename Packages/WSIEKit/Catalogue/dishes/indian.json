@@ -84,10 +84,10 @@
    "imageKey": "dish/chicken-tikka-masala",
    "blurb": "Grilled chicken in a creamy spiced tomato sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "364f0f94c374cf9c1cdcd1cb08ed3c91ed46513ce4865a7d708a6d29782dc29a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -178,10 +178,10 @@
    "imageKey": "dish/butter-chicken",
    "blurb": "Tandoori chicken in a mild, buttery tomato cream sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "52acbf4bc2d2850e232f0fcfe2a8e6cd0368e03c889e50201a9f95edfe6c5647",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -270,10 +270,10 @@
    "imageKey": "dish/chicken-biryani",
    "blurb": "Spiced basmati rice layered with marinated chicken and fried onions",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d6a7fd9df045557ea9d7257f9bfcdc9695d83bd447d3b6060e93ddd52b90171e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -378,10 +378,10 @@
    "imageKey": "dish/lamb-rogan-josh",
    "blurb": "Slow-cooked lamb in a spiced yogurt and tomato gravy",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "afb6e639031e372d04606d3640d1594c87d02c594c4c900d77dba62413629d4c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -469,10 +469,10 @@
    "imageKey": "dish/tandoori-chicken",
    "blurb": "Yogurt-marinated chicken roasted in a clay oven with onion and lemon",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7353f0b3eaf46eb3392b644550427c74df282bd3f37fed1ad00399c62c090639",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -556,10 +556,10 @@
    "imageKey": "dish/palak-paneer",
    "blurb": "Cubes of fresh cheese in a creamy spiced spinach sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e0e0b049a24b82950c38be0da88c23abdd16521e06850ab745ba6b784ff408f1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -642,10 +642,10 @@
    "imageKey": "dish/chana-masala",
    "blurb": "Chickpeas simmered in a tangy spiced tomato and onion gravy",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0e5a0588830010db14c9d1a6ed9308a9720defeca98cb55fa6bf2d62e9d7a230",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -727,10 +727,10 @@
    "imageKey": "dish/dal-makhani",
    "blurb": "Black lentils and kidney beans slow-cooked with butter and cream",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4b5511a9dc89c3f76ab53dcb4002d047d5b3ea869ea10a5ef2be968f70b0a829",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -813,10 +813,10 @@
    "imageKey": "dish/aloo-gobi",
    "blurb": "Potato and cauliflower cooked dry with onion, tomato and spices",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5d7dcbc4ae854e5d4f70f23de20c2c7ff554c47bf6e0aeadd830db64a5b87987",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -903,10 +903,10 @@
    "imageKey": "dish/baingan-bharta",
    "blurb": "Fire-roasted mashed eggplant cooked with onion, tomato and spices",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3c27fc77787a0bed225d627fe20519f67aa4ce4435a9813846775b8334a6d6ac",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -998,10 +998,10 @@
    "imageKey": "dish/vegetable-korma",
    "blurb": "Mixed vegetables in a mild, creamy cashew sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f3c3e9bbed44bf2140b66cab787c052515ff57df5fcce1d779b2011d4adbf22c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1095,10 +1095,10 @@
    "imageKey": "dish/malai-kofta",
    "blurb": "Fried potato and cheese dumplings in a rich cashew cream sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a5e04c9173fc21d25e81beda4ed282ed9fac0e0b2479e9bf1ea6ef8dd13e51dd",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1181,10 +1181,10 @@
    "imageKey": "dish/masala-dosa",
    "blurb": "Crisp rice-and-lentil crepe filled with spiced potato, with sambar and chutney",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b235ca996f0bcf99fbb70510d8dc32401fb4e6fe200fd4ee79bb66a8e18fcd4f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1289,10 +1289,10 @@
    "imageKey": "dish/idli-sambar",
    "blurb": "Steamed rice-and-lentil cakes with a tangy lentil vegetable stew and chutney",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "06bd29840ba80910441ec6f3b6239f18f25e2d89bf59b2f67cd8f7acc53da390",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1402,10 +1402,10 @@
    "imageKey": "dish/medu-vada",
    "blurb": "Fried lentil doughnuts, crisp outside and fluffy inside, with sambar and chutney",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e27aba0c4a42be762a6321423051be6b4c8760c7b1dd521d5bdf0590cdc21dc7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1495,10 +1495,10 @@
    "imageKey": "dish/chole-bhature",
    "blurb": "Spiced chickpea curry with puffy fried bread",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6ded6518e8adfe34f8f6ee50c720e632b6d64ae6fe4c5660f3a7ca553fbd983d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1577,10 +1577,10 @@
    "imageKey": "dish/aloo-paratha",
    "blurb": "Whole-wheat flatbread stuffed with spiced potato and griddled in ghee",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3fb98856fd0e407234cb252583bddb44835ce68a3a70b27082f37ab5d99dda41",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1671,10 +1671,10 @@
    "imageKey": "dish/vegetable-samosa",
    "blurb": "Crisp fried pastry filled with spiced potato and peas, with chutney",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b551673234c2fe0ecd41014f9e01d021b16ae0033505fbe23b1fa502599b5431",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1771,10 +1771,10 @@
    "imageKey": "dish/vegetable-pakora",
    "blurb": "Mixed vegetables dipped in spiced chickpea batter and fried crisp",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6c528078f3f08f8ecf37005db7455fb16c238e1e32c4ea06826f000c49059a2e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1864,10 +1864,10 @@
    "imageKey": "dish/pani-puri",
    "blurb": "Hollow crisp shells filled with potato, chickpeas and tangy spiced water",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0e1bb6bfc174db04b95862839e3ca3d0041c7dbd6b772a1d0c55c1d6d9292450",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": []
@@ -1939,10 +1939,10 @@
    "imageKey": "dish/garlic-naan",
    "blurb": "Soft tandoor-baked flatbread brushed with garlic butter",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c409cf78889aea5354e3386cb6c30fa7ac3eb0b19d396e1a37217ee27614d9ef",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2013,10 +2013,10 @@
    "imageKey": "dish/jeera-rice",
    "blurb": "Fluffy basmati rice tossed with toasted cumin seeds and ghee",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "82bc70c03e7f5cf211eb195ce078846ff8e9c5efe61f186672bd92e78c2963e7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2095,10 +2095,10 @@
    "imageKey": "dish/gulab-jamun",
    "blurb": "Fried milk dumplings soaked in warm cardamom and rose syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e69267872f89313a6d709634347fa57550dbf02f6396ca12e5d99cc13b0217fa",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2178,10 +2178,10 @@
    "imageKey": "dish/mango-lassi",
    "blurb": "Chilled yogurt drink blended with sweet mango and cardamom",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "750f2bb4a6c832dd14d03090e97e126c99b65965efed309b7b4cd5d138d413b2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2264,10 +2264,10 @@
    "imageKey": "dish/masala-chai",
    "blurb": "Black tea simmered with milk, sugar and warming spices",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9df4bfd9ba0242e174f60ed7183dc8889f58ac412d4f0007b0e935cb0063a308",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2359,10 +2359,10 @@
    "imageKey": "dish/bhel-puri",
    "blurb": "Puffed rice tossed with sev, onion, potato and tamarind chutney",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "eef7242f6bbf677fa3edf09f35ee9eaca9e80053659bbd4be606d3e8201d726c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2448,10 +2448,10 @@
    "imageKey": "dish/sev-puri",
    "blurb": "Crisp puris topped with potato, onion, chutneys and a heap of sev",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4d7d8587f956294e9b05f8f1377ba5a70ba2859cd63c5b0c8d0582c9f999d06d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

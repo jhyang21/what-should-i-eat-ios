@@ -77,10 +77,10 @@
    "imageKey": "dish/lomo-saltado",
    "blurb": "Stir-fried beef, onion and tomato in soy sauce, with fries and rice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3925082ce4d2fce833c59276bfc04636395cb95eadf54dee208e3d40e3d4be3d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -164,10 +164,10 @@
    "imageKey": "dish/pollo-a-la-brasa",
    "blurb": "Charcoal-roasted marinated chicken with fries, salad and green aji sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "87bcce98872eb2c44ef7cabb62d4959b06479664bc38b2cbe8e74760e8fc4a5f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -245,10 +245,10 @@
    "imageKey": "dish/ceviche",
    "blurb": "Raw fish cured in lime and chili juice with red onion, sweet potato and corn",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "596533aebfd74f228267fac37a5e2066a279073a379bdec92a7c4b690bbb2a0a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -328,10 +328,10 @@
    "imageKey": "dish/aji-de-gallina",
    "blurb": "Shredded chicken in a creamy yellow chili and walnut sauce, with rice and potato",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e9863a3dc6800e37c1b184a899a4e084fc6037d254d3280a7049ede3be9ac491",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -414,10 +414,10 @@
    "imageKey": "dish/anticuchos",
    "blurb": "Grilled beef heart skewers in a chili-vinegar marinade, with potato and corn",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f27af18a4614aa82a19fd358555bcd5477037e47b03440ae8b3e731b3166e8c0",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -502,10 +502,10 @@
    "imageKey": "dish/papa-a-la-huancaina",
    "blurb": "Boiled potatoes under a cool, creamy cheese and yellow chili sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8041ee2cc089301f14881df840c3261bf9e4ba3c3b85c78df7d765d3c0119b83",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -597,10 +597,10 @@
    "imageKey": "dish/picarones",
    "blurb": "Fried sweet potato and squash rings with spiced cane syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6730affca071bced044059c84b1f1f5a76435d0876d1f35e48d3656b466757c8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -674,10 +674,10 @@
    "imageKey": "dish/alfajores",
    "blurb": "Two soft shortbread cookies filled with dulce de leche",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a63228222f62c82c35d547fada49eb0b72916028e756a2d6dca3dc8610b9176c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -760,10 +760,10 @@
    "imageKey": "dish/chicha-morada",
    "blurb": "Chilled purple corn drink spiced with cinnamon, clove and fruit",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "cc825dc18f3a0dc15fcb8de09601ddbf97cdab4426fa7609be94874a17157a23",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -837,10 +837,10 @@
    "imageKey": "dish/pisco-sour",
    "blurb": "Pisco shaken with lime, syrup and egg white, topped with bitters",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "119f40465115baa4c419740713a2436ace1961719fa7ff134d0553ec4a82b69a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -922,10 +922,10 @@
    "imageKey": "dish/mazamorra-morada",
    "blurb": "Spiced purple corn pudding with pineapple and dried fruit",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f458a01b1f5ed2df9c7777c5d0c4cfd27a26d1d4b4137834ad712488e9a755e1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

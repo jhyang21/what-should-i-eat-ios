@@ -86,10 +86,10 @@
    "imageKey": "dish/tacos-al-pastor",
    "blurb": "Spiced pork with pineapple, onion and cilantro on corn tortillas",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "27a17b0b7b46e380bf47854a7135434034df8fd3676efd576f15eddf2bedbcf8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -177,10 +177,10 @@
    "imageKey": "dish/carne-asada-tacos",
    "blurb": "Grilled marinated steak with onion and cilantro on corn tortillas",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "44b8061d8fbe2f1ff3ffe2aed3a241caf9837590928aacc797339c8c07b1bc88",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -267,10 +267,10 @@
    "imageKey": "dish/fish-tacos",
    "blurb": "Beer-battered fried fish with cabbage and white sauce on corn tortillas",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b6dae4e8a1477a51c5344a40e0bf464dcb5faf1684dd66a4dc7b27f576ed2d79",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -360,10 +360,10 @@
    "imageKey": "dish/birria-tacos",
    "blurb": "Chile-braised beef and melted cheese in crisped tortillas, with broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "19c4537f59fa4c128f9470fff7e2f659a727e508e12282cb2aeb335159bc7c89",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -454,10 +454,10 @@
    "imageKey": "dish/potato-egg-breakfast-taco",
    "blurb": "Scrambled egg and fried potato with cheese in a flour tortilla",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "92603ead4866f7c5600053141100bdaa0013ff595793dce3dd15e230b0256621",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -549,10 +549,10 @@
    "imageKey": "dish/carne-asada-burrito",
    "blurb": "Grilled steak, rice, beans, cheese and salsa in a flour tortilla",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "302e4bdd7cea09a143f3bd761a74156dd323afd9565ddaa4cdeb9c10b970e559",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -641,10 +641,10 @@
    "imageKey": "dish/bean-and-cheese-burrito",
    "blurb": "Refried beans and melted cheese rolled in a flour tortilla with rice and salsa",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fafc2ab624611c1edceb3330730035f6c02d558244257e8a945fcde5447413b5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -731,10 +731,10 @@
    "imageKey": "dish/cheese-quesadilla",
    "blurb": "Flour tortilla griddled with melted cheese, served with salsa and sour cream",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f7d6e01662a5417eb1eb17081c7b0968ceeb72f2892d8ec91754487f8b2f7663",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -821,10 +821,10 @@
    "imageKey": "dish/chicken-enchiladas",
    "blurb": "Corn tortillas rolled around chicken, covered in red sauce and melted cheese",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5a7eb6f6069f9323ddcc4b5bac4c6a7ecd03b89876a00a074eb9334220e99270",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -906,10 +906,10 @@
    "imageKey": "dish/cheese-enchiladas",
    "blurb": "Corn tortillas rolled around melted cheese, covered in red sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "525e1f4486f2053221ad4fa2a27354fc8574f7abc9215a56c20abff9cf52e4e3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1002,10 +1002,10 @@
    "imageKey": "dish/chilaquiles",
    "blurb": "Tortilla chips simmered in salsa, topped with egg, cheese and crema",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3abafee9ea96aeaec41c0af61543faf275ea8d5b6534708b0c59b1d203596d63",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1095,10 +1095,10 @@
    "imageKey": "dish/huevos-rancheros",
    "blurb": "Fried eggs on corn tortillas with refried beans and ranchero salsa",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1ce08e07fd079583fcc3670e80e1dc91b4a0d6fc7a0d8f392fb193e0e592a700",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1181,10 +1181,10 @@
    "imageKey": "dish/chiles-rellenos",
    "blurb": "Poblano stuffed with cheese, fried in egg batter, in tomato sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4d9d40da3b9261d416f1c100af1355d63386f9e251b64fecd549c7e39ae0f8e3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1272,10 +1272,10 @@
    "imageKey": "dish/vegetable-fajitas",
    "blurb": "Sizzling peppers, onion, zucchini and mushroom with tortillas and toppings",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "260a9768e0e95279992768b0e0e8d635c9f11c8f23b6fc55dbbec3b62c22ae2d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1352,10 +1352,10 @@
    "imageKey": "dish/pork-tamales",
    "blurb": "Steamed corn masa wrapped around chile-braised pork, with salsa",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6f6cfa670acc251c4431960a87d30ec659b9e5cf6216de692506db245b4fa281",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1437,10 +1437,10 @@
    "imageKey": "dish/pozole-rojo",
    "blurb": "Red chile pork and hominy soup with cabbage, radish and lime",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6c68e82a9ac1829ae34a4c79eee4e606d2929c0c306f9bd317f133e98ac3d193",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1523,10 +1523,10 @@
    "imageKey": "dish/menudo",
    "blurb": "Red chile broth with beef tripe and hominy, onion, oregano and lime",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a4a369f6af345b0becfbb7af406bca79618aa3f33efb6be707e25eda3d96e632",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1594,10 +1594,10 @@
    "imageKey": "dish/mole-poblano",
    "blurb": "Chicken in a dark sauce of chiles, chocolate, nuts and spices, with sesame seeds",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d2c3473e54299524ada9b05f1d95b6dbcc560f1356a9a88f9f508b52ae516585",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1682,10 +1682,10 @@
    "imageKey": "dish/loaded-nachos",
    "blurb": "Chips piled with seasoned beef, beans, melted cheese and toppings",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "618f90d48507ad9042008b89eb82da6b0f165dff93783c4613cb048deea75bc4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1778,10 +1778,10 @@
    "imageKey": "dish/guacamole-and-chips",
    "blurb": "Mashed avocado with onion, lime and cilantro, with warm tortilla chips",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5aee2cac2ae11418a968aa7dd8dda98ce3cff91a5f3040b3c635e345e9172626",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1866,10 +1866,10 @@
    "imageKey": "dish/elote",
    "blurb": "Grilled corn on the cob with mayo, cotija, chile powder and lime",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5664408e3e62b3c3a5b2579e29cf1116b5af55d17ec7655aaeb22d38719c0f4c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1955,10 +1955,10 @@
    "imageKey": "dish/fruit-cup-chile-lime",
    "blurb": "Cut mango, watermelon, jicama and cucumber with lime and chile salt",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6614f4468cc6ca4e11ebd9e19e45f46ec7acc0e143d2107d50a078b7de3da49d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2034,10 +2034,10 @@
    "imageKey": "dish/churros",
    "blurb": "Fried dough sticks rolled in cinnamon sugar, with a chocolate dip",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7b47124d5c27c53f54df9e889934d8fa8fb84aef5d8936911f5ba440428c66ac",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2114,10 +2114,10 @@
    "imageKey": "dish/tres-leches-cake",
    "blurb": "Sponge cake soaked in three milks and topped with whipped cream",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b41294330daef377d9fbfddf82434a53281c33ee1cb8fcc7bbce709a993cc8d4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2193,10 +2193,10 @@
    "imageKey": "dish/flan",
    "blurb": "Chilled baked custard with a soft caramel top",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "78101297b80cd0ee7b25e8a8f00345d488cf0b8737715b6904c6243ce1f4fcce",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2277,10 +2277,10 @@
    "imageKey": "dish/horchata",
    "blurb": "Chilled cinnamon rice milk, sweet and creamy",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e0d61030851a54629997f726703942f68bbf1399b5c0b0f92f98c031bd583ffd",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2361,10 +2361,10 @@
    "imageKey": "dish/agua-fresca",
    "blurb": "Chilled fresh watermelon blended with lime and sugar",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2501e1da5b499f2bb645331685e70cac6a0ed7b4ca203fe801f767097807079e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2445,10 +2445,10 @@
    "imageKey": "dish/margarita",
    "blurb": "Tequila, orange liqueur and lime over ice with a salted rim",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "762ab2851ded6ea5354ea74611886bd8a53940e80fe57179e8ae602d8d39d01e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2535,10 +2535,10 @@
    "imageKey": "dish/mexican-rice",
    "blurb": "Rice cooked with tomato, onion and garlic, light and fluffy",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6685400189817d1594fd15d51d75e4457c8c1c27e4227536a43d67009f4314c5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": []
@@ -2627,10 +2627,10 @@
    "imageKey": "dish/refried-beans",
    "blurb": "Mashed pinto beans cooked down with onion and garlic, topped with melted cheese",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2264be955a7907f69b8d98b89d6ec3ac98a3a308a433e113544c1acf2d966ed6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": []
@@ -2721,10 +2721,10 @@
    "imageKey": "dish/chips-and-salsa",
    "blurb": "Warm tortilla chips with a blended red table salsa",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7c27a93d5fb07f3c752a70e2a63a33e6321bc454b91b94686fd8eb511e176e79",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2808,10 +2808,10 @@
    "imageKey": "dish/carnitas-tacos",
    "blurb": "Pork slow-cooked in lard until tender and crisp, on corn tortillas",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e85315bdbe49da7111617947292be7a5102be2a12c9d617dbd48f24eac6770e5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -2904,10 +2904,10 @@
    "imageKey": "dish/tacos-de-lengua",
    "blurb": "Slow-simmered beef tongue, chopped and seared, on corn tortillas",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3085ff4a0c34ad697283f6cc4faadd6963b8a5690c314eb3266fd297d3bdd1ba",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -2995,10 +2995,10 @@
    "imageKey": "dish/tacos-de-tripas",
    "blurb": "Beef tripe simmered, then fried crisp in lard, on corn tortillas",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "74cac986b29974218331a2e5059b89ac04a2a7acbfda7c288937f6bcf5bff92a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -3078,10 +3078,10 @@
    "imageKey": "dish/paloma",
    "blurb": "Tequila and grapefruit soda with lime over ice, salted rim",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1ffc974c299d791a22b19843419072ea0100be25d5a074edeb0e4e3d97dd715b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -3148,10 +3148,10 @@
    "imageKey": "dish/cafe-de-olla",
    "blurb": "Coffee simmered in a clay pot with piloncillo and cinnamon, served black",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9b95f79eddb712769ce46bb78d8183f199ecefa34baac6e4ff86e9ca4cfcfe42",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -3249,10 +3249,10 @@
    "imageKey": "dish/fruit-paleta",
    "blurb": "Frozen ice pop packed with real fruit, made with water",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f56f5c3a907d7193d323cf5d5a29341560a33448e1a1721fe4364ef1922a8bf6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

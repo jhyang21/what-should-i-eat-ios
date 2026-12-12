@@ -77,10 +77,10 @@
    "imageKey": "dish/picanha",
    "blurb": "Grilled sirloin cap with rice, farofa and tomato vinaigrette",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "831153d98be4aa0e909303ac2e839c5e7776724ad0117ff53f60ee703e93a8c3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -166,10 +166,10 @@
    "imageKey": "dish/feijoada",
    "blurb": "Black beans stewed with pork, sausage and dried beef; rice, greens, farofa",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "73fcccce2411e64200fcadbe007c1a7f200bedc8239178cba90a66fd54af2773",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -249,10 +249,10 @@
    "imageKey": "dish/moqueca",
    "blurb": "Fish and shrimp stewed in coconut milk and palm oil, with rice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d9241b07858931264957acd2f0d8b071342f0e79e2606565cf10119332f3b03d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -330,10 +330,10 @@
    "imageKey": "dish/pao-de-queijo",
    "blurb": "Warm, chewy cheese rolls made with tapioca starch",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "579045c74d000c715e3fdbf16f2f527d189dabfbeed7cc6cfa5d32899fb2e8cb",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -410,10 +410,10 @@
    "imageKey": "dish/coxinha",
    "blurb": "Teardrop fritter of shredded chicken and cream cheese in a crisp crust",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bb60ea37d963971f04b08296985cbf129d91320aee571bd0a9678859b863a66d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -491,10 +491,10 @@
    "imageKey": "dish/pastel",
    "blurb": "Crisp fried pastry filled with seasoned ground beef, olive and egg",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "22129d6c65a70c42647601ec5ff80c2068ab73937c5eff4b722c69a2ce4d6f96",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -569,10 +569,10 @@
    "imageKey": "dish/brigadeiros",
    "blurb": "Fudgy chocolate truffles of condensed milk, rolled in sprinkles",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bcb400daf1917589e5e3069d73e7859bd4e438dea340ff4bee7abbb7b81080d2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -652,10 +652,10 @@
    "imageKey": "dish/brazilian-lemonade",
    "blurb": "Limes blended with sugar and sweetened condensed milk, served iced",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "729e03606b597b18acfa5d399165c12a3377fdfbf8d947b745dbdc356805fa02",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -729,10 +729,10 @@
    "imageKey": "dish/caipirinha",
    "blurb": "Cachaça muddled with lime and sugar over ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "67a3cf4caa94aea06f1553ef0fae407837c9bdf2546efd3e51edb424db548a7f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

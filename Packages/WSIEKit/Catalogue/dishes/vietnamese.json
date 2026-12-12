@@ -88,10 +88,10 @@
    "imageKey": "dish/pho-bo",
    "blurb": "Rice noodles and beef in spiced broth with fresh herbs and sprouts",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0854faee89ed329b6ddf16d80a9838181144b20ea9f19d2827520dacd15ce737",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -181,10 +181,10 @@
    "imageKey": "dish/pho-ga",
    "blurb": "Rice noodles and sliced chicken in a clear spiced chicken broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "cd90b1d00ddcc34785555f2bf119aa5e558e31a5eff63088c27f70aad5615ca3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -295,10 +295,10 @@
    "imageKey": "dish/vegetable-pho",
    "blurb": "Rice noodles, tofu and vegetables in spiced vegetable broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "65e070c4930c5ac710f4af548a617a988c667bfd3f4ac4cc6d679945fb9f17ab",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -387,10 +387,10 @@
    "imageKey": "dish/bun-bo-hue",
    "blurb": "Thick noodles, beef and pork in a spicy lemongrass shrimp-paste broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "12400e1070fe6bda81117a96bbb3025b5c4cf5b15572129cb8ce20236a9b3f8b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -475,10 +475,10 @@
    "imageKey": "dish/bun-rieu",
    "blurb": "Vermicelli in a tomato crab broth with crab-egg patties and fried tofu",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "529597f8a5e4d9de6ea5c01656914344dd7fe6fd3609b9bbdc21f449419177d7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -568,10 +568,10 @@
    "imageKey": "dish/banh-mi-thit",
    "blurb": "Grilled pork, pate and pickles in a crisp baguette with herbs and chili",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "31446f0822aff0c5f914103bfcd21f2fd550ae6cae012919ead5afc041228091",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -679,10 +679,10 @@
    "imageKey": "dish/tofu-banh-mi",
    "blurb": "Lemongrass tofu, mayo and pickles in a crisp baguette",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e1256f6c9f7dc7e51a7e6534fe5f56d043270114edd1ac2ec594111e274528ed",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -778,10 +778,10 @@
    "imageKey": "dish/bun-thit-nuong",
    "blurb": "Cold vermicelli with grilled lemongrass pork, herbs, peanuts and nuoc cham",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "293d201251d0f4736ea736621327e1cd48b627bcc99c359ee59c73118995f4e8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -867,10 +867,10 @@
    "imageKey": "dish/com-tam",
    "blurb": "Broken rice with a grilled lemongrass pork chop, fried egg and pickles",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4b6787a3df70373dd05f39acd8db603b3e5eb3daedf24585ace32c9067e2c8cf",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -958,10 +958,10 @@
    "imageKey": "dish/lemongrass-chicken",
    "blurb": "Sauteed lemongrass chicken with onion and chili on steamed rice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e7d6439e19c7d44b3320d2101fe52adfe48553cb839caf4fbbf66fa8ceecde16",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1049,10 +1049,10 @@
    "imageKey": "dish/lemongrass-tofu",
    "blurb": "Fried tofu stir-fried with lemongrass, chili and onion",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "923620b93905d5b4d9da8bf3f7962c1f8fb80e814a5a7ccdf265ad1592696ecc",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1131,10 +1131,10 @@
    "imageKey": "dish/shaking-beef",
    "blurb": "Seared cubes of beef in garlic butter sauce on lettuce with lime-pepper dip",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9d97037e16232fc49b17b997d161e9053430a52f63696789c6c75fdd90d208f6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1210,10 +1210,10 @@
    "imageKey": "dish/ca-kho-to",
    "blurb": "Catfish braised in a dark caramel fish sauce with pepper and chili",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "be1cff2a779ed6b4ba2cb7f872f707990c99ff46b65c38a808e7441392f389a3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1302,10 +1302,10 @@
    "imageKey": "dish/banh-xeo",
    "blurb": "Crisp turmeric rice crepe with shrimp, pork and sprouts, wrapped in lettuce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "692fff6e90c6c271dff62287a1014596ed945d396b5e3dac065406f3f8b16dfd",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1393,10 +1393,10 @@
    "imageKey": "dish/goi-cuon",
    "blurb": "Rice paper rolls of shrimp, pork, vermicelli and herbs with peanut sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "627518847fe1ccb6c61181b785c60e8950bc16e270f1943020652f13f017b389",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1478,10 +1478,10 @@
    "imageKey": "dish/cha-gio",
    "blurb": "Crisp rolls of pork, shrimp and glass noodles with lettuce, mint and nuoc cham",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "90429f7518d5b85d83d3b00bef7eae68f97844c549b555c3bb4b248219837cf5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1565,10 +1565,10 @@
    "imageKey": "dish/fish-sauce-wings",
    "blurb": "Fried wings glazed in sweet garlic fish sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1b0392575caceb7211a2079ff1addda521bc9a48131f5eb4f68b039f2edf4923",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1650,10 +1650,10 @@
    "imageKey": "dish/vietnamese-iced-coffee",
    "blurb": "Strong drip coffee sweetened with condensed milk over ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "05c311ffa72f18229762c5bdc22bdc1d20a54662d7ebf53464bd4e5983b0440e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1738,10 +1738,10 @@
    "imageKey": "dish/che-ba-mau",
    "blurb": "Sweet red beans, mung bean and pandan jelly in coconut milk over shaved ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7c428dec03f51c0df97df935cd273ba1edee48ff6f1161492333c62238264620",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1821,10 +1821,10 @@
    "imageKey": "dish/banh-flan",
    "blurb": "Silky egg and milk custard under a layer of dark caramel",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3cc1e3e700132cf753ce65c046d37c5ca6929cee5d4dd9b53611788fae54d599",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1904,10 +1904,10 @@
    "imageKey": "dish/che-chuoi",
    "blurb": "Warm banana and tapioca pearls in coconut milk with peanuts",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5179fc76bfab082fce420383fd9bdf292b79b86b3a6d246e16c6e92b413e5cd0",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

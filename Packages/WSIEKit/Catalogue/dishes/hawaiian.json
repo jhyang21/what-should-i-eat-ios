@@ -76,10 +76,10 @@
    "imageKey": "dish/poke-bowl",
    "blurb": "Raw ahi tuna in soy and sesame oil over rice with avocado and edamame",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "53053fcb470435912321f38e6840fc543d9b244b408714bcaa075cde62980d65",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -163,10 +163,10 @@
    "imageKey": "dish/loco-moco",
    "blurb": "Rice topped with a beef patty, fried egg and brown gravy, with macaroni salad",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "359a20412e1431090db08b4d0fb57ca372d1cb49aae749f5e2627983040f6978",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -241,10 +241,10 @@
    "imageKey": "dish/spam-musubi",
    "blurb": "Grilled glazed Spam on pressed rice wrapped in seaweed",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9e189887c63e907069a76a13e0e8a53a0891ceb384bb257cbc67566763f420e8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -323,10 +323,10 @@
    "imageKey": "dish/kalua-pork-plate",
    "blurb": "Smoky shredded pork with rice, macaroni salad and cabbage",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bce2c487bb7616e386ae34d7f5e3c3d45a5884d092e12878c125298a7fff3412",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -424,10 +424,10 @@
    "imageKey": "dish/huli-huli-chicken",
    "blurb": "Grilled chicken in a sweet pineapple soy glaze with rice and macaroni salad",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "da9152895afcec0e38322c16709f224a048f42546d8da8acf66a2c07a03d99c5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -507,10 +507,10 @@
    "imageKey": "dish/garlic-shrimp",
    "blurb": "Shell-on garlic butter shrimp with rice and macaroni salad",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3f4001105e5578964b2aca95eec99be9f11e5159895f3ba7a8a216d7f2dd76ac",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -595,10 +595,10 @@
    "imageKey": "dish/hawaiian-mac-salad",
    "blurb": "Soft elbow macaroni in a creamy mayonnaise dressing with grated carrot",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "535d0376326ce6e974b999380ce712483887f102f50c2d02d7927d14ce4597b2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -686,10 +686,10 @@
    "imageKey": "dish/malasadas",
    "blurb": "Yeast doughnuts fried and rolled in sugar, soft and eggy",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ee2f45b4abf96ed31612abf2be3ad3ace164ff18211e2d02861dfdd5fb7f4d0d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -767,10 +767,10 @@
    "imageKey": "dish/shave-ice",
    "blurb": "Fine shaved ice soaked in fruit syrups with a condensed milk drizzle",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "78ca85e3d023eff30f9fcf0836fbc6dc69b4f2b2741dc92158cea25897ff39b5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -852,10 +852,10 @@
    "imageKey": "dish/haupia",
    "blurb": "Firm coconut milk pudding cut into squares",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "edd3ae5d2a28d5aecf375b769f906b35671d2ad9c0066e82dbc6ef8536f0bc04",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -928,10 +928,10 @@
    "imageKey": "dish/poi",
    "blurb": "Pounded taro root, smooth and slightly sour",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3ed8c62405d3f8075d0c9c61c28ffdc22937e12eeffe83bcb985e1f91292abad",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1013,10 +1013,10 @@
    "imageKey": "dish/pineapple-soft-serve",
    "blurb": "Tangy pineapple soft serve swirled into a cup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c5bf21c79e62f87da78b87f6e5f8e97b1151ae445e44bf40eeb94699f2dbf90c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

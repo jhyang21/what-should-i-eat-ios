@@ -72,10 +72,10 @@
    "imageKey": "dish/gyro",
    "blurb": "Sliced gyro meat in warm pita with tomato, onion and tzatziki",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "91d7d0b66c67e7e8b0cbf00b01a010c5c3e4551923405b1e2bdaae99388ea475",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -156,10 +156,10 @@
    "imageKey": "dish/chicken-souvlaki-plate",
    "blurb": "Grilled marinated chicken skewers with pita, tzatziki, tomato and onion",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "52e395cce31c4a3c0cdecb799cb2eafef5d2782a81ffbb34cd9bc674b150ec8e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -250,10 +250,10 @@
    "imageKey": "dish/greek-salad",
    "blurb": "Tomato, cucumber, olives, peppers and feta in oregano dressing",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3b56f336892f51b581a84910dd57c32966c3d10ecf098dd9332fdd0cd7e4e03d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -338,10 +338,10 @@
    "imageKey": "dish/moussaka",
    "blurb": "Baked layers of eggplant and spiced meat sauce under creamy bechamel",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2db6efd9c5436a2b7886ff1311ecc86b8bc0807d30df9947cef765c3afef5340",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -420,10 +420,10 @@
    "imageKey": "dish/pastitsio",
    "blurb": "Baked tube pasta with cinnamon beef sauce and a thick bechamel top",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9e65db4e09138ed797f040726b53c05e989481c9156269b3168bcbfd24c4eb08",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -500,10 +500,10 @@
    "imageKey": "dish/lamb-chops",
    "blurb": "Charcoal-grilled lamb chops with lemon, oregano and roast potatoes",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "98ccace2495c7e026661c317871b383f8c7748bde58e6319e03dbbd966f1aaa8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -591,10 +591,10 @@
    "imageKey": "dish/grilled-branzino",
    "blurb": "Whole sea bass grilled and dressed with olive oil, lemon and oregano",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3b3f63cf747395ebf31129c82e1b0350b8447023460d52c3e2b6661dc9327ce1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -679,10 +679,10 @@
    "imageKey": "dish/grilled-octopus",
    "blurb": "Tender charred octopus dressed with olive oil, lemon and oregano",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7780379b0167b0b70a41593c004e507fc623113e4b604e4ec6fb4a53038c29ec",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -764,10 +764,10 @@
    "imageKey": "dish/avgolemono-soup",
    "blurb": "Chicken and rice soup thickened with egg and bright with lemon",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a3e3a6eca7bd66748068047228d1e52f816a96a8d301633ebbbb05f81a8639d4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -847,10 +847,10 @@
    "imageKey": "dish/gigantes",
    "blurb": "Giant white beans baked in tomato, dill and olive oil, topped with feta",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5a7fd987aa18e2ed08947a84e6faf202d5dc2617ad5d11b8c59fbaac0c112eae",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -931,10 +931,10 @@
    "imageKey": "dish/spanakopita",
    "blurb": "Flaky phyllo filled with spinach, feta and herbs",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "70d6294398bcb7ef1319e60a0614df48a26ecd859cf3e7f0df831a4a55b3c377",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1014,10 +1014,10 @@
    "imageKey": "dish/dolmades",
    "blurb": "Grape leaves rolled around lemony herbed rice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d1c113d7eccd6c4a26462458c6221bbe462a1b9f084e1f50b21d7bf5ac1405b1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1088,10 +1088,10 @@
    "imageKey": "dish/tzatziki-and-pita",
    "blurb": "Cool yogurt, cucumber and garlic dip with warm pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9e329d9c688bd6a76af30013d433d327b63eb5569da01ee967891c71a6620da1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1167,10 +1167,10 @@
    "imageKey": "dish/saganaki",
    "blurb": "Pan-fried cheese flamed with brandy and finished with lemon",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "330725a57e1ddeedadf118354cf06c968ac7a3ec0814c794b86f9c57450c5ba4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1252,10 +1252,10 @@
    "imageKey": "dish/keftedes",
    "blurb": "Herbed beef and lamb meatballs, pan-fried, with tzatziki",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0fdd05b08c3dab4be0fdc2e8917a15d50e03ffa5b546bc7fdf3831804995a22d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1332,10 +1332,10 @@
    "imageKey": "dish/lemon-potatoes",
    "blurb": "Potatoes roasted in lemon, olive oil, garlic and oregano",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "cb1422e30dac6af7a32d903d9fa13f785e77bd3f3abed98991a97f294fb3a25e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1412,10 +1412,10 @@
    "imageKey": "dish/greek-yogurt-honey",
    "blurb": "Thick strained yogurt drizzled with honey and crushed walnuts",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a6afa970bfc7338d011dc979436c3abfeffeca165c82a1f1d3ce076f0071cc53",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1497,10 +1497,10 @@
    "imageKey": "dish/baklava",
    "blurb": "Layers of buttery phyllo and chopped nuts soaked in honey syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "01e3412b97c0fb03f50cf279afc148d13f640cbb0c5ef75088d0c3f2a5da56f0",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1593,10 +1593,10 @@
    "imageKey": "dish/loukoumades",
    "blurb": "Fried yeast dough puffs with honey syrup, cinnamon and walnuts",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1939f8ad34d3573dec81dd81c95589f4a0d93205152f9e86d42ef006da031885",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1674,10 +1674,10 @@
    "imageKey": "dish/greek-frappe",
    "blurb": "Shaken iced instant coffee with foam, sugar and milk",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "49ab3dded6be3ef42d0686f34b64f6cc4a674e95ae8a00b67c4f276f1fc2c5df",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1752,10 +1752,10 @@
    "imageKey": "dish/horta",
    "blurb": "Boiled wild greens dressed with olive oil and lemon",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "65641fc5b733fcfeb91a88ceb3df673990affa34be295de72b53a5f42fc4094b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1833,10 +1833,10 @@
    "imageKey": "dish/fava-santorini",
    "blurb": "Smooth yellow split pea purée with olive oil, red onion and capers",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "54cedde727823c1e5e07aeeb87a4c170238a14dca11aadee9cb1a98c145263f6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1917,10 +1917,10 @@
    "imageKey": "dish/fasolakia",
    "blurb": "Green beans and potatoes braised in tomato and olive oil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "00788c9fbc7db17a58f4fe390f5b183b0192a7f9a1679ad37d006dd534dd0574",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

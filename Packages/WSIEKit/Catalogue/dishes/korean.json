@@ -84,10 +84,10 @@
    "imageKey": "dish/galbi",
    "blurb": "Soy-sesame marinated short ribs grilled and served with lettuce wraps",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "20e59ac01a27ff7f5acaf560b6d48cfcf049414662350065866e722dd4341560",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -172,10 +172,10 @@
    "imageKey": "dish/samgyeopsal",
    "blurb": "Pork belly grilled at the table, wrapped in lettuce with garlic and ssamjang",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e80794805fd01501fa5d1a2cb390cb9c4fd158dfc441d7779f970b8a9c0402da",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -261,10 +261,10 @@
    "imageKey": "dish/bulgogi",
    "blurb": "Thin sliced beef in a sweet soy-sesame marinade, griddled with onion",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "74b4a259ef928b99bf5035a0fa3ad93bd2fb9e83e4c7ceca85f610efdbcb5c8f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -350,10 +350,10 @@
    "imageKey": "dish/bibimbap",
    "blurb": "Rice topped with seasoned vegetables, beef and a fried egg, mixed with gochujang",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c8287595022ca195caeec1e6b3fddd6118d77f31d9a5ada9e5e9fa73eac89fa0",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -446,10 +446,10 @@
    "imageKey": "dish/korean-fried-chicken",
    "blurb": "Twice-fried crackly chicken tossed in a sweet-spicy or soy-garlic glaze",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "084be92612b6d85f03e4082a0dc2931e799b61f5ad999cddbaba6a806e26a8ac",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -529,10 +529,10 @@
    "imageKey": "dish/kimchi-jjigae",
    "blurb": "Fermented kimchi simmered with pork and tofu in a hot red broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6f1aa0f361f9a4f8f575e322e329c96097d9c5050b6aadec916c1d09d2381e28",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -622,10 +622,10 @@
    "imageKey": "dish/sundubu-jjigae",
    "blurb": "Bubbling stew of silken tofu, seafood and egg in a spicy broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b24924ef77d8e26023da9af5aef20086e7c57dc2f61e292f4b4473e1ce837e22",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -711,10 +711,10 @@
    "imageKey": "dish/budae-jjigae",
    "blurb": "Shared hot pot of Spam, sausage, kimchi, noodles and cheese in spicy broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5d11c9250c89e59c3f7fbc8e1e847bbc578b36a2c86c4fcffd3585b989576169",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -804,10 +804,10 @@
    "imageKey": "dish/japchae",
    "blurb": "Sweet potato noodles stir-fried with beef and vegetables in soy and sesame oil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f7142f4d966cbaf4c873da52986077efb7178c6172fec633c0c5ac31c19f8f78",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -894,10 +894,10 @@
    "imageKey": "dish/kimchi-fried-rice",
    "blurb": "Rice wok-fried with kimchi and pork, topped with a fried egg",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1535a052438667613e97e76b6f6d9739be894735e4a992b7a97d6416b3f536e7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -990,10 +990,10 @@
    "imageKey": "dish/naengmyeon",
    "blurb": "Chewy chilled noodles in icy tangy beef broth with cucumber, egg and brisket",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c652e6817d8670ca312ce82679bcc226ffcd65721a3d37932f2e9f9ede0f27f9",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1083,10 +1083,10 @@
    "imageKey": "dish/ramyeon",
    "blurb": "Spicy instant-style wheat noodles in red broth with egg and scallion",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "90414d805a4c3e74224823b30e9b4fb142cb11be7e75f53f17661bc67d725882",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1169,10 +1169,10 @@
    "imageKey": "dish/tteokbokki",
    "blurb": "Chewy rice cakes and fish cakes in a sweet, spicy gochujang sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1079cf8649957baf123fa9faf4d520e6e932a8a6d9bec134c5de6b06ae26e14b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1254,10 +1254,10 @@
    "imageKey": "dish/kimbap",
    "blurb": "Seaweed rolls of rice, egg, ham, pickled radish and vegetables",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4c0ba60b5b9c39e6e406b3c7180a108a559336310d82703611a664adae54edea",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1343,10 +1343,10 @@
    "imageKey": "dish/haemul-pajeon",
    "blurb": "Crisp-edged pancake full of scallions, shrimp and squid with a soy dipping sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6f73e0f484e687be23e0be79cc050bdb9a18cba691b07d31ac5a7e788db9bc4c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1432,10 +1432,10 @@
    "imageKey": "dish/yachaejeon",
    "blurb": "Pan-fried batter pancake with zucchini, carrot and onion and a soy dip",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7aa5a4d4e83ae8fa1feb8822acf659f036d15b15f27db42ad8f611f294a883d2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1534,10 +1534,10 @@
    "imageKey": "dish/mandu",
    "blurb": "Pork and beef dumplings with tofu and glass noodles, steamed or pan-fried",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "46d18e37257f275727302d116ffee4070e82905270e60d2b33910ef183571de4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1624,10 +1624,10 @@
    "imageKey": "dish/korean-corn-dog",
    "blurb": "Sausage and mozzarella on a stick, battered, breaded, fried and sugared",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f7fcdc1008ede08fac651142ad23242569fbf7be5d6c48142315c0546e0e9eee",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1718,10 +1718,10 @@
    "imageKey": "dish/hotteok",
    "blurb": "Yeasted pancake pan-fried and filled with melting brown sugar, cinnamon and nuts",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "733ae7fcd267eb8e19887a61666c86b23b8b4472a698d90e6b7bf740cbf83d11",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "crossContactChecked": {
@@ -1809,10 +1809,10 @@
    "imageKey": "dish/patbingsu",
    "blurb": "Shaved milk ice with sweet red beans, rice cakes and condensed milk",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "666c89dc0d9af545cca45ea7e8f82487cc500ebda41ddef4592d41217884b2df",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1900,10 +1900,10 @@
    "imageKey": "dish/hobakjuk",
    "blurb": "Smooth sweet pumpkin porridge thickened with sweet rice flour",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c9944430e56743c8802d0b5c7da35e0da9b9d03e8dcd133bed5c930cf1800c4b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -2012,10 +2012,10 @@
    "imageKey": "dish/kongguksu",
    "blurb": "Wheat noodles in a chilled soup of ground soybeans, with cucumber",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2d5ff8cbf265a00b6ef8e4effa36f169e83b7fd9f5f092d6746de4a6ddec625e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2108,10 +2108,10 @@
    "imageKey": "dish/gamja-jeon",
    "blurb": "Grated potato pancake fried crisp, with a soy vinegar dip",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a1fffbe3f54991aa4219b8112137b561044f4ca33bf39ac2cf34ab8cc8cf4cb9",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2201,10 +2201,10 @@
    "imageKey": "dish/patjuk",
    "blurb": "Thick adzuki bean porridge with rice and chewy glutinous rice balls",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "43fef85ee78267bdef65913687fa500728551995390192fb6fe9d7cc5c5fa729",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

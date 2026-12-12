@@ -76,10 +76,10 @@
    "imageKey": "dish/southern-fried-chicken",
    "blurb": "Buttermilk-soaked chicken in a seasoned flour crust, fried until crisp",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "118f7b5eb16b614548fa348529f910a3d0c290df94e5250bae650a68946e543c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -154,10 +154,10 @@
    "imageKey": "dish/biscuits-and-gravy",
    "blurb": "Split buttermilk biscuits under peppery sausage gravy",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "51ab52be786a6cd8d67aff8cb2bd78fa743bf5cd9400d38f236539501643cdac",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -239,10 +239,10 @@
    "imageKey": "dish/chicken-and-waffles",
    "blurb": "Crisp fried chicken on a buttery waffle with maple syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fd2feaa5fa4318864bd24b6f1b5df80c53e318aa3025d71f2ad12e329b79a679",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -332,10 +332,10 @@
    "imageKey": "dish/shrimp-and-grits",
    "blurb": "Sauteed shrimp and bacon in a savory pan sauce over creamy cheese grits",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4fc6e5b9ba74d15461efebc198eb22eb2a90fb66d2af64c8871d8240690357c1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -419,10 +419,10 @@
    "imageKey": "dish/cheese-grits",
    "blurb": "Stone-ground corn grits cooked soft with butter, cream and cheddar",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "edb607385cd84aab039c0d74b9106dbefa27912717753acbc79e602540753afd",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -497,10 +497,10 @@
    "imageKey": "dish/mac-and-cheese",
    "blurb": "Elbow pasta baked in a creamy cheddar sauce with a crumb top",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f05680f95e7505f411c4351bcef6a82b0fbc8567bae0e2fa95c95ff6a9197ce3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -576,10 +576,10 @@
    "imageKey": "dish/collard-greens",
    "blurb": "Collards simmered long with smoked ham hock until silky",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1470461f98cbd35aba6c1db43460317e7acba7c0045451cf7f5f40ebe6e3146b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -648,10 +648,10 @@
    "imageKey": "dish/cornbread",
    "blurb": "Lightly sweet corn bread baked in a skillet and served with butter",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ee1072eb2db251aa6d2c0059e320561df521383df37406aee3ddeff3f7c8043a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -726,10 +726,10 @@
    "imageKey": "dish/pulled-pork-sandwich",
    "blurb": "Smoked pork shoulder pulled and sauced on a soft bun, usually with slaw",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fc65d9f2bad3b49fe634bc580576739fe5b3c2bc86ff22a8ab10f8a691deb95d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -806,10 +806,10 @@
    "imageKey": "dish/smoked-brisket",
    "blurb": "Salt-and-pepper beef brisket smoked low and slow, sliced thick",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0ff9f2c44730e1802f7b810b74b4a8903980ba2a94ca429305e6bd09c18a7428",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -888,10 +888,10 @@
    "imageKey": "dish/bbq-ribs",
    "blurb": "Smoked pork ribs with a spice rub and sticky barbecue glaze",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "62105cda5948c31a0776d2c2fc54b1fe1f7399fe28e9493ac5e034e03ff67726",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -976,10 +976,10 @@
    "imageKey": "dish/fried-catfish",
    "blurb": "Cornmeal-crusted catfish fillets fried crisp with lemon and tartar sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8388edeac9a4104f908cb2a9c81c06b8e66aa0c691321929035e24697d626a94",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1067,10 +1067,10 @@
    "imageKey": "dish/hush-puppies",
    "blurb": "Deep-fried cornmeal and onion dumplings, crisp outside and soft inside",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a5bc4e2817e9b30ae344d899c253974011e26f9ad5c29606ee24a12a7d8f3620",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1158,10 +1158,10 @@
    "imageKey": "dish/fried-green-tomatoes",
    "blurb": "Sliced green tomatoes in a cornmeal crust, fried and served with remoulade",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ac31560d7af8a0f9a30baf7b104e3af73309162510e0b465cc31e374e4fb1c8d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1250,10 +1250,10 @@
    "imageKey": "dish/fried-okra",
    "blurb": "Okra pieces tossed in seasoned cornmeal and fried crisp",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b2e293a6c0c6c0a807f5c68793837402d802666b58e19322dacfd3f22b9a83b4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1337,10 +1337,10 @@
    "imageKey": "dish/nashville-hot-chicken",
    "blurb": "Fried chicken coated in a cayenne paste, served on white bread with pickles",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "699e5a14d0c38f4752e731af7ed1969b05b6c0747d376a5a08987555aa73ad26",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1419,10 +1419,10 @@
    "imageKey": "dish/chicken-fried-steak",
    "blurb": "Breaded, fried beef cutlet smothered in peppery cream gravy",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "18f225773ac4a0a5105aaa656c001481506dee094953663f62c17cca022a7b48",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1495,10 +1495,10 @@
    "imageKey": "dish/deviled-eggs",
    "blurb": "Halved hard-boiled eggs filled with a creamy yolk and mustard mix",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f7193fd241910725853095865c6873dbcb20fc5a8991e0e44791dacbee31b43e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1582,10 +1582,10 @@
    "imageKey": "dish/coleslaw",
    "blurb": "Shredded cabbage and carrot in a tangy-sweet creamy dressing",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "eb4d3414f7344ce4b7cb58c91938e7347bb12480d6442d5e1b0f8c5b25249745",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1662,10 +1662,10 @@
    "imageKey": "dish/boiled-peanuts",
    "blurb": "Raw peanuts boiled in brine until soft and salty",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "aa6874559a76d396a01d113d89242184b19ecfe2ef8e48ffbb042a5c54d9e0a2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1749,10 +1749,10 @@
    "imageKey": "dish/sweet-tea",
    "blurb": "Strong black tea sweetened while hot and served over ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "168f38950836d925021e44a8a6fc9447c6b2e626c1bbc726d615e48cfe0e9c55",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1823,10 +1823,10 @@
    "imageKey": "dish/banana-pudding",
    "blurb": "Vanilla custard layered with banana slices and soft vanilla wafers",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "de5befe8354a844b71983cf1090022e91f6571f09f7581ca5525ea9b43bc520c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1905,10 +1905,10 @@
    "imageKey": "dish/peach-cobbler",
    "blurb": "Baked spiced peaches under a buttery crust",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1ffa9411e92bfa1c2fccb4142e751932e8fa506d8844f97778fa9514fdd01246",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1989,10 +1989,10 @@
    "imageKey": "dish/pecan-pie",
    "blurb": "Sweet custard of eggs, brown sugar and syrup full of pecans in a pastry shell",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5f855cea65fdedd2b8a03ff10402001f16c5c5769533e28eb9fd83f6ba590660",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

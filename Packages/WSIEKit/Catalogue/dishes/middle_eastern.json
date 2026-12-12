@@ -82,10 +82,10 @@
    "imageKey": "dish/chicken-shawarma-wrap",
    "blurb": "Spiced shaved chicken, garlic sauce and pickles rolled in warm pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5ba228b88e8e464ec404aa263417ace62daf5aea23ee14c28598acb58aa48006",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -169,10 +169,10 @@
    "imageKey": "dish/beef-shawarma-plate",
    "blurb": "Spiced shaved beef over rice with hummus, salad, pickles and pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5c8be45515cef4dc767893c9afcc15ce6a979749df3f0ce5a4637464cfc56d74",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -264,10 +264,10 @@
    "imageKey": "dish/chicken-and-rice-platter",
    "blurb": "Spiced chicken over buttery vermicelli rice with salad, garlic sauce and pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e034f34e51df87ffee4ffddc311e06ce2f348b6687349e2a0c7a146feeefb6e4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -360,10 +360,10 @@
    "imageKey": "dish/falafel-wrap",
    "blurb": "Fried chickpea fritters, tahini, salad and pickles in warm pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6f615412e9c7fce7af1c4aae8eb7027d003d8baa04779852bc8c142be89134d5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -447,10 +447,10 @@
    "imageKey": "dish/shish-tawook",
    "blurb": "Yogurt-marinated chicken skewers with garlic sauce, grilled tomato and pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e099750e90b40ec048baac332b12a2a76f6f0baf8bb33f0f15c58de73afd3c4f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -538,10 +538,10 @@
    "imageKey": "dish/lamb-kofta",
    "blurb": "Grilled spiced ground lamb skewers with pita, tahini, tomato and sumac onions",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e67fb22f641f319b0e3ce5845add830493834112a049889c528bc009b5803021",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -634,10 +634,10 @@
    "imageKey": "dish/mixed-grill",
    "blurb": "Chicken, lamb and kofta skewers with rice, hummus, grilled tomato and pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "71dc2f034863449aa8b91c5b0b1e3a8a4a986ecf98f8e818b2082ea257da7ac6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -738,10 +738,10 @@
    "imageKey": "dish/mujaddara",
    "blurb": "Brown lentils and rice topped with deeply fried onions",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bd43b4fa6dd798f3cb012c6b0eb142b0eb39a919758d65d8cb13569e09b2c105",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -823,10 +823,10 @@
    "imageKey": "dish/ful-medames",
    "blurb": "Mashed fava beans with olive oil, lemon, garlic and cumin, with pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "24521be93b0feb8e87fbc2806960fa1a86ef2287314761163b1aa4719ff86099",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -909,10 +909,10 @@
    "imageKey": "dish/shakshuka",
    "blurb": "Eggs poached in spiced tomato and pepper sauce with feta and pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ce6b76631851afcfca577bcae7a5b4510d5254aaf7ace86ee87f3a57309e4a34",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -997,10 +997,10 @@
    "imageKey": "dish/manakish-zaatar",
    "blurb": "Soft flatbread baked with olive oil and za'atar",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d9d28a321b09e47967e8062146a341b3c8e24e85207d2e275fc2dfa3936b78e8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1085,10 +1085,10 @@
    "imageKey": "dish/lahmajoun",
    "blurb": "Thin flatbread topped with spiced minced lamb and beef, tomato and herbs",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "17bb618311a45cdf0ba6d64fa9cf98f90f9a1703a11a5f3bda94ff46919ed95a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1172,10 +1172,10 @@
    "imageKey": "dish/lentil-soup",
    "blurb": "Smooth red lentil soup with cumin and lemon",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "15620fc44cbf178da5ec33d3cc9dddd37f774d9d6b71f22b568e54d5d33eef99",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1254,10 +1254,10 @@
    "imageKey": "dish/hummus",
    "blurb": "Creamy chickpea and tahini dip with olive oil and warm pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "54c9827e67561c29296b363f9c3b5a39e63ef43745e8f05e8d5a90823abb41ee",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1327,10 +1327,10 @@
    "imageKey": "dish/baba-ghanoush",
    "blurb": "Smoky mashed eggplant with tahini and lemon, served with pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bcf673848ce117dc48bc62f89f53547b8bf497f140169a815e925dd5c482ecf3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1412,10 +1412,10 @@
    "imageKey": "dish/kibbeh",
    "blurb": "Crisp bulgur shells filled with spiced minced meat, onion and pine nuts",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6d3a47b05819823ca435bdd3efaf2ab96fd0a5c00791e9f89143d09b1a56c14a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1498,10 +1498,10 @@
    "imageKey": "dish/grilled-halloumi",
    "blurb": "Seared salty halloumi with lemon, olive oil, tomato and mint",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f97b9dad9ca7535a4dee50049ca9acfccf1c5de579e36b719a2b27e4f28804c8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1582,10 +1582,10 @@
    "imageKey": "dish/tabbouleh",
    "blurb": "Chopped parsley salad with bulgur, tomato, mint, lemon and olive oil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c2d031d4b8c0c56c7d2240c0f40bc80b400e6c4f98e521fa1c9ba2c169b1c6da",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1682,10 +1682,10 @@
    "imageKey": "dish/fattoush",
    "blurb": "Crisp salad with fried pita pieces, sumac and pomegranate-lemon dressing",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0261a188f0b6a54ac242620910ccc1ad93493d8a20fed3d5fe1423549dcdb088",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1771,10 +1771,10 @@
    "imageKey": "dish/kunafa",
    "blurb": "Crisp shredded pastry over warm sweet cheese, soaked in fragrant syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2d3b80d9c85011e9750dd567e45799ba72f90ca9215dc89ba8b55b8cc1a8c912",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1850,10 +1850,10 @@
    "imageKey": "dish/turkish-coffee",
    "blurb": "Strong, finely ground coffee simmered with sugar and served unfiltered",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a02e35e4afbdca21396bd5f33ecf1986d7eb1736143bcd46da59b72163a30bb7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1929,10 +1929,10 @@
    "imageKey": "dish/mint-tea",
    "blurb": "Hot green tea steeped with fresh mint and sugar",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c5c35e00a484418f42c8a19b68b108ebbd58eee44c41de28b933e009d4b31f62",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1999,10 +1999,10 @@
    "imageKey": "dish/simit",
    "blurb": "Bread ring dipped in grape molasses and crusted thick with sesame",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9dc9d92b39057cb005f9eefd6ac3856afd62554e38eb0f68885737d556de5771",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -2090,10 +2090,10 @@
    "imageKey": "dish/muhammara",
    "blurb": "Roasted red pepper and walnut dip with pomegranate molasses and pita",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "651ccd519653b59f875294f31939efc3ec2a3f0fc6d57f7ccb9ee16400df60a6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2180,10 +2180,10 @@
    "imageKey": "dish/batata-harra",
    "blurb": "Crisp potato cubes tossed with garlic, cilantro, chili and lemon",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c4d99353ecf118bf2fae0039ed7217205c0230d20ce856fc591e0d14a431a776",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2270,10 +2270,10 @@
    "imageKey": "dish/fried-cauliflower-tahini",
    "blurb": "Deep-fried cauliflower florets with lemony tahini sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "cf32ee9a66678dfb5dffb111d9668621667787e2d27a405aea2bc41a4ace59ba",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2351,10 +2351,10 @@
    "imageKey": "dish/loubieh-bi-zeit",
    "blurb": "Green beans stewed slowly in tomato, onion and olive oil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8743d2e5d4a3379580b4fc65d554fd5535cd50350b8bb70c18dc2eb1020ee6c1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }
