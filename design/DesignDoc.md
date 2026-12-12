@@ -201,7 +201,9 @@ keeps its width; at accessibility sizes the bookmark and Directions stack
 in the trailing column. At default sizes the name wraps to two lines at
 most, never breaking inside a word, then ends in an ellipsis; VoiceOver
 reads it whole. At accessibility sizes it wraps to as many lines as it
-needs. The meta line follows the same rule, and a figure never splits from
+needs. A place name is data we do not control, so a long one wraps, never
+truncates or scales down, and at accessibility sizes may break inside a
+word ("Northeas/tern" on gallery-longPlaces at AX3). The meta line follows the same rule, and a figure never splits from
 its unit (section 6).
 
 VoiceOver reads the number badge, then the name, so a listener can match a
@@ -487,13 +489,18 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     clear part of the screen: below the status bar and the blur iOS draws
     under it, and inside the window. An element that fits that part but
     lies partly outside it is reported, not judged (`AuditFinding.isCut`).
-    The tour measures the clear part's top once per run, as the top of the
-    gallery index heading before any scroll (78 pt on the large phone,
-    63 pt on the small one, at every text size), and writes it to
-    `clear-top.txt`. Screens overlap, so every element that fits is whole
-    on some screen. Where a drag stops varies by a few points, and findings
-    on cut or covered elements came and went with it (runs 48893677803 and
-    48915843364).
+    The tour measures the clear part's top as the top of the gallery index
+    heading right after launch (78 pt on the large phone, 63 pt on the
+    small one, at every text size), at the start of a run and again at the
+    end, and writes both reads to `clear-top.txt`. The measure assumes the
+    heading is the first element below the status bar and stays put, and
+    the tour holds it to that (`ClearTop`): it fails when any element other
+    than a container starts above the heading, such as a navigation bar or
+    a banner, or when the two reads differ by more than half a point. A
+    screen with a bar above its first heading needs its own probe. Screens
+    overlap, so every element that fits is whole on some screen. Where a
+    drag stops varies by a few points, and findings on cut or covered
+    elements came and went with it (runs 48893677803 and 48915843364).
   - Each exemption records its reason, the gate that replaces the audit,
     its owner (design module), when it goes back to failing, and the Xcode
     it was probed on. The lint fails when `.github/macos.env` names another

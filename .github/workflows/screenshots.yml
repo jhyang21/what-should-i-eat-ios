@@ -122,9 +122,12 @@ jobs:
       # hung tour still leaves its screens and logs (run 48675867887 hit the
       # job limit and uploaded nothing). Small AX3 is the longest tour: 39
       # minutes in run 48856966432, past 40 in run 48884890327 once the long
-      # place list's badges joined the audit. Owner: design module. When a
-      # full AX3 tour passes 45 minutes, split the tour or make it faster
-      # rather than raise this again.
+      # place list's badges joined the audit, 44 min 42 s in run 48923844138.
+      # Owner: the phase 8 tour-registry owner, who splits the small AX3
+      # configuration into shards as phase 8's first task. That split is due
+      # at the first full AX3 tour past 45 minutes or the first app state
+      # added to the registry, whichever comes first; never raise this limit
+      # instead.
       - name: Tour ${{ matrix.config }}
         timeout-minutes: 55
         run: bash scripts/screenshots/run_tour.sh

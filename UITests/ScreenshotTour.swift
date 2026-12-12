@@ -104,6 +104,14 @@ final class ScreenshotTour: XCTestCase {
                       clearTop: clearTop)
             }
         }
+        if let again = self.clearTop(extraArguments: extraArguments) {
+            save("clear top y \(clearTop)\nsecond read y \(again)\n", to: folder.appendingPathComponent("clear-top.txt"))
+            if ClearTop.moved(clearTop, again) {
+                XCTFail("the clear top read \(clearTop) at the start of the run and \(again) at the end, so the gallery index heading no longer marks where the status bar ends (DesignDoc.md, section 9)")
+            }
+        } else {
+            XCTFail("\(TourID.galleryIndex) never appeared at the end of the run, so the clear top cannot be checked")
+        }
         save(try AuditFiles.encode(ledger.observed), to: folder.appendingPathComponent("baseline.json"))
         // A part run may skip the page a waiver is for, so only a full run
         // can call a waiver unused.
@@ -120,7 +128,10 @@ final class ScreenshotTour: XCTestCase {
     /// and not the next ('6 reviews' at y 17 on gallery-longPlaces-09 at AX3,
     /// screenshots run 48915843364). It depends on the device only: 78 pt on
     /// the large phone and 63 pt on the small one, at every text size (run
-    /// 48903119552), so the tour measures it once.
+    /// 48903119552), so the tour measures it at the start of a run and again
+    /// at the end. The measure assumes the heading is the first element below
+    /// the status bar, so any element that starts above it fails the tour
+    /// (`ClearTop`, DesignDoc.md section 9).
     @MainActor
     private func clearTop(extraArguments: [String]) -> CGFloat? {
         let app = XCUIApplication()
@@ -128,7 +139,26 @@ final class ScreenshotTour: XCTestCase {
         app.launch()
         defer { app.terminate() }
         let heading = app.descendants(matching: .any)[TourID.galleryIndex]
-        return heading.waitForExistence(timeout: Self.readyTimeout) ? heading.frame.minY : nil
+        guard heading.waitForExistence(timeout: Self.readyTimeout) else { return nil }
+        let top = heading.frame.minY
+        let windowTop = app.windows.firstMatch.frame.minY
+        do {
+            for element in Self.elements(in: try app.snapshot())
+            where element.identifier != TourID.galleryIndex
+                && ![.application, .window, .other, .scrollView].contains(element.elementType)
+                && ClearTop.sitsAbove(element.frame, headingTop: top, windowTop: windowTop) {
+                XCTFail("\(element.elementType) '\(element.label)' at y \(element.frame.minY) sits above \(TourID.galleryIndex) (y \(top)), so the heading no longer marks where the status bar ends; a screen with a bar above its first heading needs its own probe (DesignDoc.md, section 9)")
+            }
+        } catch {
+            XCTFail("could not read the accessibility tree to check what sits above \(TourID.galleryIndex): \(error)")
+        }
+        return top
+    }
+
+    /// Every element in a snapshot tree, parents first.
+    @MainActor
+    private static func elements(in node: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+        [node] + node.children.flatMap { elements(in: $0) }
     }
 
     @MainActor

@@ -41,6 +41,34 @@ public struct AuditFinding: Sendable {
     }
 }
 
+/// The tour takes the top of the clear part from the gallery index heading
+/// right after launch. That holds only while the heading is the first thing
+/// below the status bar and stays put, so the tour fails when either rule
+/// breaks (DesignDoc.md, section 9). Reads only `origin` and `size`, like
+/// `AuditFinding.isCut`.
+public enum ClearTop {
+    /// Two reads in one run agree to float noise (77.99999999999989 pt both
+    /// times in screenshots run 48923844138); a layout change moves the
+    /// heading by whole points. Owner: design module. Goes when the tour
+    /// reads the status bar's height from the system instead of the heading.
+    public static let tolerance: CGFloat = 0.5
+
+    /// True when two reads of the clear top in one run disagree.
+    public static func moved(_ first: CGFloat, _ second: CGFloat) -> Bool {
+        abs(first - second) > tolerance
+    }
+
+    /// True when an element with this frame shows on screen and starts above
+    /// the heading's top, so the heading is not the first thing below the
+    /// status bar (a navigation bar or a banner, say). Frames that end above
+    /// `windowTop` are scrolled off screen.
+    public static func sitsAbove(_ frame: CGRect, headingTop: CGFloat, windowTop: CGFloat) -> Bool {
+        frame.size.width > 0 && frame.size.height > 0
+            && frame.origin.y + frame.size.height > windowTop
+            && frame.origin.y < headingTop - tolerance
+    }
+}
+
 /// What the tour does with a finding or with a call that did not run.
 public enum AuditVerdict: Sendable, Equatable {
     /// Fails the tour; the text says why.

@@ -229,7 +229,16 @@ Contract notes (not compile risks)
 
 ## 3. WSIEDesign, the gallery and the screenshot tour (Phase 6)
 
-All of it has compiled and run in CI (last green: CI run 48923844073, screenshots run 48923844138); git history names the run that proved each part.
+All of it has compiled and run in CI (last green: CI run 48923844073, screenshots run 48923844138) except the open item; git history names the run that proved each part.
+
+### Open (compile)
+
+1. `UITests/ScreenshotTour.swift:146,148,160` — `try app.snapshot()` and the
+   walk over `any XCUIElementSnapshot` (`children`, `elementType`,
+   `identifier`, `label`, `frame`), and the implicit-member array
+   `[.application, .window, .other, .scrollView]` of
+   `XCUIElement.ElementType`. Check that each `clear-top.txt` holds two
+   equal reads and that the tour reports nothing above the heading.
 
 ### Runtime checks the compiler will not make
 

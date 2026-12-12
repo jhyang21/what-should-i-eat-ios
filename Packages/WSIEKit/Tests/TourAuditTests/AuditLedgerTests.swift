@@ -160,6 +160,25 @@ private func rect(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -
     #expect(!AuditFinding.isCut(rect(24, 0, 342, 800), visible: clear))
 }
 
+@Test func clearTopHeadingMustBeFirstBelowTheStatusBar() {
+    // The small phone right after launch: the heading's top at 63 pt.
+    let above = { (frame: CGRect) in ClearTop.sitsAbove(frame, headingTop: 63, windowTop: 0) }
+    #expect(!above(rect(24, 63, 286, 120)))
+    #expect(!above(rect(24, 62.9, 286, 120)))
+    #expect(!above(rect(24, 191, 342, 49)))
+    #expect(above(rect(0, 0, 390, 107)))
+    #expect(above(rect(24, 20, 342, 30)))
+    #expect(!above(rect(24, -120, 342, 49)))
+    #expect(!above(rect(24, 20, 342, 0)))
+    #expect(!above(rect(24, 20, 0, 30)))
+}
+
+@Test func clearTopMovesOnlyByMoreThanFloatNoise() {
+    #expect(!ClearTop.moved(77.99999999999989, 78))
+    #expect(ClearTop.moved(78, 79))
+    #expect(ClearTop.moved(79, 78))
+}
+
 @Test func baselineIsKeyedByStateTypeAndConfig() {
     let audit = ledger(baseline: [entry(key: "finding places")])
     let finding = AuditFinding(type: "contrast", identifier: "", label: "Finding places")
