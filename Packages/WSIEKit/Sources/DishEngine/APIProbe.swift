@@ -14,6 +14,7 @@ public struct ProbeDish: Sendable {
 
 public extension ProbeDish {
     var shout: String { name.uppercased() }
+    var whisper: String { name.lowercased() }
 }
 
 let probeDepth = 3
