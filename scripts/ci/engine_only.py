@@ -13,7 +13,8 @@ macOS build can catch what they break:
   Packages/WSIEKit/Sources/ changed, compare_interfaces() builds the package
   at base and at head in the `linux` job's Swift image, dumps the symbol
   graph of each library (`package` access and up) and compares them, leaving
-  out where each declaration sits and its doc comment;
+  out where each declaration sits and its doc comment. A library source with
+  `#if` takes the full path: the Linux build cannot see the other branch;
 - an added code line under Sources/ or Tests/ that names a CoreGraphics type
   (CG_TYPE). Foundation on Linux and Windows supplies CGRect, CGFloat and
   their operators; Foundation on Apple platforms does not.
@@ -62,6 +63,8 @@ CG_TYPE = re.compile(r"\bCG[A-Z]\w+")
 # for a cold image pull. Owner: this script; raise it only if healthy runs
 # hit it. The `changes` job's timeout-minutes must stay above it.
 DUMP_TIMEOUT = 600  # seconds, the pull and both dumps together
+# A line starting with one of these hides declarations from the Linux build.
+CONDITIONAL_COMPILE = re.compile(r"^\s*#(?:if|elseif|else)\b", re.M)
 # Where a declaration sits and what its doc comment says: not interface, so a
 # moved or re-commented declaration is no change.
 UNSTABLE_SYMBOL_KEYS = ("location", "docComment")
@@ -259,13 +262,21 @@ def swift_image(ci_text: str) -> str:
     return image.group(1)
 
 
-def library_modules() -> list[str]:
+def libraries() -> list["Target"]:
     """The Foundation-only libraries: what the macOS-only targets import."""
     targets = parse_targets((REPO / PACKAGE_DIR / "Package.swift").read_text(encoding="utf-8"))
-    modules = [t.name for t in targets if t.kind == "target" and not t.conditional]
-    if not modules:
+    found = [t for t in targets if t.kind == "target" and not t.conditional]
+    if not found:
         raise ValueError("Package.swift declares no library target outside an #if")
-    return modules
+    return found
+
+
+def check_no_conditional_code(package: Path, targets: list["Target"]) -> None:
+    for t in targets:
+        for source in sorted((package / t.folder).rglob("*.swift")):
+            if CONDITIONAL_COMPILE.search(source.read_text(encoding="utf-8")):
+                raise ValueError(f"{t.folder}/{source.name} uses #if, so the Linux "
+                                 "build cannot show its whole interface")
 
 
 def export_package(rev: str, dest: Path) -> Path:
@@ -277,31 +288,16 @@ def export_package(rev: str, dest: Path) -> Path:
 
 
 def docker_dump(image: str, jobs: list[tuple[Path, Path]], modules: list[str]) -> None:
-    """Dump each (package, output folder) pair at once, in parallel."""
+    """Dump each (package, output folder) pair, one after the other, with the
+    package always at /pkg. Output goes to the job log."""
     deadline = time.monotonic() + DUMP_TIMEOUT
-    subprocess.run(["docker", "pull", "--quiet", image], check=True,
-                   capture_output=True, timeout=DUMP_TIMEOUT)
-    running = []
-    try:
-        for tree, out in jobs:
-            log = open(f"{out}.log", "wb")
-            running.append((out, log, subprocess.Popen(
-                ["docker", "run", "--rm", "-v", f"{tree}:/pkg", "-v", f"{out}:/out",
-                 "-w", "/pkg", image, "bash", "-c", DUMP_SCRIPT, "dump", *modules],
-                stdout=log, stderr=subprocess.STDOUT)))
-        for _, _, proc in running:
-            proc.wait(timeout=max(1.0, deadline - time.monotonic()))
-    finally:
-        for out, log, proc in running:
-            if proc.poll() is None:
-                proc.kill()
-            log.close()
-            print(f"::group::Interface dump into {out.name}")
-            print(Path(f"{out}.log").read_text(encoding="utf-8", errors="replace"))
-            print("::endgroup::")
-    failed = [out.name for out, _, proc in running if proc.returncode != 0]
-    if failed:
-        raise RuntimeError(f"the interface dump failed for {', '.join(failed)}; see the job log")
+    subprocess.run(["docker", "pull", "--quiet", image], check=True, timeout=DUMP_TIMEOUT)
+    for tree, out in jobs:
+        print(f"::group::Interface dump into {out.name}", flush=True)
+        subprocess.run(["docker", "run", "--rm", "-v", f"{tree}:/pkg", "-v", f"{out}:/out",
+                        "-w", "/pkg", image, "bash", "-c", DUMP_SCRIPT, "dump", *modules],
+                       check=True, timeout=max(1.0, deadline - time.monotonic()))
+        print("::endgroup::", flush=True)
 
 
 def canonical(value) -> str:
@@ -329,9 +325,8 @@ def load_graphs(folder: Path, modules: list[str]) -> dict[str, dict]:
 
 def describe_symbol(text: str) -> str:
     s = json.loads(text)
-    decl = "".join(f.get("spelling", "") for f in s.get("declarationFragments", []))
-    path = ".".join(s.get("pathComponents", [])) or s["identifier"]["precise"]
-    return f"{s.get('kind', {}).get('displayName', 'symbol')} {path}: {decl}"
+    decl = "".join(f["spelling"] for f in s.get("declarationFragments", []))
+    return f"{s['kind']['displayName']} {'.'.join(s['pathComponents'])}: {decl}"
 
 
 def interface_changes(base: dict[str, dict], head: dict[str, dict]) -> list[str]:
@@ -348,12 +343,12 @@ def interface_changes(base: dict[str, dict], head: dict[str, dict]) -> list[str]
         paths = {}
         for text in old["symbols"] + new["symbols"]:
             s = json.loads(text)
-            paths[s["identifier"]["precise"]] = ".".join(s.get("pathComponents", []))
+            paths[s["identifier"]["precise"]] = ".".join(s["pathComponents"])
 
         def relationship(text: str) -> str:
             r = json.loads(text)
-            target = paths.get(r.get("target")) or r.get("targetFallback") or r.get("target")
-            return f"{paths.get(r.get('source'), r.get('source'))} {r.get('kind')} {target}"
+            target = paths.get(r["target"]) or r.get("targetFallback") or r["target"]
+            return f"{paths.get(r['source'], r['source'])} {r['kind']} {target}"
 
         for key, describe in (("symbols", describe_symbol), ("relationships", relationship)):
             before, after = Counter(old[key]), Counter(new[key])
@@ -365,13 +360,16 @@ def interface_changes(base: dict[str, dict], head: dict[str, dict]) -> list[str]
 def compare_interfaces(dump=docker_dump) -> list[str]:
     """Interface changes of the Foundation-only libraries from HEAD^1 to HEAD."""
     image = swift_image((REPO / CI_FILE).read_text(encoding="utf-8"))
-    modules = library_modules()
+    targets = libraries()
+    modules = [t.name for t in targets]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         jobs = []
         for name, rev in (("base", "HEAD^1"), ("head", "HEAD")):
             out = Path(tmp, f"{name}-graphs")
             out.mkdir()
-            jobs.append((export_package(rev, Path(tmp, name)), out))
+            package = export_package(rev, Path(tmp, name))
+            check_no_conditional_code(package, targets)
+            jobs.append((package, out))
         dump(image, jobs, modules)
         base, head = (load_graphs(out, modules) for _, out in jobs)
         return interface_changes(base, head)
@@ -446,6 +444,8 @@ def run_decide() -> int:
                                changed_files, code_diff, list_text, compare_interfaces)
     write("GITHUB_OUTPUT", f"engine_only={'true' if engine_only else 'false'}\n")
     write("GITHUB_STEP_SUMMARY", "## macOS job\n\n" + note + "\n")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        print(note)  # the job log keeps the reason too
     if engine_only:
         print("::notice title=macos skipped::Engine-only pull request; see the job summary.")
     return 0

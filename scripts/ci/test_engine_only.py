@@ -390,6 +390,14 @@ class GitTests(unittest.TestCase):
         ok, note = self.decide(lambda: eo.compare_interfaces(self.fake_dump))
         self.assertTrue(ok, note)
 
+    def test_conditional_code_in_a_library_runs_everything(self):
+        self.merged_pr(lambda: self.write(f"{self.ENGINE}/Picker.swift", self.BEFORE.replace(
+            "    let depth = 3\n", "    let depth = 3\n    #if os(macOS)\n    public var x = 1\n    #endif\n")))
+        ok, note = self.decide(lambda: eo.compare_interfaces(self.fake_dump))
+        self.assertFalse(ok)
+        self.assertIn("uses #if", note)
+        self.assertFalse(hasattr(self, "dumped"))
+
     def test_failed_dump_runs_everything(self):
         def failing(image, jobs, modules):
             raise RuntimeError("the interface dump failed for head-graphs; see the job log")
@@ -488,13 +496,14 @@ class RepoTests(unittest.TestCase):
     def test_real_image_and_modules(self):
         image = eo.swift_image((eo.REPO / eo.CI_FILE).read_text(encoding="utf-8"))
         self.assertTrue(image.startswith("swift:"), image)
-        self.assertIn("DishEngine", eo.library_modules())
+        self.assertIn("DishEngine", [t.name for t in eo.libraries()])
 
     def test_job_timeout_covers_the_dump(self):
         ci = (eo.REPO / eo.CI_FILE).read_text(encoding="utf-8")
         job = ci[ci.index("\n  changes:\n"):]
         minutes = int(job.split("timeout-minutes:", 1)[1].split()[0])
-        self.assertGreater(minutes * 60, eo.DUMP_TIMEOUT + 120)
+        setup = 120  # seconds for checkout, git archive and Python around the dump
+        self.assertGreater(minutes * 60, eo.DUMP_TIMEOUT + setup)
 
 
 if __name__ == "__main__":
