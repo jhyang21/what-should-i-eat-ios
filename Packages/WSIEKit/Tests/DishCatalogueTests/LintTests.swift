@@ -119,8 +119,15 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(try rules(d) == [])
         let ings = d["ingredients"]?.stringList ?? []
         let base = try #require(ings.first { Paths.linter.diet.baseIngredients.contains($0) })
-        let bad = d.setting("adaptable", .array([.object([("remove", .string(base)), ("note", .string("Hold it"))])]))
-        #expect(try rules(bad).contains("adaptable-base"))
+        func entry(_ ask: String) -> JSONValue {
+            d.setting("adaptable", .array([.object([("remove", .strings([base])), ("ask", .string(ask)),
+                                                    ("note", .string("Hold it"))])]))
+        }
+        #expect(try rules(entry("leave_off")).contains("adaptable-base"))
+        // An ask that allows a base ingredient does not trip the rule.
+        let baseAsks = Paths.linter.lint.asks.filter(\.allowsBase)
+        let baseAsk = try #require(baseAsks.first).id
+        #expect(!(try rules(entry(baseAsk)).contains("adaptable-base")))
     }
 
     @Test func crossContactChecks() throws {
@@ -168,6 +175,27 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         for (c, needs) in v.classImplies { #expect(classes.contains(c) && Set(needs).isSubset(of: classes), "\(c)") }
     }
 
+    /// Every id the lint names in code is a vocabulary id, so renaming one
+    /// in the vocabulary fails here instead of switching a rule off.
+    @Test func hardCodedIdsAreInTheVocabulary() {
+        let v = Paths.linter.lint.vocabulary
+        let classes = Set(v.allergenClasses.map(\.id))
+        let ingredients = Set(v.ingredients.map(\.id))
+        let presets = Set(v.restrictions.map(\.id))
+        func check(_ ids: some Sequence<String>, in set: some Collection<String>, _ what: String) {
+            for id in ids { #expect(set.contains(id), "\(what) \(id)") }
+        }
+        check(LintWords.proteinClass.keys, in: v.proteins, "protein")
+        check(LintWords.proteinClass.values, in: classes, "class")
+        check(LintWords.namedOnly, in: classes, "class")
+        check([LintWords.animalProduct], in: classes, "class")
+        check([LintWords.noProtein], in: v.proteins, "protein")
+        check(LintWords.frozenIngredients, in: ingredients, "ingredient")
+        check(LintWords.dietWords.map(\.preset), in: presets, "preset")
+        check(LintWords.soupFormats.union([LintWords.drinkFormat]), in: v.formats, "format")
+        check(LintWords.frozenCourses, in: v.courses, "course")
+    }
+
     @Test func shipModeNeedsApproval() throws {
         let d = try fixtureDish("american", "oatmeal")
             .setting("review", .object([("status", .string("draft")), ("commit", .null), ("fingerprint", .null),
@@ -187,7 +215,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func goodCasesPass() throws {
         let goods = Self.cases["good"]?.array ?? []
-        #expect(goods.count == 22)
+        #expect(goods.count == 35)
         for d in goods {
             let got = try rules(d)
             #expect(got == [], "\(d["name"]?.string ?? ""): \(got)")
@@ -196,7 +224,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func badCasesMatchOracle() throws {
         let bads = Self.cases["bad"]?.array ?? []
-        #expect(bads.count == 92)
+        #expect(bads.count == 230)
         for c in bads {
             let want = c["want"]?.string ?? ""
             let oracle = c["rules"]?.stringList ?? []
@@ -208,7 +236,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func malformedValuesMatchOracle() throws {
         let junk = Self.cases["junk"]?.array ?? []
-        #expect(junk.count == 138)
+        #expect(junk.count == 144)
         for c in junk {
             let got = try rules(c["dish"] ?? .null)
             #expect(got == (c["rules"]?.stringList ?? []), "\(got) for \(c["dish"]?.serialized() ?? "")")
@@ -246,11 +274,31 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(Paths.linter.run(paths: [bad], ship: false).errors.map(\.rule) == ["file"])
     }
 
-    @Test func coverageFailsOnOneDish() throws {
-        let good = (Self.cases["good"]?.array ?? [])[0]
-        let dish = try JSONDecoder().decode(Dish.self, from: Data(good.serialized().utf8))
-        var lines: [String] = []
-        #expect(Paths.linter.coverage([dish]) { lines.append($0) } > 0)
+    /// The oracle's diet truth table over the good cases: for each dish and
+    /// preset, whether it passes as approved, and the entry an ask names.
+    @Test func dietTableMatchesOracle() throws {
+        let goods = try (Self.cases["good"]?.array ?? []).map {
+            try JSONDecoder().decode(Dish.self, from: Data($0.serialized().utf8))
+        }
+        let rows = Self.cases["diets"]?.array ?? []
+        #expect(rows.count == goods.count * Paths.linter.diet.presets.count)
+        let diet = Paths.linter.diet
+        for row in rows {
+            let d = goods[Int(row["good"]?.number ?? -1)]
+            let pid = row["preset"]?.string ?? ""
+            let rule = try #require(diet.preset(pid))
+            let p = diet.profile(of: d, asApproved: true)
+            #expect(rule.passes(p) == (row["eligible"] == .bool(true)), "\(d.name) \(pid)")
+            let k = rule.asks ? DietModel.ask([rule], profile: p, asks: diet.askProfiles(of: d, asApproved: true)) : nil
+            #expect(k.map { d.adaptable[$0].remove } == row["ask"]?.stringList, "\(d.name) \(pid)")
+        }
+    }
+
+    /// The question match fields the oracle accepts are the MatchField cases.
+    @Test func matchFieldsMatchOracle() {
+        let want = Self.cases["matchFields"]?.stringList ?? []
+        #expect(!want.isEmpty)
+        #expect(MatchField.allCases.map(\.rawValue).sorted() == want)
     }
 }
 
@@ -345,6 +393,15 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         }
     }
 
+    /// A question match on a field the engine cannot read fails the load,
+    /// so no option silently scores every dish as a miss.
+    @Test func unknownMatchFieldFailsTheLoad() throws {
+        let good = #"{"in": "course", "values": ["main"], "hit": 1, "miss": 0.1}"#
+        #expect(try JSONDecoder().decode(MatchExpr.self, from: Data(good.utf8)) == .inField(field: .course, values: ["main"], hit: 1, miss: 0.1))
+        let bad = #"{"in": "colour", "values": ["red"], "hit": 1, "miss": 0.1}"#
+        #expect(throws: DecodingError.self) { try JSONDecoder().decode(MatchExpr.self, from: Data(bad.utf8)) }
+    }
+
     /// The bundled resource must be the current merge of `Catalogue/`. If this
     /// fails, run `catalogue-lint --merge` and commit the result.
     @Test func bundledResourceIsCurrent() throws {
@@ -381,19 +438,28 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
     @Test func unknownIngredientFailsEveryPreset() {
         let p = Self.diet.profile(ingredients: ["brown_rice", "unicorn_meat"], mayContain: [], cuisines: ["american"],
                                   removable: [], approved: true)
-        for r in Self.diet.presets { #expect(!r.passes(p, optIn: true), "\(r.id)") }
+        for r in Self.diet.presets { #expect(!r.passes(p), "\(r.id)") }
     }
 
-    @Test func adaptablePassesOnlyDietPresetsWithOptIn() throws {
+    /// adaptable never passes as served; only a rule that asks may show the
+    /// dish, through an entry that leaves the item out.
+    @Test func adaptableFailsAndOnlyAskingRulesAsk() throws {
         let d = Self.diet
         let p = d.profile(ingredients: ["brown_rice", "bacon"], mayContain: [], cuisines: ["american"],
                           removable: ["bacon"], approved: true)
-        let veg = try #require(d.preset("vegetarian"))
-        #expect(!veg.passes(p, optIn: false))
-        #expect(veg.passes(p, optIn: true))
+        let gone = d.profile(ingredients: ["brown_rice"], mayContain: [], cuisines: ["american"],
+                             removable: ["bacon"], approved: true)
         for r in d.presets where r.excludes & (1 << UInt32(d.classBit["pork"]!)) != 0 {
             let def = try #require(d.presetById[r.id])
-            #expect(r.passes(p, optIn: true) == (def.adaptableAllowed && !def.allergy), "\(r.id)")
+            #expect(!r.passes(p), "\(r.id)")
+            #expect(r.asks == (def.adaptableAllowed && !def.allergy), "\(r.id)")
+            #expect(DietModel.ask([r], profile: p, asks: [gone]) == 0, "\(r.id)")
         }
+        #expect(try #require(d.preset("vegetarian")).asks)
+    }
+
+    /// The drink course is a vocabulary course.
+    @Test func drinkCourseIsInTheVocabulary() {
+        #expect(Paths.linter.lint.vocabulary.courses.contains(DietModel.drinkCourse))
     }
 }

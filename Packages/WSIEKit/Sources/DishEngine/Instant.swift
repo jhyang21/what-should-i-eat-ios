@@ -13,7 +13,8 @@ enum Instant {
         return Posterior(logw: logw, candidates: post.indices.filter { logw[$0].isFinite })
     }
 
-    /// Draws the primary from the top `instantTop` of the tempered prior.
+    /// Draws the primary from the top `instantTop` food dishes of the
+    /// tempered prior (a drink is never the instant pick).
     /// Hard rules: none of the last `instantRecentDishes` dishes shown, no
     /// family shown within `instantFamilyHours`. When they leave nothing,
     /// the family rule goes first, then the recent-dish rule.
@@ -21,7 +22,7 @@ enum Instant {
         let core = base.core
         let c = core.config
         let tp = tempered(post, c)
-        let top = tp.ranked().prefix(c.instantTop).map { tp.indices[$0] }
+        let top = tp.ranked().map { tp.indices[$0] }.filter { !core.isDrink[$0] }.prefix(c.instantTop)
         guard !top.isEmpty else { return nil }
         let h = base.prior.history
         var recent: [Int] = []

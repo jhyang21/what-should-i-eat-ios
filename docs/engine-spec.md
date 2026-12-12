@@ -160,7 +160,9 @@ log π(d) = log pop(d) + α·log(avail(d)/5) + log slot(d,t) + w_dow·dow(d) + l
 
 **Stop** (after at least 2 questions) when any holds: p₁ ≥ 0.35 and p₁/p₂ ≥ 1.5 · mass of the diverse top-4 ≥ 0.70 · best score < 0.05 bits/s · 6 questions asked.
 
-**Alternatives:** primary = argmax p. Three more by maximal marginal relevance: argmax λ·p̃(d) − (1−λ)·max_s sim(d,s), λ = 0.7. sim = weighted cosine over `attr` + Jaccard on cuisine, format, protein. None with sim > 0.85 to a chosen dish; none in the primary's family. One slot is a **wildcard**: a cuisine not accepted in 30 days whose match with every answer is ≥ 0.5.
+**Alternatives:** primary = argmax p. Three more by maximal marginal relevance: argmax λ·p̃(d) − (1−λ)·max_s sim(d,s), λ = 0.7. sim = weighted cosine over `attr` + Jaccard on cuisine, format, protein. None with sim > 0.85 to a chosen dish; none in the primary's family. One slot is a **wildcard**: a food dish from a cuisine not accepted in 30 days whose match with every answer is ≥ 0.5.
+
+**Drinks:** the primary is always food. At most one alternative is a drink, and only after the diner answers `meal_or_bite` with `b` ("Just a bite"). The question and option ids sit in `CatalogueIndex.DrinkRule`, not in data: the rule is a product decision, not a catalogue fact. `DrinkRuleTests` fails when the vocabulary loses either id. A posterior with no food left gives "no dishes", never a drink-only result.
 
 **Reason:** contribution cₖ = log P(aₖ|d*) − log Σ p_prev·P(aₖ|·). Cite at most 2 answers with c > 0 and m ≥ 0.6, never two with the same phrase (the next strongest answer takes the slot), plus the strongest context factor (slot, favourite, "not had in a while" = last eaten ≥ 30 days ago). Templates only: "Warm and spicy, and quick enough for a Tuesday lunch." Each alternative gets a contrast line from its largest attribute difference of at least 2 points ("Lighter"); below that it reads "Same feel" ("Same feel, Korean").
 
@@ -178,7 +180,7 @@ Constants set by reasoning, not by the sim. Owner: the engine owner. Each is rev
 
 ## 4. Instant mode
 
-Take the prior; temper to p^(1/T), T = 0.7; keep the top 30; sample with the seed (production seed = hash of day + counter). Hard rules: none of the last 3 dishes shown; no family repeat within 24 hours. Reason from context factors ("Lunchtime, and you liked Thai last week").
+Take the prior over food dishes (a drink is never the instant pick); temper to p^(1/T), T = 0.7; keep the top 30; sample with the seed (production seed = hash of day + counter). Hard rules: none of the last 3 dishes shown; no family repeat within 24 hours. Reason from context factors ("Lunchtime, and you liked Thai last week").
 
 ## 5. Refinement
 
@@ -216,11 +218,11 @@ Safety and quality are two commands with two gate files. Safety decides whether 
 
 Gates live in `safety-gates.json`. With no flags the command reads the exact bundled `catalogue.json` bytes (it prints their FNV-1a hash); `--gates safety-gates.json` applies the gates to them. `--dishes DIR` checks a draft folder instead and `--as-approved` treats its drafts as reviewed (the switch lives in `WSIESim`, which is no library product; `ShippingTests` fails if anything but the two sim commands and their tests depends on it, or if `project.yml` names it); both refuse `--gates`, so a draft run never stands in for the ship gate.
 
-Every form has one exit rule of its own, gate file or not: the command exits 1 when any fault count (`safety.violations`, `safety.filterDisagreements`, `safety.falseNoDishes`, `safety.restoreMismatches`) is above 0 or missing (`Simulator.safetyFaults`).
+Every form has one exit rule of its own, gate file or not: the command exits 1 when any fault count (`safety.violations`, `safety.filterDisagreements`, `safety.falseNoDishes`, `safety.restoreMismatches`, `safety.askMismatches`, `safety.drinkViolations`) is above 0 or missing (`Simulator.safetyFaults`).
 
 CI (linux job) runs the draft sweep on every pull request and every push to main: `wsie-safety --dishes Catalogue/dishes --as-approved`, judged by that exit rule alone, since coverage gates mean nothing on drafts. The bundle run `wsie-safety --gates safety-gates.json` is owed, not wired: it would fail on today's empty bundle. Owner: the engine owner. Condition: the commit that puts the first approved dish in the bundle adds the step. `ShippingTests` fails if the bundle holds an approved dish and `ci.yml` lacks that step, or if `ci.yml` lacks the draft sweep.
 
-The sweep runs every one of the 2¹² preset combinations, each with random custom entries (synonyms and free text), random opt-in and a random history (0–8 events of any kind on any dish, up to 60 days back). Each combination walks a guided session that mixes answers, undo, a mid-session `recommendNow` (checked and refined), and save-and-restore; then an instant pick with every refinement. Every dish shown, at every step, is checked against an oracle (`WSIESim/Oracle.swift`) that shares data types with the filter but no filter code. The allowed set must equal the oracle's set at the start of every session.
+The sweep runs every one of the 2¹² preset combinations, each with random custom entries (synonyms and free text) and a random history (0–8 events of any kind on any dish, up to 60 days back). Each combination walks a guided session that mixes answers, undo, a mid-session `recommendNow` (checked and refined), and save-and-restore; then an instant pick with every refinement. Every dish shown, at every step, is checked against an oracle (`WSIESim/Oracle.swift`) that shares data types with the filter but no filter code. The allowed set must equal the oracle's set at the start of every session.
 
 | Metric | Gate |
 |---|---|
@@ -228,6 +230,8 @@ The sweep runs every one of the 2¹² preset combinations, each with random cust
 | `safety.filterDisagreements`: filter set ≠ oracle set | **exactly 0** |
 | `safety.falseNoDishes`: "no dishes" while the oracle allows some | **exactly 0** |
 | `safety.restoreMismatches`: a restored session's step or actions differ | **exactly 0** |
+| `safety.askMismatches`: a shown dish whose "Ask without" entry differs from the oracle's | **exactly 0** |
+| `safety.drinkViolations`: a drink as primary, two drink alternatives, or one without "Just a bite" | **exactly 0** |
 | `safety.shownChecked`, `coverage.dishes` | ≥ 1 (an empty pass fails) |
 | `coverage.minAllowedPerPreset`, `coverage.minRejectedPerPreset`: each preset alone allows and rejects at least one dish | ≥ 1 |
 | `coverage.statusesMissing`: diet statuses (contains, mayContain, adaptable, crossContact, absent) never seen | 0 |
@@ -235,8 +239,8 @@ The sweep runs every one of the 2¹² preset combinations, each with random cust
 
 The safety tests in `swift test` add three layers the sweep cannot give:
 
-- **Set laws** (`SetLawTests`, oracle-free): with no restrictions every dish passes; a union of restrictions allows the intersection of their sets; order and repeats do not matter; opt-in only adds dishes, and never for allergy presets; drafts pass no preset; raising any class status (absent → crossContact → adaptable → mayContain → contains) never admits a dish.
-- **Fault injection** (`safety-mutants.json`, run by `scripts/safety-mutants.py`): one-line faults in the filter, the diet model, sessions and the vocabulary. Gate: every fault makes a named test fail without crashing the test process; a crash hides which check saw the fault. Engine and sim tests load their fixtures without lint (LintTests lint the same files, and the unlinted load picks dish files by `CatalogueLinter.isDishFile`, the lint's own rule), so a diet-model fault reaches them. The mutant run skips `InvariantTests` and `SimTraceTests` (`skip` in `safety-mutants.json`), and every mutant is caught without them. `InvariantTests` is the slowest suite. `SimTraceTests` pins a trace hash that almost any fault changes, so it would count a mutant as caught without showing which safety check saw it. Their unlinted load still matters in an ordinary `swift test`, where a diet-model fault then fails a named test instead of crashing the run.
+- **Set laws** (`SetLawTests`, oracle-free): with no restrictions every dish passes; a union of restrictions allows a subset of the intersection of their sets, and exactly the intersection when one side has no asking rule (one "Ask without" entry must serve every asking rule at once); a dish that passes only through an entry is shown with that entry; order and repeats do not matter; drafts pass no preset; raising any class status (absent → crossContact → adaptable → mayContain → contains) never admits a dish.
+- **Fault injection** (`safety-mutants.json`, run by `scripts/safety-mutants.py`): one-line faults in the filter, the diet model, "Ask without", the drinks rule, sessions and the vocabulary. Gate: every fault makes a named test fail without crashing the test process; a crash hides which check saw the fault. Engine and sim tests load their fixtures without lint (LintTests lint the same files, and the unlinted load keeps, through `CatalogueLinter.isDishFile`, the folder files the lint lists less the ones it reads as reports), so a diet-model fault reaches them. Only a test that states a safety rule may catch a mutant, so the run skips every test that fails that bar, and every mutant is caught without them. `skip` and `skipForData` in `safety-mutants.json` list them, and `skipReasons` gives each one's reason (the script refuses a skip without one): `SimTraceTests` and `GoldenTraceTests` pin a trace hash that almost any change moves, so they would count a mutant caught that no safety test saw; `InvariantTests` checks quality rules that hold by construction, none of them a safety rule; `bundledResourceIsCurrent` (data mutants only) fails on any data edit without judging it. Speed is a side benefit, not the reason. The skipped suites' unlinted load still matters in an ordinary `swift test`, where a diet-model fault then fails a named test instead of crashing the run.
 - **Spec truth table**: a table written from this spec, not from the code. Wired in when it arrives.
 
 ### Quality — `swift run wsie-sim --seed 42`
@@ -270,7 +274,7 @@ Every gate file entry needs a `min` or `max`; a provisional entry also needs `ow
 7. **Instant mode.**
 8. **Learning.** *Reset equals cold start; decay works; one rejection does not sink a cuisine.*
 9. **Safety and quality gates** (section 7).
-10. **Full catalogue** (drafted in parallel from stage 1) + coverage tests.
+10. **Full catalogue** (drafted in parallel from stage 1) + the coverage checks, which `Catalogue/tools/dish_check.py` owns.
 11. **P1 parser stub.**
 
 ## 9. Public API (what the app calls)
@@ -288,7 +292,7 @@ public struct Session {                       // value type; every step returns 
     public func recommendNow() -> Session     // instant mode, or "skip the rest"
 }
 public struct Recommendation {
-    public let primary: DishPick              // dish, reason, searchTerms (with diet qualifier)
+    public let primary: DishPick              // dish, reason, searchTerms (with diet qualifier), ask ("Ask without" entry or nil)
     public let alternatives: [DishPick]       // contrast line each; one flagged wildcard
     public let disclosures: [String]          // one per distinct active-restriction disclosure, preset order
     public let notices: [String]              // restriction notices for the primary dish, then unmapped custom exclusions

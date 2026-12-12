@@ -7,7 +7,7 @@ import Testing
 /// Windows and Linux and matched; CI on Linux checks it on every push. If an
 /// intended engine change moves it, rerun on both platforms and update it.
 @Suite struct GoldenTraceTests {
-    static let expected = "0e7139ab8322ac98"
+    static let expected = "2be7140000de3520"
 
     @Test func traceMatchesThePinnedHash() {
         let engine = Engine(catalogue: Fixture.catalogue)

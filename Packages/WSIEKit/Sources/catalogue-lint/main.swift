@@ -4,22 +4,22 @@ import Foundation
 // catalogue-lint: checks dish files against the vocabulary (spec section 1)
 // and, with --merge, writes the one catalogue.json resource.
 //
-//   catalogue-lint [--catalogue DIR] [--ship] [--coverage] [paths...]
+//   catalogue-lint [--catalogue DIR] [--ship] [paths...]
 //   catalogue-lint [--catalogue DIR] --merge [OUT]
 //
 // DIR defaults to ./Catalogue; paths default to DIR/dishes. --merge writes
 // nothing if any dish fails the lint, and ships approved dishes only. OUT
-// defaults to Sources/DishCatalogue/Resources/catalogue.json.
+// defaults to Sources/DishCatalogue/Resources/catalogue.json. Coverage is the
+// checker's alone: `tools/dish_check.py --coverage`.
 
 let usage = """
-    usage: catalogue-lint [--catalogue DIR] [--ship] [--coverage] [paths...]
+    usage: catalogue-lint [--catalogue DIR] [--ship] [paths...]
            catalogue-lint [--catalogue DIR] --merge [OUT]
     """
 
 let args = Array(CommandLine.arguments.dropFirst())
 var catalogueDir = "Catalogue"
 var ship = false
-var coverage = false
 var merge: String?
 var paths: [String] = []
 
@@ -32,7 +32,6 @@ while i < args.count {
         guard i < args.count else { print(usage); exit(2) }
         catalogueDir = args[i]
     case "--ship": ship = true
-    case "--coverage": coverage = true
     case "--merge":
         merge = "Sources/DishCatalogue/Resources/catalogue.json"
         if i + 1 < args.count, !args[i + 1].hasPrefix("--") {
@@ -85,13 +84,5 @@ if let out = merge {
     }
 }
 
-var fails = 0
-if coverage && errors > 0 {
-    print("coverage: skipped until the errors above are fixed")
-} else if coverage {
-    let dec = JSONDecoder()
-    let dishes = report.dishes.compactMap { try? dec.decode(Dish.self, from: Data($0.value.serialized().utf8)) }
-    fails = linter.coverage(dishes) { print($0) }
-}
 print("\(report.dishes.count) dishes, \(errors) errors")
-exit(errors > 0 || fails > 0 ? 1 : 0)
+exit(errors > 0 ? 1 : 0)

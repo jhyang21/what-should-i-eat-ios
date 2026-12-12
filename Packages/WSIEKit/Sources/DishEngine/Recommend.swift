@@ -32,9 +32,9 @@ public struct DishPick: Sendable, Hashable {
     public let contrast: String?
     public let isWildcard: Bool
     public let search: SearchQuery
-    /// Items to ask the kitchen to leave out, when the dish passes a diet
-    /// only because they can be held.
-    public let adaptations: [String]
+    /// The "Ask without" entry, when the dish passes a diet only once its
+    /// items are left out (spec section 1).
+    public let ask: Dish.Adaptation?
     /// Restriction notices for this dish.
     public let notices: [String]
     public let probability: Double
@@ -61,7 +61,8 @@ public struct NoDishes: Sendable, Hashable {
 enum Recommender {
     /// Maximal marginal relevance: argmax λ·p̃(d) − (1−λ)·max_s sim(d, s).
     /// `allowed` filters candidate positions; the primary is position `first`.
-    static func diverse(_ post: Posterior, first: Int, count: Int, core: CatalogueIndex,
+    /// At most `drinks` of the picks are drinks.
+    static func diverse(_ post: Posterior, first: Int, count: Int, drinks: Int, core: CatalogueIndex,
                         allowed: (Int) -> Bool) -> [Int] {
         let c = core.config
         let primary = post.indices[first]
@@ -72,16 +73,19 @@ enum Recommender {
         var maxSim = Array(repeating: 0.0, count: post.indices.count)
         for (k, i) in post.indices.enumerated() { maxSim[k] = core.similarity(i, primary) }
         var used = Set([first])
+        var drinksLeft = drinks
         while chosen.count < count + 1 {
             var best: (k: Int, v: Double)?
             for (k, i) in post.indices.enumerated() where !used.contains(k) {
                 if core.dishes[i].family == family || maxSim[k] > c.maxAltSimilarity || !allowed(k) { continue }
+                if core.isDrink[i] && drinksLeft == 0 { continue }
                 let v = c.mmrLambda * (pmax > 0 ? post.p[k] / pmax : 0) - (1 - c.mmrLambda) * maxSim[k]
                 if best == nil || v > best!.v { best = (k, v) }
             }
             guard let b = best else { break }
             used.insert(b.k)
             let i = post.indices[b.k]
+            if core.isDrink[i] { drinksLeft -= 1 }
             chosen.append(i)
             for (k, j) in post.indices.enumerated() { maxSim[k] = Swift.max(maxSim[k], core.similarity(j, i)) }
         }
@@ -89,9 +93,9 @@ enum Recommender {
     }
 
     /// Posterior mass of the primary and its diverse alternatives.
-    static func diverseMass(_ post: Posterior, core: CatalogueIndex) -> Double {
-        guard let first = post.ranked().first else { return 0 }
-        let alts = diverse(post, first: first, count: core.config.alternatives, core: core) { _ in true }
+    static func diverseMass(_ post: Posterior, drinks: Int, core: CatalogueIndex) -> Double {
+        guard let first = post.ranked().first(where: { !core.isDrink[post.indices[$0]] }) else { return 0 }
+        let alts = diverse(post, first: first, count: core.config.alternatives, drinks: drinks, core: core) { _ in true }
         var m = post.p[first]
         for i in alts { m += post.p[post.indices.firstIndex(of: i)!] }
         return m
@@ -107,19 +111,23 @@ enum Recommender {
         let allowed: (Int) -> Bool
         /// Overrides the primary's reason (refinements).
         let primaryReason: String?
-        /// Forces the primary (instant mode samples it).
+        /// Forces the primary (instant mode samples it); never a drink.
         let primaryPosition: Int?
     }
 
+    /// The primary is always food; one drink alternative may show after
+    /// the `DrinkRule` answer (spec section 3, "Drinks"). Nil when no food
+    /// is left.
     static func build(_ input: Input) -> Recommendation? {
         let post = input.post
         let s = input.base
         let core = s.core
         let c = core.config
-        let ranked = post.ranked().filter(input.allowed)
-        guard let first = input.primaryPosition ?? ranked.first else { return nil }
+        let food = post.ranked().filter { input.allowed($0) && !core.isDrink[post.indices[$0]] }
+        guard let first = input.primaryPosition ?? food.first else { return nil }
         let primary = post.indices[first]
-        var alts = diverse(post, first: first, count: c.alternatives, core: core, allowed: input.allowed)
+        var alts = diverse(post, first: first, count: c.alternatives, drinks: core.drinkSlots(input.answers),
+                           core: core, allowed: input.allowed)
         var wildcard: Int?
         if !alts.isEmpty, let w = wildcardPick(input, primary: primary, keep: Array(alts.dropLast())) {
             wildcard = w
@@ -133,8 +141,8 @@ enum Recommender {
                               notices: notices, mode: input.mode)
     }
 
-    /// A dish from a cuisine not taken in `wildcardDays`, matching every
-    /// answer at ≥ `wildcardMinMatch`, diverse from the picks so far.
+    /// A food dish from a cuisine not taken in `wildcardDays`, matching
+    /// every answer at ≥ `wildcardMinMatch`, diverse from the picks so far.
     static func wildcardPick(_ input: Input, primary: Int, keep: [Int]) -> Int? {
         let s = input.base
         let core = s.core
@@ -144,7 +152,7 @@ enum Recommender {
         var best: (i: Int, p: Double)?
         for (k, i) in input.post.indices.enumerated() where input.allowed(k) && !chosen.contains(i) {
             let d = core.dishes[i]
-            if d.family == family { continue }
+            if d.family == family || core.isDrink[i] { continue }
             if chosen.contains(where: { core.similarity($0, i) > c.maxAltSimilarity }) { continue }
             if chosen.contains(where: { core.dishes[$0].cuisines.first == d.cuisines.first }) { continue }
             let recent = d.cuisines.contains { (s.prior.history.cuisineTakenDays[$0] ?? .infinity) < c.wildcardDays }
@@ -169,7 +177,7 @@ enum Recommender {
             contrast: contrastTo.map { contrast(i, to: $0, core: core) },
             isWildcard: wildcard,
             search: SearchQuery(core.dishes[i].search, qualifiers: s.filter.qualifiers),
-            adaptations: s.filter.adaptations(i, core),
+            ask: s.filter.ask(i, core),
             notices: s.filter.notices(i, core),
             probability: k.map { input.post.p[$0] } ?? 0,
             citations: cites)

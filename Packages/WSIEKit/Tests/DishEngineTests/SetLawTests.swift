@@ -18,31 +18,67 @@ import Testing
     }
 
     /// Seeded random settings: a few presets and custom entries.
-    static func randomSettings(_ rng: inout SplitMix64, optIn: Bool? = nil) -> RestrictionSettings {
+    static func randomSettings(_ rng: inout SplitMix64) -> RestrictionSettings {
         var p: [String] = []
         var c: [String] = []
         for _ in 0..<rng.nextInt(below: 4) { p.append(presets[rng.nextInt(below: presets.count)]) }
         for _ in 0..<rng.nextInt(below: 3) { c.append(customs[rng.nextInt(below: customs.count)]) }
-        return RestrictionSettings(presets: p, custom: c, adaptableOptIn: optIn ?? (rng.nextDouble() < 0.5))
+        return RestrictionSettings(presets: p, custom: c)
     }
 
     static let trials = 300
 
     @Test func noRestrictionsAllowsEveryDish() {
         #expect(Self.allowed(.init()).count == Self.idx.dishes.count)
-        #expect(Self.allowed(.init(adaptableOptIn: true)).count == Self.idx.dishes.count)
     }
 
-    /// allowed(A ∪ B) = allowed(A) ∩ allowed(B): every rule is a filter of
-    /// its own, so rules neither cancel nor create one another.
+    /// allowed(A ∪ B) ⊆ allowed(A) ∩ allowed(B): rules never create one
+    /// another. Equality holds when one side has no asking rule; when both
+    /// ask, the union needs one entry that serves both, so it may be smaller.
     @Test func unionIsIntersection() {
         var rng = SplitMix64(seed: 1)
+        var strictPairs = 0
         for _ in 0..<Self.trials {
-            let optIn = rng.nextDouble() < 0.5
-            let a = Self.randomSettings(&rng, optIn: optIn)
-            let b = Self.randomSettings(&rng, optIn: optIn)
-            let both = RestrictionSettings(presets: a.presets + b.presets, custom: a.custom + b.custom, adaptableOptIn: optIn)
-            #expect(Self.allowed(both) == Self.allowed(a).intersection(Self.allowed(b)), "\(a) + \(b)")
+            let a = Self.randomSettings(&rng)
+            let b = Self.randomSettings(&rng)
+            let both = RestrictionSettings(presets: a.presets + b.presets, custom: a.custom + b.custom)
+            let meet = Self.allowed(a).intersection(Self.allowed(b))
+            if HardFilter(a, core: Self.idx).askRules.isEmpty || HardFilter(b, core: Self.idx).askRules.isEmpty {
+                strictPairs += 1
+                #expect(Self.allowed(both) == meet, "\(a) + \(b)")
+            } else {
+                #expect(Self.allowed(both).isSubset(of: meet), "\(a) + \(b)")
+            }
+        }
+        #expect(strictPairs > Self.trials / 2)
+    }
+
+    /// A dish shows as served, or through the one entry the filter names:
+    /// with no ask, every rule passes as served; with one, the dish fails
+    /// an asking rule as served, and without the entry's items it passes
+    /// every asking rule. Allergy and other strict rules never ask.
+    @Test func asksOnlyAdmitThroughTheirEntry() {
+        var rng = SplitMix64(seed: 3)
+        var asked = 0
+        for _ in 0..<Self.trials {
+            let r = Self.randomSettings(&rng)
+            let f = HardFilter(r, core: Self.idx)
+            #expect(f.askRules.allSatisfy(\.asks) && !f.strictRules.contains(where: \.asks))
+            for i in Self.idx.dishes.indices where f.allows(i, Self.idx) {
+                let p = Self.idx.profiles[i]
+                #expect(f.strictRules.allSatisfy { $0.passes(p) }, "\(i) \(r)")
+                if let k = f.askIndex(i, Self.idx) {
+                    asked += 1
+                    #expect(!f.askRules.allSatisfy { $0.passes(p) }, "\(i) \(r)")
+                    #expect(f.askRules.allSatisfy { $0.passes(Self.idx.askProfiles[i][k]) }, "\(i) \(r)")
+                } else {
+                    #expect(f.askRules.allSatisfy { $0.passes(p) }, "\(i) \(r)")
+                }
+            }
+        }
+        #expect(asked > 0)
+        for r in Fixture.catalogue.vocabulary.restrictions where r.allergy {
+            #expect(HardFilter(.init(presets: [r.id]), core: Self.idx).askRules.isEmpty, "\(r.id)")
         }
     }
 
@@ -51,23 +87,8 @@ import Testing
         var rng = SplitMix64(seed: 2)
         for _ in 0..<Self.trials {
             let a = Self.randomSettings(&rng)
-            let turned = RestrictionSettings(presets: (a.presets + a.presets).reversed(), custom: (a.custom + a.custom).reversed(),
-                                             adaptableOptIn: a.adaptableOptIn)
+            let turned = RestrictionSettings(presets: (a.presets + a.presets).reversed(), custom: (a.custom + a.custom).reversed())
             #expect(Self.allowed(turned) == Self.allowed(a), "\(a)")
-        }
-    }
-
-    /// Opting in to "ask to leave out" only ever adds dishes, and never
-    /// changes what allergy presets allow.
-    @Test func optInOnlyAdds() {
-        var rng = SplitMix64(seed: 3)
-        for _ in 0..<Self.trials {
-            let off = Self.randomSettings(&rng, optIn: false)
-            let on = RestrictionSettings(presets: off.presets, custom: off.custom, adaptableOptIn: true)
-            #expect(Self.allowed(off).isSubset(of: Self.allowed(on)), "\(off)")
-        }
-        for r in Fixture.catalogue.vocabulary.restrictions where r.allergy {
-            #expect(Self.allowed(.init(presets: [r.id])) == Self.allowed(.init(presets: [r.id], adaptableOptIn: true)), "\(r.id)")
         }
     }
 
@@ -77,7 +98,7 @@ import Testing
         let drafts = Set(Self.idx.dishes.indices.filter { Self.idx.dishes[$0].review.status != "approved" })
         #expect(!drafts.isEmpty)
         for r in Fixture.catalogue.vocabulary.restrictions where !r.excludes.isEmpty || !r.excludesTogether.isEmpty {
-            #expect(Self.allowed(.init(presets: [r.id], adaptableOptIn: true)).isDisjoint(with: drafts), "\(r.id)")
+            #expect(Self.allowed(.init(presets: [r.id])).isDisjoint(with: drafts), "\(r.id)")
         }
     }
 
@@ -103,9 +124,9 @@ import Testing
             if d.ingredients.contains(ing) { continue }
             // Each step keeps the one before and raises it.
             let tag = "\(d.id)-\(c)-\(ladders.count)"
-            let cross = (d.crossContact ?? []) + [c]
+            let cross = d.crossContact + [c]
             let more = d.ingredients + [ing]
-            let held = d.adaptable + [.init(remove: ing, note: "Hold it")]
+            let held = d.adaptable + [.hold(ing, "Hold it")]
             ladders.append([
                 d.with(id: tag + "-0"),
                 d.with(id: tag + "-1", crossContact: cross),
@@ -118,7 +139,7 @@ import Testing
         let idx = CatalogueIndex(Fixture.catalogue(ladders.flatMap { $0 }), config: .default)
         let pos = Dictionary(uniqueKeysWithValues: idx.dishes.enumerated().map { ($1.id, $0) })
         var settings: [RestrictionSettings] = []
-        for p in Self.presets { settings += [.init(presets: [p]), .init(presets: [p], adaptableOptIn: true)] }
+        for p in Self.presets { settings.append(.init(presets: [p])) }
         for _ in 0..<40 { settings.append(Self.randomSettings(&rng)) }
         for r in settings {
             let ok = Self.allowed(r, idx)

@@ -14,7 +14,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
     for p in presets where rng.nextDouble() < 0.12 { chosen.append(p) }
     let customs = ["coriander", "peanut allergy", "mushroom", "no pork", "kosher", ""]
     let custom = rng.nextDouble() < 0.3 ? [customs[rng.nextInt(below: customs.count)]] : []
-    return RestrictionSettings(presets: chosen, custom: custom, adaptableOptIn: rng.nextDouble() < 0.5)
+    return RestrictionSettings(presets: chosen, custom: custom)
 }
 
 @Suite struct RecommendTests {

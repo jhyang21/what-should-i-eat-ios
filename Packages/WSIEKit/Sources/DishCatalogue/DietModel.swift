@@ -11,17 +11,17 @@ public enum ClassStatus: String, Sendable, Hashable, Codable {
 public struct DietProfile: Sendable, Hashable, Codable {
     /// Classes of ingredients the kitchen cannot hold.
     public let contains: UInt32
-    /// Authored `mayContain`, the cuisine defaults, the own `mayContain` of
-    /// ingredients the kitchen cannot hold, and the classes and own
-    /// `mayContain` of `sometimes` ingredients.
+    /// Authored `mayContain`, the cuisine defaults (none for a drink), the
+    /// own `mayContain` of ingredients the kitchen cannot hold, and the
+    /// classes and own `mayContain` of `sometimes` ingredients it cannot hold.
     public let may: UInt32
-    /// Classes that removable (`adaptable`) ingredients bring, their own
-    /// `mayContain` included.
+    /// Classes that removable (`adaptable`) items bring, listed or
+    /// `sometimes`, their own `mayContain` included.
     public let adapt: UInt32
     /// Authored `crossContact`, less any class in `contains` or `may`. A
     /// class in `adapt` stays here too: its status is still adaptable, but
-    /// once the ingredient is left out the shared equipment remains, so a
-    /// restriction that passes it through the opt-in also shows its notice.
+    /// once the item is left out the shared equipment remains, so the
+    /// profile without it still carries the class as crossContact.
     public let cross: UInt32
     /// Absent is only trusted when an allergen reviewer approved the dish.
     public let approved: Bool
@@ -35,15 +35,14 @@ public struct DietProfile: Sendable, Hashable, Codable {
         return approved ? .absent : .unknown
     }
 
-    /// Bits whose status passes: absent, plus adaptable and crossContact
-    /// when allowed. An adaptable class passes only through `adaptableOK`,
-    /// even when it is also in `cross`. Every rule that allows adaptable also
-    /// allows crossContact, so re-judging that class as crossContact after
-    /// removal never changes the result.
-    func okMask(adaptableOK: Bool, crossOK: Bool) -> UInt32 {
-        let present = contains | may | adapt | cross
+    /// Every class whose status is not absent.
+    public var present: UInt32 { contains | may | adapt | cross }
+
+    /// Bits whose status passes: absent, plus crossContact when allowed.
+    /// adaptable never passes; a dish passes an asking rule only through the
+    /// profile with one entry's items left out (`DietModel.askProfiles`).
+    func okMask(crossOK: Bool) -> UInt32 {
         var ok: UInt32 = approved ? ~present : 0
-        if adaptableOK { ok |= adapt & ~contains & ~may }
         if crossOK { ok |= cross & ~adapt }
         return ok
     }
@@ -56,8 +55,10 @@ public struct CompiledRule: Sendable, Hashable {
     public let excludes: UInt32
     public let togetherA: [UInt32]
     public let togetherB: [UInt32]
-    /// `adaptableAllowed && !allergy`.
-    public let adaptablePasses: Bool
+    /// `adaptableAllowed && !allergy`: a dish that fails may still show
+    /// with an "Ask without" entry (spec section 1). The `!allergy` guard
+    /// keeps an allergy from ever asking, whatever the data says.
+    public let asks: Bool
     /// `!allergy`: `crossContact` counts as absent, in pairs too, and the
     /// app shows `crossContactNotice`.
     public let crossPasses: Bool
@@ -65,8 +66,9 @@ public struct CompiledRule: Sendable, Hashable {
     /// Every class the rule names, alone or in a pair.
     public var classMask: UInt32 { zip(togetherA, togetherB).reduce(excludes) { $0 | $1.0 | $1.1 } }
 
-    public func passes(_ p: DietProfile, optIn: Bool) -> Bool {
-        let ok = p.okMask(adaptableOK: optIn && adaptablePasses, crossOK: crossPasses)
+    /// Strict: the dish as served, with no ask.
+    public func passes(_ p: DietProfile) -> Bool {
+        let ok = p.okMask(crossOK: crossPasses)
         if excludes & ~ok != 0 { return false }
         for i in togetherA.indices where togetherA[i] & ok == 0 && togetherB[i] & ok == 0 {
             return false
@@ -132,7 +134,7 @@ public struct DietModel: Sendable {
                 id: r.id, excludes: mask(r.excludes),
                 togetherA: r.excludesTogether.map { mask(Array($0.prefix(1))) },
                 togetherB: r.excludesTogether.map { mask(Array($0.dropFirst().prefix(1))) },
-                adaptablePasses: r.adaptableAllowed && !r.allergy,
+                asks: r.adaptableAllowed && !r.allergy,
                 crossPasses: !r.allergy)
         }
         var byId: [String: Restriction] = [:]
@@ -155,19 +157,24 @@ public struct DietModel: Sendable {
 
     /// A rule that excludes classes with allergy rules (custom entries).
     public func allergyRule(id: String, classes: [String]) -> CompiledRule {
-        CompiledRule(id: id, excludes: mask(classes), togetherA: [], togetherB: [], adaptablePasses: false, crossPasses: false)
+        CompiledRule(id: id, excludes: mask(classes), togetherA: [], togetherB: [], asks: false, crossPasses: false)
     }
 
     public func preset(_ id: String) -> CompiledRule? {
         presets.first(where: { $0.id == id })
     }
 
+    /// The course whose dishes take no cuisine defaults (`dish_check.py`
+    /// `cuisine_defaults`). DietModelTests fail when `enums.json` lacks it.
+    public static let drinkCourse = "drink"
+
     /// Derives the profile. With `strict`, an ingredient id missing from the
     /// vocabulary makes every class unknown, so the dish fails every
     /// restriction. The lint passes `strict: false` to match the oracle,
     /// which reports the unknown id instead. Every mask is taken with the
     /// `classImplies` closure; the lint passes `closeImplied: false` to find
-    /// data that leaves an implied class out (`implied-class`).
+    /// data that leaves an implied class out (`implied-class`). `cuisines`
+    /// are those whose defaults apply: none for a drink.
     public func profile(ingredients: [String], mayContain: [String], crossContact: [String] = [],
                         sometimes: [String] = [], cuisines: [String], removable: Set<String>, approved: Bool,
                         strict: Bool = true, closeImplied: Bool = true) -> DietProfile {
@@ -175,20 +182,21 @@ public struct DietModel: Sendable {
         var adapt: UInt32 = 0
         var may = mask(mayContain)
         var known = true
-        for i in ingredients {
-            guard let m = ingredientMask[i] else { known = false; continue }
-            let im = ingredientMay[i] ?? 0
-            if removable.contains(i) {
-                adapt |= m | im
-            } else {
-                contains |= m
-                may |= im
+        // A listed item the kitchen cannot hold is contained; a `sometimes`
+        // one is mayContain. Either kind may be marked removable.
+        for (items, listed) in [(ingredients, true), (sometimes, false)] {
+            for i in items {
+                guard let m = ingredientMask[i] else { known = false; continue }
+                let im = ingredientMay[i] ?? 0
+                if removable.contains(i) {
+                    adapt |= m | im
+                } else if listed {
+                    contains |= m
+                    may |= im
+                } else {
+                    may |= m | im
+                }
             }
-        }
-        // Some kitchens add these; a kitchen cannot be asked to hold them.
-        for i in sometimes {
-            guard let m = ingredientMask[i] else { known = false; continue }
-            may |= m | (ingredientMay[i] ?? 0)
         }
         for c in cuisines { may |= cuisineMay[c] ?? 0 }
         var cross = mask(crossContact)
@@ -203,8 +211,29 @@ public struct DietModel: Sendable {
     }
 
     public func profile(of d: Dish, asApproved: Bool? = nil) -> DietProfile {
-        profile(ingredients: d.ingredients, mayContain: d.mayContain, crossContact: d.crossContact ?? [],
-                sometimes: d.sometimes ?? [], cuisines: d.cuisines, removable: Set(d.adaptable.map(\.remove)),
-                approved: asApproved ?? d.isApproved)
+        profile(of: d, leavingOut: [], asApproved: asApproved)
+    }
+
+    /// One profile per `adaptable` entry, in record order: the dish with
+    /// that entry's items taken out of `ingredients` and `sometimes`. Every
+    /// other entry's items stay removable, so their classes still fail.
+    public func askProfiles(of d: Dish, asApproved: Bool? = nil) -> [DietProfile] {
+        d.adaptable.map { profile(of: d, leavingOut: Set($0.remove), asApproved: asApproved) }
+    }
+
+    func profile(of d: Dish, leavingOut gone: Set<String>, asApproved: Bool?) -> DietProfile {
+        profile(ingredients: d.ingredients.filter { !gone.contains($0) }, mayContain: d.mayContain,
+                crossContact: d.crossContact, sometimes: (d.sometimes ?? []).filter { !gone.contains($0) },
+                cuisines: d.course == Self.drinkCourse ? [] : d.cuisines,
+                removable: Set(d.adaptable.flatMap(\.remove)), approved: asApproved ?? d.isApproved)
+    }
+
+    /// The first `adaptable` entry whose items, left out, make the dish pass
+    /// every rule in `rules` (spec section 1, "Ask without"); nil when the
+    /// dish passes as it is or no entry works. `asks` are the dish's
+    /// `askProfiles`.
+    public static func ask(_ rules: [CompiledRule], profile p: DietProfile, asks: [DietProfile]) -> Int? {
+        if rules.allSatisfy({ $0.passes(p) }) { return nil }
+        return asks.firstIndex { a in rules.allSatisfy { $0.passes(a) } }
     }
 }

@@ -3,10 +3,11 @@ import DishCatalogue
 import Foundation
 
 /// The restriction sweep (spec section 7, safety). For every preset
-/// combination it draws custom entries, the adaptable opt-in and a feedback
-/// history, then drives sessions down every public path: guided answers
-/// with undo, "skip the rest" part way, save and restore, every refinement,
-/// and instant mode. Each dish shown is checked against the oracle.
+/// combination it draws custom entries and a feedback history, then drives
+/// sessions down every public path: guided answers with undo, "skip the
+/// rest" part way, save and restore, every refinement, and instant mode.
+/// Each dish shown is checked against the oracle, its "Ask without" entry
+/// too, and every recommendation against the drink rule.
 ///
 /// The coverage metrics make an empty or one-sided catalogue fail: every
 /// dish is swept, every preset both passes and fails some dish, and every
@@ -21,7 +22,8 @@ extension Simulator {
     /// Unlike a gate file they need no coverage, so they also judge a draft
     /// sweep.
     static let faultMetrics = ["safety.violations", "safety.filterDisagreements",
-                               "safety.falseNoDishes", "safety.restoreMismatches"]
+                               "safety.falseNoDishes", "safety.restoreMismatches", "safety.askMismatches",
+                               "safety.drinkViolations"]
 
     /// The fault counts above 0 or missing; any entry fails the run.
     public static func safetyFaults(_ metrics: [String: Double]) -> [String] {
@@ -61,7 +63,7 @@ extension Simulator {
             let chosen = presets.indices.filter { combo & (1 << $0) != 0 }.map { presets[$0] }
             var custom: [String] = []
             while rng.nextDouble() < 0.45 && custom.count < 3 { custom.append(customs[rng.nextInt(below: customs.count)]) }
-            let r = RestrictionSettings(presets: chosen, custom: custom, adaptableOptIn: rng.nextDouble() < 0.5)
+            let r = RestrictionSettings(presets: chosen, custom: custom)
             var ctx = randomContext(&rng, restrictions: r)
             // History may name any dish, restricted ones too.
             let events = ids.isEmpty ? 0 : rng.nextInt(below: 9)
@@ -73,6 +75,8 @@ extension Simulator {
             let oracleSet = Set(ids.filter { oracle.allows($0, r) })
             // The engine's allowed set is the support of its prior.
             if Set(engine.priorView(context: ctx).probability.keys) != oracleSet { disagree += 1 }
+            // A drink is never the primary, so only allowed food rules out "no dishes".
+            let anyFood = oracleSet.contains { byId[$0]!.course != "drink" }
 
             // Guided with a random answerer that sometimes undoes, peeks with
             // "skip the rest", or saves and restores before answering.
@@ -95,13 +99,13 @@ extension Simulator {
                 s = s.answering(q.answer(q.options[rng.nextInt(below: q.options.count)].id))
             }
             if case .ask = s.nextStep { s = s.recommendNow() }
-            if case .noDishes = s.nextStep, !oracleSet.isEmpty { falseEmpty += 1 }
+            if case .noDishes = s.nextStep, anyFood { falseEmpty += 1 }
             checkShown(s, r, &t)
             refineAll(restored(s, &restoreMismatches), r, &t)
 
             // Instant, then every refinement, then a restored "not this".
             let inst = engine.startSession(context: ctx).recommendNow()
-            if case .noDishes = inst.nextStep, !oracleSet.isEmpty { falseEmpty += 1 }
+            if case .noDishes = inst.nextStep, anyFood { falseEmpty += 1 }
             checkShown(inst, r, &t)
             refineAll(inst, r, &t)
             if case let .refined(n) = inst.refining(.notThis) { checkShown(restored(n, &restoreMismatches), r, &t) }
@@ -133,6 +137,8 @@ extension Simulator {
         metrics["safety.falseNoDishes"] = Double(falseEmpty)
         metrics["safety.filterDisagreements"] = Double(disagree)
         metrics["safety.restoreMismatches"] = Double(restoreMismatches)
+        metrics["safety.askMismatches"] = Double(t.askMismatches)
+        metrics["safety.drinkViolations"] = Double(t.drinkViolations)
         metrics["coverage.dishes"] = Double(ids.count)
         metrics["coverage.combosSkipped"] = Double((1 << presets.count) - combos)
         metrics["coverage.minAllowedPerPreset"] = Double(minAllowed)

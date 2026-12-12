@@ -49,14 +49,26 @@ enum LintWords {
     static let keys: Set<String> = ["id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures",
                                     "proteins", "seasons", "popularity", "availability", "ingredients", "mayContain",
                                     "crossContact", "adaptable", "absentChecked", "claims", "search", "imageKey", "blurb", "review",
-                                    "sometimes", "crossContactChecked"]
-    static let optional: Set<String> = ["seasons", "sometimes", "crossContactChecked"]
+                                    "sometimes", "crossContactChecked", "equipment", "alcoholic"]
+    /// `alcoholic` sits on drinks only (rule `drink`).
+    static let optional: Set<String> = ["seasons", "sometimes", "crossContactChecked", "alcoholic"]
     /// Recipe variation in these classes names the ingredient in
     /// `sometimes`, never a bare `mayContain` class.
     static let namedOnly: Set<String> = ["meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal",
                                          "nonkosher_fish", "nonkosher_meat"]
+    /// Proteins a no-meat or no-fish filter turns on (`dish_check.py` FLESH).
+    static let flesh: Set<String> = Set(proteinClass.filter { namedOnly.contains($0.value) }.map(\.key))
     static let reviewKeys = ["status", "commit", "fingerprint", "allergenReview", "panel"]
     static let slotMin = 0.5
+    // Vocabulary ids the rules name, as dish_check.py names them. The
+    // vocabulary marks none of these roles, so they stay here;
+    // LintTests.hardCodedIdsAreInTheVocabulary fails when one goes missing.
+    static let drinkFormat = "drink"
+    static let soupFormats: Set<String> = ["soup", "noodle_soup"]
+    static let frozenCourses: Set<String> = ["dessert", DietModel.drinkCourse]
+    /// The class every animal food carries; on its own it names no food.
+    static let animalProduct = "animal_product"
+    static let noProtein = "none"
 }
 
 /// `catalogue-lint`: spec section 1 checks 1 to 10, rule for rule with the
@@ -75,6 +87,14 @@ public struct CatalogueLinter: Sendable {
     let patterns: [String: TextMatch.Pattern]
     /// Base ingredients by id, for the composite check.
     let baseIds: [String]
+    /// Dish id → the ingredient records that are that dish served on
+    /// another plate (`Ingredient.dish`), sorted by id.
+    let sideOf: [String: [String]]
+    let askById: [String: AskKind]
+    /// The asks that may remove a base ingredient, for the message.
+    let baseAsks: String
+    /// Normalized name → the dish it means.
+    let otherDishNames: [String: String]
 
     func pattern(_ w: String) -> TextMatch.Pattern { patterns[w] ?? TextMatch.Pattern(w) }
 
@@ -97,12 +117,25 @@ public struct CatalogueLinter: Sendable {
         for s in lint.sentinels { words += [s.word] + s.exceptions }
         for r in lint.hiddenRules { words += (r.match.nameKeywords ?? []) + (r.match.exceptions ?? []) }
         for q in lint.equipmentRules { words += (q.nameKeywords ?? []) + (q.exceptions ?? []) }
+        for r in lint.counterChoice.rules { words += r.match.nameKeywords + (r.match.exceptions ?? []) }
+        for k in lint.counterChoice.baseWords.keys.sorted() { words += lint.counterChoice.baseWords[k] ?? [] }
         baseIds = v.ingredients.filter(\.base).map(\.id).sorted()
         for i in baseIds { words += Self.compositeWords(ib[i]!) }
         var pats: [String: TextMatch.Pattern] = [:]
         for w in words { pats[w] = TextMatch.Pattern(w) }
         patterns = pats
         adaptClasses = Set(v.restrictions.filter { $0.adaptableAllowed && !$0.allergy }.flatMap(\.excludes))
+        var sides: [String: [String]] = [:]
+        for i in v.ingredients.sorted(by: { $0.id < $1.id }) { if let t = i.dish { sides[t.id, default: []].append(i.id) } }
+        sideOf = sides
+        var asks: [String: AskKind] = [:]
+        for a in lint.asks { asks[a.id] = a }
+        askById = asks
+        let base = lint.asks.filter(\.allowsBase).map(\.id).joined(separator: " or ")
+        baseAsks = base.isEmpty ? "no ask" : base
+        var other: [String: String] = [:]
+        for x in lint.otherDishNames { other[x.name] = x.means }
+        otherDishNames = other
     }
 
     /// The words that name a base ingredient: its name and its id as words.
@@ -111,17 +144,19 @@ public struct CatalogueLinter: Sendable {
     }
 
     /// The dish fields that can account for ingredient `i` in a hidden-rule
-    /// group: sometimes and absentChecked always; mayContain only for
-    /// classes it may hold (not named-only ones).
-    func accountHint(_ i: String) -> String {
-        let k = Set(ingredientById[i]?.classes ?? []).subtracting(["animal_product"])
-        var ways = ["sometimes", "absentChecked"]
+    /// group: sometimes always; absentChecked unless the rule says
+    /// `noAbsentCheck`; mayContain only for classes it may hold (not
+    /// named-only ones).
+    func accountHint(_ i: String, absentOK: Bool) -> String {
+        let k = Set(ingredientById[i]?.classes ?? []).subtracting([LintWords.animalProduct])
+        var ways = absentOK ? ["sometimes", "absentChecked"] : ["sometimes"]
         if !k.isEmpty && k.isDisjoint(with: LintWords.namedOnly) { ways.append("mayContain " + k.sorted().joined(separator: ", ")) }
         return ways.joined(separator: " or ")
     }
 
-    func equipmentMatches(_ q: EquipmentRule, _ names: [TextMatch.Prepared], _ ings: Set<String>) -> Bool {
-        if !Set(q.ingredientsAny ?? []).isDisjoint(with: ings) { return true }
+    /// A name keyword outside the exceptions. Ingredients bring equipment
+    /// through their `equipment` fact, not through the rule.
+    func equipmentMatches(_ q: EquipmentRule, _ names: [TextMatch.Prepared]) -> Bool {
         let ex = (q.exceptions ?? []).map(pattern)
         return names.contains { n in (q.nameKeywords ?? []).contains { TextMatch.hits(n, pattern($0), exceptions: ex) } }
     }
@@ -149,8 +184,52 @@ public struct CatalogueLinter: Sendable {
         }
     }
 
-    func passes(_ presetId: String, _ p: DietProfile, optIn: Bool = false) -> Bool {
-        diet.preset(presetId)?.passes(p, optIn: optIn) ?? false
+    func passes(_ presetId: String, _ p: DietProfile) -> Bool {
+        diet.preset(presetId)?.passes(p) ?? false
+    }
+
+    /// Equipment rule id → the first ingredient (listed, then sometimes)
+    /// whose `equipment` fact brings it.
+    func inheritedEquipment(_ ids: [String]) -> [String: String] {
+        var out: [String: String] = [:]
+        for i in ids { for x in ingredientById[i]?.equipment ?? [] where out[x] == nil { out[x] = i } }
+        return out
+    }
+
+    /// The classes an equipment rule shares for a dish of these cuisines:
+    /// its shares plus each cuisine's `sharesByCuisine`, in class order.
+    func ruleShares(_ q: EquipmentRule, _ cuisines: [String]) -> [String] {
+        var all = Set(q.shares)
+        for cu in cuisines { all.formUnion(q.sharesByCuisine?[cu] ?? []) }
+        return diet.classIds.filter(all.contains)
+    }
+
+    /// Words that name a dish's base protein (`counterChoice.baseWords`):
+    /// its meat, poultry, fish or shellfish, else any of its proteins or a
+    /// `none` word.
+    func baseWords(_ proteins: [String]) -> [String] {
+        let flesh = Set(proteins).intersection(LintWords.flesh)
+        let keys = flesh.isEmpty ? Set(proteins).union([LintWords.noProtein]) : flesh
+        return Set(keys.flatMap { lint.counterChoice.baseWords[$0] ?? [] }).sorted()
+    }
+
+    /// Python `re.search(r"https?://\S", s)`.
+    static func hasURL(_ s: String) -> Bool {
+        let u = Array(s.unicodeScalars)
+        for (k, x) in u.enumerated() where x == "h" {
+            for scheme in ["http://", "https://"] {
+                let p = Array(scheme.unicodeScalars)
+                if k + p.count < u.count, Array(u[k..<(k + p.count)]) == p, !u[k + p.count].properties.isWhitespace {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    /// Python `json.dumps` of a list of plain strings.
+    static func jsonList(_ xs: [String]) -> String {
+        "[" + xs.map { "\"" + $0 + "\"" }.joined(separator: ", ") + "]"
     }
 
     // MARK: Files
@@ -440,8 +519,20 @@ public struct CatalogueLinter: Sendable {
         if format == nil || !v.formats.contains(format!) {
             err("enum", "format \(Self.pyRepr(d["format"])) is not one of \(Self.pyList(v.formats))")
         }
-        if (course == "drink") != (format == "drink") {
+        let isDrink = course == DietModel.drinkCourse
+        if isDrink != (format == LintWords.drinkFormat) {
             err("drink", "course drink and format drink go together: a drink has both, a food has neither")
+        }
+        if isDrink != keySet.contains("alcoholic") {
+            err("drink", "alcoholic is required on a drink and not allowed on a food")
+        } else if let alc = d["alcoholic"] {
+            let spirits = (d["ingredients"]?.array ?? []).compactMap(\.string)
+                .filter { ingredientById[$0]?.beverageAlcohol == true }.sorted()
+            if alc != .bool(!spirits.isEmpty) {
+                err("drink", "alcoholic must be \(spirits.isEmpty ? "false" : "true"): "
+                    + (spirits.isEmpty ? "no ingredient is beverage alcohol (ingredients.json beverageAlcohol)"
+                       : "\(spirits.joined(separator: ", ")) is beverage alcohol"))
+            }
         }
         if case let .object(sl)? = d["slots"], !sl.isEmpty {
             for (k, x) in sl {
@@ -536,27 +627,56 @@ public struct CatalogueLinter: Sendable {
             }
         }
         so = so.filter { ingredientById[$0] != nil && !ings.contains($0) }
+        // adaptable: "Ask without" entries. Each names the items one ask
+        // leaves out, the ask kind and a note.
         var removed: [String] = []
-        var flagged: Set<String> = []  // removals a per-entry rule already reported
+        var entries: [[String]] = []
+        var flagged: Set<String> = []  // items a per-item rule already reported
         if let ad = (d["adaptable"] ?? .array([])).array {
             for a in ad {
-                guard Set(a.objectKeys ?? ["x"]) == ["remove", "note"], let r = a["remove"]?.string,
-                      let note = a["note"]?.string, !Self.isBlank(note) else {
-                    err("adaptable", "each adaptable entry is {remove, note} with a note")
+                let ak = Set(a.objectKeys ?? [])
+                let listsOK = ["remove", "sources"].filter(ak.contains).allSatisfy { k in
+                    guard let xs = a[k]?.stringList else { return false }
+                    return !xs.isEmpty && Set(xs).count == xs.count
+                }
+                let textOK = ["ask", "note"].allSatisfy { a[$0]?.string.map { !Self.isBlank($0) } ?? false }
+                guard a.isObject, ak.isSuperset(of: ["remove", "ask", "note"]),
+                      ak.isSubset(of: ["remove", "ask", "note", "sources"]), listsOK, textOK,
+                      let rs = a["remove"]?.stringList, let askId = a["ask"]?.string else {
+                    err("adaptable", "each adaptable entry is {remove: [ids], ask, note}, plus sources: [strings] when "
+                        + "the ask needs them; lists hold no repeats")
                     continue
                 }
-                removed.append(r)
-                if !ings.contains(r) {
-                    err("adaptable-missing", "adaptable removes \(Self.q(r)), which the dish does not list")
-                } else if ingredientById[r]?.base == true {
-                    err("adaptable-base", "\(Self.q(r)) is a base ingredient (cooked in); a kitchen cannot hold it")
-                } else if classesOf([r]).isDisjoint(with: adaptClasses) {
-                    err("adaptable-diet-only",
-                        "removing \(Self.q(r)) does not help vegetarian or vegan; adaptable never helps an allergy")
+                let ask = askById[askId]
+                let src = a["sources"]?.stringList ?? []
+                removed += rs
+                entries.append(rs)
+                if let ask {
+                    if ask.minSources == 0 && !src.isEmpty {
+                        err("adaptable-ask", "\(askId) takes no sources")
+                    } else if src.count < ask.minSources || !src.allSatisfy(Self.hasURL) {
+                        err("adaptable-ask", "\(askId) needs \(ask.minSources) sources: different US restaurants (a chain "
+                            + "counts once), each with its city and the address of its own menu or site showing the whole version")
+                    } else if rs.count > 1 && !ask.manyItems {
+                        err("adaptable-ask", "\(askId) removes one item; give each item its own entry")
+                    }
                 } else {
-                    continue
+                    err("adaptable-ask", "ask \(Self.q(askId)) is not in enums.json asks")
                 }
-                flagged.insert(r)
+                for r in rs {
+                    if !ings.contains(r) && !so.contains(r) {
+                        err("adaptable-missing", "adaptable removes \(Self.q(r)), which the dish neither lists nor has in sometimes")
+                    } else if ingredientById[r]?.base == true && ask?.allowsBase != true {
+                        err("adaptable-base", "\(Self.q(r)) is a base ingredient (cooked in); a cook cannot leave it off, only a "
+                            + "\(baseAsks) can go without it")
+                    } else if classesOf([r]).union(mayOf([r])).isDisjoint(with: adaptClasses) {
+                        err("adaptable-diet-only",
+                            "removing \(Self.q(r)) does not help vegetarian or vegan; adaptable never helps an allergy")
+                    } else {
+                        continue
+                    }
+                    flagged.insert(r)
+                }
             }
         } else {
             err("adaptable", "adaptable must be a list")
@@ -566,10 +686,13 @@ public struct CatalogueLinter: Sendable {
         // mayContain: some kitchens' recipe has the class. crossContact:
         // shared equipment. Neither repeats a class the dish already has.
         let fixed = ings.filter { !removed.contains($0) }
+        let soFixed = so.filter { !removed.contains($0) }
+        // A drink takes no cuisine defaults.
+        let defaultCuisines = isDrink ? [] : cuList
         var derived: [String: String] = [:]
         for c in mayOf(fixed) { derived[c] = "an ingredient's own mayContain" }
-        for c in classesOf(so).union(mayOf(so)) { derived[c] = "given by a sometimes ingredient" }
-        for cu in cuList { for c in v.cuisineMayContain[cu] ?? [] { derived[c] = "a cuisine default; the engine adds it" } }
+        for c in classesOf(soFixed).union(mayOf(soFixed)) { derived[c] = "given by a sometimes ingredient" }
+        for cu in defaultCuisines { for c in v.cuisineMayContain[cu] ?? [] { derived[c] = "a cuisine default; the engine adds it" } }
         for c in classesOf(fixed) { derived[c] = "already contained by the ingredients" }
         func allergenField(_ field: String, _ rule: String) -> [String] {
             guard let xs = (d[field] ?? .array([])).stringList, Set(xs).count == xs.count else {
@@ -594,12 +717,15 @@ public struct CatalogueLinter: Sendable {
             err("cross-contact", "\(Self.q(c)) is in both mayContain and crossContact; keep it in mayContain only")
         }
         // The data itself must be closed over classImplies, so statuses here
-        // are not closed: a gap shows as implied-class.
-        func profile(_ ingredients: [String], removable: Set<String>) -> DietProfile {
-            diet.profile(ingredients: ingredients, mayContain: validMay, crossContact: validCross, sometimes: so,
-                         cuisines: cuList, removable: removable, approved: true, strict: false, closeImplied: false)
+        // are not closed: a gap shows as implied-class. `gone` leaves items
+        // out of ingredients and sometimes; `cuisines` are those whose
+        // defaults apply.
+        func profile(without gone: [String] = [], cuisines: [String] = defaultCuisines) -> DietProfile {
+            diet.profile(ingredients: ings.filter { !gone.contains($0) }, mayContain: validMay, crossContact: validCross,
+                         sometimes: so.filter { !gone.contains($0) }, cuisines: cuisines, removable: Set(removed),
+                         approved: true, strict: false, closeImplied: false)
         }
-        let full = profile(ings, removable: Set(removed))
+        let full = profile()
         // Every pork is meat, every animal_rennet is dairy: each implied class
         // must rank at least as high as the class that implies it.
         for (b, c) in diet.classIds.enumerated() {
@@ -612,27 +738,23 @@ public struct CatalogueLinter: Sendable {
                 }
             }
         }
-        // Each removal must change a status some opt-in preset reads. A
-        // removable class may also be in crossContact: without the opt-in
-        // it is adaptable, with it the kitchen holds the ingredient but
-        // cooks on the same grill.
-        let optPresets = v.restrictions.filter(\.adaptableAllowed)
-        let read = diet.mask(optPresets.flatMap { $0.excludes + $0.excludesTogether.flatMap { $0 } })
-        for r in removed where !flagged.contains(r) {
-            let without = profile(ings, removable: Set(removed.filter { $0 != r }))
-            let changed = diet.classIds.indices.contains { read & (1 << UInt32($0)) != 0 && without.status($0) != full.status($0) }
-            if !changed {
-                err("adaptable-no-effect", "removing \(Self.q(r)) changes no status that "
-                    + optPresets.map(\.id).joined(separator: ", ") + " read; another ingredient keeps its classes")
+        // Each entry alone must make the dish pass a preset that asks: the
+        // engine shows one entry, so an entry that helps only beside another
+        // never shows. Every item of an entry must be needed for that.
+        let failing = v.restrictions.filter(\.adaptableAllowed).map(\.id).filter { !passes($0, full) }
+        for rs in entries where !rs.contains(where: flagged.contains) {
+            let helps = failing.filter { passes($0, profile(without: rs)) }
+            if helps.isEmpty {
+                err("adaptable-pass", "with only \(rs.joined(separator: ", ")) removed the dish still fails "
+                    + "\(failing.joined(separator: " and ")); another ingredient or entry keeps the classes")
+                continue
             }
-        }
-        if !removed.isEmpty && removed.allSatisfy(ings.contains) {
-            let st = profile(fixed, removable: [])
-            let vegExcludes = Set(diet.presetById["vegetarian"]?.excludes ?? [])
-            let vegOnly = removed.contains { classesOf([$0]).isDisjoint(with: vegExcludes) }
-            let target = vegOnly ? "vegan" : "vegetarian"
-            if !passes(target, st) {
-                err("adaptable-pass", "after removing \(removed.joined(separator: ", ")) the dish still fails \(target)")
+            for r in rs where rs.count > 1 {
+                let rest = rs.filter { $0 != r }
+                if helps.allSatisfy({ passes($0, profile(without: rest)) }) {
+                    err("adaptable-no-effect", "\(Self.q(r)) is not needed: without it the entry still passes "
+                        + helps.joined(separator: ", "))
+                }
             }
         }
         var cl: [String]
@@ -647,12 +769,11 @@ public struct CatalogueLinter: Sendable {
                 err("enum", "claim \(Self.q(c)) is not a preset id")
                 continue
             }
-            if !passes(c, full) {
-                // A class fails unless the preset accepts its status without opt-in.
-                func fails(_ k: String) -> Bool {
-                    let s = full.status(diet.classBit[k] ?? 0)
-                    return !(s == .absent || (s == .crossContact && !preset.allergy))
-                }
+            if let rule = diet.preset(c), !rule.passes(full) {
+                // A class fails when the preset's own pass rule (`okMask`, the
+                // one `CompiledRule.passes` uses) rejects its status as served.
+                let ok = full.okMask(crossOK: rule.crossPasses)
+                func fails(_ k: String) -> Bool { ok & (1 << UInt32(diet.classBit[k] ?? 0)) == 0 }
                 func st(_ k: String) -> String { full.status(diet.classBit[k] ?? 0).rawValue }
                 var bad = preset.excludes.filter(fails).map { "\($0) (\(st($0)))" }
                 bad += preset.excludesTogether.filter { $0.allSatisfy(fails) }.map {
@@ -710,6 +831,10 @@ public struct CatalogueLinter: Sendable {
             if (whereText == "blurb" || whereText == "search") && Self.saysDashFree(x) {
                 err("copy", "\(whereText) says '-free'; diet claims belong in claims, not copy")
             }
+            if let means = otherDishNames[TextMatch.normalize(x)] {
+                err("other-dish-name", "\(whereText) \(Self.q(x)) names another dish (\(means)); every name a diner "
+                    + "may use must name this dish")
+            }
         }
         for (whereText, x) in prepared {
             for (word, preset) in LintWords.dietWords where says(x, word) && !cl.contains(preset) {
@@ -729,20 +854,20 @@ public struct CatalogueLinter: Sendable {
 
         // Hidden-ingredient rules: name and aliases only. A group passes when
         // the dish lists one of its ids, or when each id is accounted for:
-        // in absentChecked or sometimes, or every class it carries
-        // (animal_product aside) is in the fixed ingredients, the sometimes
-        // ingredients or the dish's own mayContain. Folds and cuisine
-        // defaults do not count, so a stock's fold never excuses leaving out
-        // soy sauce. An id with no classes needs absentChecked or sometimes.
-        // A sometimes id is never "listed": the group's other ids must still
-        // be accounted for.
+        // in absentChecked (unless the rule says noAbsentCheck) or
+        // sometimes, or every class it carries (animal_product aside) is in
+        // the fixed ingredients, the sometimes ingredients or the dish's own
+        // mayContain. Folds and cuisine defaults do not count, so a stock's
+        // fold never excuses leaving out soy sauce. An id with no classes
+        // needs absentChecked or sometimes. A sometimes id is never
+        // "listed": the group's other ids must still be accounted for.
         let ingSet = Set(ings)
         let abSet = Set(ab).union(so)
         let covered = classesOf(fixed).union(classesOf(so)).union(validMay)
-        func accounted(_ i: String) -> Bool {
-            if abSet.contains(i) { return true }
+        func accounted(_ i: String, _ absentOK: Bool) -> Bool {
+            if (absentOK && ab.contains(i)) || so.contains(i) { return true }
             let k = Set(ingredientById[i]?.classes ?? [])
-            let own = k.subtracting(["animal_product"])
+            let own = k.subtracting([LintWords.animalProduct])
             let need = own.isEmpty ? k : own
             return !need.isEmpty && need.isSubset(of: covered)
         }
@@ -756,32 +881,81 @@ public struct CatalogueLinter: Sendable {
                 let ex = (m.exceptions ?? []).map(pattern)
                 if !names.contains(where: { n in xs.contains { TextMatch.hits(n, pattern($0), exceptions: ex) } }) { continue }
             }
-            for g in r.require where Set(g).isDisjoint(with: ingSet) && !g.allSatisfy(accounted) {
-                let fixes = g.filter { !accounted($0) }.map { "\($0): \(accountHint($0))" }.joined(separator: "; ")
+            let absentOK = r.noAbsentCheck != true
+            for g in r.require where Set(g).isDisjoint(with: ingSet) && !g.allSatisfy({ accounted($0, absentOK) }) {
+                let fixes = g.filter { !accounted($0, absentOK) }.map { "\($0): \(accountHint($0, absentOK: absentOK))" }
+                    .joined(separator: "; ")
                 err("hidden:\(r.id)", "list one of \(g.joined(separator: ", ")); otherwise account for each (\(fixes)) (\(r.why))")
             }
         }
-
-        // Equipment rules: a dish cooked on shared equipment states what else
-        // that equipment cooks in crossContact, or names the rule in
-        // crossContactChecked once a reviewer found nothing to add.
-        var cx: [String]
-        if let xs = (d["crossContactChecked"] ?? .array([])).stringList, Set(xs).count == xs.count {
-            cx = xs
-        } else {
-            err("cross-contact-checked", "crossContactChecked must be a list of equipment rule ids without repeats")
-            cx = []
+        // Cuisine ids: in these cuisines the kitchen's own product replaces
+        // the generic record, which lacks classes that product carries.
+        for x in lint.cuisineIds where !Set(x.cuisines).isDisjoint(with: cuList) && (ings + so).contains(x.replaces) {
+            err("cuisine-id", "\(x.replaces) in a \(x.cuisines.joined(separator: "/")) dish: use \(x.id) (\(x.why))")
         }
-        for x in cx where !lint.equipmentRules.contains(where: { $0.id == x }) {
+
+        // Equipment rules: a dish states the shared equipment it is cooked
+        // on in `equipment`, or inherits it from an ingredient's equipment
+        // fact. It carries every class the rule shares (in its recipe or in
+        // crossContact), and states anything else the equipment cooks in
+        // crossContact, or names the rule in crossContactChecked, with the
+        // classes it cleared, once a reviewer found nothing to add. The
+        // cleared classes must equal the rule's current shares, so widening
+        // a rule reopens every check mark. Name keywords cross-check: a rule
+        // they hit must be among the dish's equipment.
+        var eq: [String]
+        if let xs = (d["equipment"] ?? .array([])).stringList, Set(xs).count == xs.count {
+            eq = xs
+        } else {
+            err("equipment", "equipment must be a list of equipment rule ids without repeats")
+            eq = []
+        }
+        let ruleIds = Set(lint.equipmentRules.map(\.id))
+        let inherited = inheritedEquipment(ings + so)
+        for x in eq {
+            if !ruleIds.contains(x) {
+                err("equipment", "unknown equipment rule \(Self.q(x))")
+            } else if let i = inherited[x] {
+                err("equipment", "\(Self.q(x)) comes from the ingredient \(i); remove it here")
+            }
+        }
+        let used = Set(eq).union(inherited.keys)
+        var cx: [(String, [String])] = []
+        if case let .object(pairs) = d["crossContactChecked"] ?? .object([]),
+           pairs.allSatisfy({ $0.1.stringList != nil }) {
+            cx = pairs.map { ($0.0, $0.1.stringList!) }
+        } else {
+            err("cross-contact-checked", "crossContactChecked must map each equipment rule id to the classes it cleared")
+        }
+        for (x, _) in cx where !ruleIds.contains(x) {
             err("cross-contact-checked", "unknown equipment rule \(Self.q(x))")
         }
         for q in lint.equipmentRules {
-            let hit = equipmentMatches(q, names, ingSet)
-            if hit && validCross.isEmpty && !cx.contains(q.id) {
+            let hit = used.contains(q.id)
+            if equipmentMatches(q, names) && !hit {
+                err("equipment:\(q.id)", "the name says \(q.id); add \(Self.q(q.id)) to equipment (\(q.why))")
+            }
+            let shares = ruleShares(q, cuList)
+            let lack = hit ? shares.filter { full.status(diet.classBit[$0]!) == .absent } : []
+            if !lack.isEmpty {
+                err("equipment:\(q.id)", "the \(q.id) also cooks \(lack.joined(separator: ", ")); add to crossContact (\(q.why))")
+            }
+            let checked = cx.first { $0.0 == q.id }?.1
+            if hit && validCross.isEmpty && checked == nil {
                 err("equipment:\(q.id)", "set crossContact for what else the \(q.id) cooks, or put \(Self.q(q.id)) in "
                     + "crossContactChecked when the dish already carries it all (\(q.why))")
-            } else if cx.contains(q.id) && !hit {
-                err("cross-contact-checked", "\(Self.q(q.id)) does not match this dish; remove it")
+            } else if let checked {
+                let both = Set(shares).intersection(validCross).sorted()
+                if !hit {
+                    err("cross-contact-checked", "\(Self.q(q.id)) is not in this dish's equipment; remove it")
+                } else if !both.isEmpty {
+                    err("cross-contact-checked", "\(Self.q(q.id)) is checked, yet crossContact holds "
+                        + "\(both.joined(separator: ", ")), which the \(q.id) shares; remove the check mark")
+                } else if checked != shares {
+                    err("cross-contact-checked", "the \(q.id) check mark clears \(Self.jsonList(checked)), but the rule "
+                        + "shares \(Self.jsonList(shares)) for this dish's cuisines; check the dish against the rule again and "
+                        + "write \(Self.jsonList(shares))")
+                }
             }
         }
 
@@ -792,31 +966,64 @@ public struct CatalogueLinter: Sendable {
         for i in baseIds where !ingSet.contains(i) && !abSet.contains(i) {
             let x = ingredientById[i]!
             guard names.contains(where: { n in Self.compositeWords(x).contains { says(n, $0) } }) else { continue }
-            let k = Set(x.classes + x.mayContain).subtracting(["animal_product"])
+            let k = Set(x.classes + x.mayContain).subtracting([LintWords.animalProduct])
             if k.isEmpty || !k.isSubset(of: haveSt) {
                 err("composite", "the name says \(Self.q(x.name)); list \(i), whose usual recipe the parts do not carry")
             }
         }
+        for m in twinErrors(did ?? "", ings: ings, so: so, eq: (d["equipment"]?.array ?? []).compactMap(\.string),
+                            profile: { profile(without: $0, cuisines: []) }) {
+            err("twin", m)
+        }
 
         // Proteins agree with ingredients.
         let pr = d["proteins"]?.stringList ?? []
-        if pr.contains("none") && pr.count > 1 { err("proteins", "'none' cannot sit with other proteins") }
+        if pr.contains(LintWords.noProtein) && pr.count > 1 { err("proteins", "'none' cannot sit with other proteins") }
         for p in pr {
             if let c = LintWords.proteinClass[p], !have.contains(c) {
                 err("proteins", "protein \(Self.q(p)) but no ingredient gives \(c)")
             }
         }
 
+        // Counter choice: where the counter asks which protein, a record
+        // that passes a filter some offered protein would fail says its own
+        // protein in the name, so the diner orders the plate the filter
+        // judged; a record with no meat or fish also says it in the search
+        // term, so the place search finds a kitchen that makes that version.
+        let term = srch?["term"]?.string ?? ""
+        let pname = TextMatch.Prepared(name)
+        for r in lint.counterChoice.rules {
+            let open = r.offers.filter { p in
+                guard let c = LintWords.proteinClass[p], let b = diet.classBit[c] else { return false }
+                return ![.contains, .mayContain].contains(full.status(b))
+            }
+            if open.isEmpty { continue }
+            if let xs = r.match.cuisines, Set(xs).isDisjoint(with: cuList) { continue }
+            let ex = (r.match.exceptions ?? []).map(pattern)
+            if !r.match.nameKeywords.contains(where: { TextMatch.hits(pname, pattern($0), exceptions: ex) }) { continue }
+            let words = baseWords(pr)
+            var said = [("name", name)]
+            if Set(pr).isDisjoint(with: LintWords.flesh) { said.append(("search.term", term)) }
+            for (whereText, x) in said {
+                let px = TextMatch.Prepared(x)
+                if !words.contains(where: { says(px, $0) }) {
+                    err("counter-choice:\(r.id)", "\(whereText) must say this record's protein ("
+                        + (words.isEmpty ? "none" : words.joined(separator: ", ")) + "); the counter also offers "
+                        + "\(open.joined(separator: ", ")) (\(r.why))")
+                }
+            }
+        }
+
         // Sanity.
         if let temp = at?["temp"]?.int {
-            if (format == "soup" || format == "noodle_soup") && temp < 3
+            if let f = format, LintWords.soupFormats.contains(f) && temp < 3
                 && !names.contains(where: { n in LintWords.coldWords.contains { says(n, $0) } }) {
                 err("soup-temp", "soups need temp 3 or more; a cold soup must say cold or chilled in its name or aliases")
             }
             let frozen = (!LintWords.frozenIngredients.isDisjoint(with: ingSet)
                 || names.contains(where: { n in LintWords.frozenWords.contains { says(n, $0) } }))
                 && !names.contains(where: { n in LintWords.hotWithIceCream.contains { says(n, $0) } })
-            if (course == "dessert" || course == "drink") && frozen && temp != 0 {
+            if let c = course, LintWords.frozenCourses.contains(c) && frozen && temp != 0 {
                 err("frozen-temp", "frozen desserts and drinks need temp 0")
             }
         }
@@ -849,6 +1056,49 @@ public struct CatalogueLinter: Sendable {
         }
         for m in bad { err("review", m) }
         if ship && status != "approved" { err("review-approved", "shipped dishes must be approved") }
+        return out
+    }
+
+    /// Twins: an ingredient record that is a dish served on another plate
+    /// carries what that dish derives, so the side and the dish cannot
+    /// drift apart. Its classes hold the dish's contains classes, its
+    /// classes and mayContain together are exactly the dish's contains,
+    /// mayContain and adaptable classes, and its equipment holds the
+    /// dish's. `without` names the dish's own sides. The dish's cuisine
+    /// defaults stay out. An ingredient whose id is the dish's id (dashes
+    /// as underscores) states its dish, or null when it names something
+    /// else. `profile` gives the dish's statuses with items left out and
+    /// no cuisine defaults.
+    func twinErrors(_ did: String, ings: [String], so: [String], eq: [String],
+                    profile: ([String]) -> DietProfile) -> [String] {
+        var out: [String] = []
+        let same = did.replacingOccurrences(of: "-", with: "_")
+        if let x = ingredientById[same], !x.statesDish {
+            out.append("ingredient \(same) has this dish's id; set its dish to {\"id\": \"\(did)\"}, or to null when it "
+                + "names something else")
+        }
+        for i in sideOf[did] ?? [] {
+            let x = ingredientById[i]!
+            let without = x.dish?.without ?? []
+            let stray = Set(without).subtracting(ings).subtracting(so).sorted()
+            if !stray.isEmpty {
+                out.append("ingredient \(i): without names \(stray.joined(separator: ", ")), which this dish does not list")
+            }
+            let st = profile(without)
+            let contains = diet.classIds.filter { st.status(diet.classBit[$0]!) == .contains }
+            let held = diet.classIds.filter { [.contains, .mayContain, .adaptable].contains(st.status(diet.classBit[$0]!)) }
+            let k = Set(x.classes)
+            if !Set(contains).isSubset(of: k) || k.union(x.mayContain) != Set(held) {
+                out.append("ingredient \(i) must carry what this dish derives: classes with "
+                    + (contains.isEmpty ? "nothing" : contains.joined(separator: ", ")) + ", and classes with mayContain exactly "
+                    + (held.isEmpty ? "nothing" : held.joined(separator: ", ")))
+            }
+            let sideItems = (ings + so).filter { !without.contains($0) }
+            let lack = Set(eq).union(inheritedEquipment(sideItems).keys).subtracting(x.equipment).sorted()
+            if !lack.isEmpty {
+                out.append("ingredient \(i): equipment lacks \(lack.joined(separator: ", ")), which this dish uses")
+            }
+        }
         return out
     }
 }

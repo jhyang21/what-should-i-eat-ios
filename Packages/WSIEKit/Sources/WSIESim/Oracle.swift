@@ -13,10 +13,13 @@ struct Oracle {
     let presets: [String: Restriction]
     let synonyms: [String: Synonym]
     let statuses: [String: [String: String]]
+    /// Per dish, the statuses with each `adaptable` entry left out.
+    let askStatuses: [String: [[String: String]]]
     let dishes: [String: Dish]
 
     init(_ v: Vocabulary, dishes ds: [Dish]) {
-        classes = v.allergenClasses.map(\.id)
+        let classIds = v.allergenClasses.map(\.id)
+        classes = classIds
         var ic: [String: [String]] = [:]
         var names: [String: String] = [:]
         var ingMay: [String: [String]] = [:]
@@ -44,45 +47,43 @@ struct Oracle {
             return seen
         }
         func close(_ s: Set<String>) -> Set<String> { s.reduce(into: s) { $0.formUnion(implied($1)) } }
-        var st: [String: [String: String]] = [:]
-        var byId: [String: Dish] = [:]
-        for d in ds {
-            byId[d.id] = d
+        // Statuses of the dish with the items in `gone` taken out of its
+        // ingredients and sometimes.
+        func statusesOf(_ d: Dish, leavingOut gone: Set<String>) -> [String: String] {
             var contains: Set<String> = []
             var adapt: Set<String> = []
             var may = Set(d.mayContain)
             var unknown = false
-            let removable = Set(d.adaptable.map(\.remove))
-            for i in d.ingredients {
+            var removable: Set<String> = []
+            for a in d.adaptable { removable.formUnion(a.remove) }
+            for i in d.ingredients + (d.sometimes ?? []) where !gone.contains(i) {
                 guard let cs = ic[i] else {
                     unknown = true
                     continue
                 }
-                // A held ingredient's own mayContain leaves with it.
+                // A held item's own mayContain leaves with it.
                 if removable.contains(i) {
                     adapt.formUnion(cs)
                     adapt.formUnion(ingMay[i] ?? [])
-                } else {
+                } else if d.ingredients.contains(i) {
                     contains.formUnion(cs)
+                    may.formUnion(ingMay[i] ?? [])
+                } else {
+                    // A sometimes item: its classes and own mayContain are mayContain.
+                    may.formUnion(cs)
                     may.formUnion(ingMay[i] ?? [])
                 }
             }
-            // A sometimes ingredient: its classes and own mayContain are mayContain.
-            for i in d.sometimes ?? [] {
-                guard let cs = ic[i] else {
-                    unknown = true
-                    continue
-                }
-                may.formUnion(cs)
-                may.formUnion(ingMay[i] ?? [])
+            // Drinks take no cuisine defaults.
+            if d.course != "drink" {
+                for c in d.cuisines { may.formUnion(v.cuisineMayContain[c] ?? []) }
             }
-            for c in d.cuisines { may.formUnion(v.cuisineMayContain[c] ?? []) }
             contains = close(contains)
             may = close(may)
             adapt = close(adapt)
-            let cross = close(Set(d.crossContact ?? []))
+            let cross = close(Set(d.crossContact))
             var s: [String: String] = [:]
-            for c in classes {
+            for c in classIds {
                 if contains.contains(c) { s[c] = "contains" }
                 else if may.contains(c) { s[c] = "mayContain" }
                 else if adapt.contains(c) { s[c] = "adaptable" }
@@ -90,8 +91,17 @@ struct Oracle {
                 else if d.review.status == "approved" && !unknown { s[c] = "absent" }
                 else { s[c] = "unknown" }
             }
-            st[d.id] = s
+            return s
         }
+        var st: [String: [String: String]] = [:]
+        var asks: [String: [[String: String]]] = [:]
+        var byId: [String: Dish] = [:]
+        for d in ds {
+            byId[d.id] = d
+            st[d.id] = statusesOf(d, leavingOut: [])
+            asks[d.id] = d.adaptable.map { statusesOf(d, leavingOut: Set($0.remove)) }
+        }
+        askStatuses = asks
         statuses = st
         dishes = byId
     }
@@ -106,11 +116,9 @@ struct Oracle {
         return String(out).lowercased().split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
     }
 
-    func passesPreset(_ p: Restriction, _ st: [String: String], optIn: Bool) -> Bool {
-        func ok(_ c: String) -> Bool {
-            st[c] == "absent" || (st[c] == "adaptable" && optIn && p.adaptableAllowed && !p.allergy)
-                || (st[c] == "crossContact" && !p.allergy)
-        }
+    /// adaptable never passes; crossContact passes a non-allergy preset.
+    func passesPreset(_ p: Restriction, _ st: [String: String]) -> Bool {
+        func ok(_ c: String) -> Bool { st[c] == "absent" || (st[c] == "crossContact" && !p.allergy) }
         for c in p.excludes where !ok(c) { return false }
         for pair in p.excludesTogether where pair.count == 2 && !ok(pair[0]) && !ok(pair[1]) { return false }
         return true
@@ -118,7 +126,21 @@ struct Oracle {
 
     /// Whether the dish may be shown under these settings.
     func allows(_ id: String, _ r: RestrictionSettings) -> Bool {
-        guard let d = dishes[id], let st = statuses[id] else { return false }
+        guard let st = statuses[id], let asking = asking(id, r) else { return false }
+        return ask(id, asking) != nil || asking.allSatisfy { passesPreset($0, st) }
+    }
+
+    /// The "Ask without" entry the dish should carry under these settings:
+    /// nil when it passes as served or fails.
+    func askEntry(_ id: String, _ r: RestrictionSettings) -> Dish.Adaptation? {
+        guard let asking = asking(id, r), let k = ask(id, asking) else { return nil }
+        return dishes[id]?.adaptable[k]
+    }
+
+    /// The active presets that may ask (vegetarian, vegan), after every
+    /// strict check passed; nil when a strict check or custom entry fails.
+    func asking(_ id: String, _ r: RestrictionSettings) -> [Restriction]? {
+        guard let d = dishes[id], let st = statuses[id] else { return nil }
         var active = r.presets
         for typed in r.custom {
             let n = Oracle.normalize(typed)
@@ -140,8 +162,8 @@ struct Oracle {
             }
             if let syn = hit {
                 let listed = d.ingredients + (d.sometimes ?? [])
-                if syn.ingredients.contains(where: listed.contains) { return false }
-                if syn.classes.contains(where: { st[$0] != "absent" }) { return false }
+                if syn.ingredients.contains(where: listed.contains) { return nil }
+                if syn.classes.contains(where: { st[$0] != "absent" }) { return nil }
                 if let p = syn.preset { active.append(p) }
             } else {
                 var text = [d.name] + d.aliases
@@ -149,13 +171,22 @@ struct Oracle {
                     text.append(i.replacingOccurrences(of: "_", with: " "))
                     if let name = ingredientNames[i] { text.append(name) }
                 }
-                if text.contains(where: { Oracle.normalize($0).contains(needle) }) { return false }
+                if text.contains(where: { Oracle.normalize($0).contains(needle) }) { return nil }
             }
         }
-        for id in active {
-            guard let p = presets[id] else { return false }
-            if !passesPreset(p, st, optIn: r.adaptableOptIn) { return false }
+        var asking: [Restriction] = []
+        for pid in active {
+            guard let p = presets[pid] else { return nil }
+            if p.adaptableAllowed && !p.allergy { asking.append(p) } else if !passesPreset(p, st) { return nil }
         }
-        return true
+        return asking
+    }
+
+    /// Index of the first `adaptable` entry that, left out, makes the dish
+    /// pass every preset in `asking`; nil when it passes as served or none
+    /// does.
+    func ask(_ id: String, _ asking: [Restriction]) -> Int? {
+        guard let st = statuses[id], !asking.allSatisfy({ passesPreset($0, st) }) else { return nil }
+        return askStatuses[id]?.firstIndex { a in asking.allSatisfy { passesPreset($0, a) } }
     }
 }

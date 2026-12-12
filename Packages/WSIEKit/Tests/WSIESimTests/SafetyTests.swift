@@ -43,7 +43,7 @@ enum SimFixture {
     /// unexercised and fails coverage.
     @Test func missingStatusFails() {
         let c = SimFixture.catalogue
-        let noCross = c.dishes.filter { ($0.crossContact ?? []).isEmpty }
+        let noCross = c.dishes.filter { $0.crossContact.isEmpty }
         let m = SimFixture.safety(Catalogue(vocabulary: c.vocabulary, dishes: noCross))
         #expect((m["coverage.statusesMissing"] ?? 0) >= 1)
     }
@@ -70,7 +70,7 @@ enum SimFixture {
             m[k] = nil
             #expect(Simulator.safetyFaults(m) == ["\(k): not measured"])
         }
-        // The safety gate file bounds all four, so fixturesPassEverySafetyGate
+        // The safety gate file bounds every one, so fixturesPassEverySafetyGate
         // shows the sweep measures them.
         let gates = Dictionary(uniqueKeysWithValues: Simulator.faultMetrics.map { ($0, 1.0) })
         let failures = Gates.check(SimFixture.safetyGates, metrics: gates)

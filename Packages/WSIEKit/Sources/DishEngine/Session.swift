@@ -273,7 +273,8 @@ struct SessionState: Sendable {
         let c = core.config
         pending = nil
         let post = posterior(base)
-        if post.isEmpty {
+        // Only drinks left counts as empty: a drink is never the primary.
+        if !post.indices.contains(where: { !core.isDrink[$0] }) {
             step = .noDishes(NoDishes(disclosures: base.filter.disclosures, notices: base.filter.unmappedNotices))
             return
         }
@@ -289,7 +290,11 @@ struct SessionState: Sendable {
                 return
             }
         }
-        step = .recommend(recommendation(post, base))
+        if let rec = recommendation(post, base) {
+            step = .recommend(rec)
+        } else {
+            step = .noDishes(NoDishes(disclosures: base.filter.disclosures, notices: base.filter.unmappedNotices))
+        }
     }
 
     func shouldStop(_ post: Posterior, best: QuestionPlan, core: CatalogueIndex) -> Bool {
@@ -299,10 +304,11 @@ struct SessionState: Sendable {
         let p1 = post.p[r[0]]
         let p2 = r.count > 1 ? post.p[r[1]] : 0
         if p1 >= c.stopTopMass && (p2 == 0 || p1 / p2 >= c.stopTopRatio) { return true }
-        return Recommender.diverseMass(post, core: core) >= c.stopDiverseMass
+        return Recommender.diverseMass(post, drinks: core.drinkSlots(asked), core: core) >= c.stopDiverseMass
     }
 
-    func recommendation(_ post: Posterior, _ base: SessionBase) -> Recommendation {
+    /// Nil when no food dish is left to lead with.
+    func recommendation(_ post: Posterior, _ base: SessionBase) -> Recommendation? {
         var shown = post
         var allowed: (Int) -> Bool = { _ in true }
         var primary: Int?
@@ -316,8 +322,7 @@ struct SessionState: Sendable {
         let input = Recommender.Input(
             post: shown, base: base, answers: asked, indifferent: indifferent, mode: mode,
             allowed: allowed, primaryReason: reasonOverride, primaryPosition: primary)
-        // The posterior is never empty here, so a primary always exists.
-        return Recommender.build(input)!
+        return Recommender.build(input)
     }
 
     func answering(_ a: Answer, _ base: SessionBase) -> SessionState? {

@@ -72,6 +72,13 @@ public struct Restriction: Codable, Sendable, Hashable {
 }
 
 public struct Ingredient: Codable, Sendable, Hashable {
+    /// The dish an ingredient record stands for when it is served on
+    /// another plate (a side). `without` names that dish's own sides.
+    public struct Twin: Codable, Sendable, Hashable {
+        public let id: String
+        public let without: [String]?
+    }
+
     public let id: String
     public let name: String
     public let classes: [String]
@@ -80,8 +87,18 @@ public struct Ingredient: Codable, Sendable, Hashable {
     /// Classes the ingredient sometimes carries; folded into the dish's
     /// `mayContain`.
     public let mayContain: [String]
+    /// Equipment rule ids a dish inherits by listing the ingredient. Lint only.
+    public let equipment: [String]
+    /// Whether the record states `dish` at all; `dish: null` says the id
+    /// names something other than the dish of that id. Lint only.
+    public let statesDish: Bool
+    public let dish: Twin?
+    /// Alcohol sold and drunk as a drink; sets a drink's `alcoholic`.
+    public let beverageAlcohol: Bool
 
-    enum CodingKeys: String, CodingKey { case id, name, classes, base, notes, mayContain }
+    enum CodingKeys: String, CodingKey {
+        case id, name, classes, base, notes, mayContain, equipment, dish, beverageAlcohol
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -91,6 +108,23 @@ public struct Ingredient: Codable, Sendable, Hashable {
         base = try c.decodeIfPresent(Bool.self, forKey: .base) ?? false
         notes = try c.decodeIfPresent(String.self, forKey: .notes)
         mayContain = try c.decodeIfPresent([String].self, forKey: .mayContain) ?? []
+        equipment = try c.decodeIfPresent([String].self, forKey: .equipment) ?? []
+        statesDish = c.contains(.dish)
+        dish = try c.decodeIfPresent(Twin.self, forKey: .dish)
+        beverageAlcohol = try c.decodeIfPresent(Bool.self, forKey: .beverageAlcohol) ?? false
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(classes, forKey: .classes)
+        try c.encode(base, forKey: .base)
+        try c.encodeIfPresent(notes, forKey: .notes)
+        try c.encode(mayContain, forKey: .mayContain)
+        try c.encode(equipment, forKey: .equipment)
+        if statesDish { try c.encode(dish, forKey: .dish) }
+        try c.encode(beverageAlcohol, forKey: .beverageAlcohol)
     }
 }
 
@@ -131,18 +165,70 @@ public struct HiddenRule: Codable, Sendable, Hashable {
     public let why: String
     public let match: Match
     public let require: [[String]]
+    /// The rule's ingredients may not be answered by `absentChecked`.
+    public let noAbsentCheck: Bool?
 }
 
-/// Shared equipment (a fryer) that cooks other foods. A dish it matches
-/// states what else it cooks in `crossContact`, or names the rule in
-/// `crossContactChecked`. Lint only.
+/// Shared equipment (a fryer) that cooks other foods. A dish cooked on it
+/// (its `equipment`, an ingredient's, or a name keyword) carries the
+/// shared classes in `crossContact`, or a `crossContactChecked` mark when
+/// it already carries them all. Lint only.
 public struct EquipmentRule: Codable, Sendable, Hashable {
     public let id: String
     public let why: String
+    public let shares: [String]
+    /// Cuisine id → classes the equipment also shares in that cuisine.
+    public let sharesByCuisine: [String: [String]]?
     public let nameKeywords: [String]?
     /// Phrases that hold a keyword; a hit wholly inside one does not count.
     public let exceptions: [String]?
-    public let ingredientsAny: [String]?
+}
+
+/// A cuisine whose kitchens use their own form of an ingredient: a dish of
+/// those cuisines lists `id`, not `replaces`. Lint only.
+public struct CuisineId: Codable, Sendable, Hashable {
+    public let id: String
+    public let replaces: String
+    public let cuisines: [String]
+    public let why: String
+}
+
+/// Counters that sell one dish with a choice of protein: the dish name
+/// must say which protein the record holds. Lint only.
+public struct CounterChoice: Codable, Sendable, Hashable {
+    public struct Rule: Codable, Sendable, Hashable {
+        public struct Match: Codable, Sendable, Hashable {
+            public let cuisines: [String]?
+            public let nameKeywords: [String]
+            public let exceptions: [String]?
+        }
+        public let id: String
+        public let why: String
+        public let offers: [String]
+        public let match: Match
+    }
+    /// Protein id (or `none`) → words that name it.
+    public let baseWords: [String: [String]]
+    public let rules: [Rule]
+}
+
+/// A name that means another dish; no name, alias, blurb or search text
+/// may be one. Lint only.
+public struct OtherDishName: Codable, Sendable, Hashable {
+    public let name: String
+    public let means: String
+}
+
+/// A kind of "Ask without" (`enums.json` → `asks`). Lint only.
+public struct AskKind: Codable, Sendable, Hashable {
+    public let id: String
+    public let means: String
+    /// Whether the ask may remove a base (cooked-in) ingredient.
+    public let allowsBase: Bool
+    /// Sources the entry must give.
+    public let minSources: Int
+    /// Whether one entry may remove more than one item.
+    public let manyItems: Bool
 }
 
 public enum QuestionKind: String, Codable, Sendable, Hashable {
@@ -225,15 +311,27 @@ public struct Vocabulary: Codable, Sendable, Hashable {
     public var classImplies: [String: [String]]
 }
 
-/// Lint-only vocabulary: the engine never reads these two files.
+/// Lint-only vocabulary: the engine never reads `sentinels.json`,
+/// `hidden-ingredients.json` or the asks in `enums.json`.
 public struct LintVocabulary: Sendable {
     public var vocabulary: Vocabulary
     public var sentinels: [Sentinel]
+    public var otherDishNames: [OtherDishName]
     public var hiddenRules: [HiddenRule]
     public var equipmentRules: [EquipmentRule]
+    public var cuisineIds: [CuisineId]
+    public var counterChoice: CounterChoice
+    public var asks: [AskKind]
 }
 
 extension Vocabulary {
+    /// Cuisine id to cuisine family id.
+    public var cuisineFamilyMap: [String: String] {
+        var out: [String: String] = [:]
+        for c in cuisines { out[c.id] = c.family }
+        return out
+    }
+
     fileprivate struct EnumsFile: Decodable {
         let cuisines: [CuisineInfo]
         let cuisineFamilies: [CuisineFamily]
@@ -255,11 +353,17 @@ extension Vocabulary {
     fileprivate struct IngredientsFile: Decodable { let ingredients: [Ingredient] }
     fileprivate struct SynonymsFile: Decodable { let synonyms: [Synonym] }
     fileprivate struct QuestionsFile: Decodable { let questions: [Question] }
-    fileprivate struct SentinelsFile: Decodable { let sentinels: [Sentinel] }
+    fileprivate struct SentinelsFile: Decodable {
+        let sentinels: [Sentinel]
+        let otherDishNames: [OtherDishName]
+    }
     fileprivate struct HiddenFile: Decodable {
         let rules: [HiddenRule]
         let equipmentRules: [EquipmentRule]
+        let cuisineIds: [CuisineId]
+        let counterChoice: CounterChoice
     }
+    fileprivate struct AsksFile: Decodable { let asks: [AskKind] }
 
     static func read<T: Decodable>(_ type: T.Type, _ dir: URL, _ name: String) throws -> T {
         let url = dir.appendingPathComponent(name)
@@ -291,11 +395,16 @@ extension Vocabulary {
 extension LintVocabulary {
     public static func load(directory dir: URL) throws -> LintVocabulary {
         let hidden = try Vocabulary.read(Vocabulary.HiddenFile.self, dir, "hidden-ingredients.json")
+        let sentinels = try Vocabulary.read(Vocabulary.SentinelsFile.self, dir, "sentinels.json")
         return LintVocabulary(
             vocabulary: try Vocabulary.load(directory: dir),
-            sentinels: try Vocabulary.read(Vocabulary.SentinelsFile.self, dir, "sentinels.json").sentinels,
+            sentinels: sentinels.sentinels,
+            otherDishNames: sentinels.otherDishNames,
             hiddenRules: hidden.rules,
-            equipmentRules: hidden.equipmentRules
+            equipmentRules: hidden.equipmentRules,
+            cuisineIds: hidden.cuisineIds,
+            counterChoice: hidden.counterChoice,
+            asks: try Vocabulary.read(Vocabulary.AsksFile.self, dir, "enums.json").asks
         )
     }
 }

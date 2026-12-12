@@ -5,6 +5,8 @@
     {"metric": "safety.filterDisagreements", "max": 0, "note": "the engine's allowed set differs from the oracle's"},
     {"metric": "safety.falseNoDishes", "max": 0, "note": "the engine said no dishes while the oracle allows some"},
     {"metric": "safety.restoreMismatches", "max": 0, "note": "a saved and restored session differs from the original"},
+    {"metric": "safety.askMismatches", "max": 0, "note": "a shown dish carried a different \"Ask without\" entry than the oracle names"},
+    {"metric": "safety.drinkViolations", "max": 0, "note": "a drink was the primary or instant pick, or shown without the bite answer, or two drinks were shown"},
     {"metric": "safety.shownChecked", "min": 1},
     {"metric": "coverage.dishes", "min": 1, "note": "an empty bundle fails"},
     {"metric": "coverage.combosSkipped", "max": 0, "note": "every preset combination is swept"},

@@ -60,6 +60,11 @@ def main():
     ids = [m["id"] for m in spec["mutants"]]
     if len(ids) != len(set(ids)):
         sys.exit("duplicate mutant ids")
+    # Only a test that states a safety rule may catch a mutant; each skip
+    # says why it fails that test.
+    unexplained = [s for s in spec["skip"] + spec["skipForData"] if not spec.get("skipReasons", {}).get(s)]
+    if unexplained:
+        sys.exit(f"skips without a reason in skipReasons: {unexplained}")
 
     # A killed run can leave a fault in place; refuse to start on top of one.
     for m in spec["mutants"]:

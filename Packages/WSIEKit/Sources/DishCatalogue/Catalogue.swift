@@ -65,7 +65,8 @@ public struct Catalogue: Codable, Sendable {
     /// The vocabulary and the dish files in `dir`, decoded without lint.
     /// Internal: engine and sim tests load their fixtures this way, so a fault
     /// in the diet model fails a named test, not the fixture load. LintTests
-    /// lint the same files, picked by `CatalogueLinter.isDishFile`, the lint's own rule.
+    /// lint the same files: `CatalogueLinter.isDishFile` keeps the folder files
+    /// the lint lists (`isFolderFile`) less the ones it reads as reports.
     /// A folder that cannot be listed throws.
     static func unlinted(vocabulary: URL, dishesIn dir: URL) throws -> Catalogue {
         struct File: Decodable { let dishes: [Dish] }

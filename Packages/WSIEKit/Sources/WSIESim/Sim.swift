@@ -113,7 +113,15 @@ public struct Simulator {
         var notThisReshown = 0
         var violations = 0
         var checks = 0
+        /// A shown dish whose "Ask without" entry differs from the oracle's.
+        var askMismatches = 0
+        /// A drink shown as the primary, more than one drink alternative, or
+        /// a drink alternative without the "Just a bite" answer.
+        var drinkViolations = 0
     }
+
+    /// The answer that allows one drink alternative (spec section 3, "Drinks").
+    static let biteAnswer = Answer(questionId: "meal_or_bite", optionId: "b")
 
     static let directional: [(Refinement, String, Bool)] = [
         (.lighter, "rich", true), (.cheaper, "price", true), (.lessSpicy, "spice", true), (.warmer, "temp", false),
@@ -121,10 +129,14 @@ public struct Simulator {
 
     func checkShown(_ s: Session, _ r: RestrictionSettings, _ t: inout RefineTally) {
         guard case let .recommend(rec) = s.nextStep else { return }
-        for id in shown(rec) {
+        for pick in [rec.primary] + rec.alternatives {
             t.checks += 1
-            if !oracle.allows(id, r) { t.violations += 1 }
+            if !oracle.allows(pick.dish.id, r) { t.violations += 1 }
+            if pick.ask != oracle.askEntry(pick.dish.id, r) { t.askMismatches += 1 }
         }
+        let drinks = rec.alternatives.filter { $0.dish.course == "drink" }.count
+        let bite = s.actions.contains(.answer(Simulator.biteAnswer))
+        if rec.primary.dish.course == "drink" || drinks > (bite ? 1 : 0) { t.drinkViolations += 1 }
     }
 
     /// Every refinement on a finished session, plus a chain of "not this".

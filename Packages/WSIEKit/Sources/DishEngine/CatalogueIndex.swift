@@ -11,6 +11,8 @@ final class CatalogueIndex: Sendable {
     let dishes: [Dish]
     let indexById: [String: Int]
     let profiles: [DietProfile]
+    /// Per dish, one profile per `adaptable` entry with its items left out.
+    let askProfiles: [[DietProfile]]
     let features: [SimilarityFeatures]
     /// Folded name, aliases, ingredient names and ids, for custom substring
     /// exclusions.
@@ -22,6 +24,13 @@ final class CatalogueIndex: Sendable {
     let featureKeys: [[String]]
     let questions: [CompiledQuestion]
     let questionById: [String: Int]
+    /// Per dish: its course is `DietModel.drinkCourse`. A drink is never the
+    /// primary or the instant pick (spec section 3, "Drinks").
+    let isDrink: [Bool]
+    /// The answer that lets one drink alternative show: question and option
+    /// index of `DrinkRule.question` / `DrinkRule.option`; nil when the
+    /// vocabulary lacks them.
+    let drinkAnswer: (question: Int, option: Int)?
     /// Hash of the catalogue bytes, so a saved session can tell whether the
     /// catalogue changed under it.
     let fingerprint: UInt64
@@ -38,6 +47,7 @@ final class CatalogueIndex: Sendable {
         for (i, d) in ds.enumerated() where byId[d.id] == nil { byId[d.id] = i }
         indexById = byId
         profiles = ds.map { diet.profile(of: $0) }
+        askProfiles = ds.map { diet.askProfiles(of: $0) }
         attributes = v.attributes
         features = ds.map { SimilarityFeatures($0, attributes: v.attributes) }
         featureKeys = ds.map { CatalogueIndex.featureKeys($0, attributes: v.attributes) }
@@ -67,7 +77,27 @@ final class CatalogueIndex: Sendable {
         }
         questions = qs
         questionById = qById
+        isDrink = ds.map { $0.course == DietModel.drinkCourse }
+        drinkAnswer = qById[DrinkRule.question].flatMap { q in
+            qs[q].question.options.firstIndex { $0.id == DrinkRule.option }.map { (q, $0) }
+        }
         fingerprint = Fnv.hash((try? catalogue.encoded()) ?? Data())
+    }
+
+    /// One drink alternative may show only after the diner chose this
+    /// answer ("Just a bite"). The ids live here, not in data, because the
+    /// rule is the product decision, not a catalogue fact; DrinkRuleTests
+    /// fail when `questions.json` lacks them.
+    enum DrinkRule {
+        static let question = "meal_or_bite"
+        static let option = "b"
+    }
+
+    /// How many drink alternatives the answers allow: one after the
+    /// `DrinkRule` answer, else none.
+    func drinkSlots(_ answers: [AnswerRecord]) -> Int {
+        guard let a = drinkAnswer else { return 0 }
+        return answers.contains { $0.question == a.question && $0.chosen == a.option } ? 1 : 0
     }
 
     func similarity(_ a: Int, _ b: Int) -> Double {
