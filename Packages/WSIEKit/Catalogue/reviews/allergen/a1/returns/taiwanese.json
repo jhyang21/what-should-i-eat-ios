@@ -1,0 +1,93 @@
+{
+ "round": "a1",
+ "cuisine": "taiwanese",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "beef-noodle-soup",
+   "fingerprint": "c865ad64427c977c4f95847e2e0a624ee8c3e007d9f47eea39d9fa0d084df1d8",
+   "checked": "Broth base, chili bean paste, braising wine, noodle dough for egg, chicken stock in the broth, shellfish or seafood garnish; recipes found use beef bones or water, not chicken stock.",
+   "findings": []
+  },
+  {
+   "dish": "boba-milk-tea",
+   "fingerprint": "1868bde69fb8182392dbb61705d941d81da01d1b0101e64d6d151988a15d05b2",
+   "checked": "Tea, creamer powder, pearls and syrup for gluten or gelatin; shared shaker cups and topping scoops in boba shops that also sell egg pudding and cheese foam.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "Boba shops make egg pudding topping and shake every drink in the same rinsed shaker cups with shared scoops, so egg traces can reach a plain milk tea."}
+   ]
+  },
+  {
+   "dish": "dan-bing",
+   "fingerprint": "8fa0f1a20e9a9c9ee185861d7334cc020c4a956df6651d8dd9dca427cefd4a27",
+   "checked": "Batter, glaze, sweet chili sauce, frying fat, and what the shared griddle also cooks: ham, bacon, pork floss, cheese, corn and tuna fillings.",
+   "findings": [
+    {"class": "fish", "want": "crossContact", "note": "Tuna is one of the most common dan bing fillings (Wikipedia Danbing; Wandercooks tuna dan bing) and goes on the same griddle as the plain crepe."}
+   ]
+  },
+  {
+   "dish": "fruit-tea-boba",
+   "fingerprint": "6cad9f4d64c62242ce8ae77a9699b37e69bc66075e82dd4fe1a2e48bff2aae06",
+   "checked": "Fruit, syrups, honey, pearls; milk and egg pudding handled in the same shakers; Yakult add-ons; whether the ingredient list matches the drink.",
+   "findings": [
+    {"class": "dairy", "want": "crossContact", "note": "The same shaker cups and ice scoops serve milk teas and cheese foam all day; a dairy-free claim for a shop-shaken fruit tea is not safe for milk allergy."},
+    {"class": "egg", "want": "crossContact", "note": "Egg pudding is a stock topping at boba counters and shares scoops and shakers with fruit teas."},
+    {"class": null, "want": null, "note": "fruit_ice (Italian ice) is not part of a typical fruit tea; plain ice or fruit jelly is. Harmless for allergens but the ingredient looks wrong."}
+   ]
+  },
+  {
+   "dish": "gua-bao",
+   "fingerprint": "2de7c46de1d998486bc27bb252c3502f3effd675e4604c4e405432b8b4979d12",
+   "checked": "Bun dough, braise liquid for oyster sauce or hoisin, peanut powder, pickled greens, steamer shared with shrimp dumplings, chicken stock in the braise.",
+   "findings": [
+    {"class": "shellfish", "want": "mayContain", "note": "Many pork belly braises for bao add oyster sauce (America's Test Kitchen gua bao; Gastrosenses), and lu rou fan in this same catalogue lists it as sometimes."}
+   ]
+  },
+  {
+   "dish": "lu-rou-fan",
+   "fingerprint": "09cf536c44aaa7cabdd6c1b9059472c169b1bd177f1b3a8be3d2eb49ce91b98f",
+   "checked": "Pork braise liquid, lard-fried shallots, braised egg, pickled radish, oyster sauce and dried seafood, chicken stock, any milk in the rice or sides.",
+   "findings": []
+  },
+  {
+   "dish": "mango-shaved-snow",
+   "fingerprint": "aec31b0c0edd46d6c1956c2ca152111adc9bfe10aaabaefc38e52610c4feca0d",
+   "checked": "Milk ice base, condensed milk, mango, pudding or panna cotta toppings, mochi or cookie toppings for gluten, emulsifiers in snow ice powder.",
+   "findings": []
+  },
+  {
+   "dish": "popcorn-chicken",
+   "fingerprint": "39cd906aeeb822ca98eb1707d7944fc49d44f42060b9cd5221e55bf226210677",
+   "checked": "Marinade sauces, starch coating, fried basil, shared fryer with squid, tempura, pork chop and tofu; whether the kosher claim can hold.",
+   "findings": [
+    {"class": "shellfish", "want": "mayContain", "note": "Several popcorn chicken marinades use oyster sauce (Chefclub night market recipe, Tiffy Cooks, Umami Days), so shellfish is in the meat, not only the fryer."},
+    {"class": null, "want": null, "note": "The kosher claim cannot stand: the chicken is not kosher-slaughtered and the record itself puts pork and shellfish in the shared fryer."}
+   ]
+  },
+  {
+   "dish": "soy-milk-and-youtiao",
+   "fingerprint": "43ac492fe1211175d6763679cf1cb52c2f6ef868b33ef9f3c693e65d8168c4f0",
+   "checked": "Soy milk sweet versus salty, youtiao dough for egg, milk or lard, and what else the breakfast shop fries in the same oil.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "If the fryer is shared enough to carry fish and shellfish, it also fries chicken cutlets at Taiwanese breakfast shops; poultry should match."},
+    {"class": "pork", "want": "crossContact", "note": "Fried pork chops and pork-filled fried buns share the breakfast fryer with youtiao, so pork belongs with the fish and shellfish already listed."},
+    {"class": "meat", "want": "crossContact", "note": "Follows from the pork fryer contact above; the meat class should carry the same crossContact as pork."}
+   ]
+  },
+  {
+   "dish": "three-cup-chicken",
+   "fingerprint": "477dd6abd4aa8ba11c151747babb92fb80c580b27c329c4f503e33ffe042a8cb",
+   "checked": "Sesame oil, soy, rice wine, oyster sauce, basil, and the shared restaurant wok that also cooks egg dishes, fish and seafood.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "Taiwanese restaurant woks turn out tomato egg, fried rice and egg dishes between orders with only a rinse, so egg can reach this braise."},
+    {"class": "fish", "want": "crossContact", "note": "Fish fillet and seafood stir-fries go through the same wok line; a fish allergy filter should not pass a wok-cooked dish here."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "beef-noodle-soup", "class": "fish", "note": "The fish may-contain comes from pho bases on the generic beef broth record; Taiwanese shops build this broth from beef bones and spices, not fish sauce."},
+  {"dish": "gua-bao", "class": "dairy", "note": "Classic gua bao dough is flour, yeast, sugar, water and oil; milk is common but not standard, so mayContain would fit better than contains."},
+  {"dish": "mango-shaved-snow", "class": "alcohol", "note": "Vanilla extract is not a usual part of mango snow ice; the milk ice is sweetened milk, so alcohol as contains overstates it."},
+  {"dish": "soy-milk-and-youtiao", "class": "egg", "note": "Traditional youtiao dough is wheat, water, salt and leavening with no egg; some frozen ones add it, which points to mayContain."}
+ ]
+}

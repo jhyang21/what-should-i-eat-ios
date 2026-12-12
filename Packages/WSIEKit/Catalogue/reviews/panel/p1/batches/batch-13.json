@@ -1,0 +1,167 @@
+{
+ "run": "p1",
+ "batch": "batch-13",
+ "dishes": [
+  {
+   "id": "french-onion-soup",
+   "name": "French onion soup",
+   "aliases": [
+    "soupe a l'oignon",
+    "onion soup gratinee"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Beef broth with sweet onions, toasted bread and melted Gruyere"
+  },
+  {
+   "id": "french-toast",
+   "name": "French toast",
+   "aliases": [
+    "pain perdu"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Egg-soaked thick bread griddled and served with butter and syrup"
+  },
+  {
+   "id": "fried-catfish",
+   "name": "Fried catfish",
+   "aliases": [
+    "southern fried catfish",
+    "catfish fillets"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Cornmeal-crusted catfish fillets fried crisp with lemon and tartar sauce"
+  },
+  {
+   "id": "fried-green-tomatoes",
+   "name": "Fried green tomatoes",
+   "aliases": [
+    "southern fried green tomatoes"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Sliced green tomatoes in a cornmeal crust, fried and served with remoulade"
+  },
+  {
+   "id": "fried-okra",
+   "name": "Fried okra",
+   "aliases": [
+    "southern fried okra"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Okra pieces tossed in seasoned cornmeal and fried crisp"
+  },
+  {
+   "id": "fried-tofu-sweet-chili",
+   "name": "Fried tofu with sweet chili sauce",
+   "aliases": [
+    "tofu tod",
+    "crispy tofu",
+    "thai fried tofu"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Crisp fried tofu cubes with sweet chili dip, crushed peanuts and cucumber"
+  },
+  {
+   "id": "fruit-cup-chile-lime",
+   "name": "Fruit cup with chile and lime",
+   "aliases": [
+    "fruta con chile",
+    "mexican fruit cup",
+    "fruta picada"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Cut mango, watermelon, jicama and cucumber with lime and chile salt"
+  },
+  {
+   "id": "fruit-tea-boba",
+   "name": "Fruit tea with boba",
+   "aliases": [
+    "passion fruit green tea",
+    "fruit tea",
+    "fruit tea boba"
+   ],
+   "cuisines": [
+    "Taiwanese"
+   ],
+   "description": "Iced green tea with passion fruit, citrus and chewy tapioca pearls"
+  },
+  {
+   "id": "ful-medames",
+   "name": "Ful medames",
+   "aliases": [
+    "foul",
+    "ful",
+    "fava beans",
+    "fava bean stew"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Mashed fava beans with olive oil, lemon, garlic and cumin, with pita"
+  },
+  {
+   "id": "galbi",
+   "name": "Galbi (Korean BBQ short ribs)",
+   "aliases": [
+    "kalbi",
+    "korean short ribs",
+    "LA galbi"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Soy-sesame marinated short ribs grilled and served with lettuce wraps"
+  },
+  {
+   "id": "gambas-al-ajillo",
+   "name": "Gambas al ajillo",
+   "aliases": [
+    "shrimp in garlic oil",
+    "spanish garlic prawns"
+   ],
+   "cuisines": [
+    "Spanish"
+   ],
+   "description": "Shrimp sizzling in olive oil with garlic, chili and sherry"
+  },
+  {
+   "id": "garlic-knots",
+   "name": "Garlic knots",
+   "aliases": [
+    "garlic knot",
+    "pizza knots"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Knotted pizza dough baked with garlic butter, served with marinara"
+  }
+ ],
+ "inputs": {
+  "french-onion-soup": "5873bf6a4eefd89ba0b21a12e96af7273b7434a9e4dd391187ed04846e3ae174",
+  "french-toast": "1d52988d245b75bb8bedaeb7d83978d09e147a1959eb936cd73641bec6599317",
+  "fried-catfish": "312aa405c4513c26406a9b6a5373ec739abdc6c52c720a1e2f7e0c1307fd2986",
+  "fried-green-tomatoes": "3f68fc2c13ade5537003b8a221af6426ad5f7b7b548e9bf7ce3cb285385c7962",
+  "fried-okra": "795770c5553eff0eea6062f75c949bb07ad9c1416c26d953a6615820435e5d01",
+  "fried-tofu-sweet-chili": "8d4a33888e1caf014b29a041e8ad73b49575d8ea802c80c92f970d31ad32b2d3",
+  "fruit-cup-chile-lime": "e5fe5e29e12dd037084561d6531eb049fa8f0fbfee99f9a705dbab0bb389bd51",
+  "fruit-tea-boba": "8033b20d5f38bb83e36e2360e179e8792cf5807018b0899ea24acec953c3e7b4",
+  "ful-medames": "128d4236f266418fa44ed3eece366ef8571772c1303e0d4b5674c23e15656964",
+  "galbi": "3ffd7e01c502b718b62a16757225cd1c7efce788099f189e24d74029915eee7c",
+  "gambas-al-ajillo": "b0fc722cb6204e1ac2c6eda12fc1b6126c948117c088eab49fd3e426326c18ec",
+  "garlic-knots": "286dca0bc3d02a1f3665c2d5fa9e1ec8879086bcc72fc5d0e5643cb77df41fd3"
+ }
+}

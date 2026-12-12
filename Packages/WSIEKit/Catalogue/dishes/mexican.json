@@ -1,0 +1,3260 @@
+{
+ "cuisine": "mexican",
+ "dishes": [
+  {
+   "id": "tacos-al-pastor",
+   "name": "Tacos al pastor",
+   "aliases": [
+    "al pastor tacos",
+    "tacos de pastor"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.85,
+   "availability": 5,
+   "ingredients": [
+    "corn_tortilla",
+    "pork_shoulder",
+    "achiote_paste",
+    "dried_chile",
+    "white_vinegar",
+    "garlic",
+    "cumin",
+    "oregano",
+    "pineapple",
+    "onion",
+    "cilantro",
+    "lime",
+    "salsa",
+    "vegetable_oil"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy",
+    "soy"
+   ],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "tacos al pastor",
+    "alt": [
+     "al pastor tacos",
+     "al pastor"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/tacos-al-pastor",
+   "blurb": "Spiced pork with pineapple, onion and cilantro on corn tortillas",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "27a17b0b7b46e380bf47854a7135434034df8fd3676efd576f15eddf2bedbcf8",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "carne-asada-tacos",
+   "name": "Carne asada tacos",
+   "aliases": [
+    "steak tacos",
+    "tacos de asada"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.85,
+   "availability": 5,
+   "ingredients": [
+    "corn_tortilla",
+    "steak",
+    "lime",
+    "orange_juice",
+    "garlic",
+    "soy_sauce",
+    "cumin",
+    "onion",
+    "cilantro",
+    "salsa",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "worcestershire",
+    "beer",
+    "lard",
+    "cotija"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "poultry"
+   ],
+   "equipment": [
+    "grill",
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "carne asada tacos",
+    "alt": [
+     "steak tacos",
+     "tacos de asada"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/carne-asada-tacos",
+   "blurb": "Grilled marinated steak with onion and cilantro on corn tortillas",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "44b8061d8fbe2f1ff3ffe2aed3a241caf9837590928aacc797339c8c07b1bc88",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "fish-tacos",
+   "name": "Baja fish tacos",
+   "aliases": [
+    "fish tacos",
+    "beer battered fish tacos"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "afternoon": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {
+    "summer": 1.2
+   },
+   "popularity": 0.65,
+   "availability": 4,
+   "ingredients": [
+    "corn_tortilla",
+    "cod",
+    "beer_batter",
+    "vegetable_oil",
+    "cabbage",
+    "mayonnaise",
+    "crema",
+    "pico_de_gallo",
+    "lime",
+    "cilantro"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "lard"
+   ],
+   "claims": [
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "fish tacos",
+    "alt": [
+     "baja fish tacos",
+     "baja tacos"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/fish-tacos",
+   "blurb": "Beer-battered fried fish with cabbage and white sauce on corn tortillas",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b6dae4e8a1477a51c5344a40e0bf464dcb5faf1684dd66a4dc7b27f576ed2d79",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "birria-tacos",
+   "name": "Birria tacos",
+   "aliases": [
+    "quesabirria",
+    "birria quesatacos",
+    "quesataco"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "crispy",
+    "saucy"
+   ],
+   "proteins": [
+    "beef",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "corn_tortilla",
+    "beef",
+    "beef_bouillon",
+    "dried_chile",
+    "white_vinegar",
+    "garlic",
+    "cumin",
+    "oregano",
+    "bay_leaf",
+    "cinnamon",
+    "clove",
+    "oaxaca_cheese",
+    "onion",
+    "cilantro",
+    "lime",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "pork"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "lard"
+   ],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "birria tacos",
+    "alt": [
+     "quesabirria",
+     "birria"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/birria-tacos",
+   "blurb": "Chile-braised beef and melted cheese in crisped tortillas, with broth",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "19c4537f59fa4c128f9470fff7e2f659a727e508e12282cb2aeb335159bc7c89",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "beer",
+    "sesame_seed"
+   ]
+  },
+  {
+   "id": "potato-egg-breakfast-taco",
+   "name": "Potato and egg breakfast taco",
+   "aliases": [
+    "papa y huevo taco",
+    "egg and potato taco"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.4,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "fluffy"
+   ],
+   "proteins": [
+    "egg",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "flour_tortilla",
+    "shortening",
+    "egg",
+    "potato",
+    "vegetable_oil",
+    "cheddar",
+    "salsa"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "fish",
+    "beef",
+    "meat",
+    "pork"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "lard"
+   ],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "breakfast taco",
+    "alt": [
+     "breakfast tacos",
+     "egg and potato taco"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/potato-egg-breakfast-taco",
+   "blurb": "Scrambled egg and fried potato with cheese in a flour tortilla",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "92603ead4866f7c5600053141100bdaa0013ff595793dce3dd15e230b0256621",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "carne-asada-burrito",
+   "name": "Carne asada burrito",
+   "aliases": [
+    "steak burrito",
+    "burrito de asada"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.7,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "beef",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "flour_tortilla",
+    "shortening",
+    "steak",
+    "lime",
+    "garlic",
+    "soy_sauce",
+    "white_rice",
+    "chicken_bouillon",
+    "tomato",
+    "onion",
+    "vegetable_oil",
+    "refried_beans",
+    "monterey_jack",
+    "pico_de_gallo",
+    "sour_cream",
+    "guacamole"
+   ],
+   "sometimes": [
+    "worcestershire",
+    "beer"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "pork"
+   ],
+   "equipment": [
+    "grill",
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "carne asada burrito",
+    "alt": [
+     "steak burrito",
+     "burrito"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/carne-asada-burrito",
+   "blurb": "Grilled steak, rice, beans, cheese and salsa in a flour tortilla",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "302e4bdd7cea09a143f3bd761a74156dd323afd9565ddaa4cdeb9c10b970e559",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "bean-and-cheese-burrito",
+   "name": "Bean and cheese burrito",
+   "aliases": [
+    "bean burrito",
+    "bean and cheese burritos"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "late": 0.7,
+    "breakfast": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "legumes",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.55,
+   "availability": 5,
+   "ingredients": [
+    "flour_tortilla",
+    "shortening",
+    "pinto_bean",
+    "refried_beans",
+    "cheddar",
+    "monterey_jack",
+    "mexican_rice",
+    "tomato",
+    "onion",
+    "salsa",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef",
+    "meat",
+    "pork"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "bean and cheese burrito",
+    "alt": [
+     "bean burrito",
+     "bean burritos"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/bean-and-cheese-burrito",
+   "blurb": "Refried beans and melted cheese rolled in a flour tortilla with rice and salsa",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fafc2ab624611c1edceb3330730035f6c02d558244257e8a945fcde5447413b5",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "cheese-quesadilla",
+   "name": "Cheese quesadilla",
+   "aliases": [
+    "quesadilla",
+    "queso quesadilla"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7,
+    "late": 0.6,
+    "afternoon": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "flour_tortilla",
+    "shortening",
+    "monterey_jack",
+    "cheddar",
+    "vegetable_oil",
+    "salsa",
+    "sour_cream"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef",
+    "meat",
+    "pork"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "lard"
+   ],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "cheese quesadilla",
+    "alt": [
+     "quesadilla",
+     "quesadillas"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/cheese-quesadilla",
+   "blurb": "Flour tortilla griddled with melted cheese, served with salsa and sour cream",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f7d6e01662a5417eb1eb17081c7b0968ceeb72f2892d8ec91754487f8b2f7663",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "chicken-enchiladas",
+   "name": "Chicken enchiladas",
+   "aliases": [
+    "enchiladas de pollo",
+    "red chicken enchiladas"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "chicken",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "corn_tortilla",
+    "vegetable_oil",
+    "chicken",
+    "enchilada_sauce",
+    "cheddar",
+    "monterey_jack",
+    "onion",
+    "cilantro",
+    "sour_cream",
+    "mexican_rice",
+    "refried_beans"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "beef",
+    "soy",
+    "meat",
+    "pork"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "chicken enchiladas",
+    "alt": [
+     "enchiladas",
+     "enchiladas rojas"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/chicken-enchiladas",
+   "blurb": "Corn tortillas rolled around chicken, covered in red sauce and melted cheese",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5a7eb6f6069f9323ddcc4b5bac4c6a7ecd03b89876a00a074eb9334220e99270",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "cheese-enchiladas",
+   "name": "Cheese enchiladas",
+   "aliases": [
+    "enchiladas de queso",
+    "enchiladas"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "saucy",
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.55,
+   "availability": 5,
+   "ingredients": [
+    "corn_tortilla",
+    "vegetable_oil",
+    "enchilada_sauce",
+    "cheddar",
+    "monterey_jack",
+    "onion",
+    "sour_cream",
+    "mexican_rice",
+    "refried_beans"
+   ],
+   "sometimes": [
+    "chili_gravy"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "cheese enchiladas",
+    "alt": [
+     "enchiladas",
+     "enchiladas de queso"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/cheese-enchiladas",
+   "blurb": "Corn tortillas rolled around melted cheese, covered in red sauce",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "525e1f4486f2053221ad4fa2a27354fc8574f7abc9215a56c20abff9cf52e4e3",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "chilaquiles",
+   "name": "Chilaquiles",
+   "aliases": [
+    "chilaquiles rojos",
+    "chilaquiles verdes"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 1,
+    "lunch": 0.4,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "crunchy",
+    "saucy",
+    "soft"
+   ],
+   "proteins": [
+    "egg",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "tortilla_chips",
+    "salsa",
+    "onion",
+    "egg",
+    "vegetable_oil",
+    "cotija",
+    "crema",
+    "cilantro",
+    "avocado"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "beef",
+    "meat",
+    "gluten",
+    "soy",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_bouillon",
+    "lard",
+    "enchilada_sauce",
+    "chicken_stock",
+    "asian_chicken_stock"
+   ],
+   "claims": [
+    "vegetarian",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "chilaquiles",
+    "alt": [
+     "chilaquiles rojos",
+     "chilaquiles verdes"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/chilaquiles",
+   "blurb": "Tortilla chips simmered in salsa, topped with egg, cheese and crema",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3abafee9ea96aeaec41c0af61543faf275ea8d5b6534708b0c59b1d203596d63",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "huevos-rancheros",
+   "name": "Huevos rancheros",
+   "aliases": [
+    "ranch style eggs"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 1,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "saucy"
+   ],
+   "proteins": [
+    "egg",
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.55,
+   "availability": 4,
+   "ingredients": [
+    "corn_tortilla",
+    "vegetable_oil",
+    "egg",
+    "refried_beans",
+    "pinto_bean",
+    "salsa",
+    "queso_fresco",
+    "avocado",
+    "cilantro"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "beef",
+    "meat",
+    "pork",
+    "gluten",
+    "soy",
+    "poultry"
+   ],
+   "equipment": [
+    "fryer",
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_bouillon",
+    "tomato_bouillon",
+    "mexican_rice"
+   ],
+   "claims": [
+    "vegetarian",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "huevos rancheros",
+    "alt": [
+     "ranchero eggs"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/huevos-rancheros",
+   "blurb": "Fried eggs on corn tortillas with refried beans and ranchero salsa",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1ce08e07fd079583fcc3670e80e1dc91b4a0d6fc7a0d8f392fb193e0e592a700",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "chiles-rellenos",
+   "name": "Chiles rellenos",
+   "aliases": [
+    "chile relleno",
+    "stuffed poblano peppers"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "cheese",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.45,
+   "availability": 4,
+   "ingredients": [
+    "poblano",
+    "oaxaca_cheese",
+    "monterey_jack",
+    "egg",
+    "wheat_flour",
+    "vegetable_oil",
+    "tomato",
+    "onion",
+    "garlic",
+    "mexican_rice",
+    "refried_beans"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_bouillon"
+   ],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "chiles rellenos",
+    "alt": [
+     "chile relleno",
+     "chili relleno"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/chiles-rellenos",
+   "blurb": "Poblano stuffed with cheese, fried in egg batter, in tomato sauce",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4d9d40da3b9261d416f1c100af1355d63386f9e251b64fecd549c7e39ae0f8e3",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "vegetable-fajitas",
+   "name": "Vegetable fajitas",
+   "aliases": [],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 1,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "bell_pepper",
+    "onion",
+    "zucchini",
+    "mushroom",
+    "vegetable_oil",
+    "lime",
+    "garlic",
+    "soy_sauce",
+    "taco_seasoning",
+    "flour_tortilla",
+    "shortening",
+    "pico_de_gallo",
+    "guacamole",
+    "sour_cream",
+    "cheddar",
+    "mexican_rice",
+    "refried_beans"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "beef",
+    "meat",
+    "pork",
+    "fish"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "vegetable fajitas",
+    "alt": [
+     "veggie fajitas",
+     "fajitas"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/vegetable-fajitas",
+   "blurb": "Sizzling peppers, onion, zucchini and mushroom with tortillas and toppings",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "260a9768e0e95279992768b0e0e8d635c9f11c8f23b6fc55dbbec3b62c22ae2d",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "pork-tamales",
+   "name": "Pork tamales",
+   "aliases": [
+    "tamales de puerco",
+    "red pork tamales"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 0.4,
+    "lunch": 0.9,
+    "dinner": 0.8,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "tamale_dough",
+    "pork_shoulder",
+    "dried_chile",
+    "garlic",
+    "cumin",
+    "onion",
+    "salsa"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "tamales",
+    "alt": [
+     "pork tamales",
+     "tamales de puerco"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/pork-tamales",
+   "blurb": "Steamed corn masa wrapped around chile-braised pork, with salsa",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6f6cfa670acc251c4431960a87d30ec659b9e5cf6216de692506db245b4fa281",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "pozole-rojo",
+   "name": "Pozole rojo",
+   "aliases": [
+    "red pozole",
+    "pozole"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.9,
+    "brunch": 0.4,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "tender",
+    "chewy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "hominy",
+    "pork_shoulder",
+    "dried_chile",
+    "chicken_bouillon",
+    "garlic",
+    "onion",
+    "oregano",
+    "cabbage",
+    "radish",
+    "lime",
+    "tostada_shell"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "pozole",
+    "alt": [
+     "pozole rojo",
+     "mexican soup"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/pozole-rojo",
+   "blurb": "Red chile pork and hominy soup with cabbage, radish and lime",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6c68e82a9ac1829ae34a4c79eee4e606d2929c0c306f9bd317f133e98ac3d193",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "menudo",
+   "name": "Menudo",
+   "aliases": [
+    "menudo rojo",
+    "tripe soup"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "breakfast": 0.7,
+    "brunch": 0.8,
+    "lunch": 0.6,
+    "dinner": 0.3,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "chewy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.25,
+   "availability": 2,
+   "ingredients": [
+    "beef_tripe",
+    "hominy",
+    "dried_chile",
+    "chicken_bouillon",
+    "garlic",
+    "onion",
+    "oregano",
+    "cilantro",
+    "lime"
+   ],
+   "sometimes": [
+    "pork"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "menudo",
+    "alt": [
+     "mexican tripe soup",
+     "menudo soup"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/menudo",
+   "blurb": "Red chile broth with beef tripe and hominy, onion, oregano and lime",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a4a369f6af345b0becfbb7af406bca79618aa3f33efb6be707e25eda3d96e632",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "mole-poblano",
+   "name": "Chicken mole poblano",
+   "aliases": [
+    "mole poblano",
+    "pollo en mole",
+    "chicken mole"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 3
+   },
+   "textures": [
+    "saucy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "chicken",
+    "mole_sauce",
+    "sesame_seed",
+    "onion"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "mole poblano",
+    "alt": [
+     "chicken mole",
+     "mole"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/mole-poblano",
+   "blurb": "Chicken in a dark sauce of chiles, chocolate, nuts and spices, with sesame seeds",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d2c3473e54299524ada9b05f1d95b6dbcc560f1356a9a88f9f508b52ae516585",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "loaded-nachos",
+   "name": "Loaded beef nachos",
+   "aliases": [
+    "nachos",
+    "beef nachos",
+    "nachos supreme",
+    "loaded nachos"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.6,
+    "dinner": 0.8,
+    "late": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "crunchy",
+    "saucy"
+   ],
+   "proteins": [
+    "beef",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "tortilla_chips",
+    "ground_beef",
+    "taco_seasoning",
+    "cheddar",
+    "monterey_jack",
+    "refried_beans",
+    "pico_de_gallo",
+    "sour_cream",
+    "guacamole",
+    "jalapeno",
+    "olive"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "egg",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "nachos",
+    "alt": [
+     "loaded nachos",
+     "nachos supreme"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/loaded-nachos",
+   "blurb": "Chips piled with seasoned beef, beans, melted cheese and toppings",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "618f90d48507ad9042008b89eb82da6b0f165dff93783c4613cb048deea75bc4",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "guacamole-and-chips",
+   "name": "Guacamole and chips",
+   "aliases": [
+    "chips and guac",
+    "guacamole"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 0.9,
+    "dinner": 0.8,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 4,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "avocado",
+    "onion",
+    "cilantro",
+    "lime",
+    "jalapeno",
+    "tomato",
+    "salt",
+    "tortilla_chips"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "fish",
+    "shellfish",
+    "egg",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "cotija"
+     ],
+     "ask": "leave_off",
+     "note": "Crumbled over the finished guacamole (Cactus, Seattle; Tortazo, New York); hold the cotija."
+    }
+   ],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "guacamole",
+    "alt": [
+     "chips and guacamole",
+     "chips and guac"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/guacamole-and-chips",
+   "blurb": "Mashed avocado with onion, lime and cilantro, with warm tortilla chips",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5aee2cac2ae11418a968aa7dd8dda98ce3cff91a5f3040b3c635e345e9172626",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "cotija"
+   ]
+  },
+  {
+   "id": "elote",
+   "name": "Elote (Mexican street corn)",
+   "aliases": [
+    "mexican street corn",
+    "esquites",
+    "corn on the cob"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "side",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 0.9,
+    "dinner": 0.6,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "juicy",
+    "creamy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "corn",
+    "mayonnaise",
+    "crema",
+    "cotija",
+    "chili_powder",
+    "lime",
+    "cilantro"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "elote",
+    "alt": [
+     "mexican street corn",
+     "street corn"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/elote",
+   "blurb": "Grilled corn on the cob with mayo, cotija, chile powder and lime",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5664408e3e62b3c3a5b2579e29cf1116b5af55d17ec7655aaeb22d38719c0f4c",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "fruit-cup-chile-lime",
+   "name": "Fruit cup with chile and lime",
+   "aliases": [
+    "fruta con chile",
+    "mexican fruit cup",
+    "fruta picada"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "snack",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.3,
+    "afternoon": 1,
+    "late": 0.1,
+    "brunch": 0.6,
+    "breakfast": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 1,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "mango",
+    "watermelon",
+    "jicama",
+    "cucumber",
+    "pineapple",
+    "lime",
+    "chile_lime_salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fruit cup",
+    "alt": [
+     "fruta con chile",
+     "mexican fruit cup"
+    ],
+    "fallback": "fruit"
+   },
+   "imageKey": "dish/fruit-cup-chile-lime",
+   "blurb": "Cut mango, watermelon, jicama and cucumber with lime and chile salt",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6614f4468cc6ca4e11ebd9e19e45f46ec7acc0e143d2107d50a078b7de3da49d",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "churros",
+   "name": "Churros",
+   "aliases": [
+    "cinnamon churros"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.4,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "churro_dough",
+    "vegetable_oil",
+    "sugar",
+    "cinnamon",
+    "dark_chocolate",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "churros",
+    "alt": [
+     "churro",
+     "churros con chocolate"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/churros",
+   "blurb": "Fried dough sticks rolled in cinnamon sugar, with a chocolate dip",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7b47124d5c27c53f54df9e889934d8fa8fb84aef5d8936911f5ba440428c66ac",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "tres-leches-cake",
+   "name": "Tres leches cake",
+   "aliases": [
+    "pastel de tres leches",
+    "three milk cake"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.6,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 3,
+   "ingredients": [
+    "cake_batter",
+    "milk",
+    "condensed_milk",
+    "evaporated_milk",
+    "whipped_cream",
+    "vanilla_extract",
+    "cinnamon"
+   ],
+   "sometimes": [
+    "whipped_topping"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "tres leches cake",
+    "alt": [
+     "tres leches",
+     "three milk cake"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/tres-leches-cake",
+   "blurb": "Sponge cake soaked in three milks and topped with whipped cream",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b41294330daef377d9fbfddf82434a53281c33ee1cb8fcc7bbce709a993cc8d4",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "flan",
+   "name": "Flan",
+   "aliases": [
+    "flan de leche",
+    "caramel flan",
+    "creme caramel"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.8,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "egg",
+    "condensed_milk",
+    "evaporated_milk",
+    "milk",
+    "caramel",
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "flan",
+    "alt": [
+     "flan de leche",
+     "caramel flan"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/flan",
+   "blurb": "Chilled baked custard with a soft caramel top",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "78101297b80cd0ee7b25e8a8f00345d488cf0b8737715b6904c6243ce1f4fcce",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "horchata",
+   "name": "Horchata",
+   "aliases": [
+    "agua de horchata",
+    "rice milk drink"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "lunch": 0.7,
+    "afternoon": 0.9,
+    "dinner": 0.8,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.65,
+   "availability": 5,
+   "ingredients": [
+    "white_rice",
+    "milk",
+    "sugar",
+    "cinnamon"
+   ],
+   "sometimes": [
+    "vanilla_extract"
+   ],
+   "mayContain": [
+    "tree_nut"
+   ],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "horchata",
+    "alt": [
+     "agua de horchata"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/horchata",
+   "blurb": "Chilled cinnamon rice milk, sweet and creamy",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e0d61030851a54629997f726703942f68bbf1399b5c0b0f92f98c031bd583ffd",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "agua-fresca",
+   "name": "Agua fresca",
+   "aliases": [
+    "aguas frescas",
+    "agua de sandia",
+    "watermelon agua fresca"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "lunch": 0.7,
+    "afternoon": 0.9,
+    "dinner": 0.6,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "watermelon",
+    "lime",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "agua fresca",
+    "alt": [
+     "aguas frescas",
+     "agua de sandia"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/agua-fresca",
+   "blurb": "Chilled fresh watermelon blended with lime and sugar",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2501e1da5b499f2bb645331685e70cac6a0ed7b4ca203fe801f767097807079e",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "margarita",
+   "name": "Margarita",
+   "aliases": [
+    "lime margarita",
+    "margarita on the rocks"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": true,
+   "slots": {
+    "lunch": 0.2,
+    "afternoon": 0.5,
+    "dinner": 0.8,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.75,
+   "availability": 4,
+   "ingredients": [
+    "tequila",
+    "triple_sec",
+    "lime",
+    "simple_syrup",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "margarita",
+    "alt": [
+     "margaritas",
+     "lime margarita"
+    ],
+    "fallback": "cocktail bars"
+   },
+   "imageKey": "dish/margarita",
+   "blurb": "Tequila, orange liqueur and lime over ice with a salted rim",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "762ab2851ded6ea5354ea74611886bd8a53940e80fe57179e8ae602d8d39d01e",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "mexican-rice",
+   "name": "Mexican rice",
+   "aliases": [
+    "arroz rojo",
+    "spanish rice",
+    "red rice"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "side",
+   "format": "rice",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.9
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "fluffy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "white_rice",
+    "tomato",
+    "onion",
+    "garlic",
+    "vegetable_oil",
+    "carrot",
+    "pea",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_bouillon",
+    "tomato_bouillon",
+    "chicken_stock",
+    "asian_chicken_stock",
+    "lard"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "mexican rice",
+    "alt": [
+     "spanish rice",
+     "arroz rojo"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/mexican-rice",
+   "blurb": "Rice cooked with tomato, onion and garlic, light and fluffy",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6685400189817d1594fd15d51d75e4457c8c1c27e4227536a43d67009f4314c5",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": []
+  },
+  {
+   "id": "refried-beans",
+   "name": "Refried beans",
+   "aliases": [
+    "frijoles refritos",
+    "refritos"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.9,
+    "breakfast": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "pinto_bean",
+    "vegetable_oil",
+    "onion",
+    "garlic",
+    "cumin",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "lard",
+    "chicken_bouillon",
+    "tomato_bouillon",
+    "mexican_rice",
+    "bacon",
+    "ham",
+    "ham_hock",
+    "chorizo",
+    "pork",
+    "salt_pork",
+    "linguica"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "refried beans",
+    "alt": [
+     "frijoles refritos"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/refried-beans",
+   "blurb": "Mashed pinto beans cooked down with onion and garlic, topped with melted cheese",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2264be955a7907f69b8d98b89d6ec3ac98a3a308a433e113544c1acf2d966ed6",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": []
+  },
+  {
+   "id": "chips-and-salsa",
+   "name": "Chips and salsa",
+   "aliases": [
+    "salsa and chips",
+    "totopos con salsa"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 0.7,
+    "dinner": 0.7,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "tortilla_chips",
+    "tomato",
+    "onion",
+    "jalapeno",
+    "garlic",
+    "cilantro",
+    "lime",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "egg",
+    "meat",
+    "pork",
+    "beef",
+    "gluten",
+    "dairy",
+    "soy",
+    "poultry",
+    "animal_product"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_bouillon"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "chips and salsa",
+    "alt": [
+     "salsa",
+     "tortilla chips"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/chips-and-salsa",
+   "blurb": "Warm tortilla chips with a blended red table salsa",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7c27a93d5fb07f3c752a70e2a63a33e6321bc454b91b94686fd8eb511e176e79",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "carnitas-tacos",
+   "name": "Carnitas tacos",
+   "aliases": [
+    "tacos de carnitas",
+    "pork carnitas tacos"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "crispy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.75,
+   "availability": 5,
+   "ingredients": [
+    "corn_tortilla",
+    "pork_shoulder",
+    "lard",
+    "orange_juice",
+    "garlic",
+    "bay_leaf",
+    "oregano",
+    "salt",
+    "onion",
+    "cilantro",
+    "lime",
+    "salsa"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "carnitas tacos",
+    "alt": [
+     "carnitas",
+     "tacos de carnitas"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/carnitas-tacos",
+   "blurb": "Pork slow-cooked in lard until tender and crisp, on corn tortillas",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e85315bdbe49da7111617947292be7a5102be2a12c9d617dbd48f24eac6770e5",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "beer",
+    "cotija",
+    "milk"
+   ]
+  },
+  {
+   "id": "tacos-de-lengua",
+   "name": "Tacos de lengua",
+   "aliases": [
+    "lengua tacos",
+    "beef tongue tacos"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.9,
+    "late": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "corn_tortilla",
+    "beef_tongue",
+    "onion",
+    "garlic",
+    "bay_leaf",
+    "black_pepper",
+    "salt",
+    "vegetable_oil",
+    "cilantro",
+    "lime",
+    "salsa"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "shellfish",
+    "egg",
+    "fish"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "cotija",
+    "queso_fresco",
+    "crema"
+   ],
+   "claims": [
+    "dairy_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "tacos de lengua",
+    "alt": [
+     "lengua tacos",
+     "lengua"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/tacos-de-lengua",
+   "blurb": "Slow-simmered beef tongue, chopped and seared, on corn tortillas",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3085ff4a0c34ad697283f6cc4faadd6963b8a5690c314eb3266fd297d3bdd1ba",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "lard"
+   ]
+  },
+  {
+   "id": "tacos-de-tripas",
+   "name": "Tacos de tripas",
+   "aliases": [
+    "tripas tacos",
+    "crispy tripe tacos"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.9,
+    "late": 0.9
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "chewy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "corn_tortilla",
+    "beef_tripe",
+    "lard",
+    "garlic",
+    "onion",
+    "salt",
+    "cilantro",
+    "lime",
+    "salsa"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "shellfish",
+    "egg",
+    "fish"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "cotija",
+    "queso_fresco",
+    "crema"
+   ],
+   "claims": [
+    "dairy_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "tacos de tripas",
+    "alt": [
+     "tripas tacos",
+     "tripas"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/tacos-de-tripas",
+   "blurb": "Beef tripe simmered, then fried crisp in lard, on corn tortillas",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "74cac986b29974218331a2e5059b89ac04a2a7acbfda7c288937f6bcf5bff92a",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "paloma",
+   "name": "Paloma",
+   "aliases": [
+    "tequila paloma",
+    "grapefruit paloma"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": true,
+   "slots": {
+    "lunch": 0.2,
+    "afternoon": 0.5,
+    "dinner": 0.7,
+    "late": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.45,
+   "availability": 4,
+   "ingredients": [
+    "tequila",
+    "grapefruit_soda",
+    "lime",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "paloma",
+    "alt": [
+     "paloma cocktail",
+     "tequila paloma"
+    ],
+    "fallback": "cocktail bars"
+   },
+   "imageKey": "dish/paloma",
+   "blurb": "Tequila and grapefruit soda with lime over ice, salted rim",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1ffc974c299d791a22b19843419072ea0100be25d5a074edeb0e4e3d97dd715b",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "cafe-de-olla",
+   "name": "Café de olla",
+   "aliases": [
+    "cafe de olla",
+    "mexican spiced coffee"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.6,
+    "afternoon": 0.7,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 1,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soupy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "coffee",
+    "piloncillo",
+    "cinnamon"
+   ],
+   "sometimes": [
+    "star_anise"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "cafe de olla",
+    "alt": [
+     "mexican coffee"
+    ],
+    "fallback": "mexican"
+   },
+   "imageKey": "dish/cafe-de-olla",
+   "blurb": "Coffee simmered in a clay pot with piloncillo and cinnamon, served black",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9b95f79eddb712769ce46bb78d8183f199ecefa34baac6e4ff86e9ca4cfcfe42",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "fruit-paleta",
+   "name": "Fruit paleta",
+   "aliases": [
+    "paleta de agua",
+    "mexican fruit ice pop"
+   ],
+   "cuisines": [
+    "mexican"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.5,
+    "winter": 0.5
+   },
+   "popularity": 0.25,
+   "availability": 3,
+   "ingredients": [
+    "strawberry",
+    "mango",
+    "lime",
+    "sugar"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract",
+    "honey"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "paleta",
+    "alt": [
+     "paleteria",
+     "fruit popsicle"
+    ],
+    "fallback": "paleteria"
+   },
+   "imageKey": "dish/fruit-paleta",
+   "blurb": "Frozen ice pop packed with real fruit, made with water",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f56f5c3a907d7193d323cf5d5a29341560a33448e1a1721fe4364ef1922a8bf6",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  }
+ ]
+}

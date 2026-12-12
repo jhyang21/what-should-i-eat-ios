@@ -1,0 +1,1928 @@
+{
+ "cuisine": "greek",
+ "dishes": [
+  {
+   "id": "gyro",
+   "name": "Gyro",
+   "aliases": [
+    "gyros",
+    "lamb and beef gyro",
+    "gyro sandwich"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7,
+    "late": 0.7,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "juicy",
+    "soft"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "pita",
+    "gyro_meat",
+    "tomato",
+    "onion",
+    "tzatziki"
+   ],
+   "sometimes": [
+    "pork",
+    "mayonnaise"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "gyro",
+    "alt": [
+     "gyros",
+     "gyro sandwich"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/gyro",
+   "blurb": "Sliced gyro meat in warm pita with tomato, onion and tzatziki",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "91d7d0b66c67e7e8b0cbf00b01a010c5c3e4551923405b1e2bdaae99388ea475",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "chicken-souvlaki-plate",
+   "name": "Chicken souvlaki plate",
+   "aliases": [
+    "chicken souvlaki",
+    "souvlaki platter",
+    "chicken skewer plate"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "olive_oil",
+    "lemon",
+    "oregano",
+    "garlic",
+    "red_wine_vinegar",
+    "pita",
+    "tzatziki",
+    "tomato",
+    "onion"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "chicken souvlaki",
+    "alt": [
+     "souvlaki",
+     "souvlaki plate"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/chicken-souvlaki-plate",
+   "blurb": "Grilled marinated chicken skewers with pita, tzatziki, tomato and onion",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "52e395cce31c4a3c0cdecb799cb2eafef5d2782a81ffbb34cd9bc674b150ec8e",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "white_wine"
+   ]
+  },
+  {
+   "id": "greek-salad",
+   "name": "Greek salad",
+   "aliases": [
+    "horiatiki",
+    "village salad"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "main",
+   "format": "salad",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7,
+    "afternoon": 0.2
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 4,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "crunchy",
+    "juicy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "tomato",
+    "cucumber",
+    "onion",
+    "bell_pepper",
+    "olive",
+    "feta",
+    "olive_oil",
+    "oregano",
+    "red_wine_vinegar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "anchovy"
+     ],
+     "ask": "leave_off",
+     "note": "Laid on top of the salad (Dengeos; Grecian Kitchen lets the diner pick dolmades or anchovies); hold the anchovy."
+    }
+   ],
+   "absentChecked": [],
+   "claims": [
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "greek salad",
+    "alt": [
+     "horiatiki"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/greek-salad",
+   "blurb": "Tomato, cucumber, olives, peppers and feta in oregano dressing",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3b56f336892f51b581a84910dd57c32966c3d10ecf098dd9332fdd0cd7e4e03d",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "anchovy"
+   ]
+  },
+  {
+   "id": "moussaka",
+   "name": "Moussaka",
+   "aliases": [
+    "eggplant moussaka",
+    "greek moussaka"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.4,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 4,
+    "price": 3
+   },
+   "textures": [
+    "creamy",
+    "tender"
+   ],
+   "proteins": [
+    "lamb",
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.8
+   },
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "eggplant",
+    "ground_lamb",
+    "ground_beef",
+    "potato",
+    "onion",
+    "tomato",
+    "garlic",
+    "red_wine",
+    "olive_oil",
+    "cinnamon",
+    "oregano",
+    "parsley",
+    "bechamel",
+    "egg",
+    "kefalograviera",
+    "plain_breadcrumbs"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "moussaka",
+    "alt": [
+     "greek moussaka"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/moussaka",
+   "blurb": "Baked layers of eggplant and spiced meat sauce under creamy bechamel",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2db6efd9c5436a2b7886ff1311ecc86b8bc0807d30df9947cef765c3afef5340",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "pastitsio",
+   "name": "Pastitsio",
+   "aliases": [
+    "pastitsada",
+    "greek baked pasta"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.4,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "creamy",
+    "tender"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.8
+   },
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "pasta",
+    "ground_beef",
+    "onion",
+    "tomato",
+    "garlic",
+    "red_wine",
+    "olive_oil",
+    "cinnamon",
+    "bechamel",
+    "egg",
+    "kefalograviera",
+    "butter"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "pastitsio",
+    "alt": [
+     "greek baked pasta"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/pastitsio",
+   "blurb": "Baked tube pasta with cinnamon beef sauce and a thick bechamel top",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9e65db4e09138ed797f040726b53c05e989481c9156269b3168bcbfd24c4eb08",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "lamb-chops",
+   "name": "Grilled lamb chops (paidakia)",
+   "aliases": [
+    "paidakia",
+    "greek lamb chops"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 2,
+    "price": 4
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "lamb"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "lamb",
+    "olive_oil",
+    "lemon",
+    "oregano",
+    "garlic",
+    "potato",
+    "chicken_stock"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "lamb chops",
+    "alt": [
+     "paidakia",
+     "greek lamb chops"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/lamb-chops",
+   "blurb": "Charcoal-grilled lamb chops with lemon, oregano and roast potatoes",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "98ccace2495c7e026661c317871b383f8c7748bde58e6319e03dbbd966f1aaa8",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "white_wine"
+   ]
+  },
+  {
+   "id": "grilled-branzino",
+   "name": "Grilled whole branzino",
+   "aliases": [
+    "branzino",
+    "greek grilled sea bass",
+    "lavraki"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 1,
+    "comfort": 1,
+    "price": 4
+   },
+   "textures": [
+    "tender",
+    "flaky"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "sea_bass",
+    "olive_oil",
+    "lemon",
+    "oregano",
+    "garlic",
+    "parsley"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "gluten",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
+   "claims": [
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "branzino",
+    "alt": [
+     "grilled branzino",
+     "whole grilled fish"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/grilled-branzino",
+   "blurb": "Whole sea bass grilled and dressed with olive oil, lemon and oregano",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3b3f63cf747395ebf31129c82e1b0350b8447023460d52c3e2b6661dc9327ce1",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "butter"
+   ]
+  },
+  {
+   "id": "grilled-octopus",
+   "name": "Grilled octopus",
+   "aliases": [
+    "octopus",
+    "htapodi"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 0,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "chewy"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "octopus",
+    "olive_oil",
+    "lemon",
+    "red_wine_vinegar",
+    "red_wine",
+    "oregano",
+    "caper",
+    "parsley"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "gluten",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "grilled octopus",
+    "alt": [
+     "octopus",
+     "greek octopus"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/grilled-octopus",
+   "blurb": "Tender charred octopus dressed with olive oil, lemon and oregano",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7780379b0167b0b70a41593c004e507fc623113e4b604e4ec6fb4a53038c29ec",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "avgolemono-soup",
+   "name": "Avgolemono soup",
+   "aliases": [
+    "egg lemon soup",
+    "lemon egg soup"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soupy"
+   ],
+   "proteins": [
+    "chicken",
+    "egg"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.7
+   },
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "chicken_stock",
+    "chicken",
+    "white_rice",
+    "orzo",
+    "egg",
+    "lemon",
+    "onion",
+    "carrot",
+    "celery",
+    "dill"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "avgolemono soup",
+    "alt": [
+     "egg lemon soup",
+     "avgolemono"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/avgolemono-soup",
+   "blurb": "Chicken and rice soup thickened with egg and bright with lemon",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a3e3a6eca7bd66748068047228d1e52f816a96a8d301633ebbbb05f81a8639d4",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "gigantes",
+   "name": "Gigantes (baked giant beans)",
+   "aliases": [
+    "gigantes plaki",
+    "greek baked beans",
+    "giant beans"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "butter_bean",
+    "tomato",
+    "onion",
+    "garlic",
+    "olive_oil",
+    "dill",
+    "parsley",
+    "red_wine_vinegar",
+    "feta"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "gigantes",
+    "alt": [
+     "giant beans",
+     "greek baked beans"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/gigantes",
+   "blurb": "Giant white beans baked in tomato, dill and olive oil, topped with feta",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5a7fd987aa18e2ed08947a84e6faf202d5dc2617ad5d11b8c59fbaac0c112eae",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "spanakopita",
+   "name": "Spanakopita",
+   "aliases": [
+    "spinach pie",
+    "spinach and feta pie"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "snack",
+   "format": "pastry",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.5,
+    "afternoon": 0.5,
+    "breakfast": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "flaky",
+    "crispy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "phyllo",
+    "spinach",
+    "feta",
+    "egg",
+    "butter",
+    "onion",
+    "scallion",
+    "dill",
+    "olive_oil"
+   ],
+   "sometimes": [
+    "sesame_seed"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "spanakopita",
+    "alt": [
+     "spinach pie",
+     "greek spinach pie"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/spanakopita",
+   "blurb": "Flaky phyllo filled with spinach, feta and herbs",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "70d6294398bcb7ef1319e60a0614df48a26ecd859cf3e7f0df831a4a55b3c377",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "dolmades",
+   "name": "Dolmades (stuffed grape leaves)",
+   "aliases": [
+    "dolmas",
+    "dolmathes",
+    "stuffed grape leaves"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "tender"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "grape_leaves",
+    "white_rice",
+    "olive_oil",
+    "onion",
+    "dill",
+    "mint",
+    "parsley",
+    "lemon"
+   ],
+   "sometimes": [
+    "ground_beef",
+    "pine_nut",
+    "tzatziki",
+    "chicken_stock"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal"
+   ],
+   "search": {
+    "term": "dolmades",
+    "alt": [
+     "stuffed grape leaves",
+     "dolmas"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/dolmades",
+   "blurb": "Grape leaves rolled around lemony herbed rice",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d1c113d7eccd6c4a26462458c6221bbe462a1b9f084e1f50b21d7bf5ac1405b1",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "tzatziki-and-pita",
+   "name": "Tzatziki and pita",
+   "aliases": [
+    "tzatziki",
+    "tzatziki dip"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 0.5,
+    "dinner": 0.6,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "tzatziki",
+    "pita",
+    "olive_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "tzatziki",
+    "alt": [
+     "greek dip",
+     "tzatziki and pita"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/tzatziki-and-pita",
+   "blurb": "Cool yogurt, cucumber and garlic dip with warm pita",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9e329d9c688bd6a76af30013d433d327b63eb5569da01ee967891c71a6620da1",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "saganaki",
+   "name": "Saganaki (flaming cheese)",
+   "aliases": [
+    "flaming cheese",
+    "pan-fried cheese",
+    "opa cheese"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.4,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "creamy"
+   ],
+   "proteins": [
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "kefalograviera",
+    "wheat_flour",
+    "olive_oil",
+    "lemon",
+    "brandy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "saganaki",
+    "alt": [
+     "flaming cheese",
+     "fried cheese"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/saganaki",
+   "blurb": "Pan-fried cheese flamed with brandy and finished with lemon",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "330725a57e1ddeedadf118354cf06c968ac7a3ec0814c794b86f9c57450c5ba4",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "keftedes",
+   "name": "Keftedes (Greek meatballs)",
+   "aliases": [
+    "greek meatballs",
+    "keftedakia",
+    "keftethes"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 0.8,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "crispy"
+   ],
+   "proteins": [
+    "beef",
+    "lamb"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "ground_beef",
+    "ground_lamb",
+    "plain_breadcrumbs",
+    "egg",
+    "onion",
+    "garlic",
+    "mint",
+    "parsley",
+    "oregano",
+    "wheat_flour",
+    "olive_oil",
+    "tzatziki"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "poultry"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "greek meatballs",
+    "alt": [
+     "keftedes",
+     "keftedakia"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/keftedes",
+   "blurb": "Herbed beef and lamb meatballs, pan-fried, with tzatziki",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0fdd05b08c3dab4be0fdc2e8917a15d50e03ffa5b546bc7fdf3831804995a22d",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "red_wine",
+    "ground_pork"
+   ]
+  },
+  {
+   "id": "lemon-potatoes",
+   "name": "Greek lemon potatoes",
+   "aliases": [
+    "lemon potatoes",
+    "patates lemonates",
+    "greek roasted potatoes"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "potato",
+    "lemon",
+    "olive_oil",
+    "oregano",
+    "garlic",
+    "chicken_stock"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "greek potatoes",
+    "alt": [
+     "lemon potatoes",
+     "greek lemon potatoes"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/lemon-potatoes",
+   "blurb": "Potatoes roasted in lemon, olive oil, garlic and oregano",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "cb1422e30dac6af7a32d903d9fa13f785e77bd3f3abed98991a97f294fb3a25e",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "greek-yogurt-honey",
+   "name": "Greek yogurt with honey and walnuts",
+   "aliases": [
+    "yogurt with honey",
+    "yiaourti me meli"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.7,
+    "brunch": 0.6,
+    "afternoon": 0.6,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "yogurt",
+    "honey",
+    "walnut",
+    "cinnamon"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "greek yogurt honey",
+    "alt": [
+     "yogurt with honey",
+     "greek yogurt"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/greek-yogurt-honey",
+   "blurb": "Thick strained yogurt drizzled with honey and crushed walnuts",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a6afa970bfc7338d011dc979436c3abfeffeca165c82a1f1d3ce076f0071cc53",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "baklava",
+   "name": "Baklava",
+   "aliases": [
+    "greek baklava",
+    "walnut baklava"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.9,
+    "dinner": 0.6,
+    "lunch": 0.2,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "flaky",
+    "sticky",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "phyllo",
+    "butter",
+    "walnut",
+    "pistachio",
+    "honey",
+    "sugar",
+    "cinnamon",
+    "clove",
+    "lemon"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "baklava",
+    "alt": [
+     "greek baklava",
+     "greek pastry"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/baklava",
+   "blurb": "Layers of buttery phyllo and chopped nuts soaked in honey syrup",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "01e3412b97c0fb03f50cf279afc148d13f640cbb0c5ef75088d0c3f2a5da56f0",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "peanut",
+    "vanilla_extract"
+   ]
+  },
+  {
+   "id": "loukoumades",
+   "name": "Loukoumades (honey puffs)",
+   "aliases": [
+    "honey puffs",
+    "greek donuts",
+    "greek doughnuts"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.5,
+    "late": 0.5,
+    "brunch": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "fluffy",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "wheat_flour",
+    "vegetable_oil",
+    "honey",
+    "sugar",
+    "cinnamon",
+    "walnut"
+   ],
+   "sometimes": [
+    "sesame_seed",
+    "vanilla_extract"
+   ],
+   "mayContain": [
+    "dairy",
+    "egg"
+   ],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "kosher"
+   ],
+   "search": {
+    "term": "loukoumades",
+    "alt": [
+     "greek donuts",
+     "honey puffs"
+    ],
+    "fallback": "bakery"
+   },
+   "imageKey": "dish/loukoumades",
+   "blurb": "Fried yeast dough puffs with honey syrup, cinnamon and walnuts",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1939f8ad34d3573dec81dd81c95589f4a0d93205152f9e86d42ef006da031885",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "greek-frappe",
+   "name": "Greek frappé",
+   "aliases": [
+    "frappe",
+    "iced greek coffee"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "afternoon": 1,
+    "breakfast": 0.4,
+    "brunch": 0.5,
+    "lunch": 0.4
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "coffee",
+    "sugar",
+    "milk"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "greek frappe",
+    "alt": [
+     "iced coffee",
+     "frappe"
+    ],
+    "fallback": "coffee"
+   },
+   "imageKey": "dish/greek-frappe",
+   "blurb": "Shaken iced instant coffee with foam, sugar and milk",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "49ab3dded6be3ef42d0686f34b64f6cc4a674e95ae8a00b67c4f276f1fc2c5df",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "horta",
+   "name": "Horta (boiled greens)",
+   "aliases": [
+    "horta vrasta",
+    "greek greens"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "bitter_greens",
+    "olive_oil",
+    "lemon",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "horta",
+    "alt": [
+     "greek greens"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/horta",
+   "blurb": "Boiled wild greens dressed with olive oil and lemon",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "65641fc5b733fcfeb91a88ceb3df673990affa34be295de72b53a5f42fc4094b",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "fava-santorini",
+   "name": "Fava (yellow split pea purée)",
+   "aliases": [
+    "santorini fava",
+    "greek fava"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "yellow_split_pea",
+    "onion",
+    "olive_oil",
+    "lemon",
+    "caper",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "greek fava",
+    "alt": [
+     "santorini fava",
+     "split pea dip"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/fava-santorini",
+   "blurb": "Smooth yellow split pea purée with olive oil, red onion and capers",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "54cedde727823c1e5e07aeeb87a4c170238a14dca11aadee9cb1a98c145263f6",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "fasolakia",
+   "name": "Fasolakia",
+   "aliases": [
+    "greek green beans",
+    "fasolakia lathera"
+   ],
+   "cuisines": [
+    "greek"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "green_bean",
+    "potato",
+    "tomato",
+    "onion",
+    "garlic",
+    "olive_oil",
+    "dill",
+    "parsley",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fasolakia",
+    "alt": [
+     "greek green beans"
+    ],
+    "fallback": "greek"
+   },
+   "imageKey": "dish/fasolakia",
+   "blurb": "Green beans and potatoes braised in tomato and olive oil",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "00788c9fbc7db17a58f4fe390f5b183b0192a7f9a1679ad37d006dd534dd0574",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  }
+ ]
+}

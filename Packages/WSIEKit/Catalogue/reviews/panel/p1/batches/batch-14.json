@@ -1,0 +1,165 @@
+{
+ "run": "p1",
+ "batch": "batch-14",
+ "dishes": [
+  {
+   "id": "garlic-naan",
+   "name": "Garlic naan",
+   "aliases": [
+    "naan"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Soft tandoor-baked flatbread brushed with garlic butter"
+  },
+  {
+   "id": "garlic-shrimp",
+   "name": "Garlic butter shrimp plate",
+   "aliases": [
+    "garlic shrimp",
+    "hawaiian garlic shrimp"
+   ],
+   "cuisines": [
+    "Hawaiian"
+   ],
+   "description": "Shell-on garlic butter shrimp with rice and macaroni salad"
+  },
+  {
+   "id": "gazpacho",
+   "name": "Gazpacho",
+   "aliases": [
+    "cold tomato soup",
+    "andalusian gazpacho"
+   ],
+   "cuisines": [
+    "Spanish"
+   ],
+   "description": "Chilled blended tomato, cucumber and pepper soup with olive oil"
+  },
+  {
+   "id": "gelato",
+   "name": "Gelato",
+   "aliases": [
+    "italian ice cream"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Dense, smooth Italian frozen custard scooped in a cup or cone"
+  },
+  {
+   "id": "general-tsos-chicken",
+   "name": "General Tso's chicken",
+   "aliases": [
+    "general tao chicken",
+    "general tso chicken"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Fried chicken pieces in a sweet, tangy, mildly spicy sauce"
+  },
+  {
+   "id": "gigantes",
+   "name": "Gigantes (baked giant beans)",
+   "aliases": [
+    "gigantes plaki",
+    "greek baked beans",
+    "giant beans"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Giant white beans baked in tomato, dill and olive oil, topped with feta"
+  },
+  {
+   "id": "goi-cuon",
+   "name": "Fresh spring rolls (goi cuon)",
+   "aliases": [
+    "summer rolls",
+    "salad rolls",
+    "shrimp summer rolls"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Rice paper rolls of shrimp, pork, vermicelli and herbs with peanut sauce"
+  },
+  {
+   "id": "gomen",
+   "name": "Gomen (collard greens)",
+   "aliases": [
+    "Ethiopian collard greens"
+   ],
+   "cuisines": [
+    "Ethiopian"
+   ],
+   "description": "Collard greens stewed with garlic, ginger and onion, served with injera"
+  },
+  {
+   "id": "greek-frappe",
+   "name": "Greek frappé",
+   "aliases": [
+    "frappe",
+    "iced greek coffee",
+    "nescafe frappe"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Shaken iced instant coffee with foam, sugar and milk"
+  },
+  {
+   "id": "greek-salad",
+   "name": "Greek salad",
+   "aliases": [
+    "horiatiki",
+    "village salad"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Tomato, cucumber, olives, peppers and feta in oregano dressing"
+  },
+  {
+   "id": "greek-yogurt-honey",
+   "name": "Greek yogurt with honey and walnuts",
+   "aliases": [
+    "yogurt with honey",
+    "yiaourti me meli"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Thick strained yogurt drizzled with honey and crushed walnuts"
+  },
+  {
+   "id": "green-curry",
+   "name": "Green curry",
+   "aliases": [
+    "gaeng keow wan",
+    "thai green curry",
+    "chicken green curry"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Chicken, eggplant and bamboo in a spicy green coconut curry with basil"
+  }
+ ],
+ "inputs": {
+  "garlic-naan": "1cd8a8498e504425db36e9309a86e91f98194cb8af073de13354aaf2bf12feb2",
+  "garlic-shrimp": "14a55da722dc15e949f946b2867b820579a82d99e52095c0d770b6474b99fe95",
+  "gazpacho": "3b5f93d78ad876bb03ab41b5cab44fd715c60d023b8606c8e3302cc5031541b9",
+  "gelato": "6a6ff8ec21876977f05074ac79f613e93ac7804a639e0e0e18bdad9d568e2b93",
+  "general-tsos-chicken": "3232397fb0e3079b9ccc5fa340ce2dfc2a180aa71d8ad93eafb9a559f742ee50",
+  "gigantes": "6c46b594af4e65de035ed773515d8c784cb1157a53b665a3c188b55eeef2ac4c",
+  "goi-cuon": "c7e19908d2e0de3950c1e290d7643872f968375f2850f117bbaa551f76e1b3c7",
+  "gomen": "7f2003f5980585657d6b49635713b8e70adc842c391e963e67b3de76bb1ec5e7",
+  "greek-frappe": "c851b430087dc13ca8e4fd2f661af8dab59588dd39e4152b128bb0f994ddbf9d",
+  "greek-salad": "a3b79d8292754bfc66d29a6bdfe47cbaca43b217dc38332d0fc635f7c0a39d9c",
+  "greek-yogurt-honey": "1811f9d0dd36f8f7dafc29e616d33aa6131eb08336784deee3b7e34f0b41eb8c",
+  "green-curry": "803e600ce77b28127db3c198f4a31e4ff91651cd6420c9349a7c196ee91cb556"
+ }
+}

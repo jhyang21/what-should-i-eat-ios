@@ -1,0 +1,154 @@
+{
+ "run": "p1",
+ "batch": "batch-34",
+ "dishes": [
+  {
+   "id": "tteokbokki",
+   "name": "Tteokbokki",
+   "aliases": [
+    "topokki",
+    "spicy rice cakes",
+    "ddukbokki"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Chewy rice cakes and fish cakes in a sweet, spicy gochujang sauce"
+  },
+  {
+   "id": "turkish-coffee",
+   "name": "Turkish coffee",
+   "aliases": [
+    "arabic coffee",
+    "middle eastern coffee"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Strong, finely ground coffee simmered with sugar and served unfiltered"
+  },
+  {
+   "id": "turon",
+   "name": "Turon (banana lumpia)",
+   "aliases": [
+    "banana lumpia",
+    "turon"
+   ],
+   "cuisines": [
+    "Filipino"
+   ],
+   "description": "Banana and jackfruit in a thin wrapper, fried with caramelised brown sugar"
+  },
+  {
+   "id": "tzatziki-and-pita",
+   "name": "Tzatziki and pita",
+   "aliases": [
+    "tzatziki",
+    "tzatziki dip"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Cool yogurt, cucumber and garlic dip with warm pita"
+  },
+  {
+   "id": "vegetable-combination",
+   "name": "Vegetable combination platter",
+   "aliases": [
+    "Beyaynetu",
+    "Yetsom beyaynetu"
+   ],
+   "cuisines": [
+    "Ethiopian"
+   ],
+   "description": "Lentils, split peas, greens and cabbage stews on a shared injera"
+  },
+  {
+   "id": "vegetable-dumplings",
+   "name": "Vegetable dumplings",
+   "aliases": [
+    "steamed vegetable dumplings"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Steamed or pan-fried dumplings filled with cabbage, mushroom and tofu"
+  },
+  {
+   "id": "vegetable-fajitas",
+   "name": "Vegetable fajitas",
+   "aliases": [],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Sizzling peppers, onion, zucchini and mushroom with tortillas and toppings"
+  },
+  {
+   "id": "vegetable-fried-rice",
+   "name": "Vegetable fried rice",
+   "aliases": [],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Wok-fried rice with egg, peas, carrot and scallion"
+  },
+  {
+   "id": "vegetable-korma",
+   "name": "Vegetable korma",
+   "aliases": [
+    "veg korma"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Mixed vegetables in a mild, creamy cashew sauce"
+  },
+  {
+   "id": "vegetable-lo-mein",
+   "name": "Vegetable lo mein",
+   "aliases": [],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Soft egg noodles tossed with mixed vegetables in soy sauce"
+  },
+  {
+   "id": "vegetable-pakora",
+   "name": "Vegetable pakora",
+   "aliases": [
+    "pakora",
+    "bhaji"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Mixed vegetables dipped in spiced chickpea batter and fried crisp"
+  },
+  {
+   "id": "vegetable-pho",
+   "name": "Vegetable pho",
+   "aliases": [
+    "tofu pho",
+    "pho chay"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Rice noodles, tofu and vegetables in spiced vegetable broth"
+  }
+ ],
+ "inputs": {
+  "tteokbokki": "612b57cab8cfd99c283b2a893f76dd0414e929e90a772b8f6aa16bc623439374",
+  "turkish-coffee": "46823a55251b6684608202a6824e56f97c2d8e6c123e090278a69ba227a09382",
+  "turon": "b855c15e622b8fd511eba3a8c75c4e9ec98a51ee09c0ddbec6719afb3c8f45bf",
+  "tzatziki-and-pita": "f2953df8ed787eea8128dd04656cffca987772c08a546932dabf00a0400a6442",
+  "vegetable-combination": "b61006a1de919c29a15468a2b0b0278efb5f0937b4b6e47fdfd403595abe1b02",
+  "vegetable-dumplings": "b43b44781f2711a613d61efe96005fb84454c1839d1e6364de9f103409453d52",
+  "vegetable-fajitas": "e094aea90f08e6300238c999d6f2f76f4a7201e942cbd8029ea8103733e51e10",
+  "vegetable-fried-rice": "9f0552599b0e2a5aba68016ad463bb06c072f3abb989b62b1b3576d535913235",
+  "vegetable-korma": "225d2aaa1055731d38a4fa02105e2af7b206a94d1c3a31f210a79e6698b510f4",
+  "vegetable-lo-mein": "ecf5ee063542c0b12d0c7ccff5fc153bd4021d50d7671795cfcf8fefd1563e6a",
+  "vegetable-pakora": "45b9c20b47e891ac1b78eb4e6d3a36ff03484d017284610549f27cc7241c5017",
+  "vegetable-pho": "cd32dd461982d20b3c3f5c9f6edb087af70558095963b4aee27befa4900ebf28"
+ }
+}

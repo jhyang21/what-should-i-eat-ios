@@ -1,0 +1,168 @@
+{
+ "run": "p1",
+ "batch": "batch-15",
+ "dishes": [
+  {
+   "id": "green-smoothie",
+   "name": "Green smoothie",
+   "aliases": [
+    "kale smoothie",
+    "spinach smoothie"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Spinach and kale blended with banana, pineapple, mango and ginger"
+  },
+  {
+   "id": "grilled-branzino",
+   "name": "Grilled whole branzino",
+   "aliases": [
+    "branzino",
+    "greek grilled sea bass",
+    "lavraki"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Whole sea bass grilled and dressed with olive oil, lemon and oregano"
+  },
+  {
+   "id": "grilled-cheese-tomato-soup",
+   "name": "Grilled cheese and tomato soup",
+   "aliases": [
+    "grilled cheese sandwich"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Griddled cheese sandwich with a bowl of creamy tomato soup"
+  },
+  {
+   "id": "grilled-halloumi",
+   "name": "Grilled halloumi",
+   "aliases": [
+    "halloumi",
+    "halloumi cheese"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Seared salty halloumi with lemon, olive oil, tomato and mint"
+  },
+  {
+   "id": "grilled-octopus",
+   "name": "Grilled octopus",
+   "aliases": [
+    "octopus",
+    "htapodi"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Tender charred octopus dressed with olive oil, lemon and oregano"
+  },
+  {
+   "id": "gua-bao",
+   "name": "Gua bao (pork belly bun)",
+   "aliases": [
+    "pork belly bao",
+    "taiwanese hamburger",
+    "bao"
+   ],
+   "cuisines": [
+    "Taiwanese"
+   ],
+   "description": "Steamed bun of braised pork belly, pickled greens and ground peanut"
+  },
+  {
+   "id": "guacamole-and-chips",
+   "name": "Guacamole and chips",
+   "aliases": [
+    "chips and guac",
+    "guacamole"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Mashed avocado with onion, lime and cilantro, with warm tortilla chips"
+  },
+  {
+   "id": "gulab-jamun",
+   "name": "Gulab jamun",
+   "aliases": [
+    "gulab jamuns"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Fried milk dumplings soaked in warm cardamom and rose syrup"
+  },
+  {
+   "id": "gumbo",
+   "name": "Seafood gumbo",
+   "aliases": [
+    "seafood and andouille gumbo",
+    "shrimp and crab gumbo",
+    "New Orleans gumbo"
+   ],
+   "cuisines": [
+    "Cajun & Creole"
+   ],
+   "description": "Dark roux stew with shrimp, crab, oysters and sausage over rice"
+  },
+  {
+   "id": "gyoza",
+   "name": "Gyoza",
+   "aliases": [
+    "potstickers",
+    "pan-fried dumplings",
+    "japanese dumplings"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Pan-fried pork and cabbage dumplings with a soy-vinegar dip"
+  },
+  {
+   "id": "gyro",
+   "name": "Gyro",
+   "aliases": [
+    "gyros",
+    "lamb and beef gyro",
+    "gyro sandwich"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Sliced gyro meat in warm pita with tomato, onion and tzatziki"
+  },
+  {
+   "id": "gyudon",
+   "name": "Gyudon (beef bowl)",
+   "aliases": [
+    "beef bowl",
+    "gyudon",
+    "japanese beef rice bowl"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Thin beef and onion simmered in sweet soy dashi over rice"
+  }
+ ],
+ "inputs": {
+  "green-smoothie": "d8164e4887b5a787a894d13ea4cdf00c55858792ec4a49883d452ffee58d8662",
+  "grilled-branzino": "64e77ce7a83a80788903995d7e574cccb740b59c42a0694513723c357b2b9ac2",
+  "grilled-cheese-tomato-soup": "d030c3e64b2379fa6dd7a64cc8f72b7e173968211121e858d4fc88068522f637",
+  "grilled-halloumi": "aa215db33c205b4bde69413e9f9ed67e56f37a8454ddfad34f9877aa2c5dd6c1",
+  "grilled-octopus": "d74f6160c05c5ae730042d441a9aeb9293f2c6997c7e6c1e370f4f3184f5d205",
+  "gua-bao": "b28071019bcb207bf43378e783844781724216cfa13b0161efb0c53847df28b6",
+  "guacamole-and-chips": "ef3353a0a6f724567196fd3498a5b4de815eee45ea057cbd3691b7a7e7d90264",
+  "gulab-jamun": "a86601234d3574d640df235bc4118da0588371232d9ad5664ee2ac1ba01ca254",
+  "gumbo": "d95fa4deeb82fbafd7f741bc8041c987d8371b7a344e6eceec8a3904fb51a902",
+  "gyoza": "4a79f84578f67bdd82de8ef8d182035953c341a64db9b416d5a5089393f291d6",
+  "gyro": "529553ea843c770136f79bd4a1127547d5682a150b6bd9bc003b0e867053d4d3",
+  "gyudon": "c506786ea94d86bc82d2d3c0b44bfca4fcc505ca0fe81bd9243b9338f62ac757"
+ }
+}

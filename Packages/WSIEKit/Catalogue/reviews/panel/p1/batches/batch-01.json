@@ -1,0 +1,156 @@
+{
+ "run": "p1",
+ "batch": "batch-01",
+ "dishes": [
+  {
+   "id": "acai-bowl",
+   "name": "Açaí bowl",
+   "aliases": [
+    "acai bowl"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Blended açaí topped with granola, banana, berries and honey"
+  },
+  {
+   "id": "ackee-and-saltfish",
+   "name": "Ackee and saltfish",
+   "aliases": [
+    "ackee saltfish"
+   ],
+   "cuisines": [
+    "Caribbean"
+   ],
+   "description": "Salted cod sauteed with ackee, onion, tomato and peppers; a Jamaican breakfast"
+  },
+  {
+   "id": "agedashi-tofu",
+   "name": "Agedashi tofu",
+   "aliases": [
+    "fried tofu in broth",
+    "agedashi"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Lightly fried silken tofu in warm soy-dashi broth with daikon and bonito"
+  },
+  {
+   "id": "agua-fresca",
+   "name": "Agua fresca",
+   "aliases": [
+    "aguas frescas",
+    "agua de sandia",
+    "watermelon agua fresca"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Chilled fresh watermelon blended with lime and sugar"
+  },
+  {
+   "id": "aji-de-gallina",
+   "name": "Ají de gallina",
+   "aliases": [
+    "Aji de gallina"
+   ],
+   "cuisines": [
+    "Peruvian"
+   ],
+   "description": "Shredded chicken in a creamy yellow chili and walnut sauce, with rice and potato"
+  },
+  {
+   "id": "alfajores",
+   "name": "Alfajores",
+   "aliases": [],
+   "cuisines": [
+    "Peruvian"
+   ],
+   "description": "Two soft shortbread cookies filled with dulce de leche"
+  },
+  {
+   "id": "aloo-gobi",
+   "name": "Aloo gobi",
+   "aliases": [
+    "potato cauliflower curry"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Potato and cauliflower cooked dry with onion, tomato and spices"
+  },
+  {
+   "id": "aloo-paratha",
+   "name": "Aloo paratha",
+   "aliases": [
+    "potato paratha",
+    "stuffed paratha"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Whole-wheat flatbread stuffed with spiced potato and griddled in ghee"
+  },
+  {
+   "id": "anticuchos",
+   "name": "Anticuchos",
+   "aliases": [
+    "Anticuchos de corazón"
+   ],
+   "cuisines": [
+    "Peruvian"
+   ],
+   "description": "Grilled beef heart skewers in a chili-vinegar marinade, with potato and corn"
+  },
+  {
+   "id": "aperol-spritz",
+   "name": "Aperol spritz",
+   "aliases": [
+    "spritz"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Bittersweet orange aperitif with prosecco and soda over ice"
+  },
+  {
+   "id": "apple-pie",
+   "name": "Apple pie",
+   "aliases": [
+    "slice of apple pie"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Spiced baked apples in a flaky double crust"
+  },
+  {
+   "id": "arancini",
+   "name": "Arancini",
+   "aliases": [
+    "rice balls",
+    "arancine",
+    "fried risotto balls"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Fried risotto balls with a melted mozzarella center, served with marinara"
+  }
+ ],
+ "inputs": {
+  "acai-bowl": "2b4a3ccc4edc4d8687c2f2cf2a8aa1242c06d32d1c2af066023171174721b9bb",
+  "ackee-and-saltfish": "a78e0060f8b35c21d2fd39c15f8337f3c098e5b9f0d460bb8e9d59ccf87fb4c0",
+  "agedashi-tofu": "26b3b086d160e2e4f555090e3d63869da0c2a500532e3c8d37afb5d1d1a23b8e",
+  "agua-fresca": "3410514b89f8bc2a8e1337db6aba9d5ed8e20eaa4d0767f418bfcddd2f7db2d6",
+  "aji-de-gallina": "abc1215de43c4da3260be444a1aa914c12addc5606b442ed6244b13dbdec3471",
+  "alfajores": "d174a2853cbf8549f81abd07f015b77b12c3c1c9e0e2f1ca0663b6d366df110f",
+  "aloo-gobi": "b69299fddb16e2f06e98d5899b6334f443e84a034af5dfe73fc86be19af77945",
+  "aloo-paratha": "a4aa818ec15acac2a20a801dc0cb910133efa4a1063bc86a38ea00cdc661381e",
+  "anticuchos": "3257bf34aaa7f44eba1c7b7642a342eb78a7b906140d65d635edc980cf2d87df",
+  "aperol-spritz": "4d6fb9e440f14546bd5212da6dd5dd7d9b31b79af553d82152bc0ea001843831",
+  "apple-pie": "1de2fa4a5f341d523bcbe53f45834d776ea399a9fed5c4c84a6057d92127f2ce",
+  "arancini": "7dc4be5440ac0a36942fdbb67c2be7019084a61d3cf410dc987273574896f551"
+ }
+}

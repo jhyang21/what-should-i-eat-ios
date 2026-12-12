@@ -1,0 +1,165 @@
+{
+ "run": "p1",
+ "batch": "batch-21",
+ "dishes": [
+  {
+   "id": "malasadas",
+   "name": "Malasadas",
+   "aliases": [
+    "portuguese donuts",
+    "malasada"
+   ],
+   "cuisines": [
+    "Hawaiian"
+   ],
+   "description": "Yeast doughnuts fried and rolled in sugar, soft and eggy"
+  },
+  {
+   "id": "manakish-zaatar",
+   "name": "Za'atar manakish",
+   "aliases": [
+    "manakeesh",
+    "manoushe",
+    "zaatar flatbread"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Soft flatbread baked with olive oil and za'atar"
+  },
+  {
+   "id": "mandu",
+   "name": "Mandu (Korean dumplings)",
+   "aliases": [
+    "korean dumplings",
+    "gun mandu",
+    "mandoo"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Pork and beef dumplings with tofu and glass noodles, steamed or pan-fried"
+  },
+  {
+   "id": "mango-lassi",
+   "name": "Mango lassi",
+   "aliases": [
+    "lassi"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Chilled yogurt drink blended with sweet mango and cardamom"
+  },
+  {
+   "id": "mango-shaved-snow",
+   "name": "Mango shaved snow",
+   "aliases": [
+    "mango snow ice",
+    "mango xue hua bing",
+    "mango shaved ice"
+   ],
+   "cuisines": [
+    "Taiwanese"
+   ],
+   "description": "Milky shaved snow piled with fresh mango and a condensed milk drizzle"
+  },
+  {
+   "id": "mango-sticky-rice",
+   "name": "Mango sticky rice",
+   "aliases": [
+    "khao niao mamuang",
+    "sweet sticky rice with mango"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Sweet coconut sticky rice with fresh mango and crisp mung beans"
+  },
+  {
+   "id": "mapo-tofu",
+   "name": "Mapo tofu",
+   "aliases": [
+    "mapo doufu",
+    "ma po tofu"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Soft tofu and minced pork in a numbing, spicy chili sauce"
+  },
+  {
+   "id": "margarita",
+   "name": "Margarita",
+   "aliases": [
+    "lime margarita",
+    "margarita on the rocks"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Tequila, orange liqueur and lime over ice with a salted rim"
+  },
+  {
+   "id": "margherita-pizza",
+   "name": "Margherita pizza",
+   "aliases": [
+    "pizza margherita",
+    "cheese pizza"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Thin crust with tomato sauce, melted mozzarella and fresh basil"
+  },
+  {
+   "id": "masala-chai",
+   "name": "Masala chai",
+   "aliases": [
+    "chai",
+    "chai tea"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Black tea simmered with milk, sugar and warming spices"
+  },
+  {
+   "id": "masala-dosa",
+   "name": "Masala dosa",
+   "aliases": [
+    "dosa"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Crisp rice-and-lentil crepe filled with spiced potato, with sambar and chutney"
+  },
+  {
+   "id": "massaman-curry",
+   "name": "Massaman curry",
+   "aliases": [
+    "massaman beef",
+    "gaeng massaman"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Slow-cooked beef and potato in a mild, sweet peanut coconut curry"
+  }
+ ],
+ "inputs": {
+  "malasadas": "14a20b48b6f831db6eb460673491e1fb867e7a21a751d55123ba7b9644503be2",
+  "manakish-zaatar": "ec774aa2f52bb99a4b0ddb6d9da99a2e27fc907ec6efb37b91a24b71ed0007c1",
+  "mandu": "35d242196c19038405b4930f9f53fc4c998586a2ace71cd5cecd6431f51e0761",
+  "mango-lassi": "6981415d17a9c454b903e1279d7577bcca558a59a82f28a279e573448a9658fd",
+  "mango-shaved-snow": "8c8105ada7089ee2b65a072be307bfd1d5e407036d87887f10fb7fcae3737475",
+  "mango-sticky-rice": "d13b75a73649023c619594b7c40842cf711cd1798c1b96271fb63ebd508d8e46",
+  "mapo-tofu": "a1d0a68dcab0410ad13305c142cf613ccf0399169ad5519e5be100750d6a113e",
+  "margarita": "e0a8390d0e8c3829ab49ceb227cd6c61640bdbf1d44fb079c9fa2f05ea3107c9",
+  "margherita-pizza": "29d6411bd2770b64d6748dbd41b597ef855744d55e6ecce58e112492d504f8ab",
+  "masala-chai": "002af0b246eef893142670cbb89756c0ceba221c93655b567088c6e079fcb433",
+  "masala-dosa": "18565b4dabb77f44bffb6cde7df7c5a92d16c92cf16c7ad99d60cf51fd549b02",
+  "massaman-curry": "d9ee780eaac116ad37ded52d144bdab1dc8079b0f3b3b0f94fd8d301b5ab1625"
+ }
+}

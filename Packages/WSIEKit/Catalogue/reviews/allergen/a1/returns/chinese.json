@@ -1,0 +1,244 @@
+{
+ "round": "a1",
+ "cuisine": "chinese",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "beef-and-broccoli",
+   "fingerprint": "11206f179b910c606ed0db10b6e5d7a2c362738b32c95d31b031bf1f282ee0fe",
+   "checked": "Brown sauce parts (oyster, soy, Shaoxing, stock), beef velveting, sesame finish, and what else goes through the takeout wok and stockpot.",
+   "findings": [
+    {"class": "pork", "want": "mayContain", "note": "The house stock (gao tang) in many Chinese kitchens is pork bones, chicken bones or both, so a stock-thinned brown sauce can carry pork (omnivorescookbook.com chinese-pork-stock; thewoksoflife.com pork-chicken-stock)."}
+   ]
+  },
+  {
+   "dish": "buddhas-delight",
+   "fingerprint": "76db4a947c993ccb49ce50f4cc94e2fe93fbbe91923d5b1c05cbb881b03e5091",
+   "checked": "Tofu, yuba and fried tofu, the oyster-based light sauce, the optional stock, and the wok it shares with meat dishes.",
+   "findings": [
+    {"class": "meat", "want": "mayContain", "note": "When a kitchen thins this sauce with its house stock, that pot is often made from pork and chicken bones together (omnivorescookbook.com, thewoksoflife.com), so meat cannot stay absent."},
+    {"class": "pork", "want": "mayContain", "note": "Pork bones are a cheap, common base for Chinese restaurant master stock (omnivorescookbook.com chinese-pork-stock); the record already lets stock in sometimes, so pork should follow it."},
+    {"class": "beef", "want": "crossContact", "note": "This vegetable plate goes through the same wok as beef and broccoli and pepper steak between quick rinses."}
+   ]
+  },
+  {
+   "dish": "char-siu-bao",
+   "fingerprint": "1f76335df96e6403cfa757d964f2961965c1f43b168c9dead07aef942ebd28e2",
+   "checked": "Bun dough (milk, improver), char siu glaze, oyster and hoisin in the filling, lard, egg wash, and the dim sum steamer.",
+   "findings": []
+  },
+  {
+   "dish": "chicken-lo-mein",
+   "fingerprint": "ca90ea740a6b3ee14b5fbdf2d0ae10cc4f7c06effad1d078068cd02fe93a31eb",
+   "checked": "Egg noodles, lo mein sauce, chicken stock splash, and the noodle wok that also turns out pork, beef and shrimp lo mein.",
+   "findings": [
+    {"class": "meat", "want": "mayContain", "note": "The stock splashed into the noodles is often a pork-and-chicken master stock in Chinese kitchens (thewoksoflife.com pork-chicken-stock), not chicken alone."},
+    {"class": "pork", "want": "mayContain", "note": "Pork bone in the house broth is common practice, per omnivorescookbook.com on gao tang, so the stock ingredient brings pork with it."},
+    {"class": "beef", "want": "crossContact", "note": "Beef lo mein is made in the same wok, often back to back, with the pan only wiped or rinsed."}
+   ]
+  },
+  {
+   "dish": "crab-rangoon",
+   "fingerprint": "dca5d07f897162ba7fc51a2336ec480ac24a5d35182e3600bd3630deb0d149c9",
+   "checked": "Wonton skin, cream cheese and surimi filling, seasonings, the takeout deep fryer and its other loads, and the duck sauce served with it.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "Takeout fryers that cook rangoon also fry battered chicken for General Tso's, orange chicken and wings, yet poultry is left absent."}
+   ]
+  },
+  {
+   "dish": "dan-dan-noodles",
+   "fingerprint": "102d25f36452f348b934ea8d4efebe4c7fb6e8a8fafed81855ad9aa4e9e3594e",
+   "checked": "Sesame paste sauce, chili oil, ya cai pork topping, the noodle cooking water and the wok used for the pork.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "The pork topping is fried in the line wok used for shrimp dishes, and noodles often boil in the same water as shrimp-and-pork wontons at Sichuan places."},
+    {"class": "fish", "want": "crossContact", "note": "The shared line wok also cooks fish fillet dishes such as fish in chili oil, so fish should not pass allergy filters as absent."}
+   ]
+  },
+  {
+   "dish": "egg-rolls",
+   "fingerprint": "09ae945468fac8e5c4308df505e247d3b08103d132cd4a06ff5a6cef6c5716c6",
+   "checked": "Egg roll skin, pork and cabbage filling with optional shrimp, chicken and wine, char siu style fillings, and the shared fryer.",
+   "findings": []
+  },
+  {
+   "dish": "egg-tarts",
+   "fingerprint": "e64bf0f8f51ffd1a52a5e1e383d4aa499c709bbb2416dfa47c61102000c16596",
+   "checked": "Shortcrust or puff shell fats, custard of egg, sugar and evaporated milk, vanilla, and the Chinese bakery setting.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Chinese bakeries often make the shell with margarine or bakery shortening blends, and many of those list soy lecithin, so the soy_free claim is too firm."}
+   ]
+  },
+  {
+   "dish": "general-tsos-chicken",
+   "fingerprint": "05be7259420d119f91529a36d22e8f2210597a135f708d060f0d49e736d35b6e",
+   "checked": "Batter (flour, egg, starch), the sweet chili sauce with hoisin and oyster, stock, fryer and wok mates.",
+   "findings": [
+    {"class": "meat", "want": "mayContain", "note": "Its sauce takes a ladle of house stock, which Chinese kitchens often build from pork and chicken bones (thewoksoflife.com pork-chicken-stock)."},
+    {"class": "pork", "want": "mayContain", "note": "Beyond the shared wok, pork can be in the sauce itself through a pork-bone master stock (omnivorescookbook.com), so crossContact is too weak."},
+    {"class": "beef", "want": "crossContact", "note": "Crispy orange beef and sesame beef share both the fryer and the wok with this chicken in most takeouts."}
+   ]
+  },
+  {
+   "dish": "har-gow",
+   "fingerprint": "d456ccdc4ab979560a17216adf7a82a34317191c741015a0348bcd5184f2a79e",
+   "checked": "Wheat and tapioca starch skin, shrimp and pork fat filling, bouillon seasoning, egg white binder, wine, and the bamboo steamer.",
+   "findings": []
+  },
+  {
+   "dish": "hot-and-sour-soup",
+   "fingerprint": "dbfb6938973d1993274201d8fc7ce19c1c1330b160992af63240d334d665394d",
+   "checked": "Broth base, pork strips, tofu, wood ear and lily buds, vinegar, egg ribbons, and the proteins some kitchens swap in.",
+   "findings": [
+    {"class": "shellfish", "want": "mayContain", "note": "Some takeout-style versions add shrimp to the pot (food.com chinese-take-out-hot-and-sour-soup uses half a pound; eatright.org allows shrimp for the pork)."}
+   ]
+  },
+  {
+   "dish": "kung-pao-chicken",
+   "fingerprint": "176cb9629d1ad244f68b9291f921bb66e13bdb468a57ed1ab5f67361c45b1f17",
+   "checked": "Peanuts or cashews, dried chiles, the vinegar and oyster sauce, chicken stock, and the kung pao shrimp and beef made in the same wok.",
+   "findings": [
+    {"class": "meat", "want": "mayContain", "note": "Chicken stock in the recipe is, in many kitchens, a mixed pork and chicken bone broth (omnivorescookbook.com on gao tang), which puts meat in the sauce."},
+    {"class": "pork", "want": "mayContain", "note": "Mixing pork and chicken bones for stock is very common in Chinese cooking (thewoksoflife.com pork-chicken-stock), so pork belongs with the stock."},
+    {"class": "beef", "want": "crossContact", "note": "Kung pao beef is a menu staple cooked in the same wok with the same sauce station as the chicken version."}
+   ]
+  },
+  {
+   "dish": "mapo-tofu",
+   "fingerprint": "73c8d621ade7f0bbfeb9f314cc9094ee61ed1cc65d9c32766eee7eefb229ab40",
+   "checked": "Doubanjiang, fermented black bean, chili oil, ground pork or beef, oyster sauce at some places, stock and wok.",
+   "findings": []
+  },
+  {
+   "dish": "orange-chicken",
+   "fingerprint": "5d9686514dd53e98a52e0569f4ba9d914d8596006062f4d97376ca411a7d10a8",
+   "checked": "Battered chicken, orange glaze, any milk in batter or sauce flavoring, the deep fryer it shares, and the wok.",
+   "findings": [
+    {"class": "dairy", "want": "mayContain", "note": "The best-known US version, Panda Express, has listed milk (whey, butter flavor) and fries next to milk items (godairyfree.org panda-express), so dairy_free and absent are not safe."},
+    {"class": "beef", "want": "crossContact", "note": "Orange beef is often the twin dish, battered and fried in the same oil and glazed in the same wok."}
+   ]
+  },
+  {
+   "dish": "peking-duck",
+   "fingerprint": "014681a044de68475c8a910fd5a846bd67bde573ce94a7b844de0a3d0cd5e4a5",
+   "checked": "Duck glaze and cavity seasoning, maltose, hoisin, mandarin pancakes, and the roasting oven and carving board.",
+   "findings": [
+    {"class": "pork", "want": "crossContact", "note": "In US Cantonese restaurants the duck often hangs in the same barbecue oven as char siu and roast pork and is cut on the same block."},
+    {"class": "meat", "want": "crossContact", "note": "Roast pork drippings and the shared chopping board in the barbecue corner touch the duck, so meat should not read as fully absent."}
+   ]
+  },
+  {
+   "dish": "pork-century-egg-congee",
+   "fingerprint": "bd2aa156d6c6c37ffbe0686b7478ebfa4cde79b2366181f0f3ae30758d56a6e3",
+   "checked": "Rice cooked in pork broth, dried scallop or flounder some shops add, toppings like peanuts and youtiao, and seasoning.",
+   "findings": []
+  },
+  {
+   "dish": "pork-potstickers",
+   "fingerprint": "f08ce6f2c86028c6689690453aeb66613697b936661ea0aa06f314342bf83140",
+   "checked": "Wrapper, pork and cabbage filling with optional shrimp and stock, the pan-fry step and the dipping sauce.",
+   "findings": []
+  },
+  {
+   "dish": "scallion-pancake",
+   "fingerprint": "81a9be52549c384972342a6ddfbf0b3227e166831fdb5736acbc52d28b60a1b8",
+   "checked": "Dough fats, sesame, frozen commercial pancakes, the soy dip, and whether takeouts pan-fry or deep-fry it.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Many takeouts drop the pancake in the deep fryer instead of a pan, the same oil that fries shrimp and rangoon."},
+    {"class": "dairy", "want": "crossContact", "note": "That shared fryer also cooks cream cheese rangoon, which can leak milk into the oil."},
+    {"class": "fish", "want": "crossContact", "note": "Rangoon with surimi and fried fish items go through the same oil as a deep-fried pancake."},
+    {"class": "poultry", "want": "crossContact", "note": "Battered chicken is the main load in most takeout fryers, so a deep-fried pancake picks it up."}
+   ]
+  },
+  {
+   "dish": "sesame-balls",
+   "fingerprint": "854e6a4aee04961967724c167995c6d9c0603d2a09b804aec5ac88e2e233137b",
+   "checked": "Glutinous rice dough, filling (red bean, lotus, custard), sesame coat, and the dim sum fryer.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "The record already admits a shared fryer for shellfish, fish and egg; that oil also fries chicken, yet poultry stays absent."},
+    {"class": "soy", "want": "crossContact", "note": "Soy-marinated and soy-battered items, like spring rolls and fried tofu, share the dim sum fryer, so the soy_free claim overstates."}
+   ]
+  },
+  {
+   "dish": "shrimp-fried-rice",
+   "fingerprint": "378738a1ab3f3a4aaa6b3fc69eeb79c1ae1f910f17d81bc966f771ea6dfc7af9",
+   "checked": "Day-old rice, egg, shrimp, oyster and soy sauces, optional stock, and the fried rice wok shared with pork and beef versions.",
+   "findings": [
+    {"class": "meat", "want": "mayContain", "note": "Stock is allowed sometimes, and a Chinese house stock is often both pork and chicken bones (thewoksoflife.com), so meat follows it."},
+    {"class": "pork", "want": "mayContain", "note": "Pork bone master stock is common in Chinese kitchens (omnivorescookbook.com); add pork fried rice cooked in the same wok and absent is not credible."},
+    {"class": "beef", "want": "crossContact", "note": "Beef fried rice and house special fried rice are made in the same wok right before or after."}
+   ]
+  },
+  {
+   "dish": "sichuan-hot-pot",
+   "fingerprint": "cdbce2ba563775e8a1ce46a12c7590e25bbd6f6e656ab0d5db87c1194f57967c",
+   "checked": "Tallow chili broth, stock, meats, seafood, blood tofu, offal, frog and catfish options, and the sauce bar.",
+   "findings": []
+  },
+  {
+   "dish": "smashed-cucumber-salad",
+   "fingerprint": "29a2f2fab60554cf89a7d6804808ca3fa3268a8af9e108ff03ed116678254e5b",
+   "checked": "Cold dressing of vinegar, soy, chili oil and sesame, and the seasoning powders Chinese cold dishes often get.",
+   "findings": [
+    {"class": "poultry", "want": "mayContain", "note": "Chinese cold-dish dressings are often seasoned with chicken bouillon powder or chicken essence; recipe sites show it in smashed cucumber sauces (sudachirecipes.com, recipetineats.com)."},
+    {"class": "animal_product", "want": "mayContain", "note": "Chicken bouillon in the dressing is an animal product, so the dish cannot pass a vegan filter as fully absent."},
+    {"class": null, "want": null, "note": "The vegan, vegetarian and halal claims rest on a dressing with no chicken powder, which many restaurants add; the claims overpromise."}
+   ]
+  },
+  {
+   "dish": "vegetable-dumplings",
+   "fingerprint": "74c1e0d9963d9d801e908abaeacdf358a1f8b157028c6cf89b417bc01ad9aff0",
+   "checked": "Wrapper, cabbage, mushroom and tofu filling, oyster sauce and wine some add, and the steamer, pan or pot shared with meat dumplings.",
+   "findings": [
+    {"class": "pork", "want": "crossContact", "note": "Veggie dumplings are steamed in the same baskets, boiled in the same water or fried in the same pan as pork dumplings."},
+    {"class": "meat", "want": "crossContact", "note": "Shared dumpling cooking water and pans carry pork and beef fat to the vegetable batch."},
+    {"class": "poultry", "want": "crossContact", "note": "Chicken dumplings go through the same steamer and pan, so poultry should fail allergy filters."}
+   ]
+  },
+  {
+   "dish": "vegetable-fried-rice",
+   "fingerprint": "3deedee40127d0759476aa9f81ff58dc564b83cf6c31cbd0b099ac712b0c335f",
+   "checked": "Rice, egg, peas and carrots, oyster sauce, optional stock, and the fried rice wok that cooks every protein version.",
+   "findings": [
+    {"class": "meat", "want": "mayContain", "note": "When the cook adds stock, the restaurant pot is often a pork and chicken bone broth (thewoksoflife.com pork-chicken-stock), so meat is a may-contain."},
+    {"class": "pork", "want": "mayContain", "note": "A pork-bone master stock (omnivorescookbook.com) plus pork fried rice made in the same wok makes absent wrong for pork."},
+    {"class": "beef", "want": "crossContact", "note": "The one fried rice wok also makes beef fried rice through the shift."}
+   ]
+  },
+  {
+   "dish": "vegetable-lo-mein",
+   "fingerprint": "79d63e99f1cbce507e7e281efcb912e89e22e7d28ab7f72216e6499e10cef310",
+   "checked": "Egg noodles, light and dark soy, oyster sauce, optional stock, mixed vegetables, and the lo mein wok shared with meat orders.",
+   "findings": [
+    {"class": "meat", "want": "mayContain", "note": "Its optional stock is usually the kitchen's master stock, often both pork and chicken bones per omnivorescookbook.com, so meat should be a may-contain."},
+    {"class": "pork", "want": "mayContain", "note": "Pork shows up through that mixed bone stock (thewoksoflife.com) and through roast pork lo mein tossed in the same wok."},
+    {"class": "beef", "want": "crossContact", "note": "Beef lo mein comes out of the same noodle wok, so beef should fail allergy filters at least."}
+   ]
+  },
+  {
+   "dish": "vegetable-spring-rolls",
+   "fingerprint": "79b630baf8b8e8c4dd3f25ea4d7bbd0a9de7c002c523702b8d926a62d975bfd1",
+   "checked": "Wheat wrapper and egg seal, cabbage, carrot, mushroom and glass noodle filling, wine check, and the shared fryer.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "The record names the fryer for pork, shellfish, fish and dairy but skips the chicken that fries in it most of the day."}
+   ]
+  },
+  {
+   "dish": "wonton-soup",
+   "fingerprint": "a815de4e51fb380da58fc49938b3a89138cea43a173148c4170f44d4276b9485",
+   "checked": "Broth (pork, chicken, dried flounder), egg wonton skins, pork and shrimp filling, wine and sesame oil.",
+   "findings": []
+  },
+  {
+   "dish": "xiao-long-bao",
+   "fingerprint": "b10ef5b1c782df9226dd106911037b6f298f83933eb11e7ab43463bbc2483b4e",
+   "checked": "Thin wheat skin, pork filling with aspic, broth, wine, the vinegar dip, and steamers shared with crab versions.",
+   "findings": []
+  }
+ ],
+ "overBlock": [
+  {"dish": "egg-tarts", "class": "alcohol", "note": "Hong Kong dan tat custard is usually egg, sugar, water or evaporated milk with no vanilla extract; mayContain would fit better than contains."},
+  {"dish": "sesame-balls", "class": "pork", "note": "Restaurants mostly fill these with canned red bean paste, which the ingredient note itself calls plant-only; lard paste makes pork a may-contain, not a contains."},
+  {"dish": "sesame-balls", "class": "meat", "note": "Meat is marked contains only through lard in the red bean paste, which most restaurant paste lacks; mayContain matches the typical dish."},
+  {"dish": "xiao-long-bao", "class": "beef", "note": "Soup dumpling aspic is normally set from simmered pork skin, not bought beef gelatin; beef fits mayContain rather than contains."}
+ ]
+}

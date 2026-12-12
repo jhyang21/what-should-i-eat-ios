@@ -1,0 +1,1685 @@
+{
+ "round": "a1",
+ "cuisine": "peruvian",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "aji-de-gallina",
+   "fingerprint": "04e6217a225f2f42d97fe6cf564c512adad634ceea5ed10f6a51b12e79a91060",
+   "record": {
+    "id": "aji-de-gallina",
+    "name": "Ají de gallina",
+    "aliases": [
+     "Aji de gallina"
+    ],
+    "cuisines": [
+     "peruvian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "creamy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken",
+     "egg"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.9
+    },
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "chicken",
+     "aji_amarillo_paste",
+     "white_bread",
+     "evaporated_milk",
+     "parmesan",
+     "walnut",
+     "onion",
+     "garlic",
+     "chicken_stock",
+     "vegetable_oil",
+     "potato",
+     "white_rice",
+     "egg",
+     "olive"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal"
+    ],
+    "search": {
+     "term": "aji de gallina",
+     "alt": [
+      "peruvian creamy chicken"
+     ],
+     "fallback": "peruvian"
+    },
+    "imageKey": "dish/aji-de-gallina",
+    "blurb": "Shredded chicken in a creamy yellow chili and walnut sauce, with rice and potato",
+    "sometimes": [
+     "peanut"
+    ]
+   },
+   "ingredients": {
+    "aji_amarillo_paste": {
+     "id": "aji_amarillo_paste",
+     "name": "Ají amarillo paste",
+     "classes": [],
+     "base": true
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "evaporated_milk": {
+     "id": "evaporated_milk",
+     "name": "Evaporated milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "olive": {
+     "id": "olive",
+     "name": "Olive",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "parmesan": {
+     "id": "parmesan",
+     "name": "Parmesan",
+     "classes": [
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Parmigiano Reggiano is made with calf rennet (animal_rennet). Not marked as meat."
+    },
+    "peanut": {
+     "id": "peanut",
+     "name": "Peanut",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "walnut": {
+     "id": "walnut",
+     "name": "Walnut",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "white_bread": {
+     "id": "white_bread",
+     "name": "White bread",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "animal_product"
+     ],
+     "notes": "Sandwich bread often contains milk or whey. US commercial breads commonly list soy flour, soybean oil or soy lecithin; marked soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "peruvian": []
+   },
+   "rules": [
+    "hidden:aji_de_gallina"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "contains",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "contains",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "alfajores",
+   "fingerprint": "cfe75bc9c9dff67800734744c4cd4d111ed63848f39f4bba3f2fe93a0d88fb01",
+   "record": {
+    "id": "alfajores",
+    "name": "Alfajores",
+    "aliases": [],
+    "cuisines": [
+     "peruvian"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 1,
+     "dinner": 0.3,
+     "breakfast": 0.3
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "flaky"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "wheat_flour",
+     "cornstarch",
+     "butter",
+     "egg",
+     "sugar",
+     "dulce_de_leche",
+     "vanilla_extract"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "alfajores",
+     "alt": [
+      "alfajor cookies",
+      "dulce de leche cookies"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/alfajores",
+    "blurb": "Two soft shortbread cookies filled with dulce de leche",
+    "sometimes": [
+     "walnut"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "dulce_de_leche": {
+     "id": "dulce_de_leche",
+     "name": "Dulce de leche",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "walnut": {
+     "id": "walnut",
+     "name": "Walnut",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "peruvian": []
+   },
+   "rules": [
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "anticuchos",
+   "fingerprint": "18d3cea731152e0edb6782ff99c0987360a6b8c488bd6d84cef02eb1343ee7ad",
+   "record": {
+    "id": "anticuchos",
+    "name": "Anticuchos",
+    "aliases": [
+     "Anticuchos de corazón"
+    ],
+    "cuisines": [
+     "peruvian"
+    ],
+    "course": "main",
+    "format": "shareable",
+    "slots": {
+     "dinner": 1,
+     "lunch": 0.4,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 2,
+    "ingredients": [
+     "beef_heart",
+     "aji_panca_paste",
+     "red_wine_vinegar",
+     "garlic",
+     "cumin",
+     "vegetable_oil",
+     "potato",
+     "corn",
+     "aji_amarillo_paste"
+    ],
+    "mayContain": [
+     "gluten",
+     "dairy",
+     "egg",
+     "soy",
+     "alcohol"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "anticuchos",
+     "alt": [
+      "peruvian beef heart skewers"
+     ],
+     "fallback": "peruvian"
+    },
+    "imageKey": "dish/anticuchos",
+    "blurb": "Grilled beef heart skewers in a chili-vinegar marinade, with potato and corn"
+   },
+   "ingredients": {
+    "aji_amarillo_paste": {
+     "id": "aji_amarillo_paste",
+     "name": "Ají amarillo paste",
+     "classes": [],
+     "base": true
+    },
+    "aji_panca_paste": {
+     "id": "aji_panca_paste",
+     "name": "Aji panca paste",
+     "classes": []
+    },
+    "beef_heart": {
+     "id": "beef_heart",
+     "name": "Beef heart",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "corn": {
+     "id": "corn",
+     "name": "Corn",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "red_wine_vinegar": {
+     "id": "red_wine_vinegar",
+     "name": "Red wine vinegar",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "peruvian": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "ceviche",
+   "fingerprint": "2dba9c417102cace9b61f1c9a3147ff1ad153310ef073e999cb264b0aea4f638",
+   "record": {
+    "id": "ceviche",
+    "name": "Ceviche",
+    "aliases": [
+     "Ceviche clásico"
+    ],
+    "cuisines": [
+     "peruvian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 2,
+     "rich": 0,
+     "fresh": 4,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 0,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "juicy"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.8
+    },
+    "popularity": 0.9,
+    "availability": 3,
+    "ingredients": [
+     "fish",
+     "leche_de_tigre",
+     "lime",
+     "onion",
+     "cilantro",
+     "aji_amarillo_paste",
+     "sweet_potato",
+     "corn",
+     "chili_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "gluten_free",
+     "halal",
+     "nut_free",
+     "sesame_free",
+     "soy_free"
+    ],
+    "search": {
+     "term": "ceviche",
+     "alt": [
+      "peruvian ceviche",
+      "ceviche clasico"
+     ],
+     "fallback": "peruvian"
+    },
+    "imageKey": "dish/ceviche",
+    "blurb": "Raw fish cured in lime and chili juice with red onion, sweet potato and corn"
+   },
+   "ingredients": {
+    "aji_amarillo_paste": {
+     "id": "aji_amarillo_paste",
+     "name": "Ají amarillo paste",
+     "classes": [],
+     "base": true
+    },
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "corn": {
+     "id": "corn",
+     "name": "Corn",
+     "classes": []
+    },
+    "fish": {
+     "id": "fish",
+     "name": "Fish",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Generic white fish."
+    },
+    "leche_de_tigre": {
+     "id": "leche_de_tigre",
+     "name": "Leche de tigre",
+     "classes": [
+      "dairy",
+      "fish",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Lime, fish juices, often evaporated milk; mixed-seafood versions use shrimp or seafood stock."
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "sweet_potato": {
+     "id": "sweet_potato",
+     "name": "Sweet potato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "peruvian": []
+   },
+   "rules": [
+    "hidden:ceviche"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicha-morada",
+   "fingerprint": "9f0d4aa37d84113404a5281ccbbe7c6b42f432f1fb82493a60660abbb5cca2cb",
+   "record": {
+    "id": "chicha-morada",
+    "name": "Chicha morada",
+    "aliases": [],
+    "cuisines": [
+     "peruvian"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "lunch": 0.6,
+     "afternoon": 0.6,
+     "dinner": 0.6
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 0,
+     "fresh": 3,
+     "familiar": 1,
+     "speed": 4,
+     "comfort": 1,
+     "price": 1
+    },
+    "textures": [
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.8
+    },
+    "popularity": 0.4,
+    "availability": 2,
+    "ingredients": [
+     "purple_corn",
+     "pineapple",
+     "apple",
+     "cinnamon",
+     "clove",
+     "sugar",
+     "lime"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "fish_free",
+     "gluten_free",
+     "halal",
+     "kosher",
+     "nut_free",
+     "sesame_free",
+     "shellfish_free",
+     "soy_free",
+     "vegan",
+     "vegetarian"
+    ],
+    "search": {
+     "term": "chicha morada",
+     "alt": [
+      "peruvian purple corn drink"
+     ],
+     "fallback": "peruvian"
+    },
+    "imageKey": "dish/chicha-morada",
+    "blurb": "Chilled purple corn drink spiced with cinnamon, clove and fruit"
+   },
+   "ingredients": {
+    "apple": {
+     "id": "apple",
+     "name": "Apple",
+     "classes": []
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "clove": {
+     "id": "clove",
+     "name": "Clove",
+     "classes": []
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "pineapple": {
+     "id": "pineapple",
+     "name": "Pineapple",
+     "classes": []
+    },
+    "purple_corn": {
+     "id": "purple_corn",
+     "name": "Purple corn",
+     "classes": [],
+     "notes": "Dried purple corn, boiled for chicha morada."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "peruvian": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "lomo-saltado",
+   "fingerprint": "e38c91e91d62372bbbb18b0bf6aa9319c02ce36b6da43dbba9308d690e8908b0",
+   "record": {
+    "id": "lomo-saltado",
+    "name": "Lomo saltado",
+    "aliases": [],
+    "cuisines": [
+     "peruvian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 3,
+    "ingredients": [
+     "steak",
+     "onion",
+     "tomato",
+     "aji_amarillo_paste",
+     "soy_sauce",
+     "red_wine_vinegar",
+     "french_fries",
+     "white_rice",
+     "vegetable_oil",
+     "garlic",
+     "cilantro"
+    ],
+    "sometimes": [
+     "oyster_sauce",
+     "pisco"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "egg",
+     "dairy"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "lomo saltado",
+     "alt": [
+      "peruvian beef stir fry"
+     ],
+     "fallback": "peruvian"
+    },
+    "imageKey": "dish/lomo-saltado",
+    "blurb": "Stir-fried beef, onion and tomato in soy sauce, with fries and rice"
+   },
+   "ingredients": {
+    "aji_amarillo_paste": {
+     "id": "aji_amarillo_paste",
+     "name": "Ají amarillo paste",
+     "classes": [],
+     "base": true
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "french_fries": {
+     "id": "french_fries",
+     "name": "French fries",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Many restaurant fries are coated with wheat batter; some chains add beef flavor (see beef_tallow rule)."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "pisco": {
+     "id": "pisco",
+     "name": "Pisco",
+     "classes": [
+      "alcohol"
+     ],
+     "base": true,
+     "notes": "Peruvian grape brandy."
+    },
+    "red_wine_vinegar": {
+     "id": "red_wine_vinegar",
+     "name": "Red wine vinegar",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "steak": {
+     "id": "steak",
+     "name": "Steak",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "peruvian": []
+   },
+   "rules": [
+    "hidden:saltado",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "crossContact",
+    "egg": "crossContact",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "mayContain",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "papa-a-la-huancaina",
+   "fingerprint": "6c3b74a627aa44ec37067ecbab21234cc893746d1e971dcf023cea83122a9d00",
+   "record": {
+    "id": "papa-a-la-huancaina",
+    "name": "Papa a la huancaína",
+    "aliases": [
+     "Papa a la huancaina"
+    ],
+    "cuisines": [
+     "peruvian"
+    ],
+    "course": "side",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.6,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "potato",
+     "huancaina_sauce",
+     "egg",
+     "olive",
+     "lettuce"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "halal",
+     "kosher",
+     "nut_free",
+     "sesame_free",
+     "shellfish_free",
+     "soy_free",
+     "vegetarian"
+    ],
+    "search": {
+     "term": "papa a la huancaina",
+     "alt": [
+      "huancaina",
+      "peruvian potatoes"
+     ],
+     "fallback": "peruvian"
+    },
+    "imageKey": "dish/papa-a-la-huancaina",
+    "blurb": "Boiled potatoes under a cool, creamy cheese and yellow chili sauce"
+   },
+   "ingredients": {
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "huancaina_sauce": {
+     "id": "huancaina_sauce",
+     "name": "Huancaína sauce",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Ají amarillo with fresh cheese, evaporated milk and saltine crackers."
+    },
+    "lettuce": {
+     "id": "lettuce",
+     "name": "Lettuce",
+     "classes": []
+    },
+    "olive": {
+     "id": "olive",
+     "name": "Olive",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "peruvian": []
+   },
+   "rules": [
+    "hidden:huancaina"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "picarones",
+   "fingerprint": "36dc6d8020c513a89c10406ea3aa237c9af0ea511f89e0ebea1d0cd521fdd59d",
+   "record": {
+    "id": "picarones",
+    "name": "Picarones",
+    "aliases": [
+     "Peruvian donuts"
+    ],
+    "cuisines": [
+     "peruvian"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.8,
+     "dinner": 0.5,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "chewy",
+     "sticky"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 1,
+    "ingredients": [
+     "wheat_flour",
+     "sweet_potato",
+     "pumpkin",
+     "vegetable_oil",
+     "brown_sugar",
+     "cinnamon",
+     "clove",
+     "orange"
+    ],
+    "mayContain": [
+     "egg",
+     "animal_product"
+    ],
+    "crossContact": [
+     "fish",
+     "shellfish",
+     "peanut",
+     "dairy"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "vanilla_extract"
+    ],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "picarones",
+     "alt": [
+      "peruvian donuts"
+     ],
+     "fallback": "peruvian"
+    },
+    "imageKey": "dish/picarones",
+    "blurb": "Fried sweet potato and squash rings with spiced cane syrup"
+   },
+   "ingredients": {
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "clove": {
+     "id": "clove",
+     "name": "Clove",
+     "classes": []
+    },
+    "orange": {
+     "id": "orange",
+     "name": "Orange",
+     "classes": []
+    },
+    "pumpkin": {
+     "id": "pumpkin",
+     "name": "Pumpkin",
+     "classes": []
+    },
+    "sweet_potato": {
+     "id": "sweet_potato",
+     "name": "Sweet potato",
+     "classes": []
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "peruvian": []
+   },
+   "rules": [
+    "hidden:dessert_vanilla",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "crossContact",
+    "egg": "mayContain",
+    "peanut": "crossContact",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pisco-sour",
+   "fingerprint": "dd8db8d40494daf8ed6f96e88e2a9eb2296e40f8ed55e01f5539f1b6d45ac2c3",
+   "record": {
+    "id": "pisco-sour",
+    "name": "Pisco sour",
+    "aliases": [
+     "peruvian pisco sour"
+    ],
+    "cuisines": [
+     "peruvian"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "afternoon": 0.3,
+     "dinner": 0.8,
+     "late": 0.7
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 1,
+     "price": 3
+    },
+    "textures": [
+     "creamy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "pisco",
+     "lime",
+     "simple_syrup",
+     "egg",
+     "angostura_bitters"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "dairy_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "pisco sour",
+     "alt": [
+      "pisco",
+      "peruvian cocktail"
+     ],
+     "fallback": "peruvian"
+    },
+    "imageKey": "dish/pisco-sour",
+    "blurb": "Pisco shaken with lime, syrup and egg white, topped with bitters"
+   },
+   "ingredients": {
+    "angostura_bitters": {
+     "id": "angostura_bitters",
+     "name": "Angostura bitters",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Aromatic bitters, about 45% alcohol."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "pisco": {
+     "id": "pisco",
+     "name": "Pisco",
+     "classes": [
+      "alcohol"
+     ],
+     "base": true,
+     "notes": "Peruvian grape brandy."
+    },
+    "simple_syrup": {
+     "id": "simple_syrup",
+     "name": "Simple syrup",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "peruvian": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pollo-a-la-brasa",
+   "fingerprint": "5400aa71b6b1f117c1b03beb358c8e755999caa6143535704ee85096b2650afd",
+   "record": {
+    "id": "pollo-a-la-brasa",
+    "name": "Pollo a la brasa",
+    "aliases": [
+     "Peruvian rotisserie chicken"
+    ],
+    "cuisines": [
+     "peruvian"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "crispy"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 3,
+    "ingredients": [
+     "chicken",
+     "soy_sauce",
+     "aji_panca_paste",
+     "garlic",
+     "cumin",
+     "beer",
+     "white_vinegar",
+     "vegetable_oil",
+     "black_pepper",
+     "french_fries",
+     "lettuce",
+     "tomato",
+     "aji_verde"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "peruvian chicken",
+     "alt": [
+      "pollo a la brasa",
+      "rotisserie chicken"
+     ],
+     "fallback": "peruvian"
+    },
+    "imageKey": "dish/pollo-a-la-brasa",
+    "blurb": "Charcoal-roasted marinated chicken with fries, salad and green aji sauce"
+   },
+   "ingredients": {
+    "aji_panca_paste": {
+     "id": "aji_panca_paste",
+     "name": "Aji panca paste",
+     "classes": []
+    },
+    "aji_verde": {
+     "id": "aji_verde",
+     "name": "Ají verde",
+     "classes": [
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Peruvian green sauce; usually cheese and mayonnaise."
+    },
+    "beer": {
+     "id": "beer",
+     "name": "Beer",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ]
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "french_fries": {
+     "id": "french_fries",
+     "name": "French fries",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Many restaurant fries are coated with wheat batter; some chains add beef flavor (see beef_tallow rule)."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lettuce": {
+     "id": "lettuce",
+     "name": "Lettuce",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_vinegar": {
+     "id": "white_vinegar",
+     "name": "White vinegar",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "peruvian": []
+   },
+   "rules": [
+    "equipment:fryer",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

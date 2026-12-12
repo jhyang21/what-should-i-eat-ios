@@ -1,0 +1,4298 @@
+{
+ "round": "a1",
+ "cuisine": "southern",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "banana-pudding",
+   "fingerprint": "b6ed42b45db572e7d94e40311125576db5f9030d68c8b47b10ec0c7fe32ea6d0",
+   "record": {
+    "id": "banana-pudding",
+    "name": "Banana pudding",
+    "aliases": [
+     "southern banana pudding"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "dessert",
+    "format": "bowl",
+    "slots": {
+     "afternoon": 0.8,
+     "dinner": 0.8,
+     "lunch": 0.4,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "banana",
+     "vanilla_wafer",
+     "custard",
+     "whipped_cream",
+     "vanilla_extract"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "banana pudding",
+     "alt": [
+      "nana pudding"
+     ],
+     "fallback": "dessert"
+    },
+    "imageKey": "dish/banana-pudding",
+    "blurb": "Vanilla custard layered with banana slices and soft vanilla wafers"
+   },
+   "ingredients": {
+    "banana": {
+     "id": "banana",
+     "name": "Banana",
+     "classes": []
+    },
+    "custard": {
+     "id": "custard",
+     "name": "Custard",
+     "classes": [
+      "dairy",
+      "egg",
+      "animal_product"
+     ]
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "vanilla_wafer": {
+     "id": "vanilla_wafer",
+     "name": "Vanilla wafer",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy",
+      "animal_product"
+     ],
+     "notes": "Vanilla wafer cookies (Nilla and store brands): wheat flour, whey, egg and soy lecithin."
+    },
+    "whipped_cream": {
+     "id": "whipped_cream",
+     "name": "Whipped cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:custards",
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "bbq-ribs",
+   "fingerprint": "680fad5f5825ec2ec42cac81ded2ab30bb1dde5827d098f739a9a3c15c8e39d2",
+   "record": {
+    "id": "bbq-ribs",
+    "name": "BBQ pork ribs",
+    "aliases": [
+     "barbecue ribs",
+     "smoked pork ribs",
+     "baby back ribs"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 1,
+     "comfort": 4,
+     "price": 3
+    },
+    "textures": [
+     "tender",
+     "juicy",
+     "sticky"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "pork_ribs",
+     "bbq_sauce",
+     "brown_sugar",
+     "paprika",
+     "black_pepper",
+     "garlic",
+     "salt",
+     "apple_cider_vinegar",
+     "yellow_mustard"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "bbq ribs",
+     "alt": [
+      "barbecue ribs",
+      "pork ribs"
+     ],
+     "fallback": "barbecue"
+    },
+    "imageKey": "dish/bbq-ribs",
+    "blurb": "Smoked pork ribs with a spice rub and sticky barbecue glaze"
+   },
+   "ingredients": {
+    "apple_cider_vinegar": {
+     "id": "apple_cider_vinegar",
+     "name": "Apple cider vinegar",
+     "classes": []
+    },
+    "bbq_sauce": {
+     "id": "bbq_sauce",
+     "name": "BBQ sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Most contain Worcestershire (anchovy, sometimes malt vinegar) and often honey. Some house and bottled sauces add bourbon, whiskey or beer, and some glazes add soy sauce (Kraft's teriyaki barbecue sauce lists it)."
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "pork_ribs": {
+     "id": "pork_ribs",
+     "name": "Pork ribs",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "yellow_mustard": {
+     "id": "yellow_mustard",
+     "name": "Yellow mustard",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:bbq"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "contains",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "biscuits-and-gravy",
+   "fingerprint": "e1ce438b5a62791c66a454c0ee95a10b39b4b99efaa66478ff1b94c50c4a73d5",
+   "record": {
+    "id": "biscuits-and-gravy",
+    "name": "Biscuits and gravy",
+    "aliases": [
+     "country gravy biscuits",
+     "sausage gravy and biscuits"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "breakfast": 1,
+     "brunch": 1,
+     "lunch": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.9
+    },
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "biscuit",
+     "butter",
+     "sausage_gravy",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "biscuits and gravy",
+     "alt": [
+      "biscuits and sausage gravy"
+     ],
+     "fallback": "breakfast"
+    },
+    "imageKey": "dish/biscuits-and-gravy",
+    "blurb": "Split buttermilk biscuits under peppery sausage gravy",
+    "sometimes": [
+     "egg"
+    ]
+   },
+   "ingredients": {
+    "biscuit": {
+     "id": "biscuit",
+     "name": "Biscuit",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Butter and buttermilk; some use lard."
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "sausage_gravy": {
+     "id": "sausage_gravy",
+     "name": "Sausage gravy",
+     "classes": [
+      "gluten",
+      "dairy",
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Country gravy: pork sausage, flour, milk."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:flour_dough_fat",
+    "hidden:gravy"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "boiled-peanuts",
+   "fingerprint": "64c2b2c646c4b49c5a9e5ff41a8a4bf4805e605365385c0e1ee1ebc045827e3a",
+   "record": {
+    "id": "boiled-peanuts",
+    "name": "Boiled peanuts",
+    "aliases": [
+     "Cajun boiled peanuts",
+     "southern boiled peanuts"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "snack",
+    "format": "bowl",
+    "slots": {
+     "afternoon": 0.8,
+     "late": 0.4,
+     "dinner": 0.3,
+     "lunch": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "juicy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "summer": 1.2
+    },
+    "popularity": 0.3,
+    "availability": 2,
+    "ingredients": [
+     "peanut",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "smoked_turkey"
+    ],
+    "claims": [
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "sesame_free"
+    ],
+    "search": {
+     "term": "boiled peanuts",
+     "alt": [
+      "cajun boiled peanuts"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/boiled-peanuts",
+    "blurb": "Raw peanuts boiled in brine until soft and salty",
+    "sometimes": [
+     "ham_hock",
+     "crawfish"
+    ]
+   },
+   "ingredients": {
+    "crawfish": {
+     "id": "crawfish",
+     "name": "Crawfish",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "ham_hock": {
+     "id": "ham_hock",
+     "name": "Ham hock",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "peanut": {
+     "id": "peanut",
+     "name": "Peanut",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "smoked_turkey": {
+     "id": "smoked_turkey",
+     "name": "Smoked turkey",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:southern_greens"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "contains",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "mayContain",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "cheese-grits",
+   "fingerprint": "2b4956cb9f41952bfa3f9a35ae3d3978659222629ed89815a5936e879c67ef64",
+   "record": {
+    "id": "cheese-grits",
+    "name": "Cheese grits",
+    "aliases": [
+     "cheesy grits",
+     "creamy grits"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "side",
+    "format": "bowl",
+    "slots": {
+     "breakfast": 0.8,
+     "brunch": 0.8,
+     "lunch": 0.5,
+     "dinner": 0.6
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 4,
+    "ingredients": [
+     "grits",
+     "butter",
+     "cheddar",
+     "cream",
+     "milk",
+     "black_pepper"
+    ],
+    "sometimes": [
+     "chicken_stock",
+     "bacon_fat",
+     "parmesan"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "cheese grits",
+     "alt": [
+      "grits"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/cheese-grits",
+    "blurb": "Stone-ground corn grits cooked soft with butter, cream and cheddar"
+   },
+   "ingredients": {
+    "bacon_fat": {
+     "id": "bacon_fat",
+     "name": "Bacon fat",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "grits": {
+     "id": "grits",
+     "name": "Grits",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "parmesan": {
+     "id": "parmesan",
+     "name": "Parmesan",
+     "classes": [
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Parmigiano Reggiano is made with calf rennet (animal_rennet). Not marked as meat."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:grits_mash",
+    "hidden:southern_lard",
+    "hidden:grits_cheese"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "mayContain",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-and-waffles",
+   "fingerprint": "1267250f1dabbeb606d987f6b0dad774a53ae6c91d5d985f98ba7f70b00eeb0b",
+   "record": {
+    "id": "chicken-and-waffles",
+    "name": "Chicken and waffles",
+    "aliases": [
+     "fried chicken and waffles"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "breakfast": 0.5,
+     "brunch": 1,
+     "lunch": 0.6,
+     "dinner": 0.7,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "fluffy"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "wheat_flour",
+     "buttermilk",
+     "egg",
+     "vegetable_oil",
+     "waffle_batter",
+     "butter",
+     "maple_syrup",
+     "paprika",
+     "black_pepper",
+     "hot_sauce"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free"
+    ],
+    "search": {
+     "term": "chicken and waffles",
+     "alt": [
+      "chicken waffles"
+     ],
+     "fallback": "breakfast"
+    },
+    "imageKey": "dish/chicken-and-waffles",
+    "blurb": "Crisp fried chicken on a buttery waffle with maple syrup",
+    "sometimes": [
+     "lard",
+     "peanut_oil",
+     "cooking_spray",
+     "pecan"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "cooking_spray": {
+     "id": "cooking_spray",
+     "name": "Cooking spray",
+     "classes": [
+      "soy"
+     ],
+     "base": true,
+     "notes": "Pan release spray for griddles; PAM original and olive oil sprays list soy lecithin and declare soy."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "hot_sauce": {
+     "id": "hot_sauce",
+     "name": "Hot sauce",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "maple_syrup": {
+     "id": "maple_syrup",
+     "name": "Maple syrup",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "peanut_oil": {
+     "id": "peanut_oil",
+     "name": "Peanut oil",
+     "classes": [
+      "peanut"
+     ],
+     "base": true,
+     "notes": "Highly refined peanut oil is exempt from US labeling, but restaurants rarely say which they use."
+    },
+    "pecan": {
+     "id": "pecan",
+     "name": "Pecan",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "waffle_batter": {
+     "id": "waffle_batter",
+     "name": "Waffle batter",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Many recipes add vanilla extract (alcohol). Bought mixes often carry soy: Bisquick pancake and waffle mixes declare soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:pancakes",
+    "hidden:fried_coated",
+    "hidden:southern_lard",
+    "hidden:peanut_oil_fryer",
+    "hidden:griddle_spray",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "mayContain",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "contains",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-fried-steak",
+   "fingerprint": "646fa2cc581e2cdfab190b46c3462817a97a80709d7104e78e4bb22dfb94e104",
+   "record": {
+    "id": "chicken-fried-steak",
+    "name": "Chicken fried steak",
+    "aliases": [
+     "country fried steak",
+     "CFS"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "brunch": 0.4,
+     "breakfast": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "beef",
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "steak",
+     "wheat_flour",
+     "buttermilk",
+     "egg",
+     "vegetable_oil",
+     "sausage_gravy",
+     "butter",
+     "black_pepper",
+     "salt"
+    ],
+    "mayContain": [
+     "soy"
+    ],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "worcestershire"
+    ],
+    "claims": [
+     "sesame_free"
+    ],
+    "search": {
+     "term": "chicken fried steak",
+     "alt": [
+      "country fried steak"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/chicken-fried-steak",
+    "blurb": "Breaded, fried beef cutlet smothered in peppery cream gravy",
+    "sometimes": [
+     "peanut_oil"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "peanut_oil": {
+     "id": "peanut_oil",
+     "name": "Peanut oil",
+     "classes": [
+      "peanut"
+     ],
+     "base": true,
+     "notes": "Highly refined peanut oil is exempt from US labeling, but restaurants rarely say which they use."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sausage_gravy": {
+     "id": "sausage_gravy",
+     "name": "Sausage gravy",
+     "classes": [
+      "gluten",
+      "dairy",
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Country gravy: pork sausage, flour, milk."
+    },
+    "steak": {
+     "id": "steak",
+     "name": "Steak",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:gravy",
+    "hidden:fried_coated",
+    "hidden:steak_butter",
+    "hidden:southern_lard",
+    "hidden:worcestershire_dash",
+    "hidden:peanut_oil_fryer",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "coleslaw",
+   "fingerprint": "5bf391a207da1af22b8ba9de23e92d680db857db6d147e935d6e3e6c7fb7b9f3",
+   "record": {
+    "id": "coleslaw",
+    "name": "Coleslaw",
+    "aliases": [
+     "slaw",
+     "creamy coleslaw"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "side",
+    "format": "salad",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.6
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "crunchy",
+     "creamy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.2,
+     "winter": 0.8
+    },
+    "popularity": 0.5,
+    "availability": 5,
+    "ingredients": [
+     "cabbage",
+     "carrot",
+     "mayonnaise",
+     "buttermilk",
+     "sugar",
+     "apple_cider_vinegar",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "coleslaw",
+     "alt": [
+      "cole slaw"
+     ],
+     "fallback": "barbecue"
+    },
+    "imageKey": "dish/coleslaw",
+    "blurb": "Shredded cabbage and carrot in a tangy-sweet creamy dressing"
+   },
+   "ingredients": {
+    "apple_cider_vinegar": {
+     "id": "apple_cider_vinegar",
+     "name": "Apple cider vinegar",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:salad_dressing",
+    "hidden:mayo_salads"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "collard-greens",
+   "fingerprint": "841586a1e92693deff1e62e1f309d1128d4775924b6c2153ed54f3f5813e073a",
+   "record": {
+    "id": "collard-greens",
+    "name": "Collard greens",
+    "aliases": [
+     "collards"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "side",
+    "format": "bowl",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "soft"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {
+     "autumn": 1.2,
+     "winter": 1.2,
+     "summer": 0.8
+    },
+    "popularity": 0.6,
+    "availability": 4,
+    "ingredients": [
+     "collard_greens",
+     "ham_hock",
+     "chicken_stock",
+     "onion",
+     "garlic",
+     "apple_cider_vinegar",
+     "sugar",
+     "chili_pepper",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "collard greens",
+     "alt": [
+      "collards"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/collard-greens",
+    "blurb": "Collards simmered long with smoked ham hock until silky"
+   },
+   "ingredients": {
+    "apple_cider_vinegar": {
+     "id": "apple_cider_vinegar",
+     "name": "Apple cider vinegar",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "collard_greens": {
+     "id": "collard_greens",
+     "name": "Collard greens",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ham_hock": {
+     "id": "ham_hock",
+     "name": "Ham hock",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:southern_greens"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "cornbread",
+   "fingerprint": "2c74efed204044371fe6724b3001a187294ab5698041ceac06ea52bafe316220",
+   "record": {
+    "id": "cornbread",
+    "name": "Cornbread",
+    "aliases": [
+     "skillet cornbread",
+     "corn bread"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "side",
+    "format": "bread",
+    "slots": {
+     "lunch": 0.5,
+     "dinner": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "fluffy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "cornbread",
+     "butter",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "cornbread",
+     "alt": [
+      "skillet cornbread"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/cornbread",
+    "blurb": "Lightly sweet corn bread baked in a skillet and served with butter"
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cornbread": {
+     "id": "cornbread",
+     "name": "Cornbread",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "meat",
+      "pork"
+     ],
+     "notes": "Most recipes mix wheat flour with cornmeal, buttermilk and egg. Jiffy mix contains lard, and skillet cornbread is often baked in bacon drippings, so pork is a may-contain."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:cornbread"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "deviled-eggs",
+   "fingerprint": "323a446ec6e13eda3b06d7a71057ee1cfdce772b9e1cc612cbc7047a4eee623c",
+   "record": {
+    "id": "deviled-eggs",
+    "name": "Deviled eggs",
+    "aliases": [
+     "stuffed eggs"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.4,
+     "afternoon": 0.6,
+     "dinner": 0.5,
+     "brunch": 0.6
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "egg",
+     "mayonnaise",
+     "yellow_mustard",
+     "paprika",
+     "pickle",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "deviled eggs",
+     "alt": [
+      "stuffed eggs"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/deviled-eggs",
+    "blurb": "Halved hard-boiled eggs filled with a creamy yolk and mustard mix",
+    "sometimes": [
+     "worcestershire",
+     "sour_cream",
+     "bacon",
+     "crab",
+     "shrimp"
+    ]
+   },
+   "ingredients": {
+    "bacon": {
+     "id": "bacon",
+     "name": "Bacon",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "US bacon is pork; turkey bacon is a separate ingredient."
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "crab": {
+     "id": "crab",
+     "name": "Crab",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "pickle": {
+     "id": "pickle",
+     "name": "Pickle",
+     "classes": []
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "sour_cream": {
+     "id": "sour_cream",
+     "name": "Sour cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    },
+    "yellow_mustard": {
+     "id": "yellow_mustard",
+     "name": "Yellow mustard",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:mayo_salads",
+    "hidden:worcestershire_dash"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "fried-catfish",
+   "fingerprint": "30a8b3a335df3df8477a47a454019a6f49e74bf0166a05556bb2746a13618793",
+   "record": {
+    "id": "fried-catfish",
+    "name": "Fried catfish",
+    "aliases": [
+     "southern fried catfish",
+     "catfish fillets"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "tender"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 3,
+    "ingredients": [
+     "catfish",
+     "cornmeal",
+     "wheat_flour",
+     "buttermilk",
+     "egg",
+     "vegetable_oil",
+     "hot_sauce",
+     "salt",
+     "black_pepper",
+     "lemon",
+     "tartar_sauce"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "lard",
+     "bacon_fat"
+    ],
+    "claims": [
+     "soy_free",
+     "sesame_free",
+     "halal"
+    ],
+    "search": {
+     "term": "fried catfish",
+     "alt": [
+      "catfish"
+     ],
+     "fallback": "seafood"
+    },
+    "imageKey": "dish/fried-catfish",
+    "blurb": "Cornmeal-crusted catfish fillets fried crisp with lemon and tartar sauce",
+    "sometimes": [
+     "peanut_oil"
+    ]
+   },
+   "ingredients": {
+    "bacon_fat": {
+     "id": "bacon_fat",
+     "name": "Bacon fat",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "catfish": {
+     "id": "catfish",
+     "name": "Catfish",
+     "classes": [
+      "fish",
+      "animal_product",
+      "nonkosher_fish"
+     ]
+    },
+    "cornmeal": {
+     "id": "cornmeal",
+     "name": "Cornmeal",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "hot_sauce": {
+     "id": "hot_sauce",
+     "name": "Hot sauce",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "peanut_oil": {
+     "id": "peanut_oil",
+     "name": "Peanut oil",
+     "classes": [
+      "peanut"
+     ],
+     "base": true,
+     "notes": "Highly refined peanut oil is exempt from US labeling, but restaurants rarely say which they use."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "tartar_sauce": {
+     "id": "tartar_sauce",
+     "name": "Tartar sauce",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Mayonnaise based."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:fried_coated",
+    "hidden:southern_lard",
+    "hidden:peanut_oil_fryer",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "contains",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "fried-green-tomatoes",
+   "fingerprint": "f848a246d5a3d47c8f2e2506efab1de516a8662247d98569d186d0b34d7f8e50",
+   "record": {
+    "id": "fried-green-tomatoes",
+    "name": "Fried green tomatoes",
+    "aliases": [
+     "southern fried green tomatoes"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "side",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.6,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.2
+    },
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "tomato",
+     "cornmeal",
+     "wheat_flour",
+     "buttermilk",
+     "egg",
+     "vegetable_oil",
+     "salt",
+     "black_pepper",
+     "remoulade"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "crossContactChecked": [
+     "fryer"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "sesame_free"
+    ],
+    "search": {
+     "term": "fried green tomatoes",
+     "alt": [
+      "green tomatoes"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/fried-green-tomatoes",
+    "blurb": "Sliced green tomatoes in a cornmeal crust, fried and served with remoulade",
+    "sometimes": [
+     "lard",
+     "peanut_oil",
+     "shrimp"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cornmeal": {
+     "id": "cornmeal",
+     "name": "Cornmeal",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "peanut_oil": {
+     "id": "peanut_oil",
+     "name": "Peanut oil",
+     "classes": [
+      "peanut"
+     ],
+     "base": true,
+     "notes": "Highly refined peanut oil is exempt from US labeling, but restaurants rarely say which they use."
+    },
+    "remoulade": {
+     "id": "remoulade",
+     "name": "Remoulade",
+     "classes": [
+      "egg",
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Mayonnaise based; some versions add anchovy or Worcestershire."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:southern_lard",
+    "hidden:peanut_oil_fryer",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "contains",
+    "shellfish": "mayContain",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "fried-okra",
+   "fingerprint": "cfd871a3ce5202b2778a5ce028be90cb4c6c98c23a5b7c8c4dcb2090e85fa24a",
+   "record": {
+    "id": "fried-okra",
+    "name": "Fried okra",
+    "aliases": [
+     "southern fried okra"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.2
+    },
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "okra",
+     "cornmeal",
+     "wheat_flour",
+     "buttermilk",
+     "egg",
+     "vegetable_oil",
+     "salt",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "sesame_free"
+    ],
+    "search": {
+     "term": "fried okra",
+     "alt": [
+      "okra"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/fried-okra",
+    "blurb": "Okra pieces tossed in seasoned cornmeal and fried crisp",
+    "sometimes": [
+     "lard",
+     "peanut_oil"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cornmeal": {
+     "id": "cornmeal",
+     "name": "Cornmeal",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "okra": {
+     "id": "okra",
+     "name": "Okra",
+     "classes": []
+    },
+    "peanut_oil": {
+     "id": "peanut_oil",
+     "name": "Peanut oil",
+     "classes": [
+      "peanut"
+     ],
+     "base": true,
+     "notes": "Highly refined peanut oil is exempt from US labeling, but restaurants rarely say which they use."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:southern_lard",
+    "hidden:peanut_oil_fryer",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "hush-puppies",
+   "fingerprint": "345a353bf83bbc9c1494cebcdb750ae4fa7b72f53ac1302dc31106beda5fb339",
+   "record": {
+    "id": "hush-puppies",
+    "name": "Hush puppies",
+    "aliases": [
+     "hushpuppies",
+     "fried cornmeal balls"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "side",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.8,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 4,
+    "ingredients": [
+     "cornmeal",
+     "wheat_flour",
+     "buttermilk",
+     "egg",
+     "onion",
+     "sugar",
+     "vegetable_oil",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "lard",
+     "bacon_fat"
+    ],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "hush puppies",
+     "alt": [
+      "hushpuppies"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/hush-puppies",
+    "blurb": "Deep-fried cornmeal and onion dumplings, crisp outside and soft inside",
+    "sometimes": [
+     "peanut_oil"
+    ]
+   },
+   "ingredients": {
+    "bacon_fat": {
+     "id": "bacon_fat",
+     "name": "Bacon fat",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "cornmeal": {
+     "id": "cornmeal",
+     "name": "Cornmeal",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "peanut_oil": {
+     "id": "peanut_oil",
+     "name": "Peanut oil",
+     "classes": [
+      "peanut"
+     ],
+     "base": true,
+     "notes": "Highly refined peanut oil is exempt from US labeling, but restaurants rarely say which they use."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:cornbread",
+    "hidden:southern_lard",
+    "hidden:peanut_oil_fryer",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mac-and-cheese",
+   "fingerprint": "153fa07bb1e0217b7c5fdc94e21f0dc9dbe0fa3c11ef4abda36171857907b626",
+   "record": {
+    "id": "mac-and-cheese",
+    "name": "Mac and cheese",
+    "aliases": [
+     "macaroni and cheese",
+     "baked mac and cheese"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "side",
+    "format": "bowl",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 0.8,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "pasta",
+     "roux",
+     "milk",
+     "cheddar",
+     "butter",
+     "egg",
+     "breadcrumbs",
+     "paprika",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "mac and cheese",
+     "alt": [
+      "macaroni and cheese"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/mac-and-cheese",
+    "blurb": "Elbow pasta baked in a creamy cheddar sauce with a crumb top"
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "breadcrumbs": {
+     "id": "breadcrumbs",
+     "name": "Breadcrumbs",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Italian-style breadcrumbs often contain parmesan or Romano (animal rennet)."
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "pasta": {
+     "id": "pasta",
+     "name": "Pasta",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Dried durum pasta. Use fresh_pasta when the dish is usually made with fresh egg pasta."
+    },
+    "roux": {
+     "id": "roux",
+     "name": "Roux",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "French roux: flour cooked in butter. For the dark oil roux of Cajun gumbo use cajun_roux."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:mac_and_cheese"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "contains",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "nashville-hot-chicken",
+   "fingerprint": "bc277a076eeeca79217fa360904ecc51916396b83a2f32e18560ee95ff237a36",
+   "record": {
+    "id": "nashville-hot-chicken",
+    "name": "Nashville hot chicken",
+    "aliases": [
+     "hot chicken",
+     "Nashville hot"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 4,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "juicy"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "wheat_flour",
+     "buttermilk",
+     "egg",
+     "vegetable_oil",
+     "chili_pepper",
+     "chili_powder",
+     "paprika",
+     "brown_sugar",
+     "garlic",
+     "hot_sauce",
+     "white_bread",
+     "pickle"
+    ],
+    "sometimes": [
+     "lard",
+     "peanut_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free"
+    ],
+    "search": {
+     "term": "nashville hot chicken",
+     "alt": [
+      "hot chicken"
+     ],
+     "fallback": "chicken"
+    },
+    "imageKey": "dish/nashville-hot-chicken",
+    "blurb": "Fried chicken coated in a cayenne paste, served on white bread with pickles"
+   },
+   "ingredients": {
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chili_pepper": {
+     "id": "chili_pepper",
+     "name": "Chili pepper",
+     "classes": []
+    },
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "hot_sauce": {
+     "id": "hot_sauce",
+     "name": "Hot sauce",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "peanut_oil": {
+     "id": "peanut_oil",
+     "name": "Peanut oil",
+     "classes": [
+      "peanut"
+     ],
+     "base": true,
+     "notes": "Highly refined peanut oil is exempt from US labeling, but restaurants rarely say which they use."
+    },
+    "pickle": {
+     "id": "pickle",
+     "name": "Pickle",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "white_bread": {
+     "id": "white_bread",
+     "name": "White bread",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "animal_product"
+     ],
+     "notes": "Sandwich bread often contains milk or whey. US commercial breads commonly list soy flour, soybean oil or soy lecithin; marked soy."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:peanut_oil_fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "contains",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "peach-cobbler",
+   "fingerprint": "fe0d19d9544ed19889aeb628fdd322954b1adbab2a8cc6b39d82c50cd4d3d38f",
+   "record": {
+    "id": "peach-cobbler",
+    "name": "Peach cobbler",
+    "aliases": [
+     "southern peach cobbler"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.8,
+     "dinner": 0.8,
+     "lunch": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "flaky",
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.2,
+     "autumn": 1.1
+    },
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "peach",
+     "pie_crust",
+     "butter",
+     "sugar",
+     "brown_sugar",
+     "cinnamon",
+     "vanilla_extract",
+     "cornstarch"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "peach cobbler",
+     "alt": [
+      "cobbler"
+     ],
+     "fallback": "dessert"
+    },
+    "imageKey": "dish/peach-cobbler",
+    "blurb": "Baked spiced peaches under a buttery crust"
+   },
+   "ingredients": {
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "peach": {
+     "id": "peach",
+     "name": "Peach",
+     "classes": []
+    },
+    "pie_crust": {
+     "id": "pie_crust",
+     "name": "Pie crust",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "meat",
+      "pork",
+      "soy"
+     ],
+     "notes": "Butter or shortening crust. Refrigerated crusts (Pillsbury) and some scratch crusts use lard, so pork is a may-contain. Bought frozen shells can list soy flour (Chef Pierre)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:pie_crust_fat",
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pecan-pie",
+   "fingerprint": "6019a66d1c0b04ca3766091303bdc7198a986e0dead5df68d3a0b8eff59ae178",
+   "record": {
+    "id": "pecan-pie",
+    "name": "Pecan pie",
+    "aliases": [
+     "southern pecan pie"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.8,
+     "dinner": 0.7,
+     "lunch": 0.3
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "sticky",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "autumn": 1.4,
+     "winter": 1.3,
+     "summer": 0.7
+    },
+    "popularity": 0.6,
+    "availability": 4,
+    "ingredients": [
+     "pecan",
+     "pie_crust",
+     "egg",
+     "corn_syrup",
+     "brown_sugar",
+     "butter",
+     "sugar",
+     "vanilla_extract",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "peanut"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "sesame_free"
+    ],
+    "search": {
+     "term": "pecan pie",
+     "alt": [
+      "pecan pie slice"
+     ],
+     "fallback": "dessert"
+    },
+    "imageKey": "dish/pecan-pie",
+    "blurb": "Sweet custard of eggs, brown sugar and syrup full of pecans in a pastry shell"
+   },
+   "ingredients": {
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "corn_syrup": {
+     "id": "corn_syrup",
+     "name": "Corn syrup",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "pecan": {
+     "id": "pecan",
+     "name": "Pecan",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "pie_crust": {
+     "id": "pie_crust",
+     "name": "Pie crust",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "meat",
+      "pork",
+      "soy"
+     ],
+     "notes": "Butter or shortening crust. Refrigerated crusts (Pillsbury) and some scratch crusts use lard, so pork is a may-contain. Bought frozen shells can list soy flour (Chef Pierre)."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:pie_crust_fat",
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "crossContact",
+    "tree_nut": "contains",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pulled-pork-sandwich",
+   "fingerprint": "baddc00f268ad19d51cd295c0cdc345c34b584ac2454e4cccbfddd61f07823e7",
+   "record": {
+    "id": "pulled-pork-sandwich",
+    "name": "Pulled pork sandwich",
+    "aliases": [
+     "pulled pork",
+     "BBQ pork sandwich"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "juicy",
+     "saucy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "pork_shoulder",
+     "bbq_sauce",
+     "burger_bun",
+     "coleslaw",
+     "pickle",
+     "brown_sugar",
+     "paprika",
+     "black_pepper",
+     "salt",
+     "apple_cider_vinegar",
+     "yellow_mustard"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "shellfish_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "pulled pork sandwich",
+     "alt": [
+      "pulled pork",
+      "bbq sandwich"
+     ],
+     "fallback": "barbecue"
+    },
+    "imageKey": "dish/pulled-pork-sandwich",
+    "blurb": "Smoked pork shoulder pulled and sauced on a soft bun, usually with slaw"
+   },
+   "ingredients": {
+    "apple_cider_vinegar": {
+     "id": "apple_cider_vinegar",
+     "name": "Apple cider vinegar",
+     "classes": []
+    },
+    "bbq_sauce": {
+     "id": "bbq_sauce",
+     "name": "BBQ sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Most contain Worcestershire (anchovy, sometimes malt vinegar) and often honey. Some house and bottled sauces add bourbon, whiskey or beer, and some glazes add soy sauce (Kraft's teriyaki barbecue sauce lists it)."
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "burger_bun": {
+     "id": "burger_bun",
+     "name": "Burger bun",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy",
+      "sesame",
+      "animal_product"
+     ],
+     "notes": "Many buns contain milk or egg, and many bakeries add sesame to all bread. US commercial breads commonly list soy flour, soybean oil or soy lecithin; marked soy."
+    },
+    "coleslaw": {
+     "id": "coleslaw",
+     "name": "Coleslaw",
+     "classes": [
+      "egg",
+      "animal_product"
+     ],
+     "notes": "Mayonnaise dressing."
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "pickle": {
+     "id": "pickle",
+     "name": "Pickle",
+     "classes": []
+    },
+    "pork_shoulder": {
+     "id": "pork_shoulder",
+     "name": "Pork shoulder",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "yellow_mustard": {
+     "id": "yellow_mustard",
+     "name": "Yellow mustard",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:bbq",
+    "hidden:sandwich_spread"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "shrimp-and-grits",
+   "fingerprint": "d01b864ea0d5e048d1c3bec7593a885af8c296db789bb8268c9d10fd5be19054",
+   "record": {
+    "id": "shrimp-and-grits",
+    "name": "Shrimp and grits",
+    "aliases": [
+     "low country shrimp and grits"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "brunch": 0.9,
+     "lunch": 0.6,
+     "dinner": 0.9,
+     "breakfast": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 4,
+     "price": 3
+    },
+    "textures": [
+     "creamy",
+     "tender"
+    ],
+    "proteins": [
+     "shellfish",
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "shrimp",
+     "grits",
+     "bacon",
+     "butter",
+     "cream",
+     "cheddar",
+     "chicken_stock",
+     "garlic",
+     "onion",
+     "bell_pepper",
+     "scallion",
+     "lemon",
+     "wheat_flour",
+     "white_wine",
+     "hot_sauce",
+     "black_pepper"
+    ],
+    "sometimes": [
+     "worcestershire",
+     "parmesan"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "shrimp and grits",
+     "alt": [
+      "shrimp grits"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/shrimp-and-grits",
+    "blurb": "Sauteed shrimp and bacon in a savory pan sauce over creamy cheese grits"
+   },
+   "ingredients": {
+    "bacon": {
+     "id": "bacon",
+     "name": "Bacon",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "US bacon is pork; turkey bacon is a separate ingredient."
+    },
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "cream": {
+     "id": "cream",
+     "name": "Cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "grits": {
+     "id": "grits",
+     "name": "Grits",
+     "classes": []
+    },
+    "hot_sauce": {
+     "id": "hot_sauce",
+     "name": "Hot sauce",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "parmesan": {
+     "id": "parmesan",
+     "name": "Parmesan",
+     "classes": [
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Parmigiano Reggiano is made with calf rennet (animal_rennet). Not marked as meat."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "white_wine": {
+     "id": "white_wine",
+     "name": "White wine",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:grits_mash",
+    "hidden:southern_lard",
+    "hidden:grits_cheese"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "mayContain",
+    "shellfish": "contains",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "smoked-brisket",
+   "fingerprint": "28ef045f5b47a702930c5328da437f05ba6f85d9bfd5950d95e14294379a25da",
+   "record": {
+    "id": "smoked-brisket",
+    "name": "Smoked brisket",
+    "aliases": [
+     "Texas brisket",
+     "sliced brisket"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 1,
+     "comfort": 3,
+     "price": 3
+    },
+    "textures": [
+     "tender",
+     "juicy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 4,
+    "ingredients": [
+     "beef_brisket",
+     "worcestershire",
+     "black_pepper",
+     "salt",
+     "garlic",
+     "paprika",
+     "white_bread",
+     "pickle",
+     "onion"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "smoked brisket",
+     "alt": [
+      "brisket",
+      "texas bbq"
+     ],
+     "fallback": "barbecue"
+    },
+    "imageKey": "dish/smoked-brisket",
+    "blurb": "Salt-and-pepper beef brisket smoked low and slow, sliced thick"
+   },
+   "ingredients": {
+    "beef_brisket": {
+     "id": "beef_brisket",
+     "name": "Beef brisket",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "pickle": {
+     "id": "pickle",
+     "name": "Pickle",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "white_bread": {
+     "id": "white_bread",
+     "name": "White bread",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "animal_product"
+     ],
+     "notes": "Sandwich bread often contains milk or whey. US commercial breads commonly list soy flour, soybean oil or soy lecithin; marked soy."
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:bbq"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "southern-fried-chicken",
+   "fingerprint": "2b44ebb73695a6bc5e0db9d4ee41c36bdf933602e3f80ac69b23907efdf02f2c",
+   "record": {
+    "id": "southern-fried-chicken",
+    "name": "Southern fried chicken",
+    "aliases": [
+     "fried chicken",
+     "buttermilk fried chicken"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "brunch": 0.4,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "juicy"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "chicken",
+     "wheat_flour",
+     "buttermilk",
+     "egg",
+     "vegetable_oil",
+     "paprika",
+     "black_pepper",
+     "garlic",
+     "hot_sauce"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "sesame_free"
+    ],
+    "search": {
+     "term": "fried chicken",
+     "alt": [
+      "southern fried chicken",
+      "buttermilk fried chicken"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/southern-fried-chicken",
+    "blurb": "Buttermilk-soaked chicken in a seasoned flour crust, fried until crisp",
+    "sometimes": [
+     "lard",
+     "peanut_oil"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "buttermilk": {
+     "id": "buttermilk",
+     "name": "Buttermilk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "hot_sauce": {
+     "id": "hot_sauce",
+     "name": "Hot sauce",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "paprika": {
+     "id": "paprika",
+     "name": "Paprika",
+     "classes": []
+    },
+    "peanut_oil": {
+     "id": "peanut_oil",
+     "name": "Peanut oil",
+     "classes": [
+      "peanut"
+     ],
+     "base": true,
+     "notes": "Highly refined peanut oil is exempt from US labeling, but restaurants rarely say which they use."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [
+    "hidden:fried_coated",
+    "hidden:southern_lard",
+    "hidden:peanut_oil_fryer",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "contains",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "sweet-tea",
+   "fingerprint": "094fef4fcc36ee47c8ed9e55029411a59abfbdedcf404c7c045a79c30157e25e",
+   "record": {
+    "id": "sweet-tea",
+    "name": "Sweet tea",
+    "aliases": [
+     "southern sweet tea",
+     "iced sweet tea"
+    ],
+    "cuisines": [
+     "southern"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "lunch": 0.8,
+     "afternoon": 1,
+     "dinner": 0.7,
+     "breakfast": 0.2
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.6
+    },
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "black_tea",
+     "sugar",
+     "lemon"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "sweet tea",
+     "alt": [
+      "iced tea",
+      "southern tea"
+     ],
+     "fallback": "southern"
+    },
+    "imageKey": "dish/sweet-tea",
+    "blurb": "Strong black tea sweetened while hot and served over ice"
+   },
+   "ingredients": {
+    "black_tea": {
+     "id": "black_tea",
+     "name": "Black tea",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "southern": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

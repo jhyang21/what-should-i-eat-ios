@@ -1,0 +1,163 @@
+{
+ "run": "p1",
+ "batch": "batch-12",
+ "dishes": [
+  {
+   "id": "elote",
+   "name": "Elote (Mexican street corn)",
+   "aliases": [
+    "mexican street corn",
+    "esquites",
+    "corn on the cob"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Grilled corn on the cob with mayo, cotija, chile powder and lime"
+  },
+  {
+   "id": "escovitch-fish",
+   "name": "Escovitch fish",
+   "aliases": [
+    "escovitch snapper",
+    "fried snapper"
+   ],
+   "cuisines": [
+    "Caribbean"
+   ],
+   "description": "Fried whole snapper topped with spicy pickled onion, carrot and pepper"
+  },
+  {
+   "id": "ethiopian-coffee",
+   "name": "Ethiopian coffee (buna)",
+   "aliases": [
+    "Buna"
+   ],
+   "cuisines": [
+    "Ethiopian"
+   ],
+   "description": "Dark roasted coffee, brewed in a clay pot and served in small cups"
+  },
+  {
+   "id": "falafel-wrap",
+   "name": "Falafel wrap",
+   "aliases": [
+    "falafel sandwich",
+    "falafel pita"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Fried chickpea fritters, tahini, salad and pickles in warm pita"
+  },
+  {
+   "id": "fattoush",
+   "name": "Fattoush",
+   "aliases": [
+    "fattoush salad",
+    "lebanese bread salad"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Crisp salad with fried pita pieces, sumac and pomegranate-lemon dressing"
+  },
+  {
+   "id": "feijoada",
+   "name": "Feijoada",
+   "aliases": [
+    "feijoada completa",
+    "brazilian black bean stew"
+   ],
+   "cuisines": [
+    "Brazilian"
+   ],
+   "description": "Black beans stewed with pork, sausage and dried beef; rice, greens, farofa"
+  },
+  {
+   "id": "festival",
+   "name": "Festival (sweet fried dumpling)",
+   "aliases": [
+    "jamaican festival",
+    "festival dumpling"
+   ],
+   "cuisines": [
+    "Caribbean"
+   ],
+   "description": "Sweet cornmeal dumpling, fried until crisp outside and soft within"
+  },
+  {
+   "id": "fettuccine-alfredo",
+   "name": "Fettuccine Alfredo",
+   "aliases": [
+    "alfredo pasta"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Fettuccine in a rich butter, cream and parmesan sauce"
+  },
+  {
+   "id": "fish-sauce-wings",
+   "name": "Fish sauce chicken wings",
+   "aliases": [
+    "Vietnamese chicken wings",
+    "garlic fish sauce wings"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Fried wings glazed in sweet garlic fish sauce"
+  },
+  {
+   "id": "fish-tacos",
+   "name": "Baja fish tacos",
+   "aliases": [
+    "fish tacos",
+    "beer battered fish tacos"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Beer-battered fried fish with cabbage and white sauce on corn tortillas"
+  },
+  {
+   "id": "flan",
+   "name": "Flan",
+   "aliases": [
+    "flan de leche",
+    "caramel flan",
+    "creme caramel"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Chilled baked custard with a soft caramel top"
+  },
+  {
+   "id": "french-fries",
+   "name": "French fries",
+   "aliases": [
+    "fries"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Deep-fried potato strips, crisp outside and soft inside"
+  }
+ ],
+ "inputs": {
+  "elote": "c28ee396081db4f2bab17121856c1e819680bd6d25c274ae0660f73bcf16b94a",
+  "escovitch-fish": "834392e5c8511baa0ab3c8fea5d3b74573d6595e0864482033b73c55cfb0b1ed",
+  "ethiopian-coffee": "1533a186d9829fd539b74c6b3687844e143308dbefbabffb1aa12bbabdd58b95",
+  "falafel-wrap": "5929cedc2c5fb180b213170ab7be22707fe08ba887c161f3b2db8aee06d236ae",
+  "fattoush": "758c20892c0db6c43acfc25530f726412b7e6fdf1013e7ffacebe70f96df47a5",
+  "feijoada": "a775561b9b789b871b83d755f015d4100089c91de25ad006ac48dd455b2a6e3e",
+  "festival": "51636a4de547579637b82defa07be7832230f5f2b6cc8738a2156f7798d281d8",
+  "fettuccine-alfredo": "70c69512e19e54d150bbd76ea1840777b6f155bbfe986edf064a22cedfdc6014",
+  "fish-sauce-wings": "3cab2d5f6698f612a2cfbcb9243fa117129710257e67475d0f7f01f8a2fd2e1c",
+  "fish-tacos": "c9ec5e5f30c38b6bb60e03ba8429241a4356430d958629d11012f4b017a27cf6",
+  "flan": "e2c57d251f956803444c4098d182f50e6699500bff268e1dce57131212a43ea3",
+  "french-fries": "c2551fa09c7d7a82773e2758a13e251b4454f3a1a269a5c4b89aab4053cf28f7"
+ }
+}

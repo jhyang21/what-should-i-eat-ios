@@ -1,0 +1,97 @@
+{
+ "round": "a1",
+ "cuisine": "french",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "creme-brulee",
+   "fingerprint": "4915944167f631351e3274b0f77e0cd6b2d51b189a2f8292ebd633b76fd95f1d",
+   "checked": "Custard base of cream, yolks, sugar and vanilla; liqueur flavorings; plated garnishes such as cookies, tuiles and berries; gelatin and nut toppings.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "Many US restaurants plate crème brûlée with a shortbread, biscotti or tuile on the side, which carries wheat flour; the record lists no garnish."}
+   ]
+  },
+  {
+   "dish": "croissant",
+   "fingerprint": "9161d241506d3f86a06856c037be73edeff7971a33b23a444cd499e879d591f9",
+   "checked": "Laminated dough with butter and egg wash, bake-off dough lecithin, bakery trays and ovens shared with almond, seeded and savory items.",
+   "findings": [
+    {"class": "sesame", "want": "crossContact", "note": "Bakeries that sell croissants usually bake sesame bagels, buns or seeded loaves on the same racks and ovens; loose seeds travel, so sesame-free is too strong."}
+   ]
+  },
+  {
+   "dish": "croque-madame",
+   "fingerprint": "4a4ee95e673e3d8878e7e8cd6807ffdaf73f7450a3f12fa4cfc67233546f1349",
+   "checked": "Bread, ham, Gruyère, béchamel with nutmeg, butter on the flat-top, fried egg and Dijon; found no class beyond what the record already holds.",
+   "findings": []
+  },
+  {
+   "dish": "french-onion-soup",
+   "fingerprint": "055566c8b9ec034f95fb3aed5b57a7819ec32ae45d1db23eae529e59303a8e6a",
+   "checked": "Beef or veal stock and commercial bases, sherry or brandy splash, flour roux, Worcestershire, crouton and gratin cheese; no egg, nut or pork in usual recipes.",
+   "findings": []
+  },
+  {
+   "dish": "macarons",
+   "fingerprint": "eeb769378e55a11bf9d2dae4a8953f33726e5ce48b94361e13533ddc584b331c",
+   "checked": "Almond shells, buttercream, ganache, jam and curd fillings, flavored shells in assorted boxes, gelatin in fruit fillings, colorings and shared piping.",
+   "findings": [
+    {"class": "sesame", "want": "crossContact", "note": "Black sesame is a known macaron flavor (recipes at honestcooking.com and food52.com); shops that offer it pipe and bake it beside the other shells."}
+   ]
+  },
+  {
+   "dish": "moules-frites",
+   "fingerprint": "43b1f1e6ce057d474f36fac80df2bdf637d5ec104c64e630ce0fea28de1d1f5d",
+   "checked": "Mussel broth with wine, butter or cream, bread for dipping, mayo or aioli, fries and the US shared fryer that also cooks breaded items.",
+   "findings": [
+    {"class": "soy", "want": "crossContact", "note": "The fries usually go through a shared fryer with breaded chicken or fish whose batters often hold soy flour, so the soy_free claim does not hold."},
+    {"class": null, "want": null, "note": "Claim soy_free should come off: the fryer that cooks the frites is the same one that cooks soy-battered items in most US kitchens."}
+   ]
+  },
+  {
+   "dish": "nutella-banana-crepe",
+   "fingerprint": "fc0b4fdb1ab2c39331fae243a1b5d9d932bd5e05e47eb95c0e5d970249d9d482",
+   "checked": "Crepe batter, hazelnut spread, whipped cream, nut toppings, and the crepe griddle that also cooks savory fillings at crepe shops.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Crepe counters fill savory crepes with shrimp on the same griddle and spatula they use for sweet ones; that shared surface reaches this crepe."},
+    {"class": "fish", "want": "crossContact", "note": "Smoked salmon crepes are a stock item at US crepe shops and are folded on the shared griddle before the next sweet order."}
+   ]
+  },
+  {
+   "dish": "pain-au-chocolat",
+   "fingerprint": "a02e74f5795bca176897ec7651ce2351ac74db7d2ba35cb490948ba307f25912",
+   "checked": "Croissant dough, chocolate batons and their precautionary labels, egg wash, bakery ovens shared with almond, seeded and peanut items.",
+   "findings": [
+    {"class": "peanut", "want": "crossContact", "note": "Baking chocolate is often made on lines that also run peanuts and carries a may-contain label; the dark_chocolate record lists no peanut or tree nut warning."},
+    {"class": "sesame", "want": "crossContact", "note": "Same bakery ovens and trays as sesame breads and bagels, so a sesame-allergic diner should not see this as safe."}
+   ]
+  },
+  {
+   "dish": "quiche-lorraine",
+   "fingerprint": "ad37e520e966c4c331c35845cb0fbc735b31b911db4baac36920c81f41b0f10c",
+   "checked": "Crust fats including lard, custard, bacon, Gruyère or Swiss, nutmeg, and whether wine goes in the filling; nothing missing that I could find.",
+   "findings": []
+  },
+  {
+   "dish": "ratatouille",
+   "fingerprint": "dfa4c6a430544f638590003ad986b74154be720667737310e80c9e238589b9c7",
+   "checked": "Stewed vegetables in olive oil, floured eggplant, bread or pasta it is served with, pesto or pistou garnish, cheese topping and wine.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "As a restaurant main it is often served over pasta or with crusty bread, and some cooks dust the eggplant in flour before frying it."},
+    {"class": "tree_nut", "want": "mayContain", "note": "A spoon of basil pesto on top is a common restaurant finish, and US pesto is made with pine nuts."}
+   ]
+  },
+  {
+   "dish": "steak-frites",
+   "fingerprint": "3b11566917796f9079ce33bc4f720e4f902ea3ff452791c93dfa2f6e10b64986",
+   "checked": "Steak cuts and marinades, herb butter, béarnaise and au poivre sauces, fry fats, shared grill and fryer.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Hanger and flank steaks are often marinated with soy sauce, and the fries share a fryer with soy-battered items; the soy_free claim is unsafe."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "moules-frites", "class": "gluten", "note": "Plain-cut fries with no wheat coating are common, and the broth itself has no flour; gluten here rests only on coated fries, so mayContain would fit better."},
+  {"dish": "steak-frites", "class": "gluten", "note": "Steak, butter and uncoated fries have no wheat; contains comes only from the coated-fries assumption, which many bistros do not use."}
+ ]
+}

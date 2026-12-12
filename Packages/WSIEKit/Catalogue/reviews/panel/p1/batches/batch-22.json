@@ -1,0 +1,163 @@
+{
+ "run": "p1",
+ "batch": "batch-22",
+ "dishes": [
+  {
+   "id": "matcha-latte",
+   "name": "Matcha latte",
+   "aliases": [
+    "iced matcha latte",
+    "matcha green tea latte"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Whisked green tea powder with steamed or iced milk, lightly sweet"
+  },
+  {
+   "id": "medu-vada",
+   "name": "Medu vada",
+   "aliases": [
+    "vada",
+    "medhu vada"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Fried lentil doughnuts, crisp outside and fluffy inside, with sambar and chutney"
+  },
+  {
+   "id": "menudo",
+   "name": "Menudo",
+   "aliases": [
+    "menudo rojo",
+    "tripe soup"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Red chile broth with beef tripe and hominy, onion, oregano and lime"
+  },
+  {
+   "id": "mexican-rice",
+   "name": "Mexican rice",
+   "aliases": [
+    "arroz rojo",
+    "spanish rice",
+    "red rice"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Rice cooked with tomato, onion and garlic, light and fluffy"
+  },
+  {
+   "id": "mimosa",
+   "name": "Mimosa",
+   "aliases": [
+    "champagne and orange juice"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Sparkling wine and orange juice in a flute"
+  },
+  {
+   "id": "minestrone",
+   "name": "Minestrone",
+   "aliases": [
+    "minestrone soup"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Tomato broth with beans, vegetables and small pasta, topped with parmesan"
+  },
+  {
+   "id": "mint-tea",
+   "name": "Mint tea",
+   "aliases": [
+    "moroccan mint tea",
+    "nana tea"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Hot green tea steeped with fresh mint and sugar"
+  },
+  {
+   "id": "misir-wat",
+   "name": "Misir wat (red lentil stew)",
+   "aliases": [
+    "Misir wot",
+    "Ethiopian red lentils"
+   ],
+   "cuisines": [
+    "Ethiopian"
+   ],
+   "description": "Red lentils simmered in berbere and onion, served on injera"
+  },
+  {
+   "id": "miso-soup",
+   "name": "Miso soup",
+   "aliases": [
+    "miso"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Warm dashi broth with miso, soft tofu, wakame and scallion"
+  },
+  {
+   "id": "mixed-grill",
+   "name": "Mixed grill platter",
+   "aliases": [
+    "mixed grill",
+    "meat combo platter",
+    "kebab combo"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Chicken, lamb and kofta skewers with rice, hummus, grilled tomato and pita"
+  },
+  {
+   "id": "mochi-ice-cream",
+   "name": "Mochi ice cream",
+   "aliases": [
+    "mochi ice cream balls",
+    "ice cream mochi"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Chewy rice-dough rounds wrapped around ice cream"
+  },
+  {
+   "id": "mojito",
+   "name": "Mojito",
+   "aliases": [
+    "classic mojito",
+    "cuban mojito"
+   ],
+   "cuisines": [
+    "Cuban"
+   ],
+   "description": "Rum, muddled mint, lime and sugar topped with soda water"
+  }
+ ],
+ "inputs": {
+  "matcha-latte": "dcb4e352022944f719e47efaa7d1c1a5ad393f1b954b7086831b5788d015e8ab",
+  "medu-vada": "c12f66930f0b214e2d51387b9d174075846df5a3becdda72e45b578d22b0bf7a",
+  "menudo": "340518aa5b7268dda613f9ed25f11fd2c9677e50c99fb32d13436e7fe3a1eea4",
+  "mexican-rice": "d0de409de771cc9717b1519c20e2512e1314f6928c89a618c4874bb31b62bae4",
+  "mimosa": "6463c674aabf20f64d60a5cdda47ffb510b4cc8b0efb7c965481f72a0782824e",
+  "minestrone": "1498ad7139a51b9c22c203691a2c7960cfa5fbde17da8c929ccd4731de06fa69",
+  "mint-tea": "a4c1d6f89d00b3e08ef580befe62777d45b91cec73aeb2814400d2cf76403021",
+  "misir-wat": "039a47dfd43fb5b715847acb5829382f153b063f9c7db9fdac2d2b1d64317e08",
+  "miso-soup": "9a6dd8e61474a070c4fa79d43cf1d378992c548af2bb5fa1f4f364fd7a19e289",
+  "mixed-grill": "5e79051a763f90c97c86d4d23aa3cbc30240cf9acea0f05ac950db0df709f6e4",
+  "mochi-ice-cream": "1dbb4c45e63098e25a2a1c6c24d48f18fbff4bedfc7cb0ba4aae66d4b133c40c",
+  "mojito": "6ae2076508cf3382568e236327ce3d86c755d5537b2c0db71d2cdc9ee28c8b6b"
+ }
+}

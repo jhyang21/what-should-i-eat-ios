@@ -1,0 +1,6193 @@
+{
+ "round": "a1",
+ "cuisine": "chinese",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "beef-and-broccoli",
+   "fingerprint": "11206f179b910c606ed0db10b6e5d7a2c362738b32c95d31b031bf1f282ee0fe",
+   "record": {
+    "id": "beef-and-broccoli",
+    "name": "Beef and broccoli",
+    "aliases": [
+     "broccoli beef"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 1,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "beef",
+     "broccoli",
+     "soy_sauce",
+     "oyster_sauce",
+     "shaoxing_wine",
+     "cornstarch",
+     "sugar",
+     "garlic",
+     "ginger",
+     "sesame_oil",
+     "vegetable_oil",
+     "asian_chicken_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "beef and broccoli",
+     "alt": [
+      "broccoli beef"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/beef-and-broccoli",
+    "blurb": "Sliced beef and broccoli in a savory brown sauce"
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "broccoli": {
+     "id": "broccoli",
+     "name": "Broccoli",
+     "classes": []
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "buddhas-delight",
+   "fingerprint": "76db4a947c993ccb49ce50f4cc94e2fe93fbbe91923d5b1c05cbb881b03e5091",
+   "record": {
+    "id": "buddhas-delight",
+    "name": "Buddha's delight",
+    "aliases": [
+     "buddha delight",
+     "lo han jai",
+     "buddhas delight tofu"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "tofu"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 4,
+    "ingredients": [
+     "tofu",
+     "fried_tofu",
+     "yuba",
+     "napa_cabbage",
+     "bok_choy",
+     "broccoli",
+     "carrot",
+     "shiitake",
+     "mushroom",
+     "bamboo_shoot",
+     "glass_noodle",
+     "soy_sauce",
+     "oyster_sauce",
+     "shaoxing_wine",
+     "cornstarch",
+     "ginger",
+     "garlic",
+     "sesame_oil",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "buddha's delight",
+     "alt": [
+      "buddhas delight",
+      "vegetable tofu"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/buddhas-delight",
+    "blurb": "Tofu, mushrooms and mixed vegetables in a light brown sauce",
+    "sometimes": [
+     "asian_chicken_stock"
+    ]
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "bamboo_shoot": {
+     "id": "bamboo_shoot",
+     "name": "Bamboo shoot",
+     "classes": []
+    },
+    "bok_choy": {
+     "id": "bok_choy",
+     "name": "Bok choy",
+     "classes": []
+    },
+    "broccoli": {
+     "id": "broccoli",
+     "name": "Broccoli",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "fried_tofu": {
+     "id": "fried_tofu",
+     "name": "Fried tofu",
+     "classes": [
+      "soy"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "glass_noodle": {
+     "id": "glass_noodle",
+     "name": "Glass noodle",
+     "classes": [],
+     "notes": "Mung bean or sweet potato starch."
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "napa_cabbage": {
+     "id": "napa_cabbage",
+     "name": "Napa cabbage",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "shiitake": {
+     "id": "shiitake",
+     "name": "Shiitake",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tofu": {
+     "id": "tofu",
+     "name": "Tofu",
+     "classes": [
+      "soy"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "yuba": {
+     "id": "yuba",
+     "name": "Yuba",
+     "classes": [
+      "soy"
+     ],
+     "notes": "Tofu skin."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "mayContain",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "char-siu-bao",
+   "fingerprint": "1f76335df96e6403cfa757d964f2961965c1f43b168c9dead07aef942ebd28e2",
+   "record": {
+    "id": "char-siu-bao",
+    "name": "Char siu bao",
+    "aliases": [
+     "bbq pork buns",
+     "cha siu bao",
+     "roast pork buns"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "snack",
+    "format": "pastry",
+    "slots": {
+     "breakfast": 0.6,
+     "brunch": 1,
+     "lunch": 0.8,
+     "afternoon": 0.6
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "fluffy",
+     "soft"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "bao_bun",
+     "char_siu",
+     "onion",
+     "hoisin",
+     "oyster_sauce",
+     "soy_sauce",
+     "sugar",
+     "sesame_oil",
+     "cornstarch",
+     "lard",
+     "egg"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free"
+    ],
+    "search": {
+     "term": "char siu bao",
+     "alt": [
+      "bbq pork bun",
+      "pork buns"
+     ],
+     "fallback": "dim sum"
+    },
+    "imageKey": "dish/char-siu-bao",
+    "blurb": "Fluffy bun filled with sweet barbecued pork",
+    "crossContactChecked": [
+     "steamer"
+    ]
+   },
+   "ingredients": {
+    "bao_bun": {
+     "id": "bao_bun",
+     "name": "Bao bun",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "soy"
+     ],
+     "notes": "Steamed buns; many doughs contain milk. Some frozen buns list soy flour in the bread improver (Lee Kum Kee, itsu) and some do not (Ichiban), so soy is a may-contain."
+    },
+    "char_siu": {
+     "id": "char_siu",
+     "name": "Char siu (Chinese BBQ pork)",
+     "classes": [
+      "gluten",
+      "soy",
+      "sesame",
+      "meat",
+      "pork",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Glaze uses hoisin (soy, wheat, sesame), maltose or honey, and rice wine."
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "hoisin": {
+     "id": "hoisin",
+     "name": "Hoisin",
+     "classes": [
+      "gluten",
+      "soy",
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Fermented soybean paste with wheat flour and sesame paste."
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_bakery",
+    "equipment:steamer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-lo-mein",
+   "fingerprint": "ca90ea740a6b3ee14b5fbdf2d0ae10cc4f7c06effad1d078068cd02fe93a31eb",
+   "record": {
+    "id": "chicken-lo-mein",
+    "name": "Chicken lo mein",
+    "aliases": [],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "noodles",
+    "slots": {
+     "lunch": 1,
+     "dinner": 1,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "chewy",
+     "saucy"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "lo_mein_noodle",
+     "chicken",
+     "cabbage",
+     "carrot",
+     "onion",
+     "bean_sprout",
+     "scallion",
+     "soy_sauce",
+     "dark_soy_sauce",
+     "oyster_sauce",
+     "shaoxing_wine",
+     "sesame_oil",
+     "vegetable_oil",
+     "garlic",
+     "asian_chicken_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "chicken lo mein",
+     "alt": [
+      "lo mein"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/chicken-lo-mein",
+    "blurb": "Soft egg noodles tossed with chicken and vegetables in soy sauce"
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "bean_sprout": {
+     "id": "bean_sprout",
+     "name": "Bean sprout",
+     "classes": [],
+     "notes": "Mung bean sprouts. Korean dishes use soybean sprouts; see soybean_sprout."
+    },
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "dark_soy_sauce": {
+     "id": "dark_soy_sauce",
+     "name": "Dark soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lo_mein_noodle": {
+     "id": "lo_mein_noodle",
+     "name": "Lo mein noodle",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:lo_mein",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "crab-rangoon",
+   "fingerprint": "dca5d07f897162ba7fc51a2336ec480ac24a5d35182e3600bd3630deb0d149c9",
+   "record": {
+    "id": "crab-rangoon",
+    "name": "Crab rangoon",
+    "aliases": [
+     "crab wontons",
+     "cream cheese wontons"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.4,
+     "afternoon": 0.5,
+     "dinner": 0.8,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "creamy"
+    ],
+    "proteins": [
+     "shellfish",
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "wonton_wrapper",
+     "cream_cheese",
+     "imitation_crab",
+     "scallion",
+     "garlic",
+     "sugar",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "meat",
+     "pork"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "crab rangoon",
+     "alt": [
+      "crab wontons"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/crab-rangoon",
+    "blurb": "Fried wontons stuffed with cream cheese and crab"
+   },
+   "ingredients": {
+    "cream_cheese": {
+     "id": "cream_cheese",
+     "name": "Cream cheese",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "imitation_crab": {
+     "id": "imitation_crab",
+     "name": "Imitation crab",
+     "classes": [
+      "gluten",
+      "egg",
+      "soy",
+      "fish",
+      "shellfish",
+      "alcohol",
+      "animal_product"
+     ],
+     "notes": "Surimi (kanikama): fish with wheat starch, egg white, often crab extract and soy; most US brands add mirin, sake or rice wine."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wonton_wrapper": {
+     "id": "wonton_wrapper",
+     "name": "Wonton wrapper",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "base": true
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:crab_rangoon",
+    "hidden:dumplings",
+    "hidden:asian_filling_wine",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "mayContain",
+    "meat": "crossContact",
+    "poultry": "absent",
+    "pork": "crossContact",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "dan-dan-noodles",
+   "fingerprint": "102d25f36452f348b934ea8d4efebe4c7fb6e8a8fafed81855ad9aa4e9e3594e",
+   "record": {
+    "id": "dan-dan-noodles",
+    "name": "Dan dan noodles",
+    "aliases": [
+     "dandan noodles",
+     "dan dan mian"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "noodles",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 3,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "chewy",
+     "saucy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "wheat_noodle",
+     "ground_pork",
+     "sesame_paste",
+     "chili_oil",
+     "soy_sauce",
+     "black_vinegar",
+     "sichuan_peppercorn",
+     "pickled_mustard_greens",
+     "scallion",
+     "garlic",
+     "peanut",
+     "sugar",
+     "shaoxing_wine",
+     "asian_chicken_stock",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "oyster_sauce"
+    ],
+    "claims": [
+     "fish_free",
+     "shellfish_free"
+    ],
+    "search": {
+     "term": "dan dan noodles",
+     "alt": [
+      "dandan noodles",
+      "sichuan noodles"
+     ],
+     "fallback": "sichuan"
+    },
+    "imageKey": "dish/dan-dan-noodles",
+    "blurb": "Wheat noodles with spicy pork, sesame sauce and chili oil",
+    "sometimes": [
+     "ground_beef"
+    ]
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "black_vinegar": {
+     "id": "black_vinegar",
+     "name": "Black vinegar",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Chinkiang vinegar is brewed with wheat or barley."
+    },
+    "chili_oil": {
+     "id": "chili_oil",
+     "name": "Chili oil",
+     "classes": [
+      "peanut",
+      "soy",
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Chili oils and crisps often contain soybeans, peanuts or sesame."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "peanut": {
+     "id": "peanut",
+     "name": "Peanut",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "pickled_mustard_greens": {
+     "id": "pickled_mustard_greens",
+     "name": "Pickled mustard greens (suan cai)",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_paste": {
+     "id": "sesame_paste",
+     "name": "Sesame paste",
+     "classes": [
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Chinese toasted sesame paste."
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "sichuan_peppercorn": {
+     "id": "sichuan_peppercorn",
+     "name": "Sichuan peppercorn",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_noodle": {
+     "id": "wheat_noodle",
+     "name": "Wheat noodle",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Hand-pulled, knife-cut and biang biang noodles."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:dan_dan",
+    "hidden:chinese_pork_wine",
+    "hidden:chinese_wok_stock",
+    "hidden:ground_pork_blend",
+    "hidden:chinese_wok_oyster"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "contains",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "mayContain",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "egg-rolls",
+   "fingerprint": "09ae945468fac8e5c4308df505e247d3b08103d132cd4a06ff5a6cef6c5716c6",
+   "record": {
+    "id": "egg-rolls",
+    "name": "Egg rolls",
+    "aliases": [
+     "pork egg rolls"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.6,
+     "afternoon": 0.5,
+     "dinner": 0.8,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "crunchy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "egg_roll_wrapper",
+     "ground_pork",
+     "cabbage",
+     "carrot",
+     "celery",
+     "scallion",
+     "garlic",
+     "ginger",
+     "soy_sauce",
+     "sesame_oil",
+     "vegetable_oil"
+    ],
+    "sometimes": [
+     "shrimp",
+     "shaoxing_wine",
+     "chicken"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "dairy"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "egg rolls",
+     "alt": [
+      "chinese egg rolls"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/egg-rolls",
+    "blurb": "Crisp fried wrapper filled with pork and cabbage"
+   },
+   "ingredients": {
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "celery": {
+     "id": "celery",
+     "name": "Celery",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "egg_roll_wrapper": {
+     "id": "egg_roll_wrapper",
+     "name": "Egg roll wrapper",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_rolls",
+    "hidden:asian_filling_wine",
+    "hidden:chinese_pork_wine",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "crossContact",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "mayContain",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "egg-tarts",
+   "fingerprint": "e64bf0f8f51ffd1a52a5e1e383d4aa499c709bbb2416dfa47c61102000c16596",
+   "record": {
+    "id": "egg-tarts",
+    "name": "Egg tarts",
+    "aliases": [
+     "dan tat",
+     "hong kong egg tarts",
+     "chinese egg custard tarts"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "brunch": 0.8,
+     "afternoon": 1,
+     "breakfast": 0.4,
+     "dinner": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "flaky",
+     "creamy"
+    ],
+    "proteins": [
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "wheat_flour",
+     "butter",
+     "lard",
+     "egg",
+     "sugar",
+     "milk",
+     "evaporated_milk",
+     "vanilla_extract"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "fish_free",
+     "shellfish_free"
+    ],
+    "search": {
+     "term": "egg tart",
+     "alt": [
+      "dan tat",
+      "hong kong egg tart"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/egg-tarts",
+    "blurb": "Flaky pastry shell with a smooth baked egg custard"
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "evaporated_milk": {
+     "id": "evaporated_milk",
+     "name": "Evaporated milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:custards",
+    "hidden:pie_crust_fat",
+    "hidden:dessert_vanilla",
+    "hidden:chinese_bakery"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "mayContain",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "general-tsos-chicken",
+   "fingerprint": "05be7259420d119f91529a36d22e8f2210597a135f708d060f0d49e736d35b6e",
+   "record": {
+    "id": "general-tsos-chicken",
+    "name": "General Tso's chicken",
+    "aliases": [
+     "general tao chicken",
+     "general tso chicken"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "sticky"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "chicken",
+     "wheat_flour",
+     "cornstarch",
+     "egg",
+     "vegetable_oil",
+     "soy_sauce",
+     "hoisin",
+     "oyster_sauce",
+     "shaoxing_wine",
+     "rice_vinegar",
+     "sugar",
+     "ketchup",
+     "garlic",
+     "ginger",
+     "dried_chile",
+     "scallion",
+     "broccoli",
+     "asian_chicken_stock",
+     "sesame_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "meat",
+     "pork"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "general tso's chicken",
+     "alt": [
+      "general tso chicken"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/general-tsos-chicken",
+    "blurb": "Fried chicken pieces in a sweet, tangy, mildly spicy sauce"
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "broccoli": {
+     "id": "broccoli",
+     "name": "Broccoli",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "dried_chile": {
+     "id": "dried_chile",
+     "name": "Dried chile",
+     "classes": [],
+     "notes": "Dried guajillo, ancho, arbol and similar chiles."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "hoisin": {
+     "id": "hoisin",
+     "name": "Hoisin",
+     "classes": [
+      "gluten",
+      "soy",
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Fermented soybean paste with wheat flour and sesame paste."
+    },
+    "ketchup": {
+     "id": "ketchup",
+     "name": "Ketchup",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:battered_chinese",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "crossContact",
+    "poultry": "contains",
+    "pork": "crossContact",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "har-gow",
+   "fingerprint": "d456ccdc4ab979560a17216adf7a82a34317191c741015a0348bcd5184f2a79e",
+   "record": {
+    "id": "har-gow",
+    "name": "Har gow (shrimp dumplings)",
+    "aliases": [
+     "har gow",
+     "ha gow",
+     "shrimp dumplings",
+     "crystal shrimp dumplings"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "brunch": 1,
+     "lunch": 0.9,
+     "dinner": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "chewy",
+     "tender"
+    ],
+    "proteins": [
+     "shellfish"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "wheat_starch",
+     "tapioca",
+     "shrimp",
+     "bamboo_shoot",
+     "lard",
+     "ginger",
+     "sesame_oil",
+     "sugar",
+     "cornstarch",
+     "chicken_bouillon"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free"
+    ],
+    "search": {
+     "term": "har gow",
+     "alt": [
+      "shrimp dumplings",
+      "dim sum"
+     ],
+     "fallback": "dim sum"
+    },
+    "imageKey": "dish/har-gow",
+    "blurb": "Translucent steamed dumplings filled with shrimp",
+    "sometimes": [
+     "shaoxing_wine"
+    ],
+    "crossContactChecked": [
+     "steamer"
+    ]
+   },
+   "ingredients": {
+    "bamboo_shoot": {
+     "id": "bamboo_shoot",
+     "name": "Bamboo shoot",
+     "classes": []
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "tapioca": {
+     "id": "tapioca",
+     "name": "Tapioca",
+     "classes": []
+    },
+    "wheat_starch": {
+     "id": "wheat_starch",
+     "name": "Wheat starch",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Used in har gow and crystal dumpling wrappers."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:dumplings",
+    "hidden:asian_filling_wine",
+    "equipment:steamer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "hot-and-sour-soup",
+   "fingerprint": "dbfb6938973d1993274201d8fc7ce19c1c1330b160992af63240d334d665394d",
+   "record": {
+    "id": "hot-and-sour-soup",
+    "name": "Hot and sour soup",
+    "aliases": [],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "side",
+    "format": "soup",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 1,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soupy",
+     "soft"
+    ],
+    "proteins": [
+     "pork",
+     "egg",
+     "tofu"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "pork_bone_broth",
+     "asian_chicken_stock",
+     "pork",
+     "egg",
+     "tofu",
+     "mushroom",
+     "bamboo_shoot",
+     "black_vinegar",
+     "soy_sauce",
+     "sesame_oil",
+     "cornstarch",
+     "black_pepper",
+     "scallion"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "shellfish_free"
+    ],
+    "search": {
+     "term": "hot and sour soup",
+     "alt": [],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/hot-and-sour-soup",
+    "blurb": "Peppery, tangy broth with pork, tofu, mushroom and egg ribbons",
+    "sometimes": [
+     "shaoxing_wine"
+    ]
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "bamboo_shoot": {
+     "id": "bamboo_shoot",
+     "name": "Bamboo shoot",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "black_vinegar": {
+     "id": "black_vinegar",
+     "name": "Black vinegar",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Chinkiang vinegar is brewed with wheat or barley."
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "pork": {
+     "id": "pork",
+     "name": "Pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "pork_bone_broth": {
+     "id": "pork_bone_broth",
+     "name": "Pork bone broth",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "sesame"
+     ],
+     "notes": "Pork bone broth (tonkotsu, Chinese soups). Foodservice tonkotsu bases list wheat and soy, most add sesame oil (Kikkoman, Lee Kum Kee), and creamy ones add milk (Wakou), so those are may-contains."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tofu": {
+     "id": "tofu",
+     "name": "Tofu",
+     "classes": [
+      "soy"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:hot_and_sour",
+    "hidden:soup_stock",
+    "hidden:chinese_soup_pork",
+    "hidden:chinese_pork_wine"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "kung-pao-chicken",
+   "fingerprint": "176cb9629d1ad244f68b9291f921bb66e13bdb468a57ed1ab5f67361c45b1f17",
+   "record": {
+    "id": "kung-pao-chicken",
+    "name": "Kung pao chicken",
+    "aliases": [
+     "gong bao chicken",
+     "kung po chicken"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "crunchy"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "chicken",
+     "peanut",
+     "dried_chile",
+     "sichuan_peppercorn",
+     "soy_sauce",
+     "oyster_sauce",
+     "black_vinegar",
+     "sugar",
+     "shaoxing_wine",
+     "cornstarch",
+     "garlic",
+     "ginger",
+     "scallion",
+     "bell_pepper",
+     "celery",
+     "vegetable_oil",
+     "sesame_oil",
+     "asian_chicken_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "kung pao chicken",
+     "alt": [
+      "kung pao"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/kung-pao-chicken",
+    "blurb": "Wok-fried chicken, peanuts and dried chiles in a tangy brown sauce"
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "black_vinegar": {
+     "id": "black_vinegar",
+     "name": "Black vinegar",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Chinkiang vinegar is brewed with wheat or barley."
+    },
+    "celery": {
+     "id": "celery",
+     "name": "Celery",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "dried_chile": {
+     "id": "dried_chile",
+     "name": "Dried chile",
+     "classes": [],
+     "notes": "Dried guajillo, ancho, arbol and similar chiles."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "peanut": {
+     "id": "peanut",
+     "name": "Peanut",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "sichuan_peppercorn": {
+     "id": "sichuan_peppercorn",
+     "name": "Sichuan peppercorn",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:kung_pao",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "contains",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mapo-tofu",
+   "fingerprint": "73c8d621ade7f0bbfeb9f314cc9094ee61ed1cc65d9c32766eee7eefb229ab40",
+   "record": {
+    "id": "mapo-tofu",
+    "name": "Mapo tofu",
+    "aliases": [
+     "mapo doufu",
+     "ma po tofu"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "saucy"
+    ],
+    "proteins": [
+     "tofu",
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "tofu",
+     "ground_pork",
+     "doubanjiang",
+     "black_bean_sauce",
+     "sichuan_peppercorn",
+     "chili_oil",
+     "soy_sauce",
+     "shaoxing_wine",
+     "asian_chicken_stock",
+     "cornstarch",
+     "garlic",
+     "ginger",
+     "scallion",
+     "vegetable_oil"
+    ],
+    "sometimes": [
+     "oyster_sauce",
+     "ground_beef"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "mapo tofu",
+     "alt": [
+      "ma po tofu",
+      "sichuan tofu"
+     ],
+     "fallback": "sichuan"
+    },
+    "imageKey": "dish/mapo-tofu",
+    "blurb": "Soft tofu and minced pork in a numbing, spicy chili sauce"
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "black_bean_sauce": {
+     "id": "black_bean_sauce",
+     "name": "Black bean sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true
+    },
+    "chili_oil": {
+     "id": "chili_oil",
+     "name": "Chili oil",
+     "classes": [
+      "peanut",
+      "soy",
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Chili oils and crisps often contain soybeans, peanuts or sesame."
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "doubanjiang": {
+     "id": "doubanjiang",
+     "name": "Doubanjiang",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Fermented broad bean chili paste; most contain wheat flour, some soybean."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "sichuan_peppercorn": {
+     "id": "sichuan_peppercorn",
+     "name": "Sichuan peppercorn",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tofu": {
+     "id": "tofu",
+     "name": "Tofu",
+     "classes": [
+      "soy"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:mapo",
+    "hidden:chinese_pork_wine",
+    "hidden:chinese_wok_stock",
+    "hidden:ground_pork_blend",
+    "hidden:chinese_wok_oyster",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "contains",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "mayContain",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "orange-chicken",
+   "fingerprint": "5d9686514dd53e98a52e0569f4ba9d914d8596006062f4d97376ca411a7d10a8",
+   "record": {
+    "id": "orange-chicken",
+    "name": "Orange chicken",
+    "aliases": [
+     "crispy orange chicken"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "sticky"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "chicken",
+     "wheat_flour",
+     "cornstarch",
+     "egg",
+     "vegetable_oil",
+     "orange_juice",
+     "orange",
+     "sugar",
+     "rice_vinegar",
+     "soy_sauce",
+     "shaoxing_wine",
+     "garlic",
+     "ginger",
+     "dried_chile",
+     "scallion"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish",
+     "meat",
+     "pork"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "oyster_sauce"
+    ],
+    "claims": [
+     "dairy_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "orange chicken",
+     "alt": [
+      "chinese takeout",
+      "orange chicken near me"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/orange-chicken",
+    "blurb": "Crispy battered chicken in a sweet orange glaze"
+   },
+   "ingredients": {
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "dried_chile": {
+     "id": "dried_chile",
+     "name": "Dried chile",
+     "classes": [],
+     "notes": "Dried guajillo, ancho, arbol and similar chiles."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "orange": {
+     "id": "orange",
+     "name": "Orange",
+     "classes": []
+    },
+    "orange_juice": {
+     "id": "orange_juice",
+     "name": "Orange juice",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "rice_vinegar": {
+     "id": "rice_vinegar",
+     "name": "Rice vinegar",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:battered_chinese",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "crossContact",
+    "poultry": "contains",
+    "pork": "crossContact",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "peking-duck",
+   "fingerprint": "014681a044de68475c8a910fd5a846bd67bde573ce94a7b844de0a3d0cd5e4a5",
+   "record": {
+    "id": "peking-duck",
+    "name": "Peking duck",
+    "aliases": [
+     "beijing duck"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "dinner": 1,
+     "lunch": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 0,
+     "comfort": 2,
+     "price": 4
+    },
+    "textures": [
+     "crispy",
+     "tender"
+    ],
+    "proteins": [
+     "duck"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 2,
+    "ingredients": [
+     "roast_duck",
+     "mandarin_pancake",
+     "hoisin",
+     "scallion",
+     "cucumber",
+     "maltose",
+     "five_spice",
+     "soy_sauce",
+     "shaoxing_wine"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "oyster_sauce"
+    ],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "peking duck",
+     "alt": [
+      "beijing duck",
+      "roast duck"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/peking-duck",
+    "blurb": "Crisp-skinned roast duck with thin pancakes, scallion and hoisin"
+   },
+   "ingredients": {
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "five_spice": {
+     "id": "five_spice",
+     "name": "Five spice",
+     "classes": []
+    },
+    "hoisin": {
+     "id": "hoisin",
+     "name": "Hoisin",
+     "classes": [
+      "gluten",
+      "soy",
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Fermented soybean paste with wheat flour and sesame paste."
+    },
+    "maltose": {
+     "id": "maltose",
+     "name": "Maltose",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Chinese maltose syrup is often made with barley malt."
+    },
+    "mandarin_pancake": {
+     "id": "mandarin_pancake",
+     "name": "Mandarin pancake",
+     "classes": [
+      "gluten",
+      "sesame"
+     ],
+     "notes": "Brushed with sesame oil between the layers."
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "roast_duck": {
+     "id": "roast_duck",
+     "name": "Roast duck",
+     "classes": [
+      "gluten",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "notes": "Cantonese roast duck with soy and hoisin marinade."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:peking_duck",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pork-century-egg-congee",
+   "fingerprint": "bd2aa156d6c6c37ffbe0686b7478ebfa4cde79b2366181f0f3ae30758d56a6e3",
+   "record": {
+    "id": "pork-century-egg-congee",
+    "name": "Pork and century egg congee",
+    "aliases": [
+     "pidan congee",
+     "pork congee",
+     "jook"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "soup",
+    "slots": {
+     "breakfast": 1,
+     "brunch": 0.8,
+     "lunch": 0.7,
+     "dinner": 0.4,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "soupy"
+    ],
+    "proteins": [
+     "pork",
+     "egg"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.7
+    },
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "white_rice",
+     "pork_bone_broth",
+     "ground_pork",
+     "century_egg",
+     "ginger",
+     "scallion",
+     "cilantro",
+     "soy_sauce",
+     "sesame_oil",
+     "black_pepper"
+    ],
+    "sometimes": [
+     "dried_scallop",
+     "dried_flounder",
+     "asian_chicken_stock",
+     "shaoxing_wine"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "congee",
+     "alt": [
+      "pork congee",
+      "jook",
+      "century egg congee"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/pork-century-egg-congee",
+    "blurb": "Silky rice porridge with pork, century egg and ginger"
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "century_egg": {
+     "id": "century_egg",
+     "name": "Century egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "dried_flounder": {
+     "id": "dried_flounder",
+     "name": "Dried flounder",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Dried flatfish (daai deih yu), toasted and ground into Cantonese congee and wonton broth."
+    },
+    "dried_scallop": {
+     "id": "dried_scallop",
+     "name": "Dried scallop",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "pork_bone_broth": {
+     "id": "pork_bone_broth",
+     "name": "Pork bone broth",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "sesame"
+     ],
+     "notes": "Pork bone broth (tonkotsu, Chinese soups). Foodservice tonkotsu bases list wheat and soy, most add sesame oil (Kikkoman, Lee Kum Kee), and creamy ones add milk (Wakou), so those are may-contains."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:soup_stock",
+    "hidden:chinese_soup_pork",
+    "hidden:congee_stock",
+    "hidden:chinese_pork_wine"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "mayContain",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pork-potstickers",
+   "fingerprint": "f08ce6f2c86028c6689690453aeb66613697b936661ea0aa06f314342bf83140",
+   "record": {
+    "id": "pork-potstickers",
+    "name": "Pork potstickers",
+    "aliases": [
+     "pork pot stickers",
+     "pan fried pork dumplings",
+     "pork gyoza"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.9,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "crispy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "dumpling_wrapper",
+     "ground_pork",
+     "napa_cabbage",
+     "scallion",
+     "ginger",
+     "garlic",
+     "soy_sauce",
+     "shaoxing_wine",
+     "sesame_oil",
+     "cornstarch",
+     "vegetable_oil"
+    ],
+    "sometimes": [
+     "oyster_sauce",
+     "shrimp",
+     "asian_chicken_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free"
+    ],
+    "search": {
+     "term": "potstickers",
+     "alt": [
+      "pork dumplings",
+      "pan fried dumplings"
+     ],
+     "fallback": "dumplings"
+    },
+    "imageKey": "dish/pork-potstickers",
+    "blurb": "Pan-fried pork and cabbage dumplings with a crisp base"
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "cornstarch": {
+     "id": "cornstarch",
+     "name": "Cornstarch",
+     "classes": []
+    },
+    "dumpling_wrapper": {
+     "id": "dumpling_wrapper",
+     "name": "Dumpling wrapper",
+     "classes": [
+      "gluten"
+     ],
+     "base": true
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "napa_cabbage": {
+     "id": "napa_cabbage",
+     "name": "Napa cabbage",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:dumplings",
+    "hidden:asian_filling_wine",
+    "hidden:chinese_pork_wine",
+    "hidden:dumpling_filling_stock"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "mayContain",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "scallion-pancake",
+   "fingerprint": "81a9be52549c384972342a6ddfbf0b3227e166831fdb5736acbc52d28b60a1b8",
+   "record": {
+    "id": "scallion-pancake",
+    "name": "Scallion pancake",
+    "aliases": [
+     "green onion pancake",
+     "cong you bing"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "side",
+    "format": "bread",
+    "slots": {
+     "lunch": 0.6,
+     "afternoon": 0.6,
+     "dinner": 0.7,
+     "brunch": 0.5,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "flaky",
+     "chewy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "wheat_flour",
+     "scallion",
+     "vegetable_oil",
+     "sesame_oil",
+     "sesame_seed"
+    ],
+    "sometimes": [
+     "lard",
+     "soy_sauce"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "fish_free",
+     "shellfish_free"
+    ],
+    "search": {
+     "term": "scallion pancake",
+     "alt": [
+      "green onion pancake"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/scallion-pancake",
+    "blurb": "Flaky pan-fried flatbread layered with scallion"
+   },
+   "ingredients": {
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "mayContain",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "sesame-balls",
+   "fingerprint": "854e6a4aee04961967724c167995c6d9c0603d2a09b804aec5ac88e2e233137b",
+   "record": {
+    "id": "sesame-balls",
+    "name": "Sesame balls",
+    "aliases": [
+     "jian dui",
+     "sesame seed balls",
+     "fried sesame balls"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.8,
+     "brunch": 0.6,
+     "dinner": 0.4,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "chewy",
+     "crispy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "sweet_rice_flour",
+     "red_bean_paste",
+     "sesame_seed",
+     "sugar",
+     "vegetable_oil"
+    ],
+    "mayContain": [
+     "gluten"
+    ],
+    "crossContact": [
+     "shellfish",
+     "egg",
+     "fish",
+     "dairy"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "vanilla_extract"
+    ],
+    "claims": [
+     "soy_free"
+    ],
+    "search": {
+     "term": "sesame balls",
+     "alt": [
+      "jian dui",
+      "dim sum"
+     ],
+     "fallback": "dim sum"
+    },
+    "imageKey": "dish/sesame-balls",
+    "blurb": "Chewy fried rice-flour balls with sesame crust and sweet bean filling"
+   },
+   "ingredients": {
+    "red_bean_paste": {
+     "id": "red_bean_paste",
+     "name": "Red bean paste",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Chinese bakery red bean paste is traditionally made with lard; canned paste is plant-only."
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "sweet_rice_flour": {
+     "id": "sweet_rice_flour",
+     "name": "Sweet rice flour",
+     "classes": []
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:dessert_vanilla",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "crossContact",
+    "egg": "crossContact",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "shrimp-fried-rice",
+   "fingerprint": "378738a1ab3f3a4aaa6b3fc69eeb79c1ae1f910f17d81bc966f771ea6dfc7af9",
+   "record": {
+    "id": "shrimp-fried-rice",
+    "name": "Shrimp fried rice",
+    "aliases": [],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "rice",
+    "slots": {
+     "lunch": 1,
+     "dinner": 1,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "fluffy",
+     "tender"
+    ],
+    "proteins": [
+     "shellfish",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "white_rice",
+     "shrimp",
+     "egg",
+     "pea",
+     "carrot",
+     "onion",
+     "scallion",
+     "soy_sauce",
+     "oyster_sauce",
+     "shaoxing_wine",
+     "sesame_oil",
+     "vegetable_oil",
+     "garlic"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "shrimp fried rice",
+     "alt": [
+      "fried rice"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/shrimp-fried-rice",
+    "blurb": "Wok-fried rice with shrimp, egg, peas and carrot",
+    "sometimes": [
+     "asian_chicken_stock"
+    ]
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "pea": {
+     "id": "pea",
+     "name": "Pea",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:fried_rice",
+    "hidden:chinese_wok",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "mayContain",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "sichuan-hot-pot",
+   "fingerprint": "cdbce2ba563775e8a1ce46a12c7590e25bbd6f6e656ab0d5db87c1194f57967c",
+   "record": {
+    "id": "sichuan-hot-pot",
+    "name": "Sichuan hot pot",
+    "aliases": [
+     "mala hot pot",
+     "hot pot",
+     "chinese hot pot"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "shareable",
+    "slots": {
+     "dinner": 1,
+     "lunch": 0.3,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 4,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 2,
+     "speed": 0,
+     "comfort": 3,
+     "price": 3
+    },
+    "textures": [
+     "soupy",
+     "tender"
+    ],
+    "proteins": [
+     "beef",
+     "tofu"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "beef_tallow",
+     "asian_chicken_stock",
+     "chili_oil",
+     "doubanjiang",
+     "sichuan_peppercorn",
+     "dried_chile",
+     "ginger",
+     "garlic",
+     "soy_sauce",
+     "shaoxing_wine",
+     "beef",
+     "shrimp",
+     "fish_cake",
+     "tofu",
+     "duck_blood",
+     "napa_cabbage",
+     "bok_choy",
+     "mushroom",
+     "glass_noodle",
+     "sesame_paste",
+     "sesame_oil",
+     "cilantro",
+     "scallion",
+     "pork"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "hot pot",
+     "alt": [
+      "sichuan hot pot",
+      "mala hot pot",
+      "chinese hot pot"
+     ],
+     "fallback": "hot pot"
+    },
+    "imageKey": "dish/sichuan-hot-pot",
+    "blurb": "Table-top bubbling chili broth for cooking meat, seafood and vegetables",
+    "sometimes": [
+     "catfish",
+     "frog_legs"
+    ]
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "beef_tallow": {
+     "id": "beef_tallow",
+     "name": "Beef tallow",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "bok_choy": {
+     "id": "bok_choy",
+     "name": "Bok choy",
+     "classes": []
+    },
+    "catfish": {
+     "id": "catfish",
+     "name": "Catfish",
+     "classes": [
+      "fish",
+      "animal_product",
+      "nonkosher_fish"
+     ]
+    },
+    "chili_oil": {
+     "id": "chili_oil",
+     "name": "Chili oil",
+     "classes": [
+      "peanut",
+      "soy",
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Chili oils and crisps often contain soybeans, peanuts or sesame."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "doubanjiang": {
+     "id": "doubanjiang",
+     "name": "Doubanjiang",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Fermented broad bean chili paste; most contain wheat flour, some soybean."
+    },
+    "dried_chile": {
+     "id": "dried_chile",
+     "name": "Dried chile",
+     "classes": [],
+     "notes": "Dried guajillo, ancho, arbol and similar chiles."
+    },
+    "duck_blood": {
+     "id": "duck_blood",
+     "name": "Duck blood",
+     "classes": [
+      "poultry",
+      "animal_product",
+      "blood"
+     ]
+    },
+    "fish_cake": {
+     "id": "fish_cake",
+     "name": "Fish cake",
+     "classes": [
+      "gluten",
+      "egg",
+      "fish",
+      "animal_product"
+     ],
+     "mayContain": [
+      "shellfish"
+     ],
+     "notes": "Kamaboko, eomuk, fish balls: fish paste usually bound with wheat starch and egg white. Many Korean eomuk add squid or shrimp (Maangchi's recipe uses both; a Samjin fish cake pack comes with shrimp); labels vary, so shellfish is a may-contain."
+    },
+    "frog_legs": {
+     "id": "frog_legs",
+     "name": "Frog legs",
+     "classes": [
+      "meat",
+      "animal_product",
+      "other_animal"
+     ],
+     "notes": "An amphibian: meat and other_animal."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "glass_noodle": {
+     "id": "glass_noodle",
+     "name": "Glass noodle",
+     "classes": [],
+     "notes": "Mung bean or sweet potato starch."
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "napa_cabbage": {
+     "id": "napa_cabbage",
+     "name": "Napa cabbage",
+     "classes": []
+    },
+    "pork": {
+     "id": "pork",
+     "name": "Pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_paste": {
+     "id": "sesame_paste",
+     "name": "Sesame paste",
+     "classes": [
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Chinese toasted sesame paste."
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "sichuan_peppercorn": {
+     "id": "sichuan_peppercorn",
+     "name": "Sichuan peppercorn",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tofu": {
+     "id": "tofu",
+     "name": "Tofu",
+     "classes": [
+      "soy"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:blood_hot_pot",
+    "hidden:hot_pot_pork",
+    "hidden:chinese_pork_wine"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "contains",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "contains",
+    "nonkosher_fish": "mayContain",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "mayContain"
+   }
+  },
+  {
+   "dish": "smashed-cucumber-salad",
+   "fingerprint": "29a2f2fab60554cf89a7d6804808ca3fa3268a8af9e108ff03ed116678254e5b",
+   "record": {
+    "id": "smashed-cucumber-salad",
+    "name": "Smashed cucumber salad",
+    "aliases": [
+     "chinese cucumber salad",
+     "pai huang gua"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "side",
+    "format": "salad",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 2,
+     "rich": 1,
+     "fresh": 4,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 1,
+     "price": 1
+    },
+    "textures": [
+     "crunchy",
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.8
+    },
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "cucumber",
+     "garlic",
+     "black_vinegar",
+     "soy_sauce",
+     "sesame_oil",
+     "chili_oil",
+     "sugar",
+     "cilantro",
+     "sesame_seed"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "dairy_free",
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "cucumber salad",
+     "alt": [
+      "smashed cucumber",
+      "chinese cucumber salad"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/smashed-cucumber-salad",
+    "blurb": "Crushed cucumber with garlic, vinegar and chili oil"
+   },
+   "ingredients": {
+    "black_vinegar": {
+     "id": "black_vinegar",
+     "name": "Black vinegar",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Chinkiang vinegar is brewed with wheat or barley."
+    },
+    "chili_oil": {
+     "id": "chili_oil",
+     "name": "Chili oil",
+     "classes": [
+      "peanut",
+      "soy",
+      "sesame"
+     ],
+     "base": true,
+     "notes": "Chili oils and crisps often contain soybeans, peanuts or sesame."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:salad_dressing"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "contains",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "vegetable-dumplings",
+   "fingerprint": "74c1e0d9963d9d801e908abaeacdf358a1f8b157028c6cf89b417bc01ad9aff0",
+   "record": {
+    "id": "vegetable-dumplings",
+    "name": "Vegetable dumplings",
+    "aliases": [
+     "steamed vegetable dumplings"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.8,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "tofu"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 4,
+    "ingredients": [
+     "dumpling_wrapper",
+     "napa_cabbage",
+     "carrot",
+     "shiitake",
+     "tofu",
+     "scallion",
+     "ginger",
+     "garlic",
+     "soy_sauce",
+     "sesame_oil",
+     "vegetable_oil"
+    ],
+    "sometimes": [
+     "oyster_sauce",
+     "shaoxing_wine"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "dairy_free",
+     "fish_free"
+    ],
+    "search": {
+     "term": "vegetable dumplings",
+     "alt": [],
+     "fallback": "dumplings"
+    },
+    "imageKey": "dish/vegetable-dumplings",
+    "blurb": "Steamed or pan-fried dumplings filled with cabbage, mushroom and tofu"
+   },
+   "ingredients": {
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "dumpling_wrapper": {
+     "id": "dumpling_wrapper",
+     "name": "Dumpling wrapper",
+     "classes": [
+      "gluten"
+     ],
+     "base": true
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "napa_cabbage": {
+     "id": "napa_cabbage",
+     "name": "Napa cabbage",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "shiitake": {
+     "id": "shiitake",
+     "name": "Shiitake",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "tofu": {
+     "id": "tofu",
+     "name": "Tofu",
+     "classes": [
+      "soy"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:dumplings",
+    "hidden:asian_filling_wine"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "mayContain",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "mayContain",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "vegetable-fried-rice",
+   "fingerprint": "3deedee40127d0759476aa9f81ff58dc564b83cf6c31cbd0b099ac712b0c335f",
+   "record": {
+    "id": "vegetable-fried-rice",
+    "name": "Vegetable fried rice",
+    "aliases": [],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "rice",
+    "slots": {
+     "lunch": 1,
+     "dinner": 1,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "fluffy"
+    ],
+    "proteins": [
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "white_rice",
+     "egg",
+     "pea",
+     "carrot",
+     "onion",
+     "scallion",
+     "soy_sauce",
+     "oyster_sauce",
+     "shaoxing_wine",
+     "sesame_oil",
+     "vegetable_oil",
+     "garlic"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "vegetable fried rice",
+     "alt": [
+      "fried rice"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/vegetable-fried-rice",
+    "blurb": "Wok-fried rice with egg, peas, carrot and scallion",
+    "sometimes": [
+     "asian_chicken_stock"
+    ]
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "pea": {
+     "id": "pea",
+     "name": "Pea",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:fried_rice",
+    "hidden:chinese_wok",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "mayContain",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "vegetable-lo-mein",
+   "fingerprint": "79d63e99f1cbce507e7e281efcb912e89e22e7d28ab7f72216e6499e10cef310",
+   "record": {
+    "id": "vegetable-lo-mein",
+    "name": "Vegetable lo mein",
+    "aliases": [],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "main",
+    "format": "noodles",
+    "slots": {
+     "lunch": 1,
+     "dinner": 1,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "chewy",
+     "saucy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 5,
+    "ingredients": [
+     "lo_mein_noodle",
+     "cabbage",
+     "carrot",
+     "broccoli",
+     "bok_choy",
+     "mushroom",
+     "onion",
+     "bean_sprout",
+     "scallion",
+     "soy_sauce",
+     "dark_soy_sauce",
+     "oyster_sauce",
+     "shaoxing_wine",
+     "sesame_oil",
+     "vegetable_oil",
+     "garlic"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "vegetable lo mein",
+     "alt": [
+      "lo mein"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/vegetable-lo-mein",
+    "blurb": "Soft egg noodles tossed with mixed vegetables in soy sauce",
+    "sometimes": [
+     "asian_chicken_stock"
+    ]
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "bean_sprout": {
+     "id": "bean_sprout",
+     "name": "Bean sprout",
+     "classes": [],
+     "notes": "Mung bean sprouts. Korean dishes use soybean sprouts; see soybean_sprout."
+    },
+    "bok_choy": {
+     "id": "bok_choy",
+     "name": "Bok choy",
+     "classes": []
+    },
+    "broccoli": {
+     "id": "broccoli",
+     "name": "Broccoli",
+     "classes": []
+    },
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "dark_soy_sauce": {
+     "id": "dark_soy_sauce",
+     "name": "Dark soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lo_mein_noodle": {
+     "id": "lo_mein_noodle",
+     "name": "Lo mein noodle",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ]
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oyster_sauce": {
+     "id": "oyster_sauce",
+     "name": "Oyster sauce",
+     "classes": [
+      "gluten",
+      "soy",
+      "shellfish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Oyster extract; most brands add wheat flour and some add soy sauce."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:chinese_wok",
+    "hidden:lo_mein",
+    "hidden:chinese_wok_stock",
+    "hidden:chinese_wok_oyster",
+    "equipment:wok"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "mayContain",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "vegetable-spring-rolls",
+   "fingerprint": "79b630baf8b8e8c4dd3f25ea4d7bbd0a9de7c002c523702b8d926a62d975bfd1",
+   "record": {
+    "id": "vegetable-spring-rolls",
+    "name": "Vegetable spring rolls",
+    "aliases": [],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.6,
+     "afternoon": 0.5,
+     "dinner": 0.8,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "spring_roll_wrapper",
+     "cabbage",
+     "carrot",
+     "mushroom",
+     "glass_noodle",
+     "scallion",
+     "garlic",
+     "soy_sauce",
+     "sesame_oil",
+     "vegetable_oil"
+    ],
+    "mayContain": [
+     "egg",
+     "animal_product"
+    ],
+    "crossContact": [
+     "fish",
+     "shellfish",
+     "meat",
+     "pork",
+     "dairy"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "shaoxing_wine",
+     "rice_wine",
+     "sake",
+     "mirin"
+    ],
+    "claims": [
+     "vegetarian",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "spring rolls",
+     "alt": [
+      "vegetable spring rolls",
+      "chinese spring rolls"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/vegetable-spring-rolls",
+    "blurb": "Thin crisp wrappers filled with cabbage, carrot and mushroom"
+   },
+   "ingredients": {
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "glass_noodle": {
+     "id": "glass_noodle",
+     "name": "Glass noodle",
+     "classes": [],
+     "notes": "Mung bean or sweet potato starch."
+    },
+    "mirin": {
+     "id": "mirin",
+     "name": "Mirin",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "True mirin is about 14% alcohol; aji-mirin also contains alcohol."
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "rice_wine": {
+     "id": "rice_wine",
+     "name": "Rice wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "In US Chinese kitchens rice wine often means Shaoxing; makgeolli is often brewed with wheat."
+    },
+    "sake": {
+     "id": "sake",
+     "name": "Sake",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "spring_roll_wrapper": {
+     "id": "spring_roll_wrapper",
+     "name": "Spring roll wrapper",
+     "classes": [
+      "gluten"
+     ],
+     "base": true,
+     "notes": "Wheat wrappers for fried Chinese spring rolls."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:asian_filling_wine",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "crossContact",
+    "egg": "mayContain",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "crossContact",
+    "poultry": "absent",
+    "pork": "crossContact",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "wonton-soup",
+   "fingerprint": "a815de4e51fb380da58fc49938b3a89138cea43a173148c4170f44d4276b9485",
+   "record": {
+    "id": "wonton-soup",
+    "name": "Wonton soup",
+    "aliases": [],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "side",
+    "format": "soup",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soupy",
+     "tender"
+    ],
+    "proteins": [
+     "pork",
+     "shellfish"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "pork_bone_broth",
+     "asian_chicken_stock",
+     "wonton_wrapper",
+     "ground_pork",
+     "shrimp",
+     "bok_choy",
+     "scallion",
+     "ginger",
+     "soy_sauce",
+     "shaoxing_wine",
+     "sesame_oil",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [],
+    "search": {
+     "term": "wonton soup",
+     "alt": [
+      "wanton soup"
+     ],
+     "fallback": "chinese"
+    },
+    "imageKey": "dish/wonton-soup",
+    "blurb": "Pork and shrimp wontons in a light savory broth",
+    "sometimes": [
+     "dried_flounder"
+    ]
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "bok_choy": {
+     "id": "bok_choy",
+     "name": "Bok choy",
+     "classes": []
+    },
+    "dried_flounder": {
+     "id": "dried_flounder",
+     "name": "Dried flounder",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Dried flatfish (daai deih yu), toasted and ground into Cantonese congee and wonton broth."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "pork_bone_broth": {
+     "id": "pork_bone_broth",
+     "name": "Pork bone broth",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "sesame"
+     ],
+     "notes": "Pork bone broth (tonkotsu, Chinese soups). Foodservice tonkotsu bases list wheat and soy, most add sesame oil (Kikkoman, Lee Kum Kee), and creamy ones add milk (Wakou), so those are may-contains."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "shrimp": {
+     "id": "shrimp",
+     "name": "Shrimp",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "wonton_wrapper": {
+     "id": "wonton_wrapper",
+     "name": "Wonton wrapper",
+     "classes": [
+      "gluten",
+      "egg",
+      "animal_product"
+     ],
+     "base": true
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:dumplings",
+    "hidden:soup_stock",
+    "hidden:chinese_soup_pork",
+    "hidden:asian_filling_wine",
+    "hidden:chinese_pork_wine",
+    "hidden:wonton_broth_fish"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "contains",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "xiao-long-bao",
+   "fingerprint": "b10ef5b1c782df9226dd106911037b6f298f83933eb11e7ab43463bbc2483b4e",
+   "record": {
+    "id": "xiao-long-bao",
+    "name": "Soup dumplings (xiao long bao)",
+    "aliases": [
+     "xiao long bao",
+     "xlb",
+     "pork soup dumplings",
+     "soup dumplings"
+    ],
+    "cuisines": [
+     "chinese"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.8,
+     "brunch": 0.6,
+     "late": 0.1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "juicy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "dumpling_wrapper",
+     "ground_pork",
+     "gelatin",
+     "pork_bone_broth",
+     "ginger",
+     "scallion",
+     "soy_sauce",
+     "shaoxing_wine",
+     "sesame_oil",
+     "sugar",
+     "black_vinegar"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free"
+    ],
+    "search": {
+     "term": "xiao long bao",
+     "alt": [
+      "soup dumplings",
+      "xlb"
+     ],
+     "fallback": "dumplings"
+    },
+    "imageKey": "dish/xiao-long-bao",
+    "blurb": "Thin-skinned steamed dumplings holding pork and hot broth",
+    "sometimes": [
+     "asian_chicken_stock"
+    ]
+   },
+   "ingredients": {
+    "asian_chicken_stock": {
+     "id": "asian_chicken_stock",
+     "name": "Asian chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "egg",
+      "soy"
+     ],
+     "notes": "Chicken stock in Chinese, Southeast Asian, Korean, Japanese and Filipino restaurant kitchens, usually made with or from chicken powder (Knorr, Lee Kum Kee, Totole). Labels vary by brand and market: Knorr Chinese chicken bouillon powder lists lactose (milk) and some listings declare milk and egg (unileverfoodsolutions.co.uk product 1247729; longdan.co.uk knorr-chicken-powder-900g); Lee Kum Kee deluxe and AU/NZ powders declare wheat, milk, egg and soy (hk.lkk.com, au-nz.lkk.com); Totole lists hydrolyzed soy protein. So gluten, soy, dairy and egg are may-contains. Western dishes use chicken_stock."
+    },
+    "black_vinegar": {
+     "id": "black_vinegar",
+     "name": "Black vinegar",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Chinkiang vinegar is brewed with wheat or barley."
+    },
+    "dumpling_wrapper": {
+     "id": "dumpling_wrapper",
+     "name": "Dumpling wrapper",
+     "classes": [
+      "gluten"
+     ],
+     "base": true
+    },
+    "gelatin": {
+     "id": "gelatin",
+     "name": "Gelatin",
+     "classes": [
+      "meat",
+      "pork",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Usually pork skin or beef hide and bones; both marked. Fish gelatin is rare in restaurants."
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "pork_bone_broth": {
+     "id": "pork_bone_broth",
+     "name": "Pork bone broth",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy",
+      "sesame"
+     ],
+     "notes": "Pork bone broth (tonkotsu, Chinese soups). Foodservice tonkotsu bases list wheat and soy, most add sesame oil (Kikkoman, Lee Kum Kee), and creamy ones add milk (Wakou), so those are may-contains."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "sesame_oil": {
+     "id": "sesame_oil",
+     "name": "Sesame oil",
+     "classes": [
+      "sesame"
+     ],
+     "base": true
+    },
+    "shaoxing_wine": {
+     "id": "shaoxing_wine",
+     "name": "Shaoxing wine",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ],
+     "notes": "Chinese rice wine brewed with wheat."
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "chinese": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "rules": [
+    "hidden:dumplings",
+    "hidden:soup_dumplings",
+    "hidden:asian_filling_wine",
+    "hidden:chinese_pork_wine",
+    "equipment:steamer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "mayContain",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "crossContact",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "mayContain",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

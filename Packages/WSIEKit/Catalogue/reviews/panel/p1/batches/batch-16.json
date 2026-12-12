@@ -1,0 +1,160 @@
+{
+ "run": "p1",
+ "batch": "batch-16",
+ "dishes": [
+  {
+   "id": "haemul-pajeon",
+   "name": "Seafood scallion pancake (haemul pajeon)",
+   "aliases": [
+    "pajeon",
+    "korean seafood pancake",
+    "haemul pajun"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Crisp-edged pancake full of scallions, shrimp and squid with a soy dipping sauce"
+  },
+  {
+   "id": "halo-halo",
+   "name": "Halo-halo",
+   "aliases": [
+    "halo halo",
+    "filipino shaved ice dessert"
+   ],
+   "cuisines": [
+    "Filipino"
+   ],
+   "description": "Shaved ice and milk with sweet beans, fruit, jelly, flan and ube ice cream"
+  },
+  {
+   "id": "har-gow",
+   "name": "Har gow (shrimp dumplings)",
+   "aliases": [
+    "har gow",
+    "ha gow",
+    "shrimp dumplings",
+    "crystal shrimp dumplings"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Translucent steamed dumplings filled with shrimp"
+  },
+  {
+   "id": "hash-browns",
+   "name": "Hash browns",
+   "aliases": [
+    "hashbrowns"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Shredded potato griddled until crisp outside and soft inside"
+  },
+  {
+   "id": "hawaiian-mac-salad",
+   "name": "Hawaiian macaroni salad",
+   "aliases": [
+    "mac salad"
+   ],
+   "cuisines": [
+    "Hawaiian"
+   ],
+   "description": "Soft elbow macaroni in a creamy mayonnaise dressing with grated carrot"
+  },
+  {
+   "id": "home-fries",
+   "name": "Home fries",
+   "aliases": [
+    "breakfast potatoes"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Diced potatoes pan-fried with onion and peppers until browned"
+  },
+  {
+   "id": "horchata",
+   "name": "Horchata",
+   "aliases": [
+    "agua de horchata",
+    "rice milk drink"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Chilled cinnamon rice milk, sweet and creamy"
+  },
+  {
+   "id": "hot-and-sour-soup",
+   "name": "Hot and sour soup",
+   "aliases": [],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Peppery, tangy broth with pork, tofu, mushroom and egg ribbons"
+  },
+  {
+   "id": "hot-sake",
+   "name": "Hot sake",
+   "aliases": [
+    "warm sake",
+    "atsukan"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Rice wine served warm in a small flask"
+  },
+  {
+   "id": "hotteok",
+   "name": "Hotteok (sweet pancake)",
+   "aliases": [
+    "korean sweet pancake",
+    "brown sugar pancake"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Yeasted pancake pan-fried and filled with melting brown sugar, cinnamon and nuts"
+  },
+  {
+   "id": "huevos-rancheros",
+   "name": "Huevos rancheros",
+   "aliases": [
+    "ranch style eggs"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Fried eggs on corn tortillas with refried beans and ranchero salsa"
+  },
+  {
+   "id": "huli-huli-chicken",
+   "name": "Huli huli chicken",
+   "aliases": [
+    "hawaiian bbq chicken",
+    "huli huli"
+   ],
+   "cuisines": [
+    "Hawaiian"
+   ],
+   "description": "Grilled chicken in a sweet pineapple soy glaze with rice and macaroni salad"
+  }
+ ],
+ "inputs": {
+  "haemul-pajeon": "e0a071eff924470272c476d93b72cce402ecb5bc5445e96b33f542a75ce51d45",
+  "halo-halo": "e5aa4a2fcb404f70cc4d5e9279cd6b107f43dec4c2504b07fa0a07fd571d232c",
+  "har-gow": "4c67e6cb9c9f521a18fa9966bb2e0a4a2a99849944b78c58190eb61b7095ccfa",
+  "hash-browns": "384978df22f8c7b0f49651368fe0ed069ef896fdb6034e8f0762989bac5f8502",
+  "hawaiian-mac-salad": "e31b3c880f908258d0ae8e080b24259cdcfbcbe932b4349949b5bf8b41697b5b",
+  "home-fries": "07820466eec5edf8b21da2722d8b37f04505ff774128e6800f7406b0608ec21b",
+  "horchata": "5d0cb083d969146afe55e05bbcfdb341c80762dbda022829cb7c030b9cf4ed66",
+  "hot-and-sour-soup": "8e7565503e72ba7dcda45483a67a462adf9d996c6b4e9198b247e9f47b59931e",
+  "hot-sake": "218232023f3123082abcf01508daca40e59ad615d0705f1ff97b3b240f442521",
+  "hotteok": "af1aba70aa474b7220a8dbac8ffb64d664275161868ee3d7d4ad47430b7e8d14",
+  "huevos-rancheros": "25c0013c5966c45f4d17f6b183da6991d379503db687620e06b6c954214b9f03",
+  "huli-huli-chicken": "f2d2a6e44c3b3be7341a2feb9994336f4681d450cbaa85538964e0f388e9eb28"
+ }
+}

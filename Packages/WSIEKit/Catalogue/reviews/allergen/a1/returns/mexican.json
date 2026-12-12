@@ -1,0 +1,239 @@
+{
+ "round": "a1",
+ "cuisine": "mexican",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "agua-fresca",
+   "fingerprint": "08c43edab2e27ef67beb1eb5c8c61a09d395ba03701fcd62fdb57242ddc3fa09",
+   "checked": "Watermelon agua fresca is fruit, water, lime and sugar; looked for chia, cream or chamoy add-ins and found none typical for this flavor.",
+   "findings": []
+  },
+  {
+   "dish": "bean-and-cheese-burrito",
+   "fingerprint": "cb3876014b83591b6c3906cc3570a39bcfd952aa5c0acf61a94d8bb5034158c7",
+   "checked": "Tortilla fat, lard in the beans, bouillon in the rice, the cheeses and the shared flat-top; no egg, nut, sesame or fish source in the usual build.",
+   "findings": []
+  },
+  {
+   "dish": "birria-tacos",
+   "fingerprint": "6676a37c26681d9cf7c9b3698d2a00bd39d3866b258569ff155bb43fb05bc73f",
+   "checked": "The chile adobo, beef base in the consome, fat used to crisp the tortillas, beer, and griddle sharing; the adobo seed list was the gap.",
+   "findings": [
+    {"class": "sesame", "want": "mayContain", "note": "Many birria adobos toast and blend sesame seeds with the chiles (Cup of Yum and Food Network birria de res recipes both list them)."}
+   ]
+  },
+  {
+   "dish": "carne-asada-burrito",
+   "fingerprint": "88a82eea459d56bf753d5e963500718d7aebe495576f2febc8b94cb1e45979dd",
+   "checked": "Steak marinade (soy, Worcestershire, beer), rice bouillon, lard beans, cheese, crema, guacamole and grill sharing; every risky class is already marked.",
+   "findings": []
+  },
+  {
+   "dish": "carne-asada-tacos",
+   "fingerprint": "c6ba739c0c1baab95ebc1cc4adb3dbd01a41b4b17f270f7752f2ae10c6339ae2",
+   "checked": "Citrus and soy marinade, optional Worcestershire, beer and lard, cotija garnish and the grill; egg, nuts and sesame have no usual route in.",
+   "findings": []
+  },
+  {
+   "dish": "carnitas-tacos",
+   "fingerprint": "cc1e3141528926e364101a1467f6c994d2f100e73a9011dde3278c350848fa81",
+   "checked": "Pork confit in lard with orange, the milk or cola some cooks add, beer, cotija and the plancha; soy, fish and egg stay out of the usual pot.",
+   "findings": []
+  },
+  {
+   "dish": "cheese-enchiladas",
+   "fingerprint": "05b85be530eef0eab7225f8652a3fc53ec0939bd933b9c8ba132cae75e1f2669",
+   "checked": "Red sauce thickener and stock, Tex-Mex chili gravy, how tortillas are softened in hot oil, and the rice and bean sides.",
+   "findings": [
+    {"class": "beef", "want": "mayContain", "note": "Texas-style cheese enchiladas come under chili gravy or chili con carne, often built on beef broth or meat (Homesick Texan; Robb Walsh)."},
+    {"class": "shellfish", "want": "crossContact", "note": "Kitchens often dip the corn tortillas in the fryer oil that also cooks shrimp before rolling, so a shrimp allergy cannot treat this as clean."},
+    {"class": "fish", "want": "crossContact", "note": "The same tortilla dip goes through oil shared with battered fish for fish tacos; chips and rellenos in this packet already carry it."}
+   ]
+  },
+  {
+   "dish": "cheese-quesadilla",
+   "fingerprint": "3307825a426785c82efad8c71f8874819db9cce642903b45316a32f83189a053",
+   "checked": "Flour tortilla fat, the cheese blend, butter on the griddle, sour cream and salsa, and what else shares the plancha.",
+   "findings": []
+  },
+  {
+   "dish": "chicken-enchiladas",
+   "fingerprint": "da5e1431fcf7677f587b2c0f176d70411a2029f5a5e78e5ef47908f1ee34f02a",
+   "checked": "Poached chicken filling, flour and stock in the red sauce, tortilla frying step, cheese and sour cream, and the plate sides.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Tortillas are commonly flash-fried to soften them, and that oil is usually the shared fryer where shrimp also cooks."},
+    {"class": "fish", "want": "crossContact", "note": "Battered fish goes through that shared fryer too, so the softened tortillas pick up fish the way the chips here do."}
+   ]
+  },
+  {
+   "dish": "chilaquiles",
+   "fingerprint": "0738d07941ec81cbbe78d9e8387c85e3003901bb0f0a8500d429a5e75d199c8c",
+   "checked": "Fried chips, bouillon in the salsa, eggs, cotija and crema, optional lard, and the beans that often ride along on the plate.",
+   "findings": []
+  },
+  {
+   "dish": "chiles-rellenos",
+   "fingerprint": "4c101fbca0171639f61ca7ecfd6d9df1b068c61dee3e18ba7c7ee7557623f0e7",
+   "checked": "Egg and flour batter, cheese or picadillo filling, tomato broth with bouillon, the fryer, and rice and bean sides.",
+   "findings": []
+  },
+  {
+   "dish": "chips-and-salsa",
+   "fingerprint": "52d1a242d2d2f2a11acba77416b0e545f9a565e3047fd49bdd2161724c25eff3",
+   "checked": "Fryer oil for the chips and what else it cooks, plus the table salsa recipe; bouillon there drives most of the marked classes.",
+   "findings": []
+  },
+  {
+   "dish": "churros",
+   "fingerprint": "16975a37a01a069b7409e2326464e0957eaab2aae37a2db7b4a5e823eae8f956",
+   "checked": "Choux-style dough, frying oil and its other loads, cinnamon sugar coat, and the chocolate or caramel dip served alongside.",
+   "findings": []
+  },
+  {
+   "dish": "elote",
+   "fingerprint": "e70edff224c12f65d3a1e6aae2e138ca6d34fcdfe08f2d1f094be602abdbb41e",
+   "checked": "Mayonnaise and crema coating, cotija rennet, butter, chile powder blend, and whether esquites or the grill adds anything.",
+   "findings": []
+  },
+  {
+   "dish": "fish-tacos",
+   "fingerprint": "ed8e8ab2e72d76d90566ccd5a803b00b24b9f9b0deb6d4e69df67bf8062ed941",
+   "checked": "Beer batter with egg, fish species used for Baja tacos, white sauce, fryer sharing with shrimp, and frying fat.",
+   "findings": []
+  },
+  {
+   "dish": "flan",
+   "fingerprint": "f02af3810a3939d5fb2c3ce054ef86cf5b24022d0d1c383573733c2d3daa6306",
+   "checked": "Custard of eggs and canned milks, the burnt-sugar top, vanilla, and the cream cheese or almond variants some shops sell.",
+   "findings": []
+  },
+  {
+   "dish": "fruit-cup-chile-lime",
+   "fingerprint": "de7611c42766661a1c93ec234cc1508569a2d6974a2835070025c8312882760d",
+   "checked": "Cut fruit, Tajin-type salt and the chamoy drizzle vendors add; none of those carries an allergen class in common brands.",
+   "findings": []
+  },
+  {
+   "dish": "guacamole-and-chips",
+   "fingerprint": "912cdcd0a695f9966e20569fca63dafe573fd3f06babe1e1c2e5fb9354570996",
+   "checked": "Avocado mash add-ins (cotija, sour cream in Tex-Mex versions) and the chip fryer; marked dairy and fryer statuses cover them.",
+   "findings": []
+  },
+  {
+   "dish": "horchata",
+   "fingerprint": "289b4af21b1583a9dcc598d060549289fcb357bd7defef1549326a82707c777f",
+   "checked": "Rice soak, almonds in some recipes, milk or canned milk, vanilla, and the powdered concentrates many restaurants pour.",
+   "findings": []
+  },
+  {
+   "dish": "huevos-rancheros",
+   "fingerprint": "56ecf81efc9ed4da51b60829be8ecd27ce8b32b7b4a9d8fc04b12f76f360ae02",
+   "checked": "Fried tortillas, eggs on the flat-top, ranchero sauce with bouillon, lard beans and queso fresco; equipment sharing was missing.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Eggs are fried on the same flat-top used for shrimp, and the record has no plancha cross-contact unlike the other griddle dishes here."},
+    {"class": "fish", "want": "crossContact", "note": "The base tortillas are crisped in the shared fryer that also takes battered fish, as with the chips and chilaquiles."}
+   ]
+  },
+  {
+   "dish": "loaded-nachos",
+   "fingerprint": "c87da250797d6ba3373872aa191b018d03395875fbccdcc98a599def3f12c339",
+   "checked": "Taco seasoning packet, queso or shredded cheese, lard beans, toppings and fryer for the chips; nothing adds egg or sesame.",
+   "findings": []
+  },
+  {
+   "dish": "margarita",
+   "fingerprint": "88564b205cff073efb54a46e32dc54d07b766931e072ac82577f3c0739c77ca0",
+   "checked": "Tequila and orange liqueur bases, sour mix, syrup and rim salt; distilled spirits and standard mixes carry no listed class.",
+   "findings": []
+  },
+  {
+   "dish": "menudo",
+   "fingerprint": "c24d45d520df72b11290c24a09f1a0ed2ce8e71c5f1075da243b9ec25b634f01",
+   "checked": "Tripe and feet in the broth, bouillon, pork additions and the bread or tortillas served on the side.",
+   "findings": []
+  },
+  {
+   "dish": "mexican-rice",
+   "fingerprint": "aa4994dae48bd41492885153f723c8da8a8a1ba5b59d0ed7f4a58faae6c93f1a",
+   "checked": "Rice toasted in oil or lard, tomato and bouillon cooking liquid, butter some cooks add, and vegetables.",
+   "findings": []
+  },
+  {
+   "dish": "mole-poblano",
+   "fingerprint": "dd2550fed940d46748955da3931450ad72058a85f01e54e79b33ee843b9bc37e",
+   "checked": "Nuts, seeds, bread, chocolate, lard and stock in the mole, sesame garnish; egg, fish and beef have no usual role.",
+   "findings": []
+  },
+  {
+   "dish": "paloma",
+   "fingerprint": "15d2fea4ab8780c52cb09870e7e25624526cff81ddbb838ab6efdd1a8198d596",
+   "checked": "Tequila, grapefruit soda brands, lime and salted rim; looked for any dairy, egg or gluten source and saw none.",
+   "findings": []
+  },
+  {
+   "dish": "pork-tamales",
+   "fingerprint": "3b8785509d9c1df0afbd78e7ba8e7b4decbc04b238c9d7ba14c0552f710a8a71",
+   "checked": "Masa beaten with lard and broth, butter or shortening swaps, flour-thickened red chile for the pork, and steaming.",
+   "findings": []
+  },
+  {
+   "dish": "potato-egg-breakfast-taco",
+   "fingerprint": "fb79e56b899d6c73b06d5617308e8b5ec4adb85ea7f03f4fb6673e0754d1eff2",
+   "checked": "Flour tortilla fat, eggs and potatoes on the griddle, butter, cheddar and salsa; no soy, nut or fish route beyond the plancha.",
+   "findings": []
+  },
+  {
+   "dish": "pozole-rojo",
+   "fingerprint": "27fcbf50e6696201ff65056d3a3e9b0a3408ec0be51fdeaaf5496084400434b9",
+   "checked": "Pork and hominy broth with bouillon, chile puree, raw garnishes and tostadas; the soup itself does not touch a fryer.",
+   "findings": []
+  },
+  {
+   "dish": "refried-beans",
+   "fingerprint": "d80294cb195b31d8f3955c7a3c4fd0b0bfb91eef3c39476fe47b33b6f19d4464",
+   "checked": "Lard, bouillon and melted cheese on the beans; checked for bacon or chorizo add-ins, which the pork mark already covers.",
+   "findings": []
+  },
+  {
+   "dish": "tacos-al-pastor",
+   "fingerprint": "30c084f35a09dd7c76884dd1aa7c266a1e613d72dc4a90e5dd818e0e76a042bc",
+   "checked": "Achiote and chile marinade, commercial paste fillers, the trompo or plancha, pineapple and salsa toppings.",
+   "findings": []
+  },
+  {
+   "dish": "tacos-de-lengua",
+   "fingerprint": "9005b91c484dbc530828243929947d7bbfafa050a4b40ff677024f6a73fe3fdc",
+   "checked": "Tongue simmer liquid, sear fat, cheese garnish promise and the plancha; most recipes simmer with only aromatics and salt.",
+   "findings": []
+  },
+  {
+   "dish": "tacos-de-tripas",
+   "fingerprint": "b9eee4c28b824f6cf95ec2948c9148e68e22fd2d75c34a007d94380d03539429",
+   "checked": "Boiled then lard-crisped tripe, the shared comal, and whether cheese or crema goes on; taqueria style uses neither.",
+   "findings": []
+  },
+  {
+   "dish": "tres-leches-cake",
+   "fingerprint": "d3c40a08d9decfe14a7a1aeaac3a7a2c8c3325ccc125ab0699efc3f2011a5c54",
+   "checked": "Sponge batter, three-milk soak, rum some bakers add, and the topping, which is often a non-dairy whipped product.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Bakeries often top tres leches with Rich's Whip Topping, whose label lists soy lecithin and a soy allergen statement (richsusa.com, item 08011)."}
+   ]
+  },
+  {
+   "dish": "vegetable-fajitas",
+   "fingerprint": "9c00dafa0db71c06a40583174882778cee47cdd82c102e1ecd7298b74e812b4a",
+   "checked": "Fajita sizzle sauce, seasoning packet, skillet shared with meat fajitas, tortillas, rice, beans and cold toppings.",
+   "findings": []
+  }
+ ],
+ "overBlock": [
+  {"dish": "bean-and-cheese-burrito", "class": "soy", "note": "Soy comes only from bouillon in the rice, yet the classic taqueria bean and cheese burrito has no rice; mayContain would fit better."},
+  {"dish": "bean-and-cheese-burrito", "class": "poultry", "note": "Chicken enters only through rice that many shops leave out of this burrito, so a stock-avoider loses a dish that is often free of it."},
+  {"dish": "carne-asada-tacos", "class": "gluten", "note": "Many taquerias marinate asada with citrus, garlic and salt only; soy sauce is a home-recipe habit, so mayContain is closer than contains."},
+  {"dish": "chips-and-salsa", "class": "poultry", "note": "Most restaurant table salsas are tomato, chile, onion, cilantro and salt; bouillon is a minority practice better shown as mayContain."},
+  {"dish": "chips-and-salsa", "class": "dairy", "note": "Milk reaches this record only through bouillon in the salsa, which few kitchens add; mayContain would still warn without a hard block."},
+  {"dish": "horchata", "class": "alcohol", "note": "Many restaurant horchatas use cinnamon only or a powdered mix with artificial flavor, so vanilla extract suits mayContain."}
+ ]
+}

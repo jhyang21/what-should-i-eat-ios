@@ -1,0 +1,169 @@
+{
+ "run": "p1",
+ "batch": "batch-18",
+ "dishes": [
+  {
+   "id": "keftedes",
+   "name": "Keftedes (Greek meatballs)",
+   "aliases": [
+    "greek meatballs",
+    "keftedakia",
+    "keftethes"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Herbed beef and lamb meatballs, pan-fried, with tzatziki"
+  },
+  {
+   "id": "khao-soi",
+   "name": "Khao soi",
+   "aliases": [
+    "khao soy",
+    "northern thai curry noodles",
+    "chicken khao soi"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Curry noodle soup with chicken, coconut broth and crisp fried noodles on top"
+  },
+  {
+   "id": "kibbeh",
+   "name": "Fried kibbeh",
+   "aliases": [
+    "kibbe",
+    "kubba",
+    "kibbeh balls"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Crisp bulgur shells filled with spiced minced meat, onion and pine nuts"
+  },
+  {
+   "id": "kimbap",
+   "name": "Kimbap",
+   "aliases": [
+    "gimbap",
+    "korean seaweed rice roll"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Seaweed rolls of rice, egg, ham, pickled radish and vegetables"
+  },
+  {
+   "id": "kimchi-fried-rice",
+   "name": "Kimchi fried rice",
+   "aliases": [
+    "kimchi bokkeumbap"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Rice wok-fried with kimchi and pork, topped with a fried egg"
+  },
+  {
+   "id": "kimchi-jjigae",
+   "name": "Kimchi jjigae",
+   "aliases": [
+    "kimchi stew",
+    "kimchi soup"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Fermented kimchi simmered with pork and tofu in a hot red broth"
+  },
+  {
+   "id": "kitfo",
+   "name": "Kitfo",
+   "aliases": [
+    "Ethiopian beef tartare"
+   ],
+   "cuisines": [
+    "Ethiopian"
+   ],
+   "description": "Minced beef in spiced butter and chili, with fresh cheese and greens"
+  },
+  {
+   "id": "korean-corn-dog",
+   "name": "Korean corn dog",
+   "aliases": [
+    "hot dog korean",
+    "korean street corn dog",
+    "cheese corn dog"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Sausage and mozzarella on a stick, battered, breaded, fried and sugared"
+  },
+  {
+   "id": "korean-fried-chicken",
+   "name": "Korean fried chicken",
+   "aliases": [
+    "KFC",
+    "yangnyeom chicken",
+    "korean chicken wings"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Twice-fried crackly chicken tossed in a sweet-spicy or soy-garlic glaze"
+  },
+  {
+   "id": "kunafa",
+   "name": "Kunafa",
+   "aliases": [
+    "knafeh",
+    "kanafeh",
+    "kunafah"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Crisp shredded pastry over warm sweet cheese, soaked in fragrant syrup"
+  },
+  {
+   "id": "kung-pao-chicken",
+   "name": "Kung pao chicken",
+   "aliases": [
+    "gong bao chicken",
+    "kung po chicken"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Wok-fried chicken, peanuts and dried chiles in a tangy brown sauce"
+  },
+  {
+   "id": "lahmajoun",
+   "name": "Lahmajoun",
+   "aliases": [
+    "lahmacun",
+    "armenian pizza",
+    "turkish pizza"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Thin flatbread topped with spiced minced lamb and beef, tomato and herbs"
+  }
+ ],
+ "inputs": {
+  "keftedes": "b81b7cdc1007427031932ffb16e450367e82b6a7446676beb96816babc392e97",
+  "khao-soi": "78e45d831f2a2d27448b5d36cffedd71f79ac715c0beaab87feb83c3873cc298",
+  "kibbeh": "6496192012935e4316fc5a602fa9bce8fe1b2056fbe16948a10ec87a80f2c162",
+  "kimbap": "597040f344b45c76c15c66edb7e466e4131fa75b51b0208ce3ac69f538e610bf",
+  "kimchi-fried-rice": "d7b532fc62ca4814380bb47b0967a66a4ce47cf79fd49c70f5d2ebcf634978e6",
+  "kimchi-jjigae": "38c77825ed58f2491895566dddd00fb27620bab961c37d2a07f63b95f48dae19",
+  "kitfo": "4e35f735922b3e862a4147d38da9de068e68749b80818b0f6aae145d5bf7ccdb",
+  "korean-corn-dog": "7db894436b3471bd40322d0e6a2417437cd7b6ada466dbd4dd51016878bffd2b",
+  "korean-fried-chicken": "835e737d52f33c3c57cd9d45157784548397537edff5d03db9c1f0b3b45d99ee",
+  "kunafa": "66189c431100e2d150ac0377cfc09c248db4a6e783b1f1a9e8da2d6dfca56993",
+  "kung-pao-chicken": "b75270856b927d645d1b8db382eac045ed955caa0b1d35feb143691e49049d73",
+  "lahmajoun": "712a5297cf1e05a36d57a0c8d02f3ce7686494adaee7ce16cb06c8e88adca5c9"
+ }
+}

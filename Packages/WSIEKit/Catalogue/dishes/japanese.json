@@ -1,0 +1,2735 @@
+{
+ "cuisine": "japanese",
+ "dishes": [
+  {
+   "id": "california-roll",
+   "name": "California roll",
+   "aliases": [
+    "crab avocado roll"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "nori",
+    "imitation_crab",
+    "kewpie_mayo",
+    "avocado",
+    "cucumber",
+    "sesame_seed",
+    "fish_roe"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "dairy"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "california roll",
+    "alt": [
+     "sushi roll",
+     "california rolls"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/california-roll",
+   "blurb": "Imitation crab, avocado and cucumber rolled in rice and sesame",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7cf0e71b09de8ae269de89e21a0550e550fdb5e96f97186f9cb6270b91b96aab",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "spicy-tuna-roll",
+   "name": "Spicy tuna roll",
+   "aliases": [
+    "spicy tuna maki"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.9,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "nori",
+    "tuna",
+    "spicy_mayo",
+    "scallion",
+    "sesame_seed",
+    "chili_pepper"
+   ],
+   "mayContain": [
+    "gluten",
+    "soy"
+   ],
+   "crossContact": [
+    "shellfish",
+    "dairy"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "spicy tuna roll",
+    "alt": [
+     "spicy tuna sushi"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/spicy-tuna-roll",
+   "blurb": "Chopped tuna in spicy mayo rolled in rice and seaweed",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "106fa856d8d847dddd0c32790a3ebf1f06d8e50f5b8d2e8aa1a4f3bb2b3f3da1",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "salmon-nigiri",
+   "name": "Salmon nigiri",
+   "aliases": [
+    "salmon sushi",
+    "sake nigiri"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.9,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 0,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "soft"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "salmon",
+    "wasabi"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "salmon nigiri",
+    "alt": [
+     "salmon sushi"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/salmon-nigiri",
+   "blurb": "Slices of raw salmon over small hand-pressed beds of seasoned rice",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fcecad1d2398226237884d96f2d034db981961e1946fe126d87846d373b8e105",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "soy_sauce",
+    "mirin",
+    "sake"
+   ]
+  },
+  {
+   "id": "sashimi-platter",
+   "name": "Sashimi platter",
+   "aliases": [
+    "assorted sashimi",
+    "sashimi deluxe"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1,
+    "late": 0.1
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 1,
+    "comfort": 0,
+    "price": 4
+   },
+   "textures": [
+    "tender",
+    "soft"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "tuna",
+    "salmon",
+    "yellowtail",
+    "daikon",
+    "wasabi",
+    "ginger",
+    "lemon"
+   ],
+   "sometimes": [
+    "shrimp",
+    "soy_sauce",
+    "tamagoyaki"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "dairy"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "sashimi",
+    "alt": [
+     "sashimi platter",
+     "sashimi deluxe"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/sashimi-platter",
+   "blurb": "Thin slices of raw tuna, salmon and yellowtail with daikon and wasabi",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ebabb7c7a48aed248b6499a6ce448c2cc13787a2468c709b6154c9f5d7ccf163",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "avocado-roll",
+   "name": "Avocado roll",
+   "aliases": [
+    "avocado maki"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.7,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 5,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "nori",
+    "avocado",
+    "sesame_seed"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "animal_product",
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "avocado roll",
+    "alt": [
+     "avocado maki",
+     "veggie sushi roll"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/avocado-roll",
+   "blurb": "Sliced avocado rolled in seasoned rice, seaweed and sesame",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "03f92708b4e3e5680d8241bdcfb2579b8b55f579a9831562445bdb59091fd15e",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "soy_sauce"
+   ]
+  },
+  {
+   "id": "chirashi-bowl",
+   "name": "Chirashi bowl",
+   "aliases": [
+    "chirashi",
+    "chirashi don",
+    "chirashi sushi"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 1,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "soft"
+   ],
+   "proteins": [
+    "fish",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "tuna",
+    "salmon",
+    "yellowtail",
+    "fish_roe",
+    "egg",
+    "dashi",
+    "mirin",
+    "soy_sauce",
+    "cucumber",
+    "nori",
+    "wasabi",
+    "ginger",
+    "sesame_seed"
+   ],
+   "sometimes": [
+    "shrimp",
+    "eel"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "chirashi",
+    "alt": [
+     "chirashi bowl",
+     "chirashi sushi"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/chirashi-bowl",
+   "blurb": "Raw fish, egg omelet and roe laid over seasoned sushi rice",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "13d31baa4e92cb394c93c5184a92521c8a7233ea3da8321081a9319d0d45f0c0",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "crossContactChecked": {
+    "sushi_bar": [
+     "dairy",
+     "egg",
+     "fish",
+     "shellfish"
+    ]
+   }
+  },
+  {
+   "id": "tonkotsu-ramen",
+   "name": "Tonkotsu ramen",
+   "aliases": [
+    "pork bone ramen",
+    "tonkotsu"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "noodle_soup",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.7
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "chewy",
+    "creamy"
+   ],
+   "proteins": [
+    "pork",
+    "egg"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.9,
+   "availability": 4,
+   "ingredients": [
+    "pork_bone_broth",
+    "tare",
+    "ramen_noodle",
+    "pork_belly",
+    "ajitama",
+    "scallion",
+    "nori",
+    "mushroom",
+    "bamboo_shoot",
+    "garlic",
+    "sesame_oil",
+    "sesame_seed"
+   ],
+   "sometimes": [
+    "dashi_scratch",
+    "dried_scallop",
+    "asian_chicken_stock"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "tonkotsu ramen",
+    "alt": [
+     "ramen",
+     "pork ramen"
+    ],
+    "fallback": "ramen"
+   },
+   "imageKey": "dish/tonkotsu-ramen",
+   "blurb": "Wheat noodles in creamy pork-bone broth with pork belly and egg",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9003a7918db073a177371d70df306b9faebe87a4dd0c4662a45f0b2ea1b084f6",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "spicy-miso-ramen",
+   "name": "Spicy miso ramen",
+   "aliases": [
+    "miso ramen",
+    "spicy ramen"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "noodle_soup",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 3,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "chewy",
+    "saucy"
+   ],
+   "proteins": [
+    "pork",
+    "egg"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "pork_bone_broth",
+    "dashi",
+    "miso",
+    "ramen_noodle",
+    "ground_pork",
+    "rayu",
+    "sesame_oil",
+    "garlic",
+    "ginger",
+    "bean_sprout",
+    "corn",
+    "scallion",
+    "ajitama",
+    "nori",
+    "asian_chicken_stock"
+   ],
+   "sometimes": [
+    "dried_scallop"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "spicy miso ramen",
+    "alt": [
+     "miso ramen",
+     "spicy ramen"
+    ],
+    "fallback": "ramen"
+   },
+   "imageKey": "dish/spicy-miso-ramen",
+   "blurb": "Noodles in chili-spiked miso broth with ground pork, corn and egg",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bc221187c4453fdf43d0a4f2bf7b903e60a9a88966b64a6e24e916b66ecedc15",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "tempura-udon",
+   "name": "Tempura udon",
+   "aliases": [
+    "shrimp tempura udon",
+    "udon noodle soup"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "noodle_soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "chewy",
+    "crispy"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.6,
+   "availability": 3,
+   "ingredients": [
+    "udon",
+    "dashi",
+    "soy_sauce",
+    "mirin",
+    "shrimp",
+    "tempura_batter",
+    "vegetable_oil",
+    "fish_cake",
+    "scallion"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "tempura udon",
+    "alt": [
+     "udon soup",
+     "udon noodle soup"
+    ],
+    "fallback": "udon"
+   },
+   "imageKey": "dish/tempura-udon",
+   "blurb": "Thick wheat noodles in soy-dashi broth with crisp shrimp tempura",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8c01bee0635f225af1035f9414a187770ddea5f23dc302f2e9aac969e9345c96",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "chicken-katsu",
+   "name": "Chicken katsu",
+   "aliases": [
+    "katsu chicken",
+    "chicken cutlet"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "chicken",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "panko",
+    "wheat_flour",
+    "egg",
+    "vegetable_oil",
+    "tonkatsu_sauce",
+    "cabbage",
+    "white_rice",
+    "salt",
+    "black_pepper"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "meat",
+    "pork",
+    "dairy",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "chicken katsu",
+    "alt": [
+     "katsu",
+     "japanese chicken cutlet"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/chicken-katsu",
+   "blurb": "Panko-crusted fried chicken cutlet with tonkatsu sauce, cabbage and rice",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "26c256d3ecfebe471ee06ab90ba443658de9ad72e0c4e9a25cec2897f4f71f63",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "sake"
+   ]
+  },
+  {
+   "id": "katsu-curry",
+   "name": "Chicken katsu curry",
+   "aliases": [
+    "japanese curry",
+    "katsu curry"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "saucy"
+   ],
+   "proteins": [
+    "chicken",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "chicken",
+    "panko",
+    "wheat_flour",
+    "egg",
+    "vegetable_oil",
+    "japanese_curry_roux",
+    "tonkatsu_sauce",
+    "potato",
+    "carrot",
+    "onion",
+    "white_rice"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [],
+   "search": {
+    "term": "katsu curry",
+    "alt": [
+     "japanese curry",
+     "chicken katsu curry"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/katsu-curry",
+   "blurb": "Fried breaded cutlet and rice under mild Japanese curry sauce",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "263e3b905f69bd6f7d99fc5e1660dfc100ac477f79a86da00e0f231b4da92576",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "sake"
+   ]
+  },
+  {
+   "id": "chicken-teriyaki",
+   "name": "Chicken teriyaki",
+   "aliases": [
+    "teriyaki chicken",
+    "chicken teriyaki bowl"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "sticky"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "chicken",
+    "teriyaki_sauce",
+    "cornstarch",
+    "vegetable_oil",
+    "white_rice",
+    "broccoli",
+    "carrot",
+    "sesame_seed"
+   ],
+   "sometimes": [
+    "butter"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "chicken teriyaki",
+    "alt": [
+     "teriyaki chicken",
+     "teriyaki bowl"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/chicken-teriyaki",
+   "blurb": "Grilled chicken glazed in sweet soy teriyaki, with rice and steamed vegetables",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "dfab7c70df9a4b48013940d284bd8b0375caf1d6288f2114174b136400e2205e",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "gyudon",
+   "name": "Gyudon (beef bowl)",
+   "aliases": [
+    "beef bowl",
+    "gyudon",
+    "japanese beef rice bowl"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.8,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "beef",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "beef",
+    "onion",
+    "white_rice",
+    "dashi",
+    "soy_sauce",
+    "mirin",
+    "sake",
+    "sugar",
+    "ginger",
+    "egg"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "shellfish_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "gyudon",
+    "alt": [
+     "beef bowl",
+     "japanese beef bowl"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/gyudon",
+   "blurb": "Thin beef and onion simmered in sweet soy dashi over rice",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "56fd7827ac95814022ec811515c0b5b60c3e7c7b16228c7f60257261f02b9c9b",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "shrimp-tempura",
+   "name": "Shrimp tempura",
+   "aliases": [
+    "ebi tempura",
+    "tempura shrimp"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "shrimp",
+    "tempura_batter",
+    "vegetable_oil",
+    "dashi",
+    "soy_sauce",
+    "mirin",
+    "daikon"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "shrimp tempura",
+    "alt": [
+     "tempura",
+     "ebi tempura"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/shrimp-tempura",
+   "blurb": "Light crisp batter-fried shrimp with soy-dashi dipping sauce",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1b38313b0c5bc553e01c3055ebabbcc2d7c5db37671edc22fe1d42e5de5c3cda",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "vegetable-tempura",
+   "name": "Vegetable tempura",
+   "aliases": [
+    "assorted vegetable tempura"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 2,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "sweet_potato",
+    "broccoli",
+    "zucchini",
+    "mushroom",
+    "tempura_batter",
+    "vegetable_oil",
+    "dashi",
+    "soy_sauce",
+    "mirin",
+    "daikon"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "vegetable tempura",
+    "alt": [
+     "tempura"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/vegetable-tempura",
+   "blurb": "Sweet potato, broccoli and zucchini fried in light batter with dipping sauce",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c2e9c2ba577e0a4e5e53b8303c1132225b579f31026c725031e22be08fb225e8",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "gyoza",
+   "name": "Gyoza",
+   "aliases": [
+    "potstickers",
+    "pan-fried dumplings",
+    "japanese dumplings"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 1,
+    "afternoon": 0.4,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "juicy",
+    "soft"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "dumpling_wrapper",
+    "ground_pork",
+    "napa_cabbage",
+    "chive",
+    "garlic",
+    "ginger",
+    "scallion",
+    "soy_sauce",
+    "sesame_oil",
+    "vegetable_oil",
+    "rice_vinegar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "gyoza",
+    "alt": [
+     "japanese dumplings",
+     "potstickers"
+    ],
+    "fallback": "dumplings"
+   },
+   "imageKey": "dish/gyoza",
+   "blurb": "Pan-fried pork and cabbage dumplings with a soy-vinegar dip",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1d761082739e019034a1f784196871c402d3cc4995ac9ec9d1325df54bdb00b4",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "sake",
+    "asian_chicken_stock",
+    "oyster_sauce",
+    "ponzu"
+   ]
+  },
+  {
+   "id": "karaage",
+   "name": "Karaage (Japanese fried chicken)",
+   "aliases": [
+    "japanese fried chicken",
+    "chicken karaage",
+    "tori karaage"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "afternoon": 0.3,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "chicken",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 4,
+   "ingredients": [
+    "chicken",
+    "soy_sauce",
+    "mirin",
+    "sake",
+    "ginger",
+    "garlic",
+    "egg",
+    "potato_starch",
+    "wheat_flour",
+    "vegetable_oil",
+    "lemon",
+    "kewpie_mayo"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "dairy",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "karaage",
+    "alt": [
+     "japanese fried chicken",
+     "chicken karaage"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/karaage",
+   "blurb": "Bite-size soy-ginger marinated chicken, fried crisp, with lemon and mayo",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "889657e4d3ab48afa69c748183263879fb5c7c05187d2c4eed4d948fa4ee2822",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "yakitori",
+   "name": "Yakitori",
+   "aliases": [
+    "chicken skewers",
+    "grilled chicken skewers",
+    "negima"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "shareable",
+   "slots": {
+    "dinner": 1,
+    "late": 0.6,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 2,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "juicy",
+    "tender"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 3,
+   "ingredients": [
+    "chicken",
+    "tare",
+    "scallion",
+    "salt",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "egg",
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "yakitori",
+    "alt": [
+     "japanese chicken skewers",
+     "izakaya"
+    ],
+    "fallback": "izakaya"
+   },
+   "imageKey": "dish/yakitori",
+   "blurb": "Charcoal-grilled chicken and scallion skewers glazed in sweet soy tare",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2b49d3cf2820d59279b37ef81a41c32f0a425e6d8dcf4ca9263edb308a7ad6af",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "takoyaki",
+   "name": "Takoyaki",
+   "aliases": [
+    "octopus balls",
+    "octopus dumplings"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "afternoon": 0.7,
+    "dinner": 0.7,
+    "late": 0.7,
+    "lunch": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "shellfish"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 2,
+   "ingredients": [
+    "octopus",
+    "wheat_flour",
+    "egg",
+    "dashi",
+    "scallion",
+    "ginger",
+    "cabbage",
+    "vegetable_oil",
+    "okonomiyaki_sauce",
+    "kewpie_mayo",
+    "bonito_flakes",
+    "nori"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "takoyaki",
+    "alt": [
+     "octopus balls",
+     "takoyaki balls"
+    ],
+    "fallback": "japanese street food"
+   },
+   "imageKey": "dish/takoyaki",
+   "blurb": "Crisp round batter balls with octopus, topped with sauce, mayo and bonito",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8bdfa6dc9d6b806836d2f74826f55bfa085e4b46aa453f5ac8cd7c5fd2f4f9e0",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "agedashi-tofu",
+   "name": "Agedashi tofu",
+   "aliases": [
+    "fried tofu in broth",
+    "agedashi"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "dinner": 1,
+    "lunch": 0.6
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "soft",
+    "soupy"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "tofu",
+    "potato_starch",
+    "vegetable_oil",
+    "dashi",
+    "soy_sauce",
+    "mirin",
+    "daikon",
+    "scallion",
+    "bonito_flakes",
+    "ginger"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "agedashi tofu",
+    "alt": [
+     "fried tofu",
+     "agedashi"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/agedashi-tofu",
+   "blurb": "Lightly fried silken tofu in warm soy-dashi broth with daikon and bonito",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "30416052c351a2fe83face8bd9db615517b72e133836e02f7e68dd77986da213",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "edamame",
+   "name": "Edamame",
+   "aliases": [
+    "steamed edamame",
+    "salted soybeans"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "afternoon": 0.4,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "juicy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "edamame",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "edamame",
+    "alt": [
+     "steamed edamame",
+     "salted edamame"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/edamame",
+   "blurb": "Steamed young soybeans in the pod, tossed with sea salt",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "88078f3c926bbafc6ec372c4f6d9106ff0ea479cc97e9a9746e816ba76e177b7",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "seaweed-salad",
+   "name": "Seaweed salad",
+   "aliases": [
+    "wakame salad",
+    "chuka wakame"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "side",
+   "format": "salad",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.8,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 0,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "crunchy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "seaweed_salad",
+    "sesame_oil",
+    "rice_vinegar",
+    "sugar",
+    "sesame_seed"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "shellfish_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "seaweed salad",
+    "alt": [
+     "wakame salad",
+     "chuka salad"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/seaweed-salad",
+   "blurb": "Marinated wakame in a sweet sesame-soy dressing",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a65a50bd053f3006f9e3add4683aab8347738456c738107d00bc1207d57bbbee",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "miso-soup",
+   "name": "Miso soup",
+   "aliases": [
+    "miso"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "side",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 0.9,
+    "breakfast": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soupy",
+    "soft"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {
+    "winter": 1.2,
+    "summer": 0.9
+   },
+   "popularity": 0.9,
+   "availability": 5,
+   "ingredients": [
+    "dashi",
+    "miso",
+    "silken_tofu",
+    "wakame",
+    "scallion"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "shellfish_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "miso soup",
+    "alt": [
+     "miso"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/miso-soup",
+   "blurb": "Warm dashi broth with miso, soft tofu, wakame and scallion",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "834b91f76edbff2fefdb662391f16eb5e36c58dad03b7366de6aa6fdf5701b88",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "sake"
+   ]
+  },
+  {
+   "id": "salmon-onigiri",
+   "name": "Salmon onigiri",
+   "aliases": [
+    "rice ball",
+    "salmon rice ball"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 0.6,
+    "lunch": 0.8,
+    "afternoon": 0.6,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soft"
+   ],
+   "proteins": [
+    "fish"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "white_rice",
+    "salmon",
+    "nori",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "onigiri",
+    "alt": [
+     "rice ball",
+     "salmon onigiri"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/salmon-onigiri",
+   "blurb": "Hand-pressed rice triangle filled with salted salmon, wrapped in nori",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "422f7ea14a6fe217bde9558becd76e10ad56b164d1f8badea1ce538d614c7587",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "soy_sauce"
+   ]
+  },
+  {
+   "id": "matcha-latte",
+   "name": "Matcha latte",
+   "aliases": [
+    "iced matcha latte",
+    "matcha green tea latte"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "breakfast": 0.5,
+    "brunch": 0.6,
+    "afternoon": 1,
+    "lunch": 0.4
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 5,
+   "ingredients": [
+    "matcha",
+    "milk",
+    "simple_syrup"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "tree_nut",
+    "soy",
+    "gluten"
+   ],
+   "equipment": [
+    "steam_wand"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher",
+    "sesame_free"
+   ],
+   "search": {
+    "term": "matcha latte",
+    "alt": [
+     "iced matcha latte",
+     "matcha"
+    ],
+    "fallback": "cafe"
+   },
+   "imageKey": "dish/matcha-latte",
+   "blurb": "Whisked green tea powder with steamed or iced milk, lightly sweet",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2e081d601b9671cca2c1d0e9c02064499013ecb3d530755c7623ff17978ce2d1",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "mochi-ice-cream",
+   "name": "Mochi ice cream",
+   "aliases": [
+    "mochi ice cream balls",
+    "ice cream mochi"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.6,
+    "late": 0.4,
+    "lunch": 0.2
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.7
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "mochi",
+    "ice_cream",
+    "cornstarch",
+    "sugar",
+    "vanilla_extract"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "crossContact": [
+    "peanut",
+    "tree_nut"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "mochi ice cream",
+    "alt": [
+     "mochi ice cream balls",
+     "mochi"
+    ],
+    "fallback": "japanese desserts"
+   },
+   "imageKey": "dish/mochi-ice-cream",
+   "blurb": "Chewy rice-dough rounds wrapped around ice cream",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9fca5968f7ebd48d6d3ce73f6f8fa13ce7acd123c478ea9ce2ef95447c9c42be",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "spicy-garlic-edamame",
+   "name": "Spicy garlic edamame",
+   "aliases": [
+    "garlic edamame",
+    "spicy edamame"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "dinner": 1,
+    "afternoon": 0.3,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 2,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "juicy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "edamame",
+    "garlic",
+    "soy_sauce",
+    "chili_pepper",
+    "sesame_oil",
+    "vegetable_oil",
+    "sugar",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "egg",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "spicy garlic edamame",
+    "alt": [
+     "garlic edamame",
+     "spicy edamame"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/spicy-garlic-edamame",
+   "blurb": "Edamame in the pod tossed in a wok with garlic, chili, soy and sesame oil",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "05f8b37be96ce3c545df08004df5f6b39371b7c196bd9b690e326e3c9921bcc8",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "mirin",
+    "oyster_sauce",
+    "butter"
+   ]
+  },
+  {
+   "id": "hot-sake",
+   "name": "Hot sake",
+   "aliases": [
+    "warm sake",
+    "atsukan"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": true,
+   "slots": {
+    "dinner": 0.8,
+    "late": 0.8
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "sake"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "kosher",
+    "sesame_free"
+   ],
+   "search": {
+    "term": "hot sake",
+    "alt": [
+     "warm sake",
+     "sake"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/hot-sake",
+   "blurb": "Rice wine served warm in a small flask",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f20175e16956e80823c615d2371c88a0a873f34b3a1b69c112a9ada78197b0f8",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "umeboshi-onigiri",
+   "name": "Umeboshi onigiri",
+   "aliases": [
+    "ume onigiri",
+    "plum rice ball",
+    "pickled plum onigiri"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "snack",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 0.6,
+    "lunch": 0.8,
+    "afternoon": 0.6,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 2,
+   "ingredients": [
+    "white_rice",
+    "umeboshi",
+    "nori",
+    "salt"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "onigiri",
+    "alt": [
+     "umeboshi onigiri",
+     "rice ball"
+    ],
+    "fallback": "japanese"
+   },
+   "imageKey": "dish/umeboshi-onigiri",
+   "blurb": "Hand-pressed rice triangle around a salty-sour pickled plum, wrapped in nori",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a1da43dd0a89db6fdd9fecf597258b0f54f8d5b7c55902a96b5ab63103474461",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "cucumber-roll",
+   "name": "Cucumber roll",
+   "aliases": [
+    "kappa maki",
+    "kappa roll"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 5,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "nori",
+    "cucumber",
+    "sesame_seed"
+   ],
+   "sometimes": [
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "animal_product",
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "cucumber roll",
+    "alt": [
+     "kappa maki"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/cucumber-roll",
+   "blurb": "Crisp cucumber rolled in seasoned rice and seaweed",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "409a483fd48825fd1e64dfbf8475df8c455a9a421fc5fab2d0bc6ad340204399",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "oshinko-roll",
+   "name": "Oshinko roll",
+   "aliases": [
+    "oshinko maki",
+    "pickled radish roll",
+    "takuan roll"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 4,
+   "ingredients": [
+    "sushi_rice",
+    "rice_vinegar",
+    "sugar",
+    "salt",
+    "nori",
+    "pickled_radish",
+    "sesame_seed"
+   ],
+   "sometimes": [
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "animal_product",
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "equipment": [
+    "sushi_bar"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "oshinko roll",
+    "alt": [
+     "oshinko maki"
+    ],
+    "fallback": "sushi bars"
+   },
+   "imageKey": "dish/oshinko-roll",
+   "blurb": "Tangy yellow pickled radish rolled in seasoned rice and seaweed",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d93b96dd57e7c9d9af1931f1ac566526f7ccc2f650728b58cceebd8fb84a48c0",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "daifuku",
+   "name": "Daifuku",
+   "aliases": [
+    "daifuku mochi",
+    "red bean mochi"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 3,
+   "ingredients": [
+    "sweet_rice_flour",
+    "sugar",
+    "potato_starch",
+    "anko"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "daifuku",
+    "alt": [
+     "mochi",
+     "japanese sweets"
+    ],
+    "fallback": "japanese dessert"
+   },
+   "imageKey": "dish/daifuku",
+   "blurb": "Soft, chewy rice cake filled with sweet red bean paste",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2d80bbabda14eb152246e60e686885f18a441213e3868681cf075daf9aefb8ce",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "mitarashi-dango",
+   "name": "Mitarashi dango",
+   "aliases": [
+    "mitarashi",
+    "dango"
+   ],
+   "cuisines": [
+    "japanese"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "sweet_rice_flour",
+    "soy_sauce",
+    "mirin",
+    "sugar",
+    "potato_starch"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "mitarashi dango",
+    "alt": [
+     "dango"
+    ],
+    "fallback": "japanese dessert"
+   },
+   "imageKey": "dish/mitarashi-dango",
+   "blurb": "Grilled rice dumplings on a skewer in a sweet soy glaze",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "184638c835046f6c50ddc9f112db6ac8d13ba8f2dd30688f53e105dda4896e62",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  }
+ ]
+}

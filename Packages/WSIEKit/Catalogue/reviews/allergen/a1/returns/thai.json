@@ -1,0 +1,162 @@
+{
+ "round": "a1",
+ "cuisine": "thai",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "chicken-satay",
+   "fingerprint": "b5b2a106eeffd7dd7adbe8810a5260307d8b78cc45be556d0efb06d4d97ab51e",
+   "checked": "Marinade (coconut milk, curry spices, sweetener), peanut dip recipe, cucumber relish and the shared grill against dairy, egg, sesame, alcohol and the meat classes.",
+   "findings": [
+    {"class": "dairy", "want": "mayContain", "note": "Many satay marinades sweeten with condensed or evaporated milk to help the chicken caramelize (simplysuwanee.com, pupswithchopsticks.com); dairy cannot stay absent."},
+    {"class": "sesame", "want": "mayContain", "note": "US-style peanut dips often carry toasted sesame oil or hoisin (chilipeppermadness.com easy Thai peanut sauce, sunset.com soy peanut sauce), so the dip can bring sesame."}
+   ]
+  },
+  {
+   "dish": "crispy-whole-fish",
+   "fingerprint": "d086e601222b467e8451b9ab324584f1dca93ffdabd08de4c596f8a7e84d4205",
+   "checked": "Flour and starch dredge, deep fryer neighbours, and the tamarind chili sauce looked at for sesame, alcohol, meat classes and the kind of fish used.",
+   "findings": []
+  },
+  {
+   "dish": "crying-tiger",
+   "fingerprint": "d0172df1227eefb3443d8397bc3c581b8eed318b2e911037be55af9e62819c30",
+   "checked": "Steak marinade (soy, oyster, sometimes Worcestershire), jaew dipping sauce with toasted rice, the grill and the raw vegetable plate for dairy, egg, sesame and alcohol.",
+   "findings": []
+  },
+  {
+   "dish": "drunken-noodles",
+   "fingerprint": "c1fde6d85eb2c2a4890ed7740d21a4f9be57405e6d31f18634d8ca55add20f11",
+   "checked": "Whether the drunken name means wine in the sauce, the soy and oyster sauce blend, egg add-in, and the shared wok for dairy and sesame.",
+   "findings": []
+  },
+  {
+   "dish": "fried-tofu-sweet-chili",
+   "fingerprint": "8775ef201adff430f9415753d3021a348030ebd87bb7e252da46de95e9a5d56f",
+   "checked": "Bottled sweet chili dip label, peanut garnish, tofu coating, and what else goes through the fryer, plus the three absentChecked sauces.",
+   "findings": []
+  },
+  {
+   "dish": "green-curry",
+   "fingerprint": "0a152931c2e58bb2a6b0a25fee125829f219cdb357e8fecd73017aea7b597653",
+   "checked": "Store-bought green paste, the liquid the curry is simmered in, seasoning beyond fish sauce, and garnishes, against dairy, egg and sesame.",
+   "findings": [
+    {"class": "dairy", "want": "mayContain", "note": "Common recipes simmer the curry in chicken stock with the coconut milk (hot-thai-kitchen.com green curry, thewoksoflife.com); asian_chicken_stock belongs in sometimes and its powder labels list milk."},
+    {"class": "egg", "want": "mayContain", "note": "Same stock gap: restaurant chicken stock is often made from bouillon powder whose labels declare egg, per the stock record's own sources."}
+   ]
+  },
+  {
+   "dish": "khao-soi",
+   "fingerprint": "0ecf00f9fad56553917e21213561f4cc3cde76cd08fd94a842cc287013f5a82c",
+   "checked": "Egg noodles both boiled and fried, curry broth and stock base, chili oil, pickled greens and the chance of beef or pork versions under this name.",
+   "findings": []
+  },
+  {
+   "dish": "larb",
+   "fingerprint": "40b5677bf41489610b4d6ae49866cc0cd2e9a864ac548b7b0ec27081de534516",
+   "checked": "How the minced chicken is cooked (stock, water or soy sauce), the dressing, toasted rice powder, and the wok it shares, for gluten, soy, egg and dairy.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "Some versions cook the mince in soy sauce or season the dressing with it (inquiringchef.com laab gai), so wheat-brewed soy sauce can be in the dish."},
+    {"class": "soy", "want": "mayContain", "note": "The soy sauce noted for gluten applies here too, and chicken stock used to poach the mince (hot-thai-kitchen.com laab gai) often comes from powder with soy protein."},
+    {"class": "dairy", "want": "mayContain", "note": "Poaching liquid is chicken stock in a fair share of kitchens; asian_chicken_stock should be a sometimes ingredient, which brings its milk may-contain."},
+    {"class": "egg", "want": "mayContain", "note": "Stock powder labels cited in the asian_chicken_stock record declare egg, and the dish has no egg guard at all today."}
+   ]
+  },
+  {
+   "dish": "mango-sticky-rice",
+   "fingerprint": "e33a6dac030d7f007948565fc39516e138d076c5231ef8f771452809615ca2bd",
+   "checked": "Coconut sauce thickener, sticky rice soak, mung bean and sesame toppings, any vanilla or cream add-ons, versus the vegan and dairy-free claims.",
+   "findings": []
+  },
+  {
+   "dish": "massaman-curry",
+   "fingerprint": "44f0d4b05f88bcff40e8c236316d7684956ca8d3f0b4964ad949df1c7b02d0a8",
+   "checked": "Massaman paste with shrimp, the braising liquid for the beef, nut garnish (peanut or cashew), and sweet spices, for poultry, dairy, egg and sesame.",
+   "findings": [
+    {"class": "poultry", "want": "mayContain", "note": "Beef massaman is often braised in chicken stock rather than water, as Thai curries generally use it (hot-thai-kitchen.com); poultry should not read absent."},
+    {"class": "dairy", "want": "mayContain", "note": "Bouillon-based chicken stock in the braise carries the milk risk the asian_chicken_stock record documents; add the stock under sometimes."},
+    {"class": "egg", "want": "mayContain", "note": "Egg follows the same braising stock, whose powder labels list egg in some markets."}
+   ]
+  },
+  {
+   "dish": "pad-krapow",
+   "fingerprint": "5528d25a026468b7b2bb3e2d52c51dadf4f1b42e2cc38b78059bbd16f87c58bd",
+   "checked": "Stir-fry sauce mix, fried egg on top, holy versus Thai basil, wok sharing and the rice side, checking dairy, sesame and alcohol.",
+   "findings": []
+  },
+  {
+   "dish": "pad-see-ew",
+   "fingerprint": "f8be48f2abe563235bc19971ead7a79dab611139e31a0a9814964e882fcd5e8a",
+   "checked": "Sweet dark soy, oyster sauce, scrambled egg, Chinese broccoli and the wok, testing dairy, sesame and any cooking wine.",
+   "findings": []
+  },
+  {
+   "dish": "pad-thai",
+   "fingerprint": "ee2826f7643d70e946c1d1ef856c7a64c1ab381c4333d682531e3f06cc2f942c",
+   "checked": "Tamarind sauce variants (some with oyster sauce or ketchup), dried shrimp, pickled radish, peanut garnish and wok, for dairy, sesame and pork.",
+   "findings": []
+  },
+  {
+   "dish": "panang-curry",
+   "fingerprint": "c924e12eb24b3ceaf7ec10bdff63d261e22ca54251e70966feb88e3b68ad1d4a",
+   "checked": "Panang paste with shrimp and peanut, coconut cream reduction, any stock used to loosen it, and lime leaf garnish, versus dairy, egg and sesame.",
+   "findings": [
+    {"class": "dairy", "want": "mayContain", "note": "Panang is thicker than green or red curry, but many kitchens still loosen it with chicken stock from powder that can list milk; treat the stock as sometimes."},
+    {"class": "egg", "want": "mayContain", "note": "Egg rides on that same bouillon stock; without it in sometimes an egg-allergic user sees this curry as clear."}
+   ]
+  },
+  {
+   "dish": "papaya-salad",
+   "fingerprint": "a7487586226f0bc2e856e78a502a708666e0931625cd6730a1e580987d00f1a9",
+   "checked": "Mortar shared with crab or plara versions, the fish sauce and lime dressing, dried shrimp and peanuts, for gluten, soy, egg and sesame.",
+   "findings": []
+  },
+  {
+   "dish": "pineapple-fried-rice",
+   "fingerprint": "9a6bff548526e77b810373bfbd172ec82576458d4d74cf65f920ad88a116495f",
+   "checked": "Curry-seasoned fried rice sauces, cashews and raisins, the optional sausage, chicken and pork floss, and the wok, for dairy, sesame and beef.",
+   "findings": []
+  },
+  {
+   "dish": "red-curry",
+   "fingerprint": "c02d15acf71bb1cdfbb69cfcbcc54383eed408088daf5c03016aae251d74692b",
+   "checked": "Red paste brand contents, simmering liquid, bamboo and basil, plus seasoning additions, against dairy, egg and sesame.",
+   "findings": [
+    {"class": "dairy", "want": "mayContain", "note": "Like green curry, red curry is commonly cut with chicken stock (thewoksoflife.com uses 1.5 cups); the stock record flags milk in common bouillon powders."},
+    {"class": "egg", "want": "mayContain", "note": "Bouillon stock in the simmer can carry egg; the record lists only soy sauce as a sometimes ingredient."}
+   ]
+  },
+  {
+   "dish": "thai-fried-rice",
+   "fingerprint": "c059c0cc0e024ba571fdce9bae99107f832b42b43136563140b8e25fae7cb81b",
+   "checked": "Jasmine rice fried with egg in a shared wok, the soy, oyster and fish sauce seasoning, and cucumber and lime sides, for dairy and sesame.",
+   "findings": []
+  },
+  {
+   "dish": "thai-iced-tea",
+   "fingerprint": "ba9059d9a8b5439bdcd43c27cf9db16ca01d2b2e074c04f59b555ff8f879369d",
+   "checked": "Tea mix label (tea and coloring), condensed and evaporated milk, creamer swaps, and added flavorings such as vanilla, versus the halal and vegetarian claims.",
+   "findings": [
+    {"class": "alcohol", "want": "mayContain", "note": "Shops that brew house tea instead of the mix often add vanilla extract for the expected aroma (whiteonricecouple.com, thewoksoflife.com Thai iced tea); share is uncertain, so the stricter status."}
+   ]
+  },
+  {
+   "dish": "tom-kha-gai",
+   "fingerprint": "9abd83e1fc3682e2179d19aced4fa622093cff7f01d41f40305eefc44488ebee",
+   "checked": "Chicken stock base, coconut milk, chili jam, galangal and lemongrass, and garnishes, for sesame, meat and alcohol.",
+   "findings": []
+  },
+  {
+   "dish": "tom-yum-soup",
+   "fingerprint": "974a063dcc445c77c8e65c611aab36c5e2163b64e342585369776764f544a162",
+   "checked": "Clear versus creamy (evaporated milk) versions, chili jam, stock base and shrimp, looking for sesame or anything the dairy may-contain misses.",
+   "findings": []
+  }
+ ],
+ "overBlock": [
+  {"dish": "chicken-satay", "class": "shellfish", "note": "Most satay marinades use curry powder, not shrimp-based red curry paste; shellfish would sit at mayContain if the paste moved to sometimes."},
+  {"dish": "fried-tofu-sweet-chili", "class": "gluten", "note": "Tao hu tod is often fried bare or in cornstarch only; wheat flour is not universal, though a shared fryer would still keep gluten at crossContact."},
+  {"dish": "khao-soi", "class": "sesame", "note": "The chili oil served with khao soi is dried chili fried in plain oil; the generic chili_oil record adds sesame the dish rarely has."},
+  {"dish": "khao-soi", "class": "peanut", "note": "Peanut reaches contains only through the generic chili_oil record; khao soi chili oil seldom has peanuts, so the cuisine may-contain would cover it."}
+ ]
+}
