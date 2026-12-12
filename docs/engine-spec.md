@@ -120,7 +120,7 @@ The test for any future change to these steps: a new edge case gets a new rule o
 
 #### Notices and disclosures
 
-A passing dish carries `notices`, in this order:
+A shown dish carries `notices`: a dish that passes, and a dish shown as adaptable ("Ask without"), by the same rules, where a status of **adaptable** counts as anything but **absent**. In this order:
 
 1. Restriction notices: for each active preset in preset order, each `notices[]` entry whose class is anything but **absent**. Each distinct text appears once, at its first place.
 2. Cross-contact notices: one per class, in `allergenClasses` order, for each class that an active preset names in `excludes` or in an `excludesTogether` pair and that is **crossContact**. Custom class entries never add one: they fail every crossContact class they name, so the dish does not pass. The text is `crossContactNotice` from `enums.json` with `{class}` filled by that class's `sentenceLabel` (the lower-case form for use mid-sentence), not its display `label`. A class no active restriction names gets no notice.

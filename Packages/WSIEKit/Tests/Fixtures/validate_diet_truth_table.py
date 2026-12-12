@@ -655,8 +655,8 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
     if not isinstance(expect["notices"], list):
         err(where, "notices must be a list or null")
         return
-    if not expect["passes"]:
-        err(where, "a failing row asserts no notices (use null)")
+    if not expect["passes"] and "ask" not in expect:
+        err(where, "a failing row that is not adaptable asserts no notices (use null)")
     reachable, missing_parts = set(session["presets"]), []
     for typed in session["custom"]:
         for part, hit, text in entry_parts(*words, typed):
@@ -751,8 +751,8 @@ def check_filter_row(where, dish, row, vocab, texts, words, session):
             err(where, f"customRejected {c!r} is not a session entry")
     if expect["notices"] is not None:
         check_notices(where, dish, expect, session, vocab, texts, words)
-    elif expect["passes"]:
-        err(where, "a passing row must state its notices")
+    elif expect["passes"] or "ask" in expect:
+        err(where, "a shown row (passing, or adaptable with its ask) must state its notices")
     for d in expect["disclosures"]:
         if d not in DISCLOSURE_ORDER:
             err(where, f"disclosure {d!r} unknown")

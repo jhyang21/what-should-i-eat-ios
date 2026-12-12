@@ -377,8 +377,9 @@ def evaluate(v, texts, words, dish, session):
     passes = not failed_by
 
     active_presets = {i["preset"] for i in active if i["kind"] == "preset"}
+    asked = ask(v, dish, failed_by)
     notices = None
-    if passes:
+    if passes or asked:  # a shown dish: it passes, or it is adaptable and shown with its ask
         notices = []
         seen_texts = set()
         text_key = {t: k for k, t in texts.items() if k.startswith("notice.")}
@@ -428,7 +429,6 @@ def evaluate(v, texts, words, dish, session):
     }
     if rejected:
         result["customRejected"] = rejected
-    asked = ask(v, dish, failed_by)
     if asked:
         result.update(status="adaptable", ask=asked)
     return result, problems

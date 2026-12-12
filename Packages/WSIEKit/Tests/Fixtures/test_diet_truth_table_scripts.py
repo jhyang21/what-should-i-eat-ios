@@ -139,6 +139,9 @@ FAULTS = [
     # Ask without: an adaptable result fails and names its ask; drinks take no cuisine defaults.
     ("adaptable_result_passes", "validate", lambda t: row(t, "SA01")["expect"].update(passes=True, failedBy=[]),
      "an adaptable result fails"),
+    ("adaptable_notices_null", "validate", lambda t: row(t, "SA33")["expect"].update(notices=None),
+     "a shown row (passing, or adaptable with its ask) must state its notices"),
+    ("adaptable_notice_dropped", "recompute", lambda t: row(t, "SA33")["expect"]["notices"].pop(0), "SA33: notices"),
     ("adaptable_status_alone", "validate", lambda t: row(t, "SA01")["expect"].pop("ask"),
      "states status: adaptable and its ask together"),
     ("adaptable_unknown_ask", "validate", lambda t: row(t, "SA01")["dish"]["adaptable"][0].update(ask="nope"),

@@ -28,7 +28,8 @@ runs the filter, and compares:
 - `status` and `ask` (when present): the dish fails, and under vegetarian or
   vegan it is *adaptable* (spec "Ask without"): `status` is `adaptable` and
   `ask` is the ask of the first entry whose removal makes it pass.
-- `notices`: `null` when the dish fails; otherwise the full list, in order.
+- `notices`: `null` when the dish fails and is not adaptable; otherwise (it
+  passes, or it is shown with its ask) the full list, in order.
   A `crossContact` item gives the class; its text is `crossContactNotice`
   with `{class}` filled by that class's `sentenceLabel`.
 - `disclosures`: keys into `texts`, plus `customDisclosure` (from
@@ -114,7 +115,7 @@ whose results move, in the same commit.
 
 ## Decisions
 
-`decisions` lists each point found open (A01 to A38), the decision now in the
+`decisions` lists each point found open (A01 to A39), the decision now in the
 spec, and the rows that test it. C1 to C3 began as choices made where the
 decisions were silent; the coordinator accepted them. The catalogue merge of
 2026-12-11 replaced the adaptable opt-in with the spec's "Ask without": the
