@@ -591,6 +591,16 @@
     {
       "state": "gallery-reveal",
       "type": "textClipped",
+      "key": "platelanded at 0.10 s foodlayer at 0.20 s foodlayer at 0.27 s foodlayer at 0.34 s dishrevealed at 0.68 s",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-reveal",
+      "type": "textClipped",
       "key": "sample pass subject in the typical recipe; confirm with the restaurant.",
       "configs": [
         "small-default",
