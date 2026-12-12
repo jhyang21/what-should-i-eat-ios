@@ -81,9 +81,13 @@ class PatternTests(unittest.TestCase):
                 eo.parse_list(text)
 
 
+def no_api_diff(paths):
+    return ""
+
+
 class DecideTests(unittest.TestCase):
-    def run_decide(self, files, event="pull_request", text=LIST):
-        return eo.decide(event, lambda: files, text)
+    def run_decide(self, files, event="pull_request", text=LIST, diff=""):
+        return eo.decide(event, lambda: files, lambda paths: diff, text)
 
     def test_engine_only(self):
         ok, note = self.run_decide(["Packages/WSIEKit/Sources/DishEngine/A.swift", "docs/PLAN.md"])
@@ -107,15 +111,85 @@ class DecideTests(unittest.TestCase):
     def test_errors_run_everything(self):
         def broken():
             raise subprocess.CalledProcessError(1, "git")
-        ok, note = eo.decide("pull_request", broken, LIST)
+        ok, note = eo.decide("pull_request", broken, no_api_diff, LIST)
         self.assertFalse(ok)
         self.assertIn("could not decide", note)
         self.assertFalse(self.run_decide(["docs/PLAN.md"], text="")[0])
+        ok, note = self.run_decide(["Packages/WSIEKit/Sources/DishEngine/A.swift"],
+                                   diff="garbage\n")
+        self.assertFalse(ok)
+        self.assertIn("could not decide", note)
+
+    def test_public_api_line_runs_everything(self):
+        diff = ("diff --git a/Packages/WSIEKit/Sources/DishEngine/A.swift b/Packages/WSIEKit/Sources/DishEngine/A.swift\n"
+                "@@ -1,0 +2 @@\n+public func pick() {}\n")
+        ok, note = self.run_decide(["Packages/WSIEKit/Sources/DishEngine/A.swift"], diff=diff)
+        self.assertFalse(ok)
+        self.assertIn("public func pick()", note)
+
+    def test_diff_only_read_for_engine_sources(self):
+        seen = []
+        eo.decide("pull_request", lambda: ["docs/PLAN.md", "Packages/WSIEKit/Tests/Fixtures/t.json",
+                                           "Packages/WSIEKit/Sources/DishEngine/A.swift"],
+                  lambda paths: seen.extend(paths) or "", LIST)
+        self.assertEqual(seen, ["Packages/WSIEKit/Sources/DishEngine/A.swift"])
+        self.assertTrue(self.run_decide(["docs/PLAN.md"], diff="garbage\n")[0])  # never read
 
     def test_long_lists_are_cut(self):
         files = [f"x/{i}.swift" for i in range(eo.SHOWN_FILES + 5)]
         _, note = self.run_decide(files)
         self.assertIn("and 5 more", note)
+
+
+def diff(*hunks, path="Packages/WSIEKit/Sources/DishEngine/A.swift"):
+    head = f"diff --git a/{path} b/{path}\nindex 1..2 100644\n--- a/{path}\n+++ b/{path}\n"
+    return head + "".join(hunks)
+
+
+class ApiLineTests(unittest.TestCase):
+    def test_tokens(self):
+        api = ["public func f()", "  public var x: Int", "public struct S {",
+               "public init(seed: UInt64)", "public(set) var n = 0",
+               "open class A", "open override func f()", "package func f()",
+               "package(set) var x", "package import Foo", "@inlinable func f()",
+               "@usableFromInline internal var x", "case open", "    open",
+               "let s = \"\"\"public", "x = \"unclosed public"]
+        not_api = ["internal func g()", "func g()", "// public API", "/// the public list",
+                   "let s = \"public\"", "let s = \"a \\\" public\"", "/* public */ func h()",
+                   "func open() {}", "x.open(1)", "let package = 1", "publicity",
+                   "var isOpen = true", "`public` = 1", "private var p = 0"]
+        for line in api:
+            self.assertTrue(eo.API_TOKEN.search(eo.code_part(line)), line)
+        for line in not_api:
+            self.assertFalse(eo.API_TOKEN.search(eo.code_part(line)), line)
+
+    def test_added_removed_and_changed_lines(self):
+        self.assertEqual(eo.api_lines(diff("@@ -3,0 +4 @@\n+public func pick() {}\n")),
+                         ["Packages/WSIEKit/Sources/DishEngine/A.swift: public func pick() {}"])
+        self.assertEqual(len(eo.api_lines(diff("@@ -4 +3,0 @@\n-    public var seed: Int\n"))), 1)
+        changed = diff("@@ -5 +5 @@\n-public func f(a: Int)\n+public func f(a: Int, b: Int)\n")
+        self.assertEqual(len(eo.api_lines(changed)), 2)
+
+    def test_internal_and_comment_changes_stay_fast(self):
+        text = diff("@@ -2,2 +2,3 @@\n-    let x = 1\n-// old public note\n"
+                    "+    let x = 2\n+/// Returns the public list.\n+    func g() {}\n",
+                    "@@ -9 +10 @@\n-print(\"public\")\n+print(\"open\")\n\\ No newline at end of file\n")
+        self.assertEqual(eo.api_lines(text), [])
+
+    def test_hunk_lines_that_look_like_headers(self):
+        # A removed line "-- public x" shows as "--- public x" inside a hunk.
+        self.assertEqual(len(eo.api_lines(diff("@@ -1 +0,0 @@\n--- public x\n"))), 1)
+        self.assertEqual(eo.api_lines(diff("@@ -1 +0,0 @@\n--- a/note\n")), [])
+
+    def test_doubt_raises(self):
+        for bad in [diff("@@ -1,2 +1 @@\n-a\n"),                     # ends inside a hunk
+                    diff("@@ -1 +1 @@\n-a\n?b\n"),                   # stray line
+                    diff("@@ bad @@\n"),
+                    diff("Binary files a/x and b/x differ\n"),
+                    "something else\n"]:
+            with self.assertRaises(ValueError, msg=bad):
+                eo.api_lines(bad)
+        self.assertEqual(eo.api_lines(""), [])
 
 
 class GitTests(unittest.TestCase):
@@ -159,13 +233,63 @@ class GitTests(unittest.TestCase):
         self.git("merge", "-q", "--no-ff", "-m", "merge", "pr")
         files = sorted(eo.changed_files())
         self.assertEqual(files, ["App/main.swift", "docs/b.md", "docs/main.swift"])
-        ok, _ = eo.decide("pull_request", eo.changed_files, LIST)
+        ok, _ = eo.decide("pull_request", eo.changed_files, eo.source_diff, LIST)
         self.assertFalse(ok)  # the rename leaves App/
 
     def test_not_a_merge_commit_runs_everything(self):
         with self.assertRaises(subprocess.CalledProcessError):
             eo.changed_files()
-        self.assertFalse(eo.decide("pull_request", eo.changed_files, LIST)[0])
+        self.assertFalse(eo.decide("pull_request", eo.changed_files, eo.source_diff, LIST)[0])
+
+    ENGINE = "Packages/WSIEKit/Sources/DishEngine"
+    BEFORE = ("import Foundation\n\n/// Picks a dish.\npublic struct Picker {\n"
+              "    public var seed: Int\n    let depth = 3\n\n"
+              "    public func pick(from list: [String]) -> String? {\n"
+              "        list.first\n    }\n}\n")
+
+    def merged_pr(self, change):
+        """Base has BEFORE in the engine; the pull request applies change()."""
+        self.write(f"{self.ENGINE}/Picker.swift", self.BEFORE)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "engine")
+        self.git("checkout", "-q", "-b", "pr")
+        change()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "pr")
+        self.git("checkout", "-q", "base")
+        self.git("merge", "-q", "--no-ff", "-m", "merge", "pr")
+        return eo.decide("pull_request", eo.changed_files, eo.source_diff, LIST)
+
+    def edit(self, old, new):
+        path = Path(self.dir, self.ENGINE, "Picker.swift")
+        text = path.read_text()
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new))
+
+    def test_added_public_func_runs_everything(self):
+        ok, note = self.merged_pr(lambda: self.edit(
+            "        list.first\n    }\n", "        list.first\n    }\n\n    public func reset() {}\n"))
+        self.assertFalse(ok)
+        self.assertIn("public func reset()", note)
+
+    def test_removed_public_var_runs_everything(self):
+        self.assertFalse(self.merged_pr(lambda: self.edit("    public var seed: Int\n", ""))[0])
+
+    def test_changed_signature_runs_everything(self):
+        self.assertFalse(self.merged_pr(lambda: self.edit(
+            "pick(from list: [String])", "pick(from list: [String], limit: Int)"))[0])
+
+    def test_comment_and_internal_changes_stay_fast(self):
+        def change():
+            self.edit("/// Picks a dish.", "/// Picks a dish; public callers see `pick`.")
+            self.edit("let depth = 3", "let depth = 4")
+            self.write("docs/a.md", "y\n")
+        ok, note = self.merged_pr(change)
+        self.assertTrue(ok, note)
+
+    def test_renamed_file_with_public_decls_runs_everything(self):
+        self.assertFalse(self.merged_pr(lambda: self.git(
+            "mv", f"{self.ENGINE}/Picker.swift", f"{self.ENGINE}/DishPicker.swift"))[0])
 
 
 class PackageTests(unittest.TestCase):

@@ -6,6 +6,12 @@ pattern rules). A pull request whose changed files all match it skips the
 `macos` job in ci.yml. Anything else takes the full path: a push, a manual
 run, a file off the list, an empty diff, or any error at all.
 
+Engine sources are on the list, but the macOS-only targets and the app
+import them. So a pull request that adds or removes a line declaring public
+API in a file under Packages/WSIEKit/Sources/ also takes the full path; see
+PUBLIC_ACCESS, CONTEXTUAL_ACCESS and API_ATTRIBUTES below. Internal-only
+engine changes keep the fast path.
+
   python3 -I -B scripts/ci/engine_only.py decide
 
 `decide` writes `engine_only=true|false` to $GITHUB_OUTPUT and a note to
@@ -32,6 +38,36 @@ REPO = Path(__file__).resolve().parents[2]
 LIST_FILE = ".github/engine-paths.txt"
 PACKAGE_DIR = "Packages/WSIEKit"
 SHOWN_FILES = 30  # files listed in the job summary; the rest are counted
+SOURCES_DIR = f"{PACKAGE_DIR}/Sources/"
+
+# A changed code line (comments and string literals removed) declares public
+# API when it holds one of these. Always a keyword: any use counts.
+PUBLIC_ACCESS = ("public",)
+API_ATTRIBUTES = ("@inlinable", "@usableFromInline")
+# Contextual keywords, also used as plain names (`func open()`, `let
+# package`). They count when followed by `(set)`, by one of DECL_WORDS or an
+# attribute, or by the end of the line.
+CONTEXTUAL_ACCESS = ("package", "open")
+DECL_WORDS = (
+    "func", "var", "let", "class", "struct", "enum", "protocol", "actor",
+    "typealias", "associatedtype", "init", "deinit", "subscript", "extension",
+    "import", "case", "macro", "operator", "precedencegroup", "static",
+    "final", "override", "convenience", "required", "mutating",
+    "nonmutating", "nonisolated", "lazy", "weak", "unowned", "dynamic",
+    "indirect", "distributed", "consuming", "borrowing", "public", "package",
+    "open", "internal", "fileprivate", "private",
+)
+
+
+def _word(w: str) -> str:
+    return r"(?<![\w.`])" + re.escape(w) + r"(?![\w`])"
+
+
+API_TOKEN = re.compile("|".join(
+    [_word(w) for w in PUBLIC_ACCESS]
+    + [re.escape(a) + r"(?![\w])" for a in API_ATTRIBUTES]
+    + [_word(w) + r"(?:\s*\(\s*set\s*\)|\s+(?:@|(?:" + "|".join(DECL_WORDS) + r")\b)|\s*\Z)"
+       for w in CONTEXTUAL_ACCESS]))
 
 
 # --- Patterns ---------------------------------------------------------------
@@ -107,7 +143,92 @@ def changed_files() -> list[str]:
     return [p for p in out.split("\0") if p]
 
 
-def decide(event: str, read_files, list_text: str) -> tuple[bool, str]:
+def source_diff(paths: list[str]) -> str:
+    return git("--literal-pathspecs", "diff", "--no-renames", "--no-color",
+               "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "-U0",
+               "HEAD^1", "HEAD", "--", *paths)
+
+
+def code_part(line: str) -> str:
+    """A Swift line without its comments and string literals. When in doubt
+    (a multi-line string delimiter) the rest of the line stays as code."""
+    out = []
+    i = 0
+    while i < len(line):
+        if line.startswith('"""', i):
+            out.append(line[i:])
+            break
+        c = line[i]
+        if c == '"':
+            j = i + 1
+            while j < len(line) and line[j] != '"':
+                j += 2 if line[j] == "\\" else 1
+            if j >= len(line):  # unclosed: keep it as code
+                out.append(line[i:])
+                break
+            out.append('""')
+            i = j + 1
+        elif line.startswith("//", i):
+            break
+        elif line.startswith("/*", i):
+            end = line.find("*/", i + 2)
+            if end == -1:
+                break
+            out.append(" ")
+            i = end + 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
+FILE_HEADER = ("diff --git ", "index ", "--- ", "+++ ", "new file mode ",
+               "deleted file mode ", "old mode ", "new mode ")
+
+
+def api_lines(diff: str) -> list[str]:
+    """Added or removed lines that declare public API, as `path: line`.
+    Raises ValueError on anything it cannot read."""
+    found = []
+    path = "?"
+    old_left = new_left = 0
+    for raw in diff.splitlines():
+        if old_left or new_left:
+            sign, text = raw[:1], raw[1:]
+            if sign == "-" and old_left:
+                old_left -= 1
+            elif sign == "+" and new_left:
+                new_left -= 1
+            elif sign == " " and old_left and new_left:
+                old_left -= 1
+                new_left -= 1
+                continue
+            elif raw.startswith("\\"):
+                continue
+            else:
+                raise ValueError(f"unexpected line in a hunk of {path}: {raw[:60]!r}")
+            if API_TOKEN.search(code_part(text)):
+                found.append(f"{path}: {text.strip()}")
+            continue
+        if raw.startswith("\\"):
+            continue
+        m = HUNK.match(raw)
+        if m:
+            old_left = 1 if m.group(1) is None else int(m.group(1))
+            new_left = 1 if m.group(2) is None else int(m.group(2))
+        elif raw.startswith("diff --git "):
+            path = raw.rsplit(" b/", 1)[-1]
+        elif raw.startswith("Binary files ") or raw.startswith("GIT binary patch"):
+            raise ValueError(f"binary change in {path}")
+        elif not raw.startswith(FILE_HEADER):
+            raise ValueError(f"unexpected line in the diff of {path}: {raw[:60]!r}")
+    if old_left or new_left:
+        raise ValueError(f"the diff of {path} ends inside a hunk")
+    return found
+
+
+def decide(event: str, read_files, read_diff, list_text: str) -> tuple[bool, str]:
     """(engine_only, Markdown note). Never raises."""
     try:
         if event != "pull_request":
@@ -117,16 +238,24 @@ def decide(event: str, read_files, list_text: str) -> tuple[bool, str]:
         if not files:
             return False, "Full run: the diff lists no changed file."
         outside = [f for f in files if not is_engine_path(f, patterns)]
-        if not outside:
-            return True, (
+        if outside:
+            return False, (
+                f"Full run: {len(outside)} of {len(files)} changed files are not "
+                f"on `{LIST_FILE}`.\n\n" + bullet_list(outside))
+        sources = [f for f in files if f.startswith(SOURCES_DIR)]
+        api = api_lines(read_diff(sources)) if sources else []
+        if api:
+            return False, (
+                f"Full run: engine sources add or remove {len(api)} lines that "
+                "declare public API, which the macOS-only targets and the app "
+                "may use.\n\n" + bullet_list(api))
+        return True, (
                 f"**Engine-only pull request.** All {len(files)} changed files "
-                f"match `{LIST_FILE}`, so the `macos` job is skipped (GitHub "
+                f"match `{LIST_FILE}` and no engine source line declaring "
+                "public API changed, so the `macos` job is skipped (GitHub "
                 "counts a job skipped by its `if` as passed). The other jobs "
                 "ran as usual; the push to main runs everything.\n\n"
                 + bullet_list(files))
-        return False, (
-            f"Full run: {len(outside)} of {len(files)} changed files are not "
-            f"on `{LIST_FILE}`.\n\n" + bullet_list(outside))
     except Exception as error:  # noqa: BLE001 — any doubt means the full path
         return False, f"Full run: could not decide ({type(error).__name__}: {error})."
 
@@ -154,7 +283,7 @@ def run_decide() -> int:
         list_text = ""
         print(f"::warning::cannot read {LIST_FILE}: {error}")
     engine_only, note = decide(os.environ.get("GITHUB_EVENT_NAME", ""),
-                               changed_files, list_text)
+                               changed_files, source_diff, list_text)
     write("GITHUB_OUTPUT", f"engine_only={'true' if engine_only else 'false'}\n")
     write("GITHUB_STEP_SUMMARY", "## macOS job\n\n" + note + "\n")
     if engine_only:
