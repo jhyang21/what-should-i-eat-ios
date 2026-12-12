@@ -3933,6 +3933,16 @@ def self_test():
         r = run_one(d)
         if want not in r:
             failures.append(f"BAD {want}: got {r}")
+    # a class two adaptable entries bring between them is contains, not adaptable (docs/engine-spec.md status order),
+    # in lint too: a name that says fish sauce is answered by fish two entries bring, not by fish one entry brings
+    for removes, want in ((["salmon", "anchovy"], False), (["salmon"], True)):
+        d = copy.deepcopy(GOOD)
+        d["name"] = "Fish sauce test bowl"
+        d["ingredients"] = GOOD["ingredients"] + removes
+        d["adaptable"] = [{"remove": [i], "ask": "leave_off", "note": "x"} for i in removes]
+        if ("composite" in run_one(d)) != want:
+            failures.append(f"adaptable entries {removes}: composite {'missing' if want else 'raised'}; fish from "
+                            "two entries is contains, from one entry adaptable")
     # obvious-flesh holds even when a preset stops excluding the flesh it names
     keep = PRESETS["vegetarian"]["excludes"]
     PRESETS["vegetarian"]["excludes"] = [c for c in keep if c != "poultry"]
