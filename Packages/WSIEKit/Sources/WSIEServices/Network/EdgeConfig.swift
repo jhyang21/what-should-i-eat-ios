@@ -34,15 +34,29 @@ public struct EdgeConfig: Sendable, Hashable {
         baseURL.appending(path: "functions/v1/\(name)")
     }
 
-    /// A POST with the JSON body and the headers both functions expect.
-    func request(function name: String, body: Data, timeout: TimeInterval) -> URLRequest {
+    /// A POST with the JSON body and the headers both functions expect. Every
+    /// edge request is built here.
+    ///
+    /// The key goes on `apikey` only, never as `Authorization: Bearer`: there
+    /// are no user accounts, so there is no user token, and the gateway may
+    /// refuse a key sent as a bearer token (supabase/README.md, "Contract").
+    /// Of `attestHeaders`, only the two App Attest names are set, so nothing
+    /// passed in can replace the key or add another header.
+    func request(
+        function name: String,
+        body: Data,
+        timeout: TimeInterval,
+        attestHeaders: [String: String] = [:]
+    ) -> URLRequest {
         var request = URLRequest(url: functionURL(name), timeoutInterval: timeout)
         request.httpMethod = "POST"
         request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        for name in [AttestHeaders.keyID, AttestHeaders.assertion] {
+            if let value = attestHeaders[name] { request.setValue(value, forHTTPHeaderField: name) }
+        }
         return request
     }
 
@@ -55,7 +69,34 @@ public struct EdgeConfig: Sendable, Hashable {
 
 /// The edge functions' error body: `{ "error": "<code>" }`.
 struct EdgeErrorBody: Decodable {
-    let error: String
+    let error: EdgeError
+}
+
+/// The only error codes the edge functions return, each with its one status.
+/// `ContractTests` holds them to supabase/contract.json, as the server's
+/// `contract_test.ts` holds `ERROR_STATUS`.
+enum EdgeError: String, CaseIterable, Sendable, Decodable {
+    case badRequest = "bad_request"
+    case attestFailed = "attest_failed"
+    case rateLimited = "rate_limited"
+    case upstream
+    case notConfigured = "not_configured"
+
+    var status: Int {
+        switch self {
+        case .badRequest: 400
+        case .attestFailed: 401
+        case .rateLimited: 429
+        case .upstream: 502
+        case .notConfigured: 503
+        }
+    }
+
+    /// The code an answer's body names, if it is an error body. The gateway's
+    /// own refusals have another shape, so they give nil.
+    static func code(in data: Data) -> EdgeError? {
+        (try? JSONDecoder().decode(EdgeErrorBody.self, from: data))?.error
+    }
 }
 
 /// The app's version as both edge functions accept it: "1.2.3 (45)".

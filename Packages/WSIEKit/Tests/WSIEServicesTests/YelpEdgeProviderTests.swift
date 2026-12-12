@@ -19,7 +19,7 @@ struct YelpEdgeProviderTests {
 
     // MARK: - Request
 
-    @Test func theRequestIsAPostWithTheAnonKeyInBothHeaders() async throws {
+    @Test func theRequestIsAPostWithTheAnonKeyOnApikeyOnly() async throws {
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
         _ = try await provider(transport).search(query())
 
@@ -27,8 +27,9 @@ struct YelpEdgeProviderTests {
         #expect(request.url?.absoluteString == "https://example.supabase.co/functions/v1/wsie_nearby")
         #expect(request.httpMethod == "POST")
         #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
-        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer test-anon-key")
         #expect(request.value(forHTTPHeaderField: "apikey") == "test-anon-key")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(TestValues.headersCarryingTheKey(request) == ["apikey"])
         #expect(request.value(forHTTPHeaderField: "x-wsie-key-id") == nil)
         #expect(request.value(forHTTPHeaderField: "x-wsie-assertion") == nil)
     }
@@ -50,36 +51,20 @@ struct YelpEdgeProviderTests {
         #expect(body["limit"] as? Int == 10)
     }
 
-    @Test func refinementsAndTheQualifierUseTheContractsNames() async throws {
+    @Test func refinementsAndTheQualifiersUseTheContractsNames() async throws {
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
         let search = DishSearch(term: "pho halal", alt: [], fallback: "vietnamese", qualifiers: ["halal"])
         let filters = PlaceFilters.default.refined(.closer).refined(.cheaper).refined(.openNow)
         _ = try await provider(transport).search(query(search, filters: filters))
 
         let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
-        // The server puts the qualifier in front itself; terms go bare.
+        // The server puts the qualifiers in front itself; terms go bare.
         #expect(body["terms"] as? [String] == ["pho", "vietnamese"])
-        #expect(body["qualifier"] as? String == "halal")
+        #expect(body["qualifiers"] as? [String] == ["halal"])
         #expect(body["sort"] as? String == "distance")
         #expect(body["radiusM"] as? Int == 1_500)
         #expect(body["priceMax"] as? Int == 2)
         #expect(body["openNow"] as? Bool == true)
-    }
-
-    @Test func everyFieldSentIsOneTheContractKnows() async throws {
-        // The function refuses unknown fields, so this list is closed.
-        let known: Set<String> = ["installId", "lat", "lng", "terms", "qualifier", "radiusM", "priceMax", "openNow", "sort", "limit"]
-        let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
-        // Two diet words, so a list field would show up here if it were sent.
-        let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["halal", "kosher"])
-        let filters = PlaceFilters(radiusMeters: 99_999, sort: .distance, priceMax: 9, openNow: true, limit: 99)
-        _ = try await provider(transport).search(query(search, filters: filters))
-
-        let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
-        #expect(Set(body.keys).isSubset(of: known))
-        #expect(body["radiusM"] as? Int == 40_000)
-        #expect(body["priceMax"] as? Int == 4)
-        #expect(body["limit"] as? Int == 20)
     }
 
     @Test func aQualifierTheContractLacksIsNotSentAndIsReported() async throws {
@@ -87,43 +72,18 @@ struct YelpEdgeProviderTests {
         let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["pescatarian"])
         let result = try await provider(transport).search(query(search))
         let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
-        #expect(body["qualifier"] == nil)
+        // The function refuses an empty list, so no list goes at all.
+        #expect(body["qualifiers"] == nil)
         #expect(result.unappliedQualifiers == ["pescatarian"])
     }
 
-    @Test func twoDietWordsSendTheFirstInPresetOrderAndReportTheRest() async throws {
+    @Test func everyEdgeWordIsSentInPresetOrderAndOnlyTheRestAreReported() async throws {
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
-        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "kosher"])
+        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "pescatarian", "kosher"])
         let result = try await provider(transport).search(query(search))
         let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
-        #expect(body["qualifier"] as? String == "halal")
-        #expect(body["qualifiers"] == nil)
-        #expect(result.unappliedQualifiers == ["kosher"])
-    }
-
-    @Test func oneDietWordIsAppliedInFull() async throws {
-        let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
-        let search = DishSearch(term: "pho", fallback: "vietnamese", qualifiers: ["halal"])
-        let result = try await provider(transport).search(query(search))
-        #expect(result.unappliedQualifiers.isEmpty)
-    }
-
-    @Test func theListEncodingSendsEveryEdgeWordInOrder() throws {
-        // What the provider sends once `wsie_nearby` takes a list.
-        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "pescatarian", "kosher"])
-        let request = NearbyRequestBody(query: query(search), installID: TestValues.installID, encoding: .list)
-        let body = try TestValues.jsonObject(YelpEdgeProvider.encode(request))
         #expect(body["qualifiers"] as? [String] == ["halal", "kosher"])
-        #expect(body["qualifier"] == nil)
-        #expect(request.sentQualifiers == ["halal", "kosher"])
-    }
-
-    @Test func theSingleEncodingSendsOneWord() throws {
-        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "kosher"])
-        let request = NearbyRequestBody(query: query(search), installID: TestValues.installID, encoding: .single)
-        #expect(request.qualifier == "halal")
-        #expect(request.qualifiers == nil)
-        #expect(request.sentQualifiers == ["halal"])
+        #expect(result.unappliedQualifiers == ["pescatarian"])
     }
 
     @Test func anEmptyLadderSendsNothing() async throws {
@@ -159,6 +119,33 @@ struct YelpEdgeProviderTests {
         #expect(transport.callCount == 2)
         #expect(transport.requests.last?.value(forHTTPHeaderField: "x-wsie-key-id") == nil)
         #expect(transport.requests.first?.httpBody == transport.requests.last?.httpBody)
+        for request in transport.requests {
+            #expect(TestValues.headersCarryingTheKey(request) == ["apikey"])
+        }
+    }
+
+    @Test func anAttestorCannotReplaceTheKeyOrAddAHeader() async throws {
+        let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
+        let rogue = Self.signed.merging(["apikey": "other", "Authorization": "Bearer other", "X-Extra": "1"]) { $1 }
+        _ = try await provider(transport, attestor: StubAttestor(headers: rogue)).search(query())
+
+        let request = try #require(transport.requests.first)
+        #expect(request.value(forHTTPHeaderField: "apikey") == "test-anon-key")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(request.value(forHTTPHeaderField: "X-Extra") == nil)
+        #expect(request.value(forHTTPHeaderField: "x-wsie-key-id") == "key-1")
+    }
+
+    @Test func aGatewayRefusalOfASignedSearchLeavesTheKeyAlone() async throws {
+        // The gateway refused the anon key before the function ran, so the
+        // attest key was never looked at.
+        let transport = StubTransport(always: TestValues.gatewayRefusal)
+        let attestor = StubAttestor(headers: Self.signed)
+        await #expect(throws: ProviderFailure.notConfigured) {
+            try await provider(transport, attestor: attestor).search(query())
+        }
+        #expect(attestor.invalidations == 0)
+        #expect(transport.callCount == 1)
     }
 
     @Test func aRefusalWithoutAttestationIsNotRetried() async throws {
@@ -170,7 +157,7 @@ struct YelpEdgeProviderTests {
     }
 
     private static let signed = ["x-wsie-key-id": "key-1", "x-wsie-assertion": "c2lnbmF0dXJl"]
-    private static let attestFailed = StubTransport.status(401, json: #"{"error":"attest_failed"}"#)
+    private static let attestFailed = TestValues.attestFailed
 
     @Test func onceTheServerShowsEnforceARefusedKeyIsNotRetriedWithout() async throws {
         let transport = StubTransport(always: Self.attestFailed)
@@ -187,12 +174,11 @@ struct YelpEdgeProviderTests {
     }
 
     @Test func aGatewayRefusalIsNotTakenForEnforce() async throws {
-        let gateway = StubTransport.status(401, json: #"{"code":401,"message":"Invalid JWT"}"#)
-        let transport = StubTransport([Self.attestFailed, gateway], fallback: Self.attestFailed)
+        let transport = StubTransport([Self.attestFailed, TestValues.gatewayRefusal], fallback: Self.attestFailed)
         let attestor = StubAttestor(headers: Self.signed, keepsHeadersAfterInvalidate: true)
         let yelp = provider(transport, attestor: attestor)
 
-        await #expect(throws: ProviderFailure.attestRejected) { try await yelp.search(query()) }
+        await #expect(throws: ProviderFailure.notConfigured) { try await yelp.search(query()) }
         await #expect(throws: ProviderFailure.attestRejected) { try await yelp.search(query()) }
         #expect(transport.callCount == 4, "the second search still retries without headers")
     }
@@ -248,7 +234,8 @@ struct YelpEdgeProviderTests {
 
     static let failures: [(StubTransport.Responder, ProviderFailure)] = [
         (StubTransport.status(400, json: #"{"error":"bad_request"}"#), .badRequest),
-        (StubTransport.status(401, json: #"{"error":"attest_failed"}"#), .attestRejected),
+        (TestValues.attestFailed, .attestRejected),
+        (TestValues.gatewayRefusal, .notConfigured),
         (StubTransport.status(404), .notConfigured),
         (StubTransport.status(429, json: #"{"error":"rate_limited"}"#), .rateLimited),
         (StubTransport.status(500), .server(status: 500)),

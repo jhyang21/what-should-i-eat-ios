@@ -21,7 +21,7 @@ public enum TelemetryEventType: String, Sendable, Hashable, CaseIterable, Encoda
 }
 
 /// How the dish was picked.
-public enum TelemetryMode: String, Sendable, Hashable, Encodable {
+public enum TelemetryMode: String, Sendable, Hashable, CaseIterable, Encodable {
     case guided
     case instant
 }

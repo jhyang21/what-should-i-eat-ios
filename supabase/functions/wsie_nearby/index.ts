@@ -68,11 +68,13 @@ const MAX_BODY_BYTES = 24 * 1024;
 
 const YELP_TIMEOUT_MS = 8_000;
 /** A rung with at least this many places ends the ladder. */
-const MIN_PLACES = 3;
+export const MIN_PLACES = 3;
 const DEFAULT_LIMIT = 10;
-const MAX_LIMIT = 20;
-const MAX_RADIUS_M = 40_000;
-const MAX_TERMS = 4;
+export const MAX_LIMIT = 20;
+export const MAX_RADIUS_M = 40_000;
+export const MAX_TERMS = 4;
+/** `priceMax` runs 1 ($) to this ($$$$). */
+export const MAX_PRICE = 4;
 
 // Request limits, per minute. They bound how often one caller can invoke the
 // function at all, including searches the Yelp shares below refuse. The day
@@ -132,20 +134,19 @@ function yelpCallRules(cap: number, window: string): RateRule[] {
   ];
 }
 
-const QUALIFIERS = ['halal', 'kosher', 'vegan', 'vegetarian', 'gluten-free'] as const;
+export const QUALIFIERS = ['halal', 'kosher', 'vegan', 'vegetarian', 'gluten-free'] as const;
 type Qualifier = typeof QUALIFIERS[number];
 const isQualifier = (value: unknown): value is Qualifier => (QUALIFIERS as readonly unknown[]).includes(value);
 
 /** Letters (any script, with accents), digits, spaces and light punctuation,
  * up to 60 characters. Enough for "pho", "crème brûlée", "mac & cheese". */
-const TERM_PATTERN = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '&.,\-]{0,59}$/u;
+export const TERM_PATTERN = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '&.,\-]{0,59}$/u;
 
-const NEARBY_FIELDS = [
+export const NEARBY_FIELDS = [
   'installId',
   'lat',
   'lng',
   'terms',
-  'qualifier',
   'qualifiers',
   'radiusM',
   'priceMax',
@@ -189,7 +190,7 @@ interface NearbyResponse {
 function parseNearby(body: JsonObject): NearbyRequest {
   onlyKeys(body, NEARBY_FIELDS, 'request');
   const bad = (detail: string) => new WsieError('bad_request', detail);
-  const { installId, lat, lng, terms, qualifier, qualifiers, radiusM, priceMax, openNow, sort, limit } = body;
+  const { installId, lat, lng, terms, qualifiers, radiusM, priceMax, openNow, sort, limit } = body;
 
   if (!isUuid(installId)) throw bad('installId');
   if (!isNumberIn(lat, -90, 90)) throw bad('lat');
@@ -203,18 +204,13 @@ function parseNearby(body: JsonObject): NearbyRequest {
     return trimmed;
   });
 
-  // `qualifiers` carries every diet word; `qualifier` is the older one-word
-  // form. Owner: the edge-function owner. Removal condition: drop
-  // `qualifier` once every build in use sends `qualifiers`.
-  if (qualifier !== undefined && qualifiers !== undefined) throw bad('qualifier');
-  if (qualifier !== undefined && !isQualifier(qualifier)) throw bad('qualifier');
   if (
     qualifiers !== undefined &&
     (!Array.isArray(qualifiers) || qualifiers.length < 1 || !qualifiers.every(isQualifier) ||
       new Set(qualifiers).size !== qualifiers.length)
   ) throw bad('qualifiers');
   if (radiusM !== undefined && !(isNumberIn(radiusM, 1, MAX_RADIUS_M))) throw bad('radiusM');
-  if (priceMax !== undefined && !isInt(priceMax, 1, 4)) throw bad('priceMax');
+  if (priceMax !== undefined && !isInt(priceMax, 1, MAX_PRICE)) throw bad('priceMax');
   if (openNow !== undefined && typeof openNow !== 'boolean') throw bad('openNow');
   if (sort !== undefined && !(SORTS as readonly unknown[]).includes(sort)) throw bad('sort');
   if (limit !== undefined && !isInt(limit, 1, MAX_LIMIT)) throw bad('limit');
@@ -222,7 +218,7 @@ function parseNearby(body: JsonObject): NearbyRequest {
   return {
     installId,
     terms: cleanTerms,
-    qualifiers: (qualifiers as Qualifier[] | undefined) ?? (qualifier === undefined ? [] : [qualifier as Qualifier]),
+    qualifiers: (qualifiers as Qualifier[] | undefined) ?? [],
     filters: {
       lat,
       lng,

@@ -294,8 +294,8 @@ const MAX_ASSERTION_CHARS = 4_000;
 export const ATTESTS_PER_HOUR = 5;
 const MAX_ATTESTATION_SKEW_SECONDS = 300;
 
-const KEY_ID_HEADER = 'x-wsie-key-id';
-const ASSERTION_HEADER = 'x-wsie-assertion';
+export const KEY_ID_HEADER = 'x-wsie-key-id';
+export const ASSERTION_HEADER = 'x-wsie-assertion';
 
 /** Apple gives key IDs in standard base64, but a client may URL-encode one,
  * and both spellings decode to the same key. Every key ID is stored and
@@ -385,7 +385,7 @@ export async function checkAssertion(
   }
 }
 
-const ATTEST_FIELDS = ['op', 'installId', 'keyId', 'attestation', 'timestamp'] as const;
+export const ATTEST_FIELDS = ['op', 'installId', 'keyId', 'attestation', 'timestamp'] as const;
 
 export interface Registration {
   installId: string;

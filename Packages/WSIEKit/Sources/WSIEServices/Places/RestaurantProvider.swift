@@ -73,7 +73,8 @@ public enum ProviderFailure: Error, Sendable, Hashable {
     case server(status: Int)
     /// A body that is not the documented shape.
     case malformed
-    /// No Supabase URL or anon key in this build, or the server says
+    /// No Supabase URL or anon key in this build, the gateway refused the
+    /// key (a 401 that is not `attest_failed`), or the server says
     /// `not_configured` (no Yelp key).
     case notConfigured
     /// 401 `attest_failed`, even after retrying without attestation.

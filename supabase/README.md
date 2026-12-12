@@ -41,6 +41,11 @@ HMAC-SHA256 of it under `WSIE_IP_HASH_KEY`.
 
 Both functions fail closed: if the rate limiter cannot answer, the request is `upstream`, never served unlimited.
 
+`supabase/contract.json` is the contract in data: the error codes and statuses, each request's fields, the diet words,
+the sorts, the event types, modes and sources, and every numeric limit the app must stay inside.
+`functions/_shared_wsie/contract_test.ts` fails if a function's constants differ from it, and the app's
+`ContractTests.swift` fails if the client's do. Change it, both sides and this page in one PR.
+
 ### Errors
 
 One shape for every failure: `{ "error": "<code>" }`. The server's log line for the request also names the check that
@@ -75,10 +80,6 @@ is a `bad_request` like any other method but POST.
 A term is 1–60 characters: letters, digits, spaces and `' & . , -`. The function tries each term in order (with the
 qualifiers in front, in the order sent) and stops at the first that returns at least `min(3, limit)` places. If none
 does, it returns the rung with the most places. Every rung empty is a normal 200 with `places: []`.
-
-The older one-word form, `"qualifier": "halal"`, still works; sending both is a `bad_request`. Owner: the edge-function
-owner. Removal condition: drop `qualifier` once every build in use sends `qualifiers` (the client switch is
-`YelpEdgeProvider.qualifierEncoding`).
 
 Each Yelp call (not each request) is paid for three times, all or nothing: from the caller's IP share of the UTC day,
 from its install share, and from the global daily budget `WSIE_YELP_DAILY_CAP` (default 150; the Yelp trial allows 5,000
@@ -344,6 +345,11 @@ the SQL together.
      the owner decides whether to ship.
 5. The live smoke run in `functions/wsie_nearby/smoke/`. Its first step calls each function with the key on `apikey`
    only and stops with an error if the gateway refuses it; see "Contract" for the fallback.
+
+   No build with search goes to testers before this gateway check passes. If the gateway refuses the key on `apikey`,
+   every search falls back to Apple Maps and no telemetry is sent, and the app cannot fix that: it reads the gateway's
+   401 as "no key in this build" (`ProviderFailure.notConfigured`; telemetry keeps its queue). It leaves the App Attest
+   key alone and starts no back-off, because only a 401 with the body `{"error":"attest_failed"}` is about the key.
 
 ## Not proven
 

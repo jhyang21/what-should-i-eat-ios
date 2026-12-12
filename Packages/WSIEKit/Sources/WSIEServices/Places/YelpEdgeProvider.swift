@@ -14,11 +14,6 @@ public struct YelpEdgeProvider: RestaurantProvider {
     static let functionName = "wsie_nearby"
     /// The server gives the whole ladder 8 s; this leaves room for the trip.
     static let timeout: TimeInterval = 12
-    /// How many diet words one request carries. `wsie_nearby` takes one
-    /// (`qualifier`) today. Owner: the edge-function owner. When the function
-    /// takes `qualifiers: [String]`, change this line to `.list`; nothing
-    /// else on the client changes.
-    static let qualifierEncoding = QualifierEncoding.single
 
     private let config: EdgeConfig?
     private let installID: InstallID
@@ -57,7 +52,10 @@ public struct YelpEdgeProvider: RestaurantProvider {
         return try await Self.gate.run {
             var headers = await attestor.assertionHeaders(for: body, installID: installID)
             var (data, response) = try await post(body, headers: headers, config: config)
-            if response.statusCode == 401 && !headers.isEmpty {
+            // Only the function's own `attest_failed` is about the attest
+            // key. A gateway 401 (the anon key refused) leaves the attest key
+            // alone; a fresh one would meet the same refusal.
+            if !headers.isEmpty && Self.isAttestRefusal(data: data, response: response) {
                 await attestor.invalidate()
                 // Under grace, a key the server no longer knows should not
                 // cost the person Yelp results: ask once more without one.
@@ -97,10 +95,7 @@ public struct YelpEdgeProvider: RestaurantProvider {
         headers: [String: String],
         config: EdgeConfig
     ) async throws -> (Data, HTTPURLResponse) {
-        var request = config.request(function: Self.functionName, body: body, timeout: Self.timeout)
-        for (name, value) in headers.sorted(by: { $0.key < $1.key }) {
-            request.setValue(value, forHTTPHeaderField: name)
-        }
+        let request = config.request(function: Self.functionName, body: body, timeout: Self.timeout, attestHeaders: headers)
         do {
             return try await transport.send(request)
         } catch {
@@ -119,16 +114,18 @@ public struct YelpEdgeProvider: RestaurantProvider {
         switch response.statusCode {
         case 200:
             return try decode(data, ladder: ladder, unappliedQualifiers: unappliedQualifiers)
-        case 400:
+        case EdgeError.badRequest.status:
             throw ProviderFailure.badRequest
-        case 401:
+        case EdgeError.attestFailed.status where EdgeError.code(in: data) == .attestFailed:
             throw ProviderFailure.attestRejected
-        case 404:
-            // The function is not deployed: as good as no key.
+        case EdgeError.attestFailed.status, 404:
+            // The gateway refused the anon key (a 401 without
+            // `attest_failed`), or the function is not deployed: as good as
+            // no key.
             throw ProviderFailure.notConfigured
-        case 429:
+        case EdgeError.rateLimited.status:
             throw ProviderFailure.rateLimited
-        case 503 where (try? JSONDecoder().decode(EdgeErrorBody.self, from: data))?.error == "not_configured":
+        case EdgeError.notConfigured.status where EdgeError.code(in: data) == .notConfigured:
             throw ProviderFailure.notConfigured
         case 500...599:
             throw ProviderFailure.server(status: response.statusCode)
@@ -140,8 +137,7 @@ public struct YelpEdgeProvider: RestaurantProvider {
     /// A 401 `attest_failed`, not the gateway refusing the anon key (also
     /// 401, with another body).
     static func isAttestRefusal(data: Data, response: HTTPURLResponse) -> Bool {
-        response.statusCode == 401
-            && (try? JSONDecoder().decode(EdgeErrorBody.self, from: data))?.error == "attest_failed"
+        response.statusCode == EdgeError.attestFailed.status && EdgeError.code(in: data) == .attestFailed
     }
 
     static func decode(_ data: Data, ladder: [String], unappliedQualifiers: [String]) throws -> ProviderResult {
@@ -181,14 +177,6 @@ final class AttestEnforcementMemory: Sendable {
     }
 }
 
-/// How `NearbyRequestBody` carries the search's edge qualifiers.
-enum QualifierEncoding: Sendable {
-    /// The first one, in preset order, as `qualifier`; the rest go unsent.
-    case single
-    /// All of them, in preset order, as `qualifiers`.
-    case list
-}
-
 // MARK: - Wire types (supabase/functions/wsie_nearby, README "Contract")
 
 /// The search request. Optional fields left nil are left out of the JSON;
@@ -198,7 +186,8 @@ struct NearbyRequestBody: Encodable, Equatable {
     let lat: Double
     let lng: Double
     let terms: [String]
-    let qualifier: String?
+    /// Every diet word the function takes, in preset order. Nil when there
+    /// is none: the function refuses an empty list.
     let qualifiers: [String]?
     let radiusM: Int?
     let priceMax: Int?
@@ -207,13 +196,9 @@ struct NearbyRequestBody: Encodable, Equatable {
     let limit: Int?
 
     /// The diet words this request carries, in preset order.
-    var sentQualifiers: [String] { qualifiers ?? qualifier.map { [$0] } ?? [] }
+    var sentQualifiers: [String] { qualifiers ?? [] }
 
-    init(
-        query: ProviderQuery,
-        installID: InstallID,
-        encoding: QualifierEncoding = YelpEdgeProvider.qualifierEncoding
-    ) {
+    init(query: ProviderQuery, installID: InstallID) {
         // About 11 m: no more precise than a restaurant search needs.
         let origin = query.origin.rounded(toPlaces: 4)
         let filters = query.filters
@@ -222,14 +207,7 @@ struct NearbyRequestBody: Encodable, Equatable {
         lng = origin.longitude
         terms = query.search.ladder
         let edge = query.search.edgeQualifiers
-        switch encoding {
-        case .single:
-            qualifier = edge.first
-            qualifiers = nil
-        case .list:
-            qualifier = nil
-            qualifiers = edge.isEmpty ? nil : edge
-        }
+        qualifiers = edge.isEmpty ? nil : edge
         radiusM = filters.radiusMeters
         priceMax = filters.priceMax
         openNow = filters.openNow ? true : nil

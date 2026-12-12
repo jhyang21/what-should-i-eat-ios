@@ -43,14 +43,13 @@ public struct DishSearch: Sendable, Hashable {
     }
 
     /// The words `wsie_nearby` accepts (`SearchTermRules.edgeQualifiers`), in
-    /// preset order. How many of them one request carries is
-    /// `YelpEdgeProvider.qualifierEncoding`.
+    /// preset order. A Yelp request carries all of them.
     public var edgeQualifiers: [String] {
         qualifiers.filter { SearchTermRules.edgeQualifiers.contains($0) }
     }
 
     /// The ladder as Apple search strings: every qualifier in front of each
-    /// term, the way `wsie_nearby` puts its one qualifier in front.
+    /// term, the way `wsie_nearby` puts its qualifiers in front.
     public var appleQueries: [String] {
         guard !qualifiers.isEmpty else { return ladder }
         let prefix = qualifiers.joined(separator: " ")
@@ -83,7 +82,7 @@ public enum SearchTermRules {
     /// Apple provider walks its ladder by the same rule.
     public static let enoughPlacesPerRung = 3
 
-    /// The `qualifier` values `wsie_nearby` accepts (`QUALIFIERS` in its
+    /// The `qualifiers` values `wsie_nearby` accepts (`QUALIFIERS` in its
     /// `index.ts`).
     public static let edgeQualifiers: Set<String> = ["halal", "kosher", "vegan", "vegetarian", "gluten-free"]
 

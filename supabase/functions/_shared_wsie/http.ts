@@ -18,7 +18,7 @@
  */
 export type ErrorCode = 'bad_request' | 'rate_limited' | 'attest_failed' | 'upstream' | 'not_configured';
 
-const ERROR_STATUS: Record<ErrorCode, number> = {
+export const ERROR_STATUS: Record<ErrorCode, number> = {
   bad_request: 400,
   attest_failed: 401,
   rate_limited: 429,
