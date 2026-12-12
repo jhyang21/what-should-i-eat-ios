@@ -139,16 +139,23 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     #expect(failed(audit.judge(trait, state: "gallery-places")))
 }
 
+/// The memberwise initializers: `CGRect(x:y:width:height:)` is a CoreGraphics
+/// addition this Foundation-only target does not see on Apple platforms (CI
+/// run 48902027779).
+private func rect(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> CGRect {
+    CGRect(origin: CGPoint(x: x, y: y), size: CGSize(width: width, height: height))
+}
+
 @Test func cutMeansPartlyOutsideAWindowTheElementFits() {
-    let window = CGRect(x: 0, y: 0, width: 390, height: 844)
-    #expect(!AuditFinding.isCut(CGRect(x: 24, y: 0, width: 342, height: 100), window: window))
-    #expect(!AuditFinding.isCut(CGRect(x: 24, y: 744, width: 342, height: 100), window: window))
-    #expect(AuditFinding.isCut(CGRect(x: 24, y: -78, width: 342, height: 100), window: window))
-    #expect(AuditFinding.isCut(CGRect(x: 24, y: 777, width: 342, height: 128), window: window))
-    #expect(AuditFinding.isCut(CGRect(x: -1, y: 10, width: 342, height: 100), window: window))
-    #expect(AuditFinding.isCut(CGRect(x: 49, y: 10, width: 342, height: 100), window: window))
+    let window = rect(0, 0, 390, 844)
+    #expect(!AuditFinding.isCut(rect(24, 0, 342, 100), window: window))
+    #expect(!AuditFinding.isCut(rect(24, 744, 342, 100), window: window))
+    #expect(AuditFinding.isCut(rect(24, -78, 342, 100), window: window))
+    #expect(AuditFinding.isCut(rect(24, 777, 342, 128), window: window))
+    #expect(AuditFinding.isCut(rect(-1, 10, 342, 100), window: window))
+    #expect(AuditFinding.isCut(rect(49, 10, 342, 100), window: window))
     // Taller than the window: never whole on any screen, so judged.
-    #expect(!AuditFinding.isCut(CGRect(x: 24, y: -10, width: 342, height: 900), window: window))
+    #expect(!AuditFinding.isCut(rect(24, -10, 342, 900), window: window))
 }
 
 @Test func baselineIsKeyedByStateTypeAndConfig() {

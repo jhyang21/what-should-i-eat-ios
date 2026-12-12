@@ -279,7 +279,9 @@ and the tour changes below that no run has compiled yet.
 15. `Sources/TourAudit/AuditLedger.swift` — `AuditFinding.isCut` reads
     the `CGRect` fields `origin` and `size` only, since this
     Foundation-only target does not see the CoreGraphics members (`width`,
-    `minX`) on Apple platforms (CI run 48901655245 failed on them).
+    `minX`) on Apple platforms (CI run 48901655245 failed on them). Its tests build frames with
+    the imported memberwise `CGRect(origin:size:)`, `CGPoint(x:y:)` and
+    `CGSize(width:height:)` for the same reason (CI run 48902027779).
     `UITests/ScreenshotTour.swift` — `app.windows.firstMatch.frame` gives
     the window the frames are measured in.
 
