@@ -1,7 +1,7 @@
 {
   "version": 2,
   "derivedFrom": {
-    "spec": "docs/engine-spec.md: 'Diet and allergen model' and 'catalogue-lint' as on origin/main 098c5b1 (catalogue final), and 'Custom free-text entries' and 'Notices and disclosures' as edited on this branch with the coordinator's decisions; plus docs/PLAN.md",
+    "spec": "docs/engine-spec.md: 'Diet and allergen model', 'Ask without' and 'catalogue-lint' as on origin/main 098c5b1 (catalogue final), and 'Custom free-text entries' and 'Notices and disclosures' as edited on this branch with the coordinator's decisions; plus docs/PLAN.md",
     "vocabulary": "Packages/WSIEKit/Catalogue/enums.json and synonyms.json (terms, wrappers and separators) on origin/main 098c5b1",
     "ingredientsFixture": "ingredientsFixture below: name, classes, mayContain and base of every ingredient the rows use, copied from Packages/WSIEKit/Catalogue/ingredients.json at 098c5b1; the validator fails on any other difference (deliberateDifferences.ingredients)",
     "lint": "Packages/WSIEKit/Catalogue/tools/dish_check.py --lint-dish at 098c5b1, run as a black box from its README (Catalogue/README.md, 'Linting one dish'); its source was not read, except two lines shown by accident in a repository-wide search result (a docstring and the line that drops Mn in its entry fold) and, in the merge of 098c5b1, its usage text, its lint_dish entry point and its crossContactChecked messages; none shaped an expected result",
@@ -33,8 +33,7 @@
   },
   "textsFromVocabulary": {
     "crossContact.class": "enums.json allergenClasses[].sentenceLabel fills {class} in crossContact",
-    "customDisclosure": "enums.json top-level customDisclosure",
-    "classImplies": "enums.json top-level classImplies: direct edges from a class to its parents; records and dish fields carry each parent (lint implied-class)"
+    "customDisclosure": "enums.json top-level customDisclosure"
   },
   "specSections": {
     "S-ORDER": "engine-spec Diet and allergen model: removable = an id in an adaptable entry's remove list, from ingredients or sometimes; the first status that applies: contains (a listed ingredient not removable carries the class) → mayContain (the dish's own, its cuisines' cuisineMayContain unless its course is drink, a listed ingredient's mayContain when not removable, a sometimes ingredient's classes and mayContain) → adaptable (a removable listed ingredient's classes or mayContain) → crossContact (the dish's own) → absent (approved only) → unknown",
@@ -1523,6 +1522,9 @@
     {"id": "LT26", "area": "lint", "spec": ["S-LINT"], "about": "crossContactChecked names an equipment rule that does not exist",
      "dish": {"ingredients": ["white_rice", "cucumber"], "crossContactChecked": {"not_a_rule": []}},
      "expect": {"lint": "error", "rules": ["cross-contact-checked"]}},
+    {"id": "LT29", "area": "lint", "spec": ["S-LINT"], "about": "C2: lint reads a draft dish's classes as if approved: crossContact may not name fish that fish_sauce brings",
+     "dish": {"ingredients": ["chicken", "fish_sauce"], "crossContact": ["fish"], "review": {"status": "draft"}},
+     "expect": {"lint": "error", "rules": ["cross-contact"]}},
 
     {"id": "LD01", "area": "load", "spec": ["S-LOAD"], "about": "A09: an ingredient id missing from the vocabulary is a load error, never a filter case",
      "dish": {"ingredients": ["white_rice", "not_a_real_ingredient"]}, "unknownIdOnPurpose": ["not_a_real_ingredient"],
@@ -1843,7 +1845,8 @@
     {"id": "C1", "status": "superseded", "topic": "How lint tests that an adaptable entry matters (A17)",
      "decision": "Superseded 2026-12-11 by docs/engine-spec.md 'Ask without' (catalogue merge): the checker's adaptable rules own the test."},
     {"id": "C2", "status": "decided", "topic": "Lint on a draft dish",
-     "decision": "Lint items 3 and 11 read a draft's classes as if approved, so authoring checks work before review. Accepted by the coordinator."},
+     "decision": "Lint items 3 and 11 read a draft's classes as if approved, so authoring checks work before review. Accepted by the coordinator.",
+     "rows": ["LT29"]},
     {"id": "C3", "status": "superseded", "topic": "Which adaptable notes show",
      "decision": "Superseded 2026-12-11 by docs/engine-spec.md 'Ask without' (catalogue merge): there are no adaptable notes.",
      "rows": ["NT16"]},
@@ -1852,8 +1855,8 @@
      "rows": ["BD01", "BD02", "BD03", "BD04", "KP33"]},
     {"id": "A27", "status": "superseded", "topic": "A removable ingredient's class that the dish's crossContact also names",
      "decision": "Superseded 2026-12-11 by docs/engine-spec.md 'Ask without' (catalogue merge): no re-judging after removal; the status stays adaptable and never passes."},
-    {"id": "A28", "status": "superseded", "topic": "Ingredients some kitchens add (sometimes)",
-     "decision": "Superseded 2026-12-11 by docs/engine-spec.md 'Ask without' (catalogue merge): a sometimes id gives mayContain, never contains, and an adaptable entry may remove it.",
+    {"id": "A28", "status": "decided", "topic": "Ingredients some kitchens add (sometimes)",
+     "decision": "Main's rule (docs/engine-spec.md 'Ask without', 2026-12-11): a sometimes id gives mayContain, never contains, and an adaptable entry may remove it.",
      "rows": ["SS01", "SS02", "SS03", "SS04", "SS05", "SS06", "PR01", "LT23", "LT24", "LT25"]},
     {"id": "A29", "status": "decided", "topic": "Folding and peeling custom entries",
      "decision": "Case-fold (so ß matches ss), NFKD, drop combining marks (Mn) and, by coordinator ruling, format characters (Cf, such as U+200B and U+FEFF) anywhere in the text, trim White_Space and punctuation (category P) at both ends, testing each Unicode scalar alone, collapse inner whitespace (A37). By a later ruling, format characters leave a custom entry before any step, so one inside a separator does not stop the cut and no notice quotes one. Look up before peeling; then peel wrapper words one at a time with a lookup after each (A34). A miss searches the name, the aliases and every listed (kept or removable) and sometimes ingredient name. The White_Space in the trim and the collapse is the Unicode property only (CU70). Counts and matches are in Unicode scalars, not user-perceived characters.",

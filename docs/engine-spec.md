@@ -78,7 +78,7 @@ Restrictions are data (`enums.json` → `restrictions`), 12 presets. The engine 
 
 | Field | Meaning |
 |---|---|
-| `excludes[]` | classes; the dish passes only when each is **absent** (or as allowed above) |
+| `excludes[]` | classes; the dish passes only when each is **absent**, or **crossContact** for a restriction without `allergy: true` |
 | `excludesTogether[][]` | class pairs; the dish fails when both classes of a pair are anything but **absent** (kosher: meat+dairy, poultry+dairy, meat+fish, poultry+fish) |
 | `allergy` | true → the dish is never *adaptable* for it |
 | `adaptableAllowed` | true (vegetarian, vegan) → a dish that fails may be *adaptable* ("Ask without"); false for every other preset |

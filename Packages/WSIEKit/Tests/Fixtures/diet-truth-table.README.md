@@ -3,8 +3,9 @@
 `diet-truth-table.json` lists expected results for the diet and allergen
 hard filter and the diet rules of catalogue-lint. The rows were written by
 hand from `docs/engine-spec.md` ("Diet and allergen model", "Ask without",
-"Custom free-text entries" and "catalogue-lint") and from the catalogue vocabulary (`enums.json`,
-`synonyms.json`, and `ingredients.json` through a copy; see "Fixtures"). The
+"Custom free-text entries", "Notices and disclosures" and "catalogue-lint")
+and from the catalogue vocabulary (`enums.json`, `synonyms.json`, and
+`ingredients.json` through a copy; see "Fixtures"). The
 author read no implementation, oracle or unit test, and ran the catalogue
 checker only as a black box from its README. A filter, its oracle and its
 tests can share one misreading of the spec; this table is meant to catch that.
@@ -41,8 +42,8 @@ step 3 cuts it into parts, and each part also peels the separator words
 act join back into one part ("PB&J, durian" gives "PB&J" and "durian").
 Each result acts under the entry's own label, and a missing result gives a
 `customMiss` notice that quotes it; a text that two results share, scalar for
-scalar, gets one notice. Step 0 removes format characters (U+200B and the like) before any
-other step.
+scalar, gets one notice. Step 0 removes format characters (U+200B and the
+like) before any other step.
 
 Rows with an `entry` and no dish (ids `EC`) test `Engine.checkEntry`, which the
 restrictions screen calls when the user enters an entry (custom entries
@@ -62,8 +63,10 @@ A dish's `review` is `{status}`: the engine reads only `review.status`
 
 Row ids are stable: a cut row leaves a gap, and no id is reused. Rows hold
 only characters that Unicode 15.0 assigns, so the fold gives the same result
-on every runtime from 15.0 on; the validator prints the runtime's Unicode
-version and fails on a later character.
+on every runtime from 15.0 on. The validator prints the runtime's Unicode
+version and fails on a character that is unassigned there or that
+`ASSIGNED_AFTER_15` marks as assigned after 15.0. On a version that list does
+not name, it warns and checks against the newest version listed.
 
 Rows with `expect.lint` are catalogue-lint cases; `rules` names the checker's
 rule ids they must get, and nothing else. Filter rows on a dish that lint
@@ -115,8 +118,9 @@ whose results move, in the same commit.
 spec, and the rows that test it. C1 to C3 began as choices made where the
 decisions were silent; the coordinator accepted them. The catalogue merge of
 2026-12-11 replaced the adaptable opt-in with the spec's "Ask without": the
-decisions it overrode (A15 to A17, A19, A27, A28, C1, C3) are one-line
-pointers marked `superseded`, and A18 (the engine's class closure) is gone.
+decisions it overrode (A15 to A17, A19, A27, C1, C3) are one-line pointers
+marked `superseded`, A28 now states main's rule for `sometimes`, and A18 (the
+engine's class closure) is gone.
 `openQuestions` lists what is still open; it is empty now.
 
 ## Checking the file
@@ -148,9 +152,9 @@ python -I -B Tests/Fixtures/test_diet_truth_table_scripts.py
   read it, so a row dish needs a name those rules accept.
 - The test script feeds the first three faulty tables, files and copies of
   `synonyms.json`, and fails unless each fault exits 1 with a named error: no
-  traceback, and not the validator's last guard. It also fails on any import between the scripts but
-  one: the lint script takes the claims it sends the checker from the
+  traceback, and not the validator's last guard. It also fails on any import
+  between the scripts but one: the lint script takes the claims it sends the checker from the
   recompute, and the checker judges those claims on its own. The validator and
   the recompute each carry their own reading of the custom-entry steps.
 
-CI runs all four in the `catalogue` job, with the runner's own `python3`.
+CI runs all four in the `catalogue` job, with the job's `python3`.

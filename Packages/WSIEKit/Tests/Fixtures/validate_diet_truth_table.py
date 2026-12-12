@@ -610,11 +610,11 @@ def check_dish(where, dish, vocab, on_purpose, lint_row):
             continue
         if a["ask"] not in vocab.asks:
             err(where, f"adaptable ask {a['ask']!r} not in enums.json asks")
-        # A lint row may break this on purpose; the checker judges it there.
-        listed = dish.get("ingredients", []) + dish.get("sometimes", [])
-        for i in a["remove"] if not lint_row else []:
-            if i not in listed:
-                err(where, f"adaptable remove {i!r} not in the dish's ingredients or sometimes")
+        if not lint_row:  # a lint row may break this on purpose; the checker judges it there
+            listed = dish.get("ingredients", []) + dish.get("sometimes", [])
+            for i in a["remove"]:
+                if i not in listed:
+                    err(where, f"adaptable remove {i!r} not in the dish's ingredients or sometimes")
     review = dish.get("review")
     if not check_keys(f"{where} review", review, {k: STR for k in REVIEW_KEYS}, ("status",)):
         return False
@@ -895,14 +895,19 @@ def strings(value):
 
 
 def check_unicode_age(table):
-    """Rows and word fixtures hold only characters Unicode 15.0 assigns (custom entries step 1)."""
+    """Rows and word fixtures hold only characters Unicode 15.0 assigns (custom entries step 1).
+
+    A runtime whose version is not listed gets a warning, not a failure, so a
+    runner image update with no row change keeps CI green: the rows are then
+    checked against the newest listed table.
+    """
     version = unicodedata.unidata_version
     print(f"Unicode data of this runtime: {version}")
+    newest = max(ASSIGNED_AFTER_15, key=lambda v: tuple(map(int, v.split("."))))
     if version not in ASSIGNED_AFTER_15:
-        err("unicode", f"this check knows Unicode {', '.join(ASSIGNED_AFTER_15)} only, not {version}; "
-                       "list what the new version assigned after 15.0 in ASSIGNED_AFTER_15")
-        return
-    late = ASSIGNED_AFTER_15[version]
+        print(f"WARNING unicode: ASSIGNED_AFTER_15 does not list {version}; checking against {newest}; "
+              "add what the new version assigned")
+    late = ASSIGNED_AFTER_15.get(version, ASSIGNED_AFTER_15[newest])
     held = [table["rows"], table["synonymsFixture"], table["wrappersFixture"], table["separatorsFixture"]]
     for ch in sorted({ch for text in strings(held) for ch in text}):
         if unicodedata.category(ch) == "Cn" or any(a <= ord(ch) <= b for a, b in late):
