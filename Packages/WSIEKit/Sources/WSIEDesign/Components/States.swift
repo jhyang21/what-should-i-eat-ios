@@ -79,8 +79,16 @@ public struct WSIEStateView: View {
 
 /// A map filling the screen with a card of content over its bottom edge:
 /// the nearby screen's frame. A container only; the feature passes the map
-/// (MapKit) and the card's content. The card hugs its content and scrolls
-/// once it would pass the top of the screen (accessibility sizes).
+/// (MapKit) and the card's content. The card hugs its content, and its
+/// surface runs on under the home indicator. It stops `WSIESize.mapPeek`
+/// below the safe area's top and scrolls past that (accessibility sizes),
+/// so no card text scrolls under the status bar and the map always shows
+/// (blind review of PR 3, M4).
+///
+/// The map's safe area ends at the card's top, so map content that keeps to
+/// its safe area (MapKit's pins and controls, the gallery's stand-in pins)
+/// stays in sight above the card. Its background should ignore the safe
+/// area and run under the card and the status bar.
 ///
 /// One scroll view, held to the measured height of its content, rather
 /// than a ViewThatFits that swaps a plain card for a scrolling copy: the
@@ -90,6 +98,7 @@ public struct WSIEMapCardShell<MapContent: View, Card: View>: View {
     private let map: MapContent
     private let card: Card
     @State private var cardHeight: CGFloat = 0
+    @State private var safeHeight: CGFloat = 0
 
     public init(@ViewBuilder map: () -> MapContent, @ViewBuilder card: () -> Card) {
         self.map = map()
@@ -97,27 +106,28 @@ public struct WSIEMapCardShell<MapContent: View, Card: View>: View {
     }
 
     public var body: some View {
-        ZStack(alignment: .bottom) {
-            map
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .ignoresSafeArea()
-            ScrollView {
-                cardBody
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
+        map
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                ScrollView {
+                    cardBody
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: min(cardHeight, max(0, safeHeight - WSIESize.mapPeek))) // design-lint: allow capped at its content's measured height and below the map's peek; past that it scrolls
+                .background {
+                    UnevenRoundedRectangle(
+                        topLeadingRadius: WSIERadius.sheet,
+                        topTrailingRadius: WSIERadius.sheet,
+                        style: .continuous
+                    )
+                    .fill(WSIEColor.surface)
+                    .ignoresSafeArea(edges: .bottom)
+                }
+                .wsieShadow(WSIEShadow.float)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: cardHeight) // design-lint: allow capped at its content's measured height; past that it scrolls
-            .background(
-                WSIEColor.surface,
-                in: UnevenRoundedRectangle(
-                    topLeadingRadius: WSIERadius.sheet,
-                    topTrailingRadius: WSIERadius.sheet,
-                    style: .continuous
-                )
-            )
-            .wsieShadow(WSIEShadow.float)
-        }
-        .background(WSIEColor.background)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { safeHeight = $0 }
+            .background(WSIEColor.background)
     }
 
     private var cardBody: some View {

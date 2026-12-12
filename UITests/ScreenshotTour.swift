@@ -230,8 +230,9 @@ final class ScreenshotTour: XCTestCase {
             XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")
         }
         // Here, not in testTour: only a state whose screens were all
-        // audited can call its baseline entries stale.
-        for problem in ledger.stale(state: state.name) {
+        // audited can settle what it owes and call its baseline entries
+        // stale.
+        for problem in ledger.finish(state: state.name) {
             failed.append(problem)
             XCTFail(problem)
         }
@@ -287,6 +288,11 @@ final class ScreenshotTour: XCTestCase {
     }
 
     /// Audits what is on screen, one call per type in `AuditPolicy.types`.
+    /// First it tells the ledger which elements the screen shows whole,
+    /// read from the tree before any call: the audit scrolls the page, so a
+    /// frame read in its handler is not what the screenshot shows (blind
+    /// review of PR 3, H1). Whole means inside the clear part above the
+    /// pinned action bar, or for the bar's own elements inside the bar.
     /// A finding the ledger fails goes to `failed` and fails the test (the
     /// handler returns false); the others go to `reported`. Each call's time
     /// and whether it ran go to `calls`, one tab-separated line each.
@@ -295,6 +301,20 @@ final class ScreenshotTour: XCTestCase {
                        failed: inout [String], reported: inout [String], calls: inout [String]) {
         let window = app.windows.firstMatch.frame
         let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
+        do {
+            let tree = try app.snapshot()
+            let all = Self.elements(in: tree)
+            let bar = all.first { $0.identifier == TourID.pinnedActionBar }
+            let open = AuditFinding.clearPart(clear, above: bar?.frame)
+            let shown = all.filter { AuditFinding.showsWhole($0.frame, in: open) }
+                + (bar.map { bar in Self.elements(in: bar).filter { AuditFinding.showsWhole($0.frame, in: bar.frame) } } ?? [])
+            ledger.showScreen(whole: Set(shown.map { Self.key($0.elementType, identifier: $0.identifier, label: $0.label) }))
+        } catch {
+            ledger.showScreen(whole: [])
+            let line = "\(screen): could not read the accessibility tree, so every finding here is owed: \(error)"
+            failed.append(line)
+            XCTFail(line)
+        }
         for policy in AuditPolicy.types {
             let name = policy.name
             guard let type = AuditTypes.byName[name] else { continue }
@@ -307,8 +327,7 @@ final class ScreenshotTour: XCTestCase {
                     let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier) frame=\($0.frame)" } ?? "no element"
                     let line = "\(screen): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
                     let finding = issue.element.map {
-                        AuditFinding(type: name, identifier: $0.identifier, label: $0.label,
-                                     cutByScreenEdge: AuditFinding.isCut($0.frame, visible: clear))
+                        AuditFinding(type: name, element: Self.key($0.elementType, identifier: $0.identifier, label: $0.label))
                     } ?? AuditFinding(type: name)
                     switch ledger.judge(finding, state: state) {
                     case .fails(let why):
@@ -319,6 +338,7 @@ final class ScreenshotTour: XCTestCase {
                         return true
                     }
                 }
+                ledger.didRun(type: name, state: state)
             } catch {
                 result = "did not run"
                 let line = "\(screen): [\(name)] audit did not run: \(error)"
@@ -334,6 +354,17 @@ final class ScreenshotTour: XCTestCase {
             failed += fails
             reported += reports
         }
+    }
+
+    /// How the audit baseline names an element. The type's name, since
+    /// `ElementType` prints as "XCUIElementType(rawValue: 48)"; a type the
+    /// tour has not met keeps its number.
+    private static func key(_ type: XCUIElement.ElementType, identifier: String, label: String) -> AuditElementKey {
+        let names: [XCUIElement.ElementType: String] = [
+            .staticText: "staticText", .button: "button", .image: "image", .other: "other", .cell: "cell",
+            .link: "link", .textField: "textField", .scrollView: "scrollView", .map: "map", .toggle: "toggle",
+        ]
+        return AuditElementKey(element: names[type] ?? "elementType\(type.rawValue)", identifier: identifier, label: label)
     }
 
     private func save(_ text: String, to url: URL) {

@@ -11,7 +11,8 @@ sits side by side); `summary.md`, a table of screens and audit results and
 a table of audit calls per type (slowest call, calls that did not run),
 which the workflow adds to the run page; and `AuditBaseline.json`, the
 run's ratcheted findings merged across configurations in the shape of
-UITests/AuditBaseline.json, to diff against that file.
+UITests/AuditBaseline.json, with the reasons that file gives, to diff
+against it.
 
 Needs Pillow. Exits 1 if a configuration is missing a state another one
 has, or an audit log is missing or reports issues, so the summary job
@@ -22,6 +23,8 @@ import json
 import re
 import sys
 from pathlib import Path
+
+COMMITTED_BASELINE = Path(__file__).resolve().parents[2] / "UITests" / "AuditBaseline.json"
 
 CONFIG_ORDER = ["large-light", "large-dark", "small-default", "small-ax3"]
 SHOT = re.compile(r"^(?P<state>.+)-(?P<screen>\d{2})\.png$")
@@ -160,20 +163,28 @@ def call_table(states, calls):
     return lines
 
 
-def proposed_baseline(shots):
+BASELINE_KEY = ("state", "type", "element", "identifier", "label")
+
+
+def proposed_baseline(shots, committed):
     """Every configuration's `baseline.json` merged into one list in the
-    shape of UITests/AuditBaseline.json: one entry per state, type and key,
-    listing the configurations that saw it."""
+    shape of UITests/AuditBaseline.json: one entry per state, type and
+    element, listing the configurations that saw it. An entry `committed`
+    (the findings of UITests/AuditBaseline.json) already has keeps its
+    reason; a new one gets an empty reason, which the lint refuses until a
+    reviewer writes one."""
+    reasons = {tuple(e[k] for k in BASELINE_KEY): e["reason"] for e in committed}
     merged = {}
     for path in sorted(shots.glob("*/baseline.json")):
         for entry in json.loads(path.read_text(encoding="utf-8"))["findings"]:
-            key = (entry["state"], entry["type"], entry["key"])
+            key = tuple(entry[k] for k in BASELINE_KEY)
             merged.setdefault(key, set()).update(entry["configs"])
     order = {config: index for index, config in enumerate(CONFIG_ORDER)}
     findings = [
-        {"state": state, "type": type_name, "key": key,
-         "configs": sorted(configs, key=lambda c: (order.get(c, len(order)), c))}
-        for (state, type_name, key), configs in sorted(merged.items())
+        {**dict(zip(BASELINE_KEY, key)),
+         "configs": sorted(configs, key=lambda c: (order.get(c, len(order)), c)),
+         "reason": reasons.get(key, "")}
+        for key, configs in sorted(merged.items())
     ]
     return {"findings": findings}
 
@@ -226,7 +237,8 @@ def main():
         print(f"error: no configuration folders in {shots}", file=sys.stderr)
         return 1
     summary, problems = summarize(table, audits, reported, calls)
-    baseline = json.dumps(proposed_baseline(shots), indent=2, ensure_ascii=False) + "\n"
+    committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]
+    baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
     (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")
     states = sorted({state for per_config in table.values() for state in per_config})
     for state in states:

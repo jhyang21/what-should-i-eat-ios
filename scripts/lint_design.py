@@ -39,8 +39,9 @@ copied identifiers drift from the app's, or when a clipped-text waiver
 identifier no view passes to .wsieLineLimit, names an unknown configuration or one at an
 accessibility text size, repeats, or the list grows past MAX_WAIVERS; when
 an audit baseline entry (UITests/AuditBaseline.json) lacks a field or has
-an unknown one, names a state the tour lacks, a type the policy does not
-ratchet or a configuration screenshots.yml lacks, or repeats; when the
+an unknown one, gives no reason, names a state the tour lacks, a type the
+policy does not ratchet, no element type, a label not in lower case with
+single spaces or a configuration screenshots.yml lacks, or repeats; when the
 audit policy (Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift)
 records a probe on an Xcode that .github/macos.env no longer names, its
 copy of the line-limited identifiers drifts from WSIELineLimitID, or a
@@ -87,7 +88,7 @@ MACOS_ENV = ROOT / ".github" / "macos.env"
 SCREENSHOTS_WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
 TOKENS = ROOT / "design" / "tokens.json"
 WAIVER_FIELDS = ("identifier", "configs", "reason")
-BASELINE_FIELDS = ("state", "type", "key", "configs")
+BASELINE_FIELDS = ("state", "type", "element", "identifier", "label", "configs", "reason")
 # The design owner reviews the list once it passes this many entries
 # (DesignDoc.md, section 9). Raise it only with that review on record.
 MAX_WAIVERS = 10
@@ -828,10 +829,17 @@ def policy_types(policy=None):
     return dict(re.findall(r"AuditTypePolicy\(\s*name:\s*\"(\w+)\",\s*rule:\s*\.(\w+)", policy))
 
 
+def normal_label(label):
+    """The label as `AuditElementKey` keeps it: lower case, every run of
+    white space one space."""
+    return " ".join(label.lower().split())
+
+
 def check_baseline(entries=None, states=None, ratcheted=None, configs=None):
     """Every audit baseline entry names a toured state, a ratcheted audit
-    type and tour configurations, has a text key, and is the only entry for
-    its state, type and key."""
+    type, an element type, a label in its normal form and tour
+    configurations, gives a reason, and is the only entry for its state,
+    type and element."""
     if entries is None:
         entries = json.loads(AUDIT_BASELINE.read_text(encoding="utf-8"))["findings"]
     states = tour_state_names() if states is None else states
@@ -850,22 +858,31 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None):
         if missing:
             problems.append(f"{label} has no {', '.join(missing)}")
             continue
-        if not all(isinstance(entry[field], str) for field in ("state", "type", "key")):
-            problems.append(f"{label}: state, type and key must be text")
+        text_fields = ("state", "type", "element", "identifier", "label", "reason")
+        if not all(isinstance(entry[field], str) for field in text_fields):
+            problems.append(f"{label}: {', '.join(text_fields)} must be text")
             continue
         if entry["state"] not in states:
             problems.append(f"{label} names state '{entry['state']}', which TourRegistry.swift lacks")
         if entry["type"] not in ratcheted:
             problems.append(f"{label} names type '{entry['type']}', which AuditPolicy does not ratchet")
+        if not entry["element"]:
+            problems.append(f"{label} names no element type")
+        if entry["label"] != normal_label(entry["label"]):
+            problems.append(f"{label}: label '{entry['label']}' must be in lower case with single spaces, "
+                            f"'{normal_label(entry['label'])}'")
+        if not entry["reason"].strip():
+            problems.append(f"{label} gives no reason; say why the finding is accepted rather than fixed")
         if not isinstance(entry["configs"], list) or not entry["configs"]:
             problems.append(f"{label} lists no configs")
         else:
             for config in entry["configs"]:
                 if config not in configs:
                     problems.append(f"{label} names configuration '{config}', which screenshots.yml lacks")
-        key = (entry["state"], entry["type"], entry["key"])
+        key = (entry["state"], entry["type"], entry["element"], entry["identifier"], entry["label"])
         if key in seen:
-            problems.append(f"{label} repeats {entry['state']} {entry['type']} '{entry['key']}'")
+            problems.append(f"{label} repeats {entry['state']} {entry['type']} {entry['element']} "
+                            f"'{entry['identifier']}' '{entry['label']}'")
         seen.add(key)
     return problems
 

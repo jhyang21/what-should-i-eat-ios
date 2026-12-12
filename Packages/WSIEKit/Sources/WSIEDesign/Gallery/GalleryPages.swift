@@ -526,9 +526,11 @@ struct WSIEGalleryMapPage: View {
 
     var body: some View {
         WSIEMapCardShell {
-            // Stands in for MapKit, which the feature layer owns.
+            // Stands in for MapKit, which the feature layer owns. The pins
+            // keep to the safe area, which ends at the card's top.
             ZStack {
                 WSIEColor.surfaceSunken
+                    .ignoresSafeArea()
                 HStack {
                     Spacer()
                     WSIEMapPin(number: 2)

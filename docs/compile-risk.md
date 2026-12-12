@@ -239,6 +239,20 @@ All of it has compiled and run in CI (last green: CI run 48923844073, screenshot
    `[.application, .window, .other, .scrollView]` of
    `XCUIElement.ElementType`. Check that each `clear-top.txt` holds two
    equal reads and that the tour reports nothing above the heading.
+2. `UITests/ScreenshotTour.swift:305-311` — a second `app.snapshot()` per
+   screen before the audit, `Self.elements(in: bar)` on a child snapshot,
+   and the snapshot's `frame` against `AuditFinding.clearPart`. Check in
+   `calls.tsv` that the extra read does not push the AX3 job past 45 min.
+3. `UITests/ScreenshotTour.swift:363-366` — `XCUIElement.ElementType` as a
+   dictionary key (it is a raw-value enum, so `Hashable`), and the cases
+   `.link`, `.textField`, `.map` and `.toggle`.
+4. `Components/States.swift:111-129` — `.safeAreaInset(edge: .bottom,
+   spacing: 0)` around a `ScrollView`, `UnevenRoundedRectangle(
+   topLeadingRadius:topTrailingRadius:style:)` with `.fill` then
+   `.ignoresSafeArea(edges: .bottom)` inside `.background { }`, and
+   `onGeometryChange` on the map's safe height. Check gallery-map at AX3:
+   pins above the card, no card text under the status bar, no map strip
+   below the card.
 
 ### Runtime checks the compiler will not make
 

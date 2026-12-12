@@ -440,7 +440,8 @@ class Waivers(unittest.TestCase):
 
 
 class Baseline(unittest.TestCase):
-    GOOD = {"state": "gallery-places", "type": "contrast", "key": "finding places", "configs": ["large-light"]}
+    GOOD = {"state": "gallery-places", "type": "contrast", "element": "staticText", "identifier": "",
+            "label": "finding places", "configs": ["large-light"], "reason": "why"}
 
     CONFIGS = {"large-light": False, "small-ax3": True}
 
@@ -452,7 +453,8 @@ class Baseline(unittest.TestCase):
         self.assertEqual(lint_design.check_baseline(), [])
 
     def test_good_entry_passes(self):
-        self.assertEqual(self.check([dict(self.GOOD), dict(self.GOOD, key="", configs=["small-ax3"])]), [])
+        self.assertEqual(self.check([dict(self.GOOD), dict(self.GOOD, label="", identifier="tour.end",
+                                                           configs=["small-ax3"])]), [])
 
     def test_missing_field_is_caught(self):
         for field in lint_design.BASELINE_FIELDS:
@@ -462,15 +464,29 @@ class Baseline(unittest.TestCase):
             self.assertTrue(any(f"no {field}" in p for p in problems), (field, problems))
 
     def test_unknown_field_is_caught(self):
-        problems = self.check([dict(self.GOOD, reason="x")])
-        self.assertTrue(any("unknown field reason" in p for p in problems), problems)
+        problems = self.check([dict(self.GOOD, key="x")])
+        self.assertTrue(any("unknown field key" in p for p in problems), problems)
 
     def test_text_fields_must_be_text(self):
-        problems = self.check([dict(self.GOOD, key=3)])
-        self.assertTrue(any("must be text" in p for p in problems), problems)
+        for field in ("label", "identifier", "element", "reason"):
+            problems = self.check([dict(self.GOOD, **{field: 3})])
+            self.assertTrue(any("must be text" in p for p in problems), (field, problems))
+
+    def test_reason_is_required(self):
+        for reason in ("", "  "):
+            problems = self.check([dict(self.GOOD, reason=reason)])
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn("gives no reason", problems[0])
+
+    def test_label_must_be_normal(self):
+        for label in ("Finding places", "finding  places", " finding places"):
+            problems = self.check([dict(self.GOOD, label=label)])
+            self.assertEqual(len(problems), 1, (label, problems))
+            self.assertIn("lower case", problems[0])
 
     def test_unknown_names_are_caught(self):
         cases = (("state", "gallery-nowhere", "TourRegistry"), ("type", "trait", "does not ratchet"),
+                 ("element", "", "no element type"),
                  ("configs", ["huge-light"], "screenshots.yml"), ("configs", [], "no configs"),
                  ("configs", "large-light", "no configs"))
         for key, value, word in cases:
@@ -481,6 +497,9 @@ class Baseline(unittest.TestCase):
     def test_repeat_is_caught(self):
         problems = self.check([dict(self.GOOD), dict(self.GOOD, configs=["small-ax3"])])
         self.assertTrue(any("repeats" in p for p in problems), problems)
+        # Another element type, identifier or label is another entry.
+        for field, value in (("element", "button"), ("identifier", "place.row.name"), ("label", "lotus thai")):
+            self.assertEqual(self.check([dict(self.GOOD), dict(self.GOOD, **{field: value})]), [], field)
 
     def test_ratcheted_types_are_read_from_the_policy(self):
         policy = ('AuditTypePolicy(name: "contrast", rule: .ratcheted(AuditExemption(\n'

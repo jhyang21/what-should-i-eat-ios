@@ -197,14 +197,18 @@ minimum, labelled "Directions to <place name>"). The nearest row's
 Directions is primary; others are secondary.
 
 Every row in a list has this one layout at every size, so the name column
-keeps its width; at accessibility sizes the bookmark and Directions stack
-in the trailing column. At default sizes the name wraps to two lines at
-most, never breaking inside a word, then ends in an ellipsis; VoiceOver
-reads it whole. At accessibility sizes it wraps to as many lines as it
-needs. A place name is data we do not control, so a long one wraps, never
-truncates or scales down, and at accessibility sizes may break inside a
-word ("Northeas/tern" on gallery-longPlaces at AX3). The meta line follows the same rule, and a figure never splits from
-its unit (section 6).
+keeps its width. At accessibility sizes the row stacks: the badge, then the
+name and meta at the row's full width, then the bookmark and Directions
+side by side (a trailing button column left the name a third of the row at
+AX3 and broke it inside words; blind review of PR 3, M3). At default sizes
+the name wraps to two lines at most, never breaking inside a word, then
+ends in an ellipsis; VoiceOver reads it whole. At accessibility sizes it
+wraps to as many lines as it needs. A place name is data we do not control,
+so a long one wraps, never truncates or scales down, and at accessibility
+sizes may break inside a word only when the word is wider than the full
+row ("Northeas/tern" on gallery-longPlaces at AX3 was not, and is fixed by
+the stacked row). The meta line follows the same rule, and a figure never
+splits from its unit (section 6).
 
 VoiceOver reads the number badge, then the name, so a listener can match a
 row to its pin. The badge is not hidden: a hidden number is text with no
@@ -234,7 +238,17 @@ at AX3 stays inside its fill. The map pin is the same badge with a ring.
 "From Apple Maps". Apple and Yelp places never share one list.
 
 Map pins: `mapPin` fill with the number in `onMapPin`, a 2 pt `surface`
-ring.
+ring, identifier `map.pin` (the row badge is `place.row.number`, so the
+audit tells a pin from a badge; `WSIEPlaceID`).
+
+Map card (`WSIEMapCardShell`): the card sits at the bottom, its surface
+filling the bottom safe area, and the map's safe area ends at the card's
+top, so pins centre in the map that shows. The card is as tall as its
+content but never taller than the screen's safe height less `mapPeek`
+(120 pt, room for a pin and its ring at AX3); past that it scrolls inside
+itself. So no card text reaches the status bar and some map always shows
+(blind review of PR 3, M4: at AX3 the card had scrolled text under the
+status bar, hidden the pins and left a map strip below it).
 
 ### Diet note
 
@@ -418,7 +432,8 @@ Haptics setting turns them all off; there is no in-app switch.
   - The reveal glyph drops from `glyphHero` to `glyphTile`, so the name
     and reason come first.
   - Alternative tiles become a vertical list of rows.
-  - Place rows stack the bookmark and Directions in their trailing column.
+  - Place rows stack: badge, then the name at full width, then the
+    bookmark and Directions in a row.
   - The pinned primary button scrolls with the content instead of pinning.
   Put this switch in WSIEDesign (one `AnyLayout` helper) so each screen does
   not invent its own.
@@ -480,15 +495,28 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     scroll view and moves only the action; run 48880883893).
   - **Ratcheted types: contrast, and clipped text on uncapped text.** A
     finding passes only when `UITests/AuditBaseline.json` lists it: its
-    state, its type, its key (the element's identifier, or else its label
-    in lower case with runs of white space joined) and the configurations
-    it shows in. A new finding fails the tour. A baseline entry that no
-    finding matched in a configuration it lists fails as stale, so the file
-    only shrinks unless someone adds to it in a reviewed commit. The ledger
-    judges a finding only on a screen that shows its element whole in the
-    clear part of the screen: below the status bar and the blur iOS draws
-    under it, and inside the window. An element that fits that part but
-    lies partly outside it is reported, not judged (`AuditFinding.isCut`).
+    state, its type, its element (`AuditElementKey`: the element type, the
+    accessibility identifier, and the label in lower case with runs of
+    white space joined; all three, so an entry for one place name does not
+    cover another, and a pin "1" is not a badge "1"), the configurations it
+    shows in, and a `reason`, the reviewer's own words on why the finding
+    is accepted rather than fixed. A new finding fails the tour. A baseline
+    entry that no finding matched in a configuration it lists fails as
+    stale, so the file only shrinks unless someone adds to it in a reviewed
+    commit. Before each screen's audit the tour reads the element tree and
+    tells the ledger which elements the screen shows whole (the frames read
+    inside the audit's handler come after the audit scrolls, so they are
+    not what the screenshot shows). Whole means inside the clear part of
+    the screen: below the status bar and the blur iOS draws under it,
+    inside the window, and above a pinned action bar (`AuditFinding.
+    clearPart`), or for the bar's own elements inside the bar. A finding on
+    an element the screen does not show whole is owed, not judged: a later
+    or earlier screen of the same state where the same audit type ran and
+    showed the element whole pays it, and that screen's own finding, if
+    any, is judged. At the state's end each unpaid finding goes through the
+    baseline like any other, so a fault that is never whole on any screen
+    fails unless a reviewer listed it (blind review of PR 3, H1: one name
+    flagged under the status bar on 19 AX3 screens).
     The tour measures the clear part's top as the top of the gallery index
     heading right after launch (78 pt on the large phone, 63 pt on the
     small one, at every text size), at the start of a run and again at the
@@ -497,10 +525,10 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     the tour holds it to that (`ClearTop`): it fails when any element other
     than a container starts above the heading, such as a navigation bar or
     a banner, or when the two reads differ by more than half a point. A
-    screen with a bar above its first heading needs its own probe. Screens
-    overlap, so every element that fits is whole on some screen. Where a
+    screen with a bar above its first heading needs its own probe. Where a
     drag stops varies by a few points, and findings on cut or covered
-    elements came and went with it (runs 48893677803 and 48915843364).
+    elements came and went with it (runs 48893677803 and 48915843364);
+    owing keys them to the element, not to the screen.
   - Each exemption records its reason, the gate that replaces the audit,
     its owner (design module), when it goes back to failing, and the Xcode
     it was probed on. The lint fails when `.github/macos.env` names another
@@ -612,9 +640,10 @@ These rules are enforced by checks, not by review.
     id no view passes to `.wsieLineLimit(…, id:)` or an AX configuration,
     or repeats; and the list past its cap (section 9);
   - a malformed entry in `UITests/AuditBaseline.json`: one that lacks a
-    field or has an unknown one, names a state the tour lacks, a type the
-    policy does not ratchet or an unknown configuration, or repeats a
-    state, type and key (section 9);
+    field or has an unknown one, gives no reason, names a state the tour
+    lacks, a type the policy does not ratchet, no element type, a label not
+    in its lower-case form or an unknown configuration, or repeats a state,
+    type and element (section 9);
   - an `AuditTimeout` that names a state, type or configuration the tour
     lacks, and a `longestPlaceList` in the gallery that differs from
     `PlaceFilters.maximumLimit` (section 9);
@@ -687,8 +716,9 @@ These rules are enforced by checks, not by review.
   largest iPhone (light, dark) and the smallest (default, AX3), one job
   per configuration, and uploads the PNGs and one contact sheet per state.
   The `contact-sheets` artifact also holds `AuditBaseline.json`, every
-  configuration's findings merged in the shape of the committed file: to
-  remove fixed findings or accept new ones after review, copy it over
-  `UITests/AuditBaseline.json`. It runs on every pull request that touches
+  configuration's findings merged in the shape of the committed file, with
+  the reasons the committed file gives and an empty reason on each new
+  entry: to remove fixed findings or accept new ones after review, copy it
+  over `UITests/AuditBaseline.json` and write each new reason. It runs on every pull request that touches
   UI paths or the tour's build (the Xcode and XcodeGen scripts, `Config/`),
   and by hand.

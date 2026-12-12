@@ -21,21 +21,38 @@ public struct ClippedTextWaiver: Decodable, Sendable, Equatable {
 
 /// One entry of `UITests/AuditBaseline.json`: a finding of a ratcheted
 /// audit type the tour has seen and a reviewer accepted, on one state, in
-/// the configurations listed. `scripts/lint_design.py` checks every entry.
+/// the configurations listed, with the reviewer's reason.
+/// `scripts/lint_design.py` checks every entry and fails one without a
+/// reason.
 public struct BaselineFinding: Codable, Sendable, Equatable {
     /// A `TourState` name.
     public let state: String
     /// An `AuditPolicy.types` name whose rule is ratcheted.
     public let type: String
-    /// `AuditBaseline.key(identifier:label:)` of the finding's element.
-    public let key: String
+    /// `AuditElementKey.element`: the element's type, "staticText".
+    public let element: String
+    /// The element's accessibility identifier; empty when it has none.
+    public let identifier: String
+    /// `AuditElementKey.label`: the label in lower case, white space joined.
+    public let label: String
     public let configs: [String]
+    /// Why the finding is accepted rather than fixed. The tour writes an
+    /// empty reason in a proposed baseline; a reviewer fills it in.
+    public let reason: String
 
-    public init(state: String, type: String, key: String, configs: [String]) {
+    public init(state: String, type: String, key: AuditElementKey, configs: [String], reason: String) {
         self.state = state
         self.type = type
-        self.key = key
+        self.element = key.element
+        self.identifier = key.identifier
+        self.label = key.label
         self.configs = configs
+        self.reason = reason
+    }
+
+    /// The element this entry names.
+    public var key: AuditElementKey {
+        AuditElementKey(element: element, identifier: identifier, label: label)
     }
 }
 
@@ -61,8 +78,9 @@ public enum AuditFiles {
     }
 
     /// The findings one configuration saw, one entry per state, type and
-    /// key, sorted, as JSON in the baseline's shape. The contact-sheet job
-    /// merges the four configurations into a proposed `AuditBaseline.json`.
+    /// element, sorted, as JSON in the baseline's shape. The contact-sheet
+    /// job merges the four configurations into a proposed
+    /// `AuditBaseline.json`.
     public static func encode(_ findings: [BaselineFinding]) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -70,13 +88,35 @@ public enum AuditFiles {
     }
 }
 
-public enum AuditBaseline {
-    /// How the baseline names a finding's element: its accessibility
-    /// identifier when it has one, else its label in lower case with every
-    /// run of white space as one space. Case alone changed between two runs
-    /// with the same findings (runs 48758382196 and 48764898174).
-    public static func key(identifier: String, label: String) -> String {
-        if !identifier.isEmpty { return identifier }
-        return label.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+/// What names a finding's element in the baseline: its type, its
+/// accessibility identifier and its label, all three. An identifier alone
+/// let `place.row.name` accept a new finding on any place name, and a label
+/// alone made the map pin "1" and the row badge "1" one key (blind review of
+/// PR 3, M1).
+public struct AuditElementKey: Hashable, Sendable, Comparable, CustomStringConvertible {
+    /// The element type's name, "staticText" or "button".
+    public let element: String
+    public let identifier: String
+    /// The label in lower case with every run of white space as one space.
+    /// Case alone changed between two runs with the same findings (runs
+    /// 48758382196 and 48764898174).
+    public let label: String
+
+    public init(element: String, identifier: String, label: String) {
+        self.element = element
+        self.identifier = identifier
+        self.label = Self.normalized(label)
+    }
+
+    private static func normalized(_ label: String) -> String {
+        label.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    public static func < (a: Self, b: Self) -> Bool {
+        (a.element, a.identifier, a.label) < (b.element, b.identifier, b.label)
+    }
+
+    public var description: String {
+        "\(element)\(identifier.isEmpty ? "" : " id=\(identifier)") '\(label)'"
     }
 }

@@ -4,40 +4,46 @@ import Foundation
 public struct AuditFinding: Sendable {
     /// An `AuditPolicy.types` name.
     public let type: String
-    /// The element's accessibility identifier and label; nil when the
-    /// finding names no element.
-    public let element: (identifier: String, label: String)?
-    /// The element fits the screen's clear part but part of it lies outside:
-    /// see `isCut(_:visible:)`.
-    public let cutByScreenEdge: Bool
+    /// The element the finding names; nil when it names none.
+    public let element: AuditElementKey?
 
-    public init(type: String, identifier: String, label: String, cutByScreenEdge: Bool = false) {
+    public init(type: String, element: AuditElementKey) {
         self.type = type
-        self.element = (identifier, label)
-        self.cutByScreenEdge = cutByScreenEdge
+        self.element = element
     }
 
     /// A finding that names no element.
     public init(type: String) {
         self.type = type
         self.element = nil
-        self.cutByScreenEdge = false
     }
 
-    /// True when `frame` would fit inside `visible`, the part of the screen
-    /// nothing covers, but part of it lies outside. Where the drag stops
-    /// decides how much shows, so the audit flags such an element on one run
-    /// and not the next (DesignDoc.md, section 9). Screens overlap, so an
-    /// element that fits is whole on some screen and judged there; one
-    /// larger than `visible` is never cut.
+    /// True when `frame` shows whole in `visible`, the part of the screen
+    /// nothing covers: inside it, or larger than it and on it, since such an
+    /// element is never more whole. The ledger judges a finding only on a
+    /// screen that shows its element whole (DesignDoc.md, section 9).
     /// Reads only `origin` and `size`: on Apple platforms `width`, `minX` and
     /// the rest come from CoreGraphics, which this Foundation-only target does
     /// not import (CI run 48901655245).
-    public static func isCut(_ frame: CGRect, visible: CGRect) -> Bool {
+    public static func showsWhole(_ frame: CGRect, in visible: CGRect) -> Bool {
         let (f, w) = (frame, visible)
-        guard f.size.width <= w.size.width, f.size.height <= w.size.height else { return false }
-        return f.origin.x < w.origin.x || f.origin.x + f.size.width > w.origin.x + w.size.width
-            || f.origin.y < w.origin.y || f.origin.y + f.size.height > w.origin.y + w.size.height
+        let overlaps = f.size.width > 0 && f.size.height > 0
+            && f.origin.x < w.origin.x + w.size.width && f.origin.x + f.size.width > w.origin.x
+            && f.origin.y < w.origin.y + w.size.height && f.origin.y + f.size.height > w.origin.y
+        let inside = f.origin.x >= w.origin.x && f.origin.x + f.size.width <= w.origin.x + w.size.width
+            && f.origin.y >= w.origin.y && f.origin.y + f.size.height <= w.origin.y + w.size.height
+        let tooBig = f.size.width > w.size.width || f.size.height > w.size.height
+        return overlaps && (inside || tooBig)
+    }
+
+    /// The part of `clear` above a pinned action bar's top. Content scrolls
+    /// under the bar's opaque background, so the audit judged text it could
+    /// not see: dish names under the bar on gallery-dish (blind review of
+    /// PR 3, L3). The bar's own content shows whole inside the bar.
+    public static func clearPart(_ clear: CGRect, above bar: CGRect?) -> CGRect {
+        guard let bar else { return clear }
+        let height = max(0, min(clear.size.height, bar.origin.y - clear.origin.y))
+        return CGRect(origin: clear.origin, size: CGSize(width: clear.size.width, height: height))
     }
 }
 
@@ -45,7 +51,7 @@ public struct AuditFinding: Sendable {
 /// right after launch. That holds only while the heading is the first thing
 /// below the status bar and stays put, so the tour fails when either rule
 /// breaks (DesignDoc.md, section 9). Reads only `origin` and `size`, like
-/// `AuditFinding.isCut`.
+/// `AuditFinding.showsWhole`.
 public enum ClearTop {
     /// Two reads in one run agree to float noise (77.99999999999989 pt both
     /// times in screenshots run 48923844138); a layout change moves the
@@ -80,6 +86,10 @@ public enum AuditVerdict: Sendable, Equatable {
 /// Judges the findings of one tour run in one configuration against the
 /// policy, the clipped-text waivers and the baseline, and remembers what it
 /// saw, so a waiver or a baseline entry that matched nothing can fail.
+///
+/// Per screen the tour calls `showScreen(whole:)`, then each audit call
+/// ends in `didRun` or `didNotRun`; per state it calls `finish(state:)`
+/// once every screen is audited.
 public final class AuditLedger {
     private let config: String
     private let accessibilitySize: Bool
@@ -87,10 +97,17 @@ public final class AuditLedger {
     private let timeouts: [AuditTimeout]
     private let waivers: [ClippedTextWaiver]
     private var waiverHits: [Int]
-    /// Baseline keys per state and type, this configuration only.
-    private let baseline: [Pair: Set<String>]
-    /// Keys of ratcheted findings seen, per state and type.
-    private var seen: [Pair: Set<String>] = [:]
+    /// Baseline elements per state and type, this configuration only.
+    private let baseline: [Pair: Set<AuditElementKey>]
+    /// Elements of ratcheted findings judged, per state and type.
+    private var seen: [Pair: Set<AuditElementKey>] = [:]
+    /// Elements the current screen shows whole.
+    private var whole: Set<AuditElementKey> = []
+    /// Elements shown whole on a screen where the type's call ran.
+    private var shownWhole: [Pair: Set<AuditElementKey>] = [:]
+    /// Elements of findings on screens that did not show them whole: owed
+    /// until a screen of the state shows them whole (`finish(state:)`).
+    private var owed: [Pair: Set<AuditElementKey>] = [:]
     /// State and type pairs with a call that did not run on some screen.
     private var incomplete: Set<Pair> = []
 
@@ -116,11 +133,17 @@ public final class AuditLedger {
         self.timeouts = timeouts.filter { $0.configs.contains(config) }
         self.waivers = waivers.filter { $0.configs.contains(config) }
         self.waiverHits = Array(repeating: 0, count: self.waivers.count)
-        var keys: [Pair: Set<String>] = [:]
+        var keys: [Pair: Set<AuditElementKey>] = [:]
         for entry in baseline where entry.configs.contains(config) {
             keys[Pair(state: entry.state, type: entry.type), default: []].insert(entry.key)
         }
         self.baseline = keys
+    }
+
+    /// The elements the next screen shows whole (`AuditFinding.showsWhole`),
+    /// read before its audit calls run.
+    public func showScreen(whole: Set<AuditElementKey>) {
+        self.whole = whole
     }
 
     /// The verdict on one finding on `state`.
@@ -140,18 +163,21 @@ public final class AuditLedger {
                 waiverHits[index] += 1
                 return .reported("waived")
             }
-            if finding.cutByScreenEdge {
-                return .reported("cut by the screen edge; judged on the screen that shows it whole")
-            }
             let pair = Pair(state: state, type: finding.type)
-            let key = AuditBaseline.key(identifier: element.identifier, label: element.label)
-            seen[pair, default: []].insert(key)
-            if baseline[pair]?.contains(key) == true {
-                return .reported("in the baseline")
+            guard whole.contains(element) else {
+                owed[pair, default: []].insert(element)
+                return .reported("not whole on this screen; owed until a screen of \(state) shows it whole")
             }
-            return .fails("new: AuditBaseline.json has no \(state) \(finding.type) entry '\(key)' for \(config)")
+            return judgeAgainstBaseline(element, pair: pair)
         }
         return .fails("\(finding.type) fails on every finding")
+    }
+
+    /// A call of `type` ran on the current screen of `state`: a finding owed
+    /// on `state` whose element this screen shows whole is paid, judged here
+    /// or passed here.
+    public func didRun(type: String, state: String) {
+        shownWhole[Pair(state: state, type: type), default: []].formUnion(whole)
     }
 
     /// The verdict on a call of `type` that did not run on a screen of
@@ -164,21 +190,37 @@ public final class AuditLedger {
         return .fails("did not run, and no AuditPolicy timeout names \(state) \(type) in \(config)")
     }
 
-    /// Baseline entries for `state` in this configuration that its visit did
-    /// not see: stale, so the visit fails. Call once the state's screens are
-    /// all audited. A type whose call did not run on some screen is skipped:
-    /// the missing finding may sit on that screen.
-    public func stale(state: String) -> [String] {
+    /// What fails `state` once its screens are all audited. First every
+    /// finding still owed, whose element no screen of the state showed whole
+    /// where its type ran: it is judged against the baseline like any
+    /// finding. Then the stale baseline entries, which matched no finding. A
+    /// type whose call did not run on some screen skips the stale check: the
+    /// missing finding may sit on that screen.
+    public func finish(state: String) -> [String] {
         var problems: [String] = []
         for type in types where type.rule != .failing {
             let pair = Pair(state: state, type: type.name)
+            let unpaid = (owed[pair] ?? []).subtracting(shownWhole[pair] ?? [])
+            for element in unpaid.sorted() {
+                if case .fails(let why) = judgeAgainstBaseline(element, pair: pair) {
+                    problems.append("never whole on a screen of \(state) where \(type.name) ran, so \(why)")
+                }
+            }
             guard !incomplete.contains(pair) else { continue }
             let missing = (baseline[pair] ?? []).subtracting(seen[pair] ?? [])
-            for key in missing.sorted() {
-                problems.append("AuditBaseline.json: the \(state) \(type.name) entry '\(key)' matched no finding in \(config); remove \(config) from it")
+            for element in missing.sorted() {
+                problems.append("AuditBaseline.json: the \(state) \(type.name) entry \(element) matched no finding in \(config); remove \(config) from it")
             }
         }
         return problems
+    }
+
+    private func judgeAgainstBaseline(_ element: AuditElementKey, pair: Pair) -> AuditVerdict {
+        seen[pair, default: []].insert(element)
+        if baseline[pair]?.contains(element) == true {
+            return .reported("in the baseline")
+        }
+        return .fails("new: AuditBaseline.json has no \(pair.state) \(pair.type) entry for \(element) in \(config)")
     }
 
     /// Waivers for this configuration that matched no finding.
@@ -186,11 +228,12 @@ public final class AuditLedger {
         waivers.indices.filter { waiverHits[$0] == 0 }.map { waivers[$0] }
     }
 
-    /// Every ratcheted finding seen so far, one entry per state, type and
-    /// key, sorted: this configuration's part of a proposed baseline.
+    /// Every ratcheted finding judged so far, one entry per state, type and
+    /// element, sorted, with no reason: this configuration's part of a
+    /// proposed baseline.
     public var observed: [BaselineFinding] {
-        seen.flatMap { pair, keys in
-            keys.map { BaselineFinding(state: pair.state, type: pair.type, key: $0, configs: [config]) }
+        seen.flatMap { pair, elements in
+            elements.map { BaselineFinding(state: pair.state, type: pair.type, key: $0, configs: [config], reason: "") }
         }
         .sorted { ($0.state, $0.type, $0.key) < ($1.state, $1.type, $1.key) }
     }

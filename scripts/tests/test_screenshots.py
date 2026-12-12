@@ -103,8 +103,10 @@ class ContactSheet(unittest.TestCase):
                     f"{'did not run' if state == 'gallery-chips' else 'ran'}\n{state}-01\ttrait\t0.5\tran\n",
                     encoding="utf-8")
             (folder / "baseline.json").write_text(json.dumps({"findings": [
-                {"state": "gallery-chips", "type": "contrast", "key": "one", "configs": [config]},
-                {"state": "gallery-index", "type": "textClipped", "key": config, "configs": [config]},
+                {"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
+                 "label": "one", "configs": [config], "reason": ""},
+                {"state": "gallery-index", "type": "textClipped", "element": "staticText", "identifier": "x",
+                 "label": config, "configs": [config], "reason": ""},
             ]}), encoding="utf-8")
 
     def test_configs_keep_the_fixed_order(self):
@@ -144,14 +146,23 @@ class ContactSheet(unittest.TestCase):
         self.assertIn("| gallery-index | 4.0 s | 0.5 s |", summary)
 
     def test_baselines_merge_across_configs(self):
+        committed = [{"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
+                      "label": "one", "configs": ["large-light"], "reason": "kept"},
+                     {"state": "gallery-chips", "type": "contrast", "element": "button", "identifier": "",
+                      "label": "one", "configs": ["large-light"], "reason": "another element"}]
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            merged = contact_sheet.proposed_baseline(Path(tmp))
+            merged = contact_sheet.proposed_baseline(Path(tmp), committed)
+        entry = {"type": "textClipped", "element": "staticText", "identifier": "x"}
         self.assertEqual(merged["findings"], [
-            {"state": "gallery-chips", "type": "contrast", "key": "one", "configs": ["large-light", "small-ax3"]},
-            {"state": "gallery-index", "type": "textClipped", "key": "large-light", "configs": ["large-light"]},
-            {"state": "gallery-index", "type": "textClipped", "key": "small-ax3", "configs": ["small-ax3"]},
+            {"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "", "label": "one",
+             "configs": ["large-light", "small-ax3"], "reason": "kept"},
+            {"state": "gallery-index", **entry, "label": "large-light", "configs": ["large-light"], "reason": ""},
+            {"state": "gallery-index", **entry, "label": "small-ax3", "configs": ["small-ax3"], "reason": ""},
         ])
+
+    def test_committed_baseline_is_read(self):
+        self.assertTrue(contact_sheet.COMMITTED_BASELINE.is_file())
 
     def test_missing_state_is_a_problem(self):
         with tempfile.TemporaryDirectory() as tmp:

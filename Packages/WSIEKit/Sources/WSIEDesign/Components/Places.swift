@@ -2,10 +2,10 @@ import SwiftUI
 
 /// One place on the nearby sheet: number badge (matching its map pin), name,
 /// meta line, "Closed now" when closed, the provider's rating line, then the
-/// bookmark and an icon-only Directions button at the trailing edge (primary
-/// on the nearest place only). Every row in a list has this one layout at
-/// every size, so the name column keeps its width; at accessibility sizes the
-/// two buttons stack in that trailing column.
+/// bookmark and an icon-only Directions button (primary on the nearest place
+/// only). At default sizes the buttons sit at the trailing edge; at
+/// accessibility sizes the row stacks, badge above and buttons below, so the
+/// name has the row's full width (DesignDoc.md, Place row).
 public struct WSIEPlaceRow<Rating: View>: View {
     /// At default text sizes name and meta wrap to at most this many lines
     /// (DesignDoc.md, Place row): the name then ends in an ellipsis, and
@@ -55,8 +55,8 @@ public struct WSIEPlaceRow<Rating: View>: View {
     }
 
     public var body: some View {
-        HStack(alignment: .top, spacing: WSIESpace.s3) {
-            WSIENumberBadge(number: number)
+        WSIEAdaptiveStack(verticalAlignment: .top) {
+            WSIENumberBadge(number: number, id: WSIEPlaceID.rowNumber)
             VStack(alignment: .leading, spacing: WSIESpace.s1) {
                 Text(name)
                     .wsieText(WSIEType.headline)
@@ -76,8 +76,8 @@ public struct WSIEPlaceRow<Rating: View>: View {
                 }
                 rating
             }
-            Spacer(minLength: 0)
-            WSIEAdaptiveStack(horizontalAlignment: .trailing, verticalAlignment: .top, spacing: WSIESpace.s2) {
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .top, spacing: WSIESpace.s2) {
                 if let save {
                     WSIESaveToggle(save)
                 }
@@ -92,6 +92,14 @@ public struct WSIEPlaceRow<Rating: View>: View {
         .padding(.vertical, WSIESpace.s3)
         .accessibilityElement(children: .contain)
     }
+}
+
+/// Accessibility identifiers of the numbers that tie a place to its pin.
+/// The tour's audit baseline names an element by type, identifier and
+/// label, and a pin and a row badge both read "1" (DesignDoc.md, section 9).
+public nonisolated enum WSIEPlaceID {
+    public static let rowNumber = "place.row.number"
+    public static let mapPin = "map.pin"
 }
 
 /// What the bookmark on a place row shows and does.
@@ -135,6 +143,7 @@ public struct WSIESaveToggle: View {
 /// fill (they ran to its edge in screenshots run 48909941868).
 struct WSIENumberBadge: View {
     let number: Int
+    let id: String
 
     var body: some View {
         Text(number, format: .number)
@@ -142,6 +151,7 @@ struct WSIENumberBadge: View {
             .padding(.horizontal, WSIESpace.s2)
             .frame(minWidth: WSIESize.numberBadge, minHeight: WSIESize.numberBadge)
             .background(WSIEColor.mapPin, in: Capsule())
+            .accessibilityIdentifier(id)
     }
 }
 
@@ -156,7 +166,7 @@ public struct WSIEMapPin: View {
     }
 
     public var body: some View {
-        WSIENumberBadge(number: number)
+        WSIENumberBadge(number: number, id: WSIEPlaceID.mapPin)
             .overlay { Capsule().strokeBorder(WSIEColor.surface, lineWidth: WSIESize.pinRingWidth) }
             .wsieShadow(WSIEShadow.card)
     }
