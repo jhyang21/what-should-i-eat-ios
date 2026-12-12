@@ -144,35 +144,30 @@ def fold(text):
     return trim(text)
 
 
-def peel_once(text, wrappers, removed=None):
+def peel_once(text, wrappers):
     """Spec step 2, one peel: text without its longest prefix, else its longest suffix; None if none fits.
 
     A word wrapper needs a space beside it; a suffix starting with "-" needs
-    none. Either needs text beside it, so a peel never leaves nothing. The
-    word peeled off is added to removed, when given."""
+    none. Either needs text beside it, so a peel never leaves nothing."""
     for prefix in sorted(wrappers["prefixes"], key=len, reverse=True):
         if text.startswith(prefix + " "):
-            if removed is not None:
-                removed.append(prefix)
             return trim(text[len(prefix) + 1:])
     for suffix in sorted(wrappers["suffixes"], key=len, reverse=True):
         tail = suffix if suffix.startswith("-") else " " + suffix
         if text.endswith(tail) and len(text) > len(tail):
-            if removed is not None:
-                removed.append(suffix)
             return trim(text[:-len(tail)])
     return None
 
 
-def lookup(synonyms, wrappers, typed, after_peel=False, removed=None):
+def lookup(synonyms, wrappers, typed, after_peel=False):
     """Spec steps 1, 2 and 4 on one entry or part: (entry, text). entry is the synonym hit or None; text is the term hit
     or, on a miss, where the lookups stopped. A preset term is a hit only before any peel; after_peel says typed is
-    already the result of one. Each word peeled off is added to removed, when given."""
+    already the result of one."""
     text = fold(typed)
     while True:
         if len(text) >= 2 and text in synonyms and not (after_peel and "preset" in synonyms[text]):
             return synonyms[text], text
-        peeled = peel_once(text, wrappers, removed)
+        peeled = peel_once(text, wrappers)
         if peeled is None:
             return None, text
         text, after_peel = peeled, True
@@ -188,9 +183,9 @@ def entry_parts(synonyms, wrappers, separators, typed):
     bare wrapper word or to a bare separator word are dropped; with none left
     the entry stays whole. A part is short when it misses with a peeled text
     under 3 scalars; each run of consecutive short parts is put back together
-    as typed, separators and all, and looked up again uncut. When a part
-    lookup peeled a wrapper word, or a part was dropped as a bare wrapper
-    word, every result that hit a preset term becomes a miss on that term."""
+    as typed, separators and all, and looked up again uncut. A preset term
+    hits only in a part looked up with no peel; peels in other parts do not
+    matter."""
     typed = "".join(ch for ch in typed if unicodedata.category(ch) != "Cf")
     entry, text = lookup(synonyms, wrappers, typed)
     if entry is None:
@@ -199,27 +194,20 @@ def entry_parts(synonyms, wrappers, separators, typed):
         separator_words = [s.strip(" ") for s in separators if s.startswith(" ")]
         part_wrappers = {"prefixes": wrappers["prefixes"] + separator_words,
                          "suffixes": wrappers["suffixes"] + separator_words}
-        bare_wrappers = set(wrappers["prefixes"]) | {w.removeprefix("-") for w in wrappers["suffixes"]}
-        bare = {""} | bare_wrappers | set(separator_words)
+        bare = {""} | set(part_wrappers["prefixes"]) | {w.removeprefix("-") for w in part_wrappers["suffixes"]}
         cuts = [m.span() for m in re.finditer("|".join(alternatives), typed, flags=re.ASCII | re.IGNORECASE)]
         edges = [0, *(x for cut in cuts for x in cut), len(typed)]
         folded = [(s, fold(typed[s[0]:s[1]])) for s in zip(edges[0::2], edges[1::2])]
         spans = [s for s, f in folded if f not in bare]
-        removed = []
 
         def look(start, end):
-            return (trim_ends(typed[start:end]), *lookup(synonyms, part_wrappers, typed[start:end], removed=removed))
+            return (trim_ends(typed[start:end]), *lookup(synonyms, part_wrappers, typed[start:end]))
 
         out = []
         looked = [(span, look(*span)) for span in spans]
         for short, group in groupby(looked, key=lambda x: x[1][1] is None and len(x[1][2]) < 3):
             group = list(group)
             out += [look(group[0][0][0], group[-1][0][1])] if short else [result for _, result in group]
-        negated = (any(f in bare_wrappers for _, f in folded)
-                   or any(w in wrappers["prefixes"] or w in wrappers["suffixes"] for w in removed))
-        if negated:
-            out = [(part, None, term) if hit is not None and "preset" in hit else (part, hit, term)
-                   for part, hit, term in out]
         if out:
             return out
     return [(trim_ends(typed), entry, text)]

@@ -162,33 +162,37 @@ def is_approved(dish):
 
 
 def statuses(v, dish):
-    removable = {i for a in dish["adaptable"] for i in a["remove"]}
-    contains, adapt = set(), set()
-    may = set(dish["mayContain"])
+    """A class is adaptable when every source that brings it (as contains or may-contain) is an item one
+    adaptable entry removes, listed or sometimes; otherwise it takes the status it would have with no entries."""
+    contains, may = {}, {}  # class -> the items that bring it; None for the dish's own and cuisine mayContain
     for i in dish["ingredients"]:
-        if i not in v.ing:
-            continue
-        if i in removable:
-            adapt |= v.brings(i)
-        else:
-            contains |= set(v.ing[i].get("classes", []))
-            may |= set(v.ing[i].get("mayContain", []))
+        if i in v.ing:
+            for c in v.ing[i].get("classes", []):
+                contains.setdefault(c, set()).add(i)
+            for c in v.ing[i].get("mayContain", []):
+                may.setdefault(c, set()).add(i)
     for i in dish["sometimes"]:
         if i in v.ing:
-            may |= v.brings(i)
+            for c in v.brings(i):
+                may.setdefault(c, set()).add(i)
+    own = list(dish["mayContain"])
     if dish.get("course") != "drink":
         for c in dish["cuisines"]:
-            may |= set(v.cuisine_may.get(c, []))
+            own += v.cuisine_may.get(c, [])
+    for c in own:
+        may.setdefault(c, set()).add(None)
+    entries = [set(a["remove"]) for a in dish["adaptable"]]
     cross = set(dish["crossContact"])
     approved = is_approved(dish)
     out = {}
     for c in v.classes:
-        if c in contains:
+        sources = contains.get(c, set()) | may.get(c, set())
+        if sources and any(sources <= e for e in entries):
+            out[c] = "adaptable"
+        elif c in contains:
             out[c] = "contains"
         elif c in may:
             out[c] = "mayContain"
-        elif c in adapt:
-            out[c] = "adaptable"
         elif c in cross:
             out[c] = "crossContact"
         else:
@@ -218,11 +222,13 @@ def claims(v, dish):
 
 
 def ask(v, dish, failing):
-    """The ask of the first adaptable entry whose removal makes the dish pass every failing preset, or None.
+    """The ask of the first adaptable entry whose removal makes every failing item pass, or None.
 
-    Only presets with adaptableAllowed ask; the other entries' items stay (spec "Ask without")."""
+    failing holds the active items that fail the dish. Only presets with adaptableAllowed ask, switched on
+    or typed (a typed preset term is that preset); a custom class, ingredient or miss never asks. The
+    other entries' items stay (spec "Ask without")."""
     if not is_approved(dish) or not failing or any(
-            p.startswith("custom:") or not v.presets[p].get("adaptableAllowed") for p in failing):
+            i["kind"] != "preset" or not v.presets[i["preset"]].get("adaptableAllowed") for i in failing):
         return None
     for n, entry in enumerate(dish["adaptable"]):
         gone = set(entry["remove"])
@@ -230,27 +236,25 @@ def ask(v, dish, failing):
                        sometimes=[i for i in dish["sometimes"] if i not in gone],
                        adaptable=dish["adaptable"][:n] + dish["adaptable"][n + 1:])
         st = statuses(v, without)
-        if all(rule_passes(st, preset_rule(v, p)) for p in failing):
+        if all(rule_passes(st, i["rule"]) for i in failing):
             return entry["ask"]
     return None
 
 
 def resolve(words, typed):
-    """Return (hit, text, peeled) for one custom entry: hit is None on a miss; text is the term or the peeled text;
-    peeled lists the words peeled off, in order.
+    """Return (hit, text) for one custom entry: hit is None on a miss; text is the term or the peeled text.
 
     A term that carries a preset is a hit only on the text before any peel."""
     synonyms, wrappers, _ = words
-    text, peeled = fold(typed), []
+    text, peeled = fold(typed), False
     while True:
         hit = synonyms.get(text) if len(text) >= 2 else None
         if hit is not None and not (peeled and "preset" in hit):
-            return hit, text, peeled
+            return hit, text
         step = peel(text, wrappers)
         if step is None:
-            return None, text, peeled
-        text = step[0]
-        peeled.append(step[1])
+            return None, text
+        text, peeled = step[0], True
 
 
 def without_format(typed):
@@ -271,25 +275,20 @@ def resolve_entry(words, typed):
     with no part left the entry stays whole. A part is short when it misses
     with a peeled text under 3 scalars; each run of consecutive short parts
     is joined into one result, from its first part's start to its last
-    part's end, and checked again without a cut. If any of these lookups
-    peeled a wrapper word, or a dropped part was a lone wrapper word, no
-    result hits a preset term: each such result is a miss on that term."""
+    part's end, and checked again without a cut. A preset term hits only in
+    a part looked up with no peel (resolve); other parts' peels do not matter."""
     typed = without_format(typed)
     synonyms, wrappers, separators = words
-    hit, text, _ = resolve(words, typed)
+    hit, text = resolve(words, typed)
     if hit is None:
         seps = [s.strip(" ") for s in separators if s.startswith(" ")]
         peels = {"prefixes": wrappers["prefixes"] + seps, "suffixes": wrappers["suffixes"] + seps}
         lone = set(peels["prefixes"]) | {s.removeprefix("-") for s in peels["suffixes"]}
-        wrapper_words = set(wrappers["prefixes"]) | set(wrappers["suffixes"])
         folds = [(a, b, fold(typed[a:b])) for a, b in split_parts(typed, separators)]
         spans = [(a, b) for a, b, f in folds if f and f not in lone]
-        negated = any(f in {w.removeprefix("-") for w in wrapper_words} for _, _, f in folds)
         if spans:
             def check(a, b):
-                nonlocal negated
-                hit, text, peeled = resolve((synonyms, peels, separators), typed[a:b])
-                negated = negated or not wrapper_words.isdisjoint(peeled)
+                hit, text = resolve((synonyms, peels, separators), typed[a:b])
                 return shown(typed[a:b]), hit, text
 
             results = [check(a, b) for a, b in spans]
@@ -304,8 +303,6 @@ def resolve_entry(words, typed):
                 if not short[n + 1]:
                     out.append(check(run_start, b))
                     run_start = None
-            if negated:
-                out = [(s, None, t) if h is not None and "preset" in h else (s, h, t) for s, h, t in out]
             return out
     return [(shown(typed), hit, text)]
 
@@ -357,7 +354,7 @@ def evaluate(v, texts, words, dish, session):
             rejected.append(typed)
 
     carried = dish["ingredients"] + dish["sometimes"]
-    failed = []
+    failing = []
     for item in active:
         if draft:
             ok = False
@@ -369,15 +366,16 @@ def evaluate(v, texts, words, dish, session):
             hay = [fold(dish["name"])] + [fold(a) for a in dish["aliases"]]
             hay += [fold(v.ing[i]["name"]) for i in carried if i in v.ing]
             ok = not any(item["needle"] in h for h in hay)
-        if not ok and item["label"] not in failed:
-            failed.append(item["label"])
+        if not ok:
+            failing.append(item)
+    failed = list(dict.fromkeys(i["label"] for i in failing))
 
     preset_labels = [p for p in v.preset_order if p in failed]
     failed_by = preset_labels + [f for f in failed if f.startswith("custom:")]
     passes = not failed_by
 
     active_presets = {i["preset"] for i in active if i["kind"] == "preset"}
-    asked = ask(v, dish, failed_by)
+    asked = ask(v, dish, failing)
     notices = None
     if passes or asked:  # a shown dish: it passes, or it is adaptable and shown with its ask
         notices = []

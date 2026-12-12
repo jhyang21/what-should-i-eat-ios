@@ -392,31 +392,27 @@ def cuisine_defaults(d):
 
 
 def statuses(d, approved):
-    """Status per class: contains > mayContain > adaptable > crossContact > absent (approved only) > unknown.
-    An ingredient's own mayContain counts as the dish's mayContain, or as adaptable when the ingredient is removable.
-    A sometimes ingredient (some kitchens add it) gives mayContain for its classes and its own mayContain, or
-    adaptable when the dish's adaptable entries name it."""
+    """Status per class: adaptable > contains > mayContain > crossContact > absent (approved only) > unknown.
+    A class is adaptable when every item that brings it (its classes or its own mayContain, listed or sometimes) is
+    named in one adaptable entry's remove. Otherwise listed classes give contains; an ingredient's own mayContain,
+    the classes and mayContain of a sometimes ingredient, authored and cuisine mayContain give mayContain
+    (docs/engine-spec.md "Diet and allergen model")."""
     ings = [i for i in d.get("ingredients", []) if isinstance(i, str)]
     some = [i for i in d.get("sometimes", []) if isinstance(i, str)]
-    removable = {r for a in d.get("adaptable", []) if isinstance(a, dict) and str_list(a.get("remove"))
-                 for r in a["remove"]}
-    fixed = [i for i in ings if i not in removable]
-    some_fixed = [i for i in some if i not in removable]
-    held = [i for i in ings + some if i in removable]
-    contains = classes_of(fixed)
-    adapt = classes_of(held) | may_of(held)
-    may = set(d.get("mayContain", [])) | may_of(fixed) | classes_of(some_fixed) | may_of(some_fixed)
-    for cs in cuisine_defaults(d).values():
-        may |= set(cs)
+    entries = [set(a["remove"]) for a in d.get("adaptable", []) if isinstance(a, dict) and str_list(a.get("remove"))]
+    contains = classes_of(ings)
+    own_may = set(d.get("mayContain", [])).union(*cuisine_defaults(d).values())
+    may = own_may | may_of(ings) | classes_of(some) | may_of(some)
     cross = set(d.get("crossContact", []))
     st = {}
     for c in CLASSES:
-        if c in contains:
+        sources = {i for i in ings + some if c in classes_of([i]) | may_of([i])}
+        if sources and c not in own_may and any(sources <= e for e in entries):
+            st[c] = "adaptable"
+        elif c in contains:
             st[c] = "contains"
         elif c in may:
             st[c] = "mayContain"
-        elif c in adapt:
-            st[c] = "adaptable"
         elif c in cross:
             st[c] = "crossContact"
         else:
@@ -834,7 +830,7 @@ def check_dish(d, cuisine, ship, err, ledger):
         err("cross-contact", f"{c!r} is in both mayContain and crossContact; keep it in mayContain only")
     # statuses read only fields checked above, so a malformed dish reports errors instead of crashing
     clean = {"course": d.get("course"), "ingredients": ings, "cuisines": cu_list, "mayContain": mc, "crossContact": cc,
-             "sometimes": so, "adaptable": [{"remove": removed}]}
+             "sometimes": so, "adaptable": [{"remove": rs} for rs in entries]}
     st_full = statuses(clean, True)
     for c in CLASSES:
         for need in sorted(IMPLIES.get(c, ())):

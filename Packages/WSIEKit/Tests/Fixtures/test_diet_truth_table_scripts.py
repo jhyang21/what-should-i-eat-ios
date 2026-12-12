@@ -237,12 +237,27 @@ FAULTS = [
     ("preset_after_peel", "recompute", lambda t: row(t, "CU125")["expect"].update(
         passes=False, failedBy=["custom:no veg"], notices=None, disclosures=["disclosure.typical"]),
      "CU125: passes"),
-    # A38: a wrapper peeled or dropped anywhere in a cut entry stops every preset part.
+    # A38: the preset block is per part; the old whole-entry block must fail.
     ("preset_beside_dropped_wrapper", "validate", lambda t: row(t, "EC59").update(expect={"parts": [
-        {"part": "vegan", "entryCheck": "recognised", "term": "vegan"}]}), "row EC59: entry check"),
+        {"part": "vegan", "entryCheck": "notRecognised",
+         "notice": t["texts"]["customMiss"].replace("{entry}", "vegan")}]}), "row EC59: entry check"),
     ("preset_beside_peeled_wrapper", "recompute", lambda t: row(t, "CU136")["expect"].update(
-        passes=False, failedBy=["custom:no halal or kosher"], notices=None,
-        disclosures=["disclosure.kosher", "customDisclosure"]), "CU136: passes"),
+        passes=True, failedBy=[], notices=[
+            {"key": "customMiss", "entry": e, "text": t["texts"]["customMiss"].replace("{entry}", e)}
+            for e in ("no halal", "kosher")],
+        disclosures=["customDisclosure"]), "CU136: passes"),
+    ("preset_part_peeled", "validate", lambda t: row(t, "EC64")["expect"]["parts"].__setitem__(
+        0, {"part": "no vegan", "entryCheck": "recognised", "term": "vegan"}), "row EC64: entry check"),
+    # A40: typed "vegan" asks; a failing custom class or allergy preset stops the ask.
+    ("typed_preset_ask_dropped", "recompute", lambda t: [row(t, "SA38")["expect"].pop(k) for k in ("status", "ask")],
+     "SA38: status"),
+    ("custom_class_asks", "recompute", lambda t: row(t, "SA34")["expect"].update(
+        status="adaptable", ask="leave_off", notices=[]), "SA34: status"),
+    # A41: a class only one entry's items bring is adaptable, sometimes ids too.
+    ("sometimes_removable_maycontain", "recompute", lambda t: row(t, "SS04")["expect"].update(
+        statuses={"meat": "mayContain", "pork": "mayContain", "animal_product": "mayContain"}), "SS04: statuses"),
+    ("two_entries_ask", "recompute", lambda t: row(t, "SA40")["expect"].update(
+        status="adaptable", ask="leave_off", notices=[]), "SA40: status"),
     ("preset_with_classes_fixture", "validate", lambda t: t["synonymsFixture"]["vegan"].update(classes=["dairy"]),
      "term 'vegan' carries both preset and classes"),
     ("preset_with_ingredients_fixture", "validate",

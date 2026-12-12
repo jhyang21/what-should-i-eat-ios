@@ -27,7 +27,11 @@ runs the filter, and compares:
   their parent classes; the engine adds none.
 - `status` and `ask` (when present): the dish fails, and under vegetarian or
   vegan it is *adaptable* (spec "Ask without"): `status` is `adaptable` and
-  `ask` is the ask of the first entry whose removal makes it pass.
+  `ask` is the ask of the first entry whose removal makes it pass. Every
+  item the dish fails must be able to ask: vegetarian or vegan, switched on
+  or typed as a preset term with no peel. A custom class, ingredient or miss
+  and every other preset never ask, so with one of them failing too the dish
+  is not shown.
 - `notices`: `null` when the dish fails and is not adaptable; otherwise (it
   passes, or it is shown with its ask) the full list, in order.
   A `crossContact` item gives the class; its text is `crossContactNotice`
@@ -115,7 +119,7 @@ whose results move, in the same commit.
 
 ## Decisions
 
-`decisions` lists each point found open (A01 to A39), the decision now in the
+`decisions` lists each point found open (A01 to A41), the decision now in the
 spec, and the rows that test it. C1 to C3 began as choices made where the
 decisions were silent; the coordinator accepted them. The catalogue merge of
 2026-12-11 replaced the adaptable opt-in with the spec's "Ask without": the
