@@ -3,6 +3,7 @@
 Package.swift. Run: python3 -I -B scripts/ci/test_engine_only.py"""
 
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -82,14 +83,19 @@ class PatternTests(unittest.TestCase):
                 eo.parse_list(text)
 
 
+def no_change():
+    return []
+
+
 class DecideTests(unittest.TestCase):
-    def run_decide(self, files, event="pull_request", text=LIST, diff=""):
-        return eo.decide(event, lambda: files, lambda paths: diff, text)
+    def run_decide(self, files, event="pull_request", text=LIST, diff="", compare=no_change):
+        return eo.decide(event, lambda: files, lambda paths: diff, text, compare)
 
     def test_engine_only(self):
         ok, note = self.run_decide(["Packages/WSIEKit/Sources/DishEngine/A.swift", "docs/PLAN.md"])
         self.assertTrue(ok)
         self.assertIn("Engine-only", note)
+        self.assertIn("interface is the same", note)
 
     def test_one_file_off_the_list(self):
         ok, note = self.run_decide(["docs/PLAN.md", ".github/workflows/ci.yml"])
@@ -108,20 +114,48 @@ class DecideTests(unittest.TestCase):
     def test_errors_run_everything(self):
         def broken():
             raise subprocess.CalledProcessError(1, "git")
-        ok, note = eo.decide("pull_request", broken, lambda paths: "", LIST)
+        ok, note = eo.decide("pull_request", broken, lambda paths: "", LIST, no_change)
         self.assertFalse(ok)
         self.assertIn("could not decide", note)
         self.assertFalse(self.run_decide(["docs/PLAN.md"], text="")[0])
-        ok, note = self.run_decide(["Packages/WSIEKit/Sources/DishEngine/A.swift"],
-                                   diff="garbage\n")
+        source = ["Packages/WSIEKit/Sources/DishEngine/A.swift"]
+        ok, note = self.run_decide(source, diff="garbage\n")
         self.assertFalse(ok)
         self.assertIn("could not decide", note)
 
-    def test_diff_only_read_for_engine_sources(self):
+        def timeout():
+            raise subprocess.TimeoutExpired("docker", 600)
+        ok, note = self.run_decide(source, compare=timeout)
+        self.assertFalse(ok)
+        self.assertIn("TimeoutExpired", note)
+
+    def test_interface_change_runs_everything(self):
+        ok, note = self.run_decide(["Packages/WSIEKit/Sources/DishEngine/A.swift"],
+                                   compare=lambda: ["DishEngine: + enum case Spice.hot: case hot"])
+        self.assertFalse(ok)
+        self.assertIn("Spice.hot", note)
+
+    def test_interface_compared_only_when_an_engine_source_changed(self):
+        calls = []
+
+        def compare():
+            calls.append(1)
+            return ["DishEngine: + something"]
+        for files in [["docs/PLAN.md"], ["Packages/WSIEKit/Tests/Fixtures/t.json"],
+                      ["Packages/WSIEKit/Tests/DishEngineTests/T.swift", "README.md"]]:
+            ok, note = self.run_decide(files, compare=compare)
+            self.assertTrue(ok, files)
+            self.assertIn("no engine source changed", note)
+        self.assertEqual(calls, [])
+        self.assertFalse(self.run_decide(["Packages/WSIEKit/Sources/DishEngine/README.md"],
+                                         compare=compare)[0])
+        self.assertEqual(calls, [1])
+
+    def test_diff_only_read_for_engine_code(self):
         seen = []
         eo.decide("pull_request", lambda: ["docs/PLAN.md", "Packages/WSIEKit/Tests/Fixtures/t.json",
                                            "Packages/WSIEKit/Sources/DishEngine/A.swift"],
-                  lambda paths: seen.extend(paths) or "", LIST)
+                  lambda paths: seen.extend(paths) or "", LIST, no_change)
         self.assertEqual(seen, ["Packages/WSIEKit/Tests/Fixtures/t.json",
                                 "Packages/WSIEKit/Sources/DishEngine/A.swift"])
         self.assertTrue(self.run_decide(["docs/PLAN.md"], diff="garbage\n")[0])  # never read
@@ -137,60 +171,28 @@ def diff(*hunks, path="Packages/WSIEKit/Sources/DishEngine/A.swift"):
     return head + "".join(hunks)
 
 
-class ApiLineTests(unittest.TestCase):
-    def test_tokens(self):
-        api = ["public func f()", "  public var x: Int", "public struct S {",
-               "public init(seed: UInt64)", "public(set) var n = 0",
-               "open class A", "open override func f()", "package func f()",
-               "package(set) var x", "package import Foo", "@inlinable func f()",
-               "@usableFromInline internal var x", "case open", "    open",
-               "let s = \"\"\"public", "x = \"unclosed public"]
-        not_api = ["internal func g()", "func g()", "// public API", "/// the public list",
-                   "let s = \"public\"", "let s = \"a \\\" public\"", "/* public */ func h()",
-                   "func open() {}", "x.open(1)", "let package = 1", "publicity",
-                   "var isOpen = true", "`public` = 1", "private var p = 0"]
-        for line in api:
-            self.assertTrue(eo.API_TOKEN.search(eo.code_part(line)), line)
-        for line in not_api:
-            self.assertFalse(eo.API_TOKEN.search(eo.code_part(line)), line)
-
-    def test_added_removed_and_changed_lines(self):
-        self.assertEqual(eo.full_run_lines(diff("@@ -3,0 +4 @@\n+public func pick() {}\n")),
-                         ["Packages/WSIEKit/Sources/DishEngine/A.swift: public func pick() {} (public API)"])
-        self.assertEqual(len(eo.full_run_lines(diff("@@ -4 +3,0 @@\n-    public var seed: Int\n"))), 1)
-        changed = diff("@@ -5 +5 @@\n-public func f(a: Int)\n+public func f(a: Int, b: Int)\n")
-        self.assertEqual(len(eo.full_run_lines(changed)), 2)
-
-    def test_internal_and_comment_changes_stay_fast(self):
-        text = diff("@@ -2,2 +2,3 @@\n-    let x = 1\n-// old public note\n"
-                    "+    let x = 2\n+/// Returns the public list.\n+    func g() {}\n",
-                    "@@ -9 +10 @@\n-print(\"public\")\n+print(\"open\")\n\\ No newline at end of file\n")
-        self.assertEqual(eo.full_run_lines(text), [])
-
-    def test_hunk_lines_that_look_like_headers(self):
-        # A removed line "-- public x" shows as "--- public x" inside a hunk.
-        self.assertEqual(len(eo.full_run_lines(diff("@@ -1 +0,0 @@\n--- public x\n"))), 1)
-        self.assertEqual(eo.full_run_lines(diff("@@ -1 +0,0 @@\n--- a/note\n")), [])
-
+class CoreGraphicsLineTests(unittest.TestCase):
     def test_added_coregraphics_types(self):
         for path in ["Packages/WSIEKit/Sources/DishEngine/A.swift",
                      "Packages/WSIEKit/Tests/DishEngineTests/T.swift"]:
             for line in ["let r = CGRect(x: 0, y: 0, width: 1, height: 1)",
                          "    var w: CGFloat = 0", "func f(_ p: CoreGraphics.CGPoint)",
                          "XCTAssertEqual(size, CGSize.zero)"]:
-                found = eo.full_run_lines(diff(f"@@ -1,0 +2 @@\n+{line}\n", path=path))
-                self.assertEqual(len(found), 1, (path, line))
-                self.assertIn("CoreGraphics", found[0])
-        quiet = diff("@@ -1 +1,2 @@\n-let w: CGFloat = 0\n+// CGRect is not used here\n"
-                     "+let s = \"CGRect\"\n", path="Packages/WSIEKit/Tests/DishEngineTests/T.swift")
-        self.assertEqual(eo.full_run_lines(quiet), [])  # removed, comment, string
-        for line in ["let cgCount = 1", "let MyCGRect = 0", "let c = CGX"]:
-            self.assertEqual(eo.full_run_lines(diff(f"@@ -1,0 +2 @@\n+{line}\n")), [], line)
+                found = eo.cg_lines(diff(f"@@ -1,0 +2 @@\n+{line}\n", path=path))
+                self.assertEqual(found, [f"{path}: {line.strip()}"])
 
-    def test_public_in_tests_stays_fast(self):
-        tests = diff("@@ -1,0 +2 @@\n+public func helper() {}\n",
-                     path="Packages/WSIEKit/Tests/DishEngineTests/T.swift")
-        self.assertEqual(eo.full_run_lines(tests), [])
+    def test_removed_comment_and_string_stay_fast(self):
+        quiet = diff("@@ -1 +1,2 @@\n-let w: CGFloat = 0\n+// CGRect is not used here\n"
+                     "+let s = \"CGRect\"\n", "@@ -9 +10 @@\n-x\n+/* CGSize */ y\n"
+                     "\\ No newline at end of file\n")
+        self.assertEqual(eo.cg_lines(quiet), [])
+        for line in ["let cgCount = 1", "let MyCGRect = 0", "let c = CGX"]:
+            self.assertEqual(eo.cg_lines(diff(f"@@ -1,0 +2 @@\n+{line}\n")), [], line)
+
+    def test_hunk_lines_that_look_like_headers(self):
+        # An added line "++ CGRect" shows as "+++ CGRect" inside a hunk.
+        self.assertEqual(len(eo.cg_lines(diff("@@ -0,0 +1 @@\n+++ CGRect\n"))), 1)
+        self.assertEqual(eo.cg_lines(diff("@@ -1 +0,0 @@\n--- a/note\n")), [])
 
     def test_doubt_raises(self):
         for bad in [diff("@@ -1,2 +1 @@\n-a\n"),                     # ends inside a hunk
@@ -200,8 +202,101 @@ class ApiLineTests(unittest.TestCase):
                     'diff --git "a/Packages/WSIEKit/Sources/\\303\\251.swift" "b/x"\n',
                     "something else\n"]:
             with self.assertRaises(ValueError, msg=bad):
-                eo.full_run_lines(bad)
-        self.assertEqual(eo.full_run_lines(""), [])
+                eo.cg_lines(bad)
+        self.assertEqual(eo.cg_lines(""), [])
+
+
+def sym(path, kind="swift.struct", display="Structure", decl=None, **extra):
+    precise = "s:" + "".join(path)
+    return {"kind": {"identifier": kind, "displayName": display},
+            "identifier": {"precise": precise, "interfaceLanguage": "swift"},
+            "pathComponents": list(path),
+            "declarationFragments": [{"kind": "text", "spelling": decl or path[-1]}],
+            "accessLevel": "public", **extra}
+
+
+def graph(symbols, relationships=(), module="DishEngine"):
+    return {"metadata": {"formatVersion": {"major": 0, "minor": 6, "patch": 0},
+                         "generator": "Swift version 6.2.4"},
+            "module": {"name": module, "platform": {"operatingSystem": {"name": "linux"}}},
+            "symbols": list(symbols), "relationships": list(relationships)}
+
+
+SPICE = sym(["Spice"], "swift.enum", "Enumeration", "enum Spice")
+MILD = sym(["Spice", "mild"], "swift.enum.case", "Case", "case mild")
+MEMBER = {"kind": "memberOf", "source": "s:Spicemild", "target": "s:Spice"}
+
+
+def where(symbol, file="/pkg/Sources/DishEngine/Spice.swift", line=3, doc=None):
+    out = {**symbol, "location": {"uri": f"file://{file}", "position": {"line": line, "character": 4}}}
+    if doc:
+        out["docComment"] = {"lines": [{"text": doc}]}
+    return out
+
+
+class InterfaceTests(unittest.TestCase):
+    def changes(self, base, head):
+        name = "DishEngine.symbols.json"
+        return eo.interface_changes({name: eo.normalise(base)}, {name: eo.normalise(head)})
+
+    def test_moves_comments_and_order_are_no_change(self):
+        base = graph([where(SPICE, doc="Heat."), where(MILD)], [MEMBER])
+        head = graph([where(MILD, line=40), where(SPICE, "/pkg/Sources/DishEngine/Other.swift",
+                                                  doc="How hot a dish is.")], [MEMBER])
+        head["metadata"]["generator"] = "another compiler"
+        self.assertEqual(self.changes(base, head), [])
+
+    def test_new_enum_case(self):
+        hot = sym(["Spice", "hot"], "swift.enum.case", "Case", "case hot")
+        got = self.changes(graph([SPICE, MILD], [MEMBER]),
+                           graph([SPICE, MILD, hot], [MEMBER, {**MEMBER, "source": "s:Spicehot"}]))
+        self.assertEqual(got, ["DishEngine: + Case Spice.hot: case hot",
+                               "DishEngine: + Spice.hot memberOf Spice"])
+
+    def test_added_conformance(self):
+        conforms = {"kind": "conformsTo", "source": "s:Spice", "target": "s:SH",
+                    "targetFallback": "Swift.Hashable"}
+        self.assertEqual(self.changes(graph([SPICE]), graph([SPICE], [conforms])),
+                         ["DishEngine: + Spice conformsTo Swift.Hashable"])
+
+    def test_changed_and_removed_declarations(self):
+        pick = sym(["Picker", "pick(from:)"], "swift.method", "Instance Method",
+                   "func pick(from list: [String]) -> String?")
+        longer = {**pick, "declarationFragments": [
+            {"kind": "text", "spelling": "func pick(from list: [String], limit: Int) -> String?"}]}
+        got = self.changes(graph([SPICE, pick]), graph([longer]))
+        self.assertEqual(len(got), 3)
+        self.assertIn("DishEngine: - Enumeration Spice: enum Spice", got)
+        self.assertTrue(any(line.startswith("DishEngine: + ") and "limit: Int" in line for line in got))
+
+    def test_access_and_module_records_count(self):
+        internal = {**SPICE, "accessLevel": "package"}
+        self.assertEqual(len(self.changes(graph([SPICE]), graph([internal]))), 2)
+        self.assertEqual(self.changes(graph([SPICE]), graph([SPICE], module="Other")),
+                         ["DishEngine: module record changed"])
+
+    def test_graph_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "DishEngine.symbols.json").write_text(json.dumps(graph([SPICE])), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                eo.load_graphs(folder, ["DishCatalogue", "DishEngine"])
+            base = eo.load_graphs(folder, ["DishEngine"])
+            (folder / "DishEngine@Swift.symbols.json").write_text(
+                json.dumps(graph([sym(["Array", "spiced"])])), encoding="utf-8")
+            head = eo.load_graphs(folder, ["DishEngine"])
+        self.assertEqual(eo.interface_changes(base, head), ["DishEngine@Swift: symbol graph added"])
+        self.assertEqual(eo.interface_changes(head, base), ["DishEngine@Swift: symbol graph removed"])
+
+    def test_swift_image(self):
+        ci = ("jobs:\n  linux:\n    runs-on: ubuntu-latest\n\n    container: swift:6.2.4\n"
+              "    steps:\n      - run: x\n  other:\n    container: swift:9\n")
+        self.assertEqual(eo.swift_image(ci), "swift:6.2.4")
+        for bad in ["jobs:\n  linux:\n    runs-on: x\n  other:\n    container: swift:9\n",
+                    "jobs:\n  linux:\n    container:\n      image: swift:6.2.4\n",
+                    "jobs:\n  linux:\n    container: swift\n"]:
+            with self.assertRaises(ValueError, msg=bad):
+                eo.swift_image(bad)
 
 
 class GitTests(unittest.TestCase):
@@ -232,6 +327,9 @@ class GitTests(unittest.TestCase):
         eo.REPO = self.old_repo
         self.tmp.cleanup()
 
+    def decide(self, compare=no_change):
+        return eo.decide("pull_request", eo.changed_files, eo.code_diff, LIST, compare)
+
     def test_merge_commit_diff_includes_rename_sources(self):
         self.git("checkout", "-q", "-b", "pr")
         self.git("mv", "App/main.swift", "docs/main.swift")
@@ -245,23 +343,22 @@ class GitTests(unittest.TestCase):
         self.git("merge", "-q", "--no-ff", "-m", "merge", "pr")
         files = sorted(eo.changed_files())
         self.assertEqual(files, ["App/main.swift", "docs/b.md", "docs/main.swift"])
-        ok, _ = eo.decide("pull_request", eo.changed_files, eo.code_diff, LIST)
-        self.assertFalse(ok)  # the rename leaves App/
+        self.assertFalse(self.decide()[0])  # the rename leaves App/
 
     def test_not_a_merge_commit_runs_everything(self):
         with self.assertRaises(subprocess.CalledProcessError):
             eo.changed_files()
-        self.assertFalse(eo.decide("pull_request", eo.changed_files, eo.code_diff, LIST)[0])
+        self.assertFalse(self.decide()[0])
 
     ENGINE = "Packages/WSIEKit/Sources/DishEngine"
     BEFORE = ("import Foundation\n\n/// Picks a dish.\npublic struct Picker {\n"
-              "    public var seed: Int\n    let depth = 3\n\n"
-              "    public func pick(from list: [String]) -> String? {\n"
-              "        list.first\n    }\n}\n")
+              "    public var seed: Int\n    let depth = 3\n}\n")
 
     def merged_pr(self, change):
         """Base has BEFORE in the engine; the pull request applies change()."""
         self.write(f"{self.ENGINE}/Picker.swift", self.BEFORE)
+        self.write(f"{eo.PACKAGE_DIR}/Package.swift", PACKAGE)
+        self.write(eo.CI_FILE, "jobs:\n  linux:\n    container: swift:6.2.4\n")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "engine")
         self.git("checkout", "-q", "-b", "pr")
@@ -270,56 +367,53 @@ class GitTests(unittest.TestCase):
         self.git("commit", "-q", "-m", "pr")
         self.git("checkout", "-q", "base")
         self.git("merge", "-q", "--no-ff", "-m", "merge", "pr")
-        return eo.decide("pull_request", eo.changed_files, eo.code_diff, LIST)
 
-    def edit(self, old, new):
-        path = Path(self.dir, self.ENGINE, "Picker.swift")
-        text = path.read_text()
-        self.assertIn(old, text)
-        path.write_text(text.replace(old, new))
+    def fake_dump(self, image, jobs, modules):
+        """Stands in for docker: one symbol per `public` line of Picker.swift."""
+        self.dumped = (image, modules)
+        for tree, out in jobs:
+            text = (tree / "Sources/DishEngine/Picker.swift").read_text()
+            symbols = [sym([line.strip()]) for line in text.splitlines() if "public" in line]
+            (out / "DishEngine.symbols.json").write_text(json.dumps(graph(symbols)))
 
-    def test_added_public_func_runs_everything(self):
-        ok, note = self.merged_pr(lambda: self.edit(
-            "        list.first\n    }\n", "        list.first\n    }\n\n    public func reset() {}\n"))
+    def test_interface_compared_between_base_and_head(self):
+        self.merged_pr(lambda: self.write(f"{self.ENGINE}/Picker.swift",
+                                          self.BEFORE.replace("let depth", "public let depth")))
+        ok, note = self.decide(lambda: eo.compare_interfaces(self.fake_dump))
         self.assertFalse(ok)
-        self.assertIn("public func reset()", note)
+        self.assertIn("+ Structure public let depth = 3", note)
+        self.assertEqual(self.dumped, ("swift:6.2.4", ["DishEngine"]))
 
-    def test_removed_public_var_runs_everything(self):
-        self.assertFalse(self.merged_pr(lambda: self.edit("    public var seed: Int\n", ""))[0])
-
-    def test_changed_signature_runs_everything(self):
-        self.assertFalse(self.merged_pr(lambda: self.edit(
-            "pick(from list: [String])", "pick(from list: [String], limit: Int)"))[0])
-
-    def test_comment_and_internal_changes_stay_fast(self):
-        def change():
-            self.edit("/// Picks a dish.", "/// Picks a dish; public callers see `pick`.")
-            self.edit("let depth = 3", "let depth = 4")
-            self.write("docs/a.md", "y\n")
-        ok, note = self.merged_pr(change)
+    def test_internal_change_stays_fast(self):
+        self.merged_pr(lambda: self.write(f"{self.ENGINE}/Picker.swift",
+                                          self.BEFORE.replace("depth = 3", "depth = 4")))
+        ok, note = self.decide(lambda: eo.compare_interfaces(self.fake_dump))
         self.assertTrue(ok, note)
 
+    def test_failed_dump_runs_everything(self):
+        def failing(image, jobs, modules):
+            raise RuntimeError("the interface dump failed for head-graphs; see the job log")
+        self.merged_pr(lambda: self.write(f"{self.ENGINE}/Picker.swift", self.BEFORE + "\n"))
+        ok, note = self.decide(lambda: eo.compare_interfaces(failing))
+        self.assertFalse(ok)
+        self.assertIn("dump failed", note)
+
     def test_coregraphics_type_in_engine_tests_runs_everything(self):
-        def change():
-            self.write("Packages/WSIEKit/Tests/DishEngineTests/T.swift",
-                       "import Foundation\nlet origin = CGPoint.zero\n")
-        ok, note = self.merged_pr(change)
+        self.merged_pr(lambda: self.write("Packages/WSIEKit/Tests/DishEngineTests/T.swift",
+                                          "import Foundation\nlet origin = CGPoint.zero\n"))
+        ok, note = self.decide()
         self.assertFalse(ok)
         self.assertIn("CGPoint", note)
-
-    def test_renamed_file_with_public_decls_runs_everything(self):
-        self.assertFalse(self.merged_pr(lambda: self.git(
-            "mv", f"{self.ENGINE}/Picker.swift", f"{self.ENGINE}/DishPicker.swift"))[0])
 
 
 class PackageTests(unittest.TestCase):
     def test_parse(self):
-        got = {(t.name, t.folder, t.conditional) for t in eo.parse_targets(PACKAGE)}
+        got = {(t.name, t.kind, t.folder, t.conditional) for t in eo.parse_targets(PACKAGE)}
         self.assertEqual(got, {
-            ("DishEngine", "Sources/DishEngine", False),
-            ("DishEngineTests", "Tests/DishEngineTests", False),
-            ("wsie-sim", "Sources/Sim", False),
-            ("WSIEData", "Sources/WSIEData", True),
+            ("DishEngine", "target", "Sources/DishEngine", False),
+            ("DishEngineTests", "testTarget", "Tests/DishEngineTests", False),
+            ("wsie-sim", "executableTarget", "Sources/Sim", False),
+            ("WSIEData", "target", "Sources/WSIEData", True),
         })
 
     def test_parse_failures(self):
@@ -390,6 +484,17 @@ class RepoTests(unittest.TestCase):
         for path in ["README.md", "docs/PLAN.md", "Packages/WSIEKit/Catalogue/README.md",
                      "Packages/WSIEKit/Sources/DishEngine/README.md"]:
             self.assertTrue(eo.is_engine_path(path, p), path)
+
+    def test_real_image_and_modules(self):
+        image = eo.swift_image((eo.REPO / eo.CI_FILE).read_text(encoding="utf-8"))
+        self.assertTrue(image.startswith("swift:"), image)
+        self.assertIn("DishEngine", eo.library_modules())
+
+    def test_job_timeout_covers_the_dump(self):
+        ci = (eo.REPO / eo.CI_FILE).read_text(encoding="utf-8")
+        job = ci[ci.index("\n  changes:\n"):]
+        minutes = int(job.split("timeout-minutes:", 1)[1].split()[0])
+        self.assertGreater(minutes * 60, eo.DUMP_TIMEOUT + 120)
 
 
 if __name__ == "__main__":

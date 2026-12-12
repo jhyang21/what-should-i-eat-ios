@@ -56,13 +56,17 @@ jobs:
         run: python3 -I -B scripts/ci/test_engine_only.py
 
   # Engine-only pull requests skip the macos job. A pull request is
-  # engine-only when every changed file matches .github/engine-paths.txt
-  # (scripts/ci/engine_only.py; the job summary says which way it went and
-  # why). Push to main and manual runs always run everything, and so does
-  # any error here: macos runs unless this job says `true`.
+  # engine-only when every changed file matches .github/engine-paths.txt, no
+  # added engine line names a CoreGraphics type, and, if an engine source
+  # changed, the engine libraries' interface is the same at base and head
+  # (dumped in the `linux` job's container image, through docker).
+  # scripts/ci/engine_only.py; the job summary says which way it went and
+  # why. Push to main and manual runs always run everything, and so does any
+  # error here: macos runs unless this job says `true`. The timeout stays
+  # above DUMP_TIMEOUT in the script (a test checks it).
   changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     outputs:
       engine_only: ${{ steps.decide.outputs.engine_only }}
     steps:

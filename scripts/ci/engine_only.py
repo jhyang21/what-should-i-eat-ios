@@ -7,14 +7,16 @@ pattern rules). A pull request whose changed files all match it skips the
 run, a file off the list, an empty diff, or any error at all.
 
 Two kinds of engine change still take the full path, because only the
-macOS build can catch what they break (see the constants below):
-- a line added or removed under Packages/WSIEKit/Sources/ that declares
-  public API, which the macOS-only targets and the app import;
-- a line added under Sources/ or Tests/ that names a CoreGraphics type
+macOS build can catch what they break:
+- a change to the interface of the Foundation-only libraries, which the
+  macOS-only targets and the app import. When a file under
+  Packages/WSIEKit/Sources/ changed, compare_interfaces() builds the package
+  at base and at head in the `linux` job's Swift image, dumps the symbol
+  graph of each library (`package` access and up) and compares them, leaving
+  out where each declaration sits and its doc comment;
+- an added code line under Sources/ or Tests/ that names a CoreGraphics type
   (CG_TYPE). Foundation on Linux and Windows supplies CGRect, CGFloat and
   their operators; Foundation on Apple platforms does not.
-Comments and string literals do not count. Other engine changes keep the
-fast path.
 
   python3 -I -B scripts/ci/engine_only.py decide
 
@@ -31,15 +33,22 @@ names a folder that does not exist. scripts/ci/test_engine_only.py runs it
 on the real list and Package.swift.
 """
 
+import io
+import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
+import tempfile
+import time
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 LIST_FILE = ".github/engine-paths.txt"
+CI_FILE = ".github/workflows/ci.yml"  # its `linux` job names the Swift image
 PACKAGE_DIR = "Packages/WSIEKit"
 SHOWN_FILES = 30  # files listed in the job summary; the rest are counted
 SOURCES_DIR = f"{PACKAGE_DIR}/Sources/"
@@ -49,34 +58,27 @@ TESTS_DIR = f"{PACKAGE_DIR}/Tests/"
 # macOS without `import CoreGraphics`.
 CG_TYPE = re.compile(r"\bCG[A-Z]\w+")
 
-# A changed code line (comments and string literals removed) declares public
-# API when it holds one of these. Always a keyword: any use counts.
-PUBLIC_ACCESS = ("public",)
-API_ATTRIBUTES = ("@inlinable", "@usableFromInline")
-# Contextual keywords, also used as plain names (`func open()`, `let
-# package`). They count when followed by `(set)`, by one of DECL_WORDS or an
-# attribute, or by the end of the line.
-CONTEXTUAL_ACCESS = ("package", "open")
-DECL_WORDS = (
-    "func", "var", "let", "class", "struct", "enum", "protocol", "actor",
-    "typealias", "associatedtype", "init", "deinit", "subscript", "extension",
-    "import", "case", "macro", "operator", "precedencegroup", "static",
-    "final", "override", "convenience", "required", "mutating",
-    "nonmutating", "nonisolated", "lazy", "weak", "unowned", "dynamic",
-    "indirect", "distributed", "consuming", "borrowing", "prefix", "postfix",
-    "infix", "package", "open", "internal", "fileprivate", "private",
-)
-
-
-def _word(w: str) -> str:
-    return r"(?<![\w.`])" + re.escape(w) + r"(?![\w`])"
-
-
-API_TOKEN = re.compile("|".join(
-    [_word(w) for w in PUBLIC_ACCESS]
-    + [re.escape(a) + r"(?![\w])" for a in API_ATTRIBUTES]
-    + [_word(w) + r"(?:\s*\(\s*set\s*\)|\s+(?:@|(?:" + "|".join(DECL_WORDS) + r")\b)|\s*\Z)"
-       for w in CONTEXTUAL_ACCESS]))
+# The interface dump. A hosted runner takes about a minute; the limit allows
+# for a cold image pull. Owner: this script; raise it only if healthy runs
+# hit it. The `changes` job's timeout-minutes must stay above it.
+DUMP_TIMEOUT = 600  # seconds, the pull and both dumps together
+# Where a declaration sits and what its doc comment says: not interface, so a
+# moved or re-commented declaration is no change.
+UNSTABLE_SYMBOL_KEYS = ("location", "docComment")
+# Runs in the Swift image with the package at /pkg and writes one symbol graph
+# per module named in "$@" to /out. `package` and up, because the macOS-only
+# targets live in the same package and may use `package` declarations.
+DUMP_SCRIPT = r"""
+set -eu
+swift build --scratch-path /tmp/build
+bin=$(swift build --scratch-path /tmp/build --show-bin-path)
+triple=$(swiftc -print-target-info | sed -n 's/^ *"triple": *"\([^"]*\)".*/\1/p' | head -n 1)
+for module in "$@"; do
+  swift-symbolgraph-extract -module-name "$module" -target "$triple" \
+    -I "$bin/Modules" -I "$bin" -minimum-access-level package \
+    -include-spi-symbols -omit-extension-block-symbols -output-dir /out
+done
+"""
 
 
 # --- Patterns ---------------------------------------------------------------
@@ -200,10 +202,9 @@ FILE_HEADER = ("diff --git ", "index ", "--- ", "+++ ", "new file mode ",
                "deleted file mode ", "old mode ", "new mode ")
 
 
-def full_run_lines(diff: str) -> list[str]:
-    """Changed lines that need the macOS build, as `path: line (why)`: public
-    API added or removed outside Tests/, a CoreGraphics type added anywhere.
-    Raises ValueError on anything it cannot read."""
+def cg_lines(diff: str) -> list[str]:
+    """Added code lines that name a CoreGraphics type, as `path: line`.
+    Raises ValueError on anything in the diff it cannot read."""
     found = []
     path = "?"
     old_left = new_left = 0
@@ -225,11 +226,8 @@ def full_run_lines(diff: str) -> list[str]:
                 continue
             else:
                 raise ValueError(f"unexpected line in a hunk of {path}: {raw[:60]!r}")
-            code = code_part(text)
-            if not path.startswith(TESTS_DIR) and API_TOKEN.search(code):
-                found.append(f"{path}: {text.strip()} (public API)")
-            elif sign == "+" and CG_TYPE.search(code):
-                found.append(f"{path}: {text.strip()} (CoreGraphics type)")
+            if sign == "+" and CG_TYPE.search(code_part(text)):
+                found.append(f"{path}: {text.strip()}")
             continue
         if raw.startswith("\\"):
             continue
@@ -250,8 +248,140 @@ def full_run_lines(diff: str) -> list[str]:
     return found
 
 
-def decide(event: str, read_files, read_diff, list_text: str) -> tuple[bool, str]:
-    """(engine_only, Markdown note). Never raises."""
+# --- Public interface -------------------------------------------------------
+
+def swift_image(ci_text: str) -> str:
+    """The `container:` of the `linux` job in ci.yml."""
+    job = re.search(r"^  linux:[ \t]*\n((?:(?:    .*)?\n)*)", ci_text, re.M)
+    image = job and re.search(r"^    container:[ \t]*(\S+)[ \t]*$", job.group(1), re.M)
+    if not image or not re.fullmatch(r"[\w./-]+:[\w.-]+", image.group(1)):
+        raise ValueError(f"cannot read the `linux` job's container image in {CI_FILE}")
+    return image.group(1)
+
+
+def library_modules() -> list[str]:
+    """The Foundation-only libraries: what the macOS-only targets import."""
+    targets = parse_targets((REPO / PACKAGE_DIR / "Package.swift").read_text(encoding="utf-8"))
+    modules = [t.name for t in targets if t.kind == "target" and not t.conditional]
+    if not modules:
+        raise ValueError("Package.swift declares no library target outside an #if")
+    return modules
+
+
+def export_package(rev: str, dest: Path) -> Path:
+    data = subprocess.run(["git", "archive", "--format=tar", rev, "--", PACKAGE_DIR],
+                          cwd=REPO, check=True, capture_output=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+        tar.extractall(dest, filter="data")
+    return dest / PACKAGE_DIR
+
+
+def docker_dump(image: str, jobs: list[tuple[Path, Path]], modules: list[str]) -> None:
+    """Dump each (package, output folder) pair at once, in parallel."""
+    deadline = time.monotonic() + DUMP_TIMEOUT
+    subprocess.run(["docker", "pull", "--quiet", image], check=True,
+                   capture_output=True, timeout=DUMP_TIMEOUT)
+    running = []
+    try:
+        for tree, out in jobs:
+            log = open(f"{out}.log", "wb")
+            running.append((out, log, subprocess.Popen(
+                ["docker", "run", "--rm", "-v", f"{tree}:/pkg", "-v", f"{out}:/out",
+                 "-w", "/pkg", image, "bash", "-c", DUMP_SCRIPT, "dump", *modules],
+                stdout=log, stderr=subprocess.STDOUT)))
+        for _, _, proc in running:
+            proc.wait(timeout=max(1.0, deadline - time.monotonic()))
+    finally:
+        for out, log, proc in running:
+            if proc.poll() is None:
+                proc.kill()
+            log.close()
+            print(f"::group::Interface dump into {out.name}")
+            print(Path(f"{out}.log").read_text(encoding="utf-8", errors="replace"))
+            print("::endgroup::")
+    failed = [out.name for out, _, proc in running if proc.returncode != 0]
+    if failed:
+        raise RuntimeError(f"the interface dump failed for {', '.join(failed)}; see the job log")
+
+
+def canonical(value) -> str:
+    return json.dumps(value, sort_keys=True, ensure_ascii=False)
+
+
+def normalise(graph: dict) -> dict:
+    """A symbol graph as sorted, comparable strings, without UNSTABLE_SYMBOL_KEYS."""
+    symbols = [canonical({k: v for k, v in s.items() if k not in UNSTABLE_SYMBOL_KEYS})
+               for s in graph["symbols"]]
+    return {"module": canonical(graph["module"]),
+            "symbols": sorted(symbols),
+            "relationships": sorted(canonical(r) for r in graph["relationships"])}
+
+
+def load_graphs(folder: Path, modules: list[str]) -> dict[str, dict]:
+    """File name to normalised graph. Extension graphs (Module@Other) count too."""
+    graphs = {p.name: normalise(json.loads(p.read_text(encoding="utf-8")))
+              for p in sorted(folder.glob("*.symbols.json"))}
+    missing = [m for m in modules if f"{m}.symbols.json" not in graphs]
+    if missing:
+        raise ValueError(f"no symbol graph for {', '.join(missing)}")
+    return graphs
+
+
+def describe_symbol(text: str) -> str:
+    s = json.loads(text)
+    decl = "".join(f.get("spelling", "") for f in s.get("declarationFragments", []))
+    path = ".".join(s.get("pathComponents", [])) or s["identifier"]["precise"]
+    return f"{s.get('kind', {}).get('displayName', 'symbol')} {path}: {decl}"
+
+
+def interface_changes(base: dict[str, dict], head: dict[str, dict]) -> list[str]:
+    """What differs between two load_graphs() results, one line per change."""
+    changes = []
+    for name in sorted(base.keys() | head.keys()):
+        module = name.removesuffix(".symbols.json")
+        if name not in head or name not in base:
+            changes.append(f"{module}: symbol graph {'added' if name in head else 'removed'}")
+            continue
+        old, new = base[name], head[name]
+        if old["module"] != new["module"]:
+            changes.append(f"{module}: module record changed")
+        paths = {}
+        for text in old["symbols"] + new["symbols"]:
+            s = json.loads(text)
+            paths[s["identifier"]["precise"]] = ".".join(s.get("pathComponents", []))
+
+        def relationship(text: str) -> str:
+            r = json.loads(text)
+            target = paths.get(r.get("target")) or r.get("targetFallback") or r.get("target")
+            return f"{paths.get(r.get('source'), r.get('source'))} {r.get('kind')} {target}"
+
+        for key, describe in (("symbols", describe_symbol), ("relationships", relationship)):
+            before, after = Counter(old[key]), Counter(new[key])
+            changes += [f"{module}: - {describe(t)}" for t in sorted((before - after).elements())]
+            changes += [f"{module}: + {describe(t)}" for t in sorted((after - before).elements())]
+    return changes
+
+
+def compare_interfaces(dump=docker_dump) -> list[str]:
+    """Interface changes of the Foundation-only libraries from HEAD^1 to HEAD."""
+    image = swift_image((REPO / CI_FILE).read_text(encoding="utf-8"))
+    modules = library_modules()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        jobs = []
+        for name, rev in (("base", "HEAD^1"), ("head", "HEAD")):
+            out = Path(tmp, f"{name}-graphs")
+            out.mkdir()
+            jobs.append((export_package(rev, Path(tmp, name)), out))
+        dump(image, jobs, modules)
+        base, head = (load_graphs(out, modules) for _, out in jobs)
+        return interface_changes(base, head)
+
+
+# --- Deciding, continued ------------------------------------------------------
+
+def decide(event: str, read_files, read_diff, list_text: str, compare) -> tuple[bool, str]:
+    """(engine_only, Markdown note). Never raises. compare() returns the
+    interface changes; it runs only when an engine source changed."""
     try:
         if event != "pull_request":
             return False, f"Full run: `{event}` always runs everything."
@@ -265,20 +395,27 @@ def decide(event: str, read_files, read_diff, list_text: str) -> tuple[bool, str
                 f"Full run: {len(outside)} of {len(files)} changed files are not "
                 f"on `{LIST_FILE}`.\n\n" + bullet_list(outside))
         code = [f for f in files if f.startswith((SOURCES_DIR, TESTS_DIR))]
-        flagged = full_run_lines(read_diff(code)) if code else []
-        if flagged:
+        cg = cg_lines(read_diff(code)) if code else []
+        if cg:
             return False, (
-                f"Full run: {len(flagged)} changed engine lines need the macOS "
-                "build (public API that the macOS-only targets and the app use, "
-                "or a CoreGraphics type that Foundation on Linux supplies but "
-                "Apple's does not).\n\n" + bullet_list(flagged))
+                f"Full run: {len(cg)} added engine lines name a CoreGraphics type, "
+                "which Foundation on Linux supplies and Apple's does not.\n\n"
+                + bullet_list(cg))
+        interface = "no engine source changed"
+        if any(f.startswith(SOURCES_DIR) for f in files):
+            changes = compare()
+            if changes:
+                return False, (
+                    f"Full run: the interface of the engine libraries changed "
+                    f"({len(changes)} differences), and the macOS-only targets "
+                    "and the app use it.\n\n" + bullet_list(changes))
+            interface = "the engine libraries' interface is the same at base and head"
         return True, (
                 f"**Engine-only pull request.** All {len(files)} changed files "
-                f"match `{LIST_FILE}` and no changed line declares public API "
-                "or names a CoreGraphics type, so the `macos` job is skipped (GitHub "
-                "counts a job skipped by its `if` as passed). The other jobs "
-                "ran as usual; the push to main runs everything.\n\n"
-                + bullet_list(files))
+                f"match `{LIST_FILE}`, no added line names a CoreGraphics type, "
+                f"and {interface}. So the `macos` job is skipped (GitHub counts "
+                "a job skipped by its `if` as passed). The other jobs ran as "
+                "usual; the push to main runs everything.\n\n" + bullet_list(files))
     except Exception as error:  # noqa: BLE001 — any doubt means the full path
         return False, f"Full run: could not decide ({type(error).__name__}: {error})."
 
@@ -306,7 +443,7 @@ def run_decide() -> int:
         list_text = ""
         print(f"::warning::cannot read {LIST_FILE}: {error}")
     engine_only, note = decide(os.environ.get("GITHUB_EVENT_NAME", ""),
-                               changed_files, code_diff, list_text)
+                               changed_files, code_diff, list_text, compare_interfaces)
     write("GITHUB_OUTPUT", f"engine_only={'true' if engine_only else 'false'}\n")
     write("GITHUB_STEP_SUMMARY", "## macOS job\n\n" + note + "\n")
     if engine_only:
@@ -319,6 +456,7 @@ def run_decide() -> int:
 @dataclass(frozen=True)
 class Target:
     name: str
+    kind: str          # target, testTarget, executableTarget, ...
     folder: str        # relative to the package folder
     conditional: bool  # declared inside an `#if`
 
@@ -416,7 +554,7 @@ def parse_targets(package_swift: str) -> list[Target]:
         if "name" not in named:
             raise ValueError(f"cannot read the name of .{kind}( at offset {m.start()}")
         folder = named.get("path") or f"{DEFAULT_ROOT.get(kind, 'Sources')}/{named['name']}"
-        targets.append(Target(named["name"], folder.rstrip("/"), if_depth_at(src, m.start()) > 0))
+        targets.append(Target(named["name"], kind, folder.rstrip("/"), if_depth_at(src, m.start()) > 0))
     if not any(not t.conditional for t in targets):
         raise ValueError("Package.swift declares no target outside an #if")
     return targets
