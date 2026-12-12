@@ -229,36 +229,28 @@ Contract notes (not compile risks)
 
 ## 3. WSIEDesign, the gallery and the screenshot tour (Phase 6)
 
-All of it has compiled and run in CI (last green: CI run 48915843051, screenshots run 48909941868); git history names the run that proved each part.
-
-### Open (compile)
-
-1. `UITests/ScreenshotTour.swift:125` — `clearTop(extraArguments:)` reads
-   the gallery index heading's `frame.minY` right after launch, and `:267`
-   builds the clear part with `CGRect(x:y:width:height:)` from the window.
-   Check `clear-top.txt` in each configuration's artifact: 78 on the large
-   phone, 63 on the small one.
+All of it has compiled and run in CI (last green: CI run 48923844073, screenshots run 48923844138); git history names the run that proved each part.
 
 ### Runtime checks the compiler will not make
 
-2. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a
+1. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a
    `DynamicProperty`. The reveal page draws both timelines from data, so
    the tour does not prove that the wrapper reads a live value; a run
    with Reduce Motion on would.
-3. `Motion.swift:108,148,266` — `withoutWSIEAnimation`,
+2. `Motion.swift:108,148,266` — `withoutWSIEAnimation`,
    `WSIEContentTransitionModifier` and `WSIEFadeTransition` compile, but no
    view uses them yet; a feature screen that uses them is the runtime proof.
-4. **Line height.** `lineSpacing` comes from each font's `hhea` metrics.
+3. **Line height.** `lineSpacing` comes from each font's `hhea` metrics.
    If text looks too loose or tight in the tour, compare one paragraph
    against `design/directions/a/`.
-5. **Tracking and line spacing are fixed points** and do not scale with
+4. **Tracking and line spacing are fixed points** and do not scale with
    Dynamic Type. The largest is 1 pt. Every element the textClipped audit
    flagged in run 48723806209 has nonzero tracking, though none is
    clipped in the PNGs (TourAudit/AuditPolicy.swift, textClipped reason).
-6. **Glyph SVGs.** Asset-catalog SVG import with "Preserve Vector Data"
+5. **Glyph SVGs.** Asset-catalog SVG import with "Preserve Vector Data"
    may not support group `opacity`. If a glyph renders wrong on the
    gallery glyph page, bake opacity into fills in `design/glyphs/`.
-7. **Bold Text.** `WSIEBoldText` (`Typography.swift:86`) swaps each face
+6. **Bold Text.** `WSIEBoldText` (`Typography.swift:86`) swaps each face
    one step heavier when `legibilityWeight == .bold`, on the belief that
    `Font.custom` does not follow Bold Text by itself. Check one tour run
    with Bold Text on; if the text doubles in weight, remove the swap.
