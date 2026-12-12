@@ -6,11 +6,15 @@ pattern rules). A pull request whose changed files all match it skips the
 `macos` job in ci.yml. Anything else takes the full path: a push, a manual
 run, a file off the list, an empty diff, or any error at all.
 
-Engine sources are on the list, but the macOS-only targets and the app
-import them. So a pull request that adds or removes a line declaring public
-API in a file under Packages/WSIEKit/Sources/ also takes the full path; see
-PUBLIC_ACCESS, CONTEXTUAL_ACCESS and API_ATTRIBUTES below. Internal-only
-engine changes keep the fast path.
+Two kinds of engine change still take the full path, because only the
+macOS build can catch what they break (see the constants below):
+- a line added or removed under Packages/WSIEKit/Sources/ that declares
+  public API, which the macOS-only targets and the app import;
+- a line added under Sources/ or Tests/ that names a CoreGraphics type
+  (CG_TYPE). Foundation on Linux and Windows supplies CGRect, CGFloat and
+  their operators; Foundation on Apple platforms does not.
+Comments and string literals do not count. Other engine changes keep the
+fast path.
 
   python3 -I -B scripts/ci/engine_only.py decide
 
@@ -39,6 +43,11 @@ LIST_FILE = ".github/engine-paths.txt"
 PACKAGE_DIR = "Packages/WSIEKit"
 SHOWN_FILES = 30  # files listed in the job summary; the rest are counted
 SOURCES_DIR = f"{PACKAGE_DIR}/Sources/"
+TESTS_DIR = f"{PACKAGE_DIR}/Tests/"
+
+# An added code line naming one of these compiles on Linux but may not on
+# macOS without `import CoreGraphics`.
+CG_TYPE = re.compile(r"\bCG[A-Z]\w+")
 
 # A changed code line (comments and string literals removed) declares public
 # API when it holds one of these. Always a keyword: any use counts.
@@ -54,8 +63,8 @@ DECL_WORDS = (
     "import", "case", "macro", "operator", "precedencegroup", "static",
     "final", "override", "convenience", "required", "mutating",
     "nonmutating", "nonisolated", "lazy", "weak", "unowned", "dynamic",
-    "indirect", "distributed", "consuming", "borrowing", "public", "package",
-    "open", "internal", "fileprivate", "private",
+    "indirect", "distributed", "consuming", "borrowing", "prefix", "postfix",
+    "infix", "package", "open", "internal", "fileprivate", "private",
 )
 
 
@@ -143,10 +152,14 @@ def changed_files() -> list[str]:
     return [p for p in out.split("\0") if p]
 
 
-def source_diff(paths: list[str]) -> str:
-    return git("--literal-pathspecs", "diff", "--no-renames", "--no-color",
-               "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "-U0",
-               "HEAD^1", "HEAD", "--", *paths)
+def code_diff(paths: list[str]) -> str:
+    # Bytes, so a lone CR stays inside its line; a file that is not UTF-8
+    # raises, which means the full run.
+    return subprocess.run(
+        ["git", "--literal-pathspecs", "diff", "--no-renames", "--no-color",
+         "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "-U0",
+         "HEAD^1", "HEAD", "--", *paths],
+        cwd=REPO, check=True, capture_output=True).stdout.decode("utf-8")
 
 
 def code_part(line: str) -> str:
@@ -187,13 +200,17 @@ FILE_HEADER = ("diff --git ", "index ", "--- ", "+++ ", "new file mode ",
                "deleted file mode ", "old mode ", "new mode ")
 
 
-def api_lines(diff: str) -> list[str]:
-    """Added or removed lines that declare public API, as `path: line`.
+def full_run_lines(diff: str) -> list[str]:
+    """Changed lines that need the macOS build, as `path: line (why)`: public
+    API added or removed outside Tests/, a CoreGraphics type added anywhere.
     Raises ValueError on anything it cannot read."""
     found = []
     path = "?"
     old_left = new_left = 0
-    for raw in diff.splitlines():
+    lines = diff.split("\n")  # not splitlines(): a form feed is no line break
+    if lines[-1] == "":
+        lines.pop()
+    for raw in lines:
         if old_left or new_left:
             sign, text = raw[:1], raw[1:]
             if sign == "-" and old_left:
@@ -208,8 +225,11 @@ def api_lines(diff: str) -> list[str]:
                 continue
             else:
                 raise ValueError(f"unexpected line in a hunk of {path}: {raw[:60]!r}")
-            if API_TOKEN.search(code_part(text)):
-                found.append(f"{path}: {text.strip()}")
+            code = code_part(text)
+            if not path.startswith(TESTS_DIR) and API_TOKEN.search(code):
+                found.append(f"{path}: {text.strip()} (public API)")
+            elif sign == "+" and CG_TYPE.search(code):
+                found.append(f"{path}: {text.strip()} (CoreGraphics type)")
             continue
         if raw.startswith("\\"):
             continue
@@ -218,6 +238,8 @@ def api_lines(diff: str) -> list[str]:
             old_left = 1 if m.group(1) is None else int(m.group(1))
             new_left = 1 if m.group(2) is None else int(m.group(2))
         elif raw.startswith("diff --git "):
+            if '"' in raw:
+                raise ValueError(f"quoted path in {raw[:80]!r}")
             path = raw.rsplit(" b/", 1)[-1]
         elif raw.startswith("Binary files ") or raw.startswith("GIT binary patch"):
             raise ValueError(f"binary change in {path}")
@@ -242,17 +264,18 @@ def decide(event: str, read_files, read_diff, list_text: str) -> tuple[bool, str
             return False, (
                 f"Full run: {len(outside)} of {len(files)} changed files are not "
                 f"on `{LIST_FILE}`.\n\n" + bullet_list(outside))
-        sources = [f for f in files if f.startswith(SOURCES_DIR)]
-        api = api_lines(read_diff(sources)) if sources else []
-        if api:
+        code = [f for f in files if f.startswith((SOURCES_DIR, TESTS_DIR))]
+        flagged = full_run_lines(read_diff(code)) if code else []
+        if flagged:
             return False, (
-                f"Full run: engine sources add or remove {len(api)} lines that "
-                "declare public API, which the macOS-only targets and the app "
-                "may use.\n\n" + bullet_list(api))
+                f"Full run: {len(flagged)} changed engine lines need the macOS "
+                "build (public API that the macOS-only targets and the app use, "
+                "or a CoreGraphics type that Foundation on Linux supplies but "
+                "Apple's does not).\n\n" + bullet_list(flagged))
         return True, (
                 f"**Engine-only pull request.** All {len(files)} changed files "
-                f"match `{LIST_FILE}` and no engine source line declaring "
-                "public API changed, so the `macos` job is skipped (GitHub "
+                f"match `{LIST_FILE}` and no changed line declares public API "
+                "or names a CoreGraphics type, so the `macos` job is skipped (GitHub "
                 "counts a job skipped by its `if` as passed). The other jobs "
                 "ran as usual; the push to main runs everything.\n\n"
                 + bullet_list(files))
@@ -283,7 +306,7 @@ def run_decide() -> int:
         list_text = ""
         print(f"::warning::cannot read {LIST_FILE}: {error}")
     engine_only, note = decide(os.environ.get("GITHUB_EVENT_NAME", ""),
-                               changed_files, source_diff, list_text)
+                               changed_files, code_diff, list_text)
     write("GITHUB_OUTPUT", f"engine_only={'true' if engine_only else 'false'}\n")
     write("GITHUB_STEP_SUMMARY", "## macOS job\n\n" + note + "\n")
     if engine_only:

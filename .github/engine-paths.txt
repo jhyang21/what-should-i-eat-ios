@@ -21,10 +21,10 @@ docs/**
 !Packages/WSIEKit/Tests/**
 
 # The Foundation-only targets: those Package.swift declares outside any `#if`.
-# The `linux` job builds and tests them. A change under Sources/ that adds or
-# removes a public API line still takes the full path (engine_only.py). Each such target must be listed
+# The `linux` job builds and tests them. Each such target must be listed
 # here, or taken out by name (`!Packages/WSIEKit/Sources/Name/**`) with the
-# reason when the app or its tests link it.
+# reason when the app or its tests link it. A change here that touches public
+# API or names a CoreGraphics type still takes the full path (engine_only.py).
 Packages/WSIEKit/Sources/DishCatalogue/**
 Packages/WSIEKit/Sources/DishEngine/**
 Packages/WSIEKit/Sources/catalogue-lint/**
