@@ -1,0 +1,223 @@
+import SwiftUI
+
+/// An action on a state view.
+public nonisolated struct WSIEStateAction {
+    public let title: String
+    public let action: @MainActor () -> Void
+
+    public init(_ title: String, action: @escaping @MainActor () -> Void) {
+        self.title = title
+        self.action = action
+    }
+}
+
+/// The one layout for empty, offline and error states (DesignDoc.md, Empty
+/// and error states): the empty plate on a `neutral` placemat, a `title`
+/// line, one `body` line, then a way forward. Never a dead end: give it a
+/// primary action, chips, or both, except where the doc lists none.
+public struct WSIEStateView: View {
+    private let title: String
+    private let message: String
+    private let chips: [WSIEChipItem]
+    private let onChip: (WSIEChipItem) -> Void
+    private let primary: WSIEStateAction?
+    private let secondary: WSIEStateAction?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// - Parameters:
+    ///   - chips: one per answer the user can drop ("No dish fits").
+    ///   - primary, secondary: at most one of each.
+    public init(
+        title: String,
+        message: String,
+        chips: [WSIEChipItem] = [],
+        onChip: @escaping (WSIEChipItem) -> Void = { _ in },
+        primary: WSIEStateAction? = nil,
+        secondary: WSIEStateAction? = nil
+    ) {
+        self.title = title
+        self.message = message
+        self.chips = chips
+        self.onChip = onChip
+        self.primary = primary
+        self.secondary = secondary
+    }
+
+    public var body: some View {
+        VStack(spacing: WSIESpace.s4) {
+            WSIEDishGlyph(
+                .emptyPlate,
+                size: WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize) ? WSIESize.glyphTile : WSIESize.glyphAnswer
+            )
+            VStack(spacing: WSIESpace.s2) {
+                Text(title)
+                    .wsieText(WSIEType.title)
+                    .accessibilityAddTraits(.isHeader)
+                Text(message)
+                    .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+
+            if !chips.isEmpty {
+                WSIEFlowLayout() {
+                    ForEach(chips) { chip in
+                        WSIEChip(chip) { onChip(chip) }
+                    }
+                }
+            }
+            if let primary {
+                WSIEPrimaryButton(primary.title, action: primary.action)
+            }
+            if let secondary {
+                WSIESecondaryButton(secondary.title, action: secondary.action)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// A map filling the screen with a card of content over its bottom edge:
+/// the nearby screen's frame. A container only; the feature passes the map
+/// (MapKit) and the card's content. The card hugs its content and scrolls
+/// once it would pass the top of the screen (accessibility sizes).
+///
+/// One scroll view, held to the measured height of its content, rather
+/// than a ViewThatFits that swaps a plain card for a scrolling copy: the
+/// swap built the card twice, and the accessibility audit flagged the map
+/// page for Dynamic Type at every size (screenshots run 48685613226).
+public struct WSIEMapCardShell<MapContent: View, Card: View>: View {
+    private let map: MapContent
+    private let card: Card
+    @State private var cardHeight: CGFloat = 0
+
+    public init(@ViewBuilder map: () -> MapContent, @ViewBuilder card: () -> Card) {
+        self.map = map()
+        self.card = card()
+    }
+
+    public var body: some View {
+        ZStack(alignment: .bottom) {
+            map
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea()
+            ScrollView {
+                cardBody
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: cardHeight) // design-lint: allow capped at its content's measured height; past that it scrolls
+            .background(
+                WSIEColor.surface,
+                in: UnevenRoundedRectangle(
+                    topLeadingRadius: WSIERadius.sheet,
+                    topTrailingRadius: WSIERadius.sheet,
+                    style: .continuous
+                )
+            )
+            .wsieShadow(WSIEShadow.float)
+        }
+        .background(WSIEColor.background)
+    }
+
+    private var cardBody: some View {
+        card
+            .padding(.horizontal, WSIESize.screenMargin)
+            .padding(.vertical, WSIESpace.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+public extension View {
+    /// Token chrome for a system sheet: `sheet` corner radius and `surface`
+    /// fill. Use on the sheet's root view; never build a custom sheet.
+    func wsieSheetChrome() -> some View {
+        self
+            .presentationCornerRadius(WSIERadius.sheet)
+            .presentationBackground(WSIEColor.surface)
+    }
+}
+
+/// A scrolling screen with its one primary action pinned to the bottom safe
+/// area on a `background` bar with a hairline above it. At accessibility
+/// sizes the action scrolls with the content instead, so it never covers
+/// large text.
+///
+/// The bar is an overlay, and the content gets a bottom margin of the bar's
+/// measured height so its end clears the bar.
+///
+/// One scroll view at every size: only the action moves. The audit raises
+/// the text size while it checks clipped text; when this layout swapped
+/// whole view trees at the accessibility threshold, the content's elements
+/// went away mid-audit and its findings named no element (screenshots run
+/// 48880883893: the same content in this layout lost its elements, and
+/// inline with one scroll view kept them).
+public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
+    private let content: Content
+    private let action: Action
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var barHeight: CGFloat = 0
+
+    public init(@ViewBuilder content: () -> Content, @ViewBuilder action: () -> Action) {
+        self.content = content()
+        self.action = action()
+    }
+
+    public var body: some View {
+        let actionScrolls = WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize)
+        ScrollView {
+            VStack(spacing: WSIESpace.s6) {
+                content
+                if actionScrolls {
+                    action
+                        .padding(.horizontal, WSIESize.screenMargin)
+                        .padding(.bottom, WSIESpace.s4)
+                }
+            }
+        }
+        .contentMargins(.bottom, actionScrolls ? 0 : barHeight)
+        .background(WSIEColor.background)
+        .overlay(alignment: .bottom) {
+            if !actionScrolls {
+                WSIEPinnedActionBar { action }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
+            }
+        }
+    }
+}
+
+/// Accessibility identifiers that production components carry for the
+/// screenshot tour. `UITests/TourRegistry.swift` spells the same strings;
+/// `scripts/lint_design.py` checks they match.
+public nonisolated enum WSIETourID {
+    /// The pinned action bar. At the bottom of a page the tour fails if the
+    /// page's end line overlaps it (DesignDoc.md, section 10).
+    public static let pinnedActionBar = "pinned.action.bar"
+}
+
+/// The bar `WSIEPinnedActionLayout` pins: a hairline, then the action on an
+/// opaque `background`, so Reduce Transparency needs nothing more. The
+/// `.contain` grouping keeps the identifier the tour finds the bar by; in
+/// run 48773169558 the bar without it carried no identifier.
+struct WSIEPinnedActionBar<Action: View>: View {
+    private let action: Action
+
+    init(@ViewBuilder action: () -> Action) {
+        self.action = action()
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(WSIEColor.hairline)
+                .frame(height: WSIESize.hairlineWidth)
+                .accessibilityHidden(true)
+            action
+                .padding(.horizontal, WSIESize.screenMargin)
+                .padding(.vertical, WSIESpace.s3)
+        }
+        .background(WSIEColor.background)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(WSIETourID.pinnedActionBar)
+    }
+}

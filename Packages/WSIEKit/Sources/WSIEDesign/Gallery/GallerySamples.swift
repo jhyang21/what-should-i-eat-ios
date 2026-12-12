@@ -1,0 +1,95 @@
+#if DEBUG
+import Foundation
+
+/// Sample words and dishes for the gallery. Copy follows DesignDoc.md,
+/// section 8; dishes come from design/glyphs/examples.json through
+/// `WSIEGlyphCatalog.examples`, so a renamed glyph breaks the generator,
+/// not the gallery.
+nonisolated enum WSIEGallerySample {
+    /// The example a page leads with, by dish name; the first example if
+    /// examples.json drops it.
+    static func dish(_ name: String) -> WSIEGlyphExample {
+        WSIEGlyphCatalog.examples.first { $0.dish == name } ?? WSIEGlyphCatalog.examples[0]
+    }
+
+    static let hero = dish("Pad kra pao")
+
+    /// Rows on the long places page: as many as the service can return
+    /// (`PlaceFilters.maximumLimit` in WSIEServices, which this module does
+    /// not import; the design lint checks the two match).
+    static let longestPlaceList = 20
+    /// Names the long places page cycles through: short, two lines, long.
+    static let placeNames = [
+        "Thai Basil Kitchen", "Siam Street Food and Noodle Bar on the Corner", "Lotus Thai",
+        "The Original Family Kitchen of Northern and Northeastern Thai Cooking",
+    ]
+    static let alternatives = [dish("Pho bo"), dish("Bibimbap"), dish("Doro wat")]
+
+    /// The answer card eyebrow: "Thai · Rice plate" (set in capitals by the style).
+    static func eyebrow(for example: WSIEGlyphExample) -> String {
+        let cuisine = example.cuisine.replacingOccurrences(of: "_", with: " ").capitalized
+        let format = WSIEGlyphCatalog.vessels[example.art.vessel]?.name ?? example.art.vessel
+        return "\(cuisine) · \(format)"
+    }
+
+    /// The three "Or maybe" tiles; the last is the wildcard.
+    static let alternativeTiles: [WSIEAlternative] = alternatives.enumerated().map { index, example in
+        let isWildcard = index == alternatives.count - 1
+        return WSIEAlternative(
+            id: example.dish,
+            art: example.art,
+            name: example.dish,
+            detail: isWildcard ? "Wildcard" : example.cuisine.capitalized,
+            isWildcard: isWildcard
+        )
+    }
+
+    static let reason = "Warm and spicy, and quick enough for a Tuesday lunch."
+
+    // Diet strings stand in for engine output built from catalogue data;
+    // WSIEDesign states no diet fact of its own.
+    static let dietPassSubject = "Sample pass subject"
+    static let dietCautionSubject = "Sample caution subject"
+    static let dietNotice = "Sample notice from the catalogue, with its class filled in by the engine."
+
+    static let pangram = "Hungry? Let's settle it."
+
+    static let questionOptions = [
+        WSIEAnswerOption(id: "noodles", title: "Noodles", subtitle: "Slurp", art: dish("Tonkotsu ramen").art),
+        WSIEAnswerOption(id: "rice", title: "Rice", subtitle: "Scoop", art: dish("Bibimbap").art),
+    ]
+
+    static let yesNoOptions = [
+        WSIEAnswerOption(id: "yes", title: "Yes", subtitle: "Bring the heat"),
+        WSIEAnswerOption(id: "no", title: "No", subtitle: "Keep it mild"),
+        WSIEAnswerOption(id: "notSure", title: "Not sure"),
+    ]
+
+    static let multiOptions = [
+        WSIEAnswerOption(id: "thai", title: "Thai", art: dish("Pad kra pao").art),
+        WSIEAnswerOption(id: "mexican", title: "Mexican", art: dish("Tacos al pastor").art),
+        WSIEAnswerOption(id: "italian", title: "Italian", art: dish("Margherita slice").art),
+        WSIEAnswerOption(id: "korean", title: "Korean", art: dish("Bibimbap").art),
+    ]
+
+    static let stickers = [
+        WSIESticker(id: "noodles", label: "Noodles", art: dish("Tonkotsu ramen").art),
+        WSIESticker(id: "spicy", label: "Spicy"),
+    ]
+
+    static let refineChips = [
+        WSIEChipItem(id: "lighter", title: "Lighter"),
+        WSIEChipItem(id: "spicier", title: "Spicier"),
+        WSIEChipItem(id: "noMeat", title: "No meat"),
+        WSIEChipItem(id: "openNow", title: "Open now", isSelected: true),
+        WSIEChipItem(id: "cheaper", title: "Cheaper", isSelected: false),
+    ]
+
+    /// A label longer than the small phone's row at AX3, beside a short one.
+    static let longChips = [
+        WSIEChipItem(id: "short", title: "Closer"),
+        WSIEChipItem(id: "long", title: "Takes reservations for large groups tonight", isSelected: true),
+    ]
+}
+
+#endif

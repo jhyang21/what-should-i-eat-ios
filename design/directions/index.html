@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What Should I Eat? — three visual directions</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url("fonts/BricolageGrotesque.ttf") format("truetype");font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:"Archivo";src:url("fonts/Archivo.ttf") format("truetype");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:"Instrument Serif";src:url("fonts/InstrumentSerif-Regular.ttf") format("truetype")}
+.page{max-width:1800px}
+.intro{max-width:900px;margin-bottom:36px}
+.intro h1{font:700 40px/46px "ChromeUI";margin:0 0 10px;letter-spacing:-.01em}
+.intro p{font:400 17px/26px "ChromeUI";color:#33302c;margin:8px 0 0}
+.dir{display:grid;grid-template-columns:520px 1fr;gap:40px;padding:32px 0;border-top:1px solid #cfc9bc}
+.dir .k{font:600 13px/16px "ChromeUI";letter-spacing:.08em;text-transform:uppercase;color:#6a645c}
+.dir h2{margin:6px 0 12px;color:#1d1b19}
+.dir.a h2{font:760 44px/48px "Bricolage Grotesque";letter-spacing:-.02em}
+.dir.b h2{font-family:"Archivo";font-weight:820;font-stretch:62%;font-size:56px;line-height:54px;text-transform:uppercase}
+.dir.c h2{font:400 50px/52px "Instrument Serif"}
+.dir p{font:400 15px/23px "ChromeUI";color:#33302c;margin:0 0 12px}
+.dir dl{display:grid;grid-template-columns:96px 1fr;gap:8px 14px;font:400 14px/21px "ChromeUI";color:#33302c;margin:16px 0}
+.dir dt{font:600 12px/21px "ChromeUI";letter-spacing:.06em;text-transform:uppercase;color:#6a645c}
+.dir dd{margin:0}
+.links{font:500 14px/22px "ChromeUI"}
+.links a{color:#1d1b19}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;border-radius:36px;box-shadow:0 0 0 6px #111,0 10px 30px rgba(0,0,0,.18)}
+.shots figcaption{font:500 13px/18px "ChromeUI";color:#4a453f;margin-top:12px}
+table{border-collapse:collapse;width:100%;font:400 14px/21px "ChromeUI";color:#33302c;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-top:1px solid #cfc9bc}
+th{font:600 12px/18px "ChromeUI";letter-spacing:.06em;text-transform:uppercase;color:#6a645c;width:180px}
+thead th{border-top:0;color:#1d1b19;font-size:13px}
+.pick{margin-top:36px;padding:24px 28px;border-radius:16px;background:#fff;max-width:1100px;font:400 16px/25px "ChromeUI";color:#33302c}
+.pick b{color:#1d1b19}
+</style>
+</head>
+<body class="board">
+<div class="page">
+  <div class="intro">
+    <div class="kicker" style="font:600 13px/16px ChromeUI;letter-spacing:.08em;text-transform:uppercase;color:#6a645c;margin-bottom:12px">What Should I Eat? · visual directions</div>
+    <h1>Three ways to look and feel</h1>
+    <p>Each direction shows the same four screens (Decide, Question, Reveal, Nearby) in light and dark, with its own tokens, type, voice and way of showing dishes. Open a direction for the full board, the imagery study and a tappable reveal. Each folder has <code>tokens.json</code> and a contrast report; every pair meets its target (4.5:1 for text, 3:1 for large text and controls).</p>
+  </div>
+
+  <section class="dir a">
+    <div>
+      <div class="k">Direction A</div>
+      <h2>Plateful</h2>
+      <p>Every dish is a small drawing of itself: a chunky glyph of its bowl, plate or wrap on a placemat in its cuisine’s color, with two or three marks for what is on top. Warm paper, ink-brown Bricolage Grotesque and one saffron button that always means “go”. The reveal plates the dish up piece by piece.</p>
+      <dl>
+        <dt>Imagery</dt><dd>SVG glyph system: about 16 vessels and 60 topping marks, assembled at runtime from catalogue data.</dd>
+        <dt>Cost</dt><dd>An illustrator for 2–3 weeks, then each new dish is a line of JSON. About 150 KB for all dishes.</dd>
+        <dt>Risk</dt><dd>Dishes in the same vessel look alike (pho and ramen); the name must sit next to the glyph. Needs a strict drawing grid or it drifts into clip art.</dd>
+        <dt>Voice</dt><dd>A friend at the counter: short, warm, one light joke at most.</dd>
+      </dl>
+      <div class="links"><a href="a/index.html">Open Plateful</a> · <a href="out/a-board.png">board PNG</a> · <a href="a/tokens.json">tokens</a> · <a href="a/contrast.md">contrast</a></div>
+    </div>
+    <div class="shots">
+      <figure><img src="out/a/01-decide-light.png" alt="Plateful, Decide screen"><figcaption>Decide</figcaption></figure>
+      <figure><img src="out/a/02-question-light.png" alt="Plateful, Question screen"><figcaption>Question</figcaption></figure>
+      <figure><img src="out/a/03-reveal-light.png" alt="Plateful, Reveal screen"><figcaption>Reveal</figcaption></figure>
+      <figure><img src="out/a/04-nearby-light.png" alt="Plateful, Nearby screen"><figcaption>Nearby</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="dir b">
+    <div>
+      <div class="k">Direction B</div>
+      <h2>Specials Board</h2>
+      <p>No pictures at all. Each dish is its name, set huge in condensed Archivo on a field of its cuisine’s color, like a market sign. The chrome is black ink on newsprint, ruled like a menu card, so the only color belongs to food. Choices are whole halves of the screen. The reveal flips through names like a departures board.</p>
+      <dl>
+        <dt>Imagery</dt><dd>Typography only: the name on one of about 24 cuisine color fields.</dd>
+        <dt>Cost</dt><dd>The lowest: a few days to tune the color pairs and line breaks; zero image bytes.</dd>
+        <dt>Risk</dt><dd>No appetite appeal from the food itself; dish copy has to do that work. Long names need a short display name.</dd>
+        <dt>Voice</dt><dd>A dry short-order cook: verbs first, one deadpan line where it saves time.</dd>
+      </dl>
+      <div class="links"><a href="b/index.html">Open Specials Board</a> · <a href="out/b-board.png">board PNG</a> · <a href="b/tokens.json">tokens</a> · <a href="b/contrast.md">contrast</a></div>
+    </div>
+    <div class="shots" style="grid-template-columns:1fr">
+      <figure><img src="out/b-board.png" style="border-radius:12px;box-shadow:none" alt="Specials Board, full board in light and dark"><figcaption>Not picked. Single screens were removed; the full board is the record.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="dir c">
+    <div>
+      <div class="k">Direction C</div>
+      <h2>Golden Hour</h2>
+      <p>Show the food. Real photographs lead, and everything else stays quiet and native: the system font, frosted glass, grouped lists and one aubergine accent that never fights food colors. Dish names in Instrument Serif, like a good menu. The reveal riffles a hand of photos and opens one into the whole screen.</p>
+      <dl>
+        <dt>Imagery</dt><dd>One photo per dish, cropped and graded to one recipe.</dd>
+        <dt>Cost</dt><dd>The highest: a shoot at roughly $50–150 a dish ($20k–60k), or 40–60+ hours sourcing and regrading free or stock photos, with gaps. About 24 MB.</dd>
+        <dt>Risk</dt><dd>Mixed photos look like a review site; a wrong or regional photo next to a diet note misleads. Text on photos needs a check per photo.</dd>
+        <dt>Voice</dt><dd>A calm host: full, warm sentences; offers rather than tells.</dd>
+      </dl>
+      <div class="links"><a href="c/index.html">Open Golden Hour</a> · <a href="out/c-board.png">board PNG</a> · <a href="c/tokens.json">tokens</a> · <a href="c/contrast.md">contrast</a></div>
+    </div>
+    <div class="shots" style="grid-template-columns:1fr">
+      <figure><img src="out/c-board.png" style="border-radius:12px;box-shadow:none" alt="Golden Hour, full board in light and dark"><figcaption>Not picked. Single screens were removed; the full board is the record.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="dir" style="display:block">
+    <div class="k" style="margin-bottom:6px">Side by side</div>
+    <table>
+      <thead><tr><th></th><th>A · Plateful</th><th>B · Specials Board</th><th>C · Golden Hour</th></tr></thead>
+      <tbody>
+        <tr><th>Type</th><td>Bricolage Grotesque (OFL), bundled</td><td>Archivo variable width (OFL), bundled</td><td>System font (SF Pro) + Instrument Serif (OFL) for dish names</td></tr>
+        <tr><th>Accent</th><td>Saffron button on warm paper</td><td>Black ink on newsprint; color only from cuisines</td><td>Aubergine on off-white</td></tr>
+        <tr><th>Question screen</th><td>Two pressable glyph cards; answers so far as stickers</td><td>Two full-screen halves, a sentence that fills in</td><td>Two photo cards, “38 dishes left”</td></tr>
+        <tr><th>Reveal motion</th><td>Plates up piece by piece</td><td>Flips through names like a departures board</td><td>Riffles photos, one opens to full screen</td></tr>
+        <tr><th>400-dish cost</th><td>Medium, one-off</td><td>Lowest</td><td>Highest, and ongoing per new dish</td></tr>
+        <tr><th>App size for images</th><td>~150 KB</td><td>0</td><td>~24 MB, or download on demand</td></tr>
+        <tr><th>Appetite appeal</th><td>Medium</td><td>Low (words only)</td><td>High, if the photos are good</td></tr>
+        <tr><th>Closest risk</th><td>Clip-art drift</td><td>Feels cold</td><td>Inconsistent or wrong photos</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="pick"><b>Designer’s pick: A, Plateful.</b> It is the only one that is both ownable and cheap to scale: a new dish is a line of data, it works offline at any size and in dark mode, and the glyphs give the app a face without a mascot. The reveal is the most fun of the three and stays under a second. B is the safe fallback if budget is near zero; C looks best on day one but costs the most and gets worse, not better, as the catalogue grows.</div>
+</div>
+<script src="shared/frame.js"></script>
+</body>
+</html>

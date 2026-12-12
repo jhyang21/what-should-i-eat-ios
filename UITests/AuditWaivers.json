@@ -1,0 +1,10 @@
+{
+  "_rule": "textClipped findings on capped text that the screenshot tour accepts; the rules are in DesignDoc.md, section 9, and scripts/lint_design.py checks the fields: identifier, configs, reason.",
+  "waivers": [
+    {
+      "identifier": "place.row.name",
+      "configs": ["large-light", "large-dark", "small-default"],
+      "reason": "A place name stops at two lines with an ellipsis at default text sizes, so every row in the list keeps one height (DesignDoc.md, Place row); VoiceOver reads it whole, and at accessibility sizes it wraps in full."
+    }
+  ]
+}

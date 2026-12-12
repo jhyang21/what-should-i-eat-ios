@@ -1,0 +1,192 @@
+name: Screenshots
+
+# The screenshot tour (UITests/ScreenshotTour.swift): every state in
+# UITests/TourRegistry.swift, on the largest and the smallest iPhone, with a
+# PNG per screen, the accessibility tree and a full accessibility audit.
+#
+# Trigger: every pull request that touches something a screen is built
+# from, plus manual runs. A path filter, not a label, because the rule is
+# "screenshot workflow green for UI changes" (CLAUDE.md, Definition of
+# done): a label can be forgotten, a path filter cannot. Pull requests that
+# change only the engine, data, services, edge functions or docs skip it.
+#
+# The design lint and the generator checks run in ci.yml (`design` job) on
+# every pull request; this workflow only tours.
+on:
+  pull_request:
+    paths:
+      - "App/**"
+      - "UITests/**"
+      - "Packages/WSIEKit/Sources/WSIEDesign/**"
+      - "Packages/WSIEKit/Sources/WSIEFeatures/**"
+      - "Packages/WSIEKit/Package.swift"
+      - "Packages/WSIEKit/Sources/TourAudit/**"
+      - "design/tokens.json"
+      - "design/fonts/**"
+      - "design/glyphs/**"
+      - "project.yml"
+      - "Config/**"
+      - "scripts/screenshots/**"
+      - ".github/workflows/screenshots.yml"
+      - ".github/workflows/macos-target.yml"
+      - ".github/macos.env"
+      - "scripts/ci/select-xcode.sh"
+      - "scripts/ci/install-xcodegen.sh"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated tour state names (empty = all)"
+        required: false
+        default: ""
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The runner label comes from .github/macos.env, the one place that picks
+  # the macOS runner and Xcode.
+  target:
+    uses: ./.github/workflows/macos-target.yml
+
+  tour:
+    needs: target
+    runs-on: ${{ needs.target.outputs.runner }}
+    # Set-up and build take about 15 minutes, the tour step at most 55, and
+    # the uploads the rest.
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        # One configuration per job, each on a fresh simulator. Two tours in
+        # one job did not fit: the second test runner failed to start on the
+        # same boot (run 48669187392), and with a reboot the small leg passed
+        # the job limit before AX3 got going (run 48675867887).
+        include:
+          - { device: large, config: large-light, appearance: light, text_size: "" }
+          - { device: large, config: large-dark, appearance: dark, text_size: "" }
+          - { device: small, config: small-default, appearance: light, text_size: "" }
+          # AX3. UIContentSizeCategory raw values run AccessibilityM (AX1),
+          # L (AX2), XL (AX3), XXL (AX4), XXXL (AX5).
+          - { device: small, config: small-ax3, appearance: light, text_size: UICTContentSizeCategoryAccessibilityXL }
+    env:
+      DERIVED_DATA: build/DerivedData
+      TOUR_OUT: ${{ github.workspace }}/build/tour
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: bash scripts/ci/select-xcode.sh
+
+      - name: Install XcodeGen
+        run: bash scripts/ci/install-xcodegen.sh
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Placeholder secrets
+        run: cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
+
+      - name: Pick the ${{ matrix.device }} iPhone
+        id: sim
+        run: |
+          set -euo pipefail
+          python3 scripts/screenshots/pick_simulator.py "${{ matrix.device }}" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Boot the simulator
+        run: |
+          set -euo pipefail
+          UDID="${{ steps.sim.outputs.udid }}"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "Tour on ${{ steps.sim.outputs.name }}, ${{ steps.sim.outputs.runtime }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build app and UI tests (unsigned)
+        id: build
+        run: |
+          set -euo pipefail
+          mkdir -p build/logs build/results
+          xcodebuild build-for-testing \
+            -project WhatShouldIEat.xcodeproj \
+            -scheme WhatShouldIEat \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -resultBundlePath build/results/build.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/logs/build.log
+
+      # A step limit below the job limit leaves time for the uploads, so a
+      # hung tour still leaves its screens and logs (run 48675867887 hit the
+      # job limit and uploaded nothing). Small AX3 is the longest tour: 39
+      # minutes in run 48856966432, past 40 in run 48884890327 once the long
+      # place list's badges joined the audit. Owner: design module. When a
+      # full AX3 tour passes 45 minutes, split the tour or make it faster
+      # rather than raise this again.
+      - name: Tour ${{ matrix.config }}
+        timeout-minutes: 55
+        run: bash scripts/screenshots/run_tour.sh
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+          CONFIG: ${{ matrix.config }}
+          APPEARANCE: ${{ matrix.appearance }}
+          TEXT_SIZE: ${{ matrix.text_size }}
+          ONLY: ${{ inputs.only }}
+
+      # always(): runs after a step timeout too.
+      - name: Upload tour output
+        if: ${{ always() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tour-${{ matrix.config }}
+          path: build/tour
+          if-no-files-found: error
+
+      - name: Upload logs and result bundles
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diagnostics-${{ matrix.config }}
+          path: |
+            build/logs
+            build/results
+          if-no-files-found: warn
+
+  contact-sheet:
+    needs: tour
+    if: ${{ !cancelled() && needs.tour.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download tour output
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tour-*
+          path: build/shots
+          merge-multiple: true
+
+      - name: Install Pillow
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet "pillow==12.3.0"
+
+      - name: Build contact sheets
+        run: |
+          set -euo pipefail
+          status=0
+          .venv/bin/python scripts/screenshots/contact_sheet.py build/shots build/contact || status=$?
+          cat build/contact/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+          exit $status
+
+      - name: Upload contact sheets
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: contact-sheets
+          path: build/contact
+          if-no-files-found: error

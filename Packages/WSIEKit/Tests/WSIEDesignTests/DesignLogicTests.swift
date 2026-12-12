@@ -1,0 +1,294 @@
+import CoreGraphics
+import Testing
+@testable import WSIEDesign
+
+// Pure logic in WSIEDesign: the reveal timeline, motion under Reduce Motion,
+// the flow solver, diet copy, the gallery route, haptic recipes, glyph
+// layers and the Bold Text face map. Views are checked by the screenshot tour.
+
+@Suite struct RevealTimelineTests {
+    @Test(arguments: 0...WSIEReveal.toppingSlots, [true, false])
+    func endsBeforeTheLimit(toppings: Int, growsPlacemat: Bool) {
+        let timeline = WSIERevealTimeline(toppingCount: toppings, growsPlacemat: growsPlacemat)
+        #expect(timeline.totalDuration <= WSIEReveal.maxDuration)
+    }
+
+    @Test func oneFoodLayerTickPerTopping() {
+        for count in 0...WSIEReveal.toppingSlots {
+            let beats = WSIERevealTimeline(toppingCount: count).beats
+            #expect(beats.filter { $0.event == .foodLayer }.count == count)
+        }
+    }
+
+    @Test func toppingCountIsClamped() {
+        #expect(WSIERevealTimeline(toppingCount: 9).toppingCount == WSIEReveal.toppingSlots)
+        #expect(WSIERevealTimeline(toppingCount: -2).toppingCount == 0)
+    }
+
+    @Test func beatsAreInOrderAndEndOnTheName() {
+        let beats = WSIERevealTimeline(toppingCount: 3).beats
+        #expect(beats.map(\.time) == beats.map(\.time).sorted())
+        #expect(beats.first?.event == .plateLanded)
+        #expect(beats.last?.event == .dishRevealed)
+    }
+
+    @Test func refineSkipsThePlacematTick() {
+        let beats = WSIERevealTimeline(toppingCount: 2, growsPlacemat: false).beats
+        #expect(!beats.contains { $0.event == .plateLanded })
+    }
+
+    @Test func reduceMotionPlaysOnlyTheReveal() {
+        let timeline = WSIERevealTimeline(toppingCount: 3).resolved(reduceMotion: true)
+        #expect(timeline.beats.map(\.event) == [.dishRevealed])
+        #expect(timeline.delay(for: .topping(2)) == 0)
+        #expect(timeline.delay(for: .controls) == 0)
+        #expect(timeline.totalDuration <= WSIEDuration.reducedFade)
+    }
+
+    @Test func fewerToppingsEndSooner() {
+        #expect(WSIERevealTimeline(toppingCount: 1).totalDuration < WSIERevealTimeline(toppingCount: 3).totalDuration)
+    }
+
+    @Test func textLinesLandInOrder() {
+        let timeline = WSIERevealTimeline(toppingCount: 3)
+        let delays = WSIERevealTimeline.TextLine.allCases.map { timeline.delay(for: .text($0)) }
+        #expect(delays == delays.sorted())
+        #expect(Set(delays).count == delays.count)
+    }
+
+    @Test func textStepTokenMatchesTheLines() {
+        #expect(WSIEReveal.textSteps == WSIERevealTimeline.TextLine.allCases.count)
+    }
+}
+
+@Suite struct MotionTests {
+    @Test func reduceMotionTurnsEveryMotionIntoAFade() {
+        for motion in WSIEMotion.allCases {
+            let curve = motion.curve(reduceMotion: true)
+            switch curve {
+            case .easeInOut(let duration):
+                #expect(duration == WSIEDuration.reducedFade || duration == WSIEDuration.tap)
+            default:
+                Issue.record("\(motion) is not a fade under Reduce Motion")
+            }
+        }
+    }
+
+    @Test func pressIsASpringWithoutReduceMotion() {
+        #expect(WSIEMotion.press.curve(reduceMotion: false) == .spring(WSIESpring.press))
+    }
+
+    @Test func transitionsOnlyFadeUnderReduceMotion() {
+        for kind in [WSIETransitionShape.Kind.dishReveal, .chipChange, .questionAdvance, .fade] {
+            for phase in [WSIETransitionShape.Phase.appearing, .disappearing] {
+                let shape = WSIETransitionShape(kind: kind, phase: phase, reduceMotion: true)
+                #expect(shape == WSIETransitionShape(opacity: 0, scale: 1, offsetY: 0))
+            }
+            #expect(WSIETransitionShape(kind: kind, phase: .shown, reduceMotion: false)
+                == WSIETransitionShape(opacity: 1, scale: 1, offsetY: 0))
+        }
+    }
+
+    @Test func questionArrivesFromBelowAndLeavesUpward() {
+        let arriving = WSIETransitionShape(kind: .questionAdvance, phase: .appearing, reduceMotion: false)
+        let leaving = WSIETransitionShape(kind: .questionAdvance, phase: .disappearing, reduceMotion: false)
+        #expect(arriving.offsetY > 0)
+        #expect(leaving.offsetY < 0)
+    }
+
+    @Test func fadeOnlyChangesOpacity() {
+        for phase in [WSIETransitionShape.Phase.appearing, .disappearing] {
+            #expect(WSIETransitionShape(kind: .fade, phase: phase, reduceMotion: false)
+                == WSIETransitionShape(opacity: 0, scale: 1, offsetY: 0))
+        }
+    }
+
+    @Test func contentChangesCrossfadeUnderReduceMotion() {
+        for change in WSIEContentChange.allCases {
+            #expect(change.style(reduceMotion: true) == .crossfade)
+        }
+        #expect(WSIEContentChange.number.style(reduceMotion: false) == .rollingDigits)
+        #expect(WSIEContentChange.text.style(reduceMotion: false) == .blend)
+    }
+}
+
+@Suite struct FlowSolverTests {
+    @Test func itemsThatFitShareALine() {
+        let result = WSIEFlowSolver.solve(
+            sizes: [CGSize(width: 40, height: 20), CGSize(width: 40, height: 30)],
+            maxWidth: 100, spacing: 8, lineSpacing: 6
+        )
+        #expect(result.origins == [CGPoint(x: 0, y: 0), CGPoint(x: 48, y: 0)])
+        #expect(result.size == CGSize(width: 88, height: 30))
+    }
+
+    @Test func overflowStartsANewLine() {
+        let result = WSIEFlowSolver.solve(
+            sizes: Array(repeating: CGSize(width: 40, height: 20), count: 3),
+            maxWidth: 100, spacing: 8, lineSpacing: 6
+        )
+        #expect(result.origins[2] == CGPoint(x: 0, y: 26))
+        #expect(result.size == CGSize(width: 88, height: 46))
+    }
+
+    @Test func wideItemGetsALineAlone() {
+        let result = WSIEFlowSolver.solve(
+            sizes: [CGSize(width: 30, height: 10), CGSize(width: 150, height: 10), CGSize(width: 30, height: 10)],
+            maxWidth: 100, spacing: 4, lineSpacing: 2
+        )
+        #expect(result.origins.map(\.y) == [0, 12, 24])
+    }
+
+    @Test func noItemsTakeNoSpace() {
+        #expect(WSIEFlowSolver.solve(sizes: [], maxWidth: 100, spacing: 8, lineSpacing: 8).size == .zero)
+    }
+}
+
+@Suite struct DietCopyTests {
+    @Test func noticeKeepsItsTextAndAddsTheFraming() {
+        #expect(WSIEDietCopy.framed(notice: "Notice.") == "Notice. Typical recipe; confirm with the restaurant.")
+    }
+
+    @Test func sentenceReadsWhole() {
+        #expect(WSIEDietCopy.sentence(subject: "Subject") == "Subject in the typical recipe; confirm with the restaurant.")
+    }
+
+    @Test func phraseMatchesTheRule() {
+        // CLAUDE.md, Diet safety.
+        #expect(WSIEDietCopy.phrase == "typical recipe; confirm with the restaurant")
+    }
+}
+
+@Suite struct GalleryRouteTests {
+    @Test func noFixtureMeansNoGallery() {
+        #expect(WSIEGalleryRoute(arguments: ["app"]) == nil)
+        #expect(WSIEGalleryRoute(arguments: ["app", "-uitest-fixture", "places"]) == nil)
+    }
+
+    @Test func fixtureAloneOpensTheIndex() {
+        #expect(WSIEGalleryRoute(arguments: ["app", "-uitest-fixture", "gallery"]) == WSIEGalleryRoute(page: nil))
+    }
+
+    @Test(arguments: WSIEGalleryPage.allCases)
+    func everyPageParses(page: WSIEGalleryPage) {
+        let route = WSIEGalleryRoute(arguments: ["app", "-uitest-fixture", "gallery", "-uitest-gallery-page", page.rawValue])
+        #expect(route?.page == page)
+        #expect(!page.title.isEmpty)
+        #expect(WSIEGalleryID.page(page) == "gallery.\(page.rawValue)")
+    }
+
+    @Test func unknownOrMissingPageOpensTheIndex() {
+        #expect(WSIEGalleryRoute(arguments: ["app", "-uitest-fixture", "gallery", "-uitest-gallery-page", "nope"])?.page == nil)
+        #expect(WSIEGalleryRoute(arguments: ["app", "-uitest-fixture", "gallery", "-uitest-gallery-page"])?.page == nil)
+    }
+
+    @Test func identifiersAreUnique() {
+        var ids = WSIEGalleryPage.allCases.map(WSIEGalleryID.page)
+        ids += [WSIEGalleryID.index, WSIEGalleryID.end, WSIEGalleryID.fonts]
+        #expect(Set(ids).count == ids.count)
+    }
+}
+
+@Suite struct HapticTests {
+    @Test func tokenFeedbackMapsToRecipes() {
+        #expect(WSIEHapticEvent.dishRevealed.feedback.recipe == .success)
+        #expect(WSIEHapticEvent.answerPicked.feedback.recipe == .selection)
+        #expect(WSIEHapticEvent.plateLanded.feedback.recipe == .flexibility(.soft, intensity: 1))
+        #expect(WSIEHapticEvent.undo.feedback.recipe == .flexibility(.rigid, intensity: 0.4))
+        #expect(WSIEHapticEvent.save.feedback.recipe == .weight(.light, intensity: 1))
+    }
+
+    @Test func intensitiesStayInRange() {
+        for event in WSIEHapticEvent.allCases {
+            switch event.feedback {
+            case .impact(_, let intensity): #expect((0.0...1.0).contains(intensity), "\(event)")
+            default: break
+            }
+        }
+    }
+
+    @MainActor @Test func disabledPlayerRecordsButDoesNotPlay() {
+        let haptics = WSIEHaptics(isEnabled: false)
+        haptics.play(.save)
+        #expect(haptics.lastEvent == .save)
+        #expect(haptics.tick == 0)
+    }
+
+    @MainActor @Test func enabledPlayerTicksEveryPlay() {
+        let haptics = WSIEHaptics()
+        haptics.play(.foodLayer)
+        haptics.play(.foodLayer)
+        #expect(haptics.tick == 2)
+    }
+}
+
+@Suite struct GlyphTests {
+    @Test func everyExampleResolvesFully() {
+        for example in WSIEGlyphCatalog.examples {
+            let art = example.art
+            #expect(WSIEGlyphCatalog.vessels[art.vessel] != nil, "\(example.dish)")
+            #expect(art.toppings.allSatisfy { WSIEGlyphCatalog.toppingIDs.contains($0) }, "\(example.dish)")
+            let layers = WSIEGlyphLayers(art: art, side: WSIESize.glyphHero)
+            #expect(layers.toppings.count == art.toppings.count, "\(example.dish)")
+        }
+    }
+
+    @Test func everyVesselHasAFillAndEnoughSlots() {
+        for (id, spec) in WSIEGlyphCatalog.vessels {
+            #expect(!spec.fills.isEmpty, "\(id)")
+            #expect(spec.slots.count == WSIEReveal.toppingSlots, "\(id)")
+        }
+    }
+
+    @Test func unknownVesselDrawsTheEmptyPlate() {
+        let layers = WSIEGlyphLayers(art: WSIEDishArt(vessel: "no_such_vessel"), side: 100)
+        let plate = WSIEGlyphLayers(art: .emptyPlate, side: 100)
+        #expect(layers.backAsset == plate.backAsset)
+    }
+
+    @Test func unknownFillUsesTheFirstFill() {
+        let spec = WSIEGlyphCatalog.vessels["rice_bowl"]!
+        let layers = WSIEGlyphLayers(art: WSIEDishArt(vessel: "rice_bowl", fill: "no_such_fill"), side: 100)
+        #expect(layers.backAsset == WSIEGlyphCatalog.vesselAssetName(vessel: "rice_bowl", fill: spec.fills[0], layer: "back"))
+    }
+
+    @Test func unknownToppingIsLeftOut() {
+        let first = WSIEGlyphCatalog.toppingIDs.sorted()[0]
+        let layers = WSIEGlyphLayers(art: WSIEDishArt(vessel: "plate", toppings: ["no_such_topping", first]), side: 100)
+        #expect(layers.toppings.map(\.assetName) == [WSIEGlyphCatalog.toppingAssetName(first)])
+    }
+
+    @Test func placematScalesWithSide() {
+        let layers = WSIEGlyphLayers(art: .emptyPlate, side: CGFloat(WSIEGlyphCatalog.gridSize))
+        #expect(Double(layers.placematDiameter) == 2 * WSIEGlyphCatalog.placematRadius)
+    }
+
+    @Test func assetNamesHaveNoDots() {
+        for (id, spec) in WSIEGlyphCatalog.vessels {
+            for fill in spec.fills {
+                #expect(!WSIEGlyphCatalog.vesselAssetName(vessel: id, fill: fill, layer: "back").contains("."))
+            }
+        }
+    }
+}
+
+@Suite struct TypeTests {
+    @Test func boldTextMovesEachFaceOneStep() {
+        #expect(WSIEBoldText.face(for: WSIEFontFace.regular, boldText: true) == WSIEFontFace.medium)
+        #expect(WSIEBoldText.face(for: WSIEFontFace.medium, boldText: true) == WSIEFontFace.bold)
+        #expect(WSIEBoldText.face(for: WSIEFontFace.bold, boldText: true) == WSIEFontFace.bold)
+        #expect(WSIEBoldText.face(for: WSIEFontFace.displayBold, boldText: true) == WSIEFontFace.displayBold)
+    }
+
+    @Test func noBoldTextKeepsTheFace() {
+        for face in WSIEFontFace.all {
+            #expect(WSIEBoldText.face(for: face, boldText: false) == face)
+        }
+    }
+
+    @Test func accessibilityLayoutStartsAtAX1() {
+        #expect(!WSIEAdaptive.usesAccessibilityLayout(.xxxLarge))
+        #expect(WSIEAdaptive.usesAccessibilityLayout(.accessibility1))
+        #expect(WSIEAdaptive.revealGlyphSize(.accessibility3) < WSIEAdaptive.revealGlyphSize(.large))
+    }
+}

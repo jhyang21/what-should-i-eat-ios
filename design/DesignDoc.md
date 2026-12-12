@@ -1,0 +1,687 @@
+# Plateful: design rules
+
+Direction A, "Plateful", picked by the owner on 2026-12-10. This file holds the
+rules an engineer needs to build any screen without asking. The mockup it
+came from is `design/directions/a/` (open `design/directions/index.html`);
+where the two disagree, this file wins. Known departures: the place row's
+Directions is an icon-only button at the trailing edge, not a labelled
+button (section 2, Place row).
+
+Source of truth: `design/tokens.json`. Generated Swift:
+`Packages/WSIEKit/Sources/WSIEDesign/Tokens.generated.swift`.
+
+```
+python scripts/gen_tokens.py           # regenerate Swift + design/contrast.md
+python scripts/gen_tokens.py --check   # CI: fail if either is stale or a pair fails contrast
+node design/glyphs/build.mjs [--check] # glyph SVGs, glyphs.json, map.schema.json
+```
+
+## 1. Tokens
+
+Views use tokens only. No literal colors, sizes, durations or font names.
+
+| Swift | What |
+|---|---|
+| `WSIEColor.*` | 22 color roles; each has a light and a dark value. |
+| `WSIEPlacemat.color(forCuisine:)` | 24 cuisine colors plus `neutral` (fallback for unknown IDs). |
+| `WSIEType.*` | 8 text styles (below). |
+| `WSIESpace.*` | s1 4, s2 8, s3 12, s4 16, s5 20, s6 24, s8 32, s10 40, s12 48. `s6` is the screen margin. |
+| `WSIERadius.*` | chip 22, button 22, card 26, tile 20, sheet 32. Use `.continuous` corners. |
+| `WSIESize.*` | tap target, button and chip heights, edge widths, glyph sizes. |
+| `WSIEShadow.*` | card, pressed, float, button. |
+| `WSIEDuration.*`, `WSIESpring.*` | Motion (section 4). |
+| `WSIEHapticEvent` | Haptics (section 5). |
+
+The 24 placemat colors are new: the mockup tuned 8 by hand. All 24 come
+from one OKLCH rule (hue 2 + 15k degrees for catalogue slot k, chroma 0.11,
+lightness alternating between two steps so neighbours differ), so no
+cuisine looks louder than another. The rule is in `tokens.json`. `gen_tokens.py`
+fails if the placemat list and the catalogue's `cuisines` ever differ.
+
+### Type
+
+| Style | Face | Size / line | Anchored to | Use |
+|---|---|---|---|---|
+| `display` | Display Bold | 40 / 42 | largeTitle | Dish name on the reveal, "Hungry?" |
+| `title` | Display Bold | 30 / 34 | title | Question text, screen titles |
+| `headline` | Bold | 20 / 26 | title3 | Answer card labels, place names |
+| `body` | Regular | 17 / 24 | body | The reason line, any reading text |
+| `callout` | Medium | 15 / 20 | callout | Card subtext, chip labels, diet note |
+| `footnote` | Medium | 13 / 18 | footnote | Distances, review counts, captions |
+| `button` | Bold | 18 / 22 | headline | Primary and secondary buttons |
+| `eyebrow` | Bold, caps | 13 / 16 | footnote | "THAI · RICE PLATE", "OR MAYBE" |
+
+Each `WSIETextStyle` carries its face, size, `tracking`, `lineSpacing` and
+`isUppercase`. Set type only with `.wsieText(_:)`, which applies all of
+them plus Bold Text; a bold run inside a line uses `.wsieStressed(_:)`.
+The design lint fails on any other `.font` outside `Typography.swift`.
+Fonts are built with `Font.custom(_:size:relativeTo:)`, so every style
+scales with Dynamic Type.
+
+**Font.** Bricolage Grotesque, SIL Open Font License 1.1, no Reserved Font
+Name. Files and licence are in `design/fonts/`. Four static faces are used:
+
+| Face | PostScript name | Weight | Optical size |
+|---|---|---|---|
+| Regular | `BricolageGrotesque-Regular` | 400 | 14 |
+| Medium | `BricolageGrotesque-Medium` | 500 | 14 |
+| Bold | `BricolageGrotesque-Bold` | 700 | 14 |
+| Display Bold | `BricolageGrotesqueDisplay-Bold` | 750 | 36 |
+
+`design/fonts/make_static.py` cuts them from the Google Fonts variable file.
+The app copies the four `.ttf` files into its bundle and lists them under
+`UIAppFonts`. Ship `OFL.txt` with them and name the font on the
+acknowledgements screen. A missing face falls back to the system font
+without any error. The gallery's type page checks all four, and the tour
+fails if one is missing.
+
+## 2. Components
+
+Every component lives in WSIEDesign and appears in the component gallery
+tour with each state below, in light and dark, at default size and AX3.
+Every tappable thing is at least `WSIESize.minTapTarget` (44 pt) in both
+directions; grow the hit area with `.contentShape` when the drawing is
+smaller.
+
+**Press feedback (shared).** On touch down a card or button sinks
+`WSIESpring.pressDepth` (2 pt) on the `press` spring and its shadow goes
+from its resting style to `WSIEShadow.pressed`. On release it springs back.
+Use one `ButtonStyle` for this; never animate press by hand in a feature.
+
+### Primary button
+
+The one "go" on a screen: "Just tell me" (the plate, below), "I'm having
+this", Directions on the nearest place (icon only). Never two on one screen.
+
+| State | Look |
+|---|---|
+| Rest | `accentFill`, `onAccent` label in `button` style, height `buttonHeight` (minimum, grows with text), radius `button`, `WSIEShadow.button`. Light mode adds a 2 pt `accentEdge` stroke inside the edge; the edge meets 3:1 against the page and against both fills, rest and pressed (`contrastEdges` in `tokens.json`). |
+| Pressed | `accentFillPressed`, sinks 2 pt, `pressed` shadow. |
+| Disabled | Not used. If an action cannot run, hide it or say why in text. |
+| Loading | Label stays; a small `ProgressView` tinted `onAccent` replaces the trailing icon. The button stays tappable only if a second tap is safe. |
+
+**Secondary button.** `surface` fill, 1.5 pt `control` outline,
+`textPrimary` label. Same sizes and press feedback. Quiet actions:
+Directions on the 2nd and 3rd place, "Try again", "Type a place".
+
+**Icon button.** A primary or secondary button that shows only a symbol,
+44 pt minimum, with an accessibility label that names the target
+("Directions to Thai Basil Kitchen"). Used where a row repeats one action
+for each item: place rows.
+
+**Text button.** `accentText` label, no fill. "Undo", "Not now".
+
+### Chip
+
+Refine choices ("Not this", "Lighter", "Cheaper", "Less spicy", "More like
+this"; "Closer", "Cheaper", "Open now", "Another place").
+
+| State | Look |
+|---|---|
+| Rest | `surface` fill, 1.5 pt `control` outline, `callout` label in `textPrimary`, height `chipHeight`, radius `chip`. |
+| Pressed | Sinks 2 pt. |
+| Selected (toggle chips like "Open now") | `selected` fill, `onSelected` label, a leading checkmark. Never color alone. |
+| Working | After a one-shot chip is tapped, its label stays and the result area shows the change; the chip does not spin. |
+
+Chips sit in one horizontal scrolling row with `screenMargin` insets. At
+accessibility sizes they wrap instead (section 6). A chip label never
+breaks inside a word: when a chip is wider than the row, it takes the row
+and its label wraps between words. `WSIEFlowLayout` holds this rule, so no
+screen sets it; a chip group gets the whole row width, and anything beside
+it goes above or below it at accessibility sizes. VoiceOver: each chip is
+a button; toggle chips add the `.isSelected` trait.
+
+### Answer card (question screen)
+
+The either/or pair, e.g. "Noodles / Slurp and twirl" vs "Rice / Soaks up
+the sauce". Two cards side by side, each with a glyph at `glyphTile`, a
+`headline` label and a `callout` subline in `textSecondary`. Below them:
+"Either's fine" and "Not sure" as secondary buttons.
+
+| State | Look |
+|---|---|
+| Rest | `surface`, radius `card`, `WSIEShadow.card`. |
+| Pressed | Sinks 2 pt. |
+| Picked | Lifts and leaves on the `choice` spring; the other card fades over `fade`. The answer flies into the "So far" row as a sticker on the `drop` spring. Haptic `answerPicked`. |
+| Yes / no / not sure question | Same card shape, three full-width cards stacked. |
+| Multi-choice question | Up to 6 cards in a 2-column grid; tapping toggles `selected` outline (2 pt `selected` stroke and a checkmark); a primary "Done" appears once one is chosen. |
+
+**So far row.** The answers given, as small stickers (glyph at
+`glyphInline` + label), not a bar or score. "Undo" (text button) takes the
+last one back: the sticker drops out and the previous question returns.
+Haptic `undo`.
+
+### Dish plate (decide screen and reveal)
+
+The empty plate on the decide screen is the "Just tell me" button: a
+`neutral` placemat at `glyphHero` with an empty plate and the label "Just
+tell me / One tap, one dish" under it. It uses primary-button semantics
+(VoiceOver: button, "Just tell me. One tap, one dish."). "Help me choose"
+sits under it as a secondary button.
+
+On the reveal the same spot shows the dish glyph at `glyphHero` (section
+4). Glyph rules live in `design/glyphs/README.md`. The glyph is decorative
+(`accessibilityHidden`); the dish name is the label.
+
+### Answer card (reveal screen)
+
+Top to bottom: glyph, eyebrow (`CUISINE · FORMAT`), dish name (`display`),
+the native name if any (`callout`, `textSecondary`), the reason line
+(`body`), the diet note, the refine chips, "Or maybe" alternatives, then
+"I'm having this". On small phones the content scrolls; the primary button
+stays pinned to the bottom safe area on a `background` bar with a hairline
+above it.
+
+| State | Look |
+|---|---|
+| Revealed | As above. |
+| Refining | After a dish chip, the new dish replays a short reveal (layers only, no placemat grow); the old dish fades. "Undo" appears in the So far row. |
+| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer or a restriction. |
+
+### Alternative tile
+
+Three tiles under "Or maybe": glyph at `glyphTile`, dish name (`callout`,
+`textPrimary`), cuisine (`footnote`, `textSecondary`). The third is the
+wildcard and says "Wildcard" in its eyebrow instead of the cuisine. `surface`,
+radius `tile`, card shadow. Tap swaps it with the main dish (replays the
+reveal, haptic `dishRevealed`). VoiceOver: "Beef pho, Vietnamese. Swap."
+
+### Place row (nearby sheet)
+
+Map on top, places in a sheet below; up to 3 rows, numbered to match their
+map pins. Each row: number badge, place name (`headline`), one meta line
+(`footnote`: distance · walk or drive time · price), the rating line, and
+at the trailing edge the bookmark (when the place can be saved) and an
+icon-only Directions button (the standard directions symbol, 44 pt
+minimum, labelled "Directions to <place name>"). The nearest row's
+Directions is primary; others are secondary.
+
+Every row in a list has this one layout at every size, so the name column
+keeps its width; at accessibility sizes the bookmark and Directions stack
+in the trailing column. At default sizes the name wraps to two lines at
+most, never breaking inside a word, then ends in an ellipsis; VoiceOver
+reads it whole. At accessibility sizes it wraps to as many lines as it
+needs. The meta line follows the same rule, and a figure never splits from
+its unit (section 6).
+
+VoiceOver reads the number badge, then the name, so a listener can match a
+row to its pin. The badge is not hidden: a hidden number is text with no
+element, and the element-detection audit fails it once a list reaches two
+digits (screenshots run 48873441880). The badge is a circle at one digit
+and a capsule past that, padded by `s2` on each side, so a two-digit number
+at AX3 stays inside its fill. The map pin is the same badge with a ring.
+
+| State | Look |
+|---|---|
+| Rest | As above. |
+| Open now / closed | "Closed now" in `caution` text with an icon, never red alone. |
+| Loading | Three skeleton rows in `skeleton`, no shimmer (static). `skeleton` is checked at 1.25:1 against the page and the card in both modes, so the rows show in dark mode. |
+| Saved | Save toggles a bookmark icon; haptic `save`. |
+
+**Rating line, Yelp source** (Yelp display rules):
+
+- Yelp star image for the rating (Yelp's own artwork, from the asset
+  catalog, chosen by the rating in half steps). Never draw our own stars.
+- Review count as text: "128 reviews".
+- The Yelp logo (Yelp's artwork) beside them.
+- The row or a "View on Yelp" link opens the business's Yelp URL.
+- Show no other rating anywhere near it, and never sort or rank by a blend
+  of Yelp and anything else.
+
+**Rating line, Apple source**: no stars, no count. The sheet header says
+"From Apple Maps". Apple and Yelp places never share one list.
+
+Map pins: `mapPin` fill with the number in `onMapPin`, a 2 pt `surface`
+ring.
+
+### Diet note
+
+Shown on every reveal where the user has restrictions, and on the dish
+detail. A rounded `positiveFill` box with a check icon and `positive` text,
+or `cautionFill` with an alert icon and `caution` text when a restriction
+could not be ruled out. Words, never color alone:
+
+- Pass: "**No peanuts** in the typical recipe; confirm with the restaurant."
+- Unknown: "**May contain shellfish** in the typical recipe; confirm with the
+  restaurant."
+
+The phrase "typical recipe; confirm with the restaurant" appears in every
+diet note, every time. Never write "safe", "free from" or "allergy-friendly".
+
+Who writes what: the subject ("No peanuts") and every class-specific
+notice (for example the catalogue's `crossContactNotice`, "May share a
+fryer, grill or other equipment with {class}.") come from catalogue data
+through the engine as finished strings. WSIEDesign adds only the framing
+(`WSIEDietCopy`): `WSIEDietNote(status, subject:)` ends the sentence with
+"in the typical recipe; confirm with the restaurant.", and
+`WSIEDietNoticeRow(notice:)` follows the notice with "Typical recipe;
+confirm with the restaurant." The design lint fails on "safe", "free from",
+"allergy-friendly" or "<x>-free" in any string literal in WSIEDesign,
+WSIEFeatures or the app.
+
+### Sheet
+
+Places, settings pickers and "Type a place". Radius `sheet` on the top
+corners, `surface` fill, `float` shadow, `scrim` behind it. Presents on the
+`sheet` spring. Use system sheets (`.presentationDetents`) and set their
+background and corner radius from tokens; do not build a custom sheet.
+
+### Empty and error states
+
+One layout for all: a glyph (empty plate on a `neutral` placemat at
+`glyphAnswer`), a `title` line, one `body` line, one primary action, and at
+most one secondary. Never a dead end; every state has a way forward.
+
+| State | Title | Body | Actions |
+|---|---|---|---|
+| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over" |
+| Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" |
+| Offline (nearby) | You're offline. | Your dish is ready. I'll find places when you're back online. | "Try again" |
+| No places found | No Thai basil chicken nearby. | Try somewhere close by that does Thai. | "Show Thai places"; "Another dish" |
+| Places service down | Can't reach the places service. | Here's what Apple Maps has. | (Shows Apple results under a "From Apple Maps" header) |
+| No saved meals | Nothing saved yet. | Tap the bookmark on any dish to keep it here. | none |
+
+Haptic `errorShown` on location denied, offline and service down; not on
+empty states.
+
+## 3. Screens (P0 flow)
+
+1. **Decide.** "Hungry? Let's settle it." Plate button (Just tell me), Help
+   me choose. Meals and Settings sit in the top corners.
+2. **Question.** One question at a time, answer cards, So far row, Undo,
+   "I stop asking as soon as I know." under the first question only.
+3. **Reveal.** Answer card (section 2).
+4. **Nearby.** Map with up to 3 pins; sheet with place rows and place chips.
+5. **Meals.** Saved and History in one screen with a segmented control.
+   History rows ask "Did you eat it?" with Yes / No text buttons.
+6. **Settings.** Restrictions, Reset taste, data switch, acknowledgements.
+
+## 4. Motion
+
+All motion goes through WSIEDesign. Only `Motion.swift` reads Reduce
+Motion; other WSIEDesign views read it through the `@WSIEReduceMotion`
+property wrapper, and the design lint fails on any other reader. Features
+ask for a named motion and get the right one:
+`.wsieAnimation(_:value:)`, `withWSIEAnimation(_:_:)`,
+`withoutWSIEAnimation(_:)` (a change with no motion), the transitions
+`.wsieDishReveal`, `.wsieChipChange`, `.wsieQuestionAdvance` and `.wsieFade`,
+`.wsieContentTransition(.number | .text)` for text that changes in place,
+the reveal modifiers in `RevealTimeline.swift`, and `WSIEPressStyle`. Under
+Reduce Motion every transition and content change becomes a fade.
+
+Only `Motion.swift`, `Components/PressStyle.swift` and `RevealTimeline.swift`
+may call SwiftUI's motion API. Everywhere else the lint refuses
+`.animation(`, `.transition(`, `.contentTransition(` and `.symbolEffect(`
+unless the argument is a `.wsie` name, and refuses `.transaction`,
+`withTransaction`, `.phaseAnimator` and `.keyframeAnimator` outright. A
+feature that needs a new motion adds a token here first.
+
+| Token | Value | Use |
+|---|---|---|
+| `press` spring | 0.25 s, bounce 0.15 | Press sink and release |
+| `choice` spring | 0.35 s, bounce 0.1 | Picked answer leaves, next pair arrives |
+| `plate` spring | 0.55 s, bounce 0.38 | Placemat grows in |
+| `drop` spring | 0.42 s, bounce 0.32 | Food layers, So far stickers |
+| `sheet` spring | 0.5 s, bounce 0.08 | Sheets |
+| `tap` | 0.1 s | Color change on touch |
+| `fade` | 0.2 s | Text and secondary content |
+| `stagger` | 0.07 s | Gap between layer drops |
+| `reducedFade` | 0.18 s | The only motion under Reduce Motion |
+
+### The reveal
+
+Starts when the dish is chosen (plate tap, last answer, or a swap). Times
+from the tap:
+
+| Time | What | Haptic |
+|---|---|---|
+| 0 ms | Plate button sinks (`press`). | `justTellMe` |
+| 100 ms | Placemat grows from 60% to 100% (`plate`), vessel back with it. | `plateLanded` as it lands |
+| 200 ms | Topping 0 drops from 24 pt above its slot, scale 0.9 to 1, opacity 0 to 1 (`drop`). | `foodLayer` |
+| 270 ms | Topping 1, same. | `foodLayer` |
+| 340 ms | Topping 2, same; then the vessel front fades in. | `foodLayer` |
+| 420 ms | Eyebrow, dish name, reason and diet note fade up 10 pt over `fade`, 60 ms apart. | `dishRevealed` when the name lands |
+| 680 ms | Chips, alternatives and the button fade in over `fade`. | none |
+| ~800 ms | Done. | |
+
+Rules: under 0.9 s end to end; nothing loops or moves once text is on
+screen; at most three `foodLayer` ticks. A dish with fewer toppings ends
+sooner. The VoiceOver focus moves to the dish name when it lands, and the
+app posts one announcement: "Thai basil chicken. Warm and spicy, and quick
+enough for a Tuesday lunch."
+
+**Reduce Motion.** The dish is drawn complete; the whole answer card
+crossfades in over `reducedFade` (0.18 s). No scale, no drop, no slide,
+anywhere in the app: every spring above becomes the same crossfade, and
+the press sink becomes a `tap`-length darken. Haptics stay, but only
+`dishRevealed` plays on the reveal.
+
+## 5. Haptics
+
+The haptics player lives in **WSIEDesign** (decided 2026-12-10). It plays
+each `WSIEHapticEvent` through SwiftUI's `sensoryFeedback`, not UIKit
+generators: the plain `UIImpactFeedbackGenerator(style:)` is deprecated
+from iOS 17.5 in favour of a view-bound one, and SwiftUI owns the view.
+The app attaches one `WSIEHaptics` at the root with `.wsieHaptics(_:)`.
+Features call `haptics.play(.answerPicked)`; they never make a generator.
+It cannot live in WSIEServices, because Services cannot import Design.
+
+| Event | When | Feedback |
+|---|---|---|
+| `justTellMe` | Plate button tapped | impact medium |
+| `answerPicked` | Answer card picked | selection |
+| `eitherOrNotSure` | "Either's fine" / "Not sure" | selection |
+| `undo` | Undo | impact rigid, 0.4 |
+| `plateLanded` | Placemat lands on the reveal | impact soft |
+| `foodLayer` | Each topping lands (max 3) | selection |
+| `dishRevealed` | Dish name lands; swap | notification success |
+| `refineChip` | Any refine chip | selection |
+| `imHavingThis` | "I'm having this" | notification success |
+| `save` | Save / unsave | impact light |
+| `directions` | Directions tapped | impact light |
+| `errorShown` | Location denied, offline, service down | notification warning |
+
+No haptic for scrolling, sheet presentation or navigation. The system
+Haptics setting turns them all off; there is no in-app switch.
+
+## 6. Size, tap targets and Dynamic Type
+
+- Every tap target is at least 44 x 44 pt. Chips are 44 pt tall; spacing
+  between targets is at least `s2` (8 pt).
+- All text uses `WSIEType`, so it scales with Dynamic Type. Never set a fixed
+  frame height on anything with text; use `minHeight`. The lint fails a
+  `height:` or a finite `maxHeight:` in `.frame`, and a vertical
+  `.containerRelativeFrame`, unless the view it sizes is a shape, image,
+  symbol, color, divider or spacer with no `.overlay` or `.background` that
+  may hold text in its chain.
+- Never truncate a dish name or diet note. Let them wrap. At default sizes
+  a place name and the meta line of a place row wrap to two lines, then end
+  in an ellipsis at a word break where the system allows (section 2, Place
+  row); the full text stays the accessibility label.
+- At accessibility sizes nothing truncates: every text wraps to as many
+  lines as it needs. Limit lines only with `.wsieLineLimit(n)`, which caps
+  at default sizes and lifts the cap at accessibility sizes; the design
+  lint refuses `.lineLimit` and `.truncationMode` outside `Typography.swift`.
+  Each capped element takes an id from `WSIELineLimitID`, which the tour's
+  audit policy copies (section 9).
+- A figure never splits from its unit: join them with a non-breaking space
+  (`\u{00A0}`), so "6 min walk" breaks only before "6". The lint fails on a
+  figure and a unit joined by a plain space in copy.
+- No chip or button label breaks inside a word. At large sizes a chip takes
+  the row and its group wraps (section 2, Chip).
+- Support every size through AX3 with a real layout, not just bigger text.
+  When `dynamicTypeSize.isAccessibilitySize` is true:
+  - Answer card pairs stack vertically; their glyphs drop to `glyphInline`.
+  - Refine chips wrap into rows instead of scrolling.
+  - The reveal glyph drops from `glyphHero` to `glyphTile`, so the name
+    and reason come first.
+  - Alternative tiles become a vertical list of rows.
+  - Place rows stack the bookmark and Directions in their trailing column.
+  - The pinned primary button scrolls with the content instead of pinning.
+  Put this switch in WSIEDesign (one `AnyLayout` helper) so each screen does
+  not invent its own.
+- Never clamp the reader's text size. The lint refuses `.dynamicTypeSize(`,
+  writing `\.dynamicTypeSize` or `\.sizeCategory` to the environment, and
+  `.minimumScaleFactor(` outside `Typography.swift`. The tour's
+  `dynamicType` audit also flags a clamp as a failure (probe run
+  48773169558, every configuration).
+- Above AX3 (AX4, AX5): the same layouts; content scrolls. Check, but the
+  tour matrix covers default and AX3.
+
+## 7. Dark mode
+
+- Every color role and placemat has a dark value; `Color` tokens switch on
+  their own. Glyph inks do not change.
+- Shadows use near-black at higher opacity in dark mode; they read as
+  depth, not glow.
+- In dark mode saffron is 9.9:1 on the page, so the primary button needs no
+  edge (`accentEdge` is transparent, and the contrast check skips it).
+- `accentText` (links, Undo) changes from deep amber to pale gold in dark.
+- Test every state in both modes; the tour runs both on the large phone.
+
+## 8. Voice
+
+The app talks as "I": a friend who is good at picking, short and warm,
+never cute. Plain words. Sentence case everywhere except eyebrows. No
+exclamation marks. Numbers as digits.
+
+| Do | Don't |
+|---|---|
+| Hungry? Let's settle it. | Welcome to What Should I Eat! Let's get started on your food journey. |
+| Noodles or rice? | Which carbohydrate base do you prefer today? |
+| I stop asking as soon as I know. | Our AI-powered algorithm adapts to you. |
+| Warm and spicy, and quick enough for a Tuesday lunch. | A perfect match based on your preferences! |
+| No peanuts in the typical recipe; confirm with the restaurant. | Peanut-free and safe for you. |
+| Nothing fits all of that. Drop one answer and I'll look again. | Error: no results found. |
+| You're offline. Your dish is ready. | Network error (-1009). |
+| I'm having this | Confirm selection |
+| Three spots close by | Restaurants Near You (3 results) |
+| Not this | Reject recommendation |
+
+Never call the picker "AI". Never promise a place has the dish; say what it
+serves ("does Thai"). Diet lines follow section 2, Diet note.
+
+## 9. Accessibility checklist per state
+
+- Passes `performAccessibilityAudit` in the tour under the audit policy,
+  which is data in `Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift`,
+  keyed by audit-type name, not a waiver per finding. `AuditLedger` in the
+  same target applies it; `TourAuditTests` test it on every platform:
+  - **Failing types:** element description, hit region, traits, Dynamic
+    Type, and element detection ("potentially inaccessible text"). Fix
+    each finding in a component.
+  - **A finding with no element fails** under every rule. Trace it to its
+    elements and fix the layout, or take it to the design owner. Rule for
+    views: never hide visible text from VoiceOver (section 2, Place row),
+    and never swap a screen's scroll view on the text size, since the audit
+    raises the text size as it checks (`WSIEPinnedActionLayout` keeps one
+    scroll view and moves only the action; run 48880883893).
+  - **Ratcheted types: contrast, and clipped text on uncapped text.** A
+    finding passes only when `UITests/AuditBaseline.json` lists it: its
+    state, its type, its key (the element's identifier, or else its label
+    in lower case with runs of white space joined) and the configurations
+    it shows in. A new finding fails the tour. A baseline entry that no
+    finding matched in a configuration it lists fails as stale, so the file
+    only shrinks unless someone adds to it in a reviewed commit. The ledger
+    judges a finding only on a screen that shows its element whole in the
+    clear part of the screen: below the status bar and the blur iOS draws
+    under it, and inside the window. An element that fits that part but
+    lies partly outside it is reported, not judged (`AuditFinding.isCut`).
+    The tour measures the clear part's top once per run, as the top of the
+    gallery index heading before any scroll (78 pt on the large phone,
+    63 pt on the small one, at every text size), and writes it to
+    `clear-top.txt`. Screens overlap, so every element that fits is whole
+    on some screen. Where a drag stops varies by a few points, and findings
+    on cut or covered elements came and went with it (runs 48893677803 and
+    48915843364).
+  - Each exemption records its reason, the gate that replaces the audit,
+    its owner (design module), when it goes back to failing, and the Xcode
+    it was probed on. The lint fails when `.github/macos.env` names another
+    Xcode, and the tour fails when it runs on another Xcode
+    (`WSIE_TOUR_XCODE`, set by `run_tour.sh`), until someone reruns the
+    probe there and updates the record.
+  - **Contrast.** Our own math gates contrast (next item). The audit's
+    contrast check samples pixels at a scroll position it picks and flags
+    pairs we compute at 7 to 15:1. It goes back to failing when a probe on
+    a newer Xcode shows no contrast finding on a pair our math passes.
+  - **Clipped text.** A finding fails when it names an element
+    `.wsieLineLimit` caps in that configuration (an id in
+    `WSIELineLimitID`, at default text sizes), unless a waiver names it.
+    On other text it is ratcheted. The audit predicts clipping; the tour
+    measures it. It flagged uncapped text that wraps in full at AX3 and
+    fits its frame at default sizes, and a probe (screenshots run
+    48734451280) showed the flag follows the string, not its position,
+    font or grouping, and clears with tracking or uppercase off while other
+    strings in the same style pass. The gate instead: the AX3 tour
+    configuration, the lint refusing `.lineLimit`, `.truncationMode` and
+    fixed heights on text (section 6), and the baseline, which fails on
+    every new finding. It goes back to failing when a probe on a newer
+    Xcode shows no finding on uncapped text that the PNGs show whole.
+  - **Clipped-text waivers** live in one data file,
+    `UITests/AuditWaivers.json`, never in code comments, and only for an
+    element that truncates by design at default sizes (a place name at two
+    lines). Each entry gives the element's accessibility identifier, the
+    tour configurations (default text sizes only; nothing truncates at
+    accessibility sizes) and the reason. Its `identifier` must be a
+    `WSIELineLimitID` value. The tour fails on a clipped-text finding on
+    capped text that no entry names, and, in a full run, on an entry that
+    matched nothing in a listed configuration. The lint checks the fields,
+    that some view passes the id's case to `.wsieLineLimit(…, id:)`, and
+    fails past 10 entries; a longer list goes to the design owner first.
+  - **An audit call that does not finish** (the audit gives up on its own
+    clock) fails the tour, unless an `AuditTimeout` in the policy names
+    its state, type and configuration, with an owner and a removal
+    condition. A call that did not run skips the stale check for that
+    state and type. Each state's `<state>.calls.tsv` records every call's
+    time and result, and the run summary shows the slowest call and the
+    calls that did not run per type. The `longPlaces` gallery page is a
+    stress page for the place row, not a screen: it shows as many rows as
+    the service can return (`PlaceFilters.maximumLimit`; the lint checks
+    the two match), while Nearby shows up to three (sections 2 and 3). The
+    tour times the audit on it and sees two-digit numbers there.
+- Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
+  checked pair, and `gen_tokens.py --check` fails if one drops below. Each
+  edge in `contrastEdges` is checked against the fill it outlines and the
+  colors around it, not only the page. Skeleton rows (`shape`) need
+  1.25:1: they carry no information, but must be seen. The design lint
+  makes this math a gate: it fails on any color pair a view draws that
+  `tokens.json` does not declare (section 10). Do not change a token to
+  please the audit's contrast report; change it only when our math fails.
+  Placemats are decorative (1.7-3.2:1 against the page); never put text on
+  a placemat.
+- Glyphs are hidden from VoiceOver; the dish or cuisine name is always
+  printed beside them.
+- State is never shown by color alone: selected chips get a checkmark,
+  closed places say "Closed now", diet notes have an icon and words.
+- Reduce Motion, Reduce Transparency (use opaque `surface` for the bottom
+  bar) and Bold Text: no tour configuration turns them on, so no screenshot
+  or audit checks them. Unit tests check the logic: `DesignLogicTests`
+  shows that Reduce Motion plays only the reveal and turns every motion
+  into a fade, and that Bold Text moves each face one step heavier
+  (Regular to Medium, Medium to Bold; Bold and Display Bold stay, when
+  `legibilityWeight == .bold`). Whether the screens look right with them
+  on is not checked. This also rests on an unverified belief that
+  `Font.custom` ignores Bold Text; see `docs/compile-risk.md`, "Bold Text".
+
+## 10. Checks, gallery and screenshot tour
+
+These rules are enforced by checks, not by review.
+
+- **Tokens.** `python scripts/gen_tokens.py --check` fails if the generated
+  Swift or `design/contrast.md` is stale, or a text pair is under 4.5:1 (UI
+  parts and edges 3:1, skeleton shapes 1.25:1). `python scripts/gen_glyph_assets.py --check` does the same
+  for the glyph catalog.
+- **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
+  generated files), `App/` and every target in `Package.swift` that depends
+  on WSIEDesign, read from the manifest; it fails if a Swift file outside
+  those imports SwiftUI. It fails on:
+  - a style argument (`foregroundStyle`, `background`, `fill`, `stroke`,
+    `tint`, `shadow(color:)` and the like) that is an implicit member other
+    than a `.wsie` name or `.clear`, so `.tertiary`, `.tint` and
+    `.ultraThinMaterial` fail; any color, material or gradient built in a
+    view (`Color(…)`, `Color.init(…)`, `Color.red`, `LinearGradient(…)`);
+    color literals; and a color constant set from a system style;
+  - any `.font` or built font outside `Typography.swift`, and any
+    `.lineLimit` or `.truncationMode` there too (section 6);
+  - a Dynamic Type clamp (section 6);
+  - a fixed `height:` or finite `maxHeight:` on a view that may hold text
+    (section 6);
+  - a number other than 0 and 1 anywhere but a count: a call argument
+    (`padding`, `safeAreaPadding`, `contentMargins`, `aspectRatio`,
+    `asyncAfter`, `Task.sleep`, a default argument), a bare literal in an
+    expression, and a named constant whose value reaches such a call, in
+    any scanned file, directly or through other constants. Counts pass: the
+    `count:` and `number:` labels, `ForEach`, `prefix`, `suffix`,
+    `dropFirst`, `dropLast`, `isMultiple`, `fractionLength` and
+    `wsieLineLimit`;
+  - motion API outside the three motion files unless its argument is a
+    `.wsie` name; `withAnimation`, curves, `Animation`, `Transaction` and
+    any Reduce Motion read outside `Motion.swift` (section 4);
+  - an audit exemption probed on an Xcode other than the one
+    `.github/macos.env` names, or a tour copy of the line-limited ids that
+    differs from `WSIELineLimitID` (section 9);
+  - a malformed entry in `UITests/AuditWaivers.json`: a waiver that lacks a
+    field or has an unknown one, names an id outside `WSIELineLimitID`, an
+    id no view passes to `.wsieLineLimit(…, id:)` or an AX configuration,
+    or repeats; and the list past its cap (section 9);
+  - a malformed entry in `UITests/AuditBaseline.json`: one that lacks a
+    field or has an unknown one, names a state the tour lacks, a type the
+    policy does not ratchet or an unknown configuration, or repeats a
+    state, type and key (section 9);
+  - an `AuditTimeout` that names a state, type or configuration the tour
+    lacks, and a `longestPlaceList` in the gallery that differs from
+    `PlaceFilters.maximumLimit` (section 9);
+  - a color pair `tokens.json` does not declare: text in a color on the
+    page grounds (`contrastGrounds.page`) or on a fill around it, a
+    `.background` or `.fill` a pair does not name the view in (`views`), or
+    a stroke that is not an edge in `contrastEdges` or a decorative ground;
+    and a `views` claim the view no longer draws. A fill other than the
+    page grounds is drawn only in WSIEDesign. Text and symbols that sit on
+    such a fill count as the filled view's: those of each custom view it
+    shows (and theirs, down to a view with a fill of its own), and, when it
+    takes views from its caller (a generic `View` parameter, a view builder
+    or `AnyView`), those inside every call of it. The filled view names
+    each of those pairs in `views`, so a child's color on a parent's fill
+    is checked like the parent's own;
+  - a figure and its unit joined by a plain space in copy (section 6);
+  - diet claim words in copy (section 2, Diet note);
+  - a line of gallery code outside a `#if DEBUG` block (one block or several per file),
+    or a gallery name outside a `#if DEBUG` block.
+
+  Most rules are allowlists: a style argument, a motion argument and a
+  number pass only in the forms above. These stay denylists, because the
+  lint reads text and has no type checker:
+  - Color types. `Color.x` and `Color(…)` fail for the types the lint
+    names (`Color`, `UIColor`, `CGColor`, the materials, gradients and
+    system shape styles). A new style type SwiftUI adds passes until it is
+    listed.
+  - Style values in variables. `.foregroundStyle(color)` passes; the lint
+    cannot see where `color` came from. The color-pair check and a color
+    constant set from a system style (`let c: Color = .red`) cover the
+    common paths; a function that returns `.red` from a `switch` does not
+    fail.
+  - Motion and clamp modifier names. A new SwiftUI motion or text-scaling
+    modifier passes until it is listed.
+  - Text-free views. The fixed-height rule trusts the names it lists as
+    holding no text (shapes, `Image`, `Color`, `Divider`, `Spacer`); any
+    other name counts as text.
+  - Number flow. The lint follows a constant by name across scanned files,
+    not through function returns, initialisers or targets outside the scan
+    list; the allowed count calls are matched by name, not by type.
+  The owner of each list is the design module; a rule moves to an
+  allowlist when the lint can read types (for example through
+  SwiftSyntax), which removes these gaps.
+
+  A real exception takes `// design-lint: allow <reason>` on its line; a
+  missing reason fails. The generator checks, the lint and the script tests
+  run in `ci.yml` (`design` job) on every pull request.
+- **Gallery.** `ComponentGallery` shows every component in every state
+  above. Debug builds open it with the launch arguments
+  `-uitest-fixture gallery` (and `-uitest-gallery-page <id>` for one page).
+  It never ships: besides the lint, CI's macOS job builds Release and fails
+  if a gallery name is in the app.
+- **Tour.** `UITests/TourRegistry.swift` lists one line per state. The tour
+  launches each state, saves a PNG and the accessibility tree, and runs
+  `performAccessibilityAudit` once per audit type under the audit policy
+  (section 9), saving `<state>.audit.txt` (failing findings),
+  `<state>.reported.txt` (baseline and waived findings), `<state>.calls.tsv`
+  (each call's time and result) and, per configuration, `baseline.json`
+  (every ratcheted finding seen). One call per type, because a single call
+  for every type timed out on the longest page (screenshots run
+  48714540114) while each type alone takes under 6 s (run 48719310864). It
+  scrolls each page until a drag leaves the `tour.end` line in place,
+  measuring each step from where the screen was shown (the audit can
+  scroll the page and leave it moved), then checks that line is on screen
+  and clear of the pinned action bar (`pinned.action.bar`). The `coveredEnd` gallery page lays the bar over
+  its end line on purpose, and the tour fails unless the check reports it.
+  The lint fails if a gallery page has no tour line. New screen states add
+  one line there.
+- **Workflow.** `.github/workflows/screenshots.yml` runs the tour on the
+  largest iPhone (light, dark) and the smallest (default, AX3), one job
+  per configuration, and uploads the PNGs and one contact sheet per state.
+  The `contact-sheets` artifact also holds `AuditBaseline.json`, every
+  configuration's findings merged in the shape of the committed file: to
+  remove fixed findings or accept new ones after review, copy it over
+  `UITests/AuditBaseline.json`. It runs on every pull request that touches
+  UI paths or the tour's build (the Xcode and XcodeGen scripts, `Config/`),
+  and by hand.

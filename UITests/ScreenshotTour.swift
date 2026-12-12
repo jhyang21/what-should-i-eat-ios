@@ -1,0 +1,320 @@
+import TourAudit
+import XCTest
+
+/// Visits every `TourRegistry` state. For each it saves a PNG per screen
+/// (scrolling until a drag leaves `tour.end` in place, then checking that it
+/// is on screen and clear of the pinned action bar), the accessibility tree,
+/// and the accessibility audit, one call per type in `AuditPolicy.types`
+/// (TourAudit package target). `AuditLedger` judges each finding: it fails
+/// the tour unless its type is ratcheted and `AuditBaseline.json` lists it,
+/// or it is capped text that `AuditWaivers.json` waives. A baseline entry
+/// the state no longer shows fails it too, as does, in a full run, a waiver
+/// that matched nothing. Findings that do not fail go to
+/// `<state>.reported.txt`, each audit call's time to `<state>.calls.tsv`,
+/// and every ratcheted finding seen to `baseline.json`, this configuration's
+/// part of a proposed baseline (DesignDoc.md, section 9).
+///
+/// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
+/// `TEST_RUNNER_WSIE_TOUR_OUT` through), so the plain CI test run skips it.
+///
+///     WSIE_TOUR_OUT        folder on the host for the output
+///     WSIE_TOUR_CONFIG     subfolder name, e.g. large-dark
+///     WSIE_TOUR_TEXT_SIZE  a UIContentSizeCategory raw value, e.g.
+///                          UICTContentSizeCategoryAccessibilityXL (AX3)
+///     WSIE_TOUR_ONLY       comma-separated state names to visit
+///     WSIE_TOUR_XCODE      the Xcode version the run uses; the tour fails
+///                          when an audit exemption was probed on another
+///                          (`AuditPolicy.xcodeProblems`)
+///
+/// Appearance is set on the simulator before the run (`simctl ui appearance`).
+final class ScreenshotTour: XCTestCase {
+    /// Stops a page that never reaches its bottom from looping. A guard,
+    /// not a budget: the longest page at AX3 is well under it.
+    private static let maxScreensPerState = 40
+    /// Points the end line may move across a drag, or between two screens,
+    /// and still count as "the page did not move". Under one point:
+    /// rounding, not a scroll.
+    private static let stillTolerance: CGFloat = 1
+    /// Points the end line may overlap the pinned bar and still count as
+    /// clear of it: rounding, not a covered line.
+    private static let coverTolerance: CGFloat = 1
+    /// How long a state may take to appear after launch.
+    private static let readyTimeout: TimeInterval = 20
+    /// One scroll step: drag from this share of the screen height to the next.
+    private static let dragFrom = CGVector(dx: 0.5, dy: 0.72)
+    private static let dragTo = CGVector(dx: 0.5, dy: 0.28)
+    /// Holding at the end of a drag stops momentum, so screens overlap
+    /// instead of skipping content.
+    private static let dragHold: TimeInterval = 0.4
+    private static let dragPress: TimeInterval = 0.05
+    /// Drags allowed for one step. The audit can scroll the page back to the
+    /// same point on every screen, as far as the top (screenshots run
+    /// 48702113627, gallery-dish), so getting back takes one drag per screen
+    /// already shown, and one more steps down. A guard.
+    private static let maxDragsPerStep = maxScreensPerState + 1
+
+    @MainActor
+    func testTour() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let out = env["WSIE_TOUR_OUT"], !out.isEmpty else {
+            throw XCTSkip("Set TEST_RUNNER_WSIE_TOUR_OUT to run the screenshot tour.")
+        }
+        continueAfterFailure = true
+        let config = env["WSIE_TOUR_CONFIG"].flatMap { $0.isEmpty ? nil : $0 } ?? "local"
+        let folder = URL(fileURLWithPath: out, isDirectory: true).appendingPathComponent(config, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+        var extraArguments: [String] = []
+        let textSize = env["WSIE_TOUR_TEXT_SIZE"] ?? ""
+        if !textSize.isEmpty {
+            extraArguments += ["-UIPreferredContentSizeCategoryName", textSize]
+        }
+        // The raw values of the AX sizes all contain "Accessibility"; the
+        // design lint reads screenshots.yml the same way.
+        let accessibilitySize = textSize.contains("Accessibility")
+        // run_tour.sh always passes the variable; empty means every state.
+        let only = env["WSIE_TOUR_ONLY"].flatMap { $0.isEmpty ? nil : Set($0.split(separator: ",").map(String.init)) }
+
+        let states = TourRegistry.states.filter { only?.contains($0.name) ?? true }
+        XCTAssertFalse(states.isEmpty, "WSIE_TOUR_ONLY matched no state")
+        XCTAssertEqual(Set(TourRegistry.states.map(\.name)).count, TourRegistry.states.count, "state names must be unique")
+
+        // An exemption holds only on the Xcode its probe ran on.
+        let xcode = env["WSIE_TOUR_XCODE"] ?? ""
+        XCTAssertFalse(xcode.isEmpty, "WSIE_TOUR_XCODE is empty; run_tour.sh passes the Xcode version")
+        for problem in AuditPolicy.xcodeProblems(running: xcode) {
+            XCTFail(problem)
+        }
+        XCTAssertEqual(Set(AuditPolicy.typeNames), Set(AuditTypes.byName.keys), "AuditTypes.byName must map every AuditPolicy type")
+
+        let ledger = AuditLedger(
+            config: config,
+            accessibilitySize: accessibilitySize,
+            waivers: try AuditFiles.waivers(from: AuditTypes.bundled("AuditWaivers")),
+            baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline"))
+        )
+        guard let clearTop = clearTop(extraArguments: extraArguments) else {
+            XCTFail("\(TourID.galleryIndex) never appeared, so the tour cannot tell where the status bar ends")
+            return
+        }
+        save("clear top y \(clearTop)\n", to: folder.appendingPathComponent("clear-top.txt"))
+        for state in states {
+            XCTContext.runActivity(named: state.name) { _ in
+                visit(state, config: config, extraArguments: extraArguments, folder: folder, ledger: ledger,
+                      clearTop: clearTop)
+            }
+        }
+        save(try AuditFiles.encode(ledger.observed), to: folder.appendingPathComponent("baseline.json"))
+        // A part run may skip the page a waiver is for, so only a full run
+        // can call a waiver unused.
+        if only == nil {
+            for waiver in ledger.unusedWaivers {
+                XCTFail("AuditWaivers.json: the waiver for '\(waiver.identifier)' matched no textClipped finding in \(config); remove it or drop \(config) from it")
+            }
+        }
+    }
+
+    /// The top of the screen's clear part: where the gallery index's heading
+    /// sits before any scroll. Above it the status bar and the blur iOS draws
+    /// under it cover the page, and the audit flagged text there on one run
+    /// and not the next ('6 reviews' at y 17 on gallery-longPlaces-09 at AX3,
+    /// screenshots run 48915843364). It depends on the device only: 78 pt on
+    /// the large phone and 63 pt on the small one, at every text size (run
+    /// 48903119552), so the tour measures it once.
+    @MainActor
+    private func clearTop(extraArguments: [String]) -> CGFloat? {
+        let app = XCUIApplication()
+        app.launchArguments = [TourID.fixtureArgument, TourID.galleryFixture] + extraArguments
+        app.launch()
+        defer { app.terminate() }
+        let heading = app.descendants(matching: .any)[TourID.galleryIndex]
+        return heading.waitForExistence(timeout: Self.readyTimeout) ? heading.frame.minY : nil
+    }
+
+    @MainActor
+    private func visit(_ state: TourState, config: String, extraArguments: [String], folder: URL, ledger: AuditLedger,
+                       clearTop: CGFloat) {
+        let app = XCUIApplication()
+        app.launchArguments = state.launchArguments + extraArguments
+        app.launch()
+        defer { app.terminate() }
+
+        let ready = app.descendants(matching: .any)[state.readyIdentifier]
+        guard ready.waitForExistence(timeout: Self.readyTimeout) else {
+            XCTFail("\(state.name): \(state.readyIdentifier) never appeared")
+            save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
+            return
+        }
+        state.check?(app)
+
+        let end = app.descendants(matching: .any)[TourID.end]
+        var failed: [String] = []
+        // Kept apart from `failed`: contact_sheet.py counts every line of
+        // <state>.audit.txt as an audit issue.
+        var reported: [String] = []
+        var calls: [String] = []
+        var scrollLog: [String] = []
+        var reachedBottom = false
+        for screen in 1...Self.maxScreensPerState {
+            let shot = XCUIScreen.main.screenshot()
+            let png = shot.pngRepresentation
+            let stem = "\(state.name)-\(String(format: "%02d", screen))"
+            save(png, to: folder.appendingPathComponent("\(stem).png"))
+            let attachment = XCTAttachment(screenshot: shot)
+            attachment.name = "\(config)/\(stem)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+
+            let shownY = end.exists ? end.frame.minY : nil
+            audit(app, state: state.name, screen: stem, ledger: ledger, clearTop: clearTop,
+                  failed: &failed, reported: &reported, calls: &calls)
+            // No end line: one screen is enough to show the page; the
+            // failure is reported below.
+            guard let shownY else { break }
+            // The audit can scroll the page and leave it moved (screenshots
+            // run 48702113627: 21 of 46 AX3 screens, each page back to one
+            // fixed point), so the step is measured from where this screen
+            // was shown, not from where the audit left the page.
+            scrollLog.append("\(stem): end line y \(shownY) when shown, \(end.frame.minY) after the audit")
+            guard let nextY = stepDown(app, end: end, from: shownY) else {
+                XCTFail("\(stem): \(Self.maxDragsPerStep) drags did not move the page a step down")
+                break
+            }
+            if abs(nextY - shownY) < Self.stillTolerance {
+                reachedBottom = true
+                break
+            }
+        }
+
+        if !end.exists {
+            XCTFail("\(state.name): the page has no \(TourID.end) line")
+        } else if reachedBottom {
+            let problem = endLineProblem(app, end: end)
+            if state.endLineIsCovered {
+                // The fixture proves the check can fail.
+                XCTAssertEqual(problem, .coveredByPinnedBar, "\(state.name): the end-line check did not report the covered end line")
+            } else if let problem {
+                XCTFail("\(state.name): at the bottom of the page, \(TourID.end) \(problem.rawValue)")
+            }
+        } else {
+            XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")
+        }
+        // Here, not in testTour: only a state whose screens were all
+        // audited can call its baseline entries stale.
+        for problem in ledger.stale(state: state.name) {
+            failed.append(problem)
+            XCTFail(problem)
+        }
+
+        save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
+        save((failed.isEmpty ? ["no issues"] : failed).joined(separator: "\n") + "\n",
+             to: folder.appendingPathComponent("\(state.name).audit.txt"))
+        save((reported.isEmpty ? ["none"] : reported).joined(separator: "\n") + "\n",
+             to: folder.appendingPathComponent("\(state.name).reported.txt"))
+        save((["screen\ttype\tseconds\tresult"] + calls).joined(separator: "\n") + "\n",
+             to: folder.appendingPathComponent("\(state.name).calls.tsv"))
+        save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
+    }
+
+    /// Drags until the end line sits above `shownY` (the next screen) or a
+    /// drag leaves it in place (the bottom). Stopping at the first drag past
+    /// `shownY` keeps a step to one drag at most, so screens still overlap.
+    /// Pixels cannot tell the bottom: the scroll bar is still fading there,
+    /// so two screens differ (screenshots run 48675867887). Returns where the
+    /// end line stopped, or nil if neither happened in `maxDragsPerStep` drags.
+    @MainActor
+    private func stepDown(_ app: XCUIApplication, end: XCUIElement, from shownY: CGFloat) -> CGFloat? {
+        var y = end.frame.minY
+        for _ in 1...Self.maxDragsPerStep {
+            let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
+            let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
+            start.press(forDuration: Self.dragPress, thenDragTo: stop, withVelocity: .slow, thenHoldForDuration: Self.dragHold)
+            let after = end.frame.minY
+            if abs(after - y) < Self.stillTolerance || after < shownY - Self.stillTolerance {
+                return after
+            }
+            y = after
+        }
+        return nil
+    }
+
+    enum EndLineProblem: String {
+        case offScreen = "is not on screen"
+        case coveredByPinnedBar = "is under the pinned action bar"
+    }
+
+    /// Frame, not isHittable: SwiftUI static text on screen can read as not
+    /// hittable (screenshots run 48669187392, gallery-glyphs).
+    @MainActor
+    private func endLineProblem(_ app: XCUIApplication, end: XCUIElement) -> EndLineProblem? {
+        guard app.windows.firstMatch.frame.contains(end.frame) else { return .offScreen }
+        let bar = app.descendants(matching: .any)[TourID.pinnedActionBar]
+        // A null intersection (no overlap) has zero height.
+        if bar.exists, end.frame.intersection(bar.frame).height >= Self.coverTolerance {
+            return .coveredByPinnedBar
+        }
+        return nil
+    }
+
+    /// Audits what is on screen, one call per type in `AuditPolicy.types`.
+    /// A finding the ledger fails goes to `failed` and fails the test (the
+    /// handler returns false); the others go to `reported`. Each call's time
+    /// and whether it ran go to `calls`, one tab-separated line each.
+    @MainActor
+    private func audit(_ app: XCUIApplication, state: String, screen: String, ledger: AuditLedger, clearTop: CGFloat,
+                       failed: inout [String], reported: inout [String], calls: inout [String]) {
+        let window = app.windows.firstMatch.frame
+        let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
+        for policy in AuditPolicy.types {
+            let name = policy.name
+            guard let type = AuditTypes.byName[name] else { continue }
+            var fails: [String] = []
+            var reports: [String] = []
+            let started = Date()
+            var result = "ran"
+            do {
+                try app.performAccessibilityAudit(for: type) { issue in
+                    let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier) frame=\($0.frame)" } ?? "no element"
+                    let line = "\(screen): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
+                    let finding = issue.element.map {
+                        AuditFinding(type: name, identifier: $0.identifier, label: $0.label,
+                                     cutByScreenEdge: AuditFinding.isCut($0.frame, visible: clear))
+                    } ?? AuditFinding(type: name)
+                    switch ledger.judge(finding, state: state) {
+                    case .fails(let why):
+                        fails.append("\(line) | \(why)")
+                        return false
+                    case .reported(let why):
+                        reports.append("\(line) | \(why)")
+                        return true
+                    }
+                }
+            } catch {
+                result = "did not run"
+                let line = "\(screen): [\(name)] audit did not run: \(error)"
+                switch ledger.didNotRun(type: name, state: state) {
+                case .fails(let why):
+                    fails.append("\(line) | \(why)")
+                    XCTFail("\(line) | \(why)")
+                case .reported(let why):
+                    reports.append("\(line) | \(why)")
+                }
+            }
+            calls.append("\(screen)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)")
+            failed += fails
+            reported += reports
+        }
+    }
+
+    private func save(_ text: String, to url: URL) {
+        save(Data(text.utf8), to: url)
+    }
+
+    private func save(_ data: Data, to url: URL) {
+        do {
+            try data.write(to: url)
+        } catch {
+            XCTFail("could not write \(url.lastPathComponent): \(error)")
+        }
+    }
+}

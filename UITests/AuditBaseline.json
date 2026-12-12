@@ -1,0 +1,343 @@
+{
+  "_rule": "Findings of the ratcheted audit types (contrast, textClipped on uncapped text) that a reviewer accepted, per tour state, type, element key and configuration. The tour fails on a finding this list lacks and on an entry its state no longer shows. The contact-sheet job writes the run's findings in this shape (AuditBaseline.json in the contact-sheets artifact); diff it against this file. Rules: DesignDoc.md, section 9. scripts/lint_design.py checks the fields.",
+  "findings": [
+    {
+      "state": "gallery-buttons",
+      "type": "contrast",
+      "key": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-chips",
+      "type": "textClipped",
+      "key": "one chip per state",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-chips",
+      "type": "textClipped",
+      "key": "refine row without undo",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-coveredEnd",
+      "type": "contrast",
+      "key": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-coveredEnd",
+      "type": "contrast",
+      "key": "tour.end",
+      "configs": [
+        "large-light",
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-diet",
+      "type": "textClipped",
+      "key": "sample pass subject in the typical recipe; confirm with the restaurant.",
+      "configs": [
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-dish",
+      "type": "contrast",
+      "key": "bibimbap",
+      "configs": [
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-dish",
+      "type": "contrast",
+      "key": "doro wat",
+      "configs": [
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-dish",
+      "type": "contrast",
+      "key": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-dish",
+      "type": "contrast",
+      "key": "korean",
+      "configs": [
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-dish",
+      "type": "contrast",
+      "key": "pho bo",
+      "configs": [
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-dish",
+      "type": "contrast",
+      "key": "vietnamese",
+      "configs": [
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-dish",
+      "type": "contrast",
+      "key": "wildcard",
+      "configs": [
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-dish",
+      "type": "textClipped",
+      "key": "answer card, still",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-dish",
+      "type": "textClipped",
+      "key": "sample pass subject in the typical recipe; confirm with the restaurant.",
+      "configs": [
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-glyphs",
+      "type": "textClipped",
+      "key": "spaghetti and meatballs",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-longPlaces",
+      "type": "textClipped",
+      "key": "place.row.name",
+      "configs": [
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "key": "1",
+      "configs": [
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "key": "128 reviews",
+      "configs": [
+        "large-light",
+        "large-dark"
+      ]
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "key": "2",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "key": "3",
+      "configs": [
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "key": "42 reviews",
+      "configs": [
+        "large-dark"
+      ]
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "key": "closed now",
+      "configs": [
+        "large-dark"
+      ]
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "key": "place.row.name",
+      "configs": [
+        "large-light",
+        "large-dark"
+      ]
+    },
+    {
+      "state": "gallery-places",
+      "type": "contrast",
+      "key": "1",
+      "configs": [
+        "large-dark"
+      ]
+    },
+    {
+      "state": "gallery-places",
+      "type": "textClipped",
+      "key": "place.row.name",
+      "configs": [
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "key": "done",
+      "configs": [
+        "large-light",
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "key": "italian",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "key": "korean",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "key": "mexican",
+      "configs": [
+        "large-light",
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "key": "thai",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-questions",
+      "type": "textClipped",
+      "key": "answer card pressed and picked",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-questions",
+      "type": "textClipped",
+      "key": "yes, no, not sure",
+      "configs": [
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-reveal",
+      "type": "textClipped",
+      "key": "platelanded at 0.10 s foodlayer at 0.20 s foodlayer at 0.27 s foodlayer at 0.34 s dishrevealed at 0.68 s",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-reveal",
+      "type": "textClipped",
+      "key": "sample pass subject in the typical recipe; confirm with the restaurant.",
+      "configs": [
+        "small-default",
+        "small-ax3"
+      ]
+    },
+    {
+      "state": "gallery-states",
+      "type": "contrast",
+      "key": "show thai places",
+      "configs": [
+        "large-light",
+        "small-default"
+      ]
+    },
+    {
+      "state": "gallery-states",
+      "type": "contrast",
+      "key": "type a place",
+      "configs": [
+        "large-light",
+        "small-default"
+      ]
+    }
+  ]
+}

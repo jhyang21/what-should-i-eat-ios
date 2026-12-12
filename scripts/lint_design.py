@@ -1,0 +1,1197 @@
+"""Design lint: keeps views on tokens and every gallery page on the tour.
+
+    python scripts/lint_design.py
+
+Fails (exit 1) when a view file:
+
+  - builds a color, material or gradient, names a system color, or passes
+    a style argument that is not a WSIE name or `.clear` (use WSIEColor),
+  - uses a number other than 0 or 1 anywhere but a count: in a call (size,
+    spacing, padding, margin, ratio, delay, sleep...), as a bare literal,
+    or in a named constant that reaches such a call in any scanned file
+    (use WSIESize, WSIESpace, WSIERadius, WSIEMove, WSIEDuration...),
+  - calls SwiftUI motion API outside Motion.swift, PressStyle.swift and
+    RevealTimeline.swift unless its argument is a `.wsie` name, or builds
+    an animation curve or calls withAnimation outside Motion.swift (use
+    WSIEMotion with wsieAnimation or withWSIEAnimation),
+  - sets or builds a font outside Typography.swift and the generated tokens
+    (use .wsieText, or .wsieStressed for a bold run inside a line),
+  - sets a line limit or truncation, or clamps Dynamic Type, outside
+    Typography.swift (use .wsieLineLimit, which lifts the limit at
+    accessibility sizes),
+  - sets a fixed `height:` or a finite `maxHeight:` in `.frame`, or a
+    vertical containerRelativeFrame, on a view that may hold text (anything
+    but a shape, image, symbol, color, divider or spacer whose overlays and
+    backgrounds hold no text; use minHeight),
+  - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
+  - has copy (a string literal) that makes a diet claim: "safe", "free
+    from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), or
+    joins a figure to its unit with a plain space ("6 min"; use U+00A0),
+  - is a gallery file with a line of code outside a `#if DEBUG` block, or
+    names a gallery symbol outside a `#if DEBUG` block, so no gallery code
+    reaches Release,
+
+and when a view draws a color pair that design/tokens.json does not declare
+(so gen_tokens.py's contrast math covers every pair that ships; see
+check_color_pairs), when the screenshot tour misses a gallery page or its
+copied identifiers drift from the app's, or when a clipped-text waiver
+(UITests/AuditWaivers.json) lacks a field or has an unknown one, names an
+identifier no view passes to .wsieLineLimit, names an unknown configuration or one at an
+accessibility text size, repeats, or the list grows past MAX_WAIVERS; when
+an audit baseline entry (UITests/AuditBaseline.json) lacks a field or has
+an unknown one, names a state the tour lacks, a type the policy does not
+ratchet or a configuration screenshots.yml lacks, or repeats; when the
+audit policy (Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift)
+records a probe on an Xcode that .github/macos.env no longer names, its
+copy of the line-limited identifiers drifts from WSIELineLimitID, or a
+timeout names a state, type or configuration the tour lacks; and when the
+gallery's longest place list differs from PlaceFilters.maximumLimit.
+
+Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
+target that depends on it (not *.generated.swift); a file elsewhere that
+imports SwiftUI fails. String literals and comments are blanked for the code rules, so copy
+and doc comments may hold numbers; the diet rule reads string literals only.
+
+To allow one line, end it with `// design-lint: allow <reason>`. The reason
+is required and shows in review.
+
+Standard library only.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCES = ROOT / "Packages" / "WSIEKit" / "Sources"
+PACKAGE = ROOT / "Packages" / "WSIEKit" / "Package.swift"
+APP_DIR = ROOT / "App"
+DESIGN_DIR = SOURCES / "WSIEDesign"
+MOTION_FILE = DESIGN_DIR / "Motion.swift"
+# The files that may build motion: the named motions and transitions, the
+# press sink, and the reveal's staged timeline (DesignDoc.md, section 4).
+PRESS_FILE = DESIGN_DIR / "Components" / "PressStyle.swift"
+MOTION_FILES = {MOTION_FILE, PRESS_FILE, DESIGN_DIR / "RevealTimeline.swift"}
+TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
+GALLERY_DIR = DESIGN_DIR / "Gallery"
+GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
+TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
+STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
+AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
+AUDIT_BASELINE = ROOT / "UITests" / "AuditBaseline.json"
+AUDIT_POLICY = SOURCES / "TourAudit" / "AuditPolicy.swift"
+PLACE_FILTERS = SOURCES / "WSIEServices" / "Places" / "PlaceFilters.swift"
+GALLERY_SAMPLES = GALLERY_DIR / "GallerySamples.swift"
+MACOS_ENV = ROOT / ".github" / "macos.env"
+SCREENSHOTS_WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
+TOKENS = ROOT / "design" / "tokens.json"
+WAIVER_FIELDS = ("identifier", "configs", "reason")
+BASELINE_FIELDS = ("state", "type", "key", "configs")
+# The design owner reviews the list once it passes this many entries
+# (DesignDoc.md, section 9). Raise it only with that review on record.
+MAX_WAIVERS = 10
+
+ALLOW = re.compile(r"//\s*design-lint:\s*allow\b(.*)$")
+
+# Color: an allowlist. Only the generated tokens (not scanned) build colors.
+# Any constructor or member of a color or shape-style type is refused, except
+# Color.clear, the absence of a fill. A style argument must be a WSIEColor
+# role, a variable, `.clear` or a `.wsie*` name (STYLE_CALLS below).
+COLOR_TYPES = (
+    "Color|UIColor|CGColor|NSColor|Material|Gradient|LinearGradient|RadialGradient|AngularGradient|"
+    "EllipticalGradient|MeshGradient|AnyGradient|HierarchicalShapeStyle|ForegroundStyle|BackgroundStyle|"
+    "TintShapeStyle|SeparatorShapeStyle|SelectionShapeStyle|ImagePaint"
+)
+COLOR_MESSAGE = "color or style built outside the tokens; use a WSIEColor role"
+# Calls whose unlabeled arguments are a color or style (`shadow` takes it as
+# `color:`). `background`, `overlay` and the like also take views; a view
+# argument is not an implicit member, so the same test serves.
+STYLE_CALLS = {
+    "foregroundStyle", "foregroundColor", "fill", "stroke", "strokeBorder", "tint", "accentColor", "border",
+    "backgroundStyle", "colorMultiply", "listItemTint", "listRowBackground", "toolbarBackground", "AnyShapeStyle",
+    "background", "overlay", "presentationBackground", "containerBackground", "shadow",
+}
+STYLE_CALL = re.compile(rf"(?<!\w)\.?({'|'.join(sorted(STYLE_CALLS))})\s*\(")
+# An implicit member at the top of an expression: `.red`, `cond ? .a : .b`.
+# A member after `==` or `!=` is a compared value, so `=` is not a start.
+IMPLICIT_MEMBER = re.compile(r"(?:^|[(\[,?:{])\s*\.(\w+)")
+STYLE_OK_MEMBER = re.compile(r"wsie\w*|clear")
+# A color constant declared with an implicit member: `let c: Color = .red`,
+# `var c: some ShapeStyle { .tint }`.
+COLOR_CONSTANT = re.compile(
+    r"(?::\s*(?:Color|some\s+ShapeStyle|any\s+ShapeStyle|AnyShapeStyle)\??\s*(?:=|\{)"
+    r"|->\s*(?:Color|some\s+ShapeStyle|any\s+ShapeStyle|AnyShapeStyle)\??\s*\{)\s*\.(?!wsie|clear\b)\w+"
+)
+
+# Only Typography.swift may do this (the generated tokens are not scanned).
+FONT_OUTSIDE_TYPOGRAPHY = "font set outside Typography.swift; use .wsieText or .wsieStressed"
+LINES_OUTSIDE_TYPOGRAPHY = "line limit set outside Typography.swift; use .wsieLineLimit, which lifts it at accessibility sizes"
+CLAMP_OUTSIDE_TYPOGRAPHY = ("Dynamic Type clamped outside Typography.swift; text grows with the reader's setting "
+                            "(DesignDoc.md, section 6)")
+TYPOGRAPHY_ONLY = {FONT_OUTSIDE_TYPOGRAPHY, LINES_OUTSIDE_TYPOGRAPHY, CLAMP_OUTSIDE_TYPOGRAPHY}
+
+# (pattern, message). Run on text with strings and comments blanked.
+FORBIDDEN = [
+    (re.compile(rf"\b(?:{COLOR_TYPES})\s*(?:\.\s*init\s*)?\("), COLOR_MESSAGE),
+    (re.compile(rf"\b(?:{COLOR_TYPES})\s*\.\s*(?!clear\b)\w+"), COLOR_MESSAGE),
+    (re.compile(r"#colorLiteral"), "color literal; use a WSIEColor role"),
+    (COLOR_CONSTANT, "color constant from a system style; use a WSIEColor role"),
+    # Any `.font(...)` modifier or `.font` property: type is set only by
+    # .wsieText / .wsieStressed, so Bold Text and tracking cannot be skipped.
+    (re.compile(r"(?<!\w)\.font\b"), FONT_OUTSIDE_TYPOGRAPHY),
+    (re.compile(r"\bFont\s*\.\s*(?:system|custom)\s*\("), FONT_OUTSIDE_TYPOGRAPHY),
+    # Weight, design and width changes skip the Bold Text face swap too.
+    (re.compile(r"\.(?:fontWeight|fontDesign|fontWidth|bold|italic)\s*\("), FONT_OUTSIDE_TYPOGRAPHY),
+    (re.compile(r"\bUIFont\s*\.\s*(?:systemFont|boldSystemFont)\b"), "system font; use .wsieText"),
+    # A line cap must lift at accessibility sizes (DesignDoc.md, section 6).
+    (re.compile(r"\.(?:lineLimit|truncationMode)\s*\("), LINES_OUTSIDE_TYPOGRAPHY),
+    # Text follows the reader's size; nothing clamps or shrinks it.
+    (re.compile(r"(?<!\w)\.(?:dynamicTypeSize|minimumScaleFactor)\s*\("), CLAMP_OUTSIDE_TYPOGRAPHY),
+    (re.compile(r"\.(?:environment|transformEnvironment)\s*\(\s*\\\s*\.\s*(?:dynamicTypeSize|sizeCategory)\b"),
+     CLAMP_OUTSIDE_TYPOGRAPHY),
+]
+
+# A fixed or capped height on a view with text clips the text when it grows
+# (DesignDoc.md, section 6). `.infinity` is a fill, not a cap.
+FRAME_CALL = re.compile(r"\.frame\s*\(")
+FIXED_HEIGHT = re.compile(r"(?<!\w)(?:height|maxHeight)\s*:\s*([^,]+)")
+# A frame sized from its container's height is a fixed height too.
+CONTAINER_FRAME = re.compile(r"\.containerRelativeFrame\s*\(")
+# Chain heads that cannot hold text. Anything else (Text, a stack, a scroll
+# view, a custom view) may.
+TEXT_FREE_HEADS = {
+    "Circle", "Rectangle", "RoundedRectangle", "UnevenRoundedRectangle", "Capsule", "Ellipse",
+    "Image", "WSIESymbol", "Color", "WSIEColor", "Divider", "Spacer",
+}
+# Names that may appear in a text-free overlay or background besides the
+# heads above: token enums and shape strokes.
+TEXT_FREE_NAMES = TEXT_FREE_HEADS | {
+    "WSIESize", "WSIESpace", "WSIERadius", "WSIEMove", "StrokeStyle", "true", "false", "nil",
+}
+# Content a text-free chain may still hold: `Capsule().overlay(Text(x))`.
+CONTENT_CALL = re.compile(r"\.(?:overlay|background)\b")
+FIRST_WORD = re.compile(r"\s*(\w*)")
+MODIFIER_LINE = re.compile(r"[ \t]*\.")
+FIXED_HEIGHT_MESSAGE = "fixed height on a view that may hold text; use minHeight so the text can grow"
+
+# Run on string literal contents only. A figure and its unit joined by a
+# plain space can break apart at the end of a line (DesignDoc.md, section 6).
+SPLIT_UNIT = re.compile(r"(?:\d|\))[ ](?:mi|km|m|ft|min|mins|h|hr|hrs|s|ms)\b")
+
+# Run on string literal contents only. Diet lines come from catalogue data
+# and always say "typical recipe; confirm with the restaurant".
+DIET_CLAIM = re.compile(r"\bsafe\b|\bfree\s+from\b|\ballergy[-\s]friendly\b|\b\w+-free\b", re.I)
+
+# The same names the ci.yml step "Release build has no gallery" searches for.
+GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*")
+
+# Only Motion.swift may do these.
+MOTION_ONLY = [
+    (re.compile(r"\bwithAnimation\b"), "withAnimation; use withWSIEAnimation"),
+    (re.compile(r"\.\s*(?:spring|interpolatingSpring|interactiveSpring|easeIn|easeOut|easeInOut|linear|bouncy|snappy|smooth|timingCurve)\b(?!\s*:)"),
+     "animation curve; use a WSIEMotion"),
+    (re.compile(r"\b(?:Animation|AnyTransition|Transaction|ContentTransition|KeyframeAnimator|PhaseAnimator)\s*[.(]"),
+     "motion built outside Motion.swift; use a WSIEMotion or a .wsie transition"),
+    (re.compile(r"\baccessibilityReduceMotion\b|\bisReduceMotionEnabled\b"),
+     "Reduce Motion read outside Motion.swift; use @WSIEReduceMotion or a WSIEMotion"),
+]
+
+# Motion modifiers: an allowlist. Outside MOTION_FILES their argument must be
+# a `.wsie*` name; the ones with no `.wsie*` form are refused there.
+MOTION_CALL = re.compile(
+    r"(?<!\w)(?:\.\s*(animation|transition|contentTransition|symbolEffect)\s*\("
+    r"|\.\s*(transaction|phaseAnimator|keyframeAnimator)\b|\b(withTransaction)\b)"
+)
+WSIE_ARGUMENT = re.compile(r"\s*\.wsie\w*\s*(?:\([^()]*\))?\s*")
+LABELED = re.compile(r"\s*\w+\s*:(?!:)")
+MOTION_MESSAGE = "motion outside the motion files; use .wsieAnimation, withWSIEAnimation or a .wsie transition"
+
+# Numbers: an allowlist. A literal other than 0 or 1 is refused unless it
+# sits directly in one of these calls (counts and formats, not sizes or
+# times), is the value of one of these labels (data, not layout), or is a
+# constant whose name never reaches another call (check in lint_file).
+NUMBER = re.compile(r"(?<!\w)(?<![^.]\.)(0x[0-9a-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)(?!\w|\.(?!\.))")
+NUMBER_OK_CALLS = {"prefix", "suffix", "dropFirst", "dropLast", "isMultiple", "fractionLength", "wsieLineLimit", "ForEach"}
+NUMBER_OK_LABELS = {"number", "count"}
+DECLARATION = re.compile(
+    r"^\s*(?:(?:@\w+(?:\([^)]*\))?|public|private|fileprivate|internal|static|nonisolated|lazy|final|override)\s+)*"
+    r"(?:let|var)\s+(\w+)|^\s*(?:self\s*\.\s*)?(\w+)\s*=(?!=)"
+)
+
+
+def number_value(literal):
+    text = literal.replace("_", "")
+    try:
+        return float(int(text, 0)) if text[:2].lower() in ("0x", "0o", "0b") else float(text)
+    except ValueError:
+        return None
+
+
+def blank_strings_and_comments(text, strings=None):
+    """Replace string contents and comments with spaces, keeping line breaks
+    and columns, so positions still map to the source. When `strings` is a
+    list, append (index of the contents, contents) for each string literal."""
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        if text.startswith('"""', i):
+            end = text.find('"""', i + 3)
+            end = n if end < 0 else end + 3
+            if strings is not None:
+                strings.append((i + 3, text[i + 3:end - 3]))
+            out.append(re.sub(r"[^\n]", " ", text[i:end]))
+            i = end
+        elif text[i] == '"':
+            j = i + 1
+            while j < n and text[j] != '"' and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            j = min(j + 1, n)
+            if strings is not None:
+                strings.append((i + 1, text[i + 1:j - 1]))
+            out.append('"' + " " * (j - i - 2) + '"' if j - i >= 2 else text[i:j])
+            i = j
+        elif text.startswith("//", i):
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+            out.append(" " * (end - i))
+            i = end
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            end = n if end < 0 else end + 2
+            out.append(re.sub(r"[^\n]", " ", text[i:end]))
+            i = end
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def argument_after(code, start, whole_call):
+    """The text after `start` up to the closing bracket at depth 0: all of a
+    call's arguments when `whole_call`, else one labeled argument (up to the
+    first comma at depth 0)."""
+    depth = 0
+    i = start
+    while i < len(code):
+        ch = code[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch == "," and depth == 0 and not whole_call:
+            break
+        i += 1
+    return code[start:i]
+
+
+def line_of(code, index):
+    return code.count("\n", 0, index) + 1
+
+
+def chain_start(code, index):
+    """Where the view a modifier at `index` applies to starts: walks back
+    over `.modifier` lines and bracketed blocks to the line that starts the
+    chain, or to the bracket the chain sits in."""
+    depth = 0
+    i = index - 1
+    while i >= 0:
+        ch = code[i]
+        if ch in ")]}":
+            depth += 1
+        elif ch in "([{":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch == "\n" and depth == 0 and not MODIFIER_LINE.match(code, i + 1):
+            break
+        i -= 1
+    return i + 1
+
+
+def chain_head(code, index):
+    """The first word of the view a modifier at `index` applies to."""
+    return FIRST_WORD.match(code, chain_start(code, index)).group(1)
+
+
+def chain_end(code, index):
+    """Where the chain holding `index` ends: the bracket it sits in closes,
+    or a line that does not start with `.`."""
+    depth = 0
+    i = index
+    while i < len(code):
+        ch = code[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch == "\n" and depth == 0 and not MODIFIER_LINE.match(code, i + 1):
+            break
+        i += 1
+    return i
+
+
+def groups_after(code, start):
+    """(text, end): the bracketed argument list and trailing closures right
+    after `start`, joined, and the index just past the last of them."""
+    i, parts = start, []
+    while True:
+        j = i
+        while j < len(code) and code[j] in " \t":
+            j += 1
+        # A labeled trailing closure: `} action: {`.
+        label = re.compile(r"\s*\w+\s*:\s*(?=\{)").match(code, j) if parts else None
+        if label:
+            j = label.end()
+        if j >= len(code) or code[j] not in "({":
+            return " ".join(parts), i
+        body = argument_after(code, j + 1, whole_call=True)
+        parts.append(body)
+        i = j + len(body) + 2
+
+
+def may_hold_text(code, index):
+    """Whether the view a modifier at `index` applies to may show text: its
+    chain head is not a shape, image, symbol, color, divider or spacer, or an
+    overlay or background in the chain holds anything else."""
+    if chain_head(code, index) not in TEXT_FREE_HEADS:
+        return True
+    start, end = chain_start(code, index), chain_end(code, index)
+    for match in CONTENT_CALL.finditer(code, start, end):
+        content, _ = groups_after(code, match.end())
+        names = re.findall(r"(?<![\w.])([A-Za-z_]\w*)\b(?!\s*:(?!:))", content)
+        if any(name not in TEXT_FREE_NAMES for name in names):
+            return True
+    return False
+
+
+def context_at(code, index):
+    """(opener, call, label) for the innermost bracket around `index`: the
+    bracket character or '', the name before a `(`, and the label of the
+    argument `index` sits in."""
+    depth = 0
+    i = index - 1
+    while i >= 0:
+        ch = code[i]
+        if ch in ")]}":
+            depth += 1
+        elif ch in "([{":
+            if depth == 0:
+                break
+            depth -= 1
+        i -= 1
+    if i < 0:
+        return "", "", ""
+    opener = code[i]
+    call = ""
+    if opener == "(":
+        name = re.search(r"(\w+)\s*$", code[:i])
+        call = name.group(1) if name else ""
+    # The label of this argument: text since the last comma at depth 0.
+    depth, j = 0, i + 1
+    segment_start = j
+    while j < index:
+        ch = code[j]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            segment_start = j + 1
+        j += 1
+    label = LABELED.match(code, segment_start)
+    return opener, call, label.group(0).strip(" \t\n:") if label else ""
+
+
+def split_arguments(arguments):
+    """A call's arguments, split at the commas at depth 0."""
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(arguments):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(arguments[start:i])
+            start = i + 1
+    parts.append(arguments[start:])
+    return parts
+
+
+def top_level(text):
+    """`text` with everything inside brackets blanked, so only the outer
+    expression is read."""
+    out, depth = [], 0
+    for ch in text:
+        if ch in ")]}":
+            depth -= 1
+        out.append(ch if depth == 0 or ch == "\n" else " ")
+        if ch in "([{":
+            depth += 1
+    return "".join(out)
+
+
+def declared_name(code, index):
+    """The constant the statement holding `index` declares or assigns, if
+    any. A statement starts after the last line break, `{` or `;`; a
+    computed property (`var rows: Int { 2 }`) declares its getter's value."""
+    start = max(code.rfind(mark, 0, index) for mark in "\n{;") + 1
+    match = DECLARATION.match(code[start:index])
+    if match:
+        return match.group(1) or match.group(2)
+    if start and code[start - 1] == "{" and not code[start:index].strip():
+        getter = declared_name(code, start - 1)
+        if getter and re.search(r"\bvar\s+\w+\s*:[^=]*$", code[:start - 1].rsplit("\n", 1)[-1]):
+            return getter
+    return None
+
+
+def feeding_call(name, sources, seen=None):
+    """The call a constant reaches, directly or through other constants, in
+    any of `sources` (blanked code), or None when it only reaches counts,
+    formats and data labels."""
+    seen = set() if seen is None else seen
+    if name in seen:
+        return None
+    seen.add(name)
+    use = re.compile(rf"(?<!\w){re.escape(name)}\b(?!\s*:(?!:))")
+    for code in sources:
+        for match in use.finditer(code):
+            owner = declared_name(code, match.start())
+            if owner == name:
+                continue
+            opener, call, label = context_at(code, match.start())
+            if opener == "(":
+                if call not in NUMBER_OK_CALLS and label not in NUMBER_OK_LABELS:
+                    return call or "an expression"
+                continue
+            if owner:
+                reached = feeding_call(owner, sources, seen)
+                if reached:
+                    return reached
+    return None
+
+
+IF_DEBUG = re.compile(r"#if\s+DEBUG")
+
+
+def debug_flags(code):
+    """For each line, whether it sits in the true branch of a `#if DEBUG`."""
+    flags, stack = [], []
+    for line in code.split("\n"):
+        directive = line.strip()
+        if directive.startswith("#if"):
+            stack.append(bool(IF_DEBUG.fullmatch(directive)))
+        elif directive.startswith("#else") and stack:  # and #elseif
+            stack[-1] = False
+        flags.append(any(stack))
+        if directive.startswith("#endif") and stack:
+            stack.pop()
+    return flags
+
+
+def check_debug_wrap(code):
+    """Every line of a gallery file holding code sits in the true branch of
+    a `#if DEBUG`. Reports the first line that does not."""
+    for line_no, (line, in_debug) in enumerate(zip(code.split("\n"), debug_flags(code)), start=1):
+        if line.strip() and not in_debug:
+            return [(line_no, "gallery code outside #if DEBUG; put it inside a #if DEBUG block")]
+    return []
+
+
+def lint_file(path, others=()):
+    """Problems in one file as (line, message). `others` is the blanked code
+    of the other scanned files, where a constant's uses are also followed."""
+    raw = path.read_text(encoding="utf-8")
+    raw_lines = raw.splitlines()
+    strings = []
+    code = blank_strings_and_comments(raw, strings)
+    problems = []
+
+    def allowed(line_no):
+        line = raw_lines[line_no - 1] if line_no - 1 < len(raw_lines) else ""
+        match = ALLOW.search(line)
+        if not match:
+            return False
+        if not match.group(1).strip():
+            problems.append((line_no, "design-lint allow needs a reason"))
+        return True
+
+    def report(index, message):
+        line_no = line_of(code, index)
+        if not allowed(line_no):
+            problems.append((line_no, message))
+
+    for pattern, message in FORBIDDEN:
+        if message in TYPOGRAPHY_ONLY and path == TYPOGRAPHY_FILE:
+            continue
+        for match in pattern.finditer(code):
+            report(match.start(), message)
+
+    for match in STYLE_CALL.finditer(code):
+        for argument in split_arguments(argument_after(code, match.end(), whole_call=True)):
+            label = LABELED.match(argument)
+            if match.group(1) == "shadow":
+                if not label or label.group(0).strip(" \t\n:") != "color":
+                    continue
+                argument = argument[label.end():]
+            elif label:
+                continue
+            for member in IMPLICIT_MEMBER.finditer(top_level(argument)):
+                if not STYLE_OK_MEMBER.fullmatch(member.group(1)):
+                    report(match.start(), f"style .{member.group(1)} in {match.group(1)}; use a WSIEColor role")
+
+    if path != MOTION_FILE:
+        for pattern, message in MOTION_ONLY:
+            for match in pattern.finditer(code):
+                report(match.start(), message)
+
+    if path not in MOTION_FILES:
+        for match in MOTION_CALL.finditer(code):
+            if match.group(1):
+                argument = argument_after(code, match.end(), whole_call=False)
+                if LABELED.match(argument) or WSIE_ARGUMENT.fullmatch(argument):
+                    continue
+            report(match.start(), MOTION_MESSAGE)
+
+    for match in FRAME_CALL.finditer(code):
+        argument = argument_after(code, match.end(), whole_call=True)
+        capped = any(value.strip() != ".infinity" for value in FIXED_HEIGHT.findall(argument))
+        if capped and may_hold_text(code, match.start()):
+            report(match.start(), FIXED_HEIGHT_MESSAGE)
+    for match in CONTAINER_FRAME.finditer(code):
+        argument = argument_after(code, match.end(), whole_call=False)
+        if "vertical" in argument and may_hold_text(code, match.start()):
+            report(match.start(), FIXED_HEIGHT_MESSAGE)
+
+    constants = {}
+    for match in NUMBER.finditer(code):
+        literal = match.group(1)
+        if number_value(literal) in (0.0, 1.0):
+            continue
+        opener, call, label = context_at(code, match.start())
+        if opener == "(":
+            if call not in NUMBER_OK_CALLS and label not in NUMBER_OK_LABELS:
+                report(match.start(), f"literal {literal} in {call or 'an expression'}; use a token")
+            continue
+        name = declared_name(code, match.start())
+        if name:
+            constants.setdefault(name, (match.start(), literal))
+        else:
+            report(match.start(), f"literal {literal}; use a token, or a named constant for a count")
+    for name, (index, literal) in sorted(constants.items()):
+        call = feeding_call(name, [code, *others])
+        if call:
+            report(index, f"constant {name} holds literal {literal} and reaches {call}; use a token")
+
+    for start, text in strings:
+        for claim in DIET_CLAIM.finditer(text):
+            report(start + claim.start(), f"diet claim \"{claim.group(0)}\" in copy; diet lines come from the catalogue "
+                          "and say \"typical recipe; confirm with the restaurant\"")
+        for split in SPLIT_UNIT.finditer(text):
+            report(start + split.start(), f"figure and unit \"{split.group(0)}\" joined by a plain space; "
+                                          "use a non-breaking space (\\u{00A0}) so they stay on one line")
+
+    if GALLERY_DIR in path.parents:
+        problems.extend(check_debug_wrap(code))
+    else:
+        in_debug = debug_flags(code)
+        for match in GALLERY_SYMBOL.finditer(code):
+            if not in_debug[line_of(code, match.start()) - 1]:
+                report(match.start(), f"{match.group(0)} outside #if DEBUG; the gallery must not reach Release")
+    return sorted(set(problems))
+
+
+TARGET = re.compile(r"\.target\s*\(")
+UI_IMPORT = re.compile(r"^\s*(?:@\w+\s+)*import\s+SwiftUI\b", re.M)
+
+
+def scan_dirs(package=None):
+    """The folders the lint scans: App/, WSIEDesign and every Package.swift
+    target that depends on it, directly or not."""
+    package = PACKAGE.read_text(encoding="utf-8") if package is None else package
+    strings = []
+    code = blank_strings_and_comments(package, strings)
+    texts = {index: text for index, text in strings}
+    depends = {}
+    for match in TARGET.finditer(code):
+        arguments = argument_after(code, match.end(), whole_call=True)
+        name = re.search(r"\bname\s*:\s*\"", arguments)
+        if not name:
+            continue
+        target = texts.get(match.end() + name.end())
+        listed = re.search(r"\bdependencies\s*:\s*\[", arguments)
+        deps = set()
+        if listed:
+            block = argument_after(arguments, listed.end(), whole_call=True)
+            offset = match.end() + listed.end()
+            deps = {texts[offset + m.start() + 1] for m in re.finditer(r"\"", block) if offset + m.start() + 1 in texts}
+        depends[target] = deps
+    design = DESIGN_DIR.name
+    found = {design}
+    grew = True
+    while grew:
+        grew = False
+        for target, deps in depends.items():
+            if target not in found and deps & found:
+                found.add(target)
+                grew = True
+    return [APP_DIR] + [SOURCES / name for name in sorted(found)]
+
+
+def shown(path):
+    """`path` as the lint prints it: relative to the repository, or the
+    bare name for a file outside it (the tests' temporary files)."""
+    return path.relative_to(ROOT).as_posix() if ROOT in path.parents else path.name
+
+
+def swift_files():
+    for directory in scan_dirs():
+        if not directory.exists():
+            continue
+        for path in sorted(directory.rglob("*.swift")):
+            if path.name.endswith(".generated.swift"):
+                continue
+            yield path
+
+
+def check_ui_imports(dirs=None, roots=(SOURCES, APP_DIR)):
+    """Every Swift file that imports SwiftUI sits in a scanned folder, so a
+    new UI target cannot slip past the lint."""
+    dirs = scan_dirs() if dirs is None else dirs
+    problems = []
+    for root in roots:
+        for path in sorted(root.rglob("*.swift")) if root.exists() else []:
+            if any(directory == path.parent or directory in path.parents for directory in dirs):
+                continue
+            if UI_IMPORT.search(blank_strings_and_comments(path.read_text(encoding="utf-8"))):
+                where = shown(path)
+                problems.append(f"{where}: imports SwiftUI, but its target does not depend on WSIEDesign, so the "
+                                "design lint does not scan it; make the target depend on WSIEDesign or move the view")
+    return problems
+
+
+def string_constant(text, name):
+    match = re.search(rf"\b{name}\s*=\s*\"([^\"]*)\"", text)
+    return match.group(1) if match else None
+
+
+def toured_pages(registry):
+    """The gallery pages in TourRegistry.swift, one per `.gallery("<page>")`
+    line, in order (a repeat stays, so check_tour can report it)."""
+    return re.findall(r"\.gallery\(\s*\"(\w+)\"", registry)
+
+
+def check_tour():
+    """Every WSIEGalleryPage case has a `.gallery("<case>")` line in the tour
+    registry, and the identifiers the tour copies match the app's. Feature
+    screen states are not checked yet: phase 8 (docs/PLAN.md) adds their
+    fixture list, and this check with it."""
+    problems = []
+    route = GALLERY_ROUTE.read_text(encoding="utf-8")
+    registry = TOUR_REGISTRY.read_text(encoding="utf-8")
+
+    enum = re.search(r"enum WSIEGalleryPage\b[^{]*\{(.*?)\n\s*public var id", route, re.S)
+    if not enum:
+        return ["GalleryRoute.swift: WSIEGalleryPage not found"]
+    pages = re.findall(r"^\s*case\s+(\w+)\s*$", enum.group(1), re.M)
+    toured = toured_pages(registry)
+    for page in pages:
+        if page not in toured:
+            problems.append(f"TourRegistry.swift: gallery page '{page}' has no .gallery(\"{page}\") line")
+    for page in toured:
+        if page not in pages:
+            problems.append(f"TourRegistry.swift: .gallery(\"{page}\") names no WSIEGalleryPage case")
+    if len(toured) != len(set(toured)):
+        problems.append("TourRegistry.swift: a gallery page is listed twice")
+
+    route_file = (GALLERY_ROUTE.name, route)
+    states_file = (STATES_FILE.name, STATES_FILE.read_text(encoding="utf-8"))
+    pairs = [
+        ("fixtureArgument", "fixtureArgument", route_file),
+        ("fixtureName", "galleryFixture", route_file),
+        ("pageArgument", "galleryPageArgument", route_file),
+        ("index", "galleryIndex", route_file),
+        ("end", "end", route_file),
+        ("fonts", "fonts", route_file),
+        ("pinnedActionBar", "pinnedActionBar", states_file),
+    ]
+    for app_name, tour_name, (app_file, app_text) in pairs:
+        app_value = string_constant(app_text, app_name)
+        tour_value = string_constant(registry, tour_name)
+        if app_value is None or tour_value is None or app_value != tour_value:
+            problems.append(
+                f"TourRegistry.swift: TourID.{tour_name} ({tour_value!r}) must equal "
+                f"{app_file} {app_name} ({app_value!r})"
+            )
+    page_id = re.search(r"func page\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
+    tour_page_id = re.search(r"readyIdentifier:\s*\"([^\"\\]*)\\\(page\)", registry)
+    if not page_id or not tour_page_id or page_id.group(1) != tour_page_id.group(1):
+        problems.append("TourRegistry.swift: gallery readyIdentifier prefix must match WSIEGalleryID.page")
+    return problems
+
+
+def tour_configs():
+    """{config: True when it runs at an accessibility text size} from the
+    screenshots.yml matrix."""
+    rows = re.findall(r"\bconfig:\s*([\w-]+)[^}\n]*?\btext_size:\s*\"?(\w*)", SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8"))
+    return {config: "Accessibility" in size for config, size in rows}
+
+
+LINE_LIMIT_CALL = re.compile(r"\.wsieLineLimit\s*\([^()]*\bid\s*:\s*\.(\w+)")
+
+
+def line_limit_ids(typography=None):
+    """The WSIELineLimitID values, raw value to case name: the elements
+    .wsieLineLimit caps."""
+    typography = TYPOGRAPHY_FILE.read_text(encoding="utf-8") if typography is None else typography
+    enum = re.search(r"enum WSIELineLimitID\b[^{]*\{(.*?)\n\}", typography, re.S)
+    if not enum:
+        return {}
+    return {raw: case for case, raw in re.findall(r"\bcase\s+(\w+)\s*=\s*\"([^\"]+)\"", enum.group(1))}
+
+
+def line_limit_callers(sources=None):
+    """The WSIELineLimitID case names some view passes to .wsieLineLimit."""
+    if sources is None:
+        sources = [blank_strings_and_comments(path.read_text(encoding="utf-8")) for path in swift_files()]
+    return {case for code in sources for case in LINE_LIMIT_CALL.findall(code)}
+
+
+def check_waivers(waivers=None, identifiers=None, configs=None, called=None):
+    """Every clipped-text waiver has the fields DesignDoc.md section 9 asks
+    for, names a capped element that some view caps (only those can fail
+    the tour), and lists only configurations that exist and run at default
+    text sizes."""
+    if waivers is None:
+        waivers = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["waivers"]
+    if identifiers is None:
+        identifiers = line_limit_ids()
+    called = line_limit_callers() if called is None else called
+    configs = tour_configs() if configs is None else configs
+    where = "AuditWaivers.json"
+    problems = []
+    if len(waivers) > MAX_WAIVERS:
+        problems.append(f"{where}: {len(waivers)} waivers, more than {MAX_WAIVERS}; send the list for design review")
+    seen = set()
+    for number, waiver in enumerate(waivers, 1):
+        unknown = sorted(set(waiver) - set(WAIVER_FIELDS))
+        if unknown:
+            problems.append(f"{where}: waiver {number} has unknown field {', '.join(unknown)}; only textClipped "
+                            "findings can be waived, keyed by identifier and configs")
+        missing = [field for field in WAIVER_FIELDS if not waiver.get(field)]
+        if missing:
+            # An empty configs list would apply nowhere and never be reported unused.
+            problems.append(f"{where}: waiver {number} has no {', '.join(missing)}")
+            continue
+        if waiver["identifier"] not in identifiers:
+            problems.append(f"{where}: waiver {number} names identifier '{waiver['identifier']}', which is not a "
+                            "WSIELineLimitID value; only capped text fails the tour")
+        elif identifiers[waiver["identifier"]] not in called:
+            problems.append(f"{where}: waiver {number} names identifier '{waiver['identifier']}', but no view "
+                            f"calls .wsieLineLimit(..., id: .{identifiers[waiver['identifier']]}); delete the waiver")
+        for config in waiver["configs"]:
+            if config not in configs:
+                problems.append(f"{where}: waiver {number} names configuration '{config}', which screenshots.yml lacks")
+            elif configs[config]:
+                problems.append(f"{where}: waiver {number} names {config}, an accessibility text size; "
+                                "nothing truncates there, so fix the view")
+            key = (waiver["identifier"], config)
+            if key in seen:
+                problems.append(f"{where}: waiver {number} repeats {waiver['identifier']} in {config}")
+            seen.add(key)
+    return problems
+
+
+def tour_state_names(registry=None):
+    """The TourState names in TourRegistry.swift: `name: "..."` lines and
+    `.gallery("<page>")` lines, which name gallery-<page>."""
+    registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
+    named = re.findall(r"^\s*name:\s*\"([\w-]+)\"", registry, re.M)
+    return set(named) | {f"gallery-{page}" for page in toured_pages(registry)}
+
+
+def xcode_version(macos_env=None):
+    """XCODE_VERSION from .github/macos.env, or None when it names none."""
+    macos_env = MACOS_ENV.read_text(encoding="utf-8") if macos_env is None else macos_env
+    match = re.search(r"^XCODE_VERSION=(\S+)", macos_env, re.M)
+    return match.group(1) if match else None
+
+
+def policy_types(policy=None):
+    """{type name: rule case} from the AuditPolicy.types table."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    return dict(re.findall(r"AuditTypePolicy\(\s*name:\s*\"(\w+)\",\s*rule:\s*\.(\w+)", policy))
+
+
+def check_baseline(entries=None, states=None, ratcheted=None, configs=None):
+    """Every audit baseline entry names a toured state, a ratcheted audit
+    type and tour configurations, has a text key, and is the only entry for
+    its state, type and key."""
+    if entries is None:
+        entries = json.loads(AUDIT_BASELINE.read_text(encoding="utf-8"))["findings"]
+    states = tour_state_names() if states is None else states
+    if ratcheted is None:
+        ratcheted = {name for name, rule in policy_types().items() if rule != "failing"}
+    configs = tour_configs() if configs is None else configs
+    where = "AuditBaseline.json"
+    problems = []
+    seen = set()
+    for number, entry in enumerate(entries, 1):
+        label = f"{where}: finding {number}"
+        unknown = sorted(set(entry) - set(BASELINE_FIELDS))
+        if unknown:
+            problems.append(f"{label} has unknown field {', '.join(unknown)}")
+        missing = [field for field in BASELINE_FIELDS if field not in entry]
+        if missing:
+            problems.append(f"{label} has no {', '.join(missing)}")
+            continue
+        if not all(isinstance(entry[field], str) for field in ("state", "type", "key")):
+            problems.append(f"{label}: state, type and key must be text")
+            continue
+        if entry["state"] not in states:
+            problems.append(f"{label} names state '{entry['state']}', which TourRegistry.swift lacks")
+        if entry["type"] not in ratcheted:
+            problems.append(f"{label} names type '{entry['type']}', which AuditPolicy does not ratchet")
+        if not isinstance(entry["configs"], list) or not entry["configs"]:
+            problems.append(f"{label} lists no configs")
+        else:
+            for config in entry["configs"]:
+                if config not in configs:
+                    problems.append(f"{label} names configuration '{config}', which screenshots.yml lacks")
+        key = (entry["state"], entry["type"], entry["key"])
+        if key in seen:
+            problems.append(f"{label} repeats {entry['state']} {entry['type']} '{entry['key']}'")
+        seen.add(key)
+    return problems
+
+
+def check_audit_policy(policy=None, macos_env=None, typography=None, states=None, configs=None):
+    """Every audit exemption and timeout was probed on the Xcode that
+    .github/macos.env names, the policy's copy of the line-limited
+    identifiers matches WSIELineLimitID, and every timeout names a toured
+    state, a policy type and tour configurations."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    states = tour_state_names() if states is None else states
+    configs = tour_configs() if configs is None else configs
+    where = "AuditPolicy.swift"
+    problems = []
+
+    named = xcode_version(macos_env) or "no XCODE_VERSION"
+    probes = re.findall(r"\bprobedOnXcode:\s*\"([^\"]*)\"", policy)
+    if not probes:
+        problems.append(f"{where}: no probedOnXcode found; every AuditExemption records the Xcode it was probed on")
+    for probe in sorted(set(probes)):
+        if probe != named:
+            problems.append(f"{where}: an exemption was probed on Xcode {probe}, but .github/macos.env names {named}; "
+                            "rerun the probe on that Xcode and update reason and probedOnXcode")
+
+    capped = set(line_limit_ids(typography))
+    copy = re.search(r"\blineLimited:\s*Set<String>\s*=\s*\[([^\]]*)\]", policy)
+    copied = set(re.findall(r"\"([^\"]+)\"", copy.group(1))) if copy else set()
+    if not capped:
+        problems.append("Typography.swift: WSIELineLimitID not found or empty")
+    if capped != copied:
+        problems.append(f"{where}: lineLimited {sorted(copied)} must equal WSIELineLimitID's values {sorted(capped)}")
+
+    types = policy_types(policy)
+    timeouts = re.findall(r"AuditTimeout\(\s*state:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\]", policy)
+    for state, type_name, listed in timeouts:
+        names = re.findall(r"\"([^\"]*)\"", listed)
+        if state not in states:
+            problems.append(f"{where}: a timeout names state '{state}', which TourRegistry.swift lacks")
+        if type_name not in types:
+            problems.append(f"{where}: a timeout names type '{type_name}', which AuditPolicy.types lacks")
+        if not names:
+            problems.append(f"{where}: the {type_name} timeout on {state} lists no configs")
+        for config in names:
+            if config not in configs:
+                problems.append(f"{where}: the {type_name} timeout on {state} names configuration '{config}', "
+                                "which screenshots.yml lacks")
+    return problems
+
+
+def check_long_list(filters=None, samples=None):
+    """The gallery's longest place list is as long as the service may return
+    (PlaceFilters.maximumLimit), so the tour stresses the place row at that
+    length; Nearby itself shows up to three rows."""
+    filters = PLACE_FILTERS.read_text(encoding="utf-8") if filters is None else filters
+    samples = GALLERY_SAMPLES.read_text(encoding="utf-8") if samples is None else samples
+    limit = re.search(r"\bstatic let maximumLimit\s*=\s*(\d+)", filters)
+    rows = re.search(r"\bstatic let longestPlaceList\s*=\s*(\d+)", samples)
+    if not limit or not rows or limit.group(1) != rows.group(1):
+        return [f"GallerySamples.swift: longestPlaceList ({rows and rows.group(1)}) must equal "
+                f"PlaceFilters.maximumLimit ({limit and limit.group(1)})"]
+    return []
+
+
+# ---------------------------------------------------------------- color pairs
+
+COLOR_TOKEN = re.compile(r"\bWSIEColor\s*\.\s*(\w+)")
+COLOR_VIEW = re.compile(r"\{?\s*WSIEColor\s*\.\s*\w+\s*\}?")
+STRUCT = re.compile(r"\bstruct\s+(\w+)[^{]*\{")
+# The call a color sits in says what the color does there.
+FILL_CALLS = {"background", "fill", "presentationBackground"}
+EDGE_CALLS = {"strokeBorder", "stroke", "overlay"}
+MARK_CALLS = {"WSIESymbol", "tint"}
+TEXT_CALL = re.compile(r"\.wsieText\s*\(")
+PRESS_STYLE = re.compile(r"\bWSIEPressStyle\s*\(")
+# Draws the pressable surfaces; their fills count where WSIEPressStyle is used.
+PRESS_BODY = "WSIEPressBody"
+# The pair kinds that cover each use: text needs a text pair; a symbol or
+# spinner (mark) a UI pair or better. Fills and edges are checked apart.
+COVERS = {"text": {"text"}, "mark": {"text", "ui"}}
+
+
+def scopes(code):
+    """(name, start, end) for each struct body, innermost found by span."""
+    found = []
+    for match in STRUCT.finditer(code):
+        start = match.end() - 1
+        depth, i = 0, start
+        while i < len(code):
+            if code[i] == "{":
+                depth += 1
+            elif code[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        found.append((match.group(1), start, i))
+    return found
+
+
+def scope_of(found, index, fallback):
+    inside = [s for s in found if s[1] <= index <= s[2]]
+    return min(inside, key=lambda s: s[2] - s[1])[0] if inside else fallback
+
+
+def press_surfaces(code):
+    """{surface case: fill roles} from WSIEPressBody's `background`, or None
+    when the file no longer has the shape this reads, so the check fails
+    instead of dropping the press fills without a word."""
+    body = re.search(r"private var background\b(.*?)\n    }\n", code, re.S)
+    resting = re.search(r"private var restingFill\b(.*?)\n    }\n", code, re.S)
+    if not body or not resting:
+        return None
+    resting_roles = COLOR_TOKEN.findall(resting.group(1))
+    surfaces = {}
+    parts = re.split(r"\bcase\s+\.(\w+)", body.group(1))
+    for name, text in zip(parts[1::2], parts[2::2]):
+        roles = [m.group(1) for m in COLOR_TOKEN.finditer(text) if context_at(text, m.start())[1] in FILL_CALLS]
+        if "restingFill" in text:
+            roles += resting_roles
+        surfaces[name] = set(roles)
+    return surfaces
+
+
+def color_uses(path, surfaces):
+    """[(scope, role, use, line, index)] where use is text, mark, fill or edge."""
+    raw = path.read_text(encoding="utf-8")
+    code = blank_strings_and_comments(raw)
+    raw_lines = raw.splitlines()
+    found = scopes(code)
+    fallback = f"<{path.name}>"
+    uses = []
+
+    def add(index, role, use):
+        line_no = line_of(code, index)
+        if ALLOW.search(raw_lines[line_no - 1] if line_no - 1 < len(raw_lines) else ""):
+            return
+        scope = scope_of(found, index, fallback)
+        if scope != PRESS_BODY:
+            uses.append((scope, role, use, line_no, index))
+
+    code_lines = code.split("\n")
+    for match in COLOR_TOKEN.finditer(code):
+        call = context_at(code, match.start())[1]
+        # A color alone on its line is a view: it fills the space it is given.
+        alone = COLOR_VIEW.fullmatch(code_lines[line_of(code, match.start()) - 1].strip())
+        use = ("fill" if call in FILL_CALLS or alone else "edge" if call in EDGE_CALLS
+               else "mark" if call in MARK_CALLS else "text")
+        add(match.start(), match.group(1), use)
+    for match in TEXT_CALL.finditer(code):
+        if "color:" not in argument_after(code, match.end(), whole_call=True):
+            add(match.start(), "textPrimary", "text")
+    for match in PRESS_STYLE.finditer(code):
+        argument = argument_after(code, match.end(), whole_call=True)
+        for name in re.findall(r"\.(\w+)", argument):
+            for role in sorted(surfaces.get(name, ())):
+                add(match.start(), role, "fill")
+    return uses
+
+
+VIEW_USE = re.compile(r"\b([A-Z]\w*)\s*(?:\.\s*init\s*)?[({]")
+# A struct that takes views from its caller: a generic View parameter, a
+# view builder or a type-erased view.
+TAKES_CONTENT = re.compile(r"<[^>{]*:\s*View\b|@ViewBuilder\b|\bAnyView\b")
+
+
+def check_color_pairs(tokens=None, files=None, design_dir=None):
+    """Every color a view draws is a declared pair (tokens.json), so the
+    contrast math in gen_tokens.py covers what ships:
+
+      - text and symbols in a view with no fill of its own beyond the page
+        grounds must be declared on every page ground;
+      - a view that draws its own non-page fill (a pin, a diet box, a primary
+        button) names itself in the `views` of each pair it draws, and every
+        such fill is in one of those pairs;
+      - such a fill is drawn only in WSIEDesign;
+      - text and symbols that sit on such a fill count as the filled view's:
+        those of the custom views it shows (and theirs, down to a view with a
+        fill of its own), and, when it takes content from its caller, those
+        inside each call of it. The filled view names their pairs too;
+      - an edge is an edge in contrastEdges or a decorative color;
+      - every `views` entry is a view that still draws that pair."""
+    design_dir = DESIGN_DIR if design_dir is None else design_dir
+    if tokens is None:
+        tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
+    if files is None:
+        files = list(swift_files())
+    roles = set(tokens["color"]["light"])
+    grounds = tokens["contrastGrounds"]
+    page = set(grounds["page"])
+    decorative = {entry["color"] for entry in grounds["decorative"]}
+    edges = {edge["edge"] for edge in tokens["contrastEdges"]["edges"]}
+    # gen_tokens.py checks each edge against its fills and surroundings as
+    # UI pairs, so a symbol in an edge color on those grounds is covered too.
+    pairs = tokens["contrastPairs"] + [
+        {"fg": edge["edge"], "bg": bg, "kind": "ui"}
+        for edge in tokens["contrastEdges"]["edges"] for bg in [*edge["fills"], *edge["around"]]
+    ]
+    problems = []
+    surfaces = press_surfaces(blank_strings_and_comments(PRESS_FILE.read_text(encoding="utf-8")))
+    if not surfaces:
+        problems.append(f"{PRESS_FILE.name}: no `background` switch or `restingFill` found; "
+                        "update press_surfaces in lint_design.py so press fills stay checked")
+        surfaces = {}
+
+    views, spans, homes = {}, {}, {}
+    for path in files:
+        where = shown(path)
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+        for name, start, end in scopes(code):
+            header = code[code.rfind("struct", 0, start):start]
+            spans[name] = (code, start, end, bool(TAKES_CONTENT.search(header + code[start:end])))
+            homes[name] = path
+        for scope, role, use, line_no, index in color_uses(path, surfaces):
+            if role in roles:
+                views.setdefault(scope, []).append((role, use, f"{where}:{line_no}", path, index))
+
+    def own_fills(scope):
+        return {role for role, use, *_ in views.get(scope, ()) if use == "fill"} - page - decorative
+
+    def shown_views(code, start, end):
+        return {m.group(1) for m in VIEW_USE.finditer(code, start, end) if m.group(1) in spans}
+
+    def inherited(children, seen):
+        """Text and symbol uses of `children` and their own children, down to
+        a view with a fill of its own (its text sits on that fill)."""
+        found = []
+        for child in sorted(children - seen):
+            seen.add(child)
+            if own_fills(child):
+                continue
+            found += [(role, use, f"{where} (in {child})") for role, use, where, *_ in views.get(child, ())
+                      if use in COVERS]
+            code, start, end, _ = spans[child]
+            found += inherited(shown_views(code, start, end), seen)
+        return found
+
+    hosted = {}
+    for scope in sorted(views):
+        if not own_fills(scope) or scope not in spans:
+            continue
+        home = homes[scope]
+        if design_dir not in home.parents:
+            where = shown(home)
+            problems.append(f"{where}: {scope} fills with {', '.join(sorted(own_fills(scope)))} outside WSIEDesign; "
+                            "move the filled view into WSIEDesign")
+        code, start, end, takes_content = spans[scope]
+        children = shown_views(code, start, end) - {scope}
+        extra = []
+        if takes_content:
+            # Each call of the view: its arguments and trailing closures.
+            for other, (other_code, other_start, other_end, _) in spans.items():
+                for call in re.finditer(rf"\b{scope}\s*(?=[({{])", other_code[:other_end]):
+                    if call.start() < other_start or other == scope:
+                        continue
+                    _, stop = groups_after(other_code, call.end())
+                    extra += [(role, use, where) for role, use, where, _, index in views.get(other, ())
+                              if use in COVERS and call.end() <= index < stop]
+                    children |= shown_views(other_code, call.end(), stop) - {scope}
+        hosted[scope] = extra + inherited(children, {scope})
+
+    def kinds(fg, bg, claimed_by=None):
+        return {p["kind"] for p in pairs if p["fg"] == fg and p["bg"] == bg
+                and (claimed_by is None or claimed_by in p.get("views", []))}
+
+    for scope, used in sorted(views.items()):
+        used = [(role, use, where) for role, use, where, *_ in used] + hosted.get(scope, [])
+        fills = {role for role, use, _ in used if use == "fill"}
+        own = fills - page - decorative
+        claims = [p for p in pairs if scope in p.get("views", [])]
+        claimed_fg = {p["fg"] for p in claims}
+        for role, use, where in used:
+            if use == "edge":
+                if role not in edges and role not in decorative:
+                    problems.append(f"{where}: {role} drawn as an edge; add it to contrastEdges")
+                continue
+            if use == "fill":
+                if role in page or role in decorative:
+                    continue
+                if not any(p["bg"] == role or p["fg"] == role for p in claims):
+                    problems.append(f"{where}: {scope} fills with {role} but names no pair on it; "
+                                    f"add {scope} to the views of a contrastPairs entry")
+                continue
+            need = COVERS[use]
+            if role in claimed_fg:
+                if not any(kinds(role, bg, scope) & need for bg in fills | page):
+                    problems.append(f"{where}: {scope} claims {role} only on grounds it does not draw on, "
+                                    f"or with a pair too weak for {use}")
+                continue
+            if own:
+                problems.append(f"{where}: {scope} draws {role} {use} and fills {', '.join(sorted(own))}; "
+                                f"name the pair it sits on with views: [\"{scope}\"]")
+                continue
+            missing = [bg for bg in sorted(page) if not kinds(role, bg) & need]
+            if missing:
+                problems.append(f"{where}: {role} {use} on the page grounds needs a {'/'.join(sorted(need))} pair "
+                                f"on {', '.join(missing)}")
+        drawn = {role for role, use, _ in used if use != "edge"}
+        for pair in claims:
+            if pair["fg"] not in drawn or (pair["bg"] not in fills and pair["bg"] not in page):
+                problems.append(f"tokens.json: {pair['fg']} on {pair['bg']} names {scope}, which no longer draws it")
+    for pair in pairs:
+        for scope in pair.get("views", []):
+            if scope not in views:
+                problems.append(f"tokens.json: {pair['fg']} on {pair['bg']} names {scope}, which draws no color")
+    return sorted(set(problems))
+
+
+def main():
+    failures = 0
+    files = list(swift_files())
+    blanked = {path: blank_strings_and_comments(path.read_text(encoding="utf-8")) for path in files}
+    for path in files:
+        others = [code for other, code in blanked.items() if other != path]
+        for line_no, message in lint_file(path, others):
+            print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
+            failures += 1
+    for message in [*check_ui_imports(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+                    *check_long_list(), *check_color_pairs(files=files)]:
+        print(message)
+        failures += 1
+    if failures:
+        print(f"design lint: {failures} problem(s)", file=sys.stderr)
+        return 1
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline and policy well formed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

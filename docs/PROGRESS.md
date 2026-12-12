@@ -141,3 +141,8 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   per-install Yelp shares derive from `WSIE_YELP_DAILY_CAP` in one place.
 - 2026-12-11: gateway key goes on the `apikey` header only, never as a
   bearer token; `verify_jwt` stays on. The smoke run checks it first.
+- 2026-12-11: the tour audit ratchets contrast and clipped text against
+  a committed baseline (`UITests/AuditBaseline.json`) instead of reporting
+  them: a new finding fails, a gone one is flagged stale. A finding with no
+  element always fails. Policy and ledger live in the `TourAudit` target,
+  tested on every platform.
