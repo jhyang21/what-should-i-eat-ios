@@ -1,7 +1,7 @@
 // Throwaway file for CI probe pull requests; never merged.
 
 public enum ProbeSpice: Sendable {
-    case mild, medium
+    case mild, medium, hot
 }
 
 public struct ProbeDish: Sendable {
