@@ -207,7 +207,9 @@ its unit (section 6).
 VoiceOver reads the number badge, then the name, so a listener can match a
 row to its pin. The badge is not hidden: a hidden number is text with no
 element, and the element-detection audit fails it once a list reaches two
-digits (screenshots run 48873441880).
+digits (screenshots run 48873441880). The badge is a circle at one digit
+and a capsule past that, padded by `s2` on each side, so a two-digit number
+at AX3 stays inside its fill. The map pin is the same badge with a ring.
 
 | State | Look |
 |---|---|

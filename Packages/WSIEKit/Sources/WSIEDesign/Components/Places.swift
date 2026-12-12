@@ -130,13 +130,16 @@ public struct WSIESaveToggle: View {
 /// The number that ties a place row to its map pin. VoiceOver reads it
 /// before the name. Hidden, it failed the element-detection audit as text
 /// with no element once a list reached two digits (screenshots run
-/// 48873441880, gallery-longPlaces).
+/// 48873441880, gallery-longPlaces). A circle at one digit; past that the
+/// capsule grows with its padded text, so two digits at AX3 stay inside the
+/// fill (they ran to its edge in screenshots run 48909941868).
 struct WSIENumberBadge: View {
     let number: Int
 
     var body: some View {
         Text(number, format: .number)
             .wsieText(WSIEType.callout, color: WSIEColor.onMapPin)
+            .padding(.horizontal, WSIESpace.s2)
             .frame(minWidth: WSIESize.numberBadge, minHeight: WSIESize.numberBadge)
             .background(WSIEColor.mapPin, in: Capsule())
     }
@@ -153,10 +156,7 @@ public struct WSIEMapPin: View {
     }
 
     public var body: some View {
-        Text(number, format: .number)
-            .wsieText(WSIEType.callout, color: WSIEColor.onMapPin)
-            .frame(minWidth: WSIESize.numberBadge, minHeight: WSIESize.numberBadge)
-            .background(WSIEColor.mapPin, in: Capsule())
+        WSIENumberBadge(number: number)
             .overlay { Capsule().strokeBorder(WSIEColor.surface, lineWidth: WSIESize.pinRingWidth) }
             .wsieShadow(WSIEShadow.card)
     }
