@@ -1,0 +1,1131 @@
+{
+ "cuisine": "filipino",
+ "dishes": [
+  {
+   "id": "chicken-adobo",
+   "name": "Chicken adobo",
+   "aliases": [
+    "adobo",
+    "filipino chicken adobo"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 1,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy"
+   ],
+   "proteins": [
+    "chicken"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 3,
+   "ingredients": [
+    "chicken",
+    "soy_sauce",
+    "white_vinegar",
+    "garlic",
+    "bay_leaf",
+    "black_pepper",
+    "sugar",
+    "vegetable_oil",
+    "onion"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "shrimp_paste"
+   ],
+   "claims": [
+    "dairy_free",
+    "egg_free",
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "chicken adobo",
+    "alt": [
+     "filipino adobo",
+     "adobo"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/chicken-adobo",
+   "blurb": "Chicken braised in soy sauce, vinegar, garlic and bay leaf until sticky",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "02147fa9dcc1c6bb5cd7915006ccc8495ee700fe93e88df1f27a3725e0dc6f4f",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "pork_belly",
+    "oyster_sauce",
+    "fish_sauce"
+   ]
+  },
+  {
+   "id": "pancit-bihon",
+   "name": "Pancit bihon",
+   "aliases": [
+    "pancit",
+    "rice noodle pancit",
+    "bihon guisado"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "main",
+   "format": "noodles",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.9,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "chicken",
+    "pork",
+    "shellfish"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "rice_vermicelli",
+    "chicken",
+    "pork",
+    "shrimp",
+    "carrot",
+    "cabbage",
+    "celery",
+    "green_bean",
+    "onion",
+    "garlic",
+    "soy_sauce",
+    "fish_sauce",
+    "asian_chicken_stock",
+    "calamansi",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "chinese_sausage"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "pancit bihon",
+    "alt": [
+     "pancit",
+     "filipino noodles"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/pancit-bihon",
+   "blurb": "Stir-fried rice noodles with chicken, pork, shrimp and vegetables",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "689824e28e6fae9fdf457273e6d1f8900c260e1943172945e0a834f6b004eca2",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "lechon-kawali",
+   "name": "Lechon kawali",
+   "aliases": [
+    "crispy pork belly",
+    "filipino fried pork belly"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "pork_belly",
+    "salt",
+    "black_pepper",
+    "bay_leaf",
+    "garlic",
+    "vegetable_oil",
+    "filipino_liver_spread",
+    "white_vinegar",
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "egg",
+    "dairy",
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "fish_sauce",
+    "shrimp_paste"
+   ],
+   "claims": [
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "lechon kawali",
+    "alt": [
+     "crispy pork belly",
+     "filipino pork"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/lechon-kawali",
+   "blurb": "Boiled then deep-fried pork belly with a crackling skin, served with liver sauce",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "75f1d39e3ec355de49c7adbea5e6c9bb33188c59fffc1d8ea9f268722cb94256",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "sisig",
+   "name": "Pork sisig",
+   "aliases": [
+    "sizzling sisig",
+    "sisig"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1,
+    "late": 0.9
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "crispy",
+    "juicy",
+    "saucy"
+   ],
+   "proteins": [
+    "pork",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 2,
+   "ingredients": [
+    "pork_belly",
+    "chicken_liver",
+    "onion",
+    "chili_pepper",
+    "calamansi",
+    "soy_sauce",
+    "maggi_seasoning",
+    "fish_sauce",
+    "mayonnaise",
+    "egg",
+    "butter",
+    "garlic",
+    "black_pepper",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish"
+   ],
+   "equipment": [
+    "griddle"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "sesame_free",
+    "nut_free"
+   ],
+   "search": {
+    "term": "sisig",
+    "alt": [
+     "pork sisig",
+     "sizzling sisig"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/sisig",
+   "blurb": "Chopped pork and liver on a sizzling plate with onion, chili and egg",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ef95b68fb6f138641258cc07e3de09bd91f191b876de5add268f1f94a13adde4",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "kare-kare",
+   "name": "Kare-kare",
+   "aliases": [
+    "oxtail peanut stew",
+    "kare kare"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 4,
+    "fresh": 1,
+    "familiar": 0,
+    "speed": 1,
+    "comfort": 4,
+    "price": 3
+   },
+   "textures": [
+    "tender",
+    "saucy",
+    "creamy"
+   ],
+   "proteins": [
+    "beef"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.6,
+   "availability": 2,
+   "ingredients": [
+    "oxtail",
+    "beef_tripe",
+    "beef_bone_broth",
+    "peanut_butter",
+    "peanut",
+    "rice_flour",
+    "eggplant",
+    "green_bean",
+    "bok_choy",
+    "onion",
+    "garlic",
+    "achiote_paste",
+    "vegetable_oil",
+    "shrimp_paste",
+    "fish_sauce",
+    "white_rice"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "sesame_free"
+   ],
+   "search": {
+    "term": "kare kare",
+    "alt": [
+     "oxtail stew",
+     "filipino oxtail"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/kare-kare",
+   "blurb": "Oxtail and tripe in a thick peanut sauce with vegetables",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f3d9fdf775b9ea9061861403a9c9ef5d25129dd205ca827da55c1764f4380c34",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "pork"
+   ]
+  },
+  {
+   "id": "sinigang",
+   "name": "Pork sinigang",
+   "aliases": [
+    "sinigang na baboy",
+    "filipino sour soup"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 0.9,
+    "dinner": 1,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "soupy",
+    "tender"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {
+    "winter": 1.3,
+    "summer": 0.8
+   },
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "pork_ribs",
+    "pork_stock",
+    "tamarind",
+    "tomato",
+    "onion",
+    "daikon",
+    "green_bean",
+    "okra",
+    "eggplant",
+    "spinach",
+    "chili_pepper",
+    "fish_sauce",
+    "vegetable_bouillon",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "sinigang_mix"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "egg_free",
+    "nut_free",
+    "sesame_free"
+   ],
+   "search": {
+    "term": "sinigang",
+    "alt": [
+     "pork sinigang",
+     "filipino sour soup"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/sinigang",
+   "blurb": "Pork ribs and vegetables in a sour tamarind broth",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9d3ea7242419c7bfe0997cbe4ead7671abcbff20d6ff3249e2417e4203c92e0b",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "tapsilog",
+   "name": "Tapsilog",
+   "aliases": [
+    "tapa silog",
+    "beef tapa with egg and rice"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.9,
+    "lunch": 0.7,
+    "dinner": 0.4,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "fluffy"
+   ],
+   "proteins": [
+    "beef",
+    "egg"
+   ],
+   "seasons": {},
+   "popularity": 0.7,
+   "availability": 3,
+   "ingredients": [
+    "steak",
+    "soy_sauce",
+    "calamansi",
+    "garlic",
+    "sugar",
+    "black_pepper",
+    "white_vinegar",
+    "white_rice",
+    "egg",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "pork"
+   ],
+   "equipment": [
+    "griddle"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "fish_sauce",
+    "shrimp_paste"
+   ],
+   "claims": [
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "tapsilog",
+    "alt": [
+     "beef tapa",
+     "filipino breakfast"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/tapsilog",
+   "blurb": "Sweet-salty cured beef with garlic fried rice and a fried egg",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8f0cf11dab815dde1fa857a24e49354f687d578281c12c3bed5dffa96579cb60",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "worcestershire",
+    "oyster_sauce",
+    "margarine"
+   ]
+  },
+  {
+   "id": "lumpia-shanghai",
+   "name": "Lumpia shanghai",
+   "aliases": [
+    "lumpia",
+    "filipino egg rolls",
+    "shanghai rolls"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.5,
+    "afternoon": 0.7,
+    "dinner": 0.8,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "juicy"
+   ],
+   "proteins": [
+    "pork"
+   ],
+   "seasons": {},
+   "popularity": 0.9,
+   "availability": 4,
+   "ingredients": [
+    "lumpia_wrapper",
+    "ground_pork",
+    "carrot",
+    "onion",
+    "garlic",
+    "egg",
+    "soy_sauce",
+    "black_pepper",
+    "vegetable_oil",
+    "sweet_chili_sauce"
+   ],
+   "sometimes": [
+    "shrimp",
+    "ground_beef",
+    "fish_sauce",
+    "sesame_oil",
+    "chicken"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "dairy"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "shrimp_paste"
+   ],
+   "claims": [
+    "nut_free"
+   ],
+   "search": {
+    "term": "lumpia",
+    "alt": [
+     "lumpia shanghai",
+     "filipino egg rolls"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/lumpia-shanghai",
+   "blurb": "Thin crisp rolls of seasoned ground pork and carrot with sweet chili sauce",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d29a1c4dda56ea935f428f37aa0e73c541d222e4773df692e7af1e793ea40193",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "turon",
+   "name": "Turon (banana lumpia)",
+   "aliases": [
+    "banana lumpia",
+    "turon"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "pastry",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.4,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "crispy",
+    "sticky"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.5,
+   "availability": 2,
+   "ingredients": [
+    "banana",
+    "lumpia_wrapper",
+    "brown_sugar",
+    "jackfruit",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "condensed_milk"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "poultry",
+    "beef"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "turon",
+    "alt": [
+     "banana lumpia",
+     "filipino dessert"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/turon",
+   "blurb": "Banana and jackfruit in a thin wrapper, fried with caramelised brown sugar",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "545b65f9408da5154b12819f15061ceb911e53192382b4f325fb5855749471ac",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "halo-halo",
+   "name": "Halo-halo",
+   "aliases": [
+    "halo halo",
+    "filipino shaved ice dessert"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.8,
+   "availability": 3,
+   "ingredients": [
+    "shaved_ice",
+    "evaporated_milk",
+    "condensed_milk",
+    "leche_flan",
+    "ube_halaya",
+    "ice_cream",
+    "kidney_bean",
+    "kaong",
+    "nata_de_coco",
+    "tapioca_pearl",
+    "banana",
+    "jackfruit",
+    "coconut",
+    "vanilla_extract"
+   ],
+   "sometimes": [
+    "gelatin"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "crossContact": [
+    "tree_nut",
+    "peanut",
+    "sesame"
+   ],
+   "equipment": [
+    "scoop_well"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "fish_free",
+    "shellfish_free"
+   ],
+   "search": {
+    "term": "halo halo",
+    "alt": [
+     "halo-halo",
+     "filipino dessert"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/halo-halo",
+   "blurb": "Shaved ice and milk with sweet beans, fruit, jelly, flan and ube ice cream",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c57ba5c1c4442d38a239977142f1e4f4258b498c1257f96eef6e651532cee784",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "taho",
+   "name": "Taho",
+   "aliases": [
+    "filipino silken tofu",
+    "taho with sago"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.5,
+    "afternoon": 0.8
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 1,
+    "familiar": 0,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "tofu"
+   ],
+   "seasons": {},
+   "popularity": 0.25,
+   "availability": 2,
+   "ingredients": [
+    "silken_tofu",
+    "brown_sugar",
+    "tapioca_pearl"
+   ],
+   "sometimes": [
+    "vanilla_extract"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "taho",
+    "alt": [
+     "filipino bakery"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/taho",
+   "blurb": "Warm silken tofu with brown sugar syrup and tapioca pearls",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fdba9a3f64a9541eedf3248534615649280d5f6cf2a37bf8c081291f3cf6def3",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "biko",
+   "name": "Biko",
+   "aliases": [
+    "sticky rice cake",
+    "bibingkang malagkit"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "plate",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "sticky",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "sticky_rice",
+    "coconut_milk",
+    "brown_sugar",
+    "salt",
+    "coconut"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "biko",
+    "alt": [
+     "kakanin",
+     "rice cake"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/biko",
+   "blurb": "Sticky rice cake cooked in coconut milk and brown sugar",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ddf69365f95927351e759e937925f33d7140be34f4306d8c6fb098b77cd333d3",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "ginataang-bilo-bilo",
+   "name": "Ginataang bilo-bilo",
+   "aliases": [
+    "bilo bilo",
+    "ginataan"
+   ],
+   "cuisines": [
+    "filipino"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "soupy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "sweet_rice_flour",
+    "coconut_milk",
+    "sugar",
+    "tapioca_pearl",
+    "jackfruit",
+    "plantain",
+    "sweet_potato"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "ginataang bilo bilo",
+    "alt": [
+     "bilo bilo",
+     "ginataan"
+    ],
+    "fallback": "filipino"
+   },
+   "imageKey": "dish/ginataang-bilo-bilo",
+   "blurb": "Rice balls, sago, saba and jackfruit in warm sweet coconut milk",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5bdb7a22fbf3907e0cb4e0a386eb24cda47bf4ae8ffb8709d4c6eb238193b688",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  }
+ ]
+}

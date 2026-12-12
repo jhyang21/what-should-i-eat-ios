@@ -1,0 +1,82 @@
+{
+ "round": "a1",
+ "cuisine": "cuban",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "cafecito",
+   "fingerprint": "a7cafa7ac5fed56ac4f7744795204655073410b1c831034f9cf14afb57d92552",
+   "checked": "Straight Cuban espresso beaten with sugar into espumita; no milk unless ordered as cortadito; espresso machine adds nothing; bone-char sugar stays a known unmarked choice.",
+   "findings": []
+  },
+  {
+   "dish": "cuban-sandwich",
+   "fingerprint": "281aa76a18a41aa568868c7206330683a440dcfa45aac16fc40ce166ec2d0ef2",
+   "checked": "Lard Cuban bread, roast pork in mojo, ham, Swiss, pickle, mustard, butter on the press, Miami mayo; Tampa build with Genoa salami; plancha use; Swiss rennet.",
+   "findings": [
+    {"class": "beef", "want": "mayContain", "note": "Tampa-style Cubanos add Genoa salami (Columbia Restaurant recipe); Boar's Head conventional Genoa lists pork and beef, yet the record has no salami at all."},
+    {"class": "alcohol", "want": "mayContain", "note": "Some Genoa salami used on Tampa Cubanos is cured with wine; Boar's Head All Natural Genoa lists organic white wine on its label."}
+   ]
+  },
+  {
+   "dish": "lechon-asado",
+   "fingerprint": "d87ad0f28338a90f7e17c0d22e35fb72f414afd6be577978d833a30ffac6156f",
+   "checked": "Mojo marinade of sour orange, garlic, cumin and oregano in olive oil, oven roast, onion topping; searched for beer or wine in the marinade and found none in common recipes.",
+   "findings": []
+  },
+  {
+   "dish": "maduros",
+   "fingerprint": "fc60153c6c85ccd16d6eb862ccf59c87413fbb2edccb7a42b854039e25985b72",
+   "checked": "Ripe plantain pan or deep fried in oil, sometimes butter; fryer shared with croquetas and breaded seafood covers gluten, egg, fish and shellfish; no nut or sesame source.",
+   "findings": []
+  },
+  {
+   "dish": "mojito",
+   "fingerprint": "338ea26d7533e0462d0507b1967e6af1d014bf86e880a6da9f501c8ae5516505",
+   "checked": "White rum, muddled mint, lime, sugar or syrup, soda; rum is cane spirit with no gluten; bar mixes and bitters dashes add no listed allergen.",
+   "findings": []
+  },
+  {
+   "dish": "pastelitos-de-guayaba",
+   "fingerprint": "040559499f46b6d19e00314803007128bbeccb93b6bf9bf06a2fb87381b21f6d",
+   "checked": "Puff pastry with butter, shortening or lard, guava paste, cream cheese, egg wash, vanilla, sugar syrup glaze; looked for nuts and sesame on the pastry and found none typical.",
+   "findings": []
+  },
+  {
+   "dish": "picadillo",
+   "fingerprint": "9dda28f4c985b8f9414626253b94e7cc72189b6ee1fc6bae161016ff639cf8bb",
+   "checked": "Beef and sometimes pork hash with sofrito, tomato, olives, raisins, capers, wine, Worcestershire, egg; diced potatoes are fried apart before going in, often in the line fryer.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "The potatoes are fried separately (Cook's Illustrated Cuban-style picadillo with fried potatoes); a restaurant fryer also cooks breaded shrimp."},
+    {"class": "dairy", "want": "crossContact", "note": "Fryer potatoes share oil with croquetas, whose bechamel filling has milk and butter, so the dairy_free claim is not safe for a milk allergy."}
+   ]
+  },
+  {
+   "dish": "ropa-vieja",
+   "fingerprint": "c44054d47dcbd2f650328e0df033d415800cae2f5bbc5ad053f91c925d278ee7",
+   "checked": "Flank simmered then shredded, sofrito, tomato, peppers, wine or beer, broth or bouillon, olives, capers; checked for Worcestershire and pork fat in the sofrito.",
+   "findings": [
+    {"class": "fish", "want": "mayContain", "note": "Several published versions season the pot or marinade with Worcestershire, which has anchovy (Food Network Ingrid Hoffmann recipe, CDKitchen, Laylita's)."}
+   ]
+  },
+  {
+   "dish": "tostones",
+   "fingerprint": "10050256a9861ce98545fd6c399ba0416230656e895ba98045df5636c83d51a5",
+   "checked": "Green plantain fried, smashed, fried again in shared oil; served with garlic mojo or mayo-ketchup; checked the dip against the mojo record.",
+   "findings": [
+    {"class": "pork", "want": "mayContain", "note": "Tostones commonly come with a mojo dip (Wikipedia Tostone; PBS recipe), and this catalogue's own mojo record says some cooks make it with lard."},
+    {"class": "meat", "want": "mayContain", "note": "Lard in the mojo dip that often ships with tostones is meat as well as pork; mojo should sit under sometimes for this dish."}
+   ]
+  },
+  {
+   "dish": "yuca-con-mojo",
+   "fingerprint": "4097a95dabfd8f0fa4a84af7e17fe5a3f12def88949c75da803b9a963fce9b89",
+   "checked": "Boiled cassava under hot olive-oil mojo with garlic, sour orange and onion rings; cooked in a pot, not the fryer; lard mojo already flagged.",
+   "findings": []
+  }
+ ],
+ "overBlock": [
+  {"dish": "pastelitos-de-guayaba", "class": "pork", "note": "Many US Cuban bakeries laminate with butter, margarine or shortening, or buy frozen puff pastry; lard is one option, so mayContain would fit better than contains."},
+  {"dish": "ropa-vieja", "class": "dairy", "note": "Milk comes only from the bouillon record lumping all brands; many kitchens use the broth left from boiling the flank, so mayContain would match the typical pot."}
+ ]
+}

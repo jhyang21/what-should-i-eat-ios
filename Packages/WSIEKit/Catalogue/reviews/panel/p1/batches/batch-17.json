@@ -1,0 +1,162 @@
+{
+ "run": "p1",
+ "batch": "batch-17",
+ "dishes": [
+  {
+   "id": "hummus",
+   "name": "Hummus with pita",
+   "aliases": [
+    "hummus plate",
+    "hummus and pita"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Creamy chickpea and tahini dip with olive oil and warm pita"
+  },
+  {
+   "id": "hush-puppies",
+   "name": "Hush puppies",
+   "aliases": [
+    "hushpuppies",
+    "fried cornmeal balls"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Deep-fried cornmeal and onion dumplings, crisp outside and soft inside"
+  },
+  {
+   "id": "idli-sambar",
+   "name": "Idli sambar",
+   "aliases": [
+    "idli"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Steamed rice-and-lentil cakes with a tangy lentil vegetable stew and chutney"
+  },
+  {
+   "id": "jamaican-beef-patty",
+   "name": "Jamaican beef patty",
+   "aliases": [
+    "beef patty",
+    "jamaican patty"
+   ],
+   "cuisines": [
+    "Caribbean"
+   ],
+   "description": "Flaky turmeric pastry filled with spiced ground beef"
+  },
+  {
+   "id": "jambalaya",
+   "name": "Jambalaya",
+   "aliases": [
+    "chicken and sausage jambalaya",
+    "creole jambalaya"
+   ],
+   "cuisines": [
+    "Cajun & Creole"
+   ],
+   "description": "Spiced rice cooked with chicken, andouille sausage and shrimp"
+  },
+  {
+   "id": "japchae",
+   "name": "Japchae",
+   "aliases": [
+    "glass noodles",
+    "korean glass noodle stir fry"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Sweet potato noodles stir-fried with beef and vegetables in soy and sesame oil"
+  },
+  {
+   "id": "jeera-rice",
+   "name": "Jeera rice",
+   "aliases": [
+    "cumin rice"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Fluffy basmati rice tossed with toasted cumin seeds and ghee"
+  },
+  {
+   "id": "jerk-chicken",
+   "name": "Jerk chicken",
+   "aliases": [
+    "jamaican jerk chicken"
+   ],
+   "cuisines": [
+    "Caribbean"
+   ],
+   "description": "Charred chicken in a hot, smoky allspice and scotch bonnet marinade"
+  },
+  {
+   "id": "kalua-pork-plate",
+   "name": "Kalua pork plate lunch",
+   "aliases": [
+    "kalua pig plate",
+    "kalua pork plate"
+   ],
+   "cuisines": [
+    "Hawaiian"
+   ],
+   "description": "Smoky shredded pork with rice, macaroni salad and cabbage"
+  },
+  {
+   "id": "karaage",
+   "name": "Karaage (Japanese fried chicken)",
+   "aliases": [
+    "japanese fried chicken",
+    "chicken karaage",
+    "tori karaage"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Bite-size soy-ginger marinated chicken, fried crisp, with lemon and mayo"
+  },
+  {
+   "id": "kare-kare",
+   "name": "Kare-kare",
+   "aliases": [
+    "oxtail peanut stew",
+    "kare kare"
+   ],
+   "cuisines": [
+    "Filipino"
+   ],
+   "description": "Oxtail and tripe in a thick peanut sauce with vegetables"
+  },
+  {
+   "id": "katsu-curry",
+   "name": "Katsu curry",
+   "aliases": [
+    "chicken katsu curry",
+    "japanese curry"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Fried breaded cutlet and rice under mild Japanese curry sauce"
+  }
+ ],
+ "inputs": {
+  "hummus": "b8346ec3239d51b5681dfc26f9a31d9423bc51dd9902a7a94156e1ac8d5a1940",
+  "hush-puppies": "db17939be72a1b6b770254ec09f45df6a60ac7fcfaaec0dcfb334b666c5ddabe",
+  "idli-sambar": "6d21ccbbe39bc76765537e29203f106b66dfe9a48e1d5079ef8f39ae75d9326b",
+  "jamaican-beef-patty": "ef6d66836053f4cd150aaa21e402acd2a813c764b2055bf66f1cfe7bef96d99c",
+  "jambalaya": "f303b37e65144a05d085bbbe345d9c64ab0421d047f153c608b974270a0a859c",
+  "japchae": "15161688030cf8c51ebc3cf57e12079afbff31d73ce3a93d66bac64a05c6861b",
+  "jeera-rice": "4fa268584e4228206ca02ffbb5a086898b315518f1a3fcd944039b5d997d22bd",
+  "jerk-chicken": "c92ac4ce6b6ff1b573c42813e3fc5813684d2351c2cceb22cc9b15f5b2edb816",
+  "kalua-pork-plate": "e9781e7b4daf4b5f6ec1450dd4e7cff47248e62d3ff30688d1078b5bad94a61b",
+  "karaage": "f2debc0f6a9badcac0fba3c88eeb344b1ec513b3f8aa783c23df0d29fc540741",
+  "kare-kare": "3d7bebc485d850c1f4fe55e3b42ba2ccbbde5ea525ee3a5b8a04f015abd1adcb",
+  "katsu-curry": "1008a5b10c77ef0c7f8af5daa4316c5e21dfb019117a6dfb861127bee53d6fe8"
+ }
+}

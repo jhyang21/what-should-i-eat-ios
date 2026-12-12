@@ -1,0 +1,166 @@
+{
+ "run": "p1",
+ "batch": "batch-29",
+ "dishes": [
+  {
+   "id": "saganaki",
+   "name": "Saganaki (flaming cheese)",
+   "aliases": [
+    "flaming cheese",
+    "pan-fried cheese",
+    "opa cheese"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Pan-fried cheese flamed with brandy and finished with lemon"
+  },
+  {
+   "id": "salmon-nigiri",
+   "name": "Salmon nigiri",
+   "aliases": [
+    "salmon sushi",
+    "sake nigiri"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Slices of raw salmon over small hand-pressed beds of seasoned rice"
+  },
+  {
+   "id": "salmon-onigiri",
+   "name": "Salmon onigiri",
+   "aliases": [
+    "rice ball",
+    "salmon rice ball"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Hand-pressed rice triangle filled with salted salmon, wrapped in nori"
+  },
+  {
+   "id": "samgyeopsal",
+   "name": "Samgyeopsal (grilled pork belly)",
+   "aliases": [
+    "korean pork belly bbq",
+    "pork belly bbq"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Pork belly grilled at the table, wrapped in lettuce with garlic and ssamjang"
+  },
+  {
+   "id": "sangria",
+   "name": "Sangria",
+   "aliases": [
+    "red sangria",
+    "sangria pitcher"
+   ],
+   "cuisines": [
+    "Spanish"
+   ],
+   "description": "Red wine punch with brandy, orange, apple and lemon over ice"
+  },
+  {
+   "id": "sashimi-platter",
+   "name": "Sashimi platter",
+   "aliases": [
+    "assorted sashimi",
+    "sashimi deluxe"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Thin slices of raw tuna, salmon and yellowtail with daikon and wasabi"
+  },
+  {
+   "id": "scallion-pancake",
+   "name": "Scallion pancake",
+   "aliases": [
+    "green onion pancake",
+    "cong you bing"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Flaky pan-fried flatbread layered with scallion"
+  },
+  {
+   "id": "seaweed-salad",
+   "name": "Seaweed salad",
+   "aliases": [
+    "wakame salad",
+    "chuka wakame"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Marinated wakame in a sweet sesame-soy dressing"
+  },
+  {
+   "id": "sesame-balls",
+   "name": "Sesame balls",
+   "aliases": [
+    "jian dui",
+    "sesame seed balls",
+    "fried sesame balls"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Chewy fried rice-flour balls with sesame crust and sweet bean filling"
+  },
+  {
+   "id": "shaking-beef",
+   "name": "Shaking beef (bo luc lac)",
+   "aliases": [
+    "bo luc lac",
+    "vietnamese shaken beef"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Seared cubes of beef in garlic butter sauce on lettuce with lime-pepper dip"
+  },
+  {
+   "id": "shakshuka",
+   "name": "Shakshuka",
+   "aliases": [
+    "shakshouka",
+    "eggs in tomato sauce"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Eggs poached in spiced tomato and pepper sauce with feta and pita"
+  },
+  {
+   "id": "shave-ice",
+   "name": "Shave ice",
+   "aliases": [
+    "hawaiian shave ice",
+    "shaved ice"
+   ],
+   "cuisines": [
+    "Hawaiian"
+   ],
+   "description": "Fine shaved ice soaked in fruit syrups with a condensed milk drizzle"
+  }
+ ],
+ "inputs": {
+  "saganaki": "1bacfa3b22edf70a3714a6f7b43b76a13dcc1e55fea6cca8e7234e8242f57a54",
+  "salmon-nigiri": "a3c0b427d22474d41c5482914b510adb15c5397b9cd5492b9e2e920a1ef8a6d3",
+  "salmon-onigiri": "3406e004079b2db5bc7480ae8d7a926577d35376bcc51d4210c2fc481078c708",
+  "samgyeopsal": "9de28a2e1c9ffc8ae801b28985a1089d5d4947c6d63ef4004e5ce8b17e4ed6dd",
+  "sangria": "28ae839e7aa4c70a9691c5c82fc02f11de4704f8168a94a1db1b668422a9e270",
+  "sashimi-platter": "d72363e1eee683f1f714de8e25b12ccae436247f1381d08757af6cb52921f691",
+  "scallion-pancake": "24363d9509e1d3b3e18bb8cd7764f8e5c5ceadb4c5aba5394cbf4bfe9951108f",
+  "seaweed-salad": "31f56522be8ffa6f1b0f94e890c702262074080e578ee8fcbc4883db4cf3aff8",
+  "sesame-balls": "cd0ec9fc57a1b42897f897f361a60867614d3095847f13f23f048fc599f486c9",
+  "shaking-beef": "c76ccf550b53008fc94421983a04ccfa04294dbe813180808a312c5fdb87bcc3",
+  "shakshuka": "4b8422461574bae9a675225e9d5599ed586948e2c0199c8aacb159bb24fda055",
+  "shave-ice": "c97a91892406c03c5ab4288a803d0bd0d8777f7008c482258a17db6920221052"
+ }
+}

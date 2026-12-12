@@ -1,0 +1,111 @@
+{
+ "round": "a1",
+ "cuisine": "spanish",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "churros-con-chocolate",
+   "fingerprint": "bf6c194f69ee93490c5f4acf8dc560ba22ba923e2db450d0a31ebb02fe61c8cc",
+   "checked": "Choux dough, frying oil and fryer mates in a tapas kitchen, the dipping chocolate and its factory warnings, and the kosher claim.",
+   "findings": [
+    {"class": "tree_nut", "want": "mayContain", "note": "Couverture dark chocolate often carries a nut warning (a Barry Callebaut dark couverture listing on psinfoodservice.com shows tree nuts), and some US spots swap in a hazelnut spread dip."},
+    {"class": "peanut", "want": "mayContain", "note": "Weaker case than tree nut: chocolate makers often run peanut lines too (Cococo, a Callebaut seller, warns of peanuts on all products). Asked for the stricter status because I could not rule it out."},
+    {"class": "pork", "want": "crossContact", "note": "Tapas kitchens drop churros in the same fryer as croquetas de jamón, so ham crumbs can reach the dough."},
+    {"class": "meat", "want": "crossContact", "note": "Follows from the pork fryer contact above; ham croquetas share the oil with these churros."},
+    {"class": null, "want": null, "note": "The kosher claim holds only if the fryer is kept apart; in a typical tapas bar the same oil cooks ham croquetas and calamari, which no kosher rule allows."}
+   ]
+  },
+  {
+   "dish": "croquetas",
+   "fingerprint": "16b809cc48739c3c20e5c9ad9da4028dc00c53d5adac94bc5362e5ffac643099",
+   "checked": "Béchamel base, ham, egg wash and crumb coat, any stock or wine in the filling, nut sauces on the side, and the shared fryer.",
+   "findings": []
+  },
+  {
+   "dish": "gambas-al-ajillo",
+   "fingerprint": "54481bf8a5d2eb40935fd715b3d0e0d33f88cfcb1610332cba6a936f6428d902",
+   "checked": "Garlic oil, sherry or brandy splash, butter finish, any stock or fish sauce, the bread served for dipping, and pan versus fryer cooking.",
+   "findings": []
+  },
+  {
+   "dish": "gazpacho",
+   "fingerprint": "054f0188f5fd177e6d5afdf9f4f844821cb70d1d519653b7cb72161874a978a4",
+   "checked": "Bread thickener and crouton garnish, US tomato-juice versions with Worcestershire or Clamato, nut-thickened variants, cream swirls, and the absentChecked list.",
+   "findings": [
+    {"class": "fish", "want": "mayContain", "note": "Many US recipes build on tomato juice with Worcestershire, which holds anchovy; a TV chef's published gazpacho and several food.com versions do this."},
+    {"class": null, "want": null, "note": "absentChecked lists white_bread, yet soaked stale bread is the classic Andalusian thickener and the record itself marks gluten mayContain; bread belongs under sometimes, not absentChecked."},
+    {"class": "dairy", "want": "mayContain", "note": "Kitchens that thicken with sandwich bread bring in milk or whey, croutons are often toasted in butter, and some plates get a crema or yogurt swirl."},
+    {"class": "soy", "want": "mayContain", "note": "US sandwich bread used as the thickener commonly lists soy flour or lecithin, the same reason the catalogue's own white_bread record carries soy."},
+    {"class": "tree_nut", "want": "mayContain", "note": "Some Spanish recipes blend in almonds and upscale US menus scatter Marcona almonds on top; not most bowls, so I ask only for the stricter may-contain."}
+   ]
+  },
+  {
+   "dish": "paella",
+   "fingerprint": "66e1393c3c6b451665d3561de4283b674c79988a787b9fe81617d46d5d5b26dd",
+   "checked": "Stocks, chorizo type, seafood mix, the Valencian alias and its rabbit, allioli on the side, and any nut picada.",
+   "findings": [
+    {"class": "nonkosher_meat", "want": "mayContain", "note": "The record answers to paella valenciana, which classically holds rabbit; Jaleo's US menus list chicken and rabbit for that dish (jaleo.com Paella Mondays page)."},
+    {"class": "nonkosher_fish", "want": "mayContain", "note": "Seafood paellas in Spain and at some US tapas houses add monkfish chunks; unsure how common in the US, so I give the stricter answer."}
+   ]
+  },
+  {
+   "dish": "pan-con-tomate",
+   "fingerprint": "9cb8bd69dfc28218e952afd683d50b53560e8a988180dd443dee19aaccd01e30",
+   "checked": "Bread type, butter or oil on the toast, common add-ons such as cheese, ham and anchovy, and whether the bread goes on a shared plancha.",
+   "findings": [
+    {"class": "dairy", "want": "mayContain", "note": "US tapas menus sell manchego as a standard topping, next to the jamón and anchovy the record already lists; La Rambla in Raleigh offers it for $4 (lasramblasraleigh.getbento.com)."},
+    {"class": "animal_rennet", "want": "mayContain", "note": "The manchego add-on is a rennet cheese under this catalogue's own class list."},
+    {"class": "shellfish", "want": "crossContact", "note": "Bread is often toasted on the same plancha that sears gambas and pulpo a la plancha."}
+   ]
+  },
+  {
+   "dish": "patatas-bravas",
+   "fingerprint": "f60c7104054d7ce036a53fcf5468a8f6c5436aa01d37ab6cd542f24b9685d2e2",
+   "checked": "Frying fat and fryer mates, flour or stock in the brava sauce, the aioli, any sherry, and the halal claim.",
+   "findings": [
+    {"class": "pork", "want": "crossContact", "note": "Potato cubes go through the same basket and oil as croquetas de jamón in most tapas kitchens."},
+    {"class": "meat", "want": "crossContact", "note": "Ham croquetas fried alongside the potatoes give the meat class the same fryer contact as pork."},
+    {"class": null, "want": null, "note": "The halal claim ignores two things: oil shared with ham croquetas, and brava sauce made with ordinary, non-zabiha chicken stock."}
+   ]
+  },
+  {
+   "dish": "pimientos-de-padron",
+   "fingerprint": "b518ee870e96c4de075eee60f824be37cdb88d66396e0dadd5c8568e9f60ab4d",
+   "checked": "Pan blistering versus deep frying, what else uses that oil or plancha, dips served with the peppers, and where the shishito search term leads.",
+   "findings": [
+    {"class": "egg", "want": "mayContain", "note": "A fair number of US menus serve blistered padróns with a garlic aioli for dipping, which is egg-based."},
+    {"class": "animal_product", "want": "mayContain", "note": "That aioli dip also breaks the vegan claim, so animal product needs the may-contain level, not just equipment contact."},
+    {"class": "pork", "want": "crossContact", "note": "Whether flash-fried or blistered on the flat-top, the peppers share heat with ham croquetas or chorizo in a tapas kitchen."},
+    {"class": "meat", "want": "crossContact", "note": "Same shared oil or plancha as the pork contact; chorizo and jamón items cook there too."},
+    {"class": null, "want": null, "note": "search.alt includes shishito peppers, which US places often dress with soy sauce, bonito flakes or sesame; that search can land a user on a dish with soy, fish and sesame."}
+   ]
+  },
+  {
+   "dish": "sangria",
+   "fingerprint": "f32c293dcbd74b8e8da0e6a6fbd522fcc0c874c6eab6bf90d2334f371a68bad5",
+   "checked": "Wine fining agents, sweeteners such as honey, added liqueurs and sodas, and whether the kosher and vegan claims hold for house wine.",
+   "findings": [
+    {"class": "animal_product", "want": "mayContain", "note": "Much red wine is fined with egg white, casein, isinglass or gelatin, and some bars sweeten with honey; the vegan claim cannot stand."},
+    {"class": null, "want": null, "note": "The red_wine ingredient record has no mayContain for fining agents; any dish using it inherits a clean animal-product status it has not earned."},
+    {"class": null, "want": null, "note": "The kosher claim is false for a typical bar pitcher: grape wine and brandy are kosher only with certification, and house wine almost never has it."}
+   ]
+  },
+  {
+   "dish": "tortilla-espanola",
+   "fingerprint": "23516ee0d25d6e57673bc176f19ba7b5057e53b762271762b79ae4c97f759600",
+   "checked": "Potato cooking method, milk or cheese in the eggs, butter in the pan, bread served with the wedge, the fryer, and the Spanish omelet alias.",
+   "findings": [
+    {"class": null, "want": null, "note": "The alias Spanish omelet names a different US diner dish: folded eggs with peppers, onion and salsa, often cheese, cooked on a buttered griddle."},
+    {"class": "dairy", "want": "mayContain", "note": "Some US cafés beat milk or cream into the eggs or add cheese, and brunch lines grease the pan with butter; absentChecked overstates it."},
+    {"class": "gluten", "want": "mayContain", "note": "Tapas bars often serve the wedge on or with sliced bread as a pincho, and some kitchens par-fry the potatoes in the breaded-food fryer."},
+    {"class": "shellfish", "want": "crossContact", "note": "Kitchens that speed up the potatoes in the deep fryer share oil with fried calamari and shrimp."},
+    {"class": "fish", "want": "crossContact", "note": "That same fryer often cooks battered fish or boquerones, so fish needs equipment contact too."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "croquetas", "class": "animal_rennet", "note": "Croquetas are coated in plain pan rallado or panko, not Italian cheese crumbs; the rennet status comes only from the breadcrumbs record."},
+  {"dish": "gambas-al-ajillo", "class": "gluten", "note": "Gluten comes only from the bread served for dipping; the shrimp and oil have none, so adaptable would fit better than contains."},
+  {"dish": "paella", "class": "beef", "note": "Paella uses Spanish pork chorizo; beef enters only because the shared chorizo record also covers Mexican beef chorizo."}
+ ]
+}

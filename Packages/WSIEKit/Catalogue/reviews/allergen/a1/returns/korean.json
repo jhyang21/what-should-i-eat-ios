@@ -1,0 +1,171 @@
+{
+ "round": "a1",
+ "cuisine": "korean",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "bibimbap",
+   "fingerprint": "c0311a3130aac885a3ac924398b10e1a165374f3fea9f56672b6df7e0ad9ef9f",
+   "checked": "Namul seasonings, bulgogi-style beef marinade, gochujang sauce, fried egg fat, stone-bowl oiling and pine nut or dairy add-ons; found nothing that breaks the absent classes.",
+   "findings": []
+  },
+  {
+   "dish": "budae-jjigae",
+   "fingerprint": "1689305f13f666de8b45993a7ce832ac6464dc994a1ae2cccf37a5d953bd5d49",
+   "checked": "Spam, sausages, packet ramyeon and its soup base, baked beans, sliced cheese, stock powders and kimchi; every allergen class that could arise is already contains or mayContain.",
+   "findings": [
+    {"class": null, "want": null, "note": "The noodle is instant ramyeon, often with its seasoning packet, and baked beans are a usual add-in; wheat_noodle (hand-pulled) is the wrong record, though no status moves."}
+   ]
+  },
+  {
+   "dish": "bulgogi",
+   "fingerprint": "5972f67bf5d512b28a8caf253ab76a40b6f905c0ed2fc662e3067c17dcad212b",
+   "checked": "Soy-pear marinade, oyster or fish sauce add-ins, pine nut garnish, and the table grill or flat-top it shares with other foods.",
+   "findings": [
+    {"class": "tree_nut", "want": "mayContain", "note": "Chopped pine nuts are a common bulgogi garnish (SBS Food Safari, Kimchimari); galbi already lists pine_nut under sometimes, bulgogi does not."},
+    {"class": "egg", "want": "crossContact", "note": "Cooked on KBBQ table grills whose rim holds steamed egg (Baekjeong, per Voice of OC) or on flat-tops that also fry eggs for bibimbap."}
+   ]
+  },
+  {
+   "dish": "galbi",
+   "fingerprint": "6efa011c2f3a000e8b174430e2fdc80faedc1790b9c8ac7924d7ba05f1fae429",
+   "checked": "Marinade with pear, soda or honey, pine nut option, ssamjang, and the KBBQ grill plate with its egg and corn-cheese channel.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "US KBBQ grills such as Baekjeong's cook egg in a ring around the meat plate (Voice of OC; Food Network KBBQ night recipe)."},
+    {"class": "dairy", "want": "crossContact", "note": "The same grill rim holds corn cheese topped with mozzarella, so drips and tongs reach the short ribs."},
+    {"class": null, "want": null, "note": "crossContactChecked lists grill, yet the usual US table grill carries egg and cheese; that check should not have cleared it."}
+   ]
+  },
+  {
+   "dish": "haemul-pajeon",
+   "fingerprint": "347bd4b93c3fca7ea86037aae194c9332f332f5e7c62135fce4a034b2dd0b3f9",
+   "checked": "Buchim-garu or flour batter, seafood mix, pan oil, the soy-vinegar dip and its toppings, and the halal claim.",
+   "findings": [
+    {"class": "sesame", "want": "contains", "note": "The soy-vinegar dip served with pajeon nearly always carries toasted sesame seeds and often a drop of sesame oil."}
+   ]
+  },
+  {
+   "dish": "hotteok",
+   "fingerprint": "5bc6130c1ab54ddf3c49a841dde6d237736291a8b877eae3ba8ffc8a1b21d76e",
+   "checked": "Bought hotteok mixes versus scratch dough, frying fat, nut and seed filling, and the vegetarian, soy-free, halal and kosher promises.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Many shops use a mix: CJ Beksul hotteok mix lists soybean oil and warns soy allergy (longdan.co.uk); Ottogi's mix declares soybean (tuktukmart.co.uk)."},
+    {"class": "egg", "want": "mayContain", "note": "An Ottogi hotteok mix listing tells cooks to add an egg yolk mixture (tuktukmart.co.uk), so egg is more than griddle contact; absentChecked egg is too sure."},
+    {"class": null, "want": null, "note": "The soy_free claim fails for mix-based hotteok, which is the common shop and market-stall route."}
+   ]
+  },
+  {
+   "dish": "japchae",
+   "fingerprint": "fd5b8a0e09b0f9f98f1a8306c485ffa5ee4f6877b88a36ba5c5f6534035c92c4",
+   "checked": "Glass noodle starch, soy-sugar sauce, oyster sauce use, egg ribbons, meat swaps and the wok it is tossed in.",
+   "findings": [
+    {"class": "shellfish", "want": "mayContain", "note": "Oyster sauce goes into the sauce in widely used recipes (Aaron and Claire one-pan japchae, Brian Lagerstrom), so wok contact alone understates it."}
+   ]
+  },
+  {
+   "dish": "kimbap",
+   "fingerprint": "020d678f06b921e6e14de24da130a0038d98369a18c8be1fa4e3655f8f7ded1b",
+   "checked": "Meat filling choice (ham, beef, Spam, tuna mayo), fish cake, crab stick, danmuji and the sesame finish.",
+   "findings": [
+    {"class": "beef", "want": "mayContain", "note": "Seasoned ground beef or bulgogi beef is a very common kimbap filling in place of or beside ham (My Korean Kitchen and Christie at Home bulgogi kimbap)."}
+   ]
+  },
+  {
+   "dish": "kimchi-fried-rice",
+   "fingerprint": "32111a45f8524bc1bdbb92f0a32793ff383a3283a6f7b2ada2567f2e3c0f62ff",
+   "checked": "Kimchi brine, butter finish, Spam swap, mozzarella topping, seasoning powders and wok sharing; no absent class gave way.",
+   "findings": []
+  },
+  {
+   "dish": "kimchi-jjigae",
+   "fingerprint": "df3a8f2be9dd8f690e97656d4545e463430c24757badd92c427b0f467dbd6134",
+   "checked": "Stock choice (anchovy, beef powder, water), protein swaps such as tuna or beef, added noodles or egg, and rice wine.",
+   "findings": [
+    {"class": "beef", "want": "mayContain", "note": "CJ Dasida beef soup stock is sold for kimchi jjigae (H Mart, Ocado listings) and is beef-based per cj.co.kr; the anchovy_broth record does not carry beef."}
+   ]
+  },
+  {
+   "dish": "korean-corn-dog",
+   "fingerprint": "7ed6bde89c5d64bf525efdf7b5646621a8d866e47d71382cd224604f81819662",
+   "checked": "Rice-flour batter, panko or potato coating, mozzarella core, sauces and powders on top, and the shared fryer oil.",
+   "findings": []
+  },
+  {
+   "dish": "korean-fried-chicken",
+   "fingerprint": "5d96c9ea3c3dd304613254699f2521415f57239249a40adf0fc12c8569707642",
+   "checked": "Milk soak, frying-mix batter, soy-garlic and yangnyeom glazes, nut garnish and the chain fryer setup; tree nut and meat stayed clear.",
+   "findings": []
+  },
+  {
+   "dish": "mandu",
+   "fingerprint": "083da2ddbb0ada17d7bc39fb408167b9ce472ba3cb0d4cf0244e52203a755162",
+   "checked": "Frozen versus house dumplings, filling seasonings, kimchi mandu variant, deep-fried gun mandu and the fish and shellfish free claims.",
+   "findings": [
+    {"class": "shellfish", "want": "mayContain", "note": "A Bibigo pork and vegetable dumpling listing warns of crustacean traces (psinfoodservice.com), and many menus serve kimchi mandu, whose kimchi has salted shrimp."},
+    {"class": "fish", "want": "crossContact", "note": "Gun mandu is usually deep-fried in the kitchen fryer that also cooks fish cakes and battered seafood."},
+    {"class": null, "want": null, "note": "The fish_free and shellfish_free claims overreach for fried or frozen-pack mandu."}
+   ]
+  },
+  {
+   "dish": "naengmyeon",
+   "fingerprint": "480cc72535407c4a8421189eac90356bb3d61d9ffb2f10f95d2c098106fe424f",
+   "checked": "Broth meats, dongchimi brine, packaged yuksu, buckwheat-wheat noodle, mustard and vinegar, and toppings such as pear and pine nut.",
+   "findings": [
+    {"class": "pork", "want": "mayContain", "note": "Pyongyang-style broths are often beef and pork simmered together, some with chicken too (Korea Times naengmyeon guide)."}
+   ]
+  },
+  {
+   "dish": "patbingsu",
+   "fingerprint": "1ef83a347bcd8bef1894c52a7f055027290ab58b7c67aed85e66e62a6c9c446c",
+   "checked": "Milk ice, red beans, injeolmi and its powder, misutgaru, condensed milk, ice cream scoop, nut toppings and fruit jellies.",
+   "findings": [
+    {"class": "soy", "want": "contains", "note": "The rice cake on patbingsu is injeolmi, coated in roasted soybean powder (Korean Bapsang patbingsu; Maangchi)."}
+   ]
+  },
+  {
+   "dish": "ramyeon",
+   "fingerprint": "82c7224cd1b0ec6da5e4ec40a31e0ae67fb0a5a399f1dabba9f72097722d0248",
+   "checked": "Packet soup base, fried noodle block, cheese slice, egg, sausage and seafood add-ins; nuts and alcohol do not turn up.",
+   "findings": []
+  },
+  {
+   "dish": "samgyeopsal",
+   "fingerprint": "e1513b5b6f0d89d13d89c15c70272de8cfa9c5a962aefa4a67a361998936e1c2",
+   "checked": "Plain pork belly, salt-sesame dip, ssamjang, grilled kimchi, and the table grill with its outer egg and cheese trough.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "Pork belly is grilled on plates ringed with steamed egg at US KBBQ houses such as Baekjeong (Voice of OC)."},
+    {"class": "dairy", "want": "crossContact", "note": "Corn cheese with mozzarella bubbles in that rim next to the belly slices."},
+    {"class": null, "want": null, "note": "The grill entry in crossContactChecked hides the egg and dairy that the KBBQ grill rim adds."}
+   ]
+  },
+  {
+   "dish": "sundubu-jjigae",
+   "fingerprint": "f2ebbc54c8c0ce21e68600653241f6e6ab97d0d7d12848a37db033a83e675c25",
+   "checked": "Chili oil base, anchovy or beef stock powder, seafood, pork or beef, raw egg, cheese option and wine; the record already holds up.",
+   "findings": []
+  },
+  {
+   "dish": "tteokbokki",
+   "fingerprint": "6f864ba87be069767f58d119777d271c212c738d848def60375410aa2113a105",
+   "checked": "Sauce stock (anchovy, kelp, beef powder), fish cake binders, rice versus wheat tteok, add-ons, and the halal claim.",
+   "findings": [
+    {"class": "beef", "want": "mayContain", "note": "Dasida beef stock is sold as a tteokbokki sauce enhancer (arcasiangrocer.com.au) and is beef-based (cj.co.kr)."},
+    {"class": "meat", "want": "mayContain", "note": "Follows from beef stock powder in the sauce; meat is now absent and lets the dish through no-meat filters."},
+    {"class": null, "want": null, "note": "The halal claim should not stand while a non-halal beef stock powder is a usual sauce base."}
+   ]
+  },
+  {
+   "dish": "yachaejeon",
+   "fingerprint": "8bd96708e00d2dba4e49f86cc248594268a3acdab57dbb22366d879b5048e616",
+   "checked": "Flour or pancake-mix batter, vegetable mix, griddle shared with seafood jeon, and the dipping sauce garnish.",
+   "findings": [
+    {"class": "sesame", "want": "contains", "note": "Its soy dip is normally finished with sesame seeds or oil, so sesame is part of the dish, not only a cuisine default."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "patbingsu", "class": "alcohol", "note": "Vanilla extract is listed as a main ingredient, but bingsu cafes do not add it; any alcohol would come from ice cream, so mayContain fits."},
+  {"dish": "patbingsu", "class": "gluten", "note": "Bingsu rice cake is glutinous-rice injeolmi, not wheat tteok; gluten belongs at mayContain for misutgaru or cereal toppings."},
+  {"dish": "korean-corn-dog", "class": "sesame", "note": "Corn dog chains use no sesame in batter, coating or sauces; the cuisine default overstates it."}
+ ]
+}

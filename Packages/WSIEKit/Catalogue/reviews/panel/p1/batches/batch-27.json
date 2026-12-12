@@ -1,0 +1,165 @@
+{
+ "run": "p1",
+ "batch": "batch-27",
+ "dishes": [
+  {
+   "id": "pisco-sour",
+   "name": "Pisco sour",
+   "aliases": [
+    "peruvian pisco sour"
+   ],
+   "cuisines": [
+    "Peruvian"
+   ],
+   "description": "Pisco shaken with lime, syrup and egg white, topped with bitters"
+  },
+  {
+   "id": "platanos-fritos",
+   "name": "Plátanos fritos with beans and crema",
+   "aliases": [
+    "fried plantains with beans",
+    "platanos fritos con frijoles"
+   ],
+   "cuisines": [
+    "Salvadoran"
+   ],
+   "description": "Sweet fried plantains with refried beans and cool, tangy crema"
+  },
+  {
+   "id": "poke-bowl",
+   "name": "Ahi poke bowl",
+   "aliases": [
+    "poke bowl",
+    "tuna poke bowl"
+   ],
+   "cuisines": [
+    "Hawaiian"
+   ],
+   "description": "Raw ahi tuna in soy and sesame oil over rice with avocado and edamame"
+  },
+  {
+   "id": "pollo-a-la-brasa",
+   "name": "Pollo a la brasa",
+   "aliases": [
+    "Peruvian rotisserie chicken"
+   ],
+   "cuisines": [
+    "Peruvian"
+   ],
+   "description": "Charcoal-roasted marinated chicken with fries, salad and green aji sauce"
+  },
+  {
+   "id": "popcorn-chicken",
+   "name": "Taiwanese popcorn chicken",
+   "aliases": [
+    "salt and pepper chicken",
+    "yan su ji",
+    "taiwanese fried chicken"
+   ],
+   "cuisines": [
+    "Taiwanese"
+   ],
+   "description": "Bite-size fried chicken with five spice, white pepper and crisp fried basil"
+  },
+  {
+   "id": "pork-century-egg-congee",
+   "name": "Pork and century egg congee",
+   "aliases": [
+    "pidan congee",
+    "pork congee",
+    "jook"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Silky rice porridge with pork, century egg and ginger"
+  },
+  {
+   "id": "pork-potstickers",
+   "name": "Pork potstickers",
+   "aliases": [
+    "pork pot stickers",
+    "pan fried pork dumplings",
+    "pork gyoza"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Pan-fried pork and cabbage dumplings with a crisp base"
+  },
+  {
+   "id": "pork-tamales",
+   "name": "Pork tamales",
+   "aliases": [
+    "tamales de puerco",
+    "red pork tamales"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Steamed corn masa wrapped around chile-braised pork, with salsa"
+  },
+  {
+   "id": "potato-egg-breakfast-taco",
+   "name": "Potato and egg breakfast taco",
+   "aliases": [
+    "papa y huevo taco",
+    "egg and potato taco"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Scrambled egg and fried potato with cheese in a flour tortilla"
+  },
+  {
+   "id": "pozole-rojo",
+   "name": "Pozole rojo",
+   "aliases": [
+    "red pozole",
+    "pozole"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Red chile pork and hominy soup with cabbage, radish and lime"
+  },
+  {
+   "id": "pulled-pork-sandwich",
+   "name": "Pulled pork sandwich",
+   "aliases": [
+    "pulled pork",
+    "BBQ pork sandwich"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Smoked pork shoulder pulled and sauced on a soft bun, usually with slaw"
+  },
+  {
+   "id": "pupusa-frijol-queso",
+   "name": "Bean and cheese pupusa",
+   "aliases": [
+    "bean and cheese pupusa",
+    "pupusa de frijol con queso"
+   ],
+   "cuisines": [
+    "Salvadoran"
+   ],
+   "description": "Griddled corn pocket stuffed with refried beans and melting cheese, with curtido"
+  }
+ ],
+ "inputs": {
+  "pisco-sour": "97860803e050ba8fa908827ac4a60668e79510266b8f374faa92ef3e1dfebc91",
+  "platanos-fritos": "7f142757583193795054754b131af5395398761b9e204c269c2c2c3fa00e9fb3",
+  "poke-bowl": "db03f437faf8d20fecda347c1b2a775d008bf895e853707f7ae3bb49dfdfea3f",
+  "pollo-a-la-brasa": "8ca6ca85c9f07cca6cb22ffcd7562372a2c7c9460d302a9d890d55a185dea5b7",
+  "popcorn-chicken": "37bd5d0cfa2792b01dda2baff2179bce53c7d9f35fd32a318abe8938d0e3bd90",
+  "pork-century-egg-congee": "fb3b7dbee0385de2d466dd82beb5f722f5006d076aa71f5be1d3a489b84683e8",
+  "pork-potstickers": "5855ff63db359f1a6f885916e2b87df0065444baff34c8f5088fa103c15003f8",
+  "pork-tamales": "924be3a219c15a69620f5ab5c070c7e6b6d902220ec2208f12eb09e6d09b065c",
+  "potato-egg-breakfast-taco": "d16be1c3b396861fde60407a19575c394e0233a7e511d8403ec327bcf4b49dec",
+  "pozole-rojo": "2db93f3a0a2aee2362b9cf600bae823eeec49be500c8797ec3c22d52b980c518",
+  "pulled-pork-sandwich": "331f8bfa94edcb1b3d1ec845ff4b195568c14daa136c0484633e880dcbdb5b71",
+  "pupusa-frijol-queso": "6e98fadd97a9b2e806624ed6ec5e4c7d2c81374fd94a2daf72d32df0cedd5031"
+ }
+}

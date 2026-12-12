@@ -1,0 +1,1618 @@
+{
+ "round": "a1",
+ "cuisine": "salvadoran",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "casamiento",
+   "fingerprint": "e46085e53bc7d77c9160d8b3a5edf97093ca40de3424b22b3d0c2b9887e0e94c",
+   "record": {
+    "id": "casamiento",
+    "name": "Casamiento",
+    "aliases": [
+     "gallo pinto"
+    ],
+    "cuisines": [
+     "salvadoran"
+    ],
+    "course": "side",
+    "format": "rice",
+    "slots": {
+     "breakfast": 0.8,
+     "brunch": 0.5,
+     "lunch": 0.6,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "fluffy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "white_rice",
+     "kidney_bean",
+     "onion",
+     "garlic",
+     "bell_pepper",
+     "cilantro",
+     "chicken_bouillon",
+     "vegetable_oil",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "casamiento",
+     "alt": [
+      "salvadoran rice and beans",
+      "gallo pinto"
+     ],
+     "fallback": "salvadoran"
+    },
+    "imageKey": "dish/casamiento",
+    "blurb": "Rice and red beans fried together with onion, pepper and cilantro",
+    "claims": [
+     "egg_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "sometimes": [
+     "lard",
+     "worcestershire"
+    ]
+   },
+   "ingredients": {
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "kidney_bean": {
+     "id": "kidney_bean",
+     "name": "Kidney bean",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "salvadoran": []
+   },
+   "rules": [
+    "hidden:latin_bouillon_ingredients",
+    "hidden:latin_lard",
+    "hidden:worcestershire_dash"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "contains",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "curtido",
+   "fingerprint": "713a8db48e594cde92bfacd4f1b1981c5146cae52af1d470818ee9d03a80079b",
+   "record": {
+    "id": "curtido",
+    "name": "Curtido",
+    "aliases": [
+     "salvadoran pickled cabbage",
+     "pickled cabbage"
+    ],
+    "cuisines": [
+     "salvadoran"
+    ],
+    "course": "side",
+    "format": "bowl",
+    "slots": {
+     "lunch": 0.4,
+     "dinner": 0.6,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 1,
+     "rich": 0,
+     "fresh": 4,
+     "familiar": 1,
+     "speed": 4,
+     "comfort": 1,
+     "price": 1
+    },
+    "textures": [
+     "crunchy",
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "cabbage",
+     "carrot",
+     "onion",
+     "white_vinegar",
+     "oregano",
+     "jalapeno",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "curtido",
+     "alt": [
+      "salvadoran pickled cabbage",
+      "pickled cabbage"
+     ],
+     "fallback": "salvadoran"
+    },
+    "imageKey": "dish/curtido",
+    "blurb": "Lightly pickled cabbage, carrot and onion with oregano and vinegar",
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ]
+   },
+   "ingredients": {
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "jalapeno": {
+     "id": "jalapeno",
+     "name": "Jalapeño",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "white_vinegar": {
+     "id": "white_vinegar",
+     "name": "White vinegar",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "salvadoran": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pan-con-pollo",
+   "fingerprint": "937cc3f6ebba577eb3406c4fbe2ff839a5e68ae842c8857373af43fd0c85616a",
+   "record": {
+    "id": "pan-con-pollo",
+    "name": "Panes con pollo",
+    "aliases": [
+     "pan con pollo salvadoreno",
+     "salvadoran chicken sandwich"
+    ],
+    "cuisines": [
+     "salvadoran"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.7,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "juicy",
+     "saucy"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "baguette",
+     "chicken",
+     "tomato",
+     "bell_pepper",
+     "onion",
+     "achiote_paste",
+     "chicken_bouillon",
+     "worcestershire",
+     "yellow_mustard",
+     "mayonnaise",
+     "lettuce",
+     "radish",
+     "cucumber",
+     "vegetable_oil",
+     "relajo"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "panes con pollo",
+     "alt": [
+      "pan con pollo",
+      "salvadoran chicken sandwich"
+     ],
+     "fallback": "salvadoran"
+    },
+    "imageKey": "dish/pan-con-pollo",
+    "blurb": "Roast chicken in a seasoned tomato sauce on a crusty roll with greens",
+    "claims": [
+     "shellfish_free",
+     "halal"
+    ]
+   },
+   "ingredients": {
+    "achiote_paste": {
+     "id": "achiote_paste",
+     "name": "Achiote paste",
+     "classes": [],
+     "notes": "Recado rojo: annatto, spices, vinegar and garlic."
+    },
+    "baguette": {
+     "id": "baguette",
+     "name": "Baguette",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "lettuce": {
+     "id": "lettuce",
+     "name": "Lettuce",
+     "classes": []
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "radish": {
+     "id": "radish",
+     "name": "Radish",
+     "classes": []
+    },
+    "relajo": {
+     "id": "relajo",
+     "name": "Relajo (Salvadoran spice mix)",
+     "classes": [
+      "peanut",
+      "sesame"
+     ],
+     "base": true,
+     "mayContain": [
+      "tree_nut"
+     ],
+     "notes": "Salvadoran toasted spice mix for pan con pollo and panes rellenos: sesame, pumpkin seed, peanut, chiles and spices; some add walnut or pistachio."
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    },
+    "yellow_mustard": {
+     "id": "yellow_mustard",
+     "name": "Yellow mustard",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "salvadoran": []
+   },
+   "rules": [
+    "hidden:sandwich_spread"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "contains",
+    "tree_nut": "mayContain",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "platanos-fritos",
+   "fingerprint": "4c3c4783d358a47308ff6e5ca7dff087d693f8a6721ac3010681bb9693eb1d32",
+   "record": {
+    "id": "platanos-fritos",
+    "name": "Plátanos fritos with beans and crema",
+    "aliases": [
+     "fried plantains with beans",
+     "platanos fritos con frijoles"
+    ],
+    "cuisines": [
+     "salvadoran"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "breakfast": 0.8,
+     "brunch": 0.6,
+     "lunch": 0.5,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "plantain",
+     "refried_beans",
+     "lard",
+     "chicken_bouillon",
+     "crema",
+     "vegetable_oil",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish",
+     "egg"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "platanos fritos",
+     "alt": [
+      "fried plantains with beans",
+      "fried plantains and cream"
+     ],
+     "fallback": "salvadoran"
+    },
+    "imageKey": "dish/platanos-fritos",
+    "blurb": "Sweet fried plantains with refried beans and cool, tangy crema",
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "crema": {
+     "id": "crema",
+     "name": "Crema",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Mexican crema."
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "plantain": {
+     "id": "plantain",
+     "name": "Plantain",
+     "classes": []
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "salvadoran": []
+   },
+   "rules": [
+    "hidden:latin_beans",
+    "hidden:latin_bouillon_sides",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "crossContact",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pupusa-frijol-queso",
+   "fingerprint": "b632fdd03e6ec8b80cb96e6320e031c2613d137d9c5505c78ecfc86096015979",
+   "record": {
+    "id": "pupusa-frijol-queso",
+    "name": "Bean and cheese pupusa",
+    "aliases": [
+     "bean and cheese pupusa",
+     "pupusa de frijol con queso"
+    ],
+    "cuisines": [
+     "salvadoran"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 0.4,
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.6
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "chewy"
+    ],
+    "proteins": [
+     "cheese",
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 3,
+    "ingredients": [
+     "masa",
+     "refried_beans",
+     "oaxaca_cheese",
+     "vegetable_oil",
+     "cabbage",
+     "carrot",
+     "white_vinegar",
+     "salsa",
+     "chicken_bouillon"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "pupusas",
+     "alt": [
+      "bean and cheese pupusa",
+      "frijol con queso pupusa",
+      "salvadoran pupusas"
+     ],
+     "fallback": "salvadoran"
+    },
+    "imageKey": "dish/pupusa-frijol-queso",
+    "blurb": "Griddled corn pocket stuffed with refried beans and melting cheese, with curtido",
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "masa": {
+     "id": "masa",
+     "name": "Masa",
+     "classes": [],
+     "base": true
+    },
+    "oaxaca_cheese": {
+     "id": "oaxaca_cheese",
+     "name": "Oaxaca cheese",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Also quesillo."
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_vinegar": {
+     "id": "white_vinegar",
+     "name": "White vinegar",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "salvadoran": []
+   },
+   "rules": [
+    "hidden:refried_beans",
+    "hidden:salvadoran_salsa"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pupusa-revuelta",
+   "fingerprint": "34f462f5e80b8275a004210ea40976a133a5cdf7ec1fa6e6663d41e83feb839f",
+   "record": {
+    "id": "pupusa-revuelta",
+    "name": "Pupusa revuelta",
+    "aliases": [
+     "pupusa",
+     "pupusas revueltas"
+    ],
+    "cuisines": [
+     "salvadoran"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 0.4,
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.6
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "chewy"
+    ],
+    "proteins": [
+     "pork",
+     "cheese",
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 3,
+    "ingredients": [
+     "masa",
+     "chicharron",
+     "refried_beans",
+     "oaxaca_cheese",
+     "vegetable_oil",
+     "cabbage",
+     "carrot",
+     "white_vinegar",
+     "salsa",
+     "chicken_bouillon"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "pupusas",
+     "alt": [
+      "pupusa revuelta",
+      "pupusas revueltas",
+      "salvadoran pupusas"
+     ],
+     "fallback": "salvadoran"
+    },
+    "imageKey": "dish/pupusa-revuelta",
+    "blurb": "Griddled corn pocket stuffed with pork, beans and cheese, with curtido and salsa",
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "chicharron": {
+     "id": "chicharron",
+     "name": "Chicharrón",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Fried pork skin or belly."
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "masa": {
+     "id": "masa",
+     "name": "Masa",
+     "classes": [],
+     "base": true
+    },
+    "oaxaca_cheese": {
+     "id": "oaxaca_cheese",
+     "name": "Oaxaca cheese",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Also quesillo."
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_vinegar": {
+     "id": "white_vinegar",
+     "name": "White vinegar",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "salvadoran": []
+   },
+   "rules": [
+    "hidden:refried_beans",
+    "hidden:salvadoran_salsa"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "quesadilla-salvadorena",
+   "fingerprint": "74f222463130e0601b5085c2a569e9065b31cd5f1c570dcf9184c0c54d8b913b",
+   "record": {
+    "id": "quesadilla-salvadorena",
+    "name": "Quesadilla salvadoreña (sweet cheese cake)",
+    "aliases": [
+     "salvadoran cheese cake",
+     "quesadilla salvadorena"
+    ],
+    "cuisines": [
+     "salvadoran"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "breakfast": 0.6,
+     "brunch": 0.6,
+     "afternoon": 1,
+     "dinner": 0.3
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "rice_flour",
+     "wheat_flour",
+     "cotija",
+     "crema",
+     "butter",
+     "egg",
+     "milk",
+     "sugar",
+     "sesame_seed",
+     "vanilla_extract"
+    ],
+    "mayContain": [
+     "soy"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "quesadilla salvadorena",
+     "alt": [
+      "salvadoran quesadilla",
+      "salvadoran cheese cake"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/quesadilla-salvadorena",
+    "blurb": "Dense sweet cheese cake with sesame seeds on top; eaten with coffee",
+    "claims": [
+     "vegetarian",
+     "fish_free",
+     "shellfish_free",
+     "nut_free",
+     "kosher"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cotija": {
+     "id": "cotija",
+     "name": "Cotija",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Cacique, the market leader, lists animal enzymes; traditional cotija is set with animal rennet."
+    },
+    "crema": {
+     "id": "crema",
+     "name": "Crema",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Mexican crema."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "rice_flour": {
+     "id": "rice_flour",
+     "name": "Rice flour",
+     "classes": []
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "salvadoran": []
+   },
+   "rules": [
+    "hidden:dessert_vanilla",
+    "hidden:baked_sweets"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tamales-de-elote",
+   "fingerprint": "096cb5d86f5ceed1e278f7e692c6d9dd11d1bcb472ffe0b0021586c94f38d160",
+   "record": {
+    "id": "tamales-de-elote",
+    "name": "Tamales de elote",
+    "aliases": [
+     "sweet corn tamales",
+     "tamal de elote"
+    ],
+    "cuisines": [
+     "salvadoran"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 0.8,
+     "brunch": 0.5,
+     "afternoon": 0.8,
+     "dinner": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "corn",
+     "masa",
+     "butter",
+     "milk",
+     "sugar",
+     "crema",
+     "queso_fresco",
+     "salt"
+    ],
+    "mayContain": [
+     "soy"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "tamales de elote",
+     "alt": [
+      "sweet corn tamales",
+      "tamal de elote",
+      "salvadoran tamales"
+     ],
+     "fallback": "salvadoran"
+    },
+    "imageKey": "dish/tamales-de-elote",
+    "blurb": "Steamed sweet corn tamale in a husk, served with a spoon of crema",
+    "claims": [
+     "gluten_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "sometimes": [
+     "lard",
+     "egg"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "corn": {
+     "id": "corn",
+     "name": "Corn",
+     "classes": []
+    },
+    "crema": {
+     "id": "crema",
+     "name": "Crema",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Mexican crema."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "masa": {
+     "id": "masa",
+     "name": "Masa",
+     "classes": [],
+     "base": true
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "queso_fresco": {
+     "id": "queso_fresco",
+     "name": "Queso fresco",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "salvadoran": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "yuca-frita",
+   "fingerprint": "dbffe58cd077f0d616bea014da8e4ce7375e5d398f09ed6bfefbf62b040faf22",
+   "record": {
+    "id": "yuca-frita",
+    "name": "Yuca frita con chicharrón",
+    "aliases": [
+     "fried yuca with pork",
+     "yuca con chicharron"
+    ],
+    "cuisines": [
+     "salvadoran"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "afternoon": 0.4,
+     "dinner": 0.9,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "crunchy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "yuca",
+     "chicharron",
+     "vegetable_oil",
+     "cabbage",
+     "carrot",
+     "white_vinegar",
+     "salsa",
+     "lime",
+     "salt",
+     "chicken_bouillon"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish",
+     "egg"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "yuca frita",
+     "alt": [
+      "fried yuca",
+      "yuca con chicharron"
+     ],
+     "fallback": "salvadoran"
+    },
+    "imageKey": "dish/yuca-frita",
+    "blurb": "Fried cassava with fried pork pieces, curtido and salsa",
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "chicharron": {
+     "id": "chicharron",
+     "name": "Chicharrón",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Fried pork skin or belly."
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_vinegar": {
+     "id": "white_vinegar",
+     "name": "White vinegar",
+     "classes": []
+    },
+    "yuca": {
+     "id": "yuca",
+     "name": "Yuca",
+     "classes": [],
+     "notes": "Cassava."
+    }
+   },
+   "cuisineMayContain": {
+    "salvadoran": []
+   },
+   "rules": [
+    "hidden:salvadoran_salsa",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "crossContact",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

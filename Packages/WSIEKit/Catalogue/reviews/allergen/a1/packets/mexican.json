@@ -1,0 +1,6283 @@
+{
+ "round": "a1",
+ "cuisine": "mexican",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "agua-fresca",
+   "fingerprint": "08c43edab2e27ef67beb1eb5c8c61a09d395ba03701fcd62fdb57242ddc3fa09",
+   "record": {
+    "id": "agua-fresca",
+    "name": "Agua fresca",
+    "aliases": [
+     "aguas frescas",
+     "agua de sandia",
+     "watermelon agua fresca"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "lunch": 0.7,
+     "afternoon": 0.9,
+     "dinner": 0.6,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 0,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 1,
+     "price": 1
+    },
+    "textures": [
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.6
+    },
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "watermelon",
+     "lime",
+     "sugar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "agua fresca",
+     "alt": [
+      "aguas frescas",
+      "agua de sandia"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/agua-fresca",
+    "blurb": "Chilled fresh watermelon blended with lime and sugar"
+   },
+   "ingredients": {
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "watermelon": {
+     "id": "watermelon",
+     "name": "Watermelon",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "bean-and-cheese-burrito",
+   "fingerprint": "cb3876014b83591b6c3906cc3570a39bcfd952aa5c0acf61a94d8bb5034158c7",
+   "record": {
+    "id": "bean-and-cheese-burrito",
+    "name": "Bean and cheese burrito",
+    "aliases": [
+     "bean burrito",
+     "bean and cheese burritos"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8,
+     "late": 0.7,
+     "breakfast": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "legumes",
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.55,
+    "availability": 5,
+    "ingredients": [
+     "flour_tortilla",
+     "shortening",
+     "pinto_bean",
+     "refried_beans",
+     "cheddar",
+     "monterey_jack",
+     "white_rice",
+     "chicken_bouillon",
+     "tomato",
+     "onion",
+     "salsa",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "bean and cheese burrito",
+     "alt": [
+      "bean burrito",
+      "bean burritos"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/bean-and-cheese-burrito",
+    "blurb": "Refried beans and melted cheese rolled in a flour tortilla with rice and salsa"
+   },
+   "ingredients": {
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "flour_tortilla": {
+     "id": "flour_tortilla",
+     "name": "Flour tortilla",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Shortening or lard; dish authors state which (see hidden-ingredients)."
+    },
+    "monterey_jack": {
+     "id": "monterey_jack",
+     "name": "Monterey jack",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pinto_bean": {
+     "id": "pinto_bean",
+     "name": "Pinto bean",
+     "classes": []
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "shortening": {
+     "id": "shortening",
+     "name": "Shortening",
+     "classes": [],
+     "base": true
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:refried_beans",
+    "hidden:flour_dough_fat",
+    "hidden:latin_bouillon_ingredients",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "birria-tacos",
+   "fingerprint": "6676a37c26681d9cf7c9b3698d2a00bd39d3866b258569ff155bb43fb05bc73f",
+   "record": {
+    "id": "birria-tacos",
+    "name": "Birria tacos",
+    "aliases": [
+     "quesabirria",
+     "birria quesatacos",
+     "quesataco"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.6
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "crispy",
+     "saucy"
+    ],
+    "proteins": [
+     "beef",
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 3,
+    "ingredients": [
+     "corn_tortilla",
+     "beef",
+     "beef_bouillon",
+     "dried_chile",
+     "white_vinegar",
+     "garlic",
+     "cumin",
+     "oregano",
+     "bay_leaf",
+     "cinnamon",
+     "clove",
+     "oaxaca_cheese",
+     "onion",
+     "cilantro",
+     "lime",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "lard"
+    ],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "birria tacos",
+     "alt": [
+      "quesabirria",
+      "birria"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/birria-tacos",
+    "blurb": "Chile-braised beef and melted cheese in crisped tortillas, with broth",
+    "sometimes": [
+     "beer"
+    ]
+   },
+   "ingredients": {
+    "bay_leaf": {
+     "id": "bay_leaf",
+     "name": "Bay leaf",
+     "classes": []
+    },
+    "beef": {
+     "id": "beef",
+     "name": "Beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "beef_bouillon": {
+     "id": "beef_bouillon",
+     "name": "Beef bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Commercial beef base or cube; most contain wheat, soy or milk. All marked."
+    },
+    "beer": {
+     "id": "beer",
+     "name": "Beer",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ]
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "clove": {
+     "id": "clove",
+     "name": "Clove",
+     "classes": []
+    },
+    "corn_tortilla": {
+     "id": "corn_tortilla",
+     "name": "Corn tortilla",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "dried_chile": {
+     "id": "dried_chile",
+     "name": "Dried chile",
+     "classes": [],
+     "notes": "Dried guajillo, ancho, arbol and similar chiles."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "oaxaca_cheese": {
+     "id": "oaxaca_cheese",
+     "name": "Oaxaca cheese",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Also quesillo."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_vinegar": {
+     "id": "white_vinegar",
+     "name": "White vinegar",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:mexican_meat_beer",
+    "hidden:latin_lard",
+    "hidden:taco_cheese",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "carne-asada-burrito",
+   "fingerprint": "88a82eea459d56bf753d5e963500718d7aebe495576f2febc8b94cb1e45979dd",
+   "record": {
+    "id": "carne-asada-burrito",
+    "name": "Carne asada burrito",
+    "aliases": [
+     "steak burrito",
+     "burrito de asada"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "beef",
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "flour_tortilla",
+     "shortening",
+     "steak",
+     "lime",
+     "garlic",
+     "soy_sauce",
+     "white_rice",
+     "chicken_bouillon",
+     "tomato",
+     "onion",
+     "vegetable_oil",
+     "refried_beans",
+     "monterey_jack",
+     "pico_de_gallo",
+     "sour_cream",
+     "guacamole"
+    ],
+    "sometimes": [
+     "worcestershire",
+     "beer"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "carne asada burrito",
+     "alt": [
+      "steak burrito",
+      "burrito"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/carne-asada-burrito",
+    "blurb": "Grilled steak, rice, beans, cheese and salsa in a flour tortilla"
+   },
+   "ingredients": {
+    "beer": {
+     "id": "beer",
+     "name": "Beer",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ]
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "flour_tortilla": {
+     "id": "flour_tortilla",
+     "name": "Flour tortilla",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Shortening or lard; dish authors state which (see hidden-ingredients)."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "guacamole": {
+     "id": "guacamole",
+     "name": "Guacamole",
+     "classes": []
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "monterey_jack": {
+     "id": "monterey_jack",
+     "name": "Monterey jack",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pico_de_gallo": {
+     "id": "pico_de_gallo",
+     "name": "Pico de gallo",
+     "classes": []
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "shortening": {
+     "id": "shortening",
+     "name": "Shortening",
+     "classes": [],
+     "base": true
+    },
+    "sour_cream": {
+     "id": "sour_cream",
+     "name": "Sour cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "steak": {
+     "id": "steak",
+     "name": "Steak",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:flour_dough_fat",
+    "hidden:latin_bouillon_ingredients",
+    "hidden:mexican_meat_beer",
+    "hidden:worcestershire_dash",
+    "equipment:grill",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "carne-asada-tacos",
+   "fingerprint": "c6ba739c0c1baab95ebc1cc4adb3dbd01a41b4b17f270f7752f2ae10c6339ae2",
+   "record": {
+    "id": "carne-asada-tacos",
+    "name": "Carne asada tacos",
+    "aliases": [
+     "steak tacos",
+     "tacos de asada"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.6,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "juicy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.85,
+    "availability": 5,
+    "ingredients": [
+     "corn_tortilla",
+     "steak",
+     "lime",
+     "orange_juice",
+     "garlic",
+     "soy_sauce",
+     "cumin",
+     "onion",
+     "cilantro",
+     "salsa",
+     "vegetable_oil"
+    ],
+    "sometimes": [
+     "worcestershire",
+     "beer",
+     "lard",
+     "cotija"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "carne asada tacos",
+     "alt": [
+      "steak tacos",
+      "tacos de asada"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/carne-asada-tacos",
+    "blurb": "Grilled marinated steak with onion and cilantro on corn tortillas"
+   },
+   "ingredients": {
+    "beer": {
+     "id": "beer",
+     "name": "Beer",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ]
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "corn_tortilla": {
+     "id": "corn_tortilla",
+     "name": "Corn tortilla",
+     "classes": []
+    },
+    "cotija": {
+     "id": "cotija",
+     "name": "Cotija",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Cacique, the market leader, lists animal enzymes; traditional cotija is set with animal rennet."
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "orange_juice": {
+     "id": "orange_juice",
+     "name": "Orange juice",
+     "classes": []
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "steak": {
+     "id": "steak",
+     "name": "Steak",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:mexican_meat_beer",
+    "hidden:latin_lard",
+    "hidden:worcestershire_dash",
+    "hidden:taco_cheese",
+    "equipment:grill",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "carnitas-tacos",
+   "fingerprint": "cc1e3141528926e364101a1467f6c994d2f100e73a9011dde3278c350848fa81",
+   "record": {
+    "id": "carnitas-tacos",
+    "name": "Carnitas tacos",
+    "aliases": [
+     "tacos de carnitas",
+     "pork carnitas tacos"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.6,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "crispy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.75,
+    "availability": 5,
+    "ingredients": [
+     "corn_tortilla",
+     "pork_shoulder",
+     "lard",
+     "orange_juice",
+     "garlic",
+     "bay_leaf",
+     "oregano",
+     "salt",
+     "onion",
+     "cilantro",
+     "lime",
+     "salsa"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "carnitas tacos",
+     "alt": [
+      "carnitas",
+      "tacos de carnitas"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/carnitas-tacos",
+    "blurb": "Pork slow-cooked in lard until tender and crisp, on corn tortillas",
+    "sometimes": [
+     "beer",
+     "cotija",
+     "milk"
+    ]
+   },
+   "ingredients": {
+    "bay_leaf": {
+     "id": "bay_leaf",
+     "name": "Bay leaf",
+     "classes": []
+    },
+    "beer": {
+     "id": "beer",
+     "name": "Beer",
+     "classes": [
+      "gluten",
+      "alcohol"
+     ]
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "corn_tortilla": {
+     "id": "corn_tortilla",
+     "name": "Corn tortilla",
+     "classes": []
+    },
+    "cotija": {
+     "id": "cotija",
+     "name": "Cotija",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Cacique, the market leader, lists animal enzymes; traditional cotija is set with animal rennet."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "orange_juice": {
+     "id": "orange_juice",
+     "name": "Orange juice",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "pork_shoulder": {
+     "id": "pork_shoulder",
+     "name": "Pork shoulder",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:mexican_meat_beer",
+    "hidden:latin_lard",
+    "hidden:taco_cheese",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "cheese-enchiladas",
+   "fingerprint": "05b85be530eef0eab7225f8652a3fc53ec0939bd933b9c8ba132cae75e1f2669",
+   "record": {
+    "id": "cheese-enchiladas",
+    "name": "Cheese enchiladas",
+    "aliases": [
+     "enchiladas de queso",
+     "enchiladas"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "saucy",
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.55,
+    "availability": 5,
+    "ingredients": [
+     "corn_tortilla",
+     "vegetable_oil",
+     "enchilada_sauce",
+     "cheddar",
+     "monterey_jack",
+     "onion",
+     "sour_cream",
+     "mexican_rice",
+     "refried_beans"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "cheese enchiladas",
+     "alt": [
+      "enchiladas",
+      "enchiladas de queso"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/cheese-enchiladas",
+    "blurb": "Corn tortillas rolled around melted cheese, covered in red sauce"
+   },
+   "ingredients": {
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "corn_tortilla": {
+     "id": "corn_tortilla",
+     "name": "Corn tortilla",
+     "classes": []
+    },
+    "enchilada_sauce": {
+     "id": "enchilada_sauce",
+     "name": "Enchilada sauce",
+     "classes": [
+      "gluten",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Red enchilada sauce is often thickened with flour and made with chicken stock."
+    },
+    "mexican_rice": {
+     "id": "mexican_rice",
+     "name": "Mexican rice",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "notes": "Restaurant Mexican rice: rice fried in oil, cooked with tomato and chicken or tomato bouillon (Knorr), which carries chicken, wheat, soy and milk. List it as a plate side."
+    },
+    "monterey_jack": {
+     "id": "monterey_jack",
+     "name": "Monterey jack",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "sour_cream": {
+     "id": "sour_cream",
+     "name": "Sour cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:enchiladas"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "cheese-quesadilla",
+   "fingerprint": "3307825a426785c82efad8c71f8874819db9cce642903b45316a32f83189a053",
+   "record": {
+    "id": "cheese-quesadilla",
+    "name": "Cheese quesadilla",
+    "aliases": [
+     "quesadilla",
+     "queso quesadilla"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7,
+     "late": 0.6,
+     "afternoon": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "flour_tortilla",
+     "shortening",
+     "monterey_jack",
+     "cheddar",
+     "vegetable_oil",
+     "salsa",
+     "sour_cream"
+    ],
+    "sometimes": [
+     "lard"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "cheese quesadilla",
+     "alt": [
+      "quesadilla",
+      "quesadillas"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/cheese-quesadilla",
+    "blurb": "Flour tortilla griddled with melted cheese, served with salsa and sour cream"
+   },
+   "ingredients": {
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "flour_tortilla": {
+     "id": "flour_tortilla",
+     "name": "Flour tortilla",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Shortening or lard; dish authors state which (see hidden-ingredients)."
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "monterey_jack": {
+     "id": "monterey_jack",
+     "name": "Monterey jack",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "shortening": {
+     "id": "shortening",
+     "name": "Shortening",
+     "classes": [],
+     "base": true
+    },
+    "sour_cream": {
+     "id": "sour_cream",
+     "name": "Sour cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:flour_dough_fat",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-enchiladas",
+   "fingerprint": "da5e1431fcf7677f587b2c0f176d70411a2029f5a5e78e5ef47908f1ee34f02a",
+   "record": {
+    "id": "chicken-enchiladas",
+    "name": "Chicken enchiladas",
+    "aliases": [
+     "enchiladas de pollo",
+     "red chicken enchiladas"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "saucy",
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "chicken",
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "corn_tortilla",
+     "vegetable_oil",
+     "chicken",
+     "enchilada_sauce",
+     "cheddar",
+     "monterey_jack",
+     "onion",
+     "cilantro",
+     "sour_cream",
+     "mexican_rice",
+     "refried_beans"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "chicken enchiladas",
+     "alt": [
+      "enchiladas",
+      "enchiladas rojas"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/chicken-enchiladas",
+    "blurb": "Corn tortillas rolled around chicken, covered in red sauce and melted cheese"
+   },
+   "ingredients": {
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "corn_tortilla": {
+     "id": "corn_tortilla",
+     "name": "Corn tortilla",
+     "classes": []
+    },
+    "enchilada_sauce": {
+     "id": "enchilada_sauce",
+     "name": "Enchilada sauce",
+     "classes": [
+      "gluten",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Red enchilada sauce is often thickened with flour and made with chicken stock."
+    },
+    "mexican_rice": {
+     "id": "mexican_rice",
+     "name": "Mexican rice",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "notes": "Restaurant Mexican rice: rice fried in oil, cooked with tomato and chicken or tomato bouillon (Knorr), which carries chicken, wheat, soy and milk. List it as a plate side."
+    },
+    "monterey_jack": {
+     "id": "monterey_jack",
+     "name": "Monterey jack",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "sour_cream": {
+     "id": "sour_cream",
+     "name": "Sour cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:enchiladas"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chilaquiles",
+   "fingerprint": "0738d07941ec81cbbe78d9e8387c85e3003901bb0f0a8500d429a5e75d199c8c",
+   "record": {
+    "id": "chilaquiles",
+    "name": "Chilaquiles",
+    "aliases": [
+     "chilaquiles rojos",
+     "chilaquiles verdes"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "breakfast": 0.9,
+     "brunch": 1,
+     "lunch": 0.4,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "crunchy",
+     "saucy",
+     "soft"
+    ],
+    "proteins": [
+     "egg",
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "tortilla_chips",
+     "salsa",
+     "chicken_bouillon",
+     "onion",
+     "egg",
+     "vegetable_oil",
+     "cotija",
+     "crema",
+     "cilantro",
+     "avocado"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "chilaquiles",
+     "alt": [
+      "chilaquiles rojos",
+      "chilaquiles verdes"
+     ],
+     "fallback": "breakfast"
+    },
+    "imageKey": "dish/chilaquiles",
+    "blurb": "Tortilla chips simmered in salsa, topped with egg, cheese and crema",
+    "sometimes": [
+     "lard"
+    ]
+   },
+   "ingredients": {
+    "avocado": {
+     "id": "avocado",
+     "name": "Avocado",
+     "classes": []
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "cotija": {
+     "id": "cotija",
+     "name": "Cotija",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Cacique, the market leader, lists animal enzymes; traditional cotija is set with animal rennet."
+    },
+    "crema": {
+     "id": "crema",
+     "name": "Crema",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Mexican crema."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "tortilla_chips": {
+     "id": "tortilla_chips",
+     "name": "Tortilla chips",
+     "classes": [],
+     "notes": "Often fried in shared oil; see README fryer rule."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:enchiladas",
+    "hidden:latin_lard"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "contains",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chiles-rellenos",
+   "fingerprint": "4c101fbca0171639f61ca7ecfd6d9df1b068c61dee3e18ba7c7ee7557623f0e7",
+   "record": {
+    "id": "chiles-rellenos",
+    "name": "Chiles rellenos",
+    "aliases": [
+     "chile relleno",
+     "stuffed poblano peppers"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "cheese",
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.45,
+    "availability": 4,
+    "ingredients": [
+     "poblano",
+     "oaxaca_cheese",
+     "monterey_jack",
+     "egg",
+     "wheat_flour",
+     "vegetable_oil",
+     "tomato",
+     "onion",
+     "garlic",
+     "chicken_bouillon",
+     "mexican_rice",
+     "refried_beans"
+    ],
+    "sometimes": [
+     "ground_beef"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "chiles rellenos",
+     "alt": [
+      "chile relleno",
+      "chili relleno"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/chiles-rellenos",
+    "blurb": "Poblano stuffed with cheese, fried in egg batter, in tomato sauce"
+   },
+   "ingredients": {
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "mexican_rice": {
+     "id": "mexican_rice",
+     "name": "Mexican rice",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "notes": "Restaurant Mexican rice: rice fried in oil, cooked with tomato and chicken or tomato bouillon (Knorr), which carries chicken, wheat, soy and milk. List it as a plate side."
+    },
+    "monterey_jack": {
+     "id": "monterey_jack",
+     "name": "Monterey jack",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "oaxaca_cheese": {
+     "id": "oaxaca_cheese",
+     "name": "Oaxaca cheese",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Also quesillo."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "poblano": {
+     "id": "poblano",
+     "name": "Poblano",
+     "classes": []
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:chile_relleno"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "mayContain",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chips-and-salsa",
+   "fingerprint": "52d1a242d2d2f2a11acba77416b0e545f9a565e3047fd49bdd2161724c25eff3",
+   "record": {
+    "id": "chips-and-salsa",
+    "name": "Chips and salsa",
+    "aliases": [
+     "salsa and chips",
+     "totopos con salsa"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.5,
+     "afternoon": 0.7,
+     "dinner": 0.7,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 2,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "tortilla_chips",
+     "tomato",
+     "onion",
+     "jalapeno",
+     "garlic",
+     "cilantro",
+     "lime",
+     "salt",
+     "chicken_bouillon"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "sesame_free",
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "chips and salsa",
+     "alt": [
+      "salsa",
+      "tortilla chips"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/chips-and-salsa",
+    "blurb": "Warm tortilla chips with a blended red table salsa"
+   },
+   "ingredients": {
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "jalapeno": {
+     "id": "jalapeno",
+     "name": "Jalapeño",
+     "classes": []
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "tortilla_chips": {
+     "id": "tortilla_chips",
+     "name": "Tortilla chips",
+     "classes": [],
+     "notes": "Often fried in shared oil; see README fryer rule."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:latin_bouillon_sides"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "churros",
+   "fingerprint": "16975a37a01a069b7409e2326464e0957eaab2aae37a2db7b4a5e823eae8f956",
+   "record": {
+    "id": "churros",
+    "name": "Churros",
+    "aliases": [
+     "cinnamon churros"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.8,
+     "dinner": 0.4,
+     "late": 0.6
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "churro_dough",
+     "vegetable_oil",
+     "sugar",
+     "cinnamon",
+     "dark_chocolate",
+     "vanilla_extract"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "churros",
+     "alt": [
+      "churro",
+      "churros con chocolate"
+     ],
+     "fallback": "dessert"
+    },
+    "imageKey": "dish/churros",
+    "blurb": "Fried dough sticks rolled in cinnamon sugar, with a chocolate dip"
+   },
+   "ingredients": {
+    "churro_dough": {
+     "id": "churro_dough",
+     "name": "Churro dough",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "US churros are mostly choux-style, with butter and often milk."
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "dark_chocolate": {
+     "id": "dark_chocolate",
+     "name": "Dark chocolate",
+     "classes": [
+      "dairy",
+      "soy",
+      "animal_product"
+     ],
+     "notes": "Many dark chocolates contain milk fat or share lines with milk chocolate; soy lecithin."
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:churros",
+    "hidden:dessert_vanilla",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "elote",
+   "fingerprint": "e70edff224c12f65d3a1e6aae2e138ca6d34fcdfe08f2d1f094be602abdbb41e",
+   "record": {
+    "id": "elote",
+    "name": "Elote (Mexican street corn)",
+    "aliases": [
+     "mexican street corn",
+     "esquites",
+     "corn on the cob"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "side",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.5,
+     "afternoon": 0.9,
+     "dinner": 0.6,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "juicy",
+     "creamy"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.8
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "corn",
+     "mayonnaise",
+     "crema",
+     "cotija",
+     "chili_powder",
+     "lime",
+     "cilantro"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "elote",
+     "alt": [
+      "mexican street corn",
+      "street corn"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/elote",
+    "blurb": "Grilled corn on the cob with mayo, cotija, chile powder and lime"
+   },
+   "ingredients": {
+    "chili_powder": {
+     "id": "chili_powder",
+     "name": "Chili powder",
+     "classes": [],
+     "notes": "US chili powder blend: ground chiles, cumin, garlic and oregano."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "corn": {
+     "id": "corn",
+     "name": "Corn",
+     "classes": []
+    },
+    "cotija": {
+     "id": "cotija",
+     "name": "Cotija",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Cacique, the market leader, lists animal enzymes; traditional cotija is set with animal rennet."
+    },
+    "crema": {
+     "id": "crema",
+     "name": "Crema",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Mexican crema."
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:elote"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "fish-tacos",
+   "fingerprint": "ed8e8ab2e72d76d90566ccd5a803b00b24b9f9b0deb6d4e69df67bf8062ed941",
+   "record": {
+    "id": "fish-tacos",
+    "name": "Baja fish tacos",
+    "aliases": [
+     "fish tacos",
+     "beer battered fish tacos"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.8,
+     "afternoon": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "crunchy"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {
+     "summer": 1.2
+    },
+    "popularity": 0.65,
+    "availability": 4,
+    "ingredients": [
+     "corn_tortilla",
+     "cod",
+     "beer_batter",
+     "vegetable_oil",
+     "cabbage",
+     "mayonnaise",
+     "crema",
+     "pico_de_gallo",
+     "lime",
+     "cilantro"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "lard"
+    ],
+    "claims": [
+     "soy_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "fish tacos",
+     "alt": [
+      "baja fish tacos",
+      "baja tacos"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/fish-tacos",
+    "blurb": "Beer-battered fried fish with cabbage and white sauce on corn tortillas"
+   },
+   "ingredients": {
+    "beer_batter": {
+     "id": "beer_batter",
+     "name": "Beer batter",
+     "classes": [
+      "gluten",
+      "egg",
+      "alcohol",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Many restaurant beer batters add egg."
+    },
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "cod": {
+     "id": "cod",
+     "name": "Cod",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "corn_tortilla": {
+     "id": "corn_tortilla",
+     "name": "Corn tortilla",
+     "classes": []
+    },
+    "crema": {
+     "id": "crema",
+     "name": "Crema",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Mexican crema."
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "pico_de_gallo": {
+     "id": "pico_de_gallo",
+     "name": "Pico de gallo",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:latin_lard",
+    "hidden:taco_cheese",
+    "equipment:fryer",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "flan",
+   "fingerprint": "f02af3810a3939d5fb2c3ce054ef86cf5b24022d0d1c383573733c2d3daa6306",
+   "record": {
+    "id": "flan",
+    "name": "Flan",
+    "aliases": [
+     "flan de leche",
+     "caramel flan",
+     "creme caramel"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.6,
+     "dinner": 0.8,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "egg"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "egg",
+     "condensed_milk",
+     "evaporated_milk",
+     "milk",
+     "caramel",
+     "vanilla_extract"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "flan",
+     "alt": [
+      "flan de leche",
+      "caramel flan"
+     ],
+     "fallback": "dessert"
+    },
+    "imageKey": "dish/flan",
+    "blurb": "Chilled baked custard with a soft caramel top"
+   },
+   "ingredients": {
+    "caramel": {
+     "id": "caramel",
+     "name": "Caramel",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Restaurant caramel uses butter and cream."
+    },
+    "condensed_milk": {
+     "id": "condensed_milk",
+     "name": "Condensed milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "evaporated_milk": {
+     "id": "evaporated_milk",
+     "name": "Evaporated milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:custards",
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "fruit-cup-chile-lime",
+   "fingerprint": "de7611c42766661a1c93ec234cc1508569a2d6974a2835070025c8312882760d",
+   "record": {
+    "id": "fruit-cup-chile-lime",
+    "name": "Fruit cup with chile and lime",
+    "aliases": [
+     "fruta con chile",
+     "mexican fruit cup",
+     "fruta picada"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "snack",
+    "format": "bowl",
+    "slots": {
+     "lunch": 0.3,
+     "afternoon": 1,
+     "late": 0.1,
+     "brunch": 0.6,
+     "breakfast": 0.5
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 1,
+     "rich": 0,
+     "fresh": 4,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 1,
+     "price": 1
+    },
+    "textures": [
+     "juicy",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.6
+    },
+    "popularity": 0.3,
+    "availability": 2,
+    "ingredients": [
+     "mango",
+     "watermelon",
+     "jicama",
+     "cucumber",
+     "pineapple",
+     "lime",
+     "chile_lime_salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "fruit cup",
+     "alt": [
+      "fruta con chile",
+      "mexican fruit cup"
+     ],
+     "fallback": "fruit"
+    },
+    "imageKey": "dish/fruit-cup-chile-lime",
+    "blurb": "Cut mango, watermelon, jicama and cucumber with lime and chile salt"
+   },
+   "ingredients": {
+    "chile_lime_salt": {
+     "id": "chile_lime_salt",
+     "name": "Chile-lime salt",
+     "classes": [],
+     "notes": "Chile-lime salt such as Tajin."
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "jicama": {
+     "id": "jicama",
+     "name": "Jicama",
+     "classes": []
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "mango": {
+     "id": "mango",
+     "name": "Mango",
+     "classes": []
+    },
+    "pineapple": {
+     "id": "pineapple",
+     "name": "Pineapple",
+     "classes": []
+    },
+    "watermelon": {
+     "id": "watermelon",
+     "name": "Watermelon",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "guacamole-and-chips",
+   "fingerprint": "912cdcd0a695f9966e20569fca63dafe573fd3f06babe1e1c2e5fb9354570996",
+   "record": {
+    "id": "guacamole-and-chips",
+    "name": "Guacamole and chips",
+    "aliases": [
+     "chips and guac",
+     "guacamole"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.5,
+     "afternoon": 0.9,
+     "dinner": 0.8,
+     "late": 0.5
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 4,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "avocado",
+     "onion",
+     "cilantro",
+     "lime",
+     "jalapeno",
+     "tomato",
+     "salt",
+     "tortilla_chips"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "gluten",
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "guacamole",
+     "alt": [
+      "chips and guacamole",
+      "chips and guac"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/guacamole-and-chips",
+    "blurb": "Mashed avocado with onion, lime and cilantro, with warm tortilla chips",
+    "sometimes": [
+     "cotija"
+    ]
+   },
+   "ingredients": {
+    "avocado": {
+     "id": "avocado",
+     "name": "Avocado",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "cotija": {
+     "id": "cotija",
+     "name": "Cotija",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Cacique, the market leader, lists animal enzymes; traditional cotija is set with animal rennet."
+    },
+    "jalapeno": {
+     "id": "jalapeno",
+     "name": "Jalapeño",
+     "classes": []
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "tortilla_chips": {
+     "id": "tortilla_chips",
+     "name": "Tortilla chips",
+     "classes": [],
+     "notes": "Often fried in shared oil; see README fryer rule."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "crossContact",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "horchata",
+   "fingerprint": "289b4af21b1583a9dcc598d060549289fcb357bd7defef1549326a82707c777f",
+   "record": {
+    "id": "horchata",
+    "name": "Horchata",
+    "aliases": [
+     "agua de horchata",
+     "rice milk drink"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "lunch": 0.7,
+     "afternoon": 0.9,
+     "dinner": 0.8,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "creamy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.8
+    },
+    "popularity": 0.65,
+    "availability": 5,
+    "ingredients": [
+     "white_rice",
+     "milk",
+     "sugar",
+     "cinnamon",
+     "vanilla_extract"
+    ],
+    "mayContain": [
+     "tree_nut"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "horchata",
+     "alt": [
+      "agua de horchata"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/horchata",
+    "blurb": "Chilled cinnamon rice milk, sweet and creamy"
+   },
+   "ingredients": {
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:horchata"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "huevos-rancheros",
+   "fingerprint": "56ecf81efc9ed4da51b60829be8ecd27ce8b32b7b4a9d8fc04b12f76f360ae02",
+   "record": {
+    "id": "huevos-rancheros",
+    "name": "Huevos rancheros",
+    "aliases": [
+     "ranch style eggs"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "breakfast": 1,
+     "brunch": 1,
+     "lunch": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "saucy"
+    ],
+    "proteins": [
+     "egg",
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.55,
+    "availability": 4,
+    "ingredients": [
+     "corn_tortilla",
+     "vegetable_oil",
+     "egg",
+     "refried_beans",
+     "pinto_bean",
+     "salsa",
+     "chicken_bouillon",
+     "queso_fresco",
+     "avocado",
+     "cilantro"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "huevos rancheros",
+     "alt": [
+      "ranchero eggs"
+     ],
+     "fallback": "breakfast"
+    },
+    "imageKey": "dish/huevos-rancheros",
+    "blurb": "Fried eggs on corn tortillas with refried beans and ranchero salsa"
+   },
+   "ingredients": {
+    "avocado": {
+     "id": "avocado",
+     "name": "Avocado",
+     "classes": []
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "corn_tortilla": {
+     "id": "corn_tortilla",
+     "name": "Corn tortilla",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "pinto_bean": {
+     "id": "pinto_bean",
+     "name": "Pinto bean",
+     "classes": []
+    },
+    "queso_fresco": {
+     "id": "queso_fresco",
+     "name": "Queso fresco",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:latin_bouillon_ingredients"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "loaded-nachos",
+   "fingerprint": "c87da250797d6ba3373872aa191b018d03395875fbccdcc98a599def3f12c339",
+   "record": {
+    "id": "loaded-nachos",
+    "name": "Loaded beef nachos",
+    "aliases": [
+     "nachos",
+     "beef nachos",
+     "nachos supreme",
+     "loaded nachos"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.4,
+     "afternoon": 0.6,
+     "dinner": 0.8,
+     "late": 0.8
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "crunchy",
+     "saucy"
+    ],
+    "proteins": [
+     "beef",
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "tortilla_chips",
+     "ground_beef",
+     "taco_seasoning",
+     "cheddar",
+     "monterey_jack",
+     "refried_beans",
+     "pico_de_gallo",
+     "sour_cream",
+     "guacamole",
+     "jalapeno",
+     "olive"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "nachos",
+     "alt": [
+      "loaded nachos",
+      "nachos supreme"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/loaded-nachos",
+    "blurb": "Chips piled with seasoned beef, beans, melted cheese and toppings"
+   },
+   "ingredients": {
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "guacamole": {
+     "id": "guacamole",
+     "name": "Guacamole",
+     "classes": []
+    },
+    "jalapeno": {
+     "id": "jalapeno",
+     "name": "Jalapeño",
+     "classes": []
+    },
+    "monterey_jack": {
+     "id": "monterey_jack",
+     "name": "Monterey jack",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "olive": {
+     "id": "olive",
+     "name": "Olive",
+     "classes": []
+    },
+    "pico_de_gallo": {
+     "id": "pico_de_gallo",
+     "name": "Pico de gallo",
+     "classes": []
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "sour_cream": {
+     "id": "sour_cream",
+     "name": "Sour cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "taco_seasoning": {
+     "id": "taco_seasoning",
+     "name": "Taco seasoning",
+     "classes": [
+      "gluten"
+     ],
+     "mayContain": [
+      "soy"
+     ],
+     "notes": "Packet blends often contain wheat flour, and some declare soy (an Old El Paso mild mix)."
+    },
+    "tortilla_chips": {
+     "id": "tortilla_chips",
+     "name": "Tortilla chips",
+     "classes": [],
+     "notes": "Often fried in shared oil; see README fryer rule."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "margarita",
+   "fingerprint": "88564b205cff073efb54a46e32dc54d07b766931e072ac82577f3c0739c77ca0",
+   "record": {
+    "id": "margarita",
+    "name": "Margarita",
+    "aliases": [
+     "lime margarita",
+     "margarita on the rocks"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "lunch": 0.2,
+     "afternoon": 0.5,
+     "dinner": 0.8,
+     "late": 0.6
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 1,
+     "price": 2
+    },
+    "textures": [
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.8
+    },
+    "popularity": 0.75,
+    "availability": 4,
+    "ingredients": [
+     "tequila",
+     "triple_sec",
+     "lime",
+     "simple_syrup",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "margarita",
+     "alt": [
+      "margaritas",
+      "lime margarita"
+     ],
+     "fallback": "cocktail bars"
+    },
+    "imageKey": "dish/margarita",
+    "blurb": "Tequila, orange liqueur and lime over ice with a salted rim"
+   },
+   "ingredients": {
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "simple_syrup": {
+     "id": "simple_syrup",
+     "name": "Simple syrup",
+     "classes": []
+    },
+    "tequila": {
+     "id": "tequila",
+     "name": "Tequila",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "triple_sec": {
+     "id": "triple_sec",
+     "name": "Triple sec",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Orange liqueur."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "menudo",
+   "fingerprint": "c24d45d520df72b11290c24a09f1a0ed2ce8e71c5f1075da243b9ec25b634f01",
+   "record": {
+    "id": "menudo",
+    "name": "Menudo",
+    "aliases": [
+     "menudo rojo",
+     "tripe soup"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "soup",
+    "slots": {
+     "breakfast": 0.7,
+     "brunch": 0.8,
+     "lunch": 0.6,
+     "dinner": 0.3,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "soupy",
+     "chewy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.25,
+    "availability": 2,
+    "ingredients": [
+     "beef_tripe",
+     "hominy",
+     "dried_chile",
+     "chicken_bouillon",
+     "garlic",
+     "onion",
+     "oregano",
+     "cilantro",
+     "lime"
+    ],
+    "sometimes": [
+     "pork"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "menudo",
+     "alt": [
+      "mexican tripe soup",
+      "menudo soup"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/menudo",
+    "blurb": "Red chile broth with beef tripe and hominy, onion, oregano and lime"
+   },
+   "ingredients": {
+    "beef_tripe": {
+     "id": "beef_tripe",
+     "name": "Beef tripe",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "dried_chile": {
+     "id": "dried_chile",
+     "name": "Dried chile",
+     "classes": [],
+     "notes": "Dried guajillo, ancho, arbol and similar chiles."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "hominy": {
+     "id": "hominy",
+     "name": "Hominy",
+     "classes": []
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "pork": {
+     "id": "pork",
+     "name": "Pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:soup_stock",
+    "hidden:latin_bouillon_soup"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "mayContain",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mexican-rice",
+   "fingerprint": "aa4994dae48bd41492885153f723c8da8a8a1ba5b59d0ed7f4a58faae6c93f1a",
+   "record": {
+    "id": "mexican-rice",
+    "name": "Mexican rice",
+    "aliases": [
+     "arroz rojo",
+     "spanish rice",
+     "red rice"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "side",
+    "format": "rice",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.9
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "fluffy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "white_rice",
+     "tomato",
+     "onion",
+     "garlic",
+     "chicken_bouillon",
+     "vegetable_oil",
+     "carrot",
+     "pea"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "mexican rice",
+     "alt": [
+      "spanish rice",
+      "arroz rojo"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/mexican-rice",
+    "blurb": "Rice cooked with tomato, onion and garlic, light and fluffy",
+    "sometimes": [
+     "lard"
+    ]
+   },
+   "ingredients": {
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pea": {
+     "id": "pea",
+     "name": "Pea",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:mexican_rice",
+    "hidden:latin_bouillon_sides",
+    "hidden:latin_bouillon_ingredients",
+    "hidden:latin_lard"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "contains",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "mole-poblano",
+   "fingerprint": "dd2550fed940d46748955da3931450ad72058a85f01e54e79b33ee843b9bc37e",
+   "record": {
+    "id": "mole-poblano",
+    "name": "Chicken mole poblano",
+    "aliases": [
+     "mole poblano",
+     "pollo en mole",
+     "chicken mole"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 3,
+     "price": 3
+    },
+    "textures": [
+     "saucy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.35,
+    "availability": 3,
+    "ingredients": [
+     "chicken",
+     "mole_sauce",
+     "sesame_seed",
+     "onion"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free"
+    ],
+    "search": {
+     "term": "mole poblano",
+     "alt": [
+      "chicken mole",
+      "mole"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/mole-poblano",
+    "blurb": "Chicken in a dark sauce of chiles, chocolate, nuts and spices, with sesame seeds"
+   },
+   "ingredients": {
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "mole_sauce": {
+     "id": "mole_sauce",
+     "name": "Mole",
+     "classes": [
+      "gluten",
+      "dairy",
+      "peanut",
+      "tree_nut",
+      "soy",
+      "sesame",
+      "meat",
+      "poultry",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Typical mole: peanuts, almonds or other nuts, sesame, bread or tortilla, chicken stock, lard, Mexican chocolate (may contain milk and soy). All marked."
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:mole"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "contains",
+    "tree_nut": "contains",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "contains",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "paloma",
+   "fingerprint": "15d2fea4ab8780c52cb09870e7e25624526cff81ddbb838ab6efdd1a8198d596",
+   "record": {
+    "id": "paloma",
+    "name": "Paloma",
+    "aliases": [
+     "tequila paloma",
+     "grapefruit paloma"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "lunch": 0.2,
+     "afternoon": 0.5,
+     "dinner": 0.7,
+     "late": 0.7
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 0,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 1,
+     "price": 2
+    },
+    "textures": [
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.8
+    },
+    "popularity": 0.45,
+    "availability": 4,
+    "ingredients": [
+     "tequila",
+     "grapefruit_soda",
+     "lime",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "paloma",
+     "alt": [
+      "paloma cocktail",
+      "tequila paloma"
+     ],
+     "fallback": "cocktail bars"
+    },
+    "imageKey": "dish/paloma",
+    "blurb": "Tequila and grapefruit soda with lime over ice, salted rim"
+   },
+   "ingredients": {
+    "grapefruit_soda": {
+     "id": "grapefruit_soda",
+     "name": "Grapefruit soda",
+     "classes": [],
+     "notes": "Grapefruit soda (Jarritos toronja, Squirt)."
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "tequila": {
+     "id": "tequila",
+     "name": "Tequila",
+     "classes": [
+      "alcohol"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pork-tamales",
+   "fingerprint": "3b8785509d9c1df0afbd78e7ba8e7b4decbc04b238c9d7ba14c0552f710a8a71",
+   "record": {
+    "id": "pork-tamales",
+    "name": "Pork tamales",
+    "aliases": [
+     "tamales de puerco",
+     "red pork tamales"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 0.4,
+     "lunch": 0.9,
+     "dinner": 0.8,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "tamale_dough",
+     "pork_shoulder",
+     "dried_chile",
+     "garlic",
+     "cumin",
+     "onion",
+     "salsa"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "tamales",
+     "alt": [
+      "pork tamales",
+      "tamales de puerco"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/pork-tamales",
+    "blurb": "Steamed corn masa wrapped around chile-braised pork, with salsa"
+   },
+   "ingredients": {
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "dried_chile": {
+     "id": "dried_chile",
+     "name": "Dried chile",
+     "classes": [],
+     "notes": "Dried guajillo, ancho, arbol and similar chiles."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pork_shoulder": {
+     "id": "pork_shoulder",
+     "name": "Pork shoulder",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "tamale_dough": {
+     "id": "tamale_dough",
+     "name": "Tamale dough",
+     "classes": [
+      "meat",
+      "poultry",
+      "pork",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Restaurant tamale masa is beaten with lard and chicken broth, often made from bouillon powder, so gluten, soy and dairy are may-contains."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:tamales"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "potato-egg-breakfast-taco",
+   "fingerprint": "fb79e56b899d6c73b06d5617308e8b5ec4adb85ea7f03f4fb6673e0754d1eff2",
+   "record": {
+    "id": "potato-egg-breakfast-taco",
+    "name": "Potato and egg breakfast taco",
+    "aliases": [
+     "papa y huevo taco",
+     "egg and potato taco"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 1,
+     "brunch": 0.8,
+     "lunch": 0.4,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "fluffy"
+    ],
+    "proteins": [
+     "egg",
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "flour_tortilla",
+     "shortening",
+     "egg",
+     "potato",
+     "vegetable_oil",
+     "cheddar",
+     "salsa"
+    ],
+    "sometimes": [
+     "lard"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "fish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "breakfast taco",
+     "alt": [
+      "breakfast tacos",
+      "egg and potato taco"
+     ],
+     "fallback": "breakfast"
+    },
+    "imageKey": "dish/potato-egg-breakfast-taco",
+    "blurb": "Scrambled egg and fried potato with cheese in a flour tortilla"
+   },
+   "ingredients": {
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "flour_tortilla": {
+     "id": "flour_tortilla",
+     "name": "Flour tortilla",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Shortening or lard; dish authors state which (see hidden-ingredients)."
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "shortening": {
+     "id": "shortening",
+     "name": "Shortening",
+     "classes": [],
+     "base": true
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:flour_dough_fat",
+    "hidden:latin_lard",
+    "hidden:taco_cheese",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pozole-rojo",
+   "fingerprint": "27fcbf50e6696201ff65056d3a3e9b0a3408ec0be51fdeaaf5496084400434b9",
+   "record": {
+    "id": "pozole-rojo",
+    "name": "Pozole rojo",
+    "aliases": [
+     "red pozole",
+     "pozole"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "soup",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.9,
+     "brunch": 0.4,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "soupy",
+     "tender",
+     "chewy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.35,
+    "availability": 3,
+    "ingredients": [
+     "hominy",
+     "pork_shoulder",
+     "dried_chile",
+     "chicken_bouillon",
+     "garlic",
+     "onion",
+     "oregano",
+     "cabbage",
+     "radish",
+     "lime",
+     "tostada_shell"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "pozole",
+     "alt": [
+      "pozole rojo",
+      "mexican soup"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/pozole-rojo",
+    "blurb": "Red chile pork and hominy soup with cabbage, radish and lime"
+   },
+   "ingredients": {
+    "cabbage": {
+     "id": "cabbage",
+     "name": "Cabbage",
+     "classes": []
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "dried_chile": {
+     "id": "dried_chile",
+     "name": "Dried chile",
+     "classes": [],
+     "notes": "Dried guajillo, ancho, arbol and similar chiles."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "hominy": {
+     "id": "hominy",
+     "name": "Hominy",
+     "classes": []
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "pork_shoulder": {
+     "id": "pork_shoulder",
+     "name": "Pork shoulder",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "radish": {
+     "id": "radish",
+     "name": "Radish",
+     "classes": []
+    },
+    "tostada_shell": {
+     "id": "tostada_shell",
+     "name": "Tostada shell",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:soup_stock",
+    "hidden:latin_bouillon_soup"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "refried-beans",
+   "fingerprint": "d80294cb195b31d8f3955c7a3c4fd0b0bfb91eef3c39476fe47b33b6f19d4464",
+   "record": {
+    "id": "refried-beans",
+    "name": "Refried beans",
+    "aliases": [
+     "frijoles refritos",
+     "refritos"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "side",
+    "format": "bowl",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.9,
+     "breakfast": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "pinto_bean",
+     "lard",
+     "onion",
+     "garlic",
+     "chicken_bouillon",
+     "cumin",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "refried beans",
+     "alt": [
+      "frijoles refritos"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/refried-beans",
+    "blurb": "Mashed pinto beans cooked down with onion and garlic, topped with melted cheese"
+   },
+   "ingredients": {
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pinto_bean": {
+     "id": "pinto_bean",
+     "name": "Pinto bean",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:refried_beans",
+    "hidden:latin_beans",
+    "hidden:latin_bouillon_sides",
+    "hidden:latin_bouillon_ingredients"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tacos-al-pastor",
+   "fingerprint": "30c084f35a09dd7c76884dd1aa7c266a1e613d72dc4a90e5dd818e0e76a042bc",
+   "record": {
+    "id": "tacos-al-pastor",
+    "name": "Tacos al pastor",
+    "aliases": [
+     "al pastor tacos",
+     "tacos de pastor"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.9,
+     "late": 0.6,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "juicy"
+    ],
+    "proteins": [
+     "pork"
+    ],
+    "seasons": {},
+    "popularity": 0.85,
+    "availability": 5,
+    "ingredients": [
+     "corn_tortilla",
+     "pork_shoulder",
+     "achiote_paste",
+     "dried_chile",
+     "white_vinegar",
+     "garlic",
+     "cumin",
+     "oregano",
+     "pineapple",
+     "onion",
+     "cilantro",
+     "lime",
+     "salsa",
+     "vegetable_oil"
+    ],
+    "mayContain": [
+     "gluten",
+     "dairy",
+     "soy"
+    ],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "tacos al pastor",
+     "alt": [
+      "al pastor tacos",
+      "al pastor"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/tacos-al-pastor",
+    "blurb": "Spiced pork with pineapple, onion and cilantro on corn tortillas"
+   },
+   "ingredients": {
+    "achiote_paste": {
+     "id": "achiote_paste",
+     "name": "Achiote paste",
+     "classes": [],
+     "notes": "Recado rojo: annatto, spices, vinegar and garlic."
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "corn_tortilla": {
+     "id": "corn_tortilla",
+     "name": "Corn tortilla",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "dried_chile": {
+     "id": "dried_chile",
+     "name": "Dried chile",
+     "classes": [],
+     "notes": "Dried guajillo, ancho, arbol and similar chiles."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "pineapple": {
+     "id": "pineapple",
+     "name": "Pineapple",
+     "classes": []
+    },
+    "pork_shoulder": {
+     "id": "pork_shoulder",
+     "name": "Pork shoulder",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "white_vinegar": {
+     "id": "white_vinegar",
+     "name": "White vinegar",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:latin_lard",
+    "hidden:taco_cheese",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tacos-de-lengua",
+   "fingerprint": "9005b91c484dbc530828243929947d7bbfafa050a4b40ff677024f6a73fe3fdc",
+   "record": {
+    "id": "tacos-de-lengua",
+    "name": "Tacos de lengua",
+    "aliases": [
+     "lengua tacos",
+     "beef tongue tacos"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 0.9,
+     "late": 0.6,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "juicy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.35,
+    "availability": 3,
+    "ingredients": [
+     "corn_tortilla",
+     "beef_tongue",
+     "onion",
+     "garlic",
+     "bay_leaf",
+     "black_pepper",
+     "salt",
+     "vegetable_oil",
+     "cilantro",
+     "lime",
+     "salsa"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "gluten",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "cotija",
+     "queso_fresco",
+     "crema"
+    ],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "tacos de lengua",
+     "alt": [
+      "lengua tacos",
+      "lengua"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/tacos-de-lengua",
+    "blurb": "Slow-simmered beef tongue, chopped and seared, on corn tortillas",
+    "sometimes": [
+     "lard"
+    ]
+   },
+   "ingredients": {
+    "bay_leaf": {
+     "id": "bay_leaf",
+     "name": "Bay leaf",
+     "classes": []
+    },
+    "beef_tongue": {
+     "id": "beef_tongue",
+     "name": "Beef tongue (lengua)",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "corn_tortilla": {
+     "id": "corn_tortilla",
+     "name": "Corn tortilla",
+     "classes": []
+    },
+    "cotija": {
+     "id": "cotija",
+     "name": "Cotija",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Cacique, the market leader, lists animal enzymes; traditional cotija is set with animal rennet."
+    },
+    "crema": {
+     "id": "crema",
+     "name": "Crema",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Mexican crema."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "queso_fresco": {
+     "id": "queso_fresco",
+     "name": "Queso fresco",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:latin_lard",
+    "hidden:taco_cheese",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "crossContact",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tacos-de-tripas",
+   "fingerprint": "b9eee4c28b824f6cf95ec2948c9148e68e22fd2d75c34a007d94380d03539429",
+   "record": {
+    "id": "tacos-de-tripas",
+    "name": "Tacos de tripas",
+    "aliases": [
+     "tripas tacos",
+     "crispy tripe tacos"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 0.9,
+     "late": 0.9
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 1,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "chewy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "corn_tortilla",
+     "beef_tripe",
+     "lard",
+     "garlic",
+     "onion",
+     "salt",
+     "cilantro",
+     "lime",
+     "salsa"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "gluten",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "cotija",
+     "queso_fresco",
+     "crema"
+    ],
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "tacos de tripas",
+     "alt": [
+      "tripas tacos",
+      "tripas"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/tacos-de-tripas",
+    "blurb": "Beef tripe simmered, then fried crisp in lard, on corn tortillas"
+   },
+   "ingredients": {
+    "beef_tripe": {
+     "id": "beef_tripe",
+     "name": "Beef tripe",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "corn_tortilla": {
+     "id": "corn_tortilla",
+     "name": "Corn tortilla",
+     "classes": []
+    },
+    "cotija": {
+     "id": "cotija",
+     "name": "Cotija",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Cacique, the market leader, lists animal enzymes; traditional cotija is set with animal rennet."
+    },
+    "crema": {
+     "id": "crema",
+     "name": "Crema",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "notes": "Mexican crema."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "queso_fresco": {
+     "id": "queso_fresco",
+     "name": "Queso fresco",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "salsa": {
+     "id": "salsa",
+     "name": "Salsa",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:latin_lard",
+    "hidden:taco_cheese",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "crossContact",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "contains",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tres-leches-cake",
+   "fingerprint": "d3c40a08d9decfe14a7a1aeaac3a7a2c8c3325ccc125ab0699efc3f2011a5c54",
+   "record": {
+    "id": "tres-leches-cake",
+    "name": "Tres leches cake",
+    "aliases": [
+     "pastel de tres leches",
+     "three milk cake"
+    ],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.8,
+     "dinner": 0.6,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "creamy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 3,
+    "ingredients": [
+     "cake_batter",
+     "milk",
+     "condensed_milk",
+     "evaporated_milk",
+     "whipped_cream",
+     "vanilla_extract",
+     "cinnamon"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "tres leches cake",
+     "alt": [
+      "tres leches",
+      "three milk cake"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/tres-leches-cake",
+    "blurb": "Sponge cake soaked in three milks and topped with whipped cream"
+   },
+   "ingredients": {
+    "cake_batter": {
+     "id": "cake_batter",
+     "name": "Cake batter",
+     "classes": [
+      "gluten",
+      "dairy",
+      "egg",
+      "animal_product"
+     ],
+     "mayContain": [
+      "alcohol"
+     ],
+     "base": true,
+     "notes": "Butter cake batter: flour, butter, eggs, milk, and usually vanilla extract (alcohol)."
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "condensed_milk": {
+     "id": "condensed_milk",
+     "name": "Condensed milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "evaporated_milk": {
+     "id": "evaporated_milk",
+     "name": "Evaporated milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "whipped_cream": {
+     "id": "whipped_cream",
+     "name": "Whipped cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:dessert_vanilla",
+    "hidden:baked_sweets"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "vegetable-fajitas",
+   "fingerprint": "9c00dafa0db71c06a40583174882778cee47cdd82c102e1ecd7298b74e812b4a",
+   "record": {
+    "id": "vegetable-fajitas",
+    "name": "Vegetable fajitas",
+    "aliases": [],
+    "cuisines": [
+     "mexican"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 1,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "juicy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 4,
+    "ingredients": [
+     "bell_pepper",
+     "onion",
+     "zucchini",
+     "mushroom",
+     "vegetable_oil",
+     "lime",
+     "garlic",
+     "soy_sauce",
+     "taco_seasoning",
+     "flour_tortilla",
+     "shortening",
+     "pico_de_gallo",
+     "guacamole",
+     "sour_cream",
+     "cheddar",
+     "mexican_rice",
+     "refried_beans"
+    ],
+    "sometimes": [
+     "worcestershire"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "vegetable fajitas",
+     "alt": [
+      "veggie fajitas",
+      "fajitas"
+     ],
+     "fallback": "mexican"
+    },
+    "imageKey": "dish/vegetable-fajitas",
+    "blurb": "Sizzling peppers, onion, zucchini and mushroom with tortillas and toppings"
+   },
+   "ingredients": {
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "cheddar": {
+     "id": "cheddar",
+     "name": "Cheddar",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "flour_tortilla": {
+     "id": "flour_tortilla",
+     "name": "Flour tortilla",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Shortening or lard; dish authors state which (see hidden-ingredients)."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "guacamole": {
+     "id": "guacamole",
+     "name": "Guacamole",
+     "classes": []
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "mexican_rice": {
+     "id": "mexican_rice",
+     "name": "Mexican rice",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "notes": "Restaurant Mexican rice: rice fried in oil, cooked with tomato and chicken or tomato bouillon (Knorr), which carries chicken, wheat, soy and milk. List it as a plate side."
+    },
+    "mushroom": {
+     "id": "mushroom",
+     "name": "Mushroom",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pico_de_gallo": {
+     "id": "pico_de_gallo",
+     "name": "Pico de gallo",
+     "classes": []
+    },
+    "refried_beans": {
+     "id": "refried_beans",
+     "name": "Refried beans",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "Lard is traditional and common in US Mexican restaurants."
+    },
+    "shortening": {
+     "id": "shortening",
+     "name": "Shortening",
+     "classes": [],
+     "base": true
+    },
+    "sour_cream": {
+     "id": "sour_cream",
+     "name": "Sour cream",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "taco_seasoning": {
+     "id": "taco_seasoning",
+     "name": "Taco seasoning",
+     "classes": [
+      "gluten"
+     ],
+     "mayContain": [
+      "soy"
+     ],
+     "notes": "Packet blends often contain wheat flour, and some declare soy (an Old El Paso mild mix)."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    },
+    "zucchini": {
+     "id": "zucchini",
+     "name": "Zucchini",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "mexican": []
+   },
+   "rules": [
+    "hidden:flour_dough_fat",
+    "equipment:plancha"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "mayContain",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "contains",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "run": "p1",
+ "batch": "batch-33",
+ "dishes": [
+  {
+   "id": "thai-fried-rice",
+   "name": "Thai fried rice",
+   "aliases": [
+    "khao pad",
+    "khao pad gai"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Wok-fried jasmine rice with egg, chicken and tomato, with cucumber"
+  },
+  {
+   "id": "thai-iced-tea",
+   "name": "Thai iced tea",
+   "aliases": [
+    "cha yen",
+    "thai tea",
+    "thai milk tea"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Strong spiced black tea over ice, sweetened and topped with milk"
+  },
+  {
+   "id": "three-cup-chicken",
+   "name": "Three cup chicken",
+   "aliases": [
+    "san bei ji"
+   ],
+   "cuisines": [
+    "Taiwanese"
+   ],
+   "description": "Bone-in chicken braised in sesame oil, soy and rice wine with a lot of basil"
+  },
+  {
+   "id": "tiramisu",
+   "name": "Tiramisu",
+   "aliases": [
+    "italian tiramisu",
+    "tiramisu cake"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Espresso-soaked ladyfingers layered with mascarpone cream and cocoa"
+  },
+  {
+   "id": "tofu-banh-mi",
+   "name": "Lemongrass tofu banh mi",
+   "aliases": [
+    "tofu banh mi",
+    "banh mi chay"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Lemongrass tofu, mayo and pickles in a crisp baguette"
+  },
+  {
+   "id": "tofu-scramble",
+   "name": "Tofu scramble",
+   "aliases": [],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Crumbled tofu cooked with peppers, spinach and mushrooms"
+  },
+  {
+   "id": "tom-kha-gai",
+   "name": "Tom kha gai",
+   "aliases": [
+    "tom kha",
+    "coconut chicken soup",
+    "tom ka gai"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Creamy coconut soup with chicken, galangal, mushrooms and lime"
+  },
+  {
+   "id": "tom-yum-soup",
+   "name": "Tom yum soup",
+   "aliases": [
+    "tom yum goong",
+    "tom yam",
+    "shrimp tom yum"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Hot and sour lemongrass broth with shrimp, mushrooms and lime"
+  },
+  {
+   "id": "tonkotsu-ramen",
+   "name": "Tonkotsu ramen",
+   "aliases": [
+    "pork bone ramen",
+    "tonkotsu"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Wheat noodles in creamy pork-bone broth with pork belly and egg"
+  },
+  {
+   "id": "tortilla-espanola",
+   "name": "Tortilla española",
+   "aliases": [
+    "Spanish omelet",
+    "tortilla de patatas",
+    "potato omelet"
+   ],
+   "cuisines": [
+    "Spanish"
+   ],
+   "description": "Thick egg and potato omelet cooked in olive oil, served in wedges"
+  },
+  {
+   "id": "tostones",
+   "name": "Tostones",
+   "aliases": [
+    "fried green plantains",
+    "patacones"
+   ],
+   "cuisines": [
+    "Cuban"
+   ],
+   "description": "Green plantain smashed and twice fried into salted, crisp rounds"
+  },
+  {
+   "id": "tres-leches-cake",
+   "name": "Tres leches cake",
+   "aliases": [
+    "pastel de tres leches",
+    "three milk cake"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Sponge cake soaked in three milks and topped with whipped cream"
+  }
+ ],
+ "inputs": {
+  "thai-fried-rice": "754a15cc38e00677f0616733ae2a770297bc092795abc4011fe61a47016b17db",
+  "thai-iced-tea": "5e36cf1bf20b6e584040822d49e18a5583b4104fe75f5bbbc803ec07e9752214",
+  "three-cup-chicken": "4f385e2d55f02d00d19775924f17b815da1d5d760ef45ce1ba20e808834c89e8",
+  "tiramisu": "48f2369fd45b515ad98993c63cdace85844d576a1d7ca1fbaf38dcf7b8296b87",
+  "tofu-banh-mi": "1fcce807e95bf7dc385959adf43371893ea51952a410b1aa7935700cb13a740c",
+  "tofu-scramble": "c78ba5fb62742084df1868ddf7f8119ebdc440472c063113642bc82d4b0dfb08",
+  "tom-kha-gai": "549757359f230f2c260eff6d10ef0aeb268cb74e4c5684f883cad8c53500d6a2",
+  "tom-yum-soup": "189eb81103e75e9a2b0e54be40e1dbd7e136ac530eede46abd9fe283a1e69c15",
+  "tonkotsu-ramen": "990cd65f679461d293e4fd41ab2a86f5342183dee28f30df3d02f854303afb86",
+  "tortilla-espanola": "79d0b80f430a9e24c0294ea7f25041f09b5b5529623b210012a8f0c6981d385a",
+  "tostones": "2de0798f7ce157611d0493113d53916ff6fbdc12638606b9640ee7df3bfb6d52",
+  "tres-leches-cake": "d78efd056ca5313b4e2b543d13fb0699d653eb22fc35f9d058934dabddf4010d"
+ }
+}

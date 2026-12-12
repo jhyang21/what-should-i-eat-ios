@@ -1,0 +1,61 @@
+{
+ "round": "a1",
+ "cuisine": "ethiopian",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "beef-tibs",
+   "fingerprint": "f6819c643e06e6bcfb589011911d59c7648cb62d036faeec1b41413c7d43dcff",
+   "checked": "Sauteed beef in niter kibbeh on injera; looked at awaze or tej finishes (alcohol already mayContain), lamb swaps, side salad dressing, and any nut, sesame, soy or egg use; none typical.",
+   "findings": []
+  },
+  {
+   "dish": "doro-wat",
+   "fingerprint": "cc87c3b66150253229cc535075443b17fb447cde02f0d2ca65a632eef3a87d0b",
+   "checked": "Berbere chicken stew with boiled egg and spiced butter; tested tej or red wine in the sauce, ayib on the side, stock, and berbere blends for wheat or sesame; nothing beyond the current statuses.",
+   "findings": []
+  },
+  {
+   "dish": "ethiopian-coffee",
+   "fingerprint": "aea3f1dc10db42d08d26b047d2096f950dd65c17f4bd18f39aae2065106a7bab",
+   "checked": "Jebena coffee with sugar, butter sometimes added; also looked at the snacks a coffee ceremony brings to the table (popcorn, kolo, bread) and at milk or spice add-ins.",
+   "findings": [
+    {"class": "peanut", "want": "mayContain", "note": "The record lists 'coffee ceremony' as an alias; that service often comes with kolo, roasted barley mixed with peanuts, or a dish of peanuts (Wikipedia 'Coffee ceremony of Ethiopia and Eritrea'; KQED Bay Area Bites)."},
+    {"class": "gluten", "want": "mayContain", "note": "Kolo is roasted barley and some hosts serve himbasha or dabo bread with the ceremony, so a celiac diner ordering the ceremony meets barley and wheat on the same tray (same sources as the peanut finding)."}
+   ]
+  },
+  {
+   "dish": "gomen",
+   "fingerprint": "cf2d1c5147297938a43e415c7745656f825a1297ac534d2c01ff7651d7b32ad9",
+   "checked": "Collards stewed in oil with garlic and ginger, kibbeh in some kitchens; asked whether meat gets added, but gomen besiga is a separately named item, so the plain dish stays meatless.",
+   "findings": []
+  },
+  {
+   "dish": "kitfo",
+   "fingerprint": "11e1df3a6054cdfda4960be3f418cd21215a4480f18da55c4d956f0f0b48778d",
+   "checked": "Raw minced beef in kibbeh and mitmita with ayib and gomen; US kitchens often swap ayib for cottage cheese (Saveur, Inquirer review), which adds no new class; checked the halal claim too.",
+   "findings": [
+    {"class": null, "want": null, "note": "The record claims halal, yet whether raw beef is halal depends on zabiha slaughter, which most US Ethiopian kitchens do not promise; beef-tibs and doro-wat make no such claim, so this one should go too."}
+   ]
+  },
+  {
+   "dish": "misir-wat",
+   "fingerprint": "8080d4500db926328eff3c63b6dcc3f9a2e1ee28eb2b069b5bfa83e2513d5cd2",
+   "checked": "Red lentils in berbere and onion, oil-based for fasting or finished with kibbeh elsewhere; searched for wine, egg, nut or sesame use in restaurant versions and found none.",
+   "findings": []
+  },
+  {
+   "dish": "shiro",
+   "fingerprint": "e5b424f2d1391e892da5b84e95059b9e26d3092048e3d462136ef0e67abdd67f",
+   "checked": "Shiro powder is chickpea, pea or fava flour with spices (Journal of Ethnic Foods survey; retail labels); none of those legumes is a listed class; kibbeh finish already gives dairy mayContain.",
+   "findings": []
+  },
+  {
+   "dish": "vegetable-combination",
+   "fingerprint": "26dd35afd6fc4201c89ce78f9ef440edd423f75bb061d480cc4f5cbf39a16206",
+   "checked": "Fasting combo of misir, kik alicha, shiro, gomen and atakilt; also weighed common extras such as timatim fitfit, azifa with mustard, salad and sambusa; injera already sets gluten, kibbeh sets dairy.",
+   "findings": []
+  }
+ ],
+ "overBlock": []
+}
