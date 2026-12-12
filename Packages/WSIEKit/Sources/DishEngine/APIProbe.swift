@@ -16,6 +16,8 @@ public extension ProbeDish {
     var shout: String { name.uppercased() }
 }
 
+extension ProbeDish: Hashable {}
+
 let probeDepth = 3
 
 // A probe comment.
