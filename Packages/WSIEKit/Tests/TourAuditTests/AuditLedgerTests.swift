@@ -146,16 +146,19 @@ private func rect(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -
     CGRect(origin: CGPoint(x: x, y: y), size: CGSize(width: width, height: height))
 }
 
-@Test func cutMeansPartlyOutsideAWindowTheElementFits() {
-    let window = rect(0, 0, 390, 844)
-    #expect(!AuditFinding.isCut(rect(24, 0, 342, 100), window: window))
-    #expect(!AuditFinding.isCut(rect(24, 744, 342, 100), window: window))
-    #expect(AuditFinding.isCut(rect(24, -78, 342, 100), window: window))
-    #expect(AuditFinding.isCut(rect(24, 777, 342, 128), window: window))
-    #expect(AuditFinding.isCut(rect(-1, 10, 342, 100), window: window))
-    #expect(AuditFinding.isCut(rect(49, 10, 342, 100), window: window))
-    // Taller than the window: never whole on any screen, so judged.
-    #expect(!AuditFinding.isCut(rect(24, -10, 342, 900), window: window))
+@Test func cutMeansPartlyOutsideTheClearPartOfTheScreen() {
+    // Below a 63 pt status bar strip on a 390 x 844 screen.
+    let clear = rect(0, 63, 390, 781)
+    #expect(!AuditFinding.isCut(rect(24, 63, 342, 100), visible: clear))
+    #expect(!AuditFinding.isCut(rect(24, 744, 342, 100), visible: clear))
+    // Under the status bar, though inside the window (run 48915843364).
+    #expect(AuditFinding.isCut(rect(73, 17, 134, 35), visible: clear))
+    #expect(AuditFinding.isCut(rect(24, -78, 342, 100), visible: clear))
+    #expect(AuditFinding.isCut(rect(24, 777, 342, 128), visible: clear))
+    #expect(AuditFinding.isCut(rect(-1, 100, 342, 100), visible: clear))
+    #expect(AuditFinding.isCut(rect(49, 100, 342, 100), visible: clear))
+    // Taller than the clear part: never whole on any screen, so judged.
+    #expect(!AuditFinding.isCut(rect(24, 0, 342, 800), visible: clear))
 }
 
 @Test func baselineIsKeyedByStateTypeAndConfig() {

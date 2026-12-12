@@ -283,7 +283,10 @@ and the tour changes below that no run has compiled yet.
     the imported memberwise `CGRect(origin:size:)`, `CGPoint(x:y:)` and
     `CGSize(width:height:)` for the same reason (CI run 48902027779).
     `UITests/ScreenshotTour.swift` — `app.windows.firstMatch.frame` gives
-    the window the frames are measured in.
+    the window the frames are measured in, and `clearTop(extraArguments:)`
+    reads the index heading's `frame.minY` right after launch to find the
+    top of the clear part. Check `clear-top.txt` in each config's artifact:
+    78 on the large phone, 63 on the small one.
 
 ### Runtime checks the compiler will not make
 

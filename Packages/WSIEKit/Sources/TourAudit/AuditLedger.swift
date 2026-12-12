@@ -7,8 +7,8 @@ public struct AuditFinding: Sendable, Equatable {
     /// The element's accessibility identifier and label; nil when the
     /// finding names no element.
     public let element: (identifier: String, label: String)?
-    /// The element fits the window but part of it lies outside: see
-    /// `isCut(_:window:)`.
+    /// The element fits the screen's clear part but part of it lies outside:
+    /// see `isCut(_:visible:)`.
     public let cutByScreenEdge: Bool
 
     public init(type: String, identifier: String, label: String, cutByScreenEdge: Bool = false) {
@@ -24,17 +24,17 @@ public struct AuditFinding: Sendable, Equatable {
         self.cutByScreenEdge = false
     }
 
-    /// True when `frame` would fit inside `window` but part of it lies
-    /// outside. Where the drag stops decides how much shows, so the audit
+    /// True when `frame` would fit inside `visible`, the part of the screen
+    /// nothing covers, but part of it lies outside. Where the drag stops decides how much shows, so the audit
     /// flags such an element on one run and not the next (gallery-index-02
     /// at AX3: stopped 11 pt apart, runs 48884890327 and 48893677803). Screens
     /// overlap, so an element that fits is whole on some screen and judged
-    /// there; one larger than the window is never cut.
+    /// there; one larger than `visible` is never cut.
     /// Reads only `origin` and `size`: on Apple platforms `width`, `minX` and
     /// the rest come from CoreGraphics, which this Foundation-only target does
     /// not import (CI run 48901655245).
-    public static func isCut(_ frame: CGRect, window: CGRect) -> Bool {
-        let (f, w) = (frame, window)
+    public static func isCut(_ frame: CGRect, visible: CGRect) -> Bool {
+        let (f, w) = (frame, visible)
         guard f.size.width <= w.size.width, f.size.height <= w.size.height else { return false }
         return f.origin.x < w.origin.x || f.origin.x + f.size.width > w.origin.x + w.size.width
             || f.origin.y < w.origin.y || f.origin.y + f.size.height > w.origin.y + w.size.height

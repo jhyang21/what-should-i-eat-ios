@@ -11,14 +11,6 @@
       ]
     },
     {
-      "state": "gallery-buttons",
-      "type": "contrast",
-      "key": "secondary",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
       "state": "gallery-chips",
       "type": "textClipped",
       "key": "one chip per state",
@@ -37,71 +29,6 @@
         "large-light",
         "large-dark",
         "small-default",
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
-      "key": "accentedge",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
-      "key": "accentfillpressed",
-      "configs": [
-        "large-light",
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
-      "key": "accenttext",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
-      "key": "mappin",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
-      "key": "onaccent",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
-      "key": "onmappin",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
-      "key": "onselected",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-colors",
-      "type": "contrast",
-      "key": "surfacesunken",
-      "configs": [
         "small-ax3"
       ]
     },
@@ -176,14 +103,6 @@
     {
       "state": "gallery-dish",
       "type": "contrast",
-      "key": "thai · rice plate",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-dish",
-      "type": "contrast",
       "key": "vietnamese",
       "configs": [
         "small-default"
@@ -219,153 +138,8 @@
     },
     {
       "state": "gallery-glyphs",
-      "type": "contrast",
-      "key": "bibimbap",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-glyphs",
-      "type": "contrast",
-      "key": "pho bo",
-      "configs": [
-        "large-light",
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-glyphs",
-      "type": "contrast",
-      "key": "tonkotsu ramen",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-glyphs",
       "type": "textClipped",
       "key": "spaghetti and meatballs",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default",
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-index",
-      "type": "contrast",
-      "key": "colors and placemats",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "11 reviews",
-      "configs": [
-        "large-light",
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "12",
-      "configs": [
-        "large-light",
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "12 reviews",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "13 reviews",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "16 reviews",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "3",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "3 reviews",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "6 reviews",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "7 reviews",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "9 reviews",
-      "configs": [
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "logo",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default",
-        "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "place.row.name",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "contrast",
-      "key": "rating art",
       "configs": [
         "large-light",
         "large-dark",
@@ -447,41 +221,6 @@
       "type": "contrast",
       "key": "1",
       "configs": [
-        "large-dark",
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-places",
-      "type": "contrast",
-      "key": "9 reviews",
-      "configs": [
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-places",
-      "type": "contrast",
-      "key": "logo",
-      "configs": [
-        "large-light",
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-places",
-      "type": "contrast",
-      "key": "place.row.name",
-      "configs": [
-        "small-default"
-      ]
-    },
-    {
-      "state": "gallery-places",
-      "type": "contrast",
-      "key": "rating art",
-      "configs": [
-        "large-light",
         "large-dark"
       ]
     },
@@ -491,14 +230,6 @@
       "key": "place.row.name",
       "configs": [
         "small-ax3"
-      ]
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "key": "bring the heat",
-      "configs": [
-        "small-default"
       ]
     },
     {
@@ -538,23 +269,6 @@
       "configs": [
         "large-light",
         "small-default"
-      ]
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "key": "no",
-      "configs": [
-        "large-light",
-        "large-dark"
-      ]
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "key": "noodles",
-      "configs": [
-        "large-dark"
       ]
     },
     {
@@ -614,14 +328,6 @@
       "configs": [
         "large-light",
         "small-default"
-      ]
-    },
-    {
-      "state": "gallery-states",
-      "type": "contrast",
-      "key": "try again",
-      "configs": [
-        "large-light"
       ]
     },
     {

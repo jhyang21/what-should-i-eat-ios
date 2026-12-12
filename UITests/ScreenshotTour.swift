@@ -93,9 +93,15 @@ final class ScreenshotTour: XCTestCase {
             waivers: try AuditFiles.waivers(from: AuditTypes.bundled("AuditWaivers")),
             baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline"))
         )
+        guard let clearTop = clearTop(extraArguments: extraArguments) else {
+            XCTFail("\(TourID.galleryIndex) never appeared, so the tour cannot tell where the status bar ends")
+            return
+        }
+        save("clear top y \(clearTop)\n", to: folder.appendingPathComponent("clear-top.txt"))
         for state in states {
             XCTContext.runActivity(named: state.name) { _ in
-                visit(state, config: config, extraArguments: extraArguments, folder: folder, ledger: ledger)
+                visit(state, config: config, extraArguments: extraArguments, folder: folder, ledger: ledger,
+                      clearTop: clearTop)
             }
         }
         save(try AuditFiles.encode(ledger.observed), to: folder.appendingPathComponent("baseline.json"))
@@ -109,7 +115,26 @@ final class ScreenshotTour: XCTestCase {
     }
 
     @MainActor
-    private func visit(_ state: TourState, config: String, extraArguments: [String], folder: URL, ledger: AuditLedger) {
+    /// The top of the screen's clear part: where the gallery index's heading
+    /// sits before any scroll. Above it the status bar and the blur iOS draws
+    /// under it cover the page, and the audit flagged text there on one run
+    /// and not the next ('6 reviews' at y 17 on gallery-longPlaces-09 at AX3,
+    /// screenshots run 48915843364). It depends on the device only: 78 pt on
+    /// the large phone and 63 pt on the small one, at every text size (run
+    /// 48903119552), so the tour measures it once.
+    @MainActor
+    private func clearTop(extraArguments: [String]) -> CGFloat? {
+        let app = XCUIApplication()
+        app.launchArguments = [TourID.fixtureArgument, TourID.galleryFixture] + extraArguments
+        app.launch()
+        defer { app.terminate() }
+        let heading = app.descendants(matching: .any)[TourID.galleryIndex]
+        return heading.waitForExistence(timeout: Self.readyTimeout) ? heading.frame.minY : nil
+    }
+
+    @MainActor
+    private func visit(_ state: TourState, config: String, extraArguments: [String], folder: URL, ledger: AuditLedger,
+                       clearTop: CGFloat) {
         let app = XCUIApplication()
         app.launchArguments = state.launchArguments + extraArguments
         app.launch()
@@ -142,7 +167,8 @@ final class ScreenshotTour: XCTestCase {
             add(attachment)
 
             let shownY = end.exists ? end.frame.minY : nil
-            audit(app, state: state.name, screen: stem, ledger: ledger, failed: &failed, reported: &reported, calls: &calls)
+            audit(app, state: state.name, screen: stem, ledger: ledger, clearTop: clearTop,
+                  failed: &failed, reported: &reported, calls: &calls)
             // No end line: one screen is enough to show the page; the
             // failure is reported below.
             guard let shownY else { break }
@@ -236,9 +262,10 @@ final class ScreenshotTour: XCTestCase {
     /// handler returns false); the others go to `reported`. Each call's time
     /// and whether it ran go to `calls`, one tab-separated line each.
     @MainActor
-    private func audit(_ app: XCUIApplication, state: String, screen: String, ledger: AuditLedger,
+    private func audit(_ app: XCUIApplication, state: String, screen: String, ledger: AuditLedger, clearTop: CGFloat,
                        failed: inout [String], reported: inout [String], calls: inout [String]) {
         let window = app.windows.firstMatch.frame
+        let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
         for policy in AuditPolicy.types {
             let name = policy.name
             guard let type = AuditTypes.byName[name] else { continue }
@@ -252,7 +279,7 @@ final class ScreenshotTour: XCTestCase {
                     let line = "\(screen): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
                     let finding = issue.element.map {
                         AuditFinding(type: name, identifier: $0.identifier, label: $0.label,
-                                     cutByScreenEdge: AuditFinding.isCut($0.frame, window: window))
+                                     cutByScreenEdge: AuditFinding.isCut($0.frame, visible: clear))
                     } ?? AuditFinding(type: name)
                     switch ledger.judge(finding, state: state) {
                     case .fails(let why):

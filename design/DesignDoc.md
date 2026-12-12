@@ -490,14 +490,20 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     it shows in. A new finding fails the tour. A baseline entry that no
     finding matched in a configuration it lists fails as stale, so the file
     only shrinks unless someone adds to it in a reviewed commit. The ledger
-    judges a finding only on a screen that shows its element whole: an
-    element that fits the window but is cut by its edge is reported, not
-    judged (`AuditFinding.isCut`). Screens overlap, so every element that
-    fits is whole on some screen. Where a drag stops varies by a few
-    points, and a cut element's findings came and went with it (about a
-    third of all findings, and 40 keys seen only when cut, in runs
-    48856966432 and 48884890327; gallery-index-02 at AX3 flapped between
-    runs 48884890327 and 48893677803).
+    judges a finding only on a screen that shows its element whole in the
+    clear part of the screen: below the status bar and the blur iOS draws
+    under it, and inside the window. An element that fits that part but
+    lies partly outside it is reported, not judged (`AuditFinding.isCut`).
+    The tour measures the clear part's top once per run, as the top of the
+    gallery index heading before any scroll (78 pt on the large phone,
+    63 pt on the small one, at every text size), and writes it to
+    `clear-top.txt`. Screens overlap, so every element that fits is whole
+    on some screen. Where a drag stops varies by a few points, and a cut
+    element's findings came and went with it (about a third of all
+    findings, and 40 keys seen only when cut, in runs 48856966432 and
+    48884890327; gallery-index-02 at AX3 flapped between runs 48884890327
+    and 48893677803; '6 reviews' under the status bar on
+    gallery-longPlaces-09 at AX3 in run 48915843364).
   - Each exemption records its reason, the gate that replaces the audit,
     its owner (design module), when it goes back to failing, and the Xcode
     it was probed on. The lint fails when `.github/macos.env` names another
