@@ -18,4 +18,5 @@ public extension ProbeDish {
 
 let probeDepth = 3
 
-// A probe comment.
+/// A different probe comment.
+/// Not a doc comment on anything public.
