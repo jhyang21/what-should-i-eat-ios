@@ -84,6 +84,15 @@ def catalogue():
     return {d["id"]: d for _, d in loaded}
 
 
+def needs_judges(d, led):
+    """Whether dish d goes to a new run: no run has a result for it, its judge input changed since the newest run
+    that does, or reviews/prompts.json lists a newer judge prompt whose re-judge scope covers it (the dishes a new
+    prompt sends back), or does not list that run's prompt."""
+    run = dc.newest_run(d["id"], led)
+    return (run is None or led["results"][(d["id"], run)]["input"] != input_hash(d)
+            or dc.prompt_problem(d, dc.fingerprint(d), run, led) is not None)
+
+
 def cmd_batches(run, judges, size, note):
     if not re.match(r"^[a-z0-9][a-z0-9-]*$", run):
         sys.exit("panel: a run id is lower-case letters, digits and hyphens")
@@ -94,7 +103,11 @@ def cmd_batches(run, judges, size, note):
     js = [dict(zip(("model", "vendor"), j.split(":", 1))) for j in judges.split(",")]
     if len(js) < 2 or any(len(j) != 2 or not all(j.values()) for j in js) or len({j["model"] for j in js}) < len(js):
         sys.exit("panel: --judges takes two or more distinct model:vendor pairs")
-    dishes = sorted(catalogue().values(), key=lambda d: d["id"])
+    cat = catalogue()  # refuses on a ledger fault too
+    led = dc.load_ledger(dc.REVIEWS, lambda ln: None)
+    dishes = [d for _, d in sorted(cat.items()) if needs_judges(d, led)]
+    if not dishes:
+        sys.exit("panel: every dish has a verdict from its newest run under a current judge prompt; nothing to judge")
     prompt = dc.render_prompt()
     os.makedirs(run_dir(run))
     with open(os.path.join(run_dir(run), "prompt.md"), "w", encoding="utf-8", newline="") as f:
@@ -344,18 +357,20 @@ SHEET_COLUMNS = ("cell", "dish", "other names", "description", "cuisines", "clas
 VERDICTS = ("absent", "some kitchens", "typically contains", "unsure")
 
 
-def sample_cells(dishes, ledger, results, drafts):
-    """Absent cells of dishes ready to ship: approved, or with a panel pass at their current facts. With drafts,
-    every dish without an open finding (for a trial sheet before approvals exist)."""
-    open_dishes = {f["dish"] for f in ledger["findings"] if f["status"] == "open"}
+def sample_cells(dishes, led, drafts):
+    """Absent cells of dishes a panel pass vouches for: approved, or passed at their current facts by their newest
+    panel run under a judge prompt that still covers them (led: the ledger as dish_check loads it). With drafts, every dish
+    without an open finding (for a trial sheet before approvals exist)."""
+    open_dishes = {f["dish"] for f in led["findings"] if f["status"] == "open"}
     cells = []
     for did, d in sorted(dishes.items()):
         if drafts:
             ready = did not in open_dishes
         else:
-            fp = dc.fingerprint(d)
-            ready = d["review"]["status"] == "approved" or any(
-                r["dish"] == did and r["result"] == "pass" and r["fingerprint"] == fp for r in results)
+            fp, run = dc.fingerprint(d), dc.newest_run(did, led)
+            res = led["results"].get((did, run))
+            ready = d["review"]["status"] == "approved" or bool(
+                res and res["result"] == "pass" and res["fingerprint"] == fp and not dc.prompt_problem(d, fp, run, led))
         if ready:
             st = dc.statuses(d, True)
             cells += [(did, c) for c in dc.CLASSES if st[c] == "absent"]
@@ -382,9 +397,7 @@ INSTRUCTIONS = [
 
 def cmd_sheet(seed, size, drafts, out):
     dishes = catalogue()
-    ledger = read_json(os.path.join(dc.REVIEWS, "findings.json"))
-    results = read_json(os.path.join(dc.REVIEWS, "panel.json"))["results"]
-    cells = sample_cells(dishes, ledger, results, drafts)
+    cells = sample_cells(dishes, dc.load_ledger(dc.REVIEWS, lambda ln: None), drafts)
     if len(cells) < size:
         sys.exit(f"sheet: {len(cells)} cells qualify, fewer than {size}; approve or panel-pass more dishes first")
     chosen = sorted(random.Random(seed).sample(cells, size))
@@ -542,6 +555,20 @@ def self_test(require_xlsx=False):
     d = json.loads(json.dumps(dc.GOOD))
     rec = {"id": "r1", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}]}
     batches = {"batch-01": {"run": "r1", "batch": "batch-01", "dishes": [judge_input(d)], "inputs": {d["id"]: input_hash(d)}}}
+    # which dishes a new run batches: none judged, input changed, or a newer prompt's scope covers the dish
+    fp = dc.fingerprint(d)
+
+    def led(input_=None, prompts=(dc.prompt_sha(),), rejudge=({"kind": "all"},), results=True):
+        return {"runs": {"r1": {"id": "r1", "prompt": prompts[0]}}, "reviews": {}, "findings": [],
+                "results": {(d["id"], "r1"): {"input": input_ or input_hash(d), "fingerprint": fp, "result": "pass"}}
+                if results else {},
+                "prompts": [{"id": f"j{n}", "sha256": h, "rejudge": list(rejudge)} for n, h in enumerate(prompts)]}
+    for want, ledger_ in ((True, led(results=False)), (False, led()), (True, led(input_="0" * 64)),
+                          (True, led(prompts=("1" * 64, dc.prompt_sha()))),
+                          (False, led(prompts=("1" * 64, dc.prompt_sha()), rejudge=({"kind": "dishes", "dishes": ["x"]},))),
+                          (True, dict(led(), prompts=[]))):  # the run's prompt is not listed
+        if needs_judges(d, ledger_) != want:
+            failures.append(f"needs_judges: want {want} for {ledger_}")
 
     def said(**kw):
         return {c: {"answer": kw.get(c, "absent")} for c in dc.CLASSES}
@@ -570,10 +597,12 @@ def self_test(require_xlsx=False):
         failures.append("a changed blurb does not send the dish back to the judges")
     # sample sheet: seeded, no ingredient facts, the size limit holds
     dishes = {d["id"]: d}
-    cells = sample_cells(dishes, {"findings": []}, [], True)
-    if not cells or sample_cells(dishes, {"findings": []}, [], False):
+    cells = sample_cells(dishes, led(results=False), True)
+    if not cells or sample_cells(dishes, led(results=False), False):
         failures.append("sample population: drafts must qualify only with --drafts")
-    if sample_cells(dishes, {"findings": [{"dish": d["id"], "status": "open"}]}, [], True):
+    if not sample_cells(dishes, led(), False) or sample_cells(dishes, led(prompts=("1" * 64, dc.prompt_sha())), False):
+        failures.append("sample population: a panel pass qualifies only while no newer judge prompt covers the dish")
+    if sample_cells(dishes, dict(led(results=False), findings=[{"dish": d["id"], "status": "open"}]), True):
         failures.append("sample population includes a dish with an open finding")
     if random.Random(7).sample(cells, 5) != random.Random(7).sample(cells, 5):
         failures.append("sample is not seeded")

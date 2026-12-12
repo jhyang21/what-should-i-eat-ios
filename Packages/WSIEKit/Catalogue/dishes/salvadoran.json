@@ -54,7 +54,15 @@
     "chicken_bouillon"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -69,16 +77,13 @@
    "imageKey": "dish/pupusa-revuelta",
    "blurb": "Griddled corn pocket stuffed with pork, beans and cheese, with curtido and salsa",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "15bd892c4981ce676def99fcc062594de34fcd2d497881ffb6506c73ea72968d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ]
@@ -130,13 +135,25 @@
     "cabbage",
     "carrot",
     "white_vinegar",
-    "salsa",
-    "chicken_bouillon"
+    "salsa"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "beef",
+    "meat",
+    "pork",
+    "gluten"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_bouillon"
+   ],
    "search": {
     "term": "pupusas",
     "alt": [
@@ -149,18 +166,19 @@
    "imageKey": "dish/pupusa-frijol-queso",
    "blurb": "Griddled corn pocket stuffed with refried beans and melting cheese, with curtido",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "35f05090c9b25880b01f8440417508b032cdca22ab2d4cdd4cd7448a82fdce73",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
-    "egg_free",
-    "fish_free",
-    "shellfish_free",
+    "vegetarian",
+    "soy_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ]
   },
   {
@@ -220,6 +238,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -233,10 +252,10 @@
    "imageKey": "dish/pan-con-pollo",
    "blurb": "Roast chicken in a seasoned tomato sauce on a crusty roll with greens",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5e70b85193334d8799c0565fa5429134163dec9cef2a3c60e4d8adacf26a0f46",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -294,11 +313,17 @@
     "salt",
     "chicken_bouillon"
    ],
+   "sometimes": [
+    "sardine"
+   ],
    "mayContain": [],
    "crossContact": [
-    "fish",
+    "egg",
     "shellfish",
-    "egg"
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -313,10 +338,10 @@
    "imageKey": "dish/yuca-frita",
    "blurb": "Fried cassava with fried pork pieces, curtido and salsa",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fceec1fb7af07dbc14f746b5c3fbe47820e8d36896422ac3c82f095d57d2463f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -375,7 +400,11 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -390,10 +419,10 @@
    "imageKey": "dish/platanos-fritos",
    "blurb": "Sweet fried plantains with refried beans and cool, tangy crema",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "72bc3f2afb8bde020e8991914e01f19d1e7f67c85f64102282fc9d06d040d67c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -445,14 +474,20 @@
     "garlic",
     "bell_pepper",
     "cilantro",
-    "chicken_bouillon",
     "vegetable_oil",
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "mexican_rice"
+   ],
    "search": {
     "term": "casamiento",
     "alt": [
@@ -464,21 +499,21 @@
    "imageKey": "dish/casamiento",
    "blurb": "Rice and red beans fried together with onion, pepper and cilantro",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8f96c99fea663911df4e6fc5bd3edd2c64f68bf7469b372831be214c594cac1e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
-    "egg_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
    ],
    "sometimes": [
     "lard",
-    "worcestershire"
+    "worcestershire",
+    "chicken_bouillon"
    ]
   },
   {
@@ -529,6 +564,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -542,10 +578,10 @@
    "imageKey": "dish/curtido",
    "blurb": "Lightly pickled cabbage, carrot and onion with oregano and vinegar",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "09fa0759bc67e046ce59769c8da8296c6ca09de94c8f163adb80647902c0b9c1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -615,8 +651,11 @@
     "soy"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard"
+   ],
    "search": {
     "term": "tamales de elote",
     "alt": [
@@ -629,21 +668,23 @@
    "imageKey": "dish/tamales-de-elote",
    "blurb": "Steamed sweet corn tamale in a husk, served with a spoon of crema",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b8788bf72e26e0b925db50f1b1dfe8ec2f3cac8f3a16d013e171f8a84108308e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
+    "vegetarian",
     "gluten_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "sometimes": [
-    "lard",
     "egg"
    ]
   },
@@ -694,13 +735,21 @@
     "egg",
     "milk",
     "sugar",
-    "sesame_seed",
+    "sesame_seed"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [
     "soy"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -714,17 +763,16 @@
    "imageKey": "dish/quesadilla-salvadorena",
    "blurb": "Dense sweet cheese cake with sesame seeds on top; eaten with coffee",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "039438282469239c79c88334f3d1caedbf0a2976903d56703ab3773c39617f71",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "nut_free",
     "kosher"
    ]
   }

@@ -2002,7 +2002,7 @@
   },
   {
    "dish": "chiles-rellenos",
-   "fingerprint": "b4f0abb89c5c58d6157683ab40328c5cfcbb1fd4a7a75a9dd3390ba2fa7d83ae",
+   "fingerprint": "4c101fbca0171639f61ca7ecfd6d9df1b068c61dee3e18ba7c7ee7557623f0e7",
    "record": {
     "id": "chiles-rellenos",
     "name": "Chiles rellenos",
@@ -2054,6 +2054,9 @@
      "mexican_rice",
      "refried_beans"
     ],
+    "sometimes": [
+     "ground_beef"
+    ],
     "mayContain": [],
     "crossContact": [
      "fish",
@@ -2102,6 +2105,15 @@
      "id": "garlic",
      "name": "Garlic",
      "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
     },
     "mexican_rice": {
      "id": "mexican_rice",
@@ -2191,7 +2203,7 @@
     "meat": "contains",
     "poultry": "contains",
     "pork": "contains",
-    "beef": "absent",
+    "beef": "mayContain",
     "alcohol": "absent",
     "animal_product": "contains",
     "blood": "absent",
@@ -2363,7 +2375,7 @@
   },
   {
    "dish": "churros",
-   "fingerprint": "ae48b82c5b4ad3de1ed86dc63014f2f4eb010812218d5d43908fbf17c3e30874",
+   "fingerprint": "16975a37a01a069b7409e2326464e0957eaab2aae37a2db7b4a5e823eae8f956",
    "record": {
     "id": "churros",
     "name": "Churros",
@@ -2676,7 +2688,7 @@
   },
   {
    "dish": "fish-tacos",
-   "fingerprint": "059153fef0ad21c74997f02337495ca170d56144b32c78c1ca6cbbbfb24f05ad",
+   "fingerprint": "ed8e8ab2e72d76d90566ccd5a803b00b24b9f9b0deb6d4e69df67bf8062ed941",
    "record": {
     "id": "fish-tacos",
     "name": "Baja fish tacos",
@@ -3649,14 +3661,15 @@
   },
   {
    "dish": "loaded-nachos",
-   "fingerprint": "3bebe2050d2697ffcf27ad4b0d5137678dd14addddc37aebca75fb2095b13e0e",
+   "fingerprint": "c87da250797d6ba3373872aa191b018d03395875fbccdcc98a599def3f12c339",
    "record": {
     "id": "loaded-nachos",
-    "name": "Loaded nachos",
+    "name": "Loaded beef nachos",
     "aliases": [
      "nachos",
      "beef nachos",
-     "nachos supreme"
+     "nachos supreme",
+     "loaded nachos"
     ],
     "cuisines": [
      "mexican"

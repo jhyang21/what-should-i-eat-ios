@@ -180,11 +180,24 @@
       "covers": "Cheese made with calf, lamb or kid rennet by rule or custom (Parmigiano Reggiano, Pecorino Romano, Gruyère, Grana Padano, Gorgonzola, Manchego) and products made with it. Always carried together with dairy. No preset excludes it; vegetarian shows a notice."
     },
     {
+      "id": "animal_fining",
+      "label": "Animal fining agents",
+      "sentenceLabel": "animal fining agents",
+      "covers": "Gelatin, isinglass (from fish), egg white and casein (from milk) used to clear wine, beer and sake, whose traces may stay in the drink, and foods made with those drinks. US labels need not name them. No preset excludes it; vegetarian and vegan show a notice."
+    },
+    {
       "id": "other_animal",
       "label": "Other animals",
       "sentenceLabel": "frogs, reptiles, snails or insects",
       "covers": "Animals outside mammals, birds, fish and shellfish: frogs, reptiles (turtle, alligator), land snails and insects. It names what the food is, not whether a rule permits it. Vegetarian, vegan, halal and kosher exclude it by name."
     }
+  ],
+  "asks": [
+    {"id": "leave_off", "means": "The cook adds the item at plating and leaves it off on request: a garnish, topping or side sauce. One item, never a base ingredient.", "allowsBase": false, "minSources": 0, "manyItems": false, "atPlating": true},
+    {"id": "kitchen_version", "means": "Kitchens commonly make the dish without the items, under the same name (Ethiopian lentils cooked in oil instead of niter kibbeh for fasting; pho with vegetable broth and no fish sauce). The entry's sources name two US restaurants, each with its city and its own menu or site showing that whole version.", "allowsBase": true, "minSources": 2, "manyItems": true, "atPlating": false}
+  ],
+  "sourceKinds": [
+    {"id": "us_menu", "means": "A US restaurant's own menu or site (or the menu host it runs: Toast, SinglePlatform, Square), opened and read by the editor: the place, its city and state, the address read and the menu line. A listing or review site (Yelp, MenuPages, OpenTable, delivery apps), an article, a recipe or a search snippet is not one.", "provesSide": true}
   ],
   "restrictions": [
     {
@@ -195,7 +208,7 @@
       "allergy": false,
       "searchQualifier": null,
       "disclosure": "Typical recipe; confirm with the restaurant.",
-      "notices": [{"class": "animal_rennet", "text": "Often made with animal rennet."}]
+      "notices": [{"class": "animal_rennet", "text": "Often made with animal rennet."}, {"class": "animal_fining", "text": "Wine, beer and sake may be clarified with gelatin, isinglass (fish), egg white or casein (milk)."}]
     },
     {
       "id": "vegan",
@@ -205,7 +218,8 @@
       "allergy": false,
       "searchQualifier": null,
       "disclosure": "Typical recipe; confirm with the restaurant.",
-      "note": "Bone-char sugar and wine or beer fining agents are not tracked."
+      "notices": [{"class": "animal_fining", "text": "Wine, beer and sake may be clarified with gelatin, isinglass (fish), egg white or casein (milk)."}],
+      "note": "Bone-char sugar is not tracked. Wine, beer and sake pass, with a notice that they may be clarified with animal products."
     },
     {
       "id": "gluten_free",

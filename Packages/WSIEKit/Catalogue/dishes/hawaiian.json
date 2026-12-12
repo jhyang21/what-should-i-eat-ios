@@ -54,17 +54,16 @@
    ],
    "sometimes": [
     "inamona",
-    "mirin"
+    "mirin",
+    "imitation_crab"
    ],
    "mayContain": [],
-   "crossContact": [
-    "shellfish"
-   ],
+   "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "kosher"
+    "dairy_free"
    ],
    "search": {
     "term": "poke bowl",
@@ -77,10 +76,10 @@
    "imageKey": "dish/poke-bowl",
    "blurb": "Raw ahi tuna in soy and sesame oil over rice with avocado and edamame",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "53053fcb470435912321f38e6840fc543d9b244b408714bcaa075cde62980d65",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -147,6 +146,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -163,10 +163,10 @@
    "imageKey": "dish/loco-moco",
    "blurb": "Rice topped with a beef patty, fried egg and brown gravy, with macaroni salad",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "359a20412e1431090db08b4d0fb57ca372d1cb49aae749f5e2627983040f6978",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -220,16 +220,14 @@
     "soy_sauce",
     "sugar",
     "mirin",
-    "furikake",
     "vegetable_oil"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "shellfish_free",
     "nut_free"
    ],
@@ -243,12 +241,15 @@
    "imageKey": "dish/spam-musubi",
    "blurb": "Grilled glazed Spam on pressed rice wrapped in seaweed",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9e189887c63e907069a76a13e0e8a53a0891ceb384bb257cbc67566763f420e8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   }
+   },
+   "sometimes": [
+    "furikake"
+   ]
   },
   {
    "id": "kalua-pork-plate",
@@ -304,6 +305,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -321,10 +323,10 @@
    "imageKey": "dish/kalua-pork-plate",
    "blurb": "Smoky shredded pork with rice, macaroni salad and cabbage",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bce2c487bb7616e386ae34d7f5e3c3d45a5884d092e12878c125298a7fff3412",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -398,7 +400,14 @@
     "imitation_crab"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -415,10 +424,10 @@
    "imageKey": "dish/huli-huli-chicken",
    "blurb": "Grilled chicken in a sweet pineapple soy glaze with rice and macaroni salad",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "da9152895afcec0e38322c16709f224a048f42546d8da8acf66a2c07a03d99c5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -480,6 +489,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -497,10 +507,10 @@
    "imageKey": "dish/garlic-shrimp",
    "blurb": "Shell-on garlic butter shrimp with rice and macaroni salad",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3f4001105e5578964b2aca95eec99be9f11e5159895f3ba7a8a216d7f2dd76ac",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -558,11 +568,21 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "tuna",
+    "imitation_crab"
+   ],
    "claims": [
+    "vegetarian",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "macaroni salad",
@@ -575,16 +595,12 @@
    "imageKey": "dish/hawaiian-mac-salad",
    "blurb": "Soft elbow macaroni in a creamy mayonnaise dressing with grated carrot",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "535d0376326ce6e974b999380ce712483887f102f50c2d02d7927d14ce4597b2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "sometimes": [
-    "tuna",
-    "imitation_crab"
-   ]
+   }
   },
   {
    "id": "malasadas",
@@ -633,20 +649,29 @@
     "butter",
     "sugar",
     "vegetable_oil",
-    "salt",
+    "salt"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [],
    "crossContact": [
     "tree_nut",
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "kosher"
    ],
@@ -661,10 +686,10 @@
    "imageKey": "dish/malasadas",
    "blurb": "Yeast doughnuts fried and rolled in sugar, soft and eggy",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ee2f45b4abf96ed31612abf2be3ad3ace164ff18211e2d02861dfdd5fb7f4d0d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -714,6 +739,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -741,10 +767,256 @@
    "imageKey": "dish/shave-ice",
    "blurb": "Fine shaved ice soaked in fruit syrups with a condensed milk drizzle",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "78ca85e3d023eff30f9fcf0836fbc6dc69b4f2b2741dc92158cea25897ff39b5",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "haupia",
+   "name": "Haupia",
+   "aliases": [
+    "coconut pudding",
+    "hawaiian coconut pudding"
+   ],
+   "cuisines": [
+    "hawaiian"
+   ],
+   "course": "dessert",
+   "format": "plate",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.6
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.15,
+   "availability": 2,
+   "ingredients": [
+    "coconut_milk",
+    "sugar",
+    "cornstarch",
+    "salt"
+   ],
+   "sometimes": [
+    "milk"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract",
+    "egg",
+    "custard",
+    "leche_flan",
+    "gelatin"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "haupia",
+    "alt": [
+     "coconut pudding"
+    ],
+    "fallback": "hawaiian"
+   },
+   "imageKey": "dish/haupia",
+   "blurb": "Firm coconut milk pudding cut into squares",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "edd3ae5d2a28d5aecf375b769f906b35671d2ad9c0066e82dbc6ef8536f0bc04",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "poi",
+   "name": "Poi",
+   "aliases": [
+    "hawaiian poi",
+    "taro poi"
+   ],
+   "cuisines": [
+    "hawaiian"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.6,
+    "dinner": 0.6
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 1,
+    "familiar": 0,
+    "speed": 3,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "sticky",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.05,
+   "availability": 1,
+   "ingredients": [
+    "taro"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "poi",
+    "alt": [
+     "hawaiian plate lunch"
+    ],
+    "fallback": "hawaiian"
+   },
+   "imageKey": "dish/poi",
+   "blurb": "Pounded taro root, smooth and slightly sour",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3ed8c62405d3f8075d0c9c61c28ffdc22937e12eeffe83bcb985e1f91292abad",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "pineapple-soft-serve",
+   "name": "Pineapple soft serve",
+   "aliases": [
+    "pineapple whip"
+   ],
+   "cuisines": [
+    "hawaiian"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.4,
+    "winter": 0.6
+   },
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "pineapple",
+    "sugar",
+    "coconut_oil"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "dairy",
+    "animal_product"
+   ],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "pineapple soft serve",
+    "alt": [
+     "pineapple whip"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/pineapple-soft-serve",
+   "blurb": "Tangy pineapple soft serve swirled into a cup",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c5bf21c79e62f87da78b87f6e5f8e97b1151ae445e44bf40eeb94699f2dbf90c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

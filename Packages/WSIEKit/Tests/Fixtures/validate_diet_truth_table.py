@@ -56,7 +56,7 @@ ENTRY_EXPECT = {"recognised": {"part", "entryCheck", "term"},
 WRAPPER_LISTS = ("prefixes", "suffixes")
 DISH_KEYS = {"name": STR, "aliases": STRS, "cuisines": STRS, "ingredients": STRS,
              "sometimes": STRS, "mayContain": STRS, "crossContact": STRS,
-             "crossContactChecked": STRS, "absentChecked": STRS, "adaptable": LIST,
+             "crossContactChecked": DICT, "absentChecked": STRS, "adaptable": LIST,
              "review": DICT, "claims": STRS}
 DEFAULT_DISH_KEYS = {"name", "aliases", "cuisines", "ingredients", "sometimes", "mayContain",
                      "crossContact", "adaptable", "review"}
@@ -69,8 +69,9 @@ DISCLOSURE_ORDER = ["disclosure.typical", "disclosure.soy_free", "disclosure.hal
                     "disclosure.kosher", CUSTOM_DISCLOSURE]
 PRESET_TEXTS = (("vegetarian", "disclosure.typical"), ("soy_free", "disclosure.soy_free"),
                 ("halal", "disclosure.halal"), ("kosher", "disclosure.kosher"))
-NOTICE_GROUP = {"notice.animal_rennet": 0, "notice.kosher_alcohol": 0, "crossContact": 1,
-                "adaptableNote": 2, "customMiss": 3}
+# Restriction notices (texts keys "notice.*", one per enums.json notice text) come first, group 0.
+NOTICE_PREFIX = "notice."
+NOTICE_GROUP = {"crossContact": 1, "adaptableNote": 2, "customMiss": 3}
 INGREDIENT_FIELDS = ("name", "classes", "mayContain", "base")
 DIFFERENCE_LISTS = {"ingredients": "id", "synonyms": "term", "synonymRows": "row",
                     "checkerRows": "row"}
@@ -649,10 +650,11 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
             err(where, f"a notice is an object of strings, not {n!r}")
             continue
         key = n.get("key")
-        if key not in NOTICE_GROUP:
+        preset_notice = isinstance(key, str) and key.startswith(NOTICE_PREFIX) and key in texts
+        if key not in NOTICE_GROUP and not preset_notice:
             err(where, f"unknown notice {n!r}")
             continue
-        group = NOTICE_GROUP[key]
+        group = 0 if preset_notice else NOTICE_GROUP[key]
         if key == "crossContact":
             c = n.get("class")
             if set(n) != {"key", "class"} or c not in vocab.classes:
@@ -759,8 +761,7 @@ def check_lint_or_load(where, row, rules):
 
 def check_texts(table, enums, vocab):
     texts = table["texts"]
-    for key in [k for _, k in PRESET_TEXTS] + ["notice.animal_rennet", "notice.kosher_alcohol",
-                                                 "crossContact", "customMiss"]:
+    for key in [k for _, k in PRESET_TEXTS] + ["crossContact", "customMiss"]:
         if not isinstance(texts.get(key), str):
             err("texts", f"{key} missing")
     if errors:
@@ -769,10 +770,14 @@ def check_texts(table, enums, vocab):
     for pid, key in PRESET_TEXTS:
         if pid not in by_id or by_id[pid]["disclosure"] != texts[key]:
             err("texts", f"{key} differs from enums.json {pid} disclosure")
+    # One texts key per enums.json notice text, so a new notice in the vocabulary needs a key here.
     notice_texts = {n["text"] for r in enums["restrictions"] for n in r.get("notices", [])}
-    for key in ("notice.animal_rennet", "notice.kosher_alcohol"):
-        if texts[key] not in notice_texts:
+    keyed = {k: t for k, t in texts.items() if k.startswith(NOTICE_PREFIX)}
+    for key, text in sorted(keyed.items()):
+        if text not in notice_texts:
             err("texts", f"{key} not found among enums.json notices")
+    for text in sorted(notice_texts - set(keyed.values())):
+        err("texts", f"enums.json notice {text!r} has no notice.* key")
     if texts["crossContact"] != enums["crossContactNotice"]:
         err("texts", "crossContact differs from enums.json crossContactNotice")
     if "{entry}" not in texts["customMiss"]:

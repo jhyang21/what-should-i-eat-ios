@@ -27,6 +27,10 @@
     "name": "Breakfast burrito"
    },
    {
+    "id": "veggie-breakfast-burrito",
+    "name": "Egg and veggie breakfast burrito"
+   },
+   {
     "id": "bacon-egg-and-cheese",
     "name": "Bacon, egg and cheese sandwich"
    },
@@ -137,6 +141,38 @@
    {
     "id": "green-smoothie",
     "name": "Green smoothie"
+   },
+   {
+    "id": "green-juice",
+    "name": "Green juice"
+   },
+   {
+    "id": "fresh-orange-juice",
+    "name": "Fresh orange juice"
+   },
+   {
+    "id": "fresh-fruit-bowl",
+    "name": "Fresh fruit bowl"
+   },
+   {
+    "id": "peanut-butter-bagel",
+    "name": "Bagel with peanut butter"
+   },
+   {
+    "id": "half-grapefruit",
+    "name": "Half grapefruit"
+   },
+   {
+    "id": "waffle-fries",
+    "name": "Waffle fries"
+   },
+   {
+    "id": "italian-ice",
+    "name": "Italian ice"
+   },
+   {
+    "id": "egg-and-cheese",
+    "name": "Egg and cheese sandwich"
    }
   ],
   "southern": [
@@ -377,6 +413,14 @@
    {
     "id": "paloma",
     "name": "Paloma"
+   },
+   {
+    "id": "cafe-de-olla",
+    "name": "Café de olla"
+   },
+   {
+    "id": "fruit-paleta",
+    "name": "Fruit paleta"
    }
   ],
   "italian": [
@@ -483,6 +527,18 @@
    {
     "id": "aperol-spritz",
     "name": "Aperol spritz"
+   },
+   {
+    "id": "espresso",
+    "name": "Espresso"
+   },
+   {
+    "id": "bellini",
+    "name": "Bellini"
+   },
+   {
+    "id": "pizza-marinara",
+    "name": "Pizza marinara"
    }
   ],
   "chinese": [
@@ -597,6 +653,10 @@
    {
     "id": "egg-tarts",
     "name": "Egg tarts"
+   },
+   {
+    "id": "tanghulu",
+    "name": "Tanghulu"
    }
   ],
   "japanese": [
@@ -711,6 +771,26 @@
    {
     "id": "hot-sake",
     "name": "Hot sake"
+   },
+   {
+    "id": "umeboshi-onigiri",
+    "name": "Umeboshi onigiri"
+   },
+   {
+    "id": "cucumber-roll",
+    "name": "Cucumber roll"
+   },
+   {
+    "id": "oshinko-roll",
+    "name": "Oshinko roll"
+   },
+   {
+    "id": "daifuku",
+    "name": "Daifuku"
+   },
+   {
+    "id": "mitarashi-dango",
+    "name": "Mitarashi dango"
    }
   ],
   "korean": [
@@ -793,6 +873,22 @@
    {
     "id": "patbingsu",
     "name": "Bingsu (shaved milk ice)"
+   },
+   {
+    "id": "hobakjuk",
+    "name": "Hobakjuk (pumpkin porridge)"
+   },
+   {
+    "id": "kongguksu",
+    "name": "Kongguksu (cold soy milk noodles)"
+   },
+   {
+    "id": "gamja-jeon",
+    "name": "Gamja jeon (potato pancake)"
+   },
+   {
+    "id": "patjuk",
+    "name": "Patjuk (red bean porridge)"
    }
   ],
   "thai": [
@@ -961,6 +1057,10 @@
    {
     "id": "banh-flan",
     "name": "Banh flan (caramel custard)"
+   },
+   {
+    "id": "che-chuoi",
+    "name": "Chè chuối"
    }
   ],
   "indian": [
@@ -1063,6 +1163,14 @@
    {
     "id": "masala-chai",
     "name": "Masala chai"
+   },
+   {
+    "id": "bhel-puri",
+    "name": "Bhel puri"
+   },
+   {
+    "id": "sev-puri",
+    "name": "Sev puri"
    }
   ],
   "greek": [
@@ -1145,6 +1253,18 @@
    {
     "id": "greek-frappe",
     "name": "Greek frappé"
+   },
+   {
+    "id": "horta",
+    "name": "Horta (boiled greens)"
+   },
+   {
+    "id": "fava-santorini",
+    "name": "Fava (yellow split pea purée)"
+   },
+   {
+    "id": "fasolakia",
+    "name": "Fasolakia"
    }
   ],
   "middle_eastern": [
@@ -1235,6 +1355,26 @@
    {
     "id": "mint-tea",
     "name": "Mint tea"
+   },
+   {
+    "id": "simit",
+    "name": "Simit"
+   },
+   {
+    "id": "muhammara",
+    "name": "Muhammara"
+   },
+   {
+    "id": "batata-harra",
+    "name": "Batata harra"
+   },
+   {
+    "id": "fried-cauliflower-tahini",
+    "name": "Fried cauliflower with tahini"
+   },
+   {
+    "id": "loubieh-bi-zeit",
+    "name": "Loubieh bi zeit"
    }
   ],
   "french": [
@@ -1323,6 +1463,14 @@
    {
     "id": "sangria",
     "name": "Sangria"
+   },
+   {
+    "id": "aceitunas-alinadas",
+    "name": "Aceitunas aliñadas (marinated olives)"
+   },
+   {
+    "id": "champinones-al-ajillo",
+    "name": "Champiñones al ajillo"
    }
   ],
   "cajun_creole": [
@@ -1403,6 +1551,18 @@
    {
     "id": "shave-ice",
     "name": "Shave ice"
+   },
+   {
+    "id": "haupia",
+    "name": "Haupia"
+   },
+   {
+    "id": "poi",
+    "name": "Poi"
+   },
+   {
+    "id": "pineapple-soft-serve",
+    "name": "Pineapple soft serve"
    }
   ],
   "taiwanese": [
@@ -1445,6 +1605,18 @@
    {
     "id": "mango-shaved-snow",
     "name": "Mango shaved snow"
+   },
+   {
+    "id": "dou-jiang",
+    "name": "Sweet soy milk (dou jiang)"
+   },
+   {
+    "id": "sweet-potato-congee",
+    "name": "Sweet potato congee"
+   },
+   {
+    "id": "douhua",
+    "name": "Douhua (tofu pudding)"
    }
   ],
   "filipino": [
@@ -1487,6 +1659,18 @@
    {
     "id": "halo-halo",
     "name": "Halo-halo"
+   },
+   {
+    "id": "taho",
+    "name": "Taho"
+   },
+   {
+    "id": "biko",
+    "name": "Biko"
+   },
+   {
+    "id": "ginataang-bilo-bilo",
+    "name": "Ginataang bilo-bilo"
    }
   ],
   "caribbean": [
@@ -1529,6 +1713,14 @@
    {
     "id": "steamed-callaloo",
     "name": "Steamed callaloo"
+   },
+   {
+    "id": "ital-stew",
+    "name": "Ital stew"
+   },
+   {
+    "id": "mangu",
+    "name": "Mangú"
    }
   ],
   "cuban": [
@@ -1571,6 +1763,14 @@
    {
     "id": "mojito",
     "name": "Mojito"
+   },
+   {
+    "id": "daiquiri",
+    "name": "Daiquiri"
+   },
+   {
+    "id": "cuba-libre",
+    "name": "Cuba libre"
    }
   ],
   "salvadoran": [
@@ -1651,6 +1851,10 @@
    {
     "id": "pisco-sour",
     "name": "Pisco sour"
+   },
+   {
+    "id": "mazamorra-morada",
+    "name": "Mazamorra morada"
    }
   ],
   "brazilian": [

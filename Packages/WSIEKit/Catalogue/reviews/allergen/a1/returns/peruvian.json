@@ -1,0 +1,92 @@
+{
+ "round": "a1",
+ "cuisine": "peruvian",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "aji-de-gallina",
+   "fingerprint": "04e6217a225f2f42d97fe6cf564c512adad634ceea5ed10f6a51b12e79a91060",
+   "checked": "Bread-thickened sauce with evaporated milk, Parmesan and walnut or pecan; stock base; peanut swap; looked for fish, sesame, wine or pork in the sauce; checked the halal claim.",
+   "findings": [
+    {"class": null, "want": null, "note": "The record claims halal, but US Peruvian kitchens buy ordinary chicken and bouillon, not halal-slaughtered stock; no class models slaughter, so the claim promises what the data cannot check."}
+   ]
+  },
+  {
+   "dish": "alfajores",
+   "fingerprint": "cfe75bc9c9dff67800734744c4cd4d111ed63848f39f4bba3f2fe93a0d88fb01",
+   "checked": "Cornstarch shortbread with butter, yolk, dulce de leche, vanilla or pisco, coconut or nut rims; asked whether bakeries swap butter for margarine and what the jarred filling holds.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Latin bakeries that supply many restaurants often bake these with margarine or shortening, which commonly carries soy lecithin; the soy_free claim should not stand."}
+   ]
+  },
+  {
+   "dish": "anticuchos",
+   "fingerprint": "18d3cea731152e0edb6782ff99c0987360a6b8c488bd6d84cef02eb1343ee7ad",
+   "checked": "Panca-vinegar-cumin marinade, the parrilla it cooks on, and the dipping sauces served with it (ají amarillo, huacatay, rocoto creams); looked for peanut, seafood and fish from those.",
+   "findings": [
+    {"class": "peanut", "want": "mayContain", "note": "Anticuchos often come with ají de huacatay, and many versions blend in peanuts as ocopa does (kvalifood.com Aji de Huacatay; clovegarden.com ocopa); the nut_free claim is unsafe."},
+    {"class": "shellfish", "want": "crossContact", "note": "US Peruvian menus grill anticucho de pulpo and shrimp skewers on the same parrilla as the beef heart."},
+    {"class": "fish", "want": "crossContact", "note": "Fish skewers and whole grilled fish share the parrilla in many of these kitchens, so the grill can carry fish onto the beef."},
+    {"class": null, "want": null, "note": "The dish is cooked on a grill yet matches no equipment:grill rule, so no shared-grill classes reach it; the lint should catch skewered grilled dishes."}
+   ]
+  },
+  {
+   "dish": "ceviche",
+   "fingerprint": "2dba9c417102cace9b61f1c9a3147ff1ad153310ef073e999cb264b0aea4f638",
+   "checked": "Leche de tigre (fish stock, milk, celery, ginger), cancha, choclo, sweet potato, and garnishes such as fried calamari; looked for gluten, egg, soy and sesame from Nikkei styles.",
+   "findings": []
+  },
+  {
+   "dish": "chicha-morada",
+   "fingerprint": "9f0d4aa37d84113404a5281ccbbe7c6b42f432f1fb82493a60660abbb5cca2cb",
+   "checked": "Boiled purple corn with fruit, spice and sugar, plus powdered mixes; confirmed it is not the fermented chicha de jora and that no honey or dairy is normal.",
+   "findings": []
+  },
+  {
+   "dish": "lomo-saltado",
+   "fingerprint": "e38c91e91d62372bbbb18b0bf6aa9319c02ce36b6da43dbba9308d690e8908b0",
+   "checked": "Wok flambé with soy, vinegar, oyster sauce, pisco or wine; fries from the shared fryer; what else the same wok cooks (chaufa, tallarín, seafood saltado).",
+   "findings": [
+    {"class": "sesame", "want": "crossContact", "note": "The saltado wok also cooks arroz chaufa, which most recipes finish with sesame oil (mission-food.com, eatperu.com); the sesame_free claim fails."},
+    {"class": null, "want": null, "note": "A wok dish that matches only the fryer rule: no equipment:wok rule fires, so classes from shared-wok dishes are left to hand entry."}
+   ]
+  },
+  {
+   "dish": "papa-a-la-huancaina",
+   "fingerprint": "6c3b74a627aa44ec37067ecbab21234cc893746d1e971dcf023cea83122a9d00",
+   "checked": "Huancaína of ají amarillo, queso fresco, evaporated milk and saltines; jarred sauce; egg and olive garnish; peanut versions (Bolivian, not Peruvian) and cheese swaps.",
+   "findings": [
+    {"class": "animal_rennet", "want": "mayContain", "note": "US recipes and kitchens often swap feta or cotija for queso fresco, and many of those cheeses set with animal rennet; the huancaina_sauce record lacks the class."}
+   ]
+  },
+  {
+   "dish": "picarones",
+   "fingerprint": "36dc6d8020c513a89c10406ea3aa237c9af0ea511f89e0ebea1d0cd521fdd59d",
+   "checked": "Yeasted squash and sweet potato dough with anise, the chancaca syrup, egg in some doughs, liquor in the dough, and the shared fryer.",
+   "findings": [
+    {"class": "alcohol", "want": "mayContain", "note": "Several recipes put a quarter cup of pisco, brandy or beer into the dough (Cookist and Relish picarones); the halal claim should not stand."}
+   ]
+  },
+  {
+   "dish": "pisco-sour",
+   "fingerprint": "dd8db8d40494daf8ed6f96e88e2a9eb2296e40f8ed55e01f5539f1b6d45ac2c3",
+   "checked": "Pisco, lime, syrup, raw egg white and bitters; gum syrup and sour-mix swaps; whether a grape spirit can carry the kosher claim.",
+   "findings": [
+    {"class": null, "want": null, "note": "Kosher claim is false: pisco is grape brandy, which needs kosher certification under the wine rules (OU Kosher on brandy and distilled wine spirits), and bar pisco is not certified."}
+   ]
+  },
+  {
+   "dish": "pollo-a-la-brasa",
+   "fingerprint": "5400aa71b6b1f117c1b03beb358c8e755999caa6143535704ee85096b2650afd",
+   "checked": "Soy, panca, cumin, beer and vinegar marinade, Worcestershire in US versions, rotisserie, fries from the shared fryer, and the green and yellow sauces on the side.",
+   "findings": [
+    {"class": "fish", "want": "mayContain", "note": "Many US versions add Worcestershire, which holds anchovy, to the marinade (thescramble.com and thegayglobetrotter.com pollo a la brasa); fryer contact alone understates it."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "ceviche", "class": "shellfish", "note": "A classic fish ceviche uses a fish-only leche de tigre; shellfish stock belongs to the mixto, so mayContain would fit better than contains."},
+  {"dish": "ceviche", "class": "dairy", "note": "Evaporated milk in leche de tigre is a common habit, not the rule; mayContain would describe it more truly, though both block a dairy filter."},
+  {"dish": "pollo-a-la-brasa", "class": "alcohol", "note": "Beer appears in some marinades but many restaurant recipes use only soy, vinegar and spice; mayContain would be fairer than contains."}
+ ]
+}

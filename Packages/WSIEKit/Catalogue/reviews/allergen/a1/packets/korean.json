@@ -5,13 +5,14 @@
  "dishes": [
   {
    "dish": "bibimbap",
-   "fingerprint": "7680c44ec329e5a75f5b18cbe013c5f1eeea07903862a55fe687a090129cb53a",
+   "fingerprint": "c0311a3130aac885a3ac924398b10e1a165374f3fea9f56672b6df7e0ad9ef9f",
    "record": {
     "id": "bibimbap",
-    "name": "Bibimbap",
+    "name": "Beef bibimbap",
     "aliases": [
      "dolsot bibimbap",
-     "korean rice bowl"
+     "korean rice bowl",
+     "bibimbap"
     ],
     "cuisines": [
      "korean"
@@ -1502,7 +1503,7 @@
   },
   {
    "dish": "japchae",
-   "fingerprint": "4dc24a18b91eb60c4d32a6177e06f5ee3f1cee5aaf39888581d8d5d07e76b7f7",
+   "fingerprint": "fd5b8a0e09b0f9f98f1a8306c485ffa5ee4f6877b88a36ba5c5f6534035c92c4",
    "record": {
     "id": "japchae",
     "name": "Japchae",
@@ -1557,24 +1558,19 @@
      "egg"
     ],
     "sometimes": [
-     "mirin"
+     "mirin",
+     "pork"
     ],
     "mayContain": [],
     "crossContact": [
      "fish",
      "shellfish"
     ],
-    "adaptable": [
-     {
-      "remove": "beef",
-      "note": "Most places will leave out the beef."
-     }
-    ],
+    "adaptable": [],
     "absentChecked": [],
     "claims": [
      "dairy_free",
-     "nut_free",
-     "kosher"
+     "nut_free"
     ],
     "search": {
      "term": "japchae",
@@ -1643,6 +1639,15 @@
      "name": "Onion",
      "classes": []
     },
+    "pork": {
+     "id": "pork",
+     "name": "Pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
     "sesame_oil": {
      "id": "sesame_oil",
      "name": "Sesame oil",
@@ -1706,10 +1711,10 @@
     "fish": "crossContact",
     "shellfish": "crossContact",
     "sesame": "contains",
-    "meat": "adaptable",
+    "meat": "contains",
     "poultry": "absent",
-    "pork": "absent",
-    "beef": "adaptable",
+    "pork": "mayContain",
+    "beef": "contains",
     "alcohol": "mayContain",
     "animal_product": "contains",
     "blood": "absent",
@@ -1938,12 +1943,13 @@
   },
   {
    "dish": "kimchi-fried-rice",
-   "fingerprint": "039445791f799cd3678bb821527383d3336e7ee2c0c4258dd791ed49acec1012",
+   "fingerprint": "32111a45f8524bc1bdbb92f0a32793ff383a3283a6f7b2ada2567f2e3c0f62ff",
    "record": {
     "id": "kimchi-fried-rice",
-    "name": "Kimchi fried rice",
+    "name": "Kimchi fried rice with pork",
     "aliases": [
-     "kimchi bokkeumbap"
+     "kimchi bokkeumbap",
+     "kimchi fried rice"
     ],
     "cuisines": [
      "korean"
@@ -1995,7 +2001,8 @@
     ],
     "sometimes": [
      "butter",
-     "mirin"
+     "mirin",
+     "spam"
     ],
     "mayContain": [],
     "crossContact": [],
@@ -2120,6 +2127,15 @@
      ],
      "base": true,
      "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "spam": {
+     "id": "spam",
+     "name": "Spam",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
     },
     "sugar": {
      "id": "sugar",
@@ -2394,7 +2410,7 @@
   },
   {
    "dish": "korean-corn-dog",
-   "fingerprint": "f4489c95403832c65f92ac1b06244d6211150d00c86ed8c3a59f205c75355154",
+   "fingerprint": "7ed6bde89c5d64bf525efdf7b5646621a8d866e47d71382cd224604f81819662",
    "record": {
     "id": "korean-corn-dog",
     "name": "Korean corn dog",
@@ -2589,7 +2605,7 @@
   },
   {
    "dish": "korean-fried-chicken",
-   "fingerprint": "353d8cfd214c652ca91caec8d48bfb91b26359ef1595953713652bff7f36b45f",
+   "fingerprint": "5d96c9ea3c3dd304613254699f2521415f57239249a40adf0fc12c8569707642",
    "record": {
     "id": "korean-fried-chicken",
     "name": "Korean fried chicken",
@@ -3541,7 +3557,7 @@
   },
   {
    "dish": "ramyeon",
-   "fingerprint": "c6d4747a68a94d6b8db2544b471eb3ece84c66fd2e9e796251ae35642184cfef",
+   "fingerprint": "82c7224cd1b0ec6da5e4ec40a31e0ae67fb0a5a399f1dabba9f72097722d0248",
    "record": {
     "id": "ramyeon",
     "name": "Ramyeon",
@@ -3592,7 +3608,9 @@
     "sometimes": [
      "anchovy",
      "squid",
-     "mussel"
+     "mussel",
+     "spam",
+     "hot_dog"
     ],
     "mayContain": [],
     "crossContact": [],
@@ -3612,8 +3630,7 @@
      "tare"
     ],
     "claims": [
-     "nut_free",
-     "halal"
+     "nut_free"
     ],
     "search": {
      "term": "korean ramen",
@@ -3751,6 +3768,18 @@
      "name": "Gochugaru",
      "classes": []
     },
+    "hot_dog": {
+     "id": "hot_dog",
+     "name": "Hot dog",
+     "classes": [
+      "meat",
+      "poultry",
+      "pork",
+      "beef",
+      "animal_product"
+     ],
+     "notes": "Blends of beef, pork and chicken vary; all three marked."
+    },
     "miso": {
      "id": "miso",
      "name": "Miso",
@@ -3835,6 +3864,15 @@
      "base": true,
      "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
     },
+    "spam": {
+     "id": "spam",
+     "name": "Spam",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
     "squid": {
      "id": "squid",
      "name": "Squid (calamari)",
@@ -3884,8 +3922,8 @@
     "shellfish": "mayContain",
     "sesame": "contains",
     "meat": "contains",
-    "poultry": "absent",
-    "pork": "absent",
+    "poultry": "mayContain",
+    "pork": "mayContain",
     "beef": "contains",
     "alcohol": "absent",
     "animal_product": "contains",

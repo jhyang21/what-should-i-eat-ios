@@ -67,6 +67,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
@@ -74,7 +75,7 @@
    ],
    "claims": [
     "egg_free",
-    "shellfish_free"
+    "sesame_free"
    ],
    "search": {
     "term": "pho",
@@ -87,14 +88,14 @@
    "imageKey": "dish/pho-bo",
    "blurb": "Rice noodles and beef in spiced broth with fresh herbs and sprouts",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0854faee89ed329b6ddf16d80a9838181144b20ea9f19d2827520dacd15ce737",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
-    "pork_bone_broth"
+    "vietnamese_pork_stock"
    ]
   },
   {
@@ -161,6 +162,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -179,10 +181,10 @@
    "imageKey": "dish/pho-ga",
    "blurb": "Rice noodles and sliced chicken in a clear spiced chicken broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "cd90b1d00ddcc34785555f2bf119aa5e558e31a5eff63088c27f70aad5615ca3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -252,15 +254,31 @@
    "sometimes": [
     "fish_sauce",
     "oyster_sauce",
-    "asian_chicken_stock"
+    "asian_chicken_stock",
+    "beef_bone_broth"
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "fish_sauce",
+      "oyster_sauce",
+      "asian_chicken_stock",
+      "beef_bone_broth"
+     ],
+     "ask": "kitchen_version",
+     "note": "US pho shops sell vegan pho on a vegetable broth, with no beef broth and no fish or oyster sauce.",
+     "sources": [
+      "Pho Skyline, Philadelphia, PA: https://phoskyline.com/menu: 'S1. Pho Chay (GF) Vegan Pho'",
+      "The Pho, Stockton, CA: https://thephostockton.com/c/vegan/: 'Vegan Pho / Pho Chay', '100% veggie broth'"
+     ]
+    }
+   ],
    "absentChecked": [
     "nuoc_cham",
-    "shrimp_paste",
-    "beef_bone_broth"
+    "shrimp_paste"
    ],
    "claims": [
     "sesame_free",
@@ -277,10 +295,10 @@
    "imageKey": "dish/vegetable-pho",
    "blurb": "Rice noodles, tofu and vegetables in spiced vegetable broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "65e070c4930c5ac710f4af548a617a988c667bfd3f4ac4cc6d679945fb9f17ab",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -348,6 +366,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
@@ -368,10 +387,10 @@
    "imageKey": "dish/bun-bo-hue",
    "blurb": "Thick noodles, beef and pork in a spicy lemongrass shrimp-paste broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "12400e1070fe6bda81117a96bbb3025b5c4cf5b15572129cb8ce20236a9b3f8b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -418,7 +437,7 @@
    "popularity": 0.2,
    "availability": 2,
    "ingredients": [
-    "pork_bone_broth",
+    "vietnamese_pork_stock",
     "rice_vermicelli",
     "crab",
     "ground_pork",
@@ -439,9 +458,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [],
+   "claims": [
+    "sesame_free"
+   ],
    "search": {
     "term": "bun rieu",
     "alt": [
@@ -453,10 +475,10 @@
    "imageKey": "dish/bun-rieu",
    "blurb": "Vermicelli in a tomato crab broth with crab-egg patties and fried tofu",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "529597f8a5e4d9de6ea5c01656914344dd7fe6fd3609b9bbdc21f449419177d7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -526,7 +548,12 @@
     "sesame_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -541,15 +568,12 @@
    "imageKey": "dish/banh-mi-thit",
    "blurb": "Grilled pork, pate and pickles in a crisp baguette with herbs and chili",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "31446f0822aff0c5f914103bfcd21f2fd550ae6cae012919ead5afc041228091",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "tofu-banh-mi",
@@ -609,15 +633,37 @@
     "fish_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [],
+   "crossContact": [
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [
+    {
+     "remove": [
+      "fish_sauce",
+      "butter",
+      "mayonnaise"
+     ],
+     "ask": "kitchen_version",
+     "note": "US banh mi shops sell a vegetarian tofu banh mi, vegan with vegan mayo.",
+     "sources": [
+      "Pho Skyline, Philadelphia, PA: https://phoskyline.com/menu: 'H6. Banh Mi Dau Hu - Vegetarian Tofu Banh Mi | Optional : Vegan'",
+      "Lucy's Vietnamese, Ridgewood, Queens, NY: https://ridgewood.lucysvietnamese.com/product/lemongrass-tofu-banh-mi/83: 'Vegan option available with vegan mayo'"
+     ]
+    }
+   ],
    "absentChecked": [
     "nuoc_cham",
     "shrimp_paste",
     "pate"
    ],
    "claims": [
-    "shellfish_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -633,10 +679,10 @@
    "imageKey": "dish/tofu-banh-mi",
    "blurb": "Lemongrass tofu, mayo and pickles in a crisp baguette",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e1256f6c9f7dc7e51a7e6534fe5f56d043270114edd1ac2ec594111e274528ed",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -706,16 +752,21 @@
    ],
    "sometimes": [
     "oyster_sauce",
-    "sesame_oil"
+    "sesame_oil",
+    "egg_roll_wrapper",
+    "condensed_milk"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "egg_free"
-   ],
+   "claims": [],
    "search": {
     "term": "bun thit nuong",
     "alt": [
@@ -727,15 +778,12 @@
    "imageKey": "dish/bun-thit-nuong",
    "blurb": "Cold vermicelli with grilled lemongrass pork, herbs, peanuts and nuoc cham",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "293d201251d0f4736ea736621327e1cd48b627bcc99c359ee59c73118995f4e8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "com-tam",
@@ -798,7 +846,13 @@
     "condensed_milk"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -813,15 +867,12 @@
    "imageKey": "dish/com-tam",
    "blurb": "Broken rice with a grilled lemongrass pork chop, fried egg and pickles",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4b6787a3df70373dd05f39acd8db603b3e5eb3daedf24585ace32c9067e2c8cf",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "lemongrass-chicken",
@@ -880,12 +931,19 @@
     "oyster_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -900,10 +958,10 @@
    "imageKey": "dish/lemongrass-chicken",
    "blurb": "Sauteed lemongrass chicken with onion and chili on steamed rice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e7d6439e19c7d44b3320d2101fe52adfe48553cb839caf4fbbf66fa8ceecde16",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -959,15 +1017,24 @@
     "oyster_sauce"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer",
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [
     "nuoc_cham",
     "shrimp_paste"
    ],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -982,10 +1049,10 @@
    "imageKey": "dish/lemongrass-tofu",
    "blurb": "Fried tofu stir-fried with lemongrass, chili and onion",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "923620b93905d5b4d9da8bf3f7962c1f8fb80e814a5a7ccdf265ad1592696ecc",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1041,12 +1108,15 @@
     "lime",
     "salt"
    ],
+   "sometimes": [
+    "egg"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -1061,10 +1131,10 @@
    "imageKey": "dish/shaking-beef",
    "blurb": "Seared cubes of beef in garlic butter sauce on lettuce with lime-pepper dip",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9d97037e16232fc49b17b997d161e9053430a52f63696789c6c75fdd90d208f6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1120,6 +1190,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1139,10 +1210,10 @@
    "imageKey": "dish/ca-kho-to",
    "blurb": "Catfish braised in a dark caramel fish sauce with pepper and chili",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "be1cff2a779ed6b4ba2cb7f872f707990c99ff46b65c38a808e7441392f389a3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1202,10 +1273,11 @@
     "cilantro",
     "nuoc_cham"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "pancake_batter",
@@ -1230,18 +1302,21 @@
    "imageKey": "dish/banh-xeo",
    "blurb": "Crisp turmeric rice crepe with shrimp, pork and sprouts, wrapped in lettuce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "692fff6e90c6c271dff62287a1014596ed945d396b5e3dac065406f3f8b16dfd",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
-    "egg"
+    "egg",
+    "beer"
    ],
-   "crossContactChecked": [
-    "griddle"
-   ]
+   "crossContactChecked": {
+    "griddle": [
+     "egg"
+    ]
+   }
   },
   {
    "id": "goi-cuon",
@@ -1299,6 +1374,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1317,10 +1393,10 @@
    "imageKey": "dish/goi-cuon",
    "blurb": "Rice paper rolls of shrimp, pork, vermicelli and herbs with peanut sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "627518847fe1ccb6c61181b785c60e8950bc16e270f1943020652f13f017b389",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1380,14 +1456,15 @@
     "nuoc_cham"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "crossContactChecked": [
-    "fryer"
+   "crossContact": [
+    "dairy",
+    "poultry",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "sesame_free"
    ],
    "search": {
@@ -1401,10 +1478,10 @@
    "imageKey": "dish/cha-gio",
    "blurb": "Crisp rolls of pork, shrimp and glass noodles with lettuce, mint and nuoc cham",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "90429f7518d5b85d83d3b00bef7eae68f97844c549b555c3bb4b248219837cf5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1464,12 +1541,16 @@
     "shellfish",
     "meat",
     "pork",
-    "egg"
+    "egg",
+    "dairy",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "sesame_free",
     "halal"
    ],
@@ -1484,10 +1565,10 @@
    "imageKey": "dish/fish-sauce-wings",
    "blurb": "Fried wings glazed in sweet garlic fish sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1b0392575caceb7211a2079ff1addda521bc9a48131f5eb4f68b039f2edf4923",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1507,6 +1588,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 0.6,
     "brunch": 0.5,
@@ -1542,6 +1624,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1553,7 +1636,8 @@
     "shellfish_free",
     "sesame_free",
     "halal",
-    "kosher"
+    "kosher",
+    "nut_free"
    ],
    "search": {
     "term": "vietnamese iced coffee",
@@ -1566,10 +1650,10 @@
    "imageKey": "dish/vietnamese-iced-coffee",
    "blurb": "Strong drip coffee sweetened with condensed milk over ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "05c311ffa72f18229762c5bdc22bdc1d20a54662d7ebf53464bd4e5983b0440e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1626,6 +1710,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -1653,10 +1738,10 @@
    "imageKey": "dish/che-ba-mau",
    "blurb": "Sweet red beans, mung bean and pandan jelly in coconut milk over shaved ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7c428dec03f51c0df97df935cd273ba1edee48ff6f1161492333c62238264620",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1706,11 +1791,14 @@
     "egg",
     "condensed_milk",
     "milk",
-    "sugar",
+    "sugar"
+   ],
+   "sometimes": [
     "vanilla_extract"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1733,10 +1821,93 @@
    "imageKey": "dish/banh-flan",
    "blurb": "Silky egg and milk custard under a layer of dark caramel",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3cc1e3e700132cf753ce65c046d37c5ca6929cee5d4dd9b53611788fae54d599",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "che-chuoi",
+   "name": "Chè chuối",
+   "aliases": [
+    "che chuoi",
+    "vietnamese banana tapioca dessert"
+   ],
+   "cuisines": [
+    "vietnamese"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 0.8,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 1,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "creamy",
+    "chewy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.1,
+   "availability": 2,
+   "ingredients": [
+    "banana",
+    "tapioca_pearl",
+    "coconut_milk",
+    "sugar",
+    "salt",
+    "peanut",
+    "sesame_seed"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "che chuoi",
+    "alt": [
+     "che",
+     "vietnamese dessert"
+    ],
+    "fallback": "vietnamese dessert"
+   },
+   "imageKey": "dish/che-chuoi",
+   "blurb": "Warm banana and tapioca pearls in coconut milk with peanuts",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5179fc76bfab082fce420383fd9bdf292b79b86b3a6d246e16c6e92b413e5cd0",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

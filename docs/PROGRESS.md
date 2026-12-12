@@ -6,11 +6,11 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 |---|---|---|---|
 | 0 | Repo + the owner's batch | In progress | Repo created 2026-12-10. the owner's batch not done (see below). |
 | 1 | Scaffold | Merged, upload pending | PR #1 merged 2026-12-10 (CI green: linux, hygiene, macos). Runner and Xcode are set in `.github/macos.env`. Blank TestFlight upload waits on the owner's batch; the first run needs `create_profile=true` once. |
-| 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc, glyph spec in progress on `design-directions`. |
-| 3 | Engine + catalogue | In progress | Catalogue: 419 draft dishes on `catalogue-foundations`, allergen review done, checker follow-up (equipment rules, name lints) in progress; no dish is approved yet. Engine: stages 0–9 on `engine`; its simulator and gates are under a senior eval review before the PR. A research track for the next engine runs under `research/engine-next/` on `engine-next-*` branches and ships nothing in this version. |
-| 4 | Edge functions | In progress | Written on `edge-functions`; blind-review fixes in progress. Deploy needs Supabase login + Yelp key. |
-| 5 | Data layer | Not started | |
-| 6 | Design module + tour | Not started | Needs Checkpoint 1 |
+| 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc and glyph spec feed Phase 6. |
+| 3 | Engine + catalogue | In progress | Catalogue merged (PR #9, 1d3103d): 470 dishes, all approved; lint, coverage and the obvious-facts checks pass in CI; open questions are a plain list in `Packages/WSIEKit/Catalogue/reviews/backlog.md`. Diet rules: truth table on PR #4 (`diet-truth-table`), to be rebased on the merged catalogue. Engine (`engine`): port to the merged record shape pushed (26a798e); 50 of 50 safety mutants caught; the bundle safety gates run in CI; left: merge of the final catalogue, custom free-text entry lookup read from data, simplify, blind review, PR. Merge order: PR #4, engine, PR #5. The next-engine research track is stopped (2026-12-10); its state is in `research/engine-next/STATUS.md` on `engine-next-harness` and it ships nothing. |
+| 4 | Edge functions | Merged (PR #7, 6c31d5b), not deployed | Two blind reviews, three simplify passes; 192 tests, 61 mutations caught. Nothing has run on a real project: the "Not proven" list in `supabase/README.md` (client IP header, gateway key on `apikey`, rate SQL on real Postgres, bundling, real device attestation) closes with the owner's setup steps there. Client follow-up merged (PR #8, e043367): key on `apikey` only, `qualifiers` list, full `Retry-After`, and `supabase/contract.json` checked by both test suites. |
+| 5 | Data layer | Draft PR #5 | Stacked on `engine`; retarget after the engine merges. |
+| 6 | Design module + tour | Draft PR #3 | Review fixes pushed (465c32f): tested audit ledger, baseline ratchet of 37 known findings, allowlists, colour pairs across views. Left: two clean full tour runs, PR body, blind re-review, merge. |
 | 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type follows PR #5. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
 | 8 | App shell | Not started | |
 | 9 | Features | Not started | |
@@ -68,7 +68,19 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   gets the first one today and the rest come back in
   `unappliedQualifiers`. Contract change requested: `wsie_nearby` should
   take `qualifiers: [String]` (edge-function owner); the client switch is
-  `YelpEdgeProvider.qualifierEncoding`, one line.
+  `YelpEdgeProvider.qualifierEncoding`, one line (removed 2026-12-11: the
+  function takes `qualifiers`).
+- 2026-12-11: services follow the merged edge contract (branch
+  `services-edge-contract`). The anon key goes on `apikey` only. Yelp
+  gets every diet word it takes as `qualifiers`; the one-word path is
+  gone, on the server too. Telemetry obeys a 429's full `Retry-After`, up
+  to the end of the server's UTC day plus 5 minutes, as a span from the
+  429. The search path still reads no `Retry-After`. Only a 401
+  `attest_failed` touches the attest key; a gateway 401 reads as "no key
+  in this build". No build with search goes to testers before the smoke
+  run's gateway check passes (supabase/README.md, setup step 5).
+  `supabase/contract.json` holds the shared contract; a deno test and a
+  Swift test hold each side to it (see `docs/compile-risk.md`).
 - 2026-12-10: telemetry queue storage. Owner: Phase 8 (app shell).
   Services defines `TelemetryQueueStoring` with an in-memory default; the
   composition root supplies an adapter over WSIEData storage (WSIEData sits
@@ -80,3 +92,60 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   Services keeps an identical copy in `Places/PlaceRef.swift` until the
   data layer's `PlaceRef {source: PlaceSource, id}` lands; then that file
   is deleted and WSIEServices depends on WSIEData.
+- 2026-12-10: the vocabulary now has 20 classes (the 18 above plus
+  later additions; `enums.json` is the source).
+- 2026-12-10: allergen round a1 rulings. Evidence standard is the typical
+  US restaurant version. Every dish states its `equipment`; ingredients
+  may carry it. The fryer shares soy. Flour tortillas carry a lard
+  warning; a kitchen-made dough or frying fat gets one only where a US
+  source shows the practice. Wine and beer carry an animal-product
+  warning (fining). Halal and kosher certification is outside the
+  catalogue (`certification_outside_catalogue`).
+- 2026-12-10: coverage floors count food only (course is not `drink`).
+  A cell that cannot reach 12 gets a lower floor in data with an owner
+  and a removal condition. The pick and the instant pick are always
+  food; a drink may appear only as one alternative after "Just a bite".
+- 2026-12-10: text folding for typed diet entries uses the engine's own
+  Unicode 16.0 tables, not platform ones.
+- 2026-12-10: tour audit policy. Contrast is gated by token math over
+  declared pairs; the XCUITest contrast audit is report-only (owner and
+  removal condition in `DesignDoc.md`). Other audit types fail the run.
+- 2026-12-11: ask-without. Vegan and vegetarian also show a dish that
+  passes when one marked `adaptable` entry is left out: `leave_off` (one
+  plated item) or `kitchen_version` (two named ordinary US places show the
+  version). The card names the ask; the dish is never called vegan. Allergy
+  presets, halal and kosher stay strict. The old opt-in is gone. Owner
+  reviews this at Checkpoint 2.
+- 2026-12-11: coverage floor is 12 food dishes per slot (mains and sides;
+  afternoon counts sides and desserts; drinks never), for vegetarian, vegan
+  and gluten-free. Cells below it carry an exception in data that fails
+  when the count drops, rises or reaches the floor. Short today: vegan
+  brunch and late, gluten-free breakfast, brunch and late (3).
+- 2026-12-11: shared equipment adds cross-contact by rule, with shares by
+  cuisine; each share names a US source or says none was found.
+- 2026-12-11: hidden-ingredient rules are answered only by an ingredient
+  named on the dish, never by another record's may-contain, so a typed
+  ingredient entry still excludes the dish.
+- 2026-12-11: tour audit. Clipped-text predictions on text with no line
+  limit are under a last diagnostic run; ruling in the design module's
+  audit policy.
+- 2026-12-11: certification. The catalogue never states or denies halal
+  or kosher certification; both presets exclude by ingredient class and
+  carry a standing notice. Owner reviews at Checkpoint 2.
+- 2026-12-11: side evidence. A side enters a dish's `sometimes` only with
+  a named US menu or restaurant page that shows it served with the dish.
+- 2026-12-11: drinks carry `alcoholic`, set from ingredients marked
+  `beverageAlcohol`; cuisine may-contain defaults do not apply to drinks.
+- 2026-12-11: rate limits charge all or nothing in one SQL call
+  (`wsie_consume_rates`); a refused request spends no limit. Per-IP and
+  per-install Yelp shares derive from `WSIE_YELP_DAILY_CAP` in one place.
+- 2026-12-11: gateway key goes on the `apikey` header only, never as a
+  bearer token; `verify_jwt` stays on. The smoke run checks it first.
+- 2026-12-11 (owner): the catalogue promises a dish's obvious ingredients
+  and nothing about kitchen practice (frying fat, stock in rice, brand of
+  base, sides). Kitchen practice does not block a diet claim; the user
+  confirms with the restaurant. Ambiguous ingredients get a judgment call,
+  no source research. Approval rests on lint plus one blind model review of
+  obvious facts, not a human check.
+- 2026-12-11: Nearby shows up to 3 places and 3 pins in v1; the 20-row
+  gallery page is a stress page for the row component.

@@ -47,21 +47,21 @@
     "salt",
     "black_pepper"
    ],
+   "sometimes": [
+    "egg",
+    "chili_crisp"
+   ],
    "mayContain": [
-    "dairy",
-    "sesame",
-    "animal_product"
+    "dairy"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -75,10 +75,10 @@
    "imageKey": "dish/avocado-toast",
    "blurb": "Mashed avocado on toasted sourdough with lemon and chili flakes",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "b40e344e6c4d55dceffa2213dcdc46743814121d8668f0b7b5825f5e3636750a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -132,7 +132,15 @@
     "gluten"
    ],
    "crossContact": [
-    "egg"
+    "egg",
+    "peanut",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "griddle"
    ],
    "adaptable": [],
    "absentChecked": [
@@ -145,7 +153,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -159,14 +166,15 @@
    "imageKey": "dish/tofu-scramble",
    "blurb": "Crumbled tofu cooked with peppers, spinach and mushrooms",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3632ab272af5df4486f9078baf3c904a3bd3f3941c079f410afcf9a995258e18",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
-    "butter"
+    "butter",
+    "cashew"
    ]
   },
   {
@@ -218,8 +226,14 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "peanut",
+    "meat",
+    "pork",
+    "beef",
+    "poultry"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -240,17 +254,14 @@
    "imageKey": "dish/buttermilk-pancakes",
    "blurb": "Stack of fluffy griddle pancakes with butter and maple syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e11105da8172c00da7fa19a601898456833731c869ca2b60a2637be1a3954639",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
     "cooking_spray"
-   ],
-   "crossContactChecked": [
-    "griddle"
    ]
   },
   {
@@ -299,16 +310,27 @@
     "vanilla_extract",
     "sugar"
    ],
+   "sometimes": [
+    "pecan",
+    "challah"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -321,15 +343,12 @@
    "imageKey": "dish/french-toast",
    "blurb": "Egg-soaked thick bread griddled and served with butter and syrup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "88b451ff7a8ca3196f1e90fe2009d88c4c7bdb9489f880e59d6dd81bfefa0209",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "griddle"
-   ]
+   }
   },
   {
    "id": "eggs-benedict",
@@ -380,6 +399,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -398,10 +418,10 @@
    "imageKey": "dish/eggs-benedict",
    "blurb": "Poached eggs and ham on an English muffin under hollandaise",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "69abc71f581fed3f704e8a3ec84e17bbff3653fcd9939ebed6a4b3e87ca40168",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -456,14 +476,13 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "fish"
+    "fish",
+    "beef"
    ],
-   "adaptable": [
-    {
-     "remove": "bacon",
-     "note": "Most places will leave out the bacon."
-    }
+   "equipment": [
+    "plancha"
    ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "sesame_free",
@@ -479,15 +498,119 @@
    "imageKey": "dish/breakfast-burrito",
    "blurb": "Eggs, bacon, potato and cheese rolled in a flour tortilla",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2b3c5a6dba20adcf0a059500dd42eac2053891ed1ee9aca5069e3847b87fa60b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
     "cooking_spray"
    ]
+  },
+  {
+   "id": "veggie-breakfast-burrito",
+   "name": "Egg and veggie breakfast burrito",
+   "aliases": [
+    "veggie breakfast burrito",
+    "vegetarian breakfast burrito"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.4,
+    "late": 0.2
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "fluffy"
+   ],
+   "proteins": [
+    "egg",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "flour_tortilla",
+    "egg",
+    "potato",
+    "cheddar",
+    "bell_pepper",
+    "onion",
+    "salsa",
+    "vegetable_oil"
+   ],
+   "sometimes": [
+    "cooking_spray",
+    "sour_cream",
+    "avocado",
+    "refried_beans",
+    "mexican_rice"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "plancha"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "veggie egg breakfast burrito",
+    "alt": [
+     "veggie breakfast burrito",
+     "vegetarian breakfast burrito"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/veggie-breakfast-burrito",
+   "blurb": "Scrambled eggs, potatoes, peppers, onions and cheddar rolled in a flour tortilla",
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "refried_beans",
+      "mexican_rice"
+     ],
+     "source": "Habanero Burrito, Portland, OR: https://places.singleplatform.com/habanero-burrito/menu: Veggie Breakfast Burrito, flour tortilla with refried beans, rice, egg, potatoes, sour cream, cheese, pico de gallo, and avocado"
+    }
+   ],
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fbfe21a06218280992373f7d25c52ecd0b0e9f5d13c75562a3aa7a2e5e8b1b8d",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
   },
   {
    "id": "bacon-egg-and-cheese",
@@ -535,18 +658,17 @@
     "butter"
    ],
    "mayContain": [],
-   "crossContact": [],
-   "adaptable": [
-    {
-     "remove": "bacon",
-     "note": "Most places will leave out the bacon."
-    }
+   "crossContact": [
+    "tree_nut",
+    "fish"
    ],
+   "equipment": [
+    "bagel_counter"
+   ],
+   "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free",
-    "nut_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "bacon egg and cheese",
@@ -559,10 +681,10 @@
    "imageKey": "dish/bacon-egg-and-cheese",
    "blurb": "Fried egg, bacon and melted American cheese on a bagel",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "37e90e5e65fbf12756a20a3eb306b4d7bf570ea7fe2fd4424a8fb29a92cb976d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -619,7 +741,16 @@
    "mayContain": [
     "gluten"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "meat",
+    "pork",
+    "beef",
+    "poultry"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -627,7 +758,6 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -642,17 +772,14 @@
    "imageKey": "dish/spinach-cheese-omelette",
    "blurb": "Folded three-egg omelette with spinach and melted cheddar",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9edecca38416b9be8956e3ecd58cc6ac84dbd966288244166138ea20811c0e54",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
     "cooking_spray"
-   ],
-   "crossContactChecked": [
-    "griddle"
    ]
   },
   {
@@ -702,24 +829,34 @@
     "black_pepper"
    ],
    "sometimes": [
-    "bacon_fat"
+    "cooking_spray"
    ],
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "egg"
+    "egg",
+    "peanut",
+    "beef",
+    "poultry",
+    "meat",
+    "pork"
+   ],
+   "equipment": [
+    "griddle"
    ],
    "adaptable": [],
    "absentChecked": [
     "beef_tallow",
-    "beef_flavoring"
+    "beef_flavoring",
+    "bacon_fat"
    ],
    "claims": [
-    "soy_free",
+    "vegetarian",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "home fries",
@@ -731,10 +868,10 @@
    "imageKey": "dish/home-fries",
    "blurb": "Diced potatoes pan-fried with onion and peppers until browned",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2d9a8774c560592e6785af91e9ca7732e553147dc2fbc786a7f5d1842d064251",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -781,21 +918,35 @@
     "salt"
    ],
    "sometimes": [
-    "beef_flavoring",
-    "bacon_fat",
     "cooking_spray"
    ],
    "mayContain": [],
    "crossContact": [
-    "egg"
+    "egg",
+    "peanut",
+    "poultry",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "griddle"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "beef_flavoring",
+    "bacon_fat",
+    "beef_tallow",
+    "lard"
+   ],
    "claims": [
+    "vegetarian",
+    "gluten_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "hash browns",
@@ -808,10 +959,10 @@
    "imageKey": "dish/hash-browns",
    "blurb": "Shredded potato griddled until crisp outside and soft inside",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "dd062d5532a7e5093857a1b9bb6ce2258a613e2c8123006c7787a7d5300e8c0c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -856,16 +1007,20 @@
     "cream_cheese"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "egg",
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "bagel_counter"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "egg_free",
     "soy_free",
-    "fish_free",
     "shellfish_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -880,10 +1035,10 @@
    "imageKey": "dish/bagel-cream-cheese",
    "blurb": "Toasted chewy bagel spread with cream cheese",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1af821539966b6f8fc03237ca6649efcc592401af9d1f3694def50e6132ca6c6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -935,14 +1090,17 @@
     "blueberry",
     "granola",
     "honey",
-    "coconut",
+    "coconut"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [
+    "blender"
+   ],
+   "adaptable": [],
+   "sometimes": [
     "peanut_butter"
    ],
-   "mayContain": [
-    "soy"
-   ],
-   "crossContact": [],
-   "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -963,15 +1121,19 @@
    "imageKey": "dish/acai-bowl",
    "blurb": "Blended açaí topped with granola, banana, berries and honey",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8236e7ce83cf34c83f124bef884fc3b57737365f57ab5038a979aa4016cc9bdf",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
-   "crossContactChecked": [
-    "blender"
-   ]
+   "crossContactChecked": {
+    "blender": [
+     "gluten",
+     "peanut",
+     "soy"
+    ]
+   }
   },
   {
    "id": "oatmeal",
@@ -1020,10 +1182,14 @@
     "cinnamon",
     "salt"
    ],
+   "sometimes": [
+    "peanut_butter"
+   ],
    "mayContain": [
     "tree_nut"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1047,10 +1213,10 @@
    "imageKey": "dish/oatmeal",
    "blurb": "Hot rolled oats cooked with milk and topped with banana and berries",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2f0eaac77b65a989f0218df37ceaeb56be750c18a5f27dda935238b8447efe0e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1101,12 +1267,13 @@
     "salt"
    ],
    "mayContain": [
-    "dairy",
     "tree_nut",
-    "sesame",
-    "animal_product"
+    "sesame"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1128,14 +1295,15 @@
    "imageKey": "dish/quinoa-grain-bowl",
    "blurb": "Quinoa with roasted sweet potato, chickpeas, kale and avocado",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "717da2f2ef4f4797054658aaf5310dfb787e80288a5df27121906bd2e80881d7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
-    "tamari"
+    "tamari",
+    "feta"
    ]
   },
   {
@@ -1188,14 +1356,17 @@
     "ketchup",
     "yellow_mustard",
     "burger_sauce",
-    "worcestershire",
     "butter",
     "vegetable_oil",
     "salt",
     "black_pepper"
    ],
+   "sometimes": [
+    "worcestershire"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1215,10 +1386,10 @@
    "imageKey": "dish/cheeseburger",
    "blurb": "Griddled beef patty with melted cheese, pickles and lettuce on a bun",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2e03a1b16d5c7327ae0d76ef05319b546a61d5b00b27f175759dcac2f920298f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1272,7 +1443,16 @@
    "mayContain": [
     "tree_nut"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "meat",
+    "pork",
+    "beef",
+    "poultry"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "worcestershire",
@@ -1296,10 +1476,10 @@
    "imageKey": "dish/veggie-burger",
    "blurb": "Veggie patty with lettuce, tomato and mayo on a bun",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e7144f2e4db4927ca062b53ad4c00a4c1f6484d8d3494584a85fdb9193c454f3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1354,17 +1534,20 @@
     "blue_cheese_dressing",
     "ranch_dressing"
    ],
-   "mayContain": [
-    "gluten"
-   ],
+   "mayContain": [],
    "crossContact": [
-    "fish",
-    "shellfish"
+    "shellfish",
+    "sesame",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
     "halal"
    ],
    "search": {
@@ -1378,14 +1561,15 @@
    "imageKey": "dish/buffalo-wings",
    "blurb": "Fried chicken wings tossed in hot sauce with celery and dip",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c26cfadbc54131f5888307a3f62105e0932ae0e217750e6e49e26e0eb146036c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
-    "peanut_oil"
+    "peanut_oil",
+    "worcestershire"
    ]
   },
   {
@@ -1436,7 +1620,6 @@
     "tomato",
     "onion",
     "cream",
-    "chicken_stock",
     "roux",
     "basil",
     "salt",
@@ -1444,14 +1627,19 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock"
+   ],
    "claims": [
+    "vegetarian",
     "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "grilled cheese",
@@ -1464,10 +1652,10 @@
    "imageKey": "dish/grilled-cheese-tomato-soup",
    "blurb": "Griddled cheese sandwich with a bowl of creamy tomato soup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e5cc4586f985d7f84cd2335c5ccbcadb541c038001d018b6040f118069920e61",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1521,11 +1709,18 @@
     "black_pepper"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -1540,10 +1735,10 @@
    "imageKey": "dish/chicken-caesar-salad",
    "blurb": "Grilled chicken on romaine with Caesar dressing, parmesan and croutons",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e484753e2a63b41ed1266d9b174ec635da9a149ec7fa3391c7a6e202659553c4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1606,12 +1801,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
-    "fish_free",
     "sesame_free",
     "nut_free"
    ],
@@ -1626,14 +1820,15 @@
    "imageKey": "dish/clam-chowder",
    "blurb": "Creamy soup of clams, potato and bacon served with oyster crackers",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7022a5a7b57339a3fba880f9b68cb03775213ba1850ecd5727310c7a70476b20",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
-    "sherry"
+    "sherry",
+    "chowder_base"
    ]
   },
   {
@@ -1690,12 +1885,20 @@
    "mayContain": [
     "sesame"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "fish",
+    "meat",
+    "pork",
+    "beef",
+    "poultry"
+   ],
+   "equipment": [
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "nut_free",
     "halal"
    ],
    "search": {
@@ -1709,10 +1912,10 @@
    "imageKey": "dish/lobster-roll",
    "blurb": "Chilled lobster meat with mayo in a buttered split-top bun",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5514b949018f03a2cbb3a847d9d72ebd211dd40b1d318c44ee1e54f7f8ea967f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1763,13 +1966,17 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal"
@@ -1785,14 +1992,15 @@
    "imageKey": "dish/ribeye-steak",
    "blurb": "Grilled bone-in or boneless ribeye finished with garlic butter",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "baba10b5118f693ff79924144c11b8ae3e77fcab6777d21b727eea21c6cbdcb5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
-    "worcestershire"
+    "worcestershire",
+    "soy_sauce"
    ]
   },
   {
@@ -1846,6 +2054,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "worcestershire"
@@ -1867,10 +2076,10 @@
    "imageKey": "dish/philly-cheesesteak",
    "blurb": "Thin-sliced griddled beef and onions with melted cheese on a long roll",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "013203c5454362356becaaebd2c8935bc11ff5eba7aa7baa03f4b2c32f02d373",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -1921,21 +2130,33 @@
     "salt"
    ],
    "sometimes": [
-    "beef_flavoring",
     "peanut_oil"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "soy",
+    "poultry",
+    "pork",
+    "dairy",
+    "meat",
+    "beef",
+    "animal_product"
    ],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "beef_tallow",
+    "beef_flavoring"
+   ],
    "claims": [
-    "soy_free",
+    "vegetarian",
+    "vegan",
     "sesame_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "french fries",
@@ -1948,10 +2169,10 @@
    "imageKey": "dish/french-fries",
    "blurb": "Deep-fried potato strips, crisp outside and soft inside",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3fb7ab35eb48b6bda27bcfbd590cb5e8b7f31209b918b76c239c954d6d7525c3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1966,6 +2187,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "afternoon": 0.9,
     "dinner": 0.5,
@@ -2005,7 +2227,12 @@
    "crossContact": [
     "gluten",
     "peanut",
-    "tree_nut"
+    "tree_nut",
+    "sesame"
+   ],
+   "equipment": [
+    "blender",
+    "scoop_well"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -2013,7 +2240,6 @@
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -2028,10 +2254,10 @@
    "imageKey": "dish/chocolate-milkshake",
    "blurb": "Ice cream blended with milk and chocolate, topped with whipped cream",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "91901d4ff69b1b7db07d2689a2ae73a93d2e8ccecafe30f5a64cf74a098b55c4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2046,6 +2272,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.7,
     "afternoon": 1,
@@ -2079,6 +2306,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2106,10 +2334,10 @@
    "imageKey": "dish/lemonade",
    "blurb": "Squeezed lemon juice, sugar syrup and ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e010c4b09b915a9b6dbefa5bd75a27b2fe888af756518a47b31edf78744ab7d2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2124,6 +2352,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 1,
     "brunch": 0.7,
@@ -2157,6 +2386,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2184,10 +2414,10 @@
    "imageKey": "dish/cold-brew",
    "blurb": "Coffee steeped in cold water for hours and served over ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7e964156bdb1f4ce1dfcaaa673bbe39d1cdb10c1f7afe4aad23e214ff3d8f4b4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2202,6 +2432,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "brunch": 1,
     "breakfast": 0.4,
@@ -2232,6 +2463,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2258,10 +2490,10 @@
    "imageKey": "dish/mimosa",
    "blurb": "Sparkling wine and orange juice in a flute",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "466895d558626122bd6524b74e24dedfa4b1d69de2f82d92091508d6978ae684",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2319,14 +2551,20 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "peanut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
+    "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free"
+    "kosher"
    ],
    "search": {
     "term": "apple pie",
@@ -2339,10 +2577,10 @@
    "imageKey": "dish/apple-pie",
    "blurb": "Spiced baked apples in a flaky double crust",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e432d5a9b693de62a42f61cd1bdc3fd00a9c01227dfb82e1b38a665f44317536",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2395,15 +2633,20 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -2417,10 +2660,10 @@
    "imageKey": "dish/new-york-cheesecake",
    "blurb": "Dense creamy baked cheesecake on a graham cracker crust",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "85f8662490d885c3323dc12cf6d2b6b6dabd0446812aa4f5e0de97e2754310b0",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2470,13 +2713,18 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "halal",
     "kosher"
@@ -2492,10 +2740,10 @@
    "imageKey": "dish/tater-tots",
    "blurb": "Bite-size shredded potato nuggets, fried crisp and salted",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6b0136879715586257d9253275b060bde33946e46b6e5243059ce11bb26ede42",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -2550,7 +2798,6 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "beef_flavoring",
     "peanut_oil"
    ],
    "mayContain": [
@@ -2559,13 +2806,28 @@
    "crossContact": [
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "poultry",
+    "pork",
+    "dairy",
+    "meat",
+    "beef",
+    "animal_product"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "beef_flavoring",
+    "beef_tallow"
+   ],
    "claims": [
+    "vegetarian",
+    "vegan",
     "sesame_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "curly fries",
@@ -2577,10 +2839,10 @@
    "imageKey": "dish/curly-fries",
    "blurb": "Spiral-cut potatoes in a seasoned coating, fried crisp",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "692bca993ad35692854b8ed97d29187253c153104203ba4691cf68e5be7ad30c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -2631,7 +2893,16 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "granola"
+     ],
+     "ask": "leave_off",
+     "note": "Granola goes on top as a topping (Kafe Mera, Chicago); hold the granola, which can hold honey, milk or nuts."
+    }
+   ],
    "absentChecked": [
     "egg",
     "milk",
@@ -2645,7 +2916,6 @@
    "claims": [
     "vegetarian",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "kosher"
@@ -2661,10 +2931,10 @@
    "imageKey": "dish/chia-pudding",
    "blurb": "Chia seeds set overnight in coconut milk, topped with berries and banana",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a2a5a46046fc36a5881f74bdc230d9d06d2ed7e3c0f680ab2aa8480b59f0e2bf",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -2683,6 +2953,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 1,
     "brunch": 0.8,
@@ -2721,15 +2992,18 @@
     "tree_nut"
    ],
    "crossContact": [
-    "peanut"
+    "peanut",
+    "gluten",
+    "soy"
+   ],
+   "equipment": [
+    "blender"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -2747,15 +3021,685 @@
    "imageKey": "dish/green-smoothie",
    "blurb": "Spinach and kale blended with banana, pineapple, mango and ginger",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bfd1969b62d42997ce313c8ec627ace8811d8926015db76ef48e13bc255d958c",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
     "yogurt"
    ]
+  },
+  {
+   "id": "green-juice",
+   "name": "Green juice",
+   "aliases": [
+    "cold-pressed green juice",
+    "kale juice"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "breakfast": 0.7,
+    "brunch": 0.6,
+    "lunch": 0.5,
+    "afternoon": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 0,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.4,
+   "availability": 4,
+   "ingredients": [
+    "kale",
+    "spinach",
+    "cucumber",
+    "celery",
+    "apple",
+    "lemon",
+    "ginger"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "green juice",
+    "alt": [
+     "juice bar",
+     "cold pressed juice"
+    ],
+    "fallback": "juice bar"
+   },
+   "imageKey": "dish/green-juice",
+   "blurb": "Kale, spinach, cucumber, celery, apple, lemon and ginger pressed into juice",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1489a251f4086ca13ba1bdcf4b51569d22f4ff3ec4e0bb7967c4fd295e9751f5",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "fresh-orange-juice",
+   "name": "Fresh orange juice",
+   "aliases": [
+    "fresh squeezed orange juice",
+    "fresh oj"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.3
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "orange_juice"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "fresh orange juice",
+    "alt": [
+     "fresh squeezed juice"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/fresh-orange-juice",
+   "blurb": "Oranges squeezed to order",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "19f96b08ae04f3dbb613d7c293c3d53e7205d527bccb4d3ea1e76da5eae0a3e5",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "fresh-fruit-bowl",
+   "name": "Fresh fruit bowl",
+   "aliases": [
+    "fruit bowl",
+    "seasonal fruit"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "bowl",
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.9,
+    "lunch": 0.3,
+    "afternoon": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 5,
+   "ingredients": [
+    "melon",
+    "grape",
+    "strawberry",
+    "pineapple",
+    "blueberry"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "honey"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "fruit bowl",
+    "alt": [
+     "fruit cup",
+     "fresh fruit"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/fresh-fruit-bowl",
+   "blurb": "Cut melon, grapes, strawberries, pineapple and blueberries",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "60a213eb2c4139df51ab59fe9fe802b7a52e734df5a09e89d4fb7cfad21e01fd",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "peanut-butter-bagel",
+   "name": "Bagel with peanut butter",
+   "aliases": [
+    "peanut butter bagel"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6,
+    "afternoon": 0.3
+   },
+   "attr": {
+    "temp": 2,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "chewy",
+    "creamy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 5,
+   "ingredients": [
+    "bagel",
+    "peanut_butter"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "animal_product",
+    "egg",
+    "fish",
+    "tree_nut"
+   ],
+   "equipment": [
+    "bagel_counter"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "butter",
+    "honey"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "soy_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "bagel",
+    "alt": [
+     "bagel shop",
+     "peanut butter bagel"
+    ],
+    "fallback": "bagels"
+   },
+   "imageKey": "dish/peanut-butter-bagel",
+   "blurb": "A toasted plain bagel spread with peanut butter",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "046a86f2c793ec225edef839d35dbf0ce8c87493c04f1ddee0e634b34ff47a5a",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "half-grapefruit",
+   "name": "Half grapefruit",
+   "aliases": [
+    "grapefruit half",
+    "fresh grapefruit"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "breakfast": 0.8,
+    "brunch": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 4,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "winter": 1.3
+   },
+   "popularity": 0.15,
+   "availability": 3,
+   "ingredients": [
+    "grapefruit"
+   ],
+   "sometimes": [
+    "sugar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "honey",
+    "butter"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grapefruit",
+    "alt": [
+     "half grapefruit"
+    ],
+    "fallback": "diner"
+   },
+   "imageKey": "dish/half-grapefruit",
+   "blurb": "Half a chilled grapefruit, cut into sections",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1db70143886b6900b5387f545b2322d70f8d05d1676b90fe9ae04ab7d52bae1f",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "waffle-fries",
+   "name": "Waffle fries",
+   "aliases": [
+    "waffle potato fries",
+    "lattice fries"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.8,
+    "afternoon": 0.6,
+    "dinner": 0.7,
+    "late": 0.6
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 4,
+   "ingredients": [
+    "potato",
+    "vegetable_oil",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "gluten",
+    "dairy",
+    "egg",
+    "fish",
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef",
+    "animal_product"
+   ],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "beef_tallow",
+    "beef_flavoring",
+    "peanut_oil"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "waffle fries",
+    "alt": [
+     "waffle cut fries"
+    ],
+    "fallback": "fast food"
+   },
+   "imageKey": "dish/waffle-fries",
+   "blurb": "Lattice-cut potatoes fried crisp and salted",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1040981d45ee0154ebbd1b8bcbb8b28249cf99f1ad38dc2e6375e81f99792f08",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "italian-ice",
+   "name": "Italian ice",
+   "aliases": [
+    "water ice",
+    "fruit ice"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "dessert",
+   "format": "bowl",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 0,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "soft"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.5,
+    "winter": 0.5
+   },
+   "popularity": 0.4,
+   "availability": 3,
+   "ingredients": [
+    "fruit_ice"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "italian ice",
+    "alt": [
+     "water ice"
+    ],
+    "fallback": "dessert"
+   },
+   "imageKey": "dish/italian-ice",
+   "blurb": "Smooth shaved fruit ice in flavors like lemon and cherry",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "71cf0ab277cd08958843a00f5164c0bda7f364656ca2105f0498c038b0dd550f",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "egg-and-cheese",
+   "name": "Egg and cheese sandwich",
+   "aliases": [
+    "egg and cheese on a bagel",
+    "egg and cheese bagel"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "handheld",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.6,
+    "late": 0.4
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 3,
+    "fresh": 1,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "chewy"
+   ],
+   "proteins": [
+    "egg",
+    "cheese"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "bagel",
+    "egg",
+    "american_cheese",
+    "butter"
+   ],
+   "sometimes": [
+    "cooking_spray"
+   ],
+   "mayContain": [],
+   "crossContact": [
+    "tree_nut",
+    "fish",
+    "peanut",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "bagel_counter",
+    "griddle"
+   ],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "egg and cheese sandwich",
+    "alt": [
+     "egg and cheese roll",
+     "breakfast sandwich"
+    ],
+    "fallback": "breakfast"
+   },
+   "imageKey": "dish/egg-and-cheese",
+   "blurb": "A fried egg and melted American cheese on a toasted bagel",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a196f9f9ebd3cb7bdcdff1de02aee8b9cf71e83d908f8aa65b11be20f0103315",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
   }
  ]
 }

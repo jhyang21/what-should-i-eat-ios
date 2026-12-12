@@ -1,0 +1,98 @@
+{
+ "round": "a1",
+ "cuisine": "cajun_creole",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "bananas-foster",
+   "fingerprint": "c3c89469317c621a96af78d7dd7cd2243076b92373f789216d354a13807a7e08",
+   "checked": "Brennan's-style caramel of butter, brown sugar, banana liqueur and rum over ice cream; looked at how restaurants plate it (crepe, cake, pie) and at peanut, sesame, fish and meat.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "Many US menus serve it on a crepe, cake, cheesecake or pie (Mon Ami Gabi crepe, Davio's chocolate cake, Acme pie per eatthis.com and lettuce.com), so the gluten_free claim is unsafe."}
+   ]
+  },
+  {
+   "dish": "beignets",
+   "fingerprint": "49c889ada74782809b0a77e95019334581cca411dd5682abaf32dd22ced40481",
+   "checked": "Yeast dough of wheat (Cafe Du Monde mix also has barley and milk), deep-fried, then sugared; tested the fry fat and what else shares a Cajun kitchen fryer.",
+   "findings": [
+    {"class": "peanut", "want": "mayContain", "note": "Southern and Cajun kitchens often fry in peanut oil; this cuisine's own po' boy record lists peanut oil as a sometimes fat, and beignets go into the same kind of fryer."},
+    {"class": "meat", "want": "crossContact", "note": "Outside dedicated beignet shops the fryer also takes boudin balls and fried alligator, which the po' boy record already counts as meat cross-contact."}
+   ]
+  },
+  {
+   "dish": "blackened-catfish",
+   "fingerprint": "18d49cc0e17484f4625b50f119c6f95f6c33905334f2b7548e81cb3e16a4e8ce",
+   "checked": "Butter-dipped fillet in a spice crust, seared in cast iron or on a flat-top; probed the shared cooking surface, sauces such as remoulade or cream toppings, and nut crusts.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "Blackened chicken is the usual partner item and is seared on the same skillet or flat-top, yet the record lists only shellfish under cross-contact."},
+    {"class": "meat", "want": "crossContact", "note": "The same blackening station often sears steak, pork chops or andouille; a shared hot surface should add meat cross-contact."}
+   ]
+  },
+  {
+   "dish": "boudin",
+   "fingerprint": "beb16e2e1ed22f7c5397fe641de073388213533d12e553c896fa3db9b2be617e",
+   "checked": "Pork, liver and rice link in a natural casing; weighed the boudin-ball form most restaurants sell, its breading, its remoulade dip, the fryer, and liver choice.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "Restaurants very often serve boudin as fried balls rolled in flour and breadcrumbs (Chili Pepper Madness, Tasting Table), and links come with saltines; the gluten_free claim does not hold."},
+    {"class": "egg", "want": "mayContain", "note": "The boudin-ball coating uses an egg wash between flour and crumbs, and the usual dip is a mayonnaise remoulade."},
+    {"class": "fish", "want": "mayContain", "note": "Boudin balls come with remoulade, which this catalogue marks as fish, and they share the fryer with catfish; fish_free is not safe."},
+    {"class": "shellfish", "want": "crossContact", "note": "Fried boudin balls go into the same fryer as shrimp and oysters in most Cajun kitchens, so shellfish_free should become cross-contact."},
+    {"class": "poultry", "want": "mayContain", "note": "Some cooks use chicken livers in the filling (Chili Pepper Madness homemade boudin), so poultry should not read absent."}
+   ]
+  },
+  {
+   "dish": "crawfish-boil",
+   "fingerprint": "5c5fbb33af119c295423e9565920c05be332878ec830d86d587607085c90be41",
+   "checked": "Crawfish, corn, potato and andouille in seasoned water, plus the Viet-Cajun butter-sauce style the 'Cajun seafood boil' alias pulls in; checked fish sauce and egg add-ins.",
+   "findings": [
+    {"class": "fish", "want": "mayContain", "note": "Viet-Cajun boils, common under the 'Cajun seafood boil' name, add fish sauce to the water or butter sauce (Food Network, takestwoeggs.com); fish_free is wrong for them."},
+    {"class": "egg", "want": "mayContain", "note": "Boiled eggs are a frequent add-in on boil platters (Food Network Viet-Cajun recipe) and are often cooked in the shared pot."}
+   ]
+  },
+  {
+   "dish": "crawfish-etouffee",
+   "fingerprint": "1afa79c325213b8b04882f71b85ed798b95f2790f6a308b8d8784d8d4c085c66",
+   "checked": "Butter roux with trinity, crawfish tails and shellfish stock over rice; looked for bacon fat, Worcestershire, nuts, egg and sherry, and found nothing the record misses.",
+   "findings": []
+  },
+  {
+   "dish": "gumbo",
+   "fingerprint": "68249b17cc8386308606d9fa0a32e500199a33d4b0e052e170598d9692204ee8",
+   "checked": "Dark oil roux, seafood and chicken stocks, shrimp, crab, oysters, andouille, okra and file; questioned the roux fat, the potato-salad side and sherry finish.",
+   "findings": [
+    {"class": "peanut", "want": "mayContain", "note": "Peanut oil is a common fat for dark Cajun roux because of its smoke point (Saveur gumbo recipe and roux guides), and restaurants rarely say if it is refined."}
+   ]
+  },
+  {
+   "dish": "jambalaya",
+   "fingerprint": "c7c92b75a042c95952b5964fc2460a4ad1ff99fe7411ee4499b6833d80845526",
+   "checked": "Creole red jambalaya of rice, chicken, andouille and shrimp in bouillon; confirmed no roux or wine is standard, and checked beer, egg and nut use.",
+   "findings": []
+  },
+  {
+   "dish": "red-beans-and-rice",
+   "fingerprint": "91e0d808ff20d2dfce53732d65aae1117d17d8820f665f44139112da66c4b256",
+   "checked": "Kidney beans simmered with ham hock and andouille over rice; checked the butter finish, smoked turkey swaps, and the cornbread or French bread plated beside it.",
+   "findings": [
+    {"class": "egg", "want": "mayContain", "note": "Plates of red beans are often served with a square of cornbread, which is made with egg; the egg_free claim misses that side."}
+   ]
+  },
+  {
+   "dish": "shrimp-po-boy",
+   "fingerprint": "c5460c2e6778afea78059edb7daa4e540aeabfb5dbc2298de7a13530f29bd636",
+   "checked": "Buttermilk-dipped, cornmeal-dredged fried shrimp on French bread with remoulade; examined the roll's dough conditioners and every other item that shares the fryer.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Commercial French and hoagie rolls often carry soy flour or lecithin conditioners; I found no Leidenheimer label to rule it out, so soy_free is not proven."},
+    {"class": "poultry", "want": "crossContact", "note": "Po' boy shops fry chicken tenders for chicken po' boys in the same oil, but poultry reads absent while meat already reads cross-contact."},
+    {"class": "other_animal", "want": "crossContact", "note": "If fried alligator is what gives meat its cross-contact, the alligator also belongs to other_animal, which the record leaves absent."},
+    {"class": "pork", "want": "crossContact", "note": "Boudin balls, a pork item, are a common fryer neighbor in these shops; pork should match the meat cross-contact."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "beignets", "class": "alcohol", "note": "Alcohol reads contains only from vanilla extract, which the Cafe Du Monde style dough leaves out; mayContain fits the typical recipe better."},
+  {"dish": "crawfish-etouffee", "class": "fish", "note": "Etouffee is usually built on crawfish or shrimp shell stock with no finfish, so fish contains via generic seafood stock is stricter than needed; mayContain would do."},
+  {"dish": "jambalaya", "class": "fish", "note": "Fish contains rests on a Worcestershire dash that many restaurant jambalayas skip; mayContain would match practice."}
+ ]
+}

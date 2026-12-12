@@ -56,6 +56,7 @@
     "alcohol"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -76,10 +77,10 @@
    "imageKey": "dish/doro-wat",
    "blurb": "Chicken and boiled egg in a spicy berbere stew, served on injera",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "718c91ff08a17b3047403442a07e66e6964efb2464f9322a0a8c963c6e3be979",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -137,7 +138,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "niter_kibbeh"
+     ],
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens cook the lentils in oil for the fasting (vegan) version.",
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#2. Misir Wot' under 'Vegetarian | Vegan'",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Misir' under 'Vegan'"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "vegetarian",
@@ -161,10 +175,10 @@
    "imageKey": "dish/misir-wat",
    "blurb": "Red lentils simmered in berbere and onion, served on injera",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4be7e28466876e4dce730547fc58c1c88c067b5c74547e2dff404811b13924d1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -222,7 +236,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "niter_kibbeh"
+     ],
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens cook shiro in oil for the fasting (vegan) version.",
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#3. Shiro Wot' under 'Vegetarian | Vegan'",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Shekla Shiro' under 'Vegan'"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",
@@ -246,10 +273,10 @@
    "imageKey": "dish/shiro",
    "blurb": "Smooth chickpea-flour stew with berbere and garlic, served on injera",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "64384a17691553c7097d8df31bb7f4b37ea6726e0d0bfa157bb01040528c27b4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -311,7 +338,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "niter_kibbeh"
+     ],
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens sell a vegan combination cooked in oil.",
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#1. Vegetarian/Vegan Combo', dishes #1-6",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Vegan Platter' under 'Combo Plates'"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",
@@ -335,10 +375,10 @@
    "imageKey": "dish/vegetable-combination",
    "blurb": "Lentils, split peas, greens and cabbage stews on a shared injera",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "21f944ef1daab7ac02819eb7158ebf78aac13cdd6ed08f9e2a52e19c460ac10a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -393,6 +433,7 @@
     "alcohol"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -414,10 +455,10 @@
    "imageKey": "dish/beef-tibs",
    "blurb": "Sauteed beef cubes with onion, jalapeno and rosemary in spiced butter, on injera",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d50e4c79d7952490e39afb80bea9538cfce9447e7e0f1149757c56dd95af8b7d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -468,6 +509,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -489,10 +531,10 @@
    "imageKey": "dish/kitfo",
    "blurb": "Minced beef in spiced butter and chili, with fresh cheese and greens",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a70ac0a12358691a7d3a001a2bd4b25408bf9b7651be384365b5a11acd553304",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -545,7 +587,20 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
+   "adaptable": [
+    {
+     "remove": [
+      "niter_kibbeh"
+     ],
+     "ask": "kitchen_version",
+     "note": "US Ethiopian kitchens cook the greens in oil for the fasting (vegan) version.",
+     "sources": [
+      "Habesha Ethiopian Restaurant and Bar, Austin, TX: https://order.spoton.com/so-habesha-restaurant/austin-tx/690a654ff01495789f034419 (ordering page linked from habeshaaustin.com): '#5. Gomen' under 'Vegetarian | Vegan'",
+      "GIHON Ethiopian Kitchen, San Diego, CA: https://gihonethiopiankitchen.com/menu/: 'Gomen' under 'Vegan'"
+     ]
+    }
+   ],
    "absentChecked": [],
    "claims": [
     "egg_free",
@@ -569,10 +624,10 @@
    "imageKey": "dish/gomen",
    "blurb": "Collard greens stewed with garlic, ginger and onion, served with injera",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d7f3cac3a35e39c62df12d033d905ca23f6783f12fd90fd53d443524b617f843",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -587,6 +642,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 0.6,
     "afternoon": 0.9,
@@ -618,6 +674,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -635,18 +692,17 @@
    "search": {
     "term": "ethiopian coffee",
     "alt": [
-     "buna",
-     "coffee ceremony"
+     "buna"
     ],
     "fallback": "ethiopian"
    },
    "imageKey": "dish/ethiopian-coffee",
    "blurb": "Dark roasted coffee, brewed in a clay pot and served in small cups",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "39987a09014f00913496678bc9316a89987cb27c72511d20d3fd8ea0b5f5da79",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [

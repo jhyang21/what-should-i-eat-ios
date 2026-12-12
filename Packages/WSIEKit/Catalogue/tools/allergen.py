@@ -62,9 +62,9 @@ def packet_entry(d):
     return {"dish": d["id"], "fingerprint": dc.fingerprint(d),
             "record": {k: v for k, v in d.items() if k != "review"},
             "ingredients": {i: dc.INGS[i] for i in named},
-            "cuisineMayContain": {c: dc.MAYC.get(c, []) for c in sorted(set(cus))},
+            "cuisineMayContain": dc.cuisine_defaults(d),
             "rules": [f"hidden:{r['id']}" for r in dc.RULES if dc.rule_matches(r["match"], d, names, ings, cus)]
-            + [f"equipment:{q['id']}" for q in dc.EQUIPMENT if dc.equipment_matches(q, names, ings)],
+            + [f"equipment:{q['id']}" for q in dc.equipment_rules(d, names)],
             "statuses": dc.statuses(d, True)}
 
 
@@ -220,7 +220,7 @@ def record(rnd, packet, ret, dishes, ledger, today):
         for f in a["findings"]:
             ledger["findings"].append({
                 "id": f"F-{n:04d}", "dish": a["dish"], "class": f["class"], "source": rid, "status": "open",
-                "note": (f"Wants {f['want']}: " if f["want"] else "") + f["note"], "resolution": None, "commit": None})
+                "note": dc.want_note(f["want"], f["note"]), "resolution": None, "commit": None})
             n += 1
     return moved
 
@@ -308,7 +308,7 @@ def self_test():
         failures.append(f"record: review {rv}, moved {moved}")
     new = ledger["findings"][1:]
     if [f["id"] for f in new] != ["F-0008", "F-0009"] or {f["source"] for f in new} != {"a1-american"} \
-            or not new[0]["note"].startswith("Wants mayContain: "):
+            or dc.want_of(new[0]["note"]) != "mayContain":
         failures.append(f"record findings: {new}")
     ledger = {"version": 1, "reviews": [], "findings": []}
     changed = dict(d, blurb="Something else")

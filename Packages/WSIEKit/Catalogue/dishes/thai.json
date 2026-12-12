@@ -60,7 +60,14 @@
     "lime"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -79,15 +86,12 @@
    "imageKey": "dish/pad-thai",
    "blurb": "Stir-fried rice noodles with egg, tofu, bean sprouts and crushed peanuts",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e5b0b3405fdd2f55accd87022ab9daeafafd1be5550f806b7c980ae4c4bcd5dd",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "pad-see-ew",
@@ -143,7 +147,14 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -162,15 +173,12 @@
    "imageKey": "dish/pad-see-ew",
    "blurb": "Wide rice noodles wok-fried with egg, Chinese broccoli and sweet dark soy",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8da1a27046cd70d29f8c2c4495c68cf980157effbedbc2d43b9a9f8a639099ea",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "drunken-noodles",
@@ -230,7 +238,14 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -249,15 +264,12 @@
    "imageKey": "dish/drunken-noodles",
    "blurb": "Wide rice noodles tossed with chicken, holy basil, peppers and fresh chili",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ac47e070ab61c4858ee0976893a1fc2ae76c3b5191d67051e93c037a3283bcb2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "green-curry",
@@ -313,15 +325,15 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -336,10 +348,10 @@
    "imageKey": "dish/green-curry",
    "blurb": "Chicken, eggplant and bamboo in a spicy green coconut curry with basil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9925f88ace730cce1702cedb04ca7c93108b8ae535ce3608ca5ae30da39dbd72",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -396,15 +408,15 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -419,10 +431,10 @@
    "imageKey": "dish/red-curry",
    "blurb": "Chicken and bamboo in a red chili coconut curry with basil and lime leaf",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9869bb7c5fa3ebd08d64d0e9e4750095312e10c3b4306d2feadfb3144d20714a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -482,15 +494,15 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -505,10 +517,10 @@
    "imageKey": "dish/massaman-curry",
    "blurb": "Slow-cooked beef and potato in a mild, sweet peanut coconut curry",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "13d9ccb10b08ff3ad9f417733243f4f23579ed2c1f126301994689e449f2b11e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -561,15 +573,15 @@
     "vegetable_oil"
    ],
    "sometimes": [
-    "soy_sauce"
+    "soy_sauce",
+    "asian_chicken_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "sesame_free",
     "halal"
    ],
@@ -584,10 +596,10 @@
    "imageKey": "dish/panang-curry",
    "blurb": "Thick, rich and lightly sweet red curry with chicken, peppers and lime leaf",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1cdd8122b70e4301733b3df88562815b5a1cb65dbccd7bf4ac0226e70b2c9dfb",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -652,6 +664,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -668,10 +681,10 @@
    "imageKey": "dish/khao-soi",
    "blurb": "Curry noodle soup with chicken, coconut broth and crisp fried noodles on top",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0dcf89212209e9d3229122d2bc65cdc3118d416dd1fe8cff02382477d016cc1e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -732,6 +745,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -749,10 +763,10 @@
    "imageKey": "dish/tom-yum-soup",
    "blurb": "Hot and sour lemongrass broth with shrimp, mushrooms and lime",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9ea9c1299810afa33107e70484c7da095cd9014aedcfbf8e598a39d7f0927c25",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -813,6 +827,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -830,10 +845,10 @@
    "imageKey": "dish/tom-kha-gai",
    "blurb": "Creamy coconut soup with chicken, galangal, mushrooms and lime",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2a36911146eb17ca243e4f95af97545fd20319d06a934195651ab2504f3e75cb",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -892,7 +907,14 @@
     "lime"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -911,15 +933,12 @@
    "imageKey": "dish/thai-fried-rice",
    "blurb": "Wok-fried jasmine rice with egg, chicken and tomato, with cucumber",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "ef2a53ce813de0e6976ba11d2f09b13ff38a0c570d2e175142487c7bdf4870f9",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "pineapple-fried-rice",
@@ -976,14 +995,23 @@
     "sugar",
     "vegetable_oil"
    ],
+   "sometimes": [
+    "chinese_sausage",
+    "chicken",
+    "pork_floss"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "dairy_free",
-    "sesame_free",
-    "halal"
+    "sesame_free"
    ],
    "search": {
     "term": "pineapple fried rice",
@@ -995,15 +1023,12 @@
    "imageKey": "dish/pineapple-fried-rice",
    "blurb": "Fried rice with pineapple, shrimp, egg, cashews and raisins, lightly curried",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d79b885d66d2697cbfc9caa79b6092b634af37679bb9871e910caa8e3f982ac5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "pad-krapow",
@@ -1062,7 +1087,14 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1081,15 +1113,12 @@
    "imageKey": "dish/pad-krapow",
    "blurb": "Minced chicken stir-fried with holy basil and chili, topped with egg",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a7e15299d9fd717d50cffa7111a76574cb952f0bcbac42fe1f721dfaaf7ac8d1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "wok"
-   ]
+   }
   },
   {
    "id": "larb",
@@ -1141,17 +1170,22 @@
     "sugar",
     "lettuce"
    ],
+   "sometimes": [
+    "asian_chicken_stock"
+   ],
    "mayContain": [],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "sesame_free",
     "halal"
    ],
@@ -1166,10 +1200,10 @@
    "imageKey": "dish/larb",
    "blurb": "Minced chicken tossed with lime, fish sauce, mint and toasted rice, in lettuce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "71a46a090bf2432e533f3197e2b255b1a049d933f668da198d7a26adcda5a3ac",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1224,6 +1258,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1245,10 +1280,10 @@
    "imageKey": "dish/papaya-salad",
    "blurb": "Shredded green papaya pounded with lime, chili, tomato, beans and peanuts",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "08a1bccaacac8fcd88e703bd380de951980b34b305de2cdd6f1becc42b82952a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1308,14 +1343,23 @@
     "chili_pepper",
     "red_curry_paste"
    ],
+   "sometimes": [
+    "condensed_milk",
+    "sesame_oil"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "egg_free",
-    "sesame_free",
     "halal"
    ],
    "search": {
@@ -1329,15 +1373,12 @@
    "imageKey": "dish/chicken-satay",
    "blurb": "Grilled turmeric chicken skewers with peanut sauce and cucumber relish",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "06ba867fddaa6b2962f7b2196e2b878965a8a5852384e6f2303558b9f3d92c42",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "fried-tofu-sweet-chili",
@@ -1388,19 +1429,30 @@
     "cilantro"
    ],
    "mayContain": [
-    "egg"
+    "egg",
+    "animal_product"
    ],
    "crossContact": [
-    "shellfish"
+    "shellfish",
+    "dairy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef",
+    "fish"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce",
     "shrimp_paste",
-    "nam_prik_pao"
+    "nam_prik_pao",
+    "fish_sauce"
    ],
    "claims": [
-    "dairy_free",
+    "vegetarian",
     "sesame_free",
     "halal",
     "kosher"
@@ -1416,15 +1468,12 @@
    "imageKey": "dish/fried-tofu-sweet-chili",
    "blurb": "Crisp fried tofu cubes with sweet chili dip, crushed peanuts and cucumber",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "48bfaa25ff6663488ea684ca76f9937000947697f7485aa59134b000098467a1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "sometimes": [
-    "fish_sauce"
-   ]
+   }
   },
   {
    "id": "crying-tiger",
@@ -1482,7 +1531,13 @@
     "tomato"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1502,15 +1557,12 @@
    "imageKey": "dish/crying-tiger",
    "blurb": "Grilled sliced steak with a hot lime, fish sauce and toasted rice dipping sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "75fb0d4fedb21c8c0c607d7227f2515f8e83590febc87f816680ec0ccf7f08c9",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "crossContactChecked": [
-    "grill"
-   ]
+   }
   },
   {
    "id": "crispy-whole-fish",
@@ -1568,11 +1620,19 @@
    "mayContain": [
     "egg"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
     "sesame_free",
     "halal"
    ],
@@ -1588,17 +1648,14 @@
    "imageKey": "dish/crispy-whole-fish",
    "blurb": "Whole fried fish with crisp skin under a sweet, sour and spicy chili sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "68d074bafed2a671756058f81f489de1429e4b002dfd8e65f6981c82961f4b50",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
     "shrimp_paste"
-   ],
-   "crossContactChecked": [
-    "fryer"
    ]
   },
   {
@@ -1653,6 +1710,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
@@ -1680,10 +1738,10 @@
    "imageKey": "dish/mango-sticky-rice",
    "blurb": "Sweet coconut sticky rice with fresh mango and crisp mung beans",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "11434bf228b1499c6cd331cc31eeca914bf3e82c3b9a239207daed6d86d51a7b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1700,6 +1758,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.6,
     "afternoon": 1,
@@ -1733,8 +1792,12 @@
     "condensed_milk",
     "evaporated_milk"
    ],
+   "sometimes": [
+    "vanilla_extract"
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1745,8 +1808,8 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "halal",
-    "kosher"
+    "kosher",
+    "nut_free"
    ],
    "search": {
     "term": "thai iced tea",
@@ -1759,10 +1822,10 @@
    "imageKey": "dish/thai-iced-tea",
    "blurb": "Strong spiced black tea over ice, sweetened and topped with milk",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c80d711621fe9100f05e68893c9f3ad5e413bdacd6f92db4c4368a7b53bfe02d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

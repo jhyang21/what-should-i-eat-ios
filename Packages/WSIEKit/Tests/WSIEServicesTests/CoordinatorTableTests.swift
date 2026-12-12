@@ -310,17 +310,17 @@ struct CoordinatorEdgeTests {
     }
 
     @Test func everyDietWordTheProviderLeftOutReachesTheScreen() async throws {
-        // halal and kosher both active; the edge takes one today.
+        // halal and pescatarian both active; the edge takes halal only.
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.nearbyFixtureJSON))
         let yelp = YelpEdgeProvider(config: TestValues.config, installID: TestValues.installID, transport: transport)
-        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "kosher"])
+        let search = DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "pescatarian"])
         let state = try await coordinator(providers: [yelp])
             .search(NearbyRequest(search: search, origin: .currentLocation))
         guard case .results(let results) = state else {
             Issue.record("expected results, got \(state)")
             return
         }
-        #expect(results.unappliedQualifiers == ["kosher"])
+        #expect(results.unappliedQualifiers == ["pescatarian"])
     }
 
     @Test func aTransportOfflineFailureEndsTheSearchAsOffline() async throws {

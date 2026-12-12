@@ -6,8 +6,7 @@
    "name": "Paella",
    "aliases": [
     "paella mixta",
-    "seafood paella",
-    "paella valenciana"
+    "seafood paella"
    ],
    "cuisines": [
     "spanish"
@@ -45,7 +44,7 @@
     "shrimp",
     "mussel",
     "chicken",
-    "chorizo",
+    "spanish_chorizo",
     "sofrito",
     "saffron",
     "chicken_stock",
@@ -61,6 +60,7 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -78,10 +78,10 @@
    "imageKey": "dish/paella",
    "blurb": "Saffron rice with shrimp, mussels, chicken and chorizo",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "623d1375ee05e29ad4728a7bb6db953a523a11e3abb9f66be77beee03c7fbbe1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -89,7 +89,6 @@
    "id": "tortilla-espanola",
    "name": "Tortilla española",
    "aliases": [
-    "Spanish omelet",
     "tortilla de patatas",
     "potato omelet"
    ],
@@ -133,11 +132,23 @@
     "olive_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "gluten",
+    "soy",
+    "fish",
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer",
+    "griddle"
+   ],
    "adaptable": [],
    "absentChecked": [
     "butter",
-    "milk",
     "cream",
     "pancake_batter",
     "white_wine",
@@ -145,11 +156,6 @@
    ],
    "claims": [
     "vegetarian",
-    "gluten_free",
-    "dairy_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -158,7 +164,6 @@
    "search": {
     "term": "tortilla espanola",
     "alt": [
-     "spanish omelette",
      "tortilla de patatas"
     ],
     "fallback": "spanish"
@@ -166,14 +171,19 @@
    "imageKey": "dish/tortilla-espanola",
    "blurb": "Thick egg and potato omelet cooked in olive oil, served in wedges",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "578542e1fb18d9d0fd35c2151648d15eb96a1e5340a508cd5e83a800e7b4e5cc",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
-   "crossContactChecked": [
-    "griddle"
+   "crossContactChecked": {
+    "griddle": [
+     "egg"
+    ]
+   },
+   "sometimes": [
+    "milk"
    ]
   },
   {
@@ -227,20 +237,32 @@
     "olive_oil",
     "aioli"
    ],
-   "sometimes": [
-    "chicken_stock"
-   ],
+   "sometimes": [],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef",
+    "gluten",
+    "dairy",
+    "soy",
+    "poultry"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock"
+   ],
    "claims": [
+    "vegetarian",
     "sesame_free",
     "nut_free",
-    "halal"
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "patatas bravas",
@@ -253,10 +275,10 @@
    "imageKey": "dish/patatas-bravas",
    "blurb": "Fried potato cubes with spicy tomato sauce and garlic aioli",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "440cfd7f98cd7ccedaa0765de1018da28d7ce46527f3951b67ccda5267d23052",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -306,17 +328,24 @@
     "garlic"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "beef",
+    "animal_product",
+    "meat",
+    "fish",
+    "pork"
+   ],
+   "equipment": [
+    "plancha"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "vegan",
     "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -333,10 +362,10 @@
    "imageKey": "dish/pan-con-tomate",
    "blurb": "Toasted bread rubbed with garlic and ripe tomato, drizzled with olive oil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "713bf48f4a92bfd91015d2cd2a98d3fda3f8c02b322ada5a011a6e2c24505f09",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -393,11 +422,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "soy_free",
     "fish_free",
     "sesame_free",
     "nut_free"
@@ -413,10 +442,10 @@
    "imageKey": "dish/gambas-al-ajillo",
    "blurb": "Shrimp sizzling in olive oil with garlic, chili and sherry",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5bb5ccad81dbc9dbeb3c1577147535b243fdd76f4017ef51eb726be783c1b4db",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -465,19 +494,22 @@
     "butter",
     "wheat_flour",
     "egg",
-    "breadcrumbs",
+    "plain_breadcrumbs",
     "vegetable_oil",
     "onion"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -491,10 +523,10 @@
    "imageKey": "dish/croquetas",
    "blurb": "Crisp fried bites with creamy bechamel and serrano ham inside",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0af4e3ff6fbc3ccc7a8bc06a52011e31e4eaad74a4d43a7ea075e1d725de4bb6",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -505,8 +537,7 @@
    "id": "pimientos-de-padron",
    "name": "Pimientos de padrón",
    "aliases": [
-    "padron peppers",
-    "blistered peppers"
+    "padron peppers"
    ],
    "cuisines": [
     "spanish"
@@ -549,18 +580,25 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
+    "dairy",
     "egg",
+    "soy",
     "fish",
     "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef",
     "animal_product"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "vegan",
-    "dairy_free",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -569,18 +607,17 @@
    "search": {
     "term": "pimientos de padron",
     "alt": [
-     "padron peppers",
-     "shishito peppers"
+     "padron peppers"
     ],
     "fallback": "tapas"
    },
    "imageKey": "dish/pimientos-de-padron",
    "blurb": "Small green peppers blistered in olive oil and sprinkled with sea salt",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "90844e8a137efb0a1eea9727a043495b79d528411d145b66fcee12407e599239",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -633,10 +670,14 @@
     "olive_oil",
     "red_wine_vinegar"
    ],
-   "mayContain": [
-    "gluten"
+   "sometimes": [
+    "egg",
+    "white_bread",
+    "almond"
    ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "chicken_stock",
@@ -655,20 +696,17 @@
     "tomato_bouillon",
     "dashi_scratch",
     "clam_juice",
-    "white_bread",
     "white_wine",
-    "red_wine"
+    "red_wine",
+    "pork_stock",
+    "shellfish_stock",
+    "worcestershire"
    ],
    "claims": [
     "vegetarian",
-    "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -683,10 +721,10 @@
    "imageKey": "dish/gazpacho",
    "blurb": "Chilled blended tomato, cucumber and pepper soup with olive oil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "00b941ff9da3b45fd8e1f6c3c27c838e415b5c9973156192dfab9af7aaeb4ffa",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -742,14 +780,18 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -763,10 +805,10 @@
    "imageKey": "dish/churros-con-chocolate",
    "blurb": "Fried dough sticks rolled in cinnamon sugar with thick chocolate to dip",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7d26a04f2bb2e97bc5c6cc0ddcaed5f2e1d526d1f945f7e63128da0a5dd3a7d7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -782,6 +824,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "afternoon": 0.6,
     "dinner": 0.7,
@@ -822,6 +865,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -848,10 +892,184 @@
    "imageKey": "dish/sangria",
    "blurb": "Red wine punch with brandy, orange, apple and lemon over ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "92e29917ba15c2040b5eb29ef0e8a180e4b7c072e45551704021c944dc18a3d6",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "aceitunas-alinadas",
+   "name": "Aceitunas aliñadas (marinated olives)",
+   "aliases": [
+    "aceitunas alinadas",
+    "marinated olives",
+    "spanish olives"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "snack",
+   "format": "shareable",
+   "slots": {
+    "afternoon": 0.6,
+    "dinner": 0.8,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 1,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.35,
+   "availability": 3,
+   "ingredients": [
+    "olive",
+    "garlic",
+    "olive_oil",
+    "red_wine_vinegar",
+    "oregano",
+    "thyme",
+    "bay_leaf",
+    "salt"
+   ],
+   "sometimes": [
+    "orange",
+    "paprika",
+    "cumin"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "tapas",
+    "alt": [
+     "marinated olives"
+    ],
+    "fallback": "spanish"
+   },
+   "imageKey": "dish/aceitunas-alinadas",
+   "blurb": "Olives dressed with garlic, herbs, vinegar and olive oil",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9064ee5055b0254fb90de55ea70e0f4a25701ae05a37f2146aff357c8d9c7a13",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "champinones-al-ajillo",
+   "name": "Champiñones al ajillo",
+   "aliases": [
+    "garlic mushrooms",
+    "champinones al ajillo"
+   ],
+   "cuisines": [
+    "spanish"
+   ],
+   "course": "side",
+   "format": "shareable",
+   "slots": {
+    "lunch": 0.4,
+    "afternoon": 0.4,
+    "dinner": 0.9,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 3,
+    "comfort": 3,
+    "price": 1
+   },
+   "textures": [
+    "tender",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 3,
+   "ingredients": [
+    "mushroom",
+    "olive_oil",
+    "garlic",
+    "parsley",
+    "chili_pepper",
+    "salt"
+   ],
+   "sometimes": [
+    "white_wine",
+    "sherry"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "garlic mushrooms",
+    "alt": [
+     "champinones al ajillo",
+     "tapas"
+    ],
+    "fallback": "tapas"
+   },
+   "imageKey": "dish/champinones-al-ajillo",
+   "blurb": "Mushrooms sizzled in olive oil with garlic, chili and parsley",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "12f0b77182de38dbab773fac4ce6c3a3eba14f5fe569099c31a26c4f75501b0e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

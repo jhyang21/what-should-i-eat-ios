@@ -535,7 +535,7 @@
   },
   {
    "dish": "escovitch-fish",
-   "fingerprint": "f9ed8ff06fda97f724d7bf7a672f172ad7b969823e1d422af1eee673c8ad5d46",
+   "fingerprint": "067c778a362fe538ce13d2f06cef76f6c438b892ccf375af78117c5768962181",
    "record": {
     "id": "escovitch-fish",
     "name": "Escovitch fish",
@@ -588,7 +588,8 @@
     "mayContain": [],
     "crossContact": [
      "shellfish",
-     "egg"
+     "egg",
+     "dairy"
     ],
     "adaptable": [],
     "absentChecked": [],
@@ -603,7 +604,6 @@
     "imageKey": "dish/escovitch-fish",
     "blurb": "Fried whole snapper topped with spicy pickled onion, carrot and pepper",
     "claims": [
-     "dairy_free",
      "soy_free",
      "sesame_free",
      "nut_free",
@@ -683,7 +683,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "crossContact",
     "egg": "crossContact",
     "peanut": "absent",
     "tree_nut": "absent",
@@ -706,7 +706,7 @@
   },
   {
    "dish": "festival",
-   "fingerprint": "ebd211da51075abf81f964a8fff8ddb8a69ddd9fe682e4e2a84b6736ddd4b577",
+   "fingerprint": "66b1d42d13000ca2d229755528e411e07e36872a4b505fe4bb8d2852459696da",
    "record": {
     "id": "festival",
     "name": "Festival (sweet fried dumpling)",

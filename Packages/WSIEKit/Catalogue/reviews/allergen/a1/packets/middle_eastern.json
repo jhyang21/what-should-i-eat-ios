@@ -638,7 +638,7 @@
   },
   {
    "dish": "chicken-shawarma-wrap",
-   "fingerprint": "9f1f83ce902fe5ca51713bfb3b2eeb652a1860a11a4d769a50657dbf77421023",
+   "fingerprint": "5f2fe9a97dba658b81895a876acc2790c2aa9ca3cdad360f1d979b0f52ddbc51",
    "record": {
     "id": "chicken-shawarma-wrap",
     "name": "Chicken shawarma wrap",
@@ -811,6 +811,7 @@
    },
    "rules": [
     "hidden:levant_sesame",
+    "hidden:sandwich_spread",
     "hidden:shawarma_toum"
    ],
    "statuses": {
@@ -838,7 +839,7 @@
   },
   {
    "dish": "falafel-wrap",
-   "fingerprint": "d4bef6e3f6a410dcdf4527d0910df51857189d6cba244838aa4d512fdf086db8",
+   "fingerprint": "c08084b933b38a7c0eb93ada2096045d3f6da55c4dc9b10b61ee969cdc6edd49",
    "record": {
     "id": "falafel-wrap",
     "name": "Falafel wrap",
@@ -1035,6 +1036,7 @@
    "rules": [
     "hidden:levant_sesame",
     "hidden:falafel_flour",
+    "hidden:sandwich_spread",
     "hidden:shawarma_toum",
     "equipment:fryer"
    ],
@@ -1063,7 +1065,7 @@
   },
   {
    "dish": "fattoush",
-   "fingerprint": "05e5ea6532eda2ae7f993232316e5675fc5010efa387012fbe9f3aabf8f9f5b6",
+   "fingerprint": "61884a6b258befa75db41fd900962e0e20d8cada81a222c8e204b2ace2e42322",
    "record": {
     "id": "fattoush",
     "name": "Fattoush",
@@ -1116,14 +1118,15 @@
      "olive_oil",
      "lemon"
     ],
+    "sometimes": [
+     "feta"
+    ],
     "mayContain": [],
     "crossContact": [],
     "adaptable": [],
     "absentChecked": [],
     "claims": [
      "vegetarian",
-     "vegan",
-     "dairy_free",
      "egg_free",
      "soy_free",
      "fish_free",
@@ -1147,6 +1150,18 @@
      "id": "cucumber",
      "name": "Cucumber",
      "classes": []
+    },
+    "feta": {
+     "id": "feta",
+     "name": "Feta",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Greek feta is traditionally set with lamb or kid rennet; brands vary (Président uses animal lipase, Dodoni is vegetarian)."
     },
     "lemon": {
      "id": "lemon",
@@ -1226,7 +1241,7 @@
    ],
    "statuses": {
     "gluten": "contains",
-    "dairy": "absent",
+    "dairy": "mayContain",
     "egg": "absent",
     "peanut": "absent",
     "tree_nut": "mayContain",
@@ -1239,11 +1254,11 @@
     "pork": "absent",
     "beef": "absent",
     "alcohol": "absent",
-    "animal_product": "absent",
+    "animal_product": "mayContain",
     "blood": "absent",
     "nonkosher_fish": "absent",
     "nonkosher_meat": "absent",
-    "animal_rennet": "absent",
+    "animal_rennet": "mayContain",
     "other_animal": "absent"
    }
   },
@@ -1754,7 +1769,7 @@
   },
   {
    "dish": "kibbeh",
-   "fingerprint": "82abb6ab756403da97a260e1b4cd4b3b3a015a0f26ee12ad65c1900ccb4569b2",
+   "fingerprint": "2e7ac6109b6e32b4fb90ab535aadc020634429d84c94d9c6fbc2e1f2e1c2cbe1",
    "record": {
     "id": "kibbeh",
     "name": "Fried kibbeh",
@@ -1809,9 +1824,6 @@
      "egg",
      "fish",
      "shellfish"
-    ],
-    "crossContactChecked": [
-     "fryer"
     ],
     "adaptable": [],
     "absentChecked": [],

@@ -47,7 +47,13 @@
     "olive_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
    "adaptable": [],
    "absentChecked": [
     "white_wine",
@@ -56,10 +62,8 @@
    "claims": [
     "vegetarian",
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -74,10 +78,10 @@
    "imageKey": "dish/margherita-pizza",
    "blurb": "Thin crust with tomato sauce, melted mozzarella and fresh basil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "dd443eb64478da239d154c3186fbbaff2e4599b31f812fda89e3658a1901a1cd",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -129,7 +133,13 @@
     "olive_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
    "adaptable": [],
    "absentChecked": [
     "white_wine",
@@ -137,10 +147,8 @@
    ],
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "pepperoni pizza",
@@ -152,10 +160,10 @@
    "imageKey": "dish/pepperoni-pizza",
    "blurb": "Pizza with tomato sauce, mozzarella and spicy cured pepperoni slices",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "552768a6b8763300d6d21ef1fe6a621c3b3f855493ba2ea82651b87e05f04170",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -209,13 +217,13 @@
     "soy"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "spaghetti and meatballs",
@@ -227,14 +235,15 @@
    "imageKey": "dish/spaghetti-and-meatballs",
    "blurb": "Spaghetti and beef-and-pork meatballs in tomato sauce with grated cheese",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9b2ad0b63ae9e0a0dde395a6839731a08d959caa6bd348bb450db62424f85220",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
-    "red_wine"
+    "red_wine",
+    "pine_nut"
    ]
   },
   {
@@ -283,6 +292,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -304,10 +314,10 @@
    "imageKey": "dish/fettuccine-alfredo",
    "blurb": "Fettuccine in a rich butter, cream and parmesan sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0cd47e657ea5216a67c86dcb33b3d39e95fbc3f8f4864a49b39b73a84f2d73e7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -367,13 +377,17 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -387,10 +401,10 @@
    "imageKey": "dish/chicken-parmesan",
    "blurb": "Breaded chicken cutlet baked with marinara and cheese, served over spaghetti",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0465f6ef78cdc68c413670e18d5dfb2c07b83af7dbd2e425df3bd0b68138bb9a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -449,16 +463,16 @@
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "poultry"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "soy_free",
-    "sesame_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
    ],
    "search": {
     "term": "eggplant parmesan",
@@ -470,14 +484,15 @@
    "imageKey": "dish/eggplant-parmesan",
    "blurb": "Breaded eggplant layered with marinara and melted cheese, served over spaghetti",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0a841c5544d10ff5cc6d0bb0179dece6442039848b1ee1821e1ef6efeee6015a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
-    "red_wine"
+    "red_wine",
+    "bolognese"
    ]
   },
   {
@@ -535,6 +550,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -555,10 +571,10 @@
    "imageKey": "dish/lasagna",
    "blurb": "Layers of pasta, meat sauce, ricotta and melted mozzarella",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e8c41374d5cee1185d0014eea8f4912f2b0c1caaa191d7cdd2655c0be6678d14",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -612,6 +628,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -631,10 +648,10 @@
    "imageKey": "dish/spaghetti-carbonara",
    "blurb": "Spaghetti with crisp pancetta, egg, cheese and black pepper",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "601ee06e54805bb146ca9064c7d97093a1bda5695745fcaa53b4b9bc0814cb59",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
@@ -688,6 +705,7 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "white_wine",
@@ -713,10 +731,10 @@
    "imageKey": "dish/cacio-e-pepe",
    "blurb": "Spaghetti tossed in sharp pecorino and cracked black pepper",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c5fe809155f9e716e4ebf6e80786bacc451bda98a0a91144bbc4fab6e883e4b8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -768,8 +786,12 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
     "egg_free",
     "soy_free",
@@ -789,10 +811,10 @@
    "imageKey": "dish/penne-alla-vodka",
    "blurb": "Penne in a creamy pink tomato and vodka sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7b74b6262dc46687ebace226caa8ebae3b99b83bb588d800f35ab77036c4f4e2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -842,14 +864,18 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "white_wine",
-    "red_wine"
+    "red_wine",
+    "anchovy"
    ],
    "claims": [
+    "vegetarian",
     "egg_free",
     "soy_free",
+    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free",
@@ -867,15 +893,12 @@
    "imageKey": "dish/spaghetti-aglio-e-olio",
    "blurb": "Spaghetti tossed in garlic, olive oil, chili flakes and parsley",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d4497ae0fb09be515f7cb7584ccec8d03a8530136a83671999d7a590418dd37b",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   },
-   "sometimes": [
-    "anchovy"
-   ]
+   }
   },
   {
    "id": "linguine-alle-vongole",
@@ -928,6 +951,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -946,15 +970,16 @@
    "imageKey": "dish/linguine-alle-vongole",
    "blurb": "Linguine with clams in a garlic, white wine and parsley broth",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "33e66bf20274d33a8eb2534a96cbc767cc045f89bf1cc1ff0ac86bbb0c0560b8",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
     "anchovy",
-    "fresh_pasta"
+    "fresh_pasta",
+    "pancetta"
    ]
   },
   {
@@ -1000,20 +1025,26 @@
     "parmesan",
     "white_wine",
     "onion",
-    "chicken_stock",
+    "vegetable_stock",
     "olive_oil",
     "parsley"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_stock",
+    "asian_chicken_stock"
+   ],
    "claims": [
+    "vegetarian",
     "egg_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "kosher"
    ],
    "search": {
     "term": "mushroom risotto",
@@ -1025,10 +1056,10 @@
    "imageKey": "dish/mushroom-risotto",
    "blurb": "Creamy arborio rice with sauteed mushrooms, wine, butter and parmesan",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9ad18714fa2c8bbf57e758309d9cb33b1b11a08a45468e80c0f2c7ca39ca82ae",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1091,6 +1122,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1110,15 +1142,16 @@
    "imageKey": "dish/osso-buco",
    "blurb": "Veal shank braised in wine and tomato, with saffron risotto and gremolata",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3473ad94e273a285e9c976e2c54415c83ff6312c8f095170f05f764d77297961",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
     "chicken_stock",
-    "anchovy"
+    "anchovy",
+    "pancetta"
    ]
   },
   {
@@ -1172,6 +1205,7 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1190,10 +1224,10 @@
    "imageKey": "dish/chicken-piccata",
    "blurb": "Pan-fried chicken cutlets in a lemon, butter and caper sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "350d762cd2ddae4a0ced30224172f7832279aeb0072ac8caf5a2c818beda61d7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1249,6 +1283,7 @@
     "tree_nut"
    ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1272,10 +1307,10 @@
    "imageKey": "dish/caprese-salad",
    "blurb": "Sliced tomato and fresh mozzarella with basil, olive oil and balsamic",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bbd83c11fc192317d823a831ebc251228129ce34861354d170c77696e4b2e4fd",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1326,8 +1361,11 @@
     "balsamic_vinegar",
     "salt"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "sesame"
+   ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1336,8 +1374,6 @@
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free",
     "halal",
     "kosher"
    ],
@@ -1351,14 +1387,15 @@
    "imageKey": "dish/bruschetta",
    "blurb": "Grilled bread topped with chopped tomato, garlic, basil and olive oil",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "64153a63e8fe258fb8e2b427b82daf8cac1521cd1ad614e54b56d2ad38e6f9f5",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
-    "parmesan"
+    "parmesan",
+    "pesto"
    ]
   },
   {
@@ -1418,10 +1455,12 @@
    "sometimes": [
     "pancetta",
     "white_wine",
-    "pesto"
+    "pesto",
+    "beef_stock"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1440,10 +1479,10 @@
    "imageKey": "dish/minestrone",
    "blurb": "Tomato broth with beans, vegetables and small pasta, topped with parmesan",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "099f506c5bf383d6176c2bd4e305c0db9d17d68532aedf473ec1390c9de3c9ee",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1495,16 +1534,20 @@
     "marinara"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "tree_nut",
+    "fish"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -1517,10 +1560,10 @@
    "imageKey": "dish/garlic-knots",
    "blurb": "Knotted pizza dough baked with garlic butter, served with marinara",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9ded96fe7249f0813d13881622a292ed69392442deaf738001653ea48a24a093",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1577,15 +1620,20 @@
     "vegetable_oil",
     "marinara"
    ],
+   "sometimes": [
+    "bolognese"
+   ],
    "mayContain": [],
    "crossContact": [
     "fish",
     "shellfish"
    ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -1599,10 +1647,10 @@
    "imageKey": "dish/arancini",
    "blurb": "Fried risotto balls with a melted mozzarella center, served with marinara",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7ef9ce0d81c125f2b317a7551c8c31fe183412c888846aa81fa89bfffac86c47",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1654,19 +1702,18 @@
     "vanilla_extract"
    ],
    "sometimes": [
-    "amaretto"
+    "amaretto",
+    "gelatin"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "tiramisu",
@@ -1678,10 +1725,10 @@
    "imageKey": "dish/tiramisu",
    "blurb": "Espresso-soaked ladyfingers layered with mascarpone cream and cocoa",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1be9cbaef438c14d7fd457635825c398c060f87e6163c44cabd7ff454d6b95c4",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1732,13 +1779,17 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "fish_free",
-    "shellfish_free",
-    "sesame_free"
+    "shellfish_free"
    ],
    "search": {
     "term": "cannoli",
@@ -1751,10 +1802,10 @@
    "imageKey": "dish/cannoli",
    "blurb": "Crisp fried pastry tube filled with sweet ricotta cream and chocolate chips",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7ec21858484bad73f68a63d4b1a716b10ac5e1957228bb5e1802cc532caa619e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1801,21 +1852,20 @@
     "gelato",
     "vanilla_extract"
    ],
-   "mayContain": [
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [
     "gluten",
     "peanut",
-    "tree_nut"
+    "tree_nut",
+    "sesame"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -1829,10 +1879,10 @@
    "imageKey": "dish/gelato",
    "blurb": "Dense, smooth Italian frozen custard scooped in a cup or cone",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "43a89567e80c0abbe588c9533d6314b85f45daa508ffeffd7804970e31aafb08",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1882,6 +1932,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1890,8 +1941,7 @@
     "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "panna cotta",
@@ -1903,12 +1953,16 @@
    "imageKey": "dish/panna-cotta",
    "blurb": "Chilled, wobbly vanilla cream set with gelatin, topped with berry sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7157997d6917d02c3d79a5380b18178e48b9c3f82b0433e81b0b074abad3d549",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
-   }
+   },
+   "sometimes": [
+    "pistachio",
+    "almond"
+   ]
   },
   {
    "id": "cappuccino",
@@ -1921,6 +1975,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 1,
     "brunch": 0.8,
@@ -1957,6 +2012,9 @@
     "soy",
     "gluten"
    ],
+   "equipment": [
+    "steam_wand"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1978,10 +2036,10 @@
    "imageKey": "dish/cappuccino",
    "blurb": "Espresso topped with steamed milk and a thick layer of foam",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1b4224990ec178500124c9edc4fc7e5e672e48638759ac5775b2c4e438866a81",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   },
@@ -1996,6 +2054,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "afternoon": 0.7,
     "dinner": 0.7,
@@ -2031,6 +2090,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -2057,10 +2117,253 @@
    "imageKey": "dish/aperol-spritz",
    "blurb": "Bittersweet orange aperitif with prosecco and soda over ice",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3d466eed5bc82ee138a94f3e7e4e6726697f03b7c3ff55756450594d64dd10c1",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "espresso",
+   "name": "Espresso",
+   "aliases": [
+    "caffe",
+    "shot of espresso"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": false,
+   "slots": {
+    "breakfast": 0.9,
+    "brunch": 0.6,
+    "lunch": 0.4,
+    "afternoon": 0.9,
+    "dinner": 0.4
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 0,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.8,
+   "availability": 5,
+   "ingredients": [
+    "espresso"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "espresso",
+    "alt": [
+     "espresso bar"
+    ],
+    "fallback": "coffee"
+   },
+   "imageKey": "dish/espresso",
+   "blurb": "A short, strong shot of coffee with a layer of crema",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "89198a11305b6d1ccbca03e6705557766148fc8846a6e49693374eae7da75bdf",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "bellini",
+   "name": "Bellini",
+   "aliases": [
+    "peach bellini"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": true,
+   "slots": {
+    "brunch": 0.9,
+    "breakfast": 0.2,
+    "afternoon": 0.6,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3
+   },
+   "popularity": 0.5,
+   "availability": 4,
+   "ingredients": [
+    "sparkling_wine",
+    "peach"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "bellini",
+    "alt": [
+     "peach bellini"
+    ],
+    "fallback": "brunch"
+   },
+   "imageKey": "dish/bellini",
+   "blurb": "Prosecco poured over white peach puree",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "dc3f9583d239aace884e52fb8bef747358e5f993fe393cd88fae6521a86bfd77",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "pizza-marinara",
+   "name": "Pizza marinara",
+   "aliases": [
+    "marinara pizza",
+    "pizza alla marinara"
+   ],
+   "cuisines": [
+    "italian"
+   ],
+   "course": "main",
+   "format": "plate",
+   "slots": {
+    "lunch": 0.7,
+    "dinner": 0.9,
+    "late": 0.5
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 1,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 3,
+    "price": 2
+   },
+   "textures": [
+    "chewy",
+    "crispy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 4,
+   "ingredients": [
+    "pizza_dough",
+    "marinara",
+    "garlic",
+    "oregano",
+    "olive_oil",
+    "salt"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [
+    "animal_product",
+    "fish",
+    "tree_nut"
+   ],
+   "equipment": [
+    "pizza_deck"
+   ],
+   "adaptable": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "shellfish_free",
+    "sesame_free",
+    "kosher"
+   ],
+   "search": {
+    "term": "pizza marinara",
+    "alt": [
+     "neapolitan pizza",
+     "marinara pizza"
+    ],
+    "fallback": "pizza"
+   },
+   "imageKey": "dish/pizza-marinara",
+   "blurb": "Thin pizza with tomato sauce, garlic, oregano and olive oil",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f0a649f86ba16acbc31a6c014692b0932496521e6715423122757c3609b7fbff",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    }
   }

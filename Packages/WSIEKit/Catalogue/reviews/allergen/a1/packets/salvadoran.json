@@ -332,7 +332,7 @@
   },
   {
    "dish": "pan-con-pollo",
-   "fingerprint": "4bacf0cc44e0209c3a3602b965168d48ff62a9c17566202a2704f630c4bec823",
+   "fingerprint": "937cc3f6ebba577eb3406c4fbe2ff839a5e68ae842c8857373af43fd0c85616a",
    "record": {
     "id": "pan-con-pollo",
     "name": "Panes con pollo",
@@ -520,7 +520,9 @@
    "cuisineMayContain": {
     "salvadoran": []
    },
-   "rules": [],
+   "rules": [
+    "hidden:sandwich_spread"
+   ],
    "statuses": {
     "gluten": "contains",
     "dairy": "contains",
@@ -546,7 +548,7 @@
   },
   {
    "dish": "platanos-fritos",
-   "fingerprint": "f3707f7a223e3bcbadc5fb48862646fe5248acb8984290e009b86fa772285c53",
+   "fingerprint": "4c3c4783d358a47308ff6e5ca7dff087d693f8a6721ac3010681bb9693eb1d32",
    "record": {
     "id": "platanos-fritos",
     "name": "Plátanos fritos with beans and crema",
@@ -1440,7 +1442,7 @@
   },
   {
    "dish": "yuca-frita",
-   "fingerprint": "0afcc93268dc300f1cb226e488c2a75adfb57d68559202709ec8da776c339d84",
+   "fingerprint": "dbffe58cd077f0d616bea014da8e4ce7375e5d398f09ed6bfefbf62b040faf22",
    "record": {
     "id": "yuca-frita",
     "name": "Yuca frita con chicharrón",

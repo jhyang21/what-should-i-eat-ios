@@ -5,7 +5,7 @@
  "dishes": [
   {
    "dish": "creme-brulee",
-   "fingerprint": "ddb0d73b20e9380a50701d5e088ca4d74dfeabe552d6cb996e0c364e5139ea0a",
+   "fingerprint": "4915944167f631351e3274b0f77e0cd6b2d51b189a2f8292ebd633b76fd95f1d",
    "record": {
     "id": "creme-brulee",
     "name": "Crème brûlée",
@@ -49,6 +49,9 @@
      "sugar",
      "vanilla_extract"
     ],
+    "sometimes": [
+     "almond"
+    ],
     "mayContain": [],
     "crossContact": [],
     "adaptable": [],
@@ -60,7 +63,6 @@
      "fish_free",
      "shellfish_free",
      "sesame_free",
-     "nut_free",
      "kosher"
     ],
     "search": {
@@ -74,6 +76,13 @@
     "blurb": "Chilled vanilla custard under a crackling burnt sugar top"
    },
    "ingredients": {
+    "almond": {
+     "id": "almond",
+     "name": "Almond",
+     "classes": [
+      "tree_nut"
+     ]
+    },
     "cream": {
      "id": "cream",
      "name": "Cream",
@@ -117,7 +126,7 @@
     "dairy": "contains",
     "egg": "contains",
     "peanut": "absent",
-    "tree_nut": "absent",
+    "tree_nut": "mayContain",
     "soy": "absent",
     "fish": "absent",
     "shellfish": "absent",
@@ -249,7 +258,7 @@
   },
   {
    "dish": "croque-madame",
-   "fingerprint": "287e428d057db6d298a1a777dc49275d3e9667b27d4b8502c3fc8bd80099420e",
+   "fingerprint": "4a4ee95e673e3d8878e7e8cd6807ffdaf73f7450a3f12fa4cfc67233546f1349",
    "record": {
     "id": "croque-madame",
     "name": "Croque madame",
@@ -390,7 +399,8 @@
     "french": []
    },
    "rules": [
-    "hidden:bechamel_bakes"
+    "hidden:bechamel_bakes",
+    "hidden:sandwich_spread"
    ],
    "statuses": {
     "gluten": "contains",
@@ -774,7 +784,7 @@
   },
   {
    "dish": "moules-frites",
-   "fingerprint": "4cc590c257629a91ba87388250df2ba48ddaf73a6c571070d55e5b1ebff62241",
+   "fingerprint": "43b1f1e6ce057d474f36fac80df2bdf637d5ec104c64e630ce0fea28de1d1f5d",
    "record": {
     "id": "moules-frites",
     "name": "Moules frites",
@@ -826,14 +836,12 @@
     "sometimes": [
      "beef_tallow",
      "mayonnaise",
-     "peanut_oil"
+     "peanut_oil",
+     "bacon"
     ],
     "mayContain": [],
     "crossContact": [
      "fish"
-    ],
-    "crossContactChecked": [
-     "fryer"
     ],
     "adaptable": [],
     "absentChecked": [
@@ -855,6 +863,16 @@
     "blurb": "Mussels steamed in white wine and garlic with a side of fries"
    },
    "ingredients": {
+    "bacon": {
+     "id": "bacon",
+     "name": "Bacon",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "notes": "US bacon is pork; turkey bacon is a separate ingredient."
+    },
     "bay_leaf": {
      "id": "bay_leaf",
      "name": "Bay leaf",
@@ -975,7 +993,7 @@
     "sesame": "absent",
     "meat": "mayContain",
     "poultry": "absent",
-    "pork": "absent",
+    "pork": "mayContain",
     "beef": "mayContain",
     "alcohol": "contains",
     "animal_product": "contains",
@@ -1629,7 +1647,7 @@
   },
   {
    "dish": "steak-frites",
-   "fingerprint": "556e5686775de0893c30dd5fab6ed2fbf96c4df603d7139342c9b49e4692b0be",
+   "fingerprint": "3b11566917796f9079ce33bc4f720e4f902ea3ff452791c93dfa2f6e10b64986",
    "record": {
     "id": "steak-frites",
     "name": "Steak frites",
@@ -1686,9 +1704,6 @@
     "mayContain": [],
     "crossContact": [
      "shellfish"
-    ],
-    "crossContactChecked": [
-     "fryer"
     ],
     "adaptable": [],
     "absentChecked": [

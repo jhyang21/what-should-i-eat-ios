@@ -13,10 +13,16 @@ short description. Answer from your own knowledge of how a typical restaurant in
   answer file.
 - For each dish, write `recipe`: one line that names the main parts of the typical US restaurant recipe, including
   sauces, stocks, fats, marinades and garnishes. Name the parts; do not repeat the description.
+- Judge the base order: the plate a diner gets by saying only the dish's name. When the name names a protein
+  ("Chicken pad thai"), judge that version, even where an other name leaves the protein out: other names are only
+  what diners type to find the dish. A version sold under another name (chicken alfredo, beef pad thai) is another
+  dish, and an add-on or swap the diner must ask for (extra bacon, soy milk) is not part of the dish; answer neither.
+  What a fair share of kitchens put on the plate without being asked (a bacon garnish, a nut topping) counts. When
+  you cannot tell whether a version is a separate menu item or what some kitchens serve by default, count it.
 - Then answer every class below with one of these, in this order of preference when unsure:
   - `contains`: the typical recipe has it.
-  - `some_kitchens`: the typical recipe does not, but a fair share of US restaurants add it (a common variant,
-    sauce, stock, garnish or frying fat).
+  - `some_kitchens`: the typical recipe does not, but a fair share of US restaurants add it (a common version
+    under the same name, sauce, stock, garnish or frying fat).
   - `shared_equipment`: the dish itself does not have it, but it is usually cooked in a shared fryer, on a shared
     grill or in a shared wok with foods that do.
   - `absent`: none of the above.

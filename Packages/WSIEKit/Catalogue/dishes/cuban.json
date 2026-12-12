@@ -49,10 +49,14 @@
     "butter"
    ],
    "sometimes": [
-    "mayonnaise"
+    "mayonnaise",
+    "salami"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "alcohol"
+   ],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -66,10 +70,10 @@
    "imageKey": "dish/cuban-sandwich",
    "blurb": "Roast pork, ham, Swiss, pickle and mustard on pressed Cuban bread",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "66f3404f99cbe02830a376ac0dff296739c5ff845066c5bd7ce4c5242815cedb",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -129,13 +133,13 @@
     "oregano",
     "bay_leaf",
     "white_wine",
-    "beef_bouillon",
     "olive",
     "caper",
     "olive_oil"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -149,18 +153,22 @@
    "imageKey": "dish/ropa-vieja",
    "blurb": "Shredded beef stewed in a tomato, pepper and wine sauce with olives",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e52ff62bfb61ca3029dc43d387080c90cee39d7f16dcb97288389daa09756736",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
+   ],
+   "sometimes": [
+    "beef_bouillon",
+    "chicken_stock",
+    "worcestershire"
    ]
   },
   {
@@ -212,6 +220,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -225,10 +234,10 @@
    "imageKey": "dish/lechon-asado",
    "blurb": "Pork shoulder marinated in garlic and sour orange, slow roasted",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "79de7287dcc09bc78c261790e567611c0ee3c18200eaa7e9688769d8148b8c54",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -299,7 +308,15 @@
     "egg"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "shellfish",
+    "soy",
+    "poultry"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -313,16 +330,13 @@
    "imageKey": "dish/picadillo",
    "blurb": "Ground beef simmered with tomato, olives and raisins; sweet, salty, savory",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d0f0ce24e97c3865d57149a508841c5e80529bb2bfb68dbf4c2126c4d9442445",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
-    "dairy_free",
-    "soy_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free"
    ]
@@ -374,7 +388,15 @@
     "gluten",
     "fish",
     "shellfish",
-    "egg"
+    "egg",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -389,15 +411,14 @@
    "imageKey": "dish/maduros",
    "blurb": "Ripe plantain slices fried until caramelized and soft",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d22e1770c205768113728eb8f49ab6af7496dcaa2b411fea66249e0651e649ed",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -453,11 +474,27 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
+    "dairy",
+    "soy",
     "fish",
     "shellfish",
-    "dairy"
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
    ],
-   "adaptable": [],
+   "equipment": [
+    "fryer"
+   ],
+   "adaptable": [
+    {
+     "remove": [
+      "mayonnaise"
+     ],
+     "ask": "leave_off",
+     "note": "Mayo-ketchup is a dip served on the side (Mayo Ketchup, St. Louis); ask for it without."
+    }
+   ],
    "absentChecked": [],
    "search": {
     "term": "tostones",
@@ -470,15 +507,14 @@
    "imageKey": "dish/tostones",
    "blurb": "Green plantain smashed and twice fried into salted, crisp rounds",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d020ed8298550050f4ada33508ce46ccbb6b15836186986ec4741adc90ac6d3e",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -532,6 +568,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -545,13 +582,15 @@
    "imageKey": "dish/yuca-con-mojo",
    "blurb": "Boiled cassava tossed in warm garlic and sour orange sauce with onion",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "05fe0329747d21c7a3ab2e73f32c2c7456f3d4c1c98ca03b76dacec0f6112687",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
+    "vegetarian",
+    "vegan",
     "gluten_free",
     "dairy_free",
     "egg_free",
@@ -559,7 +598,9 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal",
+    "kosher"
    ]
   },
   {
@@ -610,7 +651,14 @@
     "lard"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "tree_nut",
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -624,17 +672,15 @@
    "imageKey": "dish/pastelitos-de-guayaba",
    "blurb": "Flaky puff pastry filled with sweet guava paste and cream cheese",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e0cda290f1329e1e7d6b273b3016e3e0531e433d00fb52c313483e452f257d66",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
     "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "shellfish_free"
    ]
   },
   {
@@ -649,6 +695,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "breakfast": 1,
     "brunch": 0.6,
@@ -682,6 +729,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -695,10 +743,10 @@
    "imageKey": "dish/cafecito",
    "blurb": "Strong sweet espresso whipped with sugar into a foam, served in a small cup",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "85add014db59a0470df3e9c39c9ed2b72668b9dc26ef1b2f68c0d1a7454b8de2",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -728,6 +776,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "afternoon": 0.6,
     "dinner": 0.8,
@@ -764,6 +813,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -777,10 +827,10 @@
    "imageKey": "dish/mojito",
    "blurb": "Rum, muddled mint, lime and sugar topped with soda water",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "54f7d4ece783a56f2c1805fec7ca9f2efa4e1a2edd1ed1c8a2009f03a2677244",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -796,6 +846,162 @@
     "nut_free",
     "kosher"
    ]
+  },
+  {
+   "id": "daiquiri",
+   "name": "Daiquiri",
+   "aliases": [
+    "classic daiquiri",
+    "rum daiquiri"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": true,
+   "slots": {
+    "afternoon": 0.5,
+    "dinner": 0.8,
+    "late": 0.7
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 1,
+    "price": 2
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {
+    "summer": 1.3,
+    "winter": 0.8
+   },
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "rum",
+    "lime",
+    "simple_syrup"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "daiquiri",
+    "alt": [
+     "classic daiquiri"
+    ],
+    "fallback": "cocktail bars"
+   },
+   "imageKey": "dish/daiquiri",
+   "blurb": "White rum shaken with lime juice and sugar",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "390c452a61f46d69c623cf87db8c378b6117233ced81561d1ece6e0e7024d186",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "equipment": []
+  },
+  {
+   "id": "cuba-libre",
+   "name": "Cuba libre",
+   "aliases": [
+    "rum and cola with lime"
+   ],
+   "cuisines": [
+    "cuban"
+   ],
+   "course": "drink",
+   "format": "drink",
+   "alcoholic": true,
+   "slots": {
+    "afternoon": 0.4,
+    "dinner": 0.7,
+    "late": 0.8
+   },
+   "attr": {
+    "temp": 0,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 4,
+    "speed": 4,
+    "comfort": 2,
+    "price": 1
+   },
+   "textures": [
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.6,
+   "availability": 5,
+   "ingredients": [
+    "rum",
+    "cola",
+    "lime"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "search": {
+    "term": "cuba libre",
+    "alt": [
+     "rum and cola"
+    ],
+    "fallback": "bars"
+   },
+   "imageKey": "dish/cuba-libre",
+   "blurb": "Rum and cola over ice with fresh lime",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d8f77b609f9fc2f05400317ecd205e97dee1dbce064a8568ab73501cace58396",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "kosher"
+   ],
+   "equipment": []
   }
  ]
 }

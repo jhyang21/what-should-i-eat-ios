@@ -50,7 +50,14 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish",
+    "beef"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -63,20 +70,28 @@
    "imageKey": "dish/jerk-chicken",
    "blurb": "Charred chicken in a hot, smoky allspice and scotch bonnet marinade",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a304817b2b82a2d6eff1d43f38bb12b691f284c5ec6bfa09d83f3e81af682372",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
-    "dairy_free",
     "egg_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "kosher"
+    "nut_free"
+   ],
+   "sometimes": [
+    "rice_and_peas"
+   ],
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "rice_and_peas"
+     ],
+     "source": "Likkle More Jerk, Brooklyn, NY: https://www.dekalbmarkethall.com/likkle-more-jerk: Jerk Chicken, served with choice of rice & peas, white rice or waffle and cold slaw"
+    }
    ]
   },
   {
@@ -131,13 +146,13 @@
     "browning_sauce",
     "soy_sauce",
     "worcestershire",
-    "beef_bouillon",
     "wheat_flour",
     "vegetable_oil",
     "brown_sugar"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -150,18 +165,21 @@
    "imageKey": "dish/oxtail-stew",
    "blurb": "Oxtail braised until falling off the bone with butter beans in a rich gravy",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "6cae2e85b68de24e31a01a5f66aea60fdd70ce5ee5ee66083acb7e063476fd2f",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
     "egg_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal"
+   ],
+   "sometimes": [
+    "beef_bouillon",
+    "oyster_sauce"
    ]
   },
   {
@@ -216,12 +234,22 @@
     "potato",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "gluten",
-    "dairy",
-    "soy"
+   "sometimes": [
+    "chicken_bouillon",
+    "rice_and_peas"
    ],
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "rice_and_peas"
+     ],
+     "source": "Likkle More Jerk, Brooklyn, NY: https://www.dekalbmarkethall.com/likkle-more-jerk: Curry Goat, served with choice of rice & peas or white rice & cold slaw"
+    }
+   ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -235,10 +263,10 @@
    "imageKey": "dish/curry-goat",
    "blurb": "Bone-in goat simmered with Jamaican curry powder, thyme and potato",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "de8143ba078e92d535b735b435cc7a3b2ce770d6537b9a579574f517c1666415",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -246,8 +274,7 @@
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal"
+    "nut_free"
    ]
   },
   {
@@ -302,7 +329,16 @@
    "mayContain": [],
    "crossContact": [
     "shellfish",
-    "egg"
+    "egg",
+    "dairy",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -317,15 +353,13 @@
    "imageKey": "dish/escovitch-fish",
    "blurb": "Fried whole snapper topped with spicy pickled onion, carrot and pepper",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "9a2dc581521df9ec777be1ff70d9e87d0f960a1042eb61fb37e282b04c6ff0e7",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
-    "dairy_free",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -384,6 +418,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -397,10 +432,10 @@
    "imageKey": "dish/ackee-and-saltfish",
    "blurb": "Salted cod sauteed with ackee, onion, tomato and peppers; a Jamaican breakfast",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5d4e8866bcd9f604c1036d256bd92fcf51f54267ff3b1bf6a88d62b6cf41ed44",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -461,7 +496,8 @@
     "egg",
     "turmeric",
     "ground_beef",
-    "breadcrumbs",
+    "textured_soy_protein",
+    "plain_breadcrumbs",
     "onion",
     "scallion",
     "scotch_bonnet",
@@ -470,10 +506,9 @@
     "garlic",
     "salt"
    ],
-   "mayContain": [
-    "soy"
-   ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -487,16 +522,15 @@
    "imageKey": "dish/jamaican-beef-patty",
    "blurb": "Flaky turmeric pastry filled with spiced ground beef",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7cec2afabe1a48a901adf11d582d6320f6fc4d4325e7fb21da4178f5b77ce6a1",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "nut_free"
    ],
    "sometimes": [
@@ -558,7 +592,19 @@
     "salt"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "dairy",
+    "egg",
+    "fish",
+    "shellfish",
+    "animal_product",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "search": {
@@ -572,20 +618,15 @@
    "imageKey": "dish/doubles",
    "blurb": "Two soft fried flatbreads holding curried chickpeas, tamarind and pepper sauce",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "8ffa7fef282c92ed6b8cb9cc2a06f856bc46c106d5092db7cc726174a9bcfdc3",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
     "vegetarian",
     "vegan",
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "nut_free",
     "halal",
@@ -645,6 +686,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "chorizo"
@@ -660,10 +702,10 @@
    "imageKey": "dish/rice-and-peas",
    "blurb": "Rice cooked with coconut milk, kidney beans, thyme and scallion",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4124d5ba09d0483658a8ab8cea52b84e6eec6e254905d1384e2f3fdbbd45258d",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
@@ -726,7 +768,15 @@
    ],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "soy",
+    "meat",
+    "poultry",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -741,15 +791,14 @@
    "imageKey": "dish/festival",
    "blurb": "Sweet cornmeal dumpling, fried until crisp outside and soft within",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e3969816ac0ec073a17d670611e0c0766df16dbce7c289b14061a17daad8106a",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "claims": [
     "vegetarian",
-    "soy_free",
     "sesame_free",
     "nut_free",
     "kosher"
@@ -759,8 +808,7 @@
    "id": "steamed-callaloo",
    "name": "Steamed callaloo",
    "aliases": [
-    "jamaican callaloo",
-    "callaloo"
+    "jamaican callaloo"
    ],
    "cuisines": [
     "caribbean"
@@ -805,6 +853,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -813,14 +862,11 @@
     "soy_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
-    "kosher"
+    "nut_free"
    ],
    "search": {
-    "term": "callaloo",
+    "term": "jamaican callaloo",
     "alt": [
-     "jamaican callaloo",
      "steamed callaloo"
     ],
     "fallback": "caribbean"
@@ -828,16 +874,193 @@
    "imageKey": "dish/steamed-callaloo",
    "blurb": "Jamaican greens steamed with onion, tomato, thyme and Scotch bonnet",
    "review": {
-    "status": "draft",
-    "commit": null,
-    "fingerprint": null,
-    "allergenReview": null,
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "293a29cbf5c58e45294c5931d3e47b69865527325ad4bb2aa29bb8bb3f5dfb09",
+    "allergenReview": "blind-2026-12-11",
     "panel": null
    },
    "sometimes": [
     "butter",
-    "salt_cod"
+    "salt_cod",
+    "salt_pork"
    ]
+  },
+  {
+   "id": "ital-stew",
+   "name": "Ital stew",
+   "aliases": [
+    "rasta ital stew",
+    "jamaican vegetable stew"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 0.8,
+    "dinner": 1
+   },
+   "attr": {
+    "temp": 4,
+    "spice": 2,
+    "rich": 3,
+    "fresh": 2,
+    "familiar": 1,
+    "speed": 2,
+    "comfort": 4,
+    "price": 2
+   },
+   "textures": [
+    "tender",
+    "saucy",
+    "creamy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "pumpkin",
+    "carrot",
+    "sweet_potato",
+    "kidney_bean",
+    "okra",
+    "coconut_milk",
+    "onion",
+    "garlic",
+    "scallion",
+    "thyme",
+    "scotch_bonnet",
+    "allspice",
+    "salt"
+   ],
+   "sometimes": [
+    "plantain",
+    "wheat_flour",
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "dairy_free",
+    "egg_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "ital stew",
+    "alt": [
+     "jamaican vegetable stew",
+     "ital food"
+    ],
+    "fallback": "jamaican"
+   },
+   "imageKey": "dish/ital-stew",
+   "blurb": "Pumpkin, root vegetables and red peas simmered in coconut milk with thyme",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "faf98daa36204ddefdcaec9323d9dd490fa45bf812c8be6d7de3821b1f802537",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
+  },
+  {
+   "id": "mangu",
+   "name": "Mangú",
+   "aliases": [
+    "mangu",
+    "dominican mashed plantains",
+    "mashed green plantains"
+   ],
+   "cuisines": [
+    "caribbean"
+   ],
+   "course": "side",
+   "format": "plate",
+   "slots": {
+    "breakfast": 1,
+    "brunch": 0.8,
+    "lunch": 0.4,
+    "dinner": 0.3
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 0,
+    "rich": 2,
+    "fresh": 0,
+    "familiar": 1,
+    "speed": 3,
+    "comfort": 4,
+    "price": 1
+   },
+   "textures": [
+    "soft",
+    "creamy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.3,
+   "availability": 2,
+   "ingredients": [
+    "plantain",
+    "butter",
+    "salt"
+   ],
+   "sometimes": [
+    "onion",
+    "white_vinegar",
+    "vegetable_oil"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "mangu",
+    "alt": [
+     "dominican breakfast",
+     "mashed plantains"
+    ],
+    "fallback": "dominican"
+   },
+   "imageKey": "dish/mangu",
+   "blurb": "Green plantains boiled and mashed smooth with butter, often with vinegar onions",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1d99e9929c521ab147fcac47d32a36311ee08486e5325de74ebca1ee46b8f740",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   }
   }
  ]
 }

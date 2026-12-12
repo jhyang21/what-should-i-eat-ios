@@ -46,7 +46,52 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check for private names and paths
-        run: python3 scripts/ci/check-hygiene.py
+        run: |
+          python3 scripts/ci/check-hygiene.py --self-test
+          python3 scripts/ci/check-hygiene.py
+
+  # The wsie_ edge functions (supabase/). Tests inject every dependency, so
+  # the job needs no secrets and the tests get no network permission; Deno
+  # itself downloads the locked modules before they run.
+  deno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.5
+
+      # esm.sh rebuilds modules, so the hash in deno.lock goes stale and a
+      # frozen run fails at random. npm: and jsr: content never changes. The
+      # pattern matches any quoted esm.sh URL, so static, dynamic
+      # (`import('...')`) and re-export imports are all caught; the lock file
+      # catches one pulled in by a dependency.
+      - name: No esm.sh imports
+        run: |
+          if grep -rnE "['\"\`]https?://esm\.sh/" supabase/ || grep -n "esm\.sh" deno.lock; then
+            echo "Import with npm: or jsr:, not esm.sh (see supabase/functions/_shared_wsie/db.ts)."
+            exit 1
+          fi
+
+      - name: Format
+        run: deno fmt --check
+
+      - name: Lint
+        run: deno lint
+
+      - name: Type-check
+        run: >-
+          deno check --frozen
+          supabase/functions/wsie_nearby/index.ts
+          supabase/functions/wsie_event/index.ts
+          supabase/functions/wsie_nearby/smoke/smoke.ts
+
+      - name: Test
+        run: deno test --frozen --allow-env --allow-read=supabase/migrations_reference supabase/functions/
 
   # Every Python check of the dish catalogue runs here
   # (Packages/WSIEKit/Catalogue/README.md, reviews/README.md). Add new
@@ -73,19 +118,24 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -r tools/requirements.txt
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
-      # The three check steps below each run once the packages are in, even if
-      # an earlier check failed: one failing check must not hide another. Any
-      # failed step still fails the job.
+      # Each check step below runs even if an earlier check failed: one failing
+      # check must not hide another. Any failed step still fails the job.
       - name: Self-tests
         if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         run: |
           python3 -B -I tools/dish_check.py --self-test
           python3 -B tools/panel.py --self-test --require-xlsx
           python3 -B tools/allergen.py --self-test
+          python3 -B -I tools/obvious_check.py --self-test
 
       - name: Lint and coverage of every dish file
         if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         run: python3 -B -I tools/dish_check.py --coverage dishes
+
+      # A second guard, apart from dish_check.py: names, proteins and claims only
+      - name: Obvious facts
+        if: ${{ !cancelled() }}  # speaks even when lint failed: it is a separate guard
+        run: python3 -B -I tools/obvious_check.py dishes
 
       # Diet truth table (owner: spec owner (diet truth table);
       # Packages/WSIEKit/Tests/Fixtures/diet-truth-table.README.md). Shape and
