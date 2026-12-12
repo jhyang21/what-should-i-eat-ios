@@ -50,6 +50,34 @@ jobs:
           python3 scripts/ci/check-hygiene.py --self-test
           python3 scripts/ci/check-hygiene.py
 
+      # Also checks .github/engine-paths.txt against Package.swift.
+      - name: Engine path rule tests
+        if: ${{ !cancelled() }}
+        run: python3 -I -B scripts/ci/test_engine_only.py
+
+  # Engine-only pull requests skip the macos job. A pull request is
+  # engine-only when every changed file matches .github/engine-paths.txt
+  # (scripts/ci/engine_only.py; the job summary says which way it went and
+  # why). Push to main and manual runs always run everything, and so does
+  # any error here: macos runs unless this job says `true`.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      engine_only: ${{ steps.decide.outputs.engine_only }}
+    steps:
+      # On a pull request HEAD is GitHub's merge commit; its first parent is
+      # the base, so HEAD^1..HEAD is what the pull request changes.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Decide
+        id: decide
+        continue-on-error: true
+        run: python3 -I -B scripts/ci/engine_only.py decide
+
   # The wsie_ edge functions (supabase/). Tests inject every dependency, so
   # the job needs no secrets and the tests get no network permission; Deno
   # itself downloads the locked modules before they run.
@@ -160,8 +188,11 @@ jobs:
   target:
     uses: ./.github/workflows/macos-target.yml
 
+  # Skipped for an engine-only pull request (see `changes`). GitHub counts a
+  # job skipped by its `if` as passed, so a required check does not block.
   macos:
-    needs: target
+    needs: [target, changes]
+    if: ${{ !cancelled() && needs.target.result == 'success' && needs.changes.outputs.engine_only != 'true' }}
     runs-on: ${{ needs.target.outputs.runner }}
     timeout-minutes: 45
     env:

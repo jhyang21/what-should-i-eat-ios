@@ -1,0 +1,36 @@
+# Engine paths. A pull request whose changed files all match this list skips
+# the `macos` job in ci.yml; every other pull request, every push to main and
+# every manual run takes the full path. scripts/ci/engine_only.py decides,
+# and its tests check this list against Packages/WSIEKit/Package.swift.
+#
+# One pattern per line, from the repo root. `**` crosses folders, `*` and `?`
+# do not. A pattern with no slash matches a file name at any depth. A leading
+# `!` takes paths back out; the last pattern that matches a path wins, so
+# keep the order.
+
+# Prose.
+docs/**
+*.md
+# Not where Xcode or SwiftPM builds: in the app's folder sources
+# (project.yml) a Markdown file becomes a bundle resource, and two with one
+# name break the build. The engine folders below come back in.
+!App/**
+!AppTests/**
+!UITests/**
+!Packages/WSIEKit/Sources/**
+!Packages/WSIEKit/Tests/**
+
+# The Foundation-only targets: those Package.swift declares outside any `#if`.
+# The `linux` job builds and tests them. Each such target must be listed
+# here, or taken out by name (`!Packages/WSIEKit/Sources/Name/**`) with the
+# reason when the app or its tests link it.
+Packages/WSIEKit/Sources/DishCatalogue/**
+Packages/WSIEKit/Sources/DishEngine/**
+Packages/WSIEKit/Sources/catalogue-lint/**
+Packages/WSIEKit/Sources/wsie-sim/**
+Packages/WSIEKit/Tests/DishCatalogueTests/**
+Packages/WSIEKit/Tests/DishEngineTests/**
+
+# Catalogue data and the truth table; the `catalogue` job checks them.
+Packages/WSIEKit/Catalogue/**
+Packages/WSIEKit/Tests/Fixtures/**
