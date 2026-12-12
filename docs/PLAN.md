@@ -71,7 +71,7 @@ Reference patterns from the owner's other app repos live in the gitignored
 | 5 ∥ 6 | Data layer ∥ Design module + component gallery + screenshot workflow | Kit tests green; gallery tour passes audit; PNGs inspected |
 | 7 | Services | Coordinator table test green over {Yelp ok, empty, 5xx, 429, timeout, malformed, no key} × {Apple ok, empty, failed} × {location states} × {online, offline}; a Yelp answer empty after the whole ladder falls to the next provider (recorded as `empty`, not a failure), and `.empty` only when no provider found a place; geocoder "no match" and "could not look up" are separate states |
 | 8 | App shell, navigation, fixtures, tour registry (serial, one owner) | Tour runs on empty screens |
-| 9 ∥ | Features, one branch each: decide + reveal · nearby + map · meals (saved + history) · restrictions + settings | Each state passes the tour with 0 unwaived audit issues |
+| 9 ∥ | Features, one branch each: decide + reveal · nearby + map · meals (saved + history) · restrictions + settings | Each state passes the tour with no audit finding outside the baseline; the baseline only shrinks |
 | 10 | Hardening: failure-mode tours, privacy manifest, purpose strings, icon, Yelp display rules check, version | Full matrix green |
 | 11 | TestFlight build → **Checkpoint 2: the owner's phone pass**, with an allergen spot-check sheet | Build state VALID in App Store Connect |
 
