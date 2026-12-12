@@ -206,7 +206,7 @@ struct ReferenceDiet {
         }
         #expect(ings.contains("cilantro"))
         let ok = allowed(.init(custom: ["coriander"]))
-        for id in ["chilaquiles", "tacos-al-pastor", "chips-and-guacamole", "banh-mi"] { #expect(!ok.contains(id)) }
+        for id in ["chilaquiles", "al-pastor-tacos", "chips-and-guacamole", "banh-mi"] { #expect(!ok.contains(id)) }
         #expect(ok.contains("buttermilk-pancakes"))
     }
 
@@ -371,14 +371,18 @@ struct ReferenceDiet {
     }
 
     /// An ingredient's own mayContain counts where the ingredient goes:
-    /// cornbread may hold pork (lard, bacon fat). Kept, it is mayContain;
-    /// held, it is adaptable and leaves with the bread.
-    @Test func ingredientMayContainFollowsTheIngredient() {
+    /// one with no classes that may hold pork (taken from the vocabulary, so
+    /// a data edit cannot empty the test). Kept, it is mayContain; held, it
+    /// is adaptable and leaves with the item.
+    @Test func ingredientMayContainFollowsTheIngredient() throws {
+        let item = try #require(Fixture.catalogue.vocabulary.ingredients.sorted { $0.id < $1.id }.first {
+            $0.classes.isEmpty && $0.mayContain.contains("pork")
+        }).id
         let base = Fixture.dish("chana-masala")
-        let bread = base.ingredients + ["cornbread"]
+        let with = base.ingredients + [item]
         let idx = index([
-            base.with(id: "kept", ingredients: bread),
-            base.with(id: "held", ingredients: bread, adaptable: [.hold("cornbread", "Hold the cornbread")]),
+            base.with(id: "kept", ingredients: with),
+            base.with(id: "held", ingredients: with, adaptable: [.hold(item, "Hold it")]),
         ])
         let pork = idx.diet.classBit["pork"]!
         let kept = idx.indexById["kept"]!, held = idx.indexById["held"]!
@@ -387,8 +391,8 @@ struct ReferenceDiet {
         let veg = filter(.init(presets: ["vegetarian"]), idx)
         #expect(!veg.allows(kept, idx))
         #expect(veg.allows(held, idx))
-        #expect(veg.ask(held, idx)?.note == "Hold the cornbread")
-        // Halal does not ask: held or not, the bread's maybe-pork fails it.
+        #expect(veg.ask(held, idx)?.note == "Hold it")
+        // Halal does not ask: held or not, the item's maybe-pork fails it.
         let halal = filter(.init(presets: ["halal"]), idx)
         #expect(!halal.allows(kept, idx) && !halal.allows(held, idx))
     }

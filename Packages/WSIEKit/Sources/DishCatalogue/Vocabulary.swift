@@ -190,6 +190,21 @@ public struct CuisineId: Codable, Sendable, Hashable {
     public let id: String
     public let replaces: String
     public let cuisines: [String]
+    /// Only kitchens of `cuisines` buy this product: a dish of another
+    /// cuisine never names it, and hidden rules do not ask about it there.
+    public let cuisineOnly: Bool?
+    public let why: String
+}
+
+/// Dishes held past named classes of one record in hidden-rule accounting
+/// (a twin stock, a coarse record), each with an owner and the condition
+/// that removes it. Lint only.
+public struct AccountingException: Codable, Sendable, Hashable {
+    public let record: String
+    public let classes: [String]
+    public let dishes: [String]
+    public let owner: String
+    public let condition: String
     public let why: String
 }
 
@@ -229,6 +244,9 @@ public struct AskKind: Codable, Sendable, Hashable {
     public let minSources: Int
     /// Whether one entry may remove more than one item.
     public let manyItems: Bool
+    /// The cook adds the item at plating, so removing it answers no
+    /// hidden-ingredient rule (rules ask what is cooked in).
+    public let atPlating: Bool
 }
 
 public enum QuestionKind: String, Codable, Sendable, Hashable {
@@ -252,6 +270,9 @@ public struct QuestionOption: Codable, Sendable, Hashable {
     public let match: MatchExpr?
     public let reasonPhrase: String?
     public let imageKey: String?
+    /// Held-back courses (`questions.json` → `heldBack`) this answer lets
+    /// the pick show.
+    public let admits: [String]?
 }
 
 public struct Question: Codable, Sendable, Hashable {
@@ -301,6 +322,8 @@ public struct Vocabulary: Codable, Sendable, Hashable {
     public var ingredients: [Ingredient]
     public var synonyms: [Synonym]
     public var questions: [Question]
+    /// Courses the pick leaves out until an answer admits them.
+    public var heldBack: [String]
     /// Shown when a dish passes a restriction despite `crossContact`;
     /// `{class}` stands for the class's `sentenceLabel`.
     public var crossContactNotice: String
@@ -321,6 +344,7 @@ public struct LintVocabulary: Sendable {
     public var equipmentRules: [EquipmentRule]
     public var cuisineIds: [CuisineId]
     public var counterChoice: CounterChoice
+    public var accountingExceptions: [AccountingException]
     public var asks: [AskKind]
 }
 
@@ -332,7 +356,7 @@ extension Vocabulary {
         return out
     }
 
-    fileprivate struct EnumsFile: Decodable {
+    struct EnumsFile: Decodable, Equatable {
         let cuisines: [CuisineInfo]
         let cuisineFamilies: [CuisineFamily]
         let cuisineMayContain: [String: [String]]
@@ -350,9 +374,12 @@ extension Vocabulary {
         let classImplies: [String: [String]]
     }
 
-    fileprivate struct IngredientsFile: Decodable { let ingredients: [Ingredient] }
-    fileprivate struct SynonymsFile: Decodable { let synonyms: [Synonym] }
-    fileprivate struct QuestionsFile: Decodable { let questions: [Question] }
+    struct IngredientsFile: Decodable, Equatable { let ingredients: [Ingredient] }
+    struct SynonymsFile: Decodable, Equatable { let synonyms: [Synonym] }
+    struct QuestionsFile: Decodable, Equatable {
+        let heldBack: [String]
+        let questions: [Question]
+    }
     fileprivate struct SentinelsFile: Decodable {
         let sentinels: [Sentinel]
         let otherDishNames: [OtherDishName]
@@ -362,8 +389,9 @@ extension Vocabulary {
         let equipmentRules: [EquipmentRule]
         let cuisineIds: [CuisineId]
         let counterChoice: CounterChoice
+        let accountingExceptions: [AccountingException]
     }
-    fileprivate struct AsksFile: Decodable { let asks: [AskKind] }
+    struct AsksFile: Decodable, Equatable { let asks: [AskKind] }
 
     static func read<T: Decodable>(_ type: T.Type, _ dir: URL, _ name: String) throws -> T {
         let url = dir.appendingPathComponent(name)
@@ -377,6 +405,7 @@ extension Vocabulary {
     /// Reads the four engine vocabulary files from a `Catalogue` folder.
     public static func load(directory dir: URL) throws -> Vocabulary {
         let e = try read(EnumsFile.self, dir, "enums.json")
+        let q = try read(QuestionsFile.self, dir, "questions.json")
         return Vocabulary(
             cuisines: e.cuisines, cuisineFamilies: e.cuisineFamilies, cuisineMayContain: e.cuisineMayContain,
             courses: e.courses, formats: e.formats, slots: e.slots, textures: e.textures, proteins: e.proteins,
@@ -384,7 +413,8 @@ extension Vocabulary {
             restrictions: e.restrictions,
             ingredients: try read(IngredientsFile.self, dir, "ingredients.json").ingredients,
             synonyms: try read(SynonymsFile.self, dir, "synonyms.json").synonyms,
-            questions: try read(QuestionsFile.self, dir, "questions.json").questions,
+            questions: q.questions,
+            heldBack: q.heldBack,
             crossContactNotice: e.crossContactNotice,
             customDisclosure: e.customDisclosure,
             classImplies: e.classImplies
@@ -404,6 +434,7 @@ extension LintVocabulary {
             equipmentRules: hidden.equipmentRules,
             cuisineIds: hidden.cuisineIds,
             counterChoice: hidden.counterChoice,
+            accountingExceptions: hidden.accountingExceptions,
             asks: try Vocabulary.read(Vocabulary.AsksFile.self, dir, "enums.json").asks
         )
     }

@@ -61,8 +61,9 @@ public struct NoDishes: Sendable, Hashable {
 enum Recommender {
     /// Maximal marginal relevance: argmax λ·p̃(d) − (1−λ)·max_s sim(d, s).
     /// `allowed` filters candidate positions; the primary is position `first`.
-    /// At most `drinks` of the picks are drinks.
-    static func diverse(_ post: Posterior, first: Int, count: Int, drinks: Int, core: CatalogueIndex,
+    /// A held-back dish is a pick only when `admitted` holds its course, and
+    /// at most `heldBackAlternatives` of them.
+    static func diverse(_ post: Posterior, first: Int, count: Int, admitted: Set<String>, core: CatalogueIndex,
                         allowed: (Int) -> Bool) -> [Int] {
         let c = core.config
         let primary = post.indices[first]
@@ -73,19 +74,19 @@ enum Recommender {
         var maxSim = Array(repeating: 0.0, count: post.indices.count)
         for (k, i) in post.indices.enumerated() { maxSim[k] = core.similarity(i, primary) }
         var used = Set([first])
-        var drinksLeft = drinks
+        var heldLeft = c.heldBackAlternatives
         while chosen.count < count + 1 {
             var best: (k: Int, v: Double)?
             for (k, i) in post.indices.enumerated() where !used.contains(k) {
                 if core.dishes[i].family == family || maxSim[k] > c.maxAltSimilarity || !allowed(k) { continue }
-                if core.isDrink[i] && drinksLeft == 0 { continue }
+                if core.isHeld[i] && (heldLeft == 0 || !admitted.contains(core.dishes[i].course)) { continue }
                 let v = c.mmrLambda * (pmax > 0 ? post.p[k] / pmax : 0) - (1 - c.mmrLambda) * maxSim[k]
                 if best == nil || v > best!.v { best = (k, v) }
             }
             guard let b = best else { break }
             used.insert(b.k)
             let i = post.indices[b.k]
-            if core.isDrink[i] { drinksLeft -= 1 }
+            if core.isHeld[i] { heldLeft -= 1 }
             chosen.append(i)
             for (k, j) in post.indices.enumerated() { maxSim[k] = Swift.max(maxSim[k], core.similarity(j, i)) }
         }
@@ -93,9 +94,9 @@ enum Recommender {
     }
 
     /// Posterior mass of the primary and its diverse alternatives.
-    static func diverseMass(_ post: Posterior, drinks: Int, core: CatalogueIndex) -> Double {
-        guard let first = post.ranked().first(where: { !core.isDrink[post.indices[$0]] }) else { return 0 }
-        let alts = diverse(post, first: first, count: core.config.alternatives, drinks: drinks, core: core) { _ in true }
+    static func diverseMass(_ post: Posterior, admitted: Set<String>, core: CatalogueIndex) -> Double {
+        guard let first = post.ranked().first(where: { !core.isHeld[post.indices[$0]] }) else { return 0 }
+        let alts = diverse(post, first: first, count: core.config.alternatives, admitted: admitted, core: core) { _ in true }
         var m = post.p[first]
         for i in alts { m += post.p[post.indices.firstIndex(of: i)!] }
         return m
@@ -111,22 +112,22 @@ enum Recommender {
         let allowed: (Int) -> Bool
         /// Overrides the primary's reason (refinements).
         let primaryReason: String?
-        /// Forces the primary (instant mode samples it); never a drink.
+        /// Forces the primary (instant mode samples it); never held back.
         let primaryPosition: Int?
     }
 
-    /// The primary is always food; one drink alternative may show after
-    /// the `DrinkRule` answer (spec section 3, "Drinks"). Nil when no food
-    /// is left.
+    /// The primary is never held back; an answer that admits a held-back
+    /// course lets one such alternative show (spec section 3, "Held-back
+    /// courses"). Nil when only held-back dishes are left.
     static func build(_ input: Input) -> Recommendation? {
         let post = input.post
         let s = input.base
         let core = s.core
         let c = core.config
-        let food = post.ranked().filter { input.allowed($0) && !core.isDrink[post.indices[$0]] }
-        guard let first = input.primaryPosition ?? food.first else { return nil }
+        let open = post.ranked().filter { input.allowed($0) && !core.isHeld[post.indices[$0]] }
+        guard let first = input.primaryPosition ?? open.first else { return nil }
         let primary = post.indices[first]
-        var alts = diverse(post, first: first, count: c.alternatives, drinks: core.drinkSlots(input.answers),
+        var alts = diverse(post, first: first, count: c.alternatives, admitted: core.admitted(input.answers),
                            core: core, allowed: input.allowed)
         var wildcard: Int?
         if !alts.isEmpty, let w = wildcardPick(input, primary: primary, keep: Array(alts.dropLast())) {
@@ -141,7 +142,7 @@ enum Recommender {
                               notices: notices, mode: input.mode)
     }
 
-    /// A food dish from a cuisine not taken in `wildcardDays`, matching
+    /// A dish not held back, from a cuisine not taken in `wildcardDays`, matching
     /// every answer at ≥ `wildcardMinMatch`, diverse from the picks so far.
     static func wildcardPick(_ input: Input, primary: Int, keep: [Int]) -> Int? {
         let s = input.base
@@ -152,7 +153,7 @@ enum Recommender {
         var best: (i: Int, p: Double)?
         for (k, i) in input.post.indices.enumerated() where input.allowed(k) && !chosen.contains(i) {
             let d = core.dishes[i]
-            if d.family == family || core.isDrink[i] { continue }
+            if d.family == family || core.isHeld[i] { continue }
             if chosen.contains(where: { core.similarity($0, i) > c.maxAltSimilarity }) { continue }
             if chosen.contains(where: { core.dishes[$0].cuisines.first == d.cuisines.first }) { continue }
             let recent = d.cuisines.contains { (s.prior.history.cuisineTakenDays[$0] ?? .infinity) < c.wildcardDays }

@@ -47,6 +47,10 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public var mmrLambda: Double = 0.7
     public var maxAltSimilarity: Double = 0.85
     public var alternatives: Int = 3
+    /// At most this many alternatives are held-back dishes (spec section 3,
+    /// "Held-back courses"). Owner: the engine spec; it changes only with
+    /// that rule, and the sim's `heldBackViolations` gate reads it.
+    public var heldBackAlternatives: Int = 1
     public var wildcardDays: Double = 30
     public var wildcardMinMatch: Double = 0.5
     public var citeMinMatch: Double = 0.6

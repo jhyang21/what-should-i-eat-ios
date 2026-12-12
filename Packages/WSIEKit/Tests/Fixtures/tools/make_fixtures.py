@@ -40,7 +40,10 @@ def dish(cuisine, id, name, course, fmt, slots, attr, textures, proteins, ings, 
 B, BR, L, AF, DN, LT = "breakfast", "brunch", "lunch", "afternoon", "dinner", "late"
 # A kitchen_version needs two sources; fixtures never ship, so these addresses only satisfy the shape.
 SOURCES = ["https://example.com/one-restaurant-menu", "https://example.org/another-restaurant-menu"]
-STOCKS = ["chicken_stock", "asian_chicken_stock", "chinese_house_stock"]
+# The stocks a dish of most cuisines checks absent. chinese_house_stock is a Chinese and Taiwanese kitchen's own
+# product (hidden-ingredients.json cuisineIds, cuisineOnly), so only those dishes name it.
+STOCKS = ["chicken_stock", "asian_chicken_stock"]
+CHINESE_STOCKS = STOCKS + ["chinese_house_stock"]
 D = [
  dish("american", "buttermilk-pancakes", "Buttermilk pancakes", "main", "plate", {B: 1, BR: 1, L: 0.3},
       [3, 0, 3, 1, 4, 2, 4, 2], ["fluffy", "soft"], ["none"], ["pancake_batter", "butter", "maple_syrup"], 0.8, 5,
@@ -65,7 +68,7 @@ D = [
       adapt=[("bacon", "Most places will leave out the bacon")],
       blurb="Smashed avocado on toasted sourdough with lemon, chili and bacon"),
  dish("american", "eggs-benedict", "Eggs Benedict", "main", "plate", {B: 0.7, BR: 1, L: 0.3},
-      [3, 0, 4, 1, 3, 1, 3, 3], ["soft", "creamy"], ["egg", "pork"],
+      [3, 0, 4, 1, 3, 1, 3, 3], ["soft", "creamy"], ["egg"],
       ["english_muffin", "egg", "ham", "hollandaise"], 0.6, 4,
       adapt=[("ham", "Most brunch spots will swap the ham for spinach")], alt=["brunch"],
       blurb="Poached eggs and ham on an English muffin under hollandaise"),
@@ -97,7 +100,7 @@ D = [
       [3, 2, 3, 2, 2, 2, 3, 2], ["crunchy", "saucy"], ["egg", "cheese"],
       ["tortilla_chips", "salsa_verde", "chicken_bouillon", "egg", "queso_fresco", "crema", "onion", "cilantro"], 0.5, 3,
       alt=["mexican breakfast"], absent=["lard"], cross=["fish", "shellfish", "meat", "pork", "beef"], blurb="Tortilla chips simmered in green salsa, topped with a fried egg"),
- dish("mexican", "tacos-al-pastor", "Tacos al pastor", "main", "handheld", {L: 0.7, DN: 0.8, LT: 1},
+ dish("mexican", "al-pastor-tacos", "Tacos al pastor", "main", "handheld", {L: 0.7, DN: 0.8, LT: 1},
       [3, 2, 2, 3, 3, 4, 3, 1], ["juicy", "tender"], ["pork"],
       ["corn_tortilla", "pork_shoulder", "pineapple", "onion", "cilantro", "chili_pepper"], 0.8, 4,
       term="al pastor tacos", alt=["taco truck"], absent=["cotija", "queso_fresco", "crema"],
@@ -131,13 +134,13 @@ D = [
  dish("chinese", "mapo-tofu", "Mapo tofu", "main", "bowl", {L: 0.8, DN: 1},
       [4, 4, 3, 1, 2, 3, 3, 2], ["soft", "saucy"], ["tofu", "pork"],
       ["tofu", "ground_pork", "doubanjiang", "sichuan_peppercorn", "scallion", "soy_sauce", "shaoxing_wine",
-       "oyster_sauce", "white_rice"], 0.5, 3, alt=["sichuan restaurant"], absent=STOCKS + ["ground_beef", "beef"],
+       "oyster_sauce", "white_rice"], 0.5, 3, alt=["sichuan restaurant"], absent=CHINESE_STOCKS + ["ground_beef", "beef"],
       equipment=["wok"], cross=["egg", "fish", "poultry", "beef"], blurb="Silken tofu and pork in a numbing chili sauce"),
  dish("chinese", "pork-dumplings", "Pork dumplings", "main", "shareable", {L: 0.9, DN: 0.8, LT: 0.5},
       [4, 1, 3, 2, 3, 3, 4, 1], ["chewy", "juicy"], ["pork"],
       ["dumpling_wrapper", "ground_pork", "napa_cabbage", "scallion", "ginger", "soy_sauce", "black_vinegar", "sesame_oil"],
       0.7, 4, aliases=["potstickers"], term="dumplings", alt=["dumpling house"],
-      absent=["shaoxing_wine", "rice_wine", "sake", "mirin", "oyster_sauce"] + STOCKS,
+      absent=["shaoxing_wine", "rice_wine", "sake", "mirin", "oyster_sauce"] + CHINESE_STOCKS,
       blurb="Pan-fried pork and cabbage dumplings with black vinegar"),
  dish("japanese", "tonkotsu-ramen", "Tonkotsu ramen", "main", "noodle_soup", {L: 0.9, DN: 1, LT: 0.9},
       [4, 1, 4, 1, 3, 2, 4, 2], ["soupy", "chewy"], ["pork", "egg"],
@@ -169,12 +172,12 @@ D = [
  dish("thai", "thai-green-curry", "Thai green curry with chicken", "main", "bowl", {L: 0.8, DN: 1},
       [4, 3, 3, 2, 3, 3, 3, 2], ["saucy", "tender"], ["chicken"],
       ["green_curry_paste", "coconut_milk", "chicken", "fish_sauce", "thai_basil", "eggplant", "jasmine_rice"], 0.7, 4,
-      term="green curry", alt=["thai curry"], blurb="Chicken and eggplant in a coconut green curry"),
- dish("vietnamese", "pho-bo", "Pho bo", "main", "noodle_soup", {B: 0.6, L: 1, DN: 0.8, LT: 0.4},
+      term="green curry", alt=["thai curry"], absent=STOCKS, blurb="Chicken and eggplant in a coconut green curry"),
+ dish("vietnamese", "pho-bo-house", "Pho bo", "main", "noodle_soup", {B: 0.6, L: 1, DN: 0.8, LT: 0.4},
       [4, 1, 2, 3, 3, 3, 4, 2], ["soupy"], ["beef"],
       ["rice_noodle", "beef", "beef_bone_broth", "fish_sauce", "thai_basil", "lime", "bean_sprout"], 0.8, 4,
       aliases=["beef pho"], seasons={"winter": 1.3, "summer": 0.8}, term="pho", alt=["vietnamese noodle soup"],
-      absent=["pork_bone_broth", "pork_stock", "pork"] + STOCKS,
+      absent=["pork_bone_broth", "pork_stock", "vietnamese_pork_stock", "pork"] + STOCKS,
       blurb="Fragrant beef broth over rice noodles"),
  dish("vietnamese", "banh-mi", "Pork banh mi", "main", "handheld", {L: 1, AF: 0.5},
       [2, 2, 2, 3, 2, 4, 2, 1], ["crunchy", "tender"], ["pork"],
@@ -213,7 +216,7 @@ D = [
  dish("french", "butter-croissant", "Butter croissant", "snack", "pastry", {B: 1, BR: 0.7, AF: 0.6},
       [2, 0, 3, 1, 4, 4, 3, 1], ["flaky"], ["none"], ["croissant", "butter"], 0.7, 5, term="croissant", cross=["peanut", "tree_nut", "sesame"],
       alt=["bakery"], blurb="Flaky, golden layers straight from the oven"),
- dish("french", "french-onion-soup", "French onion soup", "main", "soup", {L: 0.8, DN: 1},
+ dish("french", "onion-soup-gratinee", "French onion soup", "main", "soup", {L: 0.8, DN: 1},
       [4, 0, 4, 1, 3, 2, 4, 2], ["soupy", "chewy"], ["cheese"],
       ["beef_stock", "onion", "butter", "white_wine", "gruyere", "baguette", "thyme"], 0.5, 3,
       seasons={"winter": 1.4, "summer": 0.7}, term="onion soup", alt=["french bistro"],

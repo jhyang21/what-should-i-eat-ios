@@ -24,13 +24,13 @@ final class CatalogueIndex: Sendable {
     let featureKeys: [[String]]
     let questions: [CompiledQuestion]
     let questionById: [String: Int]
-    /// Per dish: its course is `DietModel.drinkCourse`. A drink is never the
-    /// primary or the instant pick (spec section 3, "Drinks").
-    let isDrink: [Bool]
-    /// The answer that lets one drink alternative show: question and option
-    /// index of `DrinkRule.question` / `DrinkRule.option`; nil when the
-    /// vocabulary lacks them.
-    let drinkAnswer: (question: Int, option: Int)?
+    /// Per dish: its course is held back (`questions.json` → `heldBack`).
+    /// A held-back dish is never the primary or the instant pick (spec
+    /// section 3, "Held-back courses").
+    let isHeld: [Bool]
+    /// Question index → option index → the held-back courses that answer
+    /// admits (its `admits`).
+    let admits: [Int: [Int: Set<String>]]
     /// Hash of the catalogue bytes, so a saved session can tell whether the
     /// catalogue changed under it.
     let fingerprint: UInt64
@@ -77,27 +77,24 @@ final class CatalogueIndex: Sendable {
         }
         questions = qs
         questionById = qById
-        isDrink = ds.map { $0.course == DietModel.drinkCourse }
-        drinkAnswer = qById[DrinkRule.question].flatMap { q in
-            qs[q].question.options.firstIndex { $0.id == DrinkRule.option }.map { (q, $0) }
+        let held = Set(v.heldBack)
+        isHeld = ds.map { held.contains($0.course) }
+        var admits: [Int: [Int: Set<String>]] = [:]
+        for q in qs {
+            for (o, opt) in q.question.options.enumerated() {
+                let cs = held.intersection(opt.admits ?? [])
+                if !cs.isEmpty { admits[q.index, default: [:]][o] = cs }
+            }
         }
+        self.admits = admits
         fingerprint = Fnv.hash((try? catalogue.encoded()) ?? Data())
     }
 
-    /// One drink alternative may show only after the diner chose this
-    /// answer ("Just a bite"). The ids live here, not in data, because the
-    /// rule is the product decision, not a catalogue fact; DrinkRuleTests
-    /// fail when `questions.json` lacks them.
-    enum DrinkRule {
-        static let question = "meal_or_bite"
-        static let option = "b"
-    }
-
-    /// How many drink alternatives the answers allow: one after the
-    /// `DrinkRule` answer, else none.
-    func drinkSlots(_ answers: [AnswerRecord]) -> Int {
-        guard let a = drinkAnswer else { return 0 }
-        return answers.contains { $0.question == a.question && $0.chosen == a.option } ? 1 : 0
+    /// The held-back courses the answers admit.
+    func admitted(_ answers: [AnswerRecord]) -> Set<String> {
+        var out: Set<String> = []
+        for a in answers { out.formUnion(admits[a.question]?[a.chosen] ?? []) }
+        return out
     }
 
     func similarity(_ a: Int, _ b: Int) -> Double {

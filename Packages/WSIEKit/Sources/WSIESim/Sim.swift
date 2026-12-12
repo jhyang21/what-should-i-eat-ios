@@ -14,6 +14,7 @@ public struct Simulator {
     let features: [String: SimilarityFeatures]
     let byId: [String: Dish]
     let questions: [String: Question]
+    let heldBack: Set<String>
     let seed: UInt64
     public internal(set) var trace: [String] = []
     public internal(set) var metrics: [String: Double] = [:]
@@ -34,6 +35,7 @@ public struct Simulator {
         var q: [String: Question] = [:]
         for x in catalogue.vocabulary.questions { q[x.id] = x }
         questions = q
+        heldBack = Set(catalogue.vocabulary.heldBack)
         self.seed = seed
     }
 
@@ -115,13 +117,22 @@ public struct Simulator {
         var checks = 0
         /// A shown dish whose "Ask without" entry differs from the oracle's.
         var askMismatches = 0
-        /// A drink shown as the primary, more than one drink alternative, or
-        /// a drink alternative without the "Just a bite" answer.
-        var drinkViolations = 0
+        /// A held-back dish shown as the primary, more than one held-back
+        /// alternative, or one whose course no answer admits.
+        var heldBackViolations = 0
     }
 
-    /// The answer that allows one drink alternative (spec section 3, "Drinks").
-    static let biteAnswer = Answer(questionId: "meal_or_bite", optionId: "b")
+    /// The held-back courses the session's answers admit, read from
+    /// `questions.json` without the engine (spec section 3, "Held-back
+    /// courses").
+    func admitted(_ s: Session) -> Set<String> {
+        var out: Set<String> = []
+        for case let .answer(a) in s.actions {
+            let opt = questions[a.questionId]?.options.first { $0.id == a.optionId }
+            out.formUnion(heldBack.intersection(opt?.admits ?? []))
+        }
+        return out
+    }
 
     static let directional: [(Refinement, String, Bool)] = [
         (.lighter, "rich", true), (.cheaper, "price", true), (.lessSpicy, "spice", true), (.warmer, "temp", false),
@@ -134,9 +145,11 @@ public struct Simulator {
             if !oracle.allows(pick.dish.id, r) { t.violations += 1 }
             if pick.ask != oracle.askEntry(pick.dish.id, r) { t.askMismatches += 1 }
         }
-        let drinks = rec.alternatives.filter { $0.dish.course == "drink" }.count
-        let bite = s.actions.contains(.answer(Simulator.biteAnswer))
-        if rec.primary.dish.course == "drink" || drinks > (bite ? 1 : 0) { t.drinkViolations += 1 }
+        let held = rec.alternatives.map(\.dish.course).filter(heldBack.contains)
+        let admitted = admitted(s)
+        if heldBack.contains(rec.primary.dish.course) || held.count > engine.config.heldBackAlternatives || !held.allSatisfy(admitted.contains) {
+            t.heldBackViolations += 1
+        }
     }
 
     /// Every refinement on a finished session, plus a chain of "not this".

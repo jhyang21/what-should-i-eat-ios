@@ -62,16 +62,16 @@ func taste(_ events: [HistoryEvent], now: Date, index: CatalogueIndex = Fixture.
     }
 
     @Test func decayShrinksOldEvidence() {
-        let fresh = taste([HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: now)], now: now)
-        let old = taste([HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: ago(90))], now: now)
-        let k = "cuisine:" + Fixture.dish("pho-bo").cuisines[0]
+        let fresh = taste([HistoryEvent(dishId: "pho-bo-house", type: .accepted, timestamp: now)], now: now)
+        let old = taste([HistoryEvent(dishId: "pho-bo-house", type: .accepted, timestamp: ago(90))], now: now)
+        let k = "cuisine:" + Fixture.dish("pho-bo-house").cuisines[0]
         #expect(abs(fresh.feature[k]! - 0.5 / 4) < 1e-12)
         let e = DMath.exp(-1)
         #expect(abs(old.feature[k]! - 0.5 * e / (3 + e)) < 1e-12)
-        #expect(old.personal(i("pho-bo")) < fresh.personal(i("pho-bo")) / 2)
+        #expect(old.personal(i("pho-bo-house")) < fresh.personal(i("pho-bo-house")) / 2)
         // Older than a year: gone.
-        let gone = taste([HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: ago(366))], now: now)
-        #expect(gone.personal(i("pho-bo")) == 0)
+        let gone = taste([HistoryEvent(dishId: "pho-bo-house", type: .accepted, timestamp: ago(366))], now: now)
+        #expect(gone.personal(i("pho-bo-house")) == 0)
     }
 
     @Test func oneRejectionDoesNotSinkACuisine() {
@@ -106,9 +106,9 @@ func taste(_ events: [HistoryEvent], now: Date, index: CatalogueIndex = Fixture.
 
     @Test func impressionsWeighATenthInTheDenominator() {
         // One acceptance and five impressions today: θ̂_d = 0.5 / (n₀ + 1 + 5 · 0.1).
-        var events = [HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: now)]
-        events += (0..<5).map { _ in HistoryEvent(dishId: "pho-bo", type: .impression, timestamp: now) }
-        #expect(abs(taste(events, now: now).dish[i("pho-bo")]! - 0.5 / 4.5) < 1e-12)
+        var events = [HistoryEvent(dishId: "pho-bo-house", type: .accepted, timestamp: now)]
+        events += (0..<5).map { _ in HistoryEvent(dishId: "pho-bo-house", type: .impression, timestamp: now) }
+        #expect(abs(taste(events, now: now).dish[i("pho-bo-house")]! - 0.5 / 4.5) < 1e-12)
     }
 
     @Test func personalIsClipped() {
@@ -121,12 +121,12 @@ func taste(_ events: [HistoryEvent], now: Date, index: CatalogueIndex = Fixture.
 
     @Test func forgettingADishRemovesItsTerm() {
         let log = [
-            HistoryEvent(dishId: "pho-bo", type: .confirmedEaten, timestamp: ago(3)),
+            HistoryEvent(dishId: "pho-bo-house", type: .confirmedEaten, timestamp: ago(3)),
             HistoryEvent(dishId: "pad-thai", type: .confirmedEaten, timestamp: ago(2)),
         ]
-        let forgot = log.filter { $0.dishId != "pho-bo" }
+        let forgot = log.filter { $0.dishId != "pho-bo-house" }
         let t = taste(forgot, now: now)
-        #expect(t.dish[i("pho-bo")] == nil)
+        #expect(t.dish[i("pho-bo-house")] == nil)
         #expect(t.dish[i("pad-thai")] != nil)
     }
 

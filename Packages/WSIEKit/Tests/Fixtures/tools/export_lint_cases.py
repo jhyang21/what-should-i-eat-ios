@@ -12,6 +12,11 @@ import sys
 sys.path.insert(0, os.path.abspath(sys.argv[1]))
 import dish_check as dc  # noqa: E402
 
+# Rules only dish_check.py runs (CI runs it on every dish file): editor evidence (side-source) and the obvious-facts
+# guards (obvious-flesh, name-term). The Swift lint does not port them, so the cases leave them out. The ledger rules
+# (review-findings, review-panel) never fire here: rules_of passes an empty ledger.
+PYTHON_ONLY = {"side-source", "obvious-flesh", "name-term"}
+
 
 def rules_of(d):
     """Error rule ids for one dish. Calls check_dish directly: run() lines cannot be split on ": " when the id
@@ -21,7 +26,7 @@ def rules_of(d):
     def err(rule, msg):
         got.add(rule)
     dc.check_dish(d, "american", False, err, dc.EMPTY_LEDGER)
-    return sorted(got)
+    return sorted(got - PYTHON_ONLY)
 
 
 # matchFields: the dish fields a question match may name, so the Swift MatchField enum is held to the oracle's list.
@@ -39,6 +44,8 @@ for n, d in enumerate(out["good"]):
         out["diets"].append({"good": n, "preset": p, "eligible": dc.eligible(d, p),
                              "ask": ask["remove"] if ask else None})
 for want, f in dc.BAD:
+    if want in PYTHON_ONLY:
+        continue
     d = copy.deepcopy(dc.GOOD)
     f(d)
     out["bad"].append({"want": want, "rules": rules_of(d), "dish": d})

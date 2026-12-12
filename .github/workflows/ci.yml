@@ -36,10 +36,13 @@ jobs:
       - name: Test
         run: swift test
 
-      # Drafts as approved; exits 1 on any fault count (engine-spec section 7,
-      # which also owns the owed bundle gate step).
+      # Drafts as approved; exits 1 on any fault count (engine-spec section 7).
       - name: Draft safety sweep
         run: swift run -c release wsie-safety --dishes Catalogue/dishes --as-approved
+
+      # The bundled catalogue.json bytes against every gate in the file.
+      - name: Bundle safety gates
+        run: swift run -c release wsie-safety --gates safety-gates.json
 
   # Fails if a tracked file names a sibling product, a person or a local
   # user path. The public repo must never carry them.
@@ -127,9 +130,15 @@ jobs:
           python3 -B -I tools/dish_check.py --self-test
           python3 -B tools/panel.py --self-test --require-xlsx
           python3 -B tools/allergen.py --self-test
+          python3 -B -I tools/obvious_check.py --self-test
 
       - name: Lint and coverage of every dish file
         run: python3 -B -I tools/dish_check.py --coverage dishes
+
+      # A second guard, apart from dish_check.py: names, proteins and claims only
+      - name: Obvious facts
+        if: ${{ !cancelled() }}  # speaks even when lint failed: it is a separate guard
+        run: python3 -B -I tools/obvious_check.py dishes
 
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).

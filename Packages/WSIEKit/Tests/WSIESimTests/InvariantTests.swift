@@ -54,7 +54,7 @@ import Testing
 /// was taken on Windows; CI on Linux checks it. If an intended engine
 /// change moves it, rerun on both platforms and update it.
 @Suite struct SimTraceTests {
-    static let expected = "baed9b4f18053098"
+    static let expected = "efca988ef34ae510"
 
     @Test func quickTraceMatchesThePinnedHash() {
         var sim = Simulator(catalogue: SimFixture.catalogue, config: .default, seed: 42)

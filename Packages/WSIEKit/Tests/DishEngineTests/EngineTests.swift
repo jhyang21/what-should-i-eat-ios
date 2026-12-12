@@ -44,7 +44,7 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
         c.epsilon = 0
         c.nu = 0
         c.gamma = 0
-        let base = Fixture.dish("pho-bo")
+        let base = Fixture.dish("pho-bo-house")
         let idx = toyIndex([base.with(id: "a-light", attr: attrs(base, rich: 0)),
                             base.with(id: "b-hearty", attr: attrs(base, rich: 4))], config: c)
         let q = idx.questions[idx.questionById["light_or_hearty"]!]
@@ -56,7 +56,7 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
     @Test func identicalLikelihoodsGiveZero() {
         let post = Posterior(indices: [0, 1], p: [0.3, 0.7])
         #expect(Planner.eig(post, likelihood: [[0.6, 0.6], [0.4, 0.4]], answerEntropy: [0.971, 0.971]) < 1e-3)
-        let d = Fixture.dish("pho-bo")
+        let d = Fixture.dish("pho-bo-house")
         let idx = toyIndex([d, d.with(id: "pho-twin")])
         let p = Posterior(indices: [0, 1], p: [0.5, 0.5])
         for q in idx.questions {

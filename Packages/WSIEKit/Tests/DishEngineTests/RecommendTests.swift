@@ -137,7 +137,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
     }
 
     @Test func contrastNamesTheLargestGapAndCuisine() {
-        let d = Fixture.dish("pho-bo")
+        let d = Fixture.dish("pho-bo-house")
         let light = d.with(id: "pho-light", cuisines: ["korean"], attr: attrs(d, rich: 0))
         let heavy = d.with(id: "pho-heavy", attr: attrs(d, rich: 4))
         let i2 = toyIndex([light, heavy])
@@ -156,7 +156,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
             // Recent meals in two cuisines: neither may be the wildcard.
             let history = [
                 HistoryEvent(dishId: "pad-thai", type: .confirmedEaten, timestamp: now.addingTimeInterval(-5 * 86_400)),
-                HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: now.addingTimeInterval(-9 * 86_400)),
+                HistoryEvent(dishId: "pho-bo-house", type: .accepted, timestamp: now.addingTimeInterval(-9 * 86_400)),
             ]
             let (s, _) = run(engine, context(seed: seed, history: history), pick: randomPick(seed))
             guard let rec = recommendation(s) else { continue }

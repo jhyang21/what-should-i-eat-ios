@@ -215,7 +215,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func goodCasesPass() throws {
         let goods = Self.cases["good"]?.array ?? []
-        #expect(goods.count == 35)
+        #expect(goods.count == 42)
         for d in goods {
             let got = try rules(d)
             #expect(got == [], "\(d["name"]?.string ?? ""): \(got)")
@@ -224,7 +224,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func badCasesMatchOracle() throws {
         let bads = Self.cases["bad"]?.array ?? []
-        #expect(bads.count == 230)
+        #expect(bads.count == 244)
         for c in bads {
             let want = c["want"]?.string ?? ""
             let oracle = c["rules"]?.stringList ?? []

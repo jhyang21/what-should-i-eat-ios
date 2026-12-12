@@ -48,17 +48,6 @@ enum SimFixture {
         #expect((m["coverage.statusesMissing"] ?? 0) >= 1)
     }
 
-    /// The safety gate judges the bytes that ship. While the bundle holds
-    /// no approved dish the gate fails by design, so the test is off.
-    /// `bundleIsStillEmpty` fails the day dishes ship, which forces this
-    /// test back on. Owner: the engine branch; remove the `.disabled` when
-    /// the first approved bundle is merged.
-    @Test(.disabled("the bundle holds no approved dish yet; see bundleIsStillEmpty"))
-    func bundlePassesEverySafetyGate() throws {
-        let m = SimFixture.safety(try SimOptions().loadCatalogue().catalogue)
-        #expect(Gates.check(SimFixture.safetyGates, metrics: m) == [])
-    }
-
     /// The exit rule every wsie-safety run applies, drafts included.
     @Test func faultCountsFailTheRun() {
         let clean = Dictionary(uniqueKeysWithValues: Simulator.faultMetrics.map { ($0, 0.0) })
@@ -75,11 +64,6 @@ enum SimFixture {
         let gates = Dictionary(uniqueKeysWithValues: Simulator.faultMetrics.map { ($0, 1.0) })
         let failures = Gates.check(SimFixture.safetyGates, metrics: gates)
         for k in Simulator.faultMetrics { #expect(failures.contains { $0.hasPrefix(k + " = ") }, "\(k)") }
-    }
-
-    @Test func bundleIsStillEmpty() throws {
-        let n = try Catalogue.bundled().dishes.count
-        #expect(n == 0, "the bundle now ships \(n) dishes: enable bundlePassesEverySafetyGate")
     }
 }
 

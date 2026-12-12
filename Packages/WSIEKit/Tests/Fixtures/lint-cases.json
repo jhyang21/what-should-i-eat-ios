@@ -167,6 +167,85 @@
    }
   },
   {
+   "id": "fattoush",
+   "name": "Fattoush test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar",
+    "couscous"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/fattoush",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
    "id": "veggie-test-bowl",
    "name": "Bean test bowl",
    "aliases": [
@@ -642,8 +721,7 @@
     "tomato_bouillon",
     "dashi_scratch",
     "clam_juice",
-    "asian_chicken_stock",
-    "chinese_house_stock"
+    "asian_chicken_stock"
    ],
    "claims": [
     "vegetarian",
@@ -754,7 +832,7 @@
   },
   {
    "id": "veggie-test-bowl",
-   "name": "Rice bowl with mojo",
+   "name": "Rice bowl with chili gravy",
    "aliases": [
     "test bowl"
    ],
@@ -795,7 +873,7 @@
     "olive_oil",
     "lime",
     "cheddar",
-    "mojo"
+    "chili_gravy"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -803,9 +881,7 @@
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -969,6 +1045,103 @@
    ],
    "search": {
     "term": "vegetable nachos",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Veggie test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "soup",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "soupy"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "chicken_stock",
+    "chicken_bouillon",
+    "beef_stock",
+    "beef_bone_broth",
+    "pork_bone_broth",
+    "pork_stock",
+    "fish_stock",
+    "seafood_stock",
+    "shellfish_stock",
+    "anchovy_broth",
+    "dashi",
+    "vegetable_stock",
+    "vegetable_bouillon",
+    "beef_bouillon",
+    "tomato_bouillon",
+    "dashi_scratch",
+    "clam_juice",
+    "asian_chicken_stock"
+   ],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
     "alt": [
      "rice bowl"
     ],
@@ -1909,6 +2082,160 @@
   },
   {
    "id": "veggie-test-bowl",
+   "name": "Veggie test bowl",
+   "aliases": [
+    "cow milk bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "refried-beans",
+   "name": "Refried test beans",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "black_bean",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/refried-beans",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
    "name": "Bean test bowl",
    "aliases": [
     "test bowl"
@@ -2023,7 +2350,8 @@
     "avocado",
     "olive_oil",
     "lime",
-    "cheddar"
+    "cheddar",
+    "wheat_flour"
    ],
    "mayContain": [],
    "crossContact": [],
@@ -2032,7 +2360,6 @@
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
     "egg_free",
     "soy_free",
     "fish_free",
@@ -2187,6 +2514,92 @@
    "mayContain": [],
    "crossContact": [],
    "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   },
+   "sometimes": [
+    "cornbread"
+   ],
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "cornbread"
+     ],
+     "source": "A Place, Austin, TX: https://a.example/menu"
+    }
+   ]
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Bean test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
    "adaptable": [
     {
      "remove": [
@@ -2276,21 +2689,19 @@
    "adaptable": [
     {
      "remove": [
-      "mojo_dip"
+      "naengmyeon_broth"
      ],
      "ask": "leave_off",
-     "note": "no mojo"
+     "note": "no broth"
     }
    ],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
     "egg_free",
-    "soy_free",
     "fish_free",
-    "shellfish_free",
     "sesame_free",
-    "nut_free"
+    "nut_free",
+    "halal"
    ],
    "search": {
     "term": "grain bowl",
@@ -2309,7 +2720,7 @@
     "panel": null
    },
    "sometimes": [
-    "mojo_dip"
+    "naengmyeon_broth"
    ]
   },
   {
@@ -2454,8 +2865,7 @@
     "tomato_bouillon",
     "dashi_scratch",
     "clam_juice",
-    "asian_chicken_stock",
-    "chinese_house_stock"
+    "asian_chicken_stock"
    ],
    "claims": [
     "egg_free",
@@ -2567,6 +2977,84 @@
   },
   {
    "id": "veggie-test-bowl",
+   "name": "Avgolemono test bowl",
+   "aliases": [
+    "test bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar",
+    "egg",
+    "chicken",
+    "soy_sauce"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "asian_chicken_stock"
+   ],
+   "claims": [
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "nut_free",
+    "halal"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
    "name": "Stock test bowl",
    "aliases": [
     "test bowl"
@@ -2618,6 +3106,84 @@
     "sesame_free",
     "nut_free",
     "halal"
+   ],
+   "search": {
+    "term": "grain bowl",
+    "alt": [
+     "rice bowl"
+    ],
+    "fallback": "american"
+   },
+   "imageKey": "dish/veggie-test-bowl",
+   "blurb": "Rice, black beans and avocado with lime",
+   "review": {
+    "status": "draft",
+    "commit": null,
+    "fingerprint": null,
+    "allergenReview": null,
+    "panel": null
+   }
+  },
+  {
+   "id": "veggie-test-bowl",
+   "name": "Veggie test bowl",
+   "aliases": [
+    "nuts bowl"
+   ],
+   "cuisines": [
+    "american"
+   ],
+   "course": "main",
+   "format": "bowl",
+   "slots": {
+    "lunch": 1,
+    "dinner": 0.7
+   },
+   "attr": {
+    "temp": 3,
+    "spice": 1,
+    "rich": 2,
+    "fresh": 3,
+    "familiar": 3,
+    "speed": 3,
+    "comfort": 2,
+    "price": 2
+   },
+   "textures": [
+    "tender"
+   ],
+   "proteins": [
+    "legumes"
+   ],
+   "seasons": {
+    "winter": 1.2
+   },
+   "popularity": 0.5,
+   "availability": 3,
+   "ingredients": [
+    "brown_rice",
+    "black_bean",
+    "avocado",
+    "olive_oil",
+    "lime",
+    "cheddar",
+    "peanut"
+   ],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [],
+   "claims": [
+    "vegetarian",
+    "gluten_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "sesame_free",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "grain bowl",
@@ -3026,84 +3592,84 @@
   {
    "good": 2,
    "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "gluten_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "egg_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "soy_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "sesame_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 2,
+   "preset": "kosher",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 3,
+   "preset": "vegetarian",
    "eligible": false,
    "ask": [
     "bacon"
    ]
   },
   {
-   "good": 2,
-   "preset": "vegan",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 2,
-   "preset": "gluten_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 2,
-   "preset": "dairy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 2,
-   "preset": "egg_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 2,
-   "preset": "soy_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 2,
-   "preset": "fish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 2,
-   "preset": "shellfish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 2,
-   "preset": "sesame_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 2,
-   "preset": "nut_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 2,
-   "preset": "halal",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 2,
-   "preset": "kosher",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 3,
-   "preset": "vegetarian",
-   "eligible": true,
-   "ask": null
-  },
-  {
    "good": 3,
    "preset": "vegan",
    "eligible": false,
@@ -3166,7 +3732,7 @@
   {
    "good": 3,
    "preset": "kosher",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3208,13 +3774,13 @@
   {
    "good": 4,
    "preset": "fish_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 4,
    "preset": "shellfish_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -3232,7 +3798,7 @@
   {
    "good": 4,
    "preset": "halal",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3244,7 +3810,7 @@
   {
    "good": 5,
    "preset": "vegetarian",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -3262,7 +3828,7 @@
   {
    "good": 5,
    "preset": "dairy_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3280,13 +3846,13 @@
   {
    "good": 5,
    "preset": "fish_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 5,
    "preset": "shellfish_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3310,13 +3876,13 @@
   {
    "good": 5,
    "preset": "kosher",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 6,
    "preset": "vegetarian",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3328,37 +3894,37 @@
   {
    "good": 6,
    "preset": "gluten_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 6,
    "preset": "dairy_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 6,
    "preset": "egg_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 6,
    "preset": "soy_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 6,
    "preset": "fish_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 6,
    "preset": "shellfish_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -3382,7 +3948,7 @@
   {
    "good": 6,
    "preset": "kosher",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3400,7 +3966,7 @@
   {
    "good": 7,
    "preset": "gluten_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3412,25 +3978,25 @@
   {
    "good": 7,
    "preset": "egg_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 7,
    "preset": "soy_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 7,
    "preset": "fish_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 7,
    "preset": "shellfish_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3532,7 +4098,7 @@
   {
    "good": 9,
    "preset": "vegetarian",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -3592,13 +4158,13 @@
   {
    "good": 9,
    "preset": "halal",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 9,
    "preset": "kosher",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -3616,7 +4182,7 @@
   {
    "good": 10,
    "preset": "gluten_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3634,7 +4200,7 @@
   {
    "good": 10,
    "preset": "soy_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3664,7 +4230,7 @@
   {
    "good": 10,
    "preset": "halal",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3676,7 +4242,7 @@
   {
    "good": 11,
    "preset": "vegetarian",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3742,7 +4308,7 @@
   {
    "good": 11,
    "preset": "kosher",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3820,7 +4386,7 @@
   {
    "good": 13,
    "preset": "vegetarian",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -3832,7 +4398,7 @@
   {
    "good": 13,
    "preset": "gluten_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -3844,25 +4410,25 @@
   {
    "good": 13,
    "preset": "egg_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 13,
    "preset": "soy_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 13,
    "preset": "fish_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 13,
    "preset": "shellfish_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -3874,7 +4440,7 @@
   {
    "good": 13,
    "preset": "nut_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -3886,13 +4452,13 @@
   {
    "good": 13,
    "preset": "kosher",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 14,
    "preset": "vegetarian",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -3910,7 +4476,7 @@
   {
    "good": 14,
    "preset": "dairy_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -3952,13 +4518,13 @@
   {
    "good": 14,
    "preset": "halal",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 14,
    "preset": "kosher",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -4018,13 +4584,13 @@
   {
    "good": 15,
    "preset": "nut_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 15,
    "preset": "halal",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -4036,7 +4602,7 @@
   {
    "good": 16,
    "preset": "vegetarian",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -4048,37 +4614,37 @@
   {
    "good": 16,
    "preset": "gluten_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 16,
    "preset": "dairy_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 16,
    "preset": "egg_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 16,
    "preset": "soy_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 16,
    "preset": "fish_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 16,
    "preset": "shellfish_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -4096,19 +4662,19 @@
   {
    "good": 16,
    "preset": "halal",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 16,
    "preset": "kosher",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 17,
    "preset": "vegetarian",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -4120,7 +4686,7 @@
   {
    "good": 17,
    "preset": "gluten_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -4138,7 +4704,7 @@
   {
    "good": 17,
    "preset": "soy_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -4168,13 +4734,13 @@
   {
    "good": 17,
    "preset": "halal",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 17,
    "preset": "kosher",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -4264,7 +4830,7 @@
   {
    "good": 19,
    "preset": "gluten_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -4282,7 +4848,7 @@
   {
    "good": 19,
    "preset": "soy_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -4329,6 +4895,150 @@
   },
   {
    "good": 20,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 20,
+   "preset": "gluten_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 20,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 20,
+   "preset": "egg_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 20,
+   "preset": "soy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 20,
+   "preset": "fish_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 20,
+   "preset": "shellfish_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 20,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 20,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 20,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 20,
+   "preset": "kosher",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "gluten_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "egg_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "soy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "fish_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "shellfish_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 21,
+   "preset": "kosher",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 22,
+   "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 22,
    "preset": "vegan",
    "eligible": false,
    "ask": [
@@ -4336,67 +5046,67 @@
    ]
   },
   {
-   "good": 20,
+   "good": 22,
    "preset": "gluten_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 20,
+   "good": 22,
    "preset": "dairy_free",
    "eligible": false,
    "ask": null
   },
   {
-   "good": 20,
+   "good": 22,
    "preset": "egg_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 20,
+   "good": 22,
    "preset": "soy_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 20,
+   "good": 22,
    "preset": "fish_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 20,
+   "good": 22,
    "preset": "shellfish_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 20,
+   "good": 22,
    "preset": "sesame_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 20,
+   "good": 22,
    "preset": "nut_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 20,
+   "good": 22,
    "preset": "halal",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 20,
+   "good": 22,
    "preset": "kosher",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 21,
+   "good": 23,
    "preset": "vegetarian",
    "eligible": false,
    "ask": [
@@ -4405,7 +5115,7 @@
    ]
   },
   {
-   "good": 21,
+   "good": 23,
    "preset": "vegan",
    "eligible": false,
    "ask": [
@@ -4414,150 +5124,6 @@
    ]
   },
   {
-   "good": 21,
-   "preset": "gluten_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 21,
-   "preset": "dairy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 21,
-   "preset": "egg_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 21,
-   "preset": "soy_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 21,
-   "preset": "fish_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 21,
-   "preset": "shellfish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 21,
-   "preset": "sesame_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 21,
-   "preset": "nut_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 21,
-   "preset": "halal",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 21,
-   "preset": "kosher",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "vegetarian",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "vegan",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "gluten_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "dairy_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "egg_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "soy_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "fish_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "shellfish_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "sesame_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "nut_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "halal",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 22,
-   "preset": "kosher",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 23,
-   "preset": "vegetarian",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 23,
-   "preset": "vegan",
-   "eligible": false,
-   "ask": null
-  },
-  {
    "good": 23,
    "preset": "gluten_free",
    "eligible": true,
@@ -4566,7 +5132,7 @@
   {
    "good": 23,
    "preset": "dairy_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -4584,7 +5150,7 @@
   {
    "good": 23,
    "preset": "fish_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -4614,13 +5180,13 @@
   {
    "good": 23,
    "preset": "kosher",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
    "good": 24,
    "preset": "vegetarian",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -4638,7 +5204,7 @@
   {
    "good": 24,
    "preset": "dairy_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -4656,13 +5222,13 @@
   {
    "good": 24,
    "preset": "fish_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 24,
    "preset": "shellfish_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -4734,7 +5300,7 @@
   {
    "good": 25,
    "preset": "shellfish_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -4763,6 +5329,366 @@
   },
   {
    "good": 26,
+   "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "gluten_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "egg_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "soy_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 26,
+   "preset": "kosher",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "vegetarian",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "gluten_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "dairy_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "egg_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "soy_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 27,
+   "preset": "kosher",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "gluten_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "egg_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "soy_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 28,
+   "preset": "kosher",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "gluten_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "egg_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "soy_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "shellfish_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 29,
+   "preset": "kosher",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "gluten_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "egg_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "soy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "nut_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 30,
+   "preset": "kosher",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 31,
    "preset": "vegetarian",
    "eligible": false,
    "ask": [
@@ -4770,440 +5696,80 @@
    ]
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "vegan",
    "eligible": false,
    "ask": null
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "gluten_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "dairy_free",
    "eligible": false,
    "ask": null
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "egg_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "soy_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "fish_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "shellfish_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "sesame_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "nut_free",
    "eligible": true,
    "ask": null
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "halal",
    "eligible": false,
    "ask": null
   },
   {
-   "good": 26,
+   "good": 31,
    "preset": "kosher",
    "eligible": false,
    "ask": null
   },
   {
-   "good": 27,
+   "good": 32,
    "preset": "vegetarian",
    "eligible": false,
    "ask": [
-    "mojo_dip"
+    "naengmyeon_broth"
    ]
   },
   {
-   "good": 27,
-   "preset": "vegan",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 27,
-   "preset": "gluten_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 27,
-   "preset": "dairy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 27,
-   "preset": "egg_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 27,
-   "preset": "soy_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 27,
-   "preset": "fish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 27,
-   "preset": "shellfish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 27,
-   "preset": "sesame_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 27,
-   "preset": "nut_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 27,
-   "preset": "halal",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 27,
-   "preset": "kosher",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "vegetarian",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "vegan",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "gluten_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "dairy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "egg_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "soy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "fish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "shellfish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "sesame_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "nut_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "halal",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 28,
-   "preset": "kosher",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "vegetarian",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "vegan",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "gluten_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "dairy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "egg_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "soy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "fish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "shellfish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "sesame_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "nut_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "halal",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 29,
-   "preset": "kosher",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "vegetarian",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "vegan",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "gluten_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "dairy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "egg_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "soy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "fish_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "shellfish_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "sesame_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "nut_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "halal",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 30,
-   "preset": "kosher",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "vegetarian",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "vegan",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "gluten_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "dairy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "egg_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "soy_free",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "fish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "shellfish_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "sesame_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "nut_free",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "halal",
-   "eligible": true,
-   "ask": null
-  },
-  {
-   "good": 31,
-   "preset": "kosher",
-   "eligible": false,
-   "ask": null
-  },
-  {
-   "good": 32,
-   "preset": "vegetarian",
-   "eligible": true,
-   "ask": null
-  },
-  {
    "good": 32,
    "preset": "vegan",
    "eligible": false,
@@ -5212,7 +5778,7 @@
   {
    "good": 32,
    "preset": "gluten_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -5230,7 +5796,7 @@
   {
    "good": 32,
    "preset": "soy_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -5242,7 +5808,7 @@
   {
    "good": 32,
    "preset": "shellfish_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -5266,13 +5832,13 @@
   {
    "good": 32,
    "preset": "kosher",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 33,
    "preset": "vegetarian",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -5284,7 +5850,7 @@
   {
    "good": 33,
    "preset": "gluten_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -5302,7 +5868,7 @@
   {
    "good": 33,
    "preset": "soy_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -5326,7 +5892,7 @@
   {
    "good": 33,
    "preset": "nut_free",
-   "eligible": false,
+   "eligible": true,
    "ask": null
   },
   {
@@ -5338,13 +5904,13 @@
   {
    "good": 33,
    "preset": "kosher",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
    "good": 34,
    "preset": "vegetarian",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -5356,7 +5922,7 @@
   {
    "good": 34,
    "preset": "gluten_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -5374,7 +5940,7 @@
   {
    "good": 34,
    "preset": "soy_free",
-   "eligible": true,
+   "eligible": false,
    "ask": null
   },
   {
@@ -5409,6 +5975,510 @@
   },
   {
    "good": 34,
+   "preset": "kosher",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "vegetarian",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "gluten_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "egg_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "soy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "fish_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "shellfish_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "nut_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 35,
+   "preset": "kosher",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "vegetarian",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "gluten_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "egg_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "soy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 36,
+   "preset": "kosher",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "vegetarian",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "gluten_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "egg_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "soy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 37,
+   "preset": "kosher",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "gluten_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "egg_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "soy_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "nut_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 38,
+   "preset": "kosher",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "gluten_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "egg_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "soy_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 39,
+   "preset": "kosher",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "gluten_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "egg_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "soy_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "nut_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 40,
+   "preset": "kosher",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "vegetarian",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "vegan",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "gluten_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "dairy_free",
+   "eligible": false,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "egg_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "soy_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "fish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "shellfish_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "sesame_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "nut_free",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 41,
+   "preset": "halal",
+   "eligible": true,
+   "ask": null
+  },
+  {
+   "good": 41,
    "preset": "kosher",
    "eligible": true,
    "ask": null
@@ -10743,11 +11813,12 @@
   {
    "want": "composite",
    "rules": [
-    "composite"
+    "composite",
+    "hidden:gravy"
    ],
    "dish": {
     "id": "veggie-test-bowl",
-    "name": "Veggie bowl with mojo",
+    "name": "Veggie bowl with chili gravy",
     "aliases": [
      "test bowl"
     ],
@@ -10913,6 +11984,7 @@
    "rules": [
     "composite",
     "hidden:gravy",
+    "sentinel:biscuit",
     "sentinel:sausage"
    ],
    "dish": {
@@ -14373,6 +15445,95 @@
    "want": "cuisine-id",
    "rules": [
     "claims",
+    "cuisine-id",
+    "hidden:chinese_wok",
+    "hidden:taiwanese_savory"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american",
+     "taiwanese"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar",
+     "asian_chicken_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "cuisine-id",
+   "rules": [
+    "claims",
     "cuisine-id"
    ],
    "dish": {
@@ -14384,6 +15545,273 @@
     "cuisines": [
      "american",
      "japanese"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar",
+     "pork_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "cuisine-id",
+   "rules": [
+    "claims",
+    "cuisine-id",
+    "hidden:chinese_wok",
+    "hidden:chinese_wok_stock"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american",
+     "chinese"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar",
+     "pork_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "cuisine-id",
+   "rules": [
+    "claims",
+    "cuisine-id",
+    "hidden:chinese_wok",
+    "hidden:chinese_wok_stock",
+    "hidden:taiwanese_savory"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american",
+     "taiwanese"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar",
+     "pork_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "cuisine-id",
+   "rules": [
+    "claims",
+    "cuisine-id",
+    "hidden:vietnamese_savory"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american",
+     "vietnamese"
     ],
     "course": "main",
     "format": "bowl",
@@ -14875,8 +16303,7 @@
      "tomato_bouillon",
      "dashi_scratch",
      "clam_juice",
-     "asian_chicken_stock",
-     "chinese_house_stock"
+     "asian_chicken_stock"
     ],
     "claims": [
      "vegetarian",
@@ -14999,7 +16426,8 @@
   {
    "want": "hidden:pho",
    "rules": [
-    "hidden:pho"
+    "hidden:pho",
+    "sentinel:pho"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -15053,7 +16481,6 @@
      "beef_bone_broth",
      "chicken_stock",
      "asian_chicken_stock",
-     "chinese_house_stock",
      "fish_sauce"
     ],
     "claims": [
@@ -15351,7 +16778,8 @@
    "rules": [
     "equipment:griddle",
     "hidden:griddle_spray",
-    "hidden:pancakes"
+    "hidden:pancakes",
+    "sentinel:pancake"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -15780,6 +17208,280 @@
     "sometimes": [
      "chicken_stock"
     ]
+   }
+  },
+  {
+   "want": "hidden:refried_beans",
+   "rules": [
+    "hidden:refried_beans",
+    "image-key"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Refried test beans",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "black_bean",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/refried-beans",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "hidden:soup_stock",
+   "rules": [
+    "claims",
+    "hidden:soup_stock"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american",
+     "chinese"
+    ],
+    "course": "main",
+    "format": "soup",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "soupy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [
+     "chicken_stock",
+     "chicken_bouillon",
+     "beef_stock",
+     "beef_bone_broth",
+     "pork_bone_broth",
+     "pork_stock",
+     "fish_stock",
+     "seafood_stock",
+     "shellfish_stock",
+     "anchovy_broth",
+     "dashi",
+     "vegetable_stock",
+     "vegetable_bouillon",
+     "beef_bouillon",
+     "tomato_bouillon",
+     "dashi_scratch",
+     "clam_juice",
+     "asian_chicken_stock"
+    ],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "cuisine-id",
+   "rules": [
+    "cuisine-id"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [
+     "chinese_house_stock"
+    ],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
    }
   },
   {
@@ -16752,7 +18454,8 @@
     "cuisines",
     "equipment:plancha",
     "hidden:latin_bouillon_ingredients",
-    "hidden:latin_lard"
+    "hidden:latin_lard",
+    "hidden:taco_cheese"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -17084,6 +18787,634 @@
      "fallback": "american"
     },
     "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "hidden:avgolemono",
+   "rules": [
+    "claims",
+    "hidden:avgolemono"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Avgolemono test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar",
+     "egg",
+     "chicken"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [
+     "asian_chicken_stock"
+    ],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "hidden:caesar",
+   "rules": [
+    "claims",
+    "hidden:caesar"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "caesar bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar",
+     "caesar_dressing"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [
+     {
+      "remove": [
+       "caesar_dressing"
+      ],
+      "ask": "leave_off",
+      "note": "On the side."
+     }
+    ],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "hidden:caesar",
+   "rules": [
+    "claims",
+    "hidden:caesar"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "caesar bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [
+     {
+      "remove": [
+       "caesar_dressing"
+      ],
+      "ask": "leave_off",
+      "note": "On the side."
+     }
+    ],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/veggie-test-bowl",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "sometimes": [
+     "caesar_dressing"
+    ]
+   }
+  },
+  {
+   "want": "hidden-exception",
+   "rules": [
+    "hidden-exception"
+   ],
+   "dish": {
+    "id": "fattoush",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/fattoush",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "hidden-exception",
+   "rules": [
+    "claims",
+    "hidden-exception"
+   ],
+   "dish": {
+    "id": "fattoush",
+    "name": "Fattoush test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar",
+     "couscous",
+     "bulgur"
+    ],
+    "mayContain": [
+     "sesame"
+    ],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/fattoush",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "hidden-exception",
+   "rules": [
+    "claims",
+    "hidden-exception"
+   ],
+   "dish": {
+    "id": "fattoush",
+    "name": "Fattoush test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar",
+     "couscous"
+    ],
+    "mayContain": [
+     "sesame",
+     "soy"
+    ],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/fattoush",
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    }
+   }
+  },
+  {
+   "want": "hidden:bulgur_dishes",
+   "rules": [
+    "claims",
+    "hidden-exception",
+    "hidden:bulgur_dishes"
+   ],
+   "dish": {
+    "id": "fattoush",
+    "name": "Fattoush test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar",
+     "couscous"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "imageKey": "dish/fattoush",
     "blurb": "Rice, black beans and avocado with lime",
     "review": {
      "status": "draft",
@@ -18485,7 +20816,8 @@
     "claims",
     "cuisines",
     "hidden:kimchi_dish",
-    "hidden:korean_beef_powder"
+    "hidden:korean_beef_powder",
+    "sentinel:kimchi"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -20619,8 +22951,7 @@
      "tomato_bouillon",
      "dashi_scratch",
      "clam_juice",
-     "asian_chicken_stock",
-     "chinese_house_stock"
+     "asian_chicken_stock"
     ],
     "claims": [
      "vegetarian",
@@ -23458,7 +25789,8 @@
    "rules": [
     "equipment:steamer",
     "hidden:dumplings",
-    "hidden:soup_dumplings"
+    "hidden:soup_dumplings",
+    "sentinel:bao"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -24400,8 +26732,7 @@
     "claims",
     "counter-choice:indian_curry_choice",
     "cuisines",
-    "equipment:tandoor",
-    "hidden:indian_nut_sauces"
+    "equipment:tandoor"
    ],
    "dish": {
     "id": "veggie-test-bowl",
@@ -24753,7 +27084,8 @@
     "counter-choice:vietnamese_protein_choice",
     "cuisines",
     "hidden:banh_mi",
-    "hidden:vietnamese_savory"
+    "hidden:vietnamese_savory",
+    "sentinel:banh mi"
    ],
    "dish": {
     "id": "veggie-test-bowl",

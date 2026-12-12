@@ -49,9 +49,10 @@ enum LintWords {
     static let keys: Set<String> = ["id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures",
                                     "proteins", "seasons", "popularity", "availability", "ingredients", "mayContain",
                                     "crossContact", "adaptable", "absentChecked", "claims", "search", "imageKey", "blurb", "review",
-                                    "sometimes", "crossContactChecked", "equipment", "alcoholic"]
-    /// `alcoholic` sits on drinks only (rule `drink`).
-    static let optional: Set<String> = ["seasons", "sometimes", "crossContactChecked", "alcoholic"]
+                                    "sometimes", "crossContactChecked", "equipment", "alcoholic", "sources"]
+    /// `alcoholic` sits on drinks only (rule `drink`). `sources` is editor
+    /// evidence that only `dish_check.py` reads (rule `side-source`).
+    static let optional: Set<String> = ["seasons", "sometimes", "crossContactChecked", "alcoholic", "sources"]
     /// Recipe variation in these classes names the ingredient in
     /// `sometimes`, never a bare `mayContain` class.
     static let namedOnly: Set<String> = ["meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal",
@@ -95,6 +96,10 @@ public struct CatalogueLinter: Sendable {
     let baseAsks: String
     /// Normalized name → the dish it means.
     let otherDishNames: [String: String]
+    /// A `cuisineOnly` product id → the cuisines whose kitchens buy it.
+    let cuisineOnly: [String: Set<String>]
+    /// Dish id → ingredient id → the accounting exception for that pair.
+    let accountingException: [String: [String: AccountingException]]
 
     func pattern(_ w: String) -> TextMatch.Pattern { patterns[w] ?? TextMatch.Pattern(w) }
 
@@ -136,6 +141,12 @@ public struct CatalogueLinter: Sendable {
         var other: [String: String] = [:]
         for x in lint.otherDishNames { other[x.name] = x.means }
         otherDishNames = other
+        var only: [String: Set<String>] = [:]
+        for x in lint.cuisineIds where x.cuisineOnly == true { only[x.id] = Set(x.cuisines) }
+        cuisineOnly = only
+        var accEx: [String: [String: AccountingException]] = [:]
+        for x in lint.accountingExceptions { for dish in x.dishes { accEx[dish, default: [:]][x.record] = x } }
+        accountingException = accEx
     }
 
     /// The words that name a base ingredient: its name and its id as words.
@@ -143,14 +154,19 @@ public struct CatalogueLinter: Sendable {
         [TextMatch.normalize(i.name), i.id.replacingOccurrences(of: "_", with: " ")]
     }
 
+    /// The classes ingredient `i` contains or may contain.
+    func carried(_ i: String) -> Set<String> { classesOf([i]).union(mayOf([i])) }
+
     /// The dish fields that can account for ingredient `i` in a hidden-rule
     /// group: sometimes always; absentChecked unless the rule says
-    /// `noAbsentCheck`; mayContain only for classes it may hold (not
-    /// named-only ones).
-    func accountHint(_ i: String, absentOK: Bool) -> String {
-        let k = Set(ingredientById[i]?.classes ?? []).subtracting([LintWords.animalProduct])
+    /// `noAbsentCheck`; mayContain for the classes of `i` the dish does not
+    /// yet cover, when none is named-only.
+    func accountHint(_ i: String, absentOK: Bool, covered: Set<String>) -> String {
+        let missing = carried(i).subtracting(covered)
         var ways = absentOK ? ["sometimes", "absentChecked"] : ["sometimes"]
-        if !k.isEmpty && k.isDisjoint(with: LintWords.namedOnly) { ways.append("mayContain " + k.sorted().joined(separator: ", ")) }
+        if !missing.isEmpty && missing.isDisjoint(with: LintWords.namedOnly) {
+            ways.append("mayContain " + missing.sorted().joined(separator: ", "))
+        }
         return ways.joined(separator: " or ")
     }
 
@@ -632,6 +648,7 @@ public struct CatalogueLinter: Sendable {
         var removed: [String] = []
         var entries: [[String]] = []
         var flagged: Set<String> = []  // items a per-item rule already reported
+        var plated: Set<String> = []  // items an atPlating ask removes: they answer no hidden rule
         if let ad = (d["adaptable"] ?? .array([])).array {
             for a in ad {
                 let ak = Set(a.objectKeys ?? [])
@@ -650,6 +667,7 @@ public struct CatalogueLinter: Sendable {
                 let ask = askById[askId]
                 let src = a["sources"]?.stringList ?? []
                 removed += rs
+                if ask?.atPlating == true { plated.formUnion(rs) }
                 entries.append(rs)
                 if let ask {
                     if ask.minSources == 0 && !src.isEmpty {
@@ -855,21 +873,32 @@ public struct CatalogueLinter: Sendable {
         // Hidden-ingredient rules: name and aliases only. A group passes when
         // the dish lists one of its ids, or when each id is accounted for:
         // in absentChecked (unless the rule says noAbsentCheck) or
-        // sometimes, or every class it carries (animal_product aside) is in
-        // the fixed ingredients, the sometimes ingredients or the dish's own
-        // mayContain. Folds and cuisine defaults do not count, so a stock's
-        // fold never excuses leaving out soy sauce. An id with no classes
-        // needs absentChecked or sometimes. A sometimes id is never
-        // "listed": the group's other ids must still be accounted for.
+        // sometimes, or every class it contains or may contain is a contains
+        // or mayContain status of the dish from any source. An adaptable
+        // class does not count, and an id with no classes needs naming. A
+        // sometimes id is never "listed". An item an atPlating ask removes is
+        // added at plating, and rules ask what is cooked in, so it answers no
+        // rule. A dish lists its own side records. A cuisineOnly id is
+        // accounted for in a dish of none of its cuisines. An
+        // accountingExceptions entry holds the dish past the classes it names;
+        // one that accounts for nothing fails.
         let ingSet = Set(ings)
         let abSet = Set(ab).union(so)
-        let covered = classesOf(fixed).union(classesOf(so)).union(validMay)
+        let listed = ingSet.subtracting(plated).union(did.flatMap { sideOf[$0] } ?? [])
+        let covered = Set(diet.classIds.enumerated().filter { [.contains, .mayContain].contains(full.status($0.offset)) }.map(\.element))
+        let exceptions = did.flatMap { accountingException[$0] } ?? [:]
+        var usedExceptions: Set<String> = []
         func accounted(_ i: String, _ absentOK: Bool) -> Bool {
-            if (absentOK && ab.contains(i)) || so.contains(i) { return true }
-            let k = Set(ingredientById[i]?.classes ?? [])
-            let own = k.subtracting([LintWords.animalProduct])
-            let need = own.isEmpty ? k : own
-            return !need.isEmpty && need.isSubset(of: covered)
+            if (absentOK && ab.contains(i)) || (so.contains(i) && !plated.contains(i)) { return true }
+            if let only = cuisineOnly[i], only.isDisjoint(with: cuList) { return true }
+            let k = carried(i)
+            if k.isEmpty { return false }
+            let missing = k.subtracting(covered)
+            if !missing.isEmpty, let x = exceptions[i], missing.isSubset(of: x.classes) {
+                usedExceptions.insert(i)
+                return true
+            }
+            return missing.isEmpty
         }
         for r in lint.hiddenRules {
             let m = r.match
@@ -882,16 +911,29 @@ public struct CatalogueLinter: Sendable {
                 if !names.contains(where: { n in xs.contains { TextMatch.hits(n, pattern($0), exceptions: ex) } }) { continue }
             }
             let absentOK = r.noAbsentCheck != true
-            for g in r.require where Set(g).isDisjoint(with: ingSet) && !g.allSatisfy({ accounted($0, absentOK) }) {
-                let fixes = g.filter { !accounted($0, absentOK) }.map { "\($0): \(accountHint($0, absentOK: absentOK))" }
-                    .joined(separator: "; ")
-                err("hidden:\(r.id)", "list one of \(g.joined(separator: ", ")); otherwise account for each (\(fixes)) (\(r.why))")
+            for g in r.require where Set(g).isDisjoint(with: listed) {
+                let oks = g.map { accounted($0, absentOK) }  // every id, so each exception in use is marked
+                if !oks.contains(false) { continue }
+                let fixes = zip(g, oks).filter { !$0.1 }
+                    .map { "\($0.0): \(accountHint($0.0, absentOK: absentOK, covered: covered))" }.joined(separator: "; ")
+                let held = g.filter(plated.contains).sorted()
+                let why = held.isEmpty ? "" : "; \(held.joined(separator: ", ")) is added at plating, so it answers no rule"
+                err("hidden:\(r.id)", "list one of \(g.joined(separator: ", ")); otherwise account for each (\(fixes))\(why) (\(r.why))")
             }
+        }
+        for i in exceptions.keys.sorted() where !usedExceptions.contains(i) {
+            err("hidden-exception", "hidden-ingredients.json accountingExceptions holds \(i) for this dish, which no rule needs now; drop it")
         }
         // Cuisine ids: in these cuisines the kitchen's own product replaces
         // the generic record, which lacks classes that product carries.
-        for x in lint.cuisineIds where !Set(x.cuisines).isDisjoint(with: cuList) && (ings + so).contains(x.replaces) {
-            err("cuisine-id", "\(x.replaces) in a \(x.cuisines.joined(separator: "/")) dish: use \(x.id) (\(x.why))")
+        for x in lint.cuisineIds {
+            let mine = !Set(x.cuisines).isDisjoint(with: cuList)
+            if mine && (ings + so).contains(x.replaces) {
+                err("cuisine-id", "\(x.replaces) in a \(x.cuisines.joined(separator: "/")) dish: use \(x.id) (\(x.why))")
+            } else if x.cuisineOnly == true && !mine && (ings + so + ab).contains(x.id) {
+                err("cuisine-id", "\(x.id) is a \(x.cuisines.joined(separator: "/")) kitchen's product (cuisineOnly): a dish of "
+                    + "another cuisine names \(x.replaces) or nothing")
+            }
         }
 
         // Equipment rules: a dish states the shared equipment it is cooked

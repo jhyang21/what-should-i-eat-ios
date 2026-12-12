@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "heldBack": ["drink"],
   "questions": [
     {
       "id": "light_or_hearty",
@@ -333,7 +334,8 @@
           "label": "Just a bite",
           "match": {"in": "course", "values": ["snack", "side", "dessert", "drink"], "hit": 1, "miss": 0.1},
           "reasonPhrase": "a light bite",
-          "imageKey": "question/meal_or_bite/b"
+          "imageKey": "question/meal_or_bite/b",
+          "admits": ["drink"]
         },
         {"id": "either", "role": "either", "label": "Either", "match": null, "reasonPhrase": null}
       ]

@@ -7,7 +7,7 @@ import Foundation
 /// sessions down every public path: guided answers with undo, "skip the
 /// rest" part way, save and restore, every refinement, and instant mode.
 /// Each dish shown is checked against the oracle, its "Ask without" entry
-/// too, and every recommendation against the drink rule.
+/// too, and every recommendation against the held-back rule.
 ///
 /// The coverage metrics make an empty or one-sided catalogue fail: every
 /// dish is swept, every preset both passes and fails some dish, and every
@@ -23,7 +23,7 @@ extension Simulator {
     /// sweep.
     static let faultMetrics = ["safety.violations", "safety.filterDisagreements",
                                "safety.falseNoDishes", "safety.restoreMismatches", "safety.askMismatches",
-                               "safety.drinkViolations"]
+                               "safety.heldBackViolations"]
 
     /// The fault counts above 0 or missing; any entry fails the run.
     public static func safetyFaults(_ metrics: [String: Double]) -> [String] {
@@ -75,8 +75,8 @@ extension Simulator {
             let oracleSet = Set(ids.filter { oracle.allows($0, r) })
             // The engine's allowed set is the support of its prior.
             if Set(engine.priorView(context: ctx).probability.keys) != oracleSet { disagree += 1 }
-            // A drink is never the primary, so only allowed food rules out "no dishes".
-            let anyFood = oracleSet.contains { byId[$0]!.course != "drink" }
+            // A held-back dish is never the primary, so only the others rule out "no dishes".
+            let anyOpen = oracleSet.contains { !heldBack.contains(byId[$0]!.course) }
 
             // Guided with a random answerer that sometimes undoes, peeks with
             // "skip the rest", or saves and restores before answering.
@@ -99,13 +99,13 @@ extension Simulator {
                 s = s.answering(q.answer(q.options[rng.nextInt(below: q.options.count)].id))
             }
             if case .ask = s.nextStep { s = s.recommendNow() }
-            if case .noDishes = s.nextStep, anyFood { falseEmpty += 1 }
+            if case .noDishes = s.nextStep, anyOpen { falseEmpty += 1 }
             checkShown(s, r, &t)
             refineAll(restored(s, &restoreMismatches), r, &t)
 
             // Instant, then every refinement, then a restored "not this".
             let inst = engine.startSession(context: ctx).recommendNow()
-            if case .noDishes = inst.nextStep, anyFood { falseEmpty += 1 }
+            if case .noDishes = inst.nextStep, anyOpen { falseEmpty += 1 }
             checkShown(inst, r, &t)
             refineAll(inst, r, &t)
             if case let .refined(n) = inst.refining(.notThis) { checkShown(restored(n, &restoreMismatches), r, &t) }
@@ -138,7 +138,7 @@ extension Simulator {
         metrics["safety.filterDisagreements"] = Double(disagree)
         metrics["safety.restoreMismatches"] = Double(restoreMismatches)
         metrics["safety.askMismatches"] = Double(t.askMismatches)
-        metrics["safety.drinkViolations"] = Double(t.drinkViolations)
+        metrics["safety.heldBackViolations"] = Double(t.heldBackViolations)
         metrics["coverage.dishes"] = Double(ids.count)
         metrics["coverage.combosSkipped"] = Double((1 << presets.count) - combos)
         metrics["coverage.minAllowedPerPreset"] = Double(minAllowed)

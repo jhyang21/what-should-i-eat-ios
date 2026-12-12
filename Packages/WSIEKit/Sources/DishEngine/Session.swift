@@ -273,9 +273,10 @@ struct SessionState: Sendable {
         let c = core.config
         pending = nil
         let post = posterior(base)
-        // Only drinks left counts as empty: a drink is never the primary.
-        if !post.indices.contains(where: { !core.isDrink[$0] }) {
-            step = .noDishes(NoDishes(disclosures: base.filter.disclosures, notices: base.filter.unmappedNotices))
+        let none = Step.noDishes(NoDishes(disclosures: base.filter.disclosures, notices: base.filter.unmappedNotices))
+        // Only held-back dishes left counts as empty: they are never the primary.
+        if !post.indices.contains(where: { !core.isHeld[$0] }) {
+            step = none
             return
         }
         if !finished && post.indices.count > 1 && asked.count < c.questionCap {
@@ -290,11 +291,7 @@ struct SessionState: Sendable {
                 return
             }
         }
-        if let rec = recommendation(post, base) {
-            step = .recommend(rec)
-        } else {
-            step = .noDishes(NoDishes(disclosures: base.filter.disclosures, notices: base.filter.unmappedNotices))
-        }
+        step = recommendation(post, base).map(Step.recommend) ?? none
     }
 
     func shouldStop(_ post: Posterior, best: QuestionPlan, core: CatalogueIndex) -> Bool {
@@ -304,10 +301,10 @@ struct SessionState: Sendable {
         let p1 = post.p[r[0]]
         let p2 = r.count > 1 ? post.p[r[1]] : 0
         if p1 >= c.stopTopMass && (p2 == 0 || p1 / p2 >= c.stopTopRatio) { return true }
-        return Recommender.diverseMass(post, drinks: core.drinkSlots(asked), core: core) >= c.stopDiverseMass
+        return Recommender.diverseMass(post, admitted: core.admitted(asked), core: core) >= c.stopDiverseMass
     }
 
-    /// Nil when no food dish is left to lead with.
+    /// Nil when no dish that is not held back is left to lead with.
     func recommendation(_ post: Posterior, _ base: SessionBase) -> Recommendation? {
         var shown = post
         var allowed: (Int) -> Bool = { _ in true }

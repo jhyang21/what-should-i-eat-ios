@@ -97,9 +97,9 @@ extension PriorModel {
     @Test func favouritesGetASmallerPenalty() {
         let now = instant(hour: 12)
         let idx = Fixture.index
-        let once = [HistoryEvent(dishId: "pho-bo", type: .confirmedEaten, timestamp: now.addingTimeInterval(-86_400))]
-        let twice = once + [HistoryEvent(dishId: "pho-bo", type: .confirmedEaten, timestamp: now.addingTimeInterval(-20 * 86_400))]
-        let i = idx.indexById["pho-bo"]!
+        let once = [HistoryEvent(dishId: "pho-bo-house", type: .confirmedEaten, timestamp: now.addingTimeInterval(-86_400))]
+        let twice = once + [HistoryEvent(dishId: "pho-bo-house", type: .confirmedEaten, timestamp: now.addingTimeInterval(-20 * 86_400))]
+        let i = idx.indexById["pho-bo-house"]!
         let h1 = HistorySummary(once, now: now, core: idx)
         let h2 = HistorySummary(twice, now: now, core: idx)
         #expect(!h1.isFavourite(i, .default) && h2.isFavourite(i, .default))
@@ -107,7 +107,7 @@ extension PriorModel {
         let r2 = PriorModel.repetition(i, h2, idx)
         #expect(r2 < r1 && abs(r2 - 0.4 * r1) < 1e-12)
         // A rejection removes favourite status.
-        let rejected = twice + [HistoryEvent(dishId: "pho-bo", type: .rejected, timestamp: now.addingTimeInterval(-3600))]
+        let rejected = twice + [HistoryEvent(dishId: "pho-bo-house", type: .rejected, timestamp: now.addingTimeInterval(-3600))]
         #expect(!HistorySummary(rejected, now: now, core: idx).isFavourite(i, .default))
     }
 
@@ -148,7 +148,7 @@ extension PriorModel {
     }
 
     @Test func weatherIsZeroWithoutTemperature() {
-        let d = Fixture.dish("pho-bo")
+        let d = Fixture.dish("pho-bo-house")
         #expect(PriorModel.weather(d, nil, .default) == 0)
         #expect(PriorModel.weather(d, 0, .default) > 0)
         #expect(PriorModel.weather(d, 30, .default) < 0)
