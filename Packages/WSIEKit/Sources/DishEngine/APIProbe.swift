@@ -4,6 +4,7 @@ public enum ProbeSpice: Sendable {
     case mild, medium
 }
 
+/// A dish, for probes; this doc comment is new.
 public struct ProbeDish: Sendable {
     public var name: String
 
@@ -19,4 +20,3 @@ public extension ProbeDish {
 let probeDepth = 3
 
 /// A different probe comment.
-/// Not a doc comment on anything public.
