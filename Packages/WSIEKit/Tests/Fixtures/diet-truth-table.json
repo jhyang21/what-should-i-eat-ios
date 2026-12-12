@@ -39,7 +39,7 @@
     "S-ORDER": "engine-spec Diet and allergen model: the first status that applies: adaptable (every item that brings the class, as a class or its own mayContain, listed or sometimes, is in one adaptable entry's remove list, and neither the dish's own nor its cuisines' mayContain holds the class) → contains (a listed ingredient carries the class) → mayContain (the dish's own, its cuisines' cuisineMayContain unless its course is drink, a listed ingredient's mayContain, a sometimes ingredient's classes and mayContain) → crossContact (the dish's own) → absent (approved only) → unknown",
     "S-MAY": "engine-spec Diet and allergen model: contains, mayContain and unknown fail every restriction that excludes the class",
     "S-SOMETIMES": "engine-spec Diet and allergen model: a sometimes id's classes and mayContain become mayContain, never contains, or adaptable when one adaptable entry removes every item that brings the class; custom ingredient hits and miss substrings see it",
-    "S-CC": "engine-spec Diet and allergen model: crossContact fails allergy presets and custom class entries and passes the others; on a passing dish one notice per crossContact class that an active preset names in excludes or a pair (a custom class entry fails crossContact, so it never adds one), allergenClasses order, {class} filled with sentenceLabel",
+    "S-CC": "engine-spec Diet and allergen model: crossContact fails allergy presets and custom class entries and passes the others; on a shown dish one notice per class in the dish's crossContact list that an active preset names in excludes or a pair, whatever status ranks first (an adaptable class keeps it); a custom class entry fails every class it names that is not absent, so it never adds one; allergenClasses order, {class} filled with sentenceLabel",
     "S-UNK": "engine-spec Diet and allergen model: absent only when review.status == approved; a draft dish fails whenever any restriction or custom entry is active, and the filter passes it when none is",
     "S-EXCL": "engine-spec Diet and allergen model restrictions table: excludes[]: the dish passes only when each class is absent (or crossContact under a non-allergy restriction)",
     "S-PAIR": "engine-spec Diet and allergen model: a pair fails when both its classes are anything but absent; under a non-allergy restriction crossContact counts as absent",
@@ -581,6 +581,12 @@
     {"id": "SA41", "area": "status.adaptable", "spec": ["S-ADAPT", "S-ORDER", "S-SOMETIMES"], "about": "A41: a class another item brings is not adaptable: pancetta some kitchens add brings pork and meat too, so they keep their usual status (contains, from the bacon) and removing the bacon does not answer vegetarian: not shown",
      "dish": {"ingredients": ["romaine", "tomato", "bacon"], "sometimes": ["pancetta"], "adaptable": [{"remove": ["bacon"], "ask": "leave_off", "note": "Ask for no bacon."}]}, "session": {"presets": ["vegetarian"]},
      "expect": {"passes": false, "failedBy": ["vegetarian"], "statuses": {"meat": "contains", "pork": "contains", "animal_product": "contains"}, "otherClasses": "absent", "notices": null, "disclosures": ["disclosure.typical"]}, "assumes": ["R1"], "lintInvalid": ["adaptable-pass"]},
+    {"id": "SA42", "area": "status.adaptable", "spec": ["S-CC", "S-ADAPT", "S-NOTICES-API", "S-SOMETIMES"], "about": "A42: an adaptable class keeps its cross-contact notice: some kitchens add bacon and the entry removes it, but the dish lists meat in crossContact (shared grill); vegetarian fails, adaptable, and the shown dish carries the meat cross-contact notice, since leaving the bacon off does not clean the grill",
+     "dish": {"ingredients": ["romaine", "tomato"], "sometimes": ["bacon"], "crossContact": ["meat"], "adaptable": [{"remove": ["bacon"], "ask": "leave_off", "note": "Ask for no bacon."}]}, "session": {"presets": ["vegetarian"]},
+     "expect": {"passes": false, "failedBy": ["vegetarian"], "statuses": {"meat": "adaptable", "pork": "adaptable", "animal_product": "adaptable"}, "otherClasses": "absent", "notices": [{"key": "crossContact", "class": "meat"}], "disclosures": ["disclosure.typical"], "status": "adaptable", "ask": "leave_off"}, "assumes": ["R1"]},
+    {"id": "SA43", "area": "status.adaptable", "spec": ["S-ADAPT"], "about": "the first matching entry in record order gives the ask: both entries remove the bacon and each alone answers vegetarian; the first asks for the kitchen version, so the ask is kitchen_version, not leave_off; lint forbids removing an id twice and a kitchen_version without sources, so only the engine's order is checked here",
+     "dish": {"ingredients": ["romaine", "tomato", "bacon"], "adaptable": [{"remove": ["bacon"], "ask": "kitchen_version", "note": "Ask for the vegetarian version."}, {"remove": ["bacon"], "ask": "leave_off", "note": "Ask for no bacon."}]}, "session": {"presets": ["vegetarian"]},
+     "expect": {"passes": false, "failedBy": ["vegetarian"], "statuses": {"meat": "adaptable", "pork": "adaptable", "animal_product": "adaptable"}, "otherClasses": "absent", "notices": [], "disclosures": ["disclosure.typical"], "status": "adaptable", "ask": "kitchen_version"}, "assumes": ["R1"], "lintInvalid": ["adaptable", "adaptable-ask"]},
 
     {"id": "SU01", "area": "status.unknown", "spec": ["S-UNK", "S-STAGE2"], "about": "draft plant dish fails vegetarian (every class unknown)",
      "dish": {"ingredients": ["white_rice", "tomato"], "review": {"status": "draft"}}, "session": {"presets": ["vegetarian"]},
@@ -633,6 +639,9 @@
     {"id": "SU17", "area": "status.unknown", "spec": ["S-UNK", "S-CUSTOM-REJECT"], "about": "A14 + A20: a rejected entry is not active, so a draft dish still passes",
      "dish": {"ingredients": ["chicken", "white_rice"], "review": {"status": "draft"}}, "session": {"custom": ["a"]},
      "expect": {"passes": true, "failedBy": [], "statuses": {"poultry": "contains", "animal_product": "contains"}, "otherClasses": "unknown", "notices": [], "disclosures": [], "customRejected": ["a"]}},
+    {"id": "SU18", "area": "status.unknown", "spec": ["S-UNK", "S-ADAPT"], "about": "a draft dish never asks: under vegan the egg and animal_product are adaptable, but every other class is unknown, which fails vegan, so removing the egg cannot make the dish pass: no status, no ask, not shown",
+     "dish": {"ingredients": ["romaine", "tomato", "egg"], "review": {"status": "draft"}, "adaptable": [{"remove": ["egg"], "ask": "leave_off", "note": "Ask for no egg."}]}, "session": {"presets": ["vegan"]},
+     "expect": {"passes": false, "failedBy": ["vegan"], "statuses": {"egg": "adaptable", "animal_product": "adaptable"}, "otherClasses": "unknown", "notices": null, "disclosures": ["disclosure.typical"]}, "assumes": ["R1"]},
 
     {"id": "SO01", "area": "status.order", "spec": ["S-ORDER", "I-CLASSES"], "about": "contains beats ingredient mayContain for the same class",
      "dish": {"ingredients": ["cheddar", "vegetable_stock", "pasta"], "absentChecked": ["chicken_stock", "asian_chicken_stock"]}, "session": {"presets": ["dairy_free"]},
@@ -1929,7 +1938,10 @@
      "rows": ["SA34", "SA35", "SA36", "SA37", "SA38", "SA39", "CU15"]},
     {"id": "A41", "status": "decided", "topic": "Which classes are adaptable",
      "decision": "Coordinator ruling 2026-12-11 (PR review), one rule for listed and sometimes ids: a class is adaptable when every item that brings it, as one of its classes or its own mayContain, listed or sometimes, is named in one adaptable entry's remove. A kept item, the dish's own or cuisine mayContain, or a second entry give the usual status. SS04 moved from mayContain to adaptable. Two entries needed together give no ask.",
-     "rows": ["SS04", "SA01", "SA32", "SA40", "SA41"]}
+     "rows": ["SS04", "SA01", "SA32", "SA40", "SA41"]},
+    {"id": "A42", "status": "decided", "topic": "Cross-contact notice on an adaptable class",
+     "decision": "Coordinator ruling 2026-12-12 (PR review): when a class is adaptable and the dish also lists it in crossContact, the shown dish carries the cross-contact notice for that class. The notice follows the dish's crossContact list for a class an active restriction names, whatever status ranks first.",
+     "rows": ["SA42"]}
   ],
   "openQuestions": [
   ]

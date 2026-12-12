@@ -119,7 +119,7 @@ whose results move, in the same commit.
 
 ## Decisions
 
-`decisions` lists each point found open (A01 to A41), the decision now in the
+`decisions` lists each point found open (A01 to A42), the decision now in the
 spec, and the rows that test it. C1 to C3 began as choices made where the
 decisions were silent; the coordinator accepted them. The catalogue merge of
 2026-12-11 replaced the adaptable opt-in with the spec's "Ask without": the

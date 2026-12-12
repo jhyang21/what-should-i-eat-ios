@@ -670,8 +670,8 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
             if set(n) != {"key", "class"} or c not in vocab.classes:
                 err(where, "a crossContact notice is {key, class} with a known class")
                 continue
-            if expect["statuses"].get(c) != "crossContact":
-                err(where, f"crossContact notice for {c!r}, which is not crossContact")
+            if c not in dish.get("crossContact", []):
+                err(where, f"crossContact notice for {c!r}, which the dish does not list in crossContact")
             if c not in named:
                 err(where, f"crossContact notice for {c!r}, which no active preset names")
             order_keys.append((group, vocab.class_order.index(c)))
