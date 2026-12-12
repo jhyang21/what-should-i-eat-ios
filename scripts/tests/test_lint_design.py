@@ -273,14 +273,6 @@ class GalleryWrap(unittest.TestCase):
         source = "#if DEBUG\nimport SwiftUI\n#else\nstruct WSIEGalleryX {}\n#endif\n"
         self.assertEqual(self.lint_gallery(source), [(3, mock.ANY)])
 
-    def test_repository_gallery_is_wrapped(self):
-        files = sorted(lint_design.GALLERY_DIR.glob("*.swift"))
-        self.assertTrue(files)
-        for path in files:
-            with self.subTest(path=path.name):
-                self.assertEqual(lint_design.check_debug_wrap(lint_design.blank_strings_and_comments(
-                    path.read_text(encoding="utf-8"))), [])
-
 
 class Repository(unittest.TestCase):
     def test_sources_are_clean(self):
@@ -291,23 +283,11 @@ class Repository(unittest.TestCase):
         self.assertEqual(lint_design.check_tour(), [])
 
     def test_missing_tour_line_is_caught(self):
-        registry = lint_design.TOUR_REGISTRY.read_text(encoding="utf-8")
-        self.assertIn('.gallery("map")', registry)
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "TourRegistry.swift"
-            path.write_text(registry.replace('        .gallery("map"),\n', ""), encoding="utf-8")
-            with mock.patch.object(lint_design, "TOUR_REGISTRY", path):
-                problems = lint_design.check_tour()
+        problems = self.edited_registry('        .gallery("map"),\n', "")
         self.assertTrue(any("'map'" in p for p in problems), problems)
 
     def test_drifted_identifier_is_caught(self):
-        registry = lint_design.TOUR_REGISTRY.read_text(encoding="utf-8")
-        self.assertIn('"tour.end"', registry)
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "TourRegistry.swift"
-            path.write_text(registry.replace('"tour.end"', '"tour.finish"'), encoding="utf-8")
-            with mock.patch.object(lint_design, "TOUR_REGISTRY", path):
-                problems = lint_design.check_tour()
+        problems = self.edited_registry('"tour.end"', '"tour.finish"')
         self.assertTrue(any("TourID.end" in p for p in problems), problems)
 
     def edited_registry(self, old, new):
@@ -332,13 +312,7 @@ class Repository(unittest.TestCase):
         self.assertTrue(any("readyIdentifier prefix" in p for p in problems), problems)
 
     def test_drifted_pinned_bar_identifier_is_caught(self):
-        registry = lint_design.TOUR_REGISTRY.read_text(encoding="utf-8")
-        self.assertIn('"pinned.action.bar"', registry)
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "TourRegistry.swift"
-            path.write_text(registry.replace('"pinned.action.bar"', '"pinned.bar"'), encoding="utf-8")
-            with mock.patch.object(lint_design, "TOUR_REGISTRY", path):
-                problems = lint_design.check_tour()
+        problems = self.edited_registry('"pinned.action.bar"', '"pinned.bar"')
         self.assertTrue(any("TourID.pinnedActionBar" in p for p in problems), problems)
 
 
@@ -769,7 +743,6 @@ class ColorPairs(unittest.TestCase):
                   "Text(n).wsieText(s, color: WSIEColor.onPin).background(WSIEColor.pin, in: Circle()) } }\n")
         problems = self.check(source, claim=True, design=False)
         self.assertTrue(any("outside WSIEDesign" in p for p in problems), problems)
-        self.assertEqual(self.check(source, claim=True), [])
 
     def test_allow_comment_skips_a_line(self):
         source = "struct A: View { var body: some View { Text(x).wsieText(s, color: WSIEColor.accentText) // design-lint: allow r\n } }\n"

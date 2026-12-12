@@ -14,7 +14,7 @@ nonisolated enum WSIEGallerySample {
 
     static let hero = dish("Pad kra pao")
 
-    /// Rows on the long places page: as many as one search returns
+    /// Rows on the long places page: as many as the service can return
     /// (`PlaceFilters.maximumLimit` in WSIEServices, which this module does
     /// not import; the design lint checks the two match).
     static let longestPlaceList = 20

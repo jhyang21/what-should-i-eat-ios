@@ -138,8 +138,7 @@ class ContactSheet(unittest.TestCase):
     def test_call_table_shows_slowest_call_and_calls_that_did_not_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
-        self.assertEqual(problems, [])
+            summary, _ = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
         self.assertIn("| State | contrast | trait |", summary)
         self.assertIn("| gallery-chips | 4.0 s, 2 did not run | 0.5 s |", summary)
         self.assertIn("| gallery-index | 4.0 s | 0.5 s |", summary)

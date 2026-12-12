@@ -229,78 +229,36 @@ Contract notes (not compile risks)
 
 ## 3. WSIEDesign, the gallery and the screenshot tour (Phase 6)
 
-Compiled in CI run 48661784130 (Xcode 27.2, no Swift warnings): WSIEDesign
-under Swift 6 with `.defaultIsolation(MainActor.self)` and `nonisolated`
-value types, the generated tokens, the components, the gallery, the tour
-and their tests (40 Swift Testing tests). The same run proved the
-Debug-only gallery: the Debug app holds gallery type names and the Release
-app holds none. Run 48665437270 proved the simulator pick (screen size
-from the device-type plists), `simctl bootstatus`, `status_bar` and
-`ui appearance`, and that `TEST_RUNNER_WSIE_TOUR_*` variables reach the
-tour. Run 48669187392 proved the audit handler (issues reach the log and
-fail the state), the slow drag (screens overlap) and PNG writes to a host
-path. Run 48708700729 proved the AX3 launch argument, the end-line
-frame check, the pinned bar's frame (the `gallery-coveredEnd` fixture
-reported its covered line in all four configurations), the audit type
-names, the waiver file as a bundle resource, the map card's height,
-glyph images from the package bundle and the four font names. Runs
-48719310864 and 48723806209 proved one audit call per type
-(`performAccessibilityAudit(for:)` with a single type) and the issue's
-element identifier, which the audit policy and waivers read. Probe run
-48773169558 proved that the bar's `.contain` group keeps its identifier.
-Probe runs 48873441880 and 48880883893 traced the audit's findings with no
-element to a hidden number badge and to a layout that swapped its scroll
-view on the text size, which let the `noElement` exception go. CI run
-48893677820 and screenshots run 48893677803 compiled and ran the
-one-scroll-view `WSIEPinnedActionLayout` (`contentMargins`,
-`onGeometryChange`; the end-line check held and the dish findings named
-their element), the UI test target's link to `TourAudit`, the
-`CocoaError` for a missing JSON resource and the Xcode version passed to
-the tour. The entries left are behavior the tour shows but does not test,
-and the tour changes below that no run has compiled yet.
+All of it has compiled and run in CI (last green: CI run 48915843051, screenshots run 48909941868); git history names the run that proved each part.
 
-### Views
+### Open (compile)
 
-5. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a
-   `DynamicProperty`. The reveal page draws both timelines from data, so
-   the tour does not prove that the wrapper reads a live value; a run
-   with Reduce Motion on would.
-
-6. `Motion.swift` — `withoutWSIEAnimation` (`Transaction()`,
-   `disablesAnimations`, `withTransaction(_:_:)` with a throwing body under
-   `rethrows`), `WSIEContentTransitionModifier` (`ContentTransition`
-   `.numericText()`, `.interpolate`, `.opacity`) and `WSIEFadeTransition`
-   were written from memory and no view uses them yet. The WSIEDesign
-   build on CI proves they compile; a feature screen that uses them is the
-   runtime proof.
-
-### The tour and the TourAudit target
-
-15. `Sources/TourAudit/AuditLedger.swift` — `AuditFinding.isCut` reads
-    the `CGRect` fields `origin` and `size` only, since this
-    Foundation-only target does not see the CoreGraphics members (`width`,
-    `minX`) on Apple platforms (CI run 48901655245 failed on them). Its tests build frames with
-    the imported memberwise `CGRect(origin:size:)`, `CGPoint(x:y:)` and
-    `CGSize(width:height:)` for the same reason (CI run 48902027779).
-    `UITests/ScreenshotTour.swift` — `app.windows.firstMatch.frame` gives
-    the window the frames are measured in, and `clearTop(extraArguments:)`
-    reads the index heading's `frame.minY` right after launch to find the
-    top of the clear part. Check `clear-top.txt` in each config's artifact:
-    78 on the large phone, 63 on the small one.
+1. `UITests/ScreenshotTour.swift:125` — `clearTop(extraArguments:)` reads
+   the gallery index heading's `frame.minY` right after launch, and `:267`
+   builds the clear part with `CGRect(x:y:width:height:)` from the window.
+   Check `clear-top.txt` in each configuration's artifact: 78 on the large
+   phone, 63 on the small one.
 
 ### Runtime checks the compiler will not make
 
-8. **Line height.** `lineSpacing` comes from each font's `hhea` metrics.
+2. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a
+   `DynamicProperty`. The reveal page draws both timelines from data, so
+   the tour does not prove that the wrapper reads a live value; a run
+   with Reduce Motion on would.
+3. `Motion.swift:108,148,266` — `withoutWSIEAnimation`,
+   `WSIEContentTransitionModifier` and `WSIEFadeTransition` compile, but no
+   view uses them yet; a feature screen that uses them is the runtime proof.
+4. **Line height.** `lineSpacing` comes from each font's `hhea` metrics.
    If text looks too loose or tight in the tour, compare one paragraph
    against `design/directions/a/`.
-9. **Tracking and line spacing are fixed points** and do not scale with
+5. **Tracking and line spacing are fixed points** and do not scale with
    Dynamic Type. The largest is 1 pt. Every element the textClipped audit
    flagged in run 48723806209 has nonzero tracking, though none is
    clipped in the PNGs (TourAudit/AuditPolicy.swift, textClipped reason).
-10. **Glyph SVGs.** Asset-catalog SVG import with "Preserve Vector Data"
-    may not support group `opacity`. If a glyph renders wrong on the
-    gallery glyph page, bake opacity into fills in `design/glyphs/`.
-11. **Bold Text.** `WSIEBoldText` (`Typography.swift:51`) swaps each face
-    one step heavier when `legibilityWeight == .bold`, on the belief that
-    `Font.custom` does not follow Bold Text by itself. Check one tour run
-    with Bold Text on; if the text doubles in weight, remove the swap.
+6. **Glyph SVGs.** Asset-catalog SVG import with "Preserve Vector Data"
+   may not support group `opacity`. If a glyph renders wrong on the
+   gallery glyph page, bake opacity into fills in `design/glyphs/`.
+7. **Bold Text.** `WSIEBoldText` (`Typography.swift:86`) swaps each face
+   one step heavier when `legibilityWeight == .bold`, on the belief that
+   `Font.custom` does not follow Bold Text by itself. Check one tour run
+   with Bold Text on; if the text doubles in weight, remove the swap.

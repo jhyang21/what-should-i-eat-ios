@@ -34,8 +34,9 @@ MISSING_COLOR = (220, 214, 204)
 
 
 def scan(shots):
-    """{config: {state: [png paths in screen order]}}, the failing audit logs
-    and the baseline and waived audit findings (TourAudit/AuditPolicy.swift)."""
+    """{config: {state: [png paths in screen order]}}, the failing audit logs,
+    the baseline and waived audit findings (TourAudit/AuditPolicy.swift) and
+    the audit call logs."""
     configs = sorted(
         (p for p in shots.iterdir() if p.is_dir()),
         key=lambda p: (CONFIG_ORDER.index(p.name) if p.name in CONFIG_ORDER else len(CONFIG_ORDER), p.name),
@@ -83,7 +84,7 @@ def audit_result(text, clean="no issues"):
     return str(len([line for line in text.splitlines() if line.strip()]))
 
 
-def summarize(table, audits, reported, calls=None):
+def summarize(table, audits, reported, calls):
     """Markdown summary and the list of problems."""
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
@@ -115,7 +116,7 @@ def summarize(table, audits, reported, calls=None):
             cells.append(cell)
         lines.append(f"| {state} | " + " | ".join(cells) + " |")
     lines.append("")
-    lines += call_table(states, calls or {})
+    lines += call_table(states, calls)
     if problems:
         lines += ["### Problems", "", *[f"- {p}" for p in problems], ""]
     return "\n".join(lines), problems

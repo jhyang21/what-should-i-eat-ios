@@ -22,7 +22,7 @@ public struct ClippedTextWaiver: Decodable, Sendable, Equatable {
 /// One entry of `UITests/AuditBaseline.json`: a finding of a ratcheted
 /// audit type the tour has seen and a reviewer accepted, on one state, in
 /// the configurations listed. `scripts/lint_design.py` checks every entry.
-public struct BaselineFinding: Codable, Sendable, Hashable {
+public struct BaselineFinding: Codable, Sendable, Equatable {
     /// A `TourState` name.
     public let state: String
     /// An `AuditPolicy.types` name whose rule is ratcheted.

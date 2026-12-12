@@ -118,11 +118,11 @@ public struct WSIEEitherOrQuestion: View {
 
     public var body: some View {
         VStack(spacing: WSIESpace.s4) {
-            WSIEAdaptiveStack(horizontalAlignment: .center, verticalAlignment: .top, spacing: WSIESpace.s3) {
+            WSIEAdaptiveStack(horizontalAlignment: .center, verticalAlignment: .top) {
                 WSIEAnswerCard(first) { onPick(first) }
                 WSIEAnswerCard(second) { onPick(second) }
             }
-            WSIEAdaptiveStack(horizontalAlignment: .center, spacing: WSIESpace.s3) {
+            WSIEAdaptiveStack(horizontalAlignment: .center) {
                 WSIESecondaryButton(eitherTitle, action: onEither)
                 WSIESecondaryButton(notSureTitle, action: onNotSure)
             }
@@ -223,7 +223,7 @@ public struct WSIESoFarRow: View {
     public var body: some View {
         // Undo goes under the stickers at accessibility sizes, so the flow
         // keeps the full row (WSIEFlowLayout).
-        WSIEAdaptiveStack(horizontalAlignment: .leading, verticalAlignment: .center, spacing: WSIESpace.s2) {
+        WSIEAdaptiveStack(spacing: WSIESpace.s2) {
             WSIEFlowLayout() {
                 Text(title)
                     .wsieText(WSIEType.eyebrow, color: WSIEColor.textSecondary)

@@ -81,11 +81,16 @@ enum TourRegistry {
 /// Checks a state can add beyond the audit.
 @MainActor
 enum TourChecks {
+    /// How long a check waits for its line. The page's heading has already
+    /// appeared, so this covers only a late layout pass; owner: design
+    /// module, raised only if a run shows the line arriving later.
+    static let statusTimeout: TimeInterval = 5
+
     /// The type page prints "All 4 fonts loaded" only when UIKit can load
     /// every Bricolage face; otherwise it names the missing ones.
     static func fontsLoaded(_ app: XCUIApplication) {
         let status = app.staticTexts[TourID.fonts]
-        XCTAssertTrue(status.waitForExistence(timeout: 5), "font status line missing")
+        XCTAssertTrue(status.waitForExistence(timeout: statusTimeout), "font status line missing")
         XCTAssertTrue(status.label.hasPrefix("All"), "fonts did not load: \(status.label)")
     }
 }

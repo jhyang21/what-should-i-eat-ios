@@ -15,9 +15,9 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
     case reveal
     case diet
     case places
-    /// As many place rows as one search returns, so the tour times the
-    /// audit on the longest list a screen shows and audits two-digit
-    /// number badges (DesignDoc.md, section 9).
+    /// A stress page for the place row, not a screen: as many rows as the
+    /// service can return, so the tour times the audit at that length and
+    /// audits two-digit number badges (DesignDoc.md, section 9).
     case longPlaces
     case states
     case map

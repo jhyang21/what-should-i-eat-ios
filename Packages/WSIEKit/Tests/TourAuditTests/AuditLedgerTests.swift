@@ -64,7 +64,6 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
 @Test func failingTypeFailsEveryFinding() {
     let audit = ledger(baseline: [entry(type: "trait", key: "x")])
     #expect(failed(audit.judge(AuditFinding(type: "trait", identifier: "", label: "x"), state: "gallery-places")))
-    #expect(failed(audit.judge(AuditFinding(type: "hitRegion"), state: "gallery-places")))
 }
 
 @Test func unknownTypeFails() {

@@ -324,11 +324,11 @@ def gen_type(tokens):
     return out
 
 
-def gen_numbers(enum_name, doc, group, type_name="CGFloat"):
+def gen_numbers(enum_name, doc, group):
     out = [f"/// {doc}", f"public nonisolated enum {enum_name} {{"]
     for key, value in entries(group):
         if isinstance(value, (int, float)) and not isinstance(value, bool):
-            out.append(f"    public static let {camel(key)}: {type_name} = {number(value)}")
+            out.append(f"    public static let {camel(key)}: CGFloat = {number(value)}")
     out.append("}")
     return out
 

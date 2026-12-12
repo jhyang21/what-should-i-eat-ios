@@ -71,7 +71,8 @@ DESIGN_DIR = SOURCES / "WSIEDesign"
 MOTION_FILE = DESIGN_DIR / "Motion.swift"
 # The files that may build motion: the named motions and transitions, the
 # press sink, and the reveal's staged timeline (DesignDoc.md, section 4).
-MOTION_FILES = {MOTION_FILE, DESIGN_DIR / "Components" / "PressStyle.swift", DESIGN_DIR / "RevealTimeline.swift"}
+PRESS_FILE = DESIGN_DIR / "Components" / "PressStyle.swift"
+MOTION_FILES = {MOTION_FILE, PRESS_FILE, DESIGN_DIR / "RevealTimeline.swift"}
 TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
 GALLERY_DIR = DESIGN_DIR / "Gallery"
 GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
@@ -642,8 +643,14 @@ def scan_dirs(package=None):
     return [APP_DIR] + [SOURCES / name for name in sorted(found)]
 
 
-def swift_files(dirs=None):
-    for directory in scan_dirs() if dirs is None else dirs:
+def shown(path):
+    """`path` as the lint prints it: relative to the repository, or the
+    bare name for a file outside it (the tests' temporary files)."""
+    return path.relative_to(ROOT).as_posix() if ROOT in path.parents else path.name
+
+
+def swift_files():
+    for directory in scan_dirs():
         if not directory.exists():
             continue
         for path in sorted(directory.rglob("*.swift")):
@@ -662,7 +669,7 @@ def check_ui_imports(dirs=None, roots=(SOURCES, APP_DIR)):
             if any(directory == path.parent or directory in path.parents for directory in dirs):
                 continue
             if UI_IMPORT.search(blank_strings_and_comments(path.read_text(encoding="utf-8"))):
-                where = path.relative_to(ROOT).as_posix() if ROOT in path.parents else path.name
+                where = shown(path)
                 problems.append(f"{where}: imports SwiftUI, but its target does not depend on WSIEDesign, so the "
                                 "design lint does not scan it; make the target depend on WSIEDesign or move the view")
     return problems
@@ -909,9 +916,9 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
 
 
 def check_long_list(filters=None, samples=None):
-    """The gallery's longest place list is as long as a search may return
-    (PlaceFilters.maximumLimit), so the tour times the audit on the longest
-    list a screen will show."""
+    """The gallery's longest place list is as long as the service may return
+    (PlaceFilters.maximumLimit), so the tour stresses the place row at that
+    length; Nearby itself shows up to three rows."""
     filters = PLACE_FILTERS.read_text(encoding="utf-8") if filters is None else filters
     samples = GALLERY_SAMPLES.read_text(encoding="utf-8") if samples is None else samples
     limit = re.search(r"\bstatic let maximumLimit\s*=\s*(\d+)", filters)
@@ -933,31 +940,11 @@ EDGE_CALLS = {"strokeBorder", "stroke", "overlay"}
 MARK_CALLS = {"WSIESymbol", "tint"}
 TEXT_CALL = re.compile(r"\.wsieText\s*\(")
 PRESS_STYLE = re.compile(r"\bWSIEPressStyle\s*\(")
-PRESS_FILE = SOURCES / "WSIEDesign" / "Components" / "PressStyle.swift"
 # Draws the pressable surfaces; their fills count where WSIEPressStyle is used.
 PRESS_BODY = "WSIEPressBody"
 # The pair kinds that cover each use: text needs a text pair; a symbol or
 # spinner (mark) a UI pair or better. Fills and edges are checked apart.
 COVERS = {"text": {"text"}, "mark": {"text", "ui"}}
-
-
-def enclosing_call(code, index):
-    """The name before the innermost open parenthesis around `index`, or ''."""
-    depth = 0
-    i = index - 1
-    while i >= 0:
-        ch = code[i]
-        if ch in ")]}":
-            depth += 1
-        elif ch in "([{":
-            if depth == 0:
-                if ch != "(":
-                    return ""
-                name = re.search(r"(\w+)\s*$", code[:i])
-                return name.group(1) if name else ""
-            depth -= 1
-        i -= 1
-    return ""
 
 
 def scopes(code):
@@ -995,7 +982,7 @@ def press_surfaces(code):
     surfaces = {}
     parts = re.split(r"\bcase\s+\.(\w+)", body.group(1))
     for name, text in zip(parts[1::2], parts[2::2]):
-        roles = [m.group(1) for m in COLOR_TOKEN.finditer(text) if enclosing_call(text, m.start()) in FILL_CALLS]
+        roles = [m.group(1) for m in COLOR_TOKEN.finditer(text) if context_at(text, m.start())[1] in FILL_CALLS]
         if "restingFill" in text:
             roles += resting_roles
         surfaces[name] = set(roles)
@@ -1021,7 +1008,7 @@ def color_uses(path, surfaces):
 
     code_lines = code.split("\n")
     for match in COLOR_TOKEN.finditer(code):
-        call = enclosing_call(code, match.start())
+        call = context_at(code, match.start())[1]
         # A color alone on its line is a view: it fills the space it is given.
         alone = COLOR_VIEW.fullmatch(code_lines[line_of(code, match.start()) - 1].strip())
         use = ("fill" if call in FILL_CALLS or alone else "edge" if call in EDGE_CALLS
@@ -1085,7 +1072,7 @@ def check_color_pairs(tokens=None, files=None, design_dir=None):
 
     views, spans, homes = {}, {}, {}
     for path in files:
-        where = path.relative_to(ROOT).as_posix() if ROOT in path.parents else path.name
+        where = shown(path)
         code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
         for name, start, end in scopes(code):
             header = code[code.rfind("struct", 0, start):start]
@@ -1121,7 +1108,7 @@ def check_color_pairs(tokens=None, files=None, design_dir=None):
             continue
         home = homes[scope]
         if design_dir not in home.parents:
-            where = home.relative_to(ROOT).as_posix() if ROOT in home.parents else home.name
+            where = shown(home)
             problems.append(f"{where}: {scope} fills with {', '.join(sorted(own_fills(scope)))} outside WSIEDesign; "
                             "move the filled view into WSIEDesign")
         code, start, end, takes_content = spans[scope]

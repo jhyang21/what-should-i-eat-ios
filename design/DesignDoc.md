@@ -72,8 +72,8 @@ Name. Files and licence are in `design/fonts/`. Four static faces are used:
 The app copies the four `.ttf` files into its bundle and lists them under
 `UIAppFonts`. Ship `OFL.txt` with them and name the font on the
 acknowledgements screen. A missing face falls back to the system font
-without any error; see `docs/compile-risk.md`, "Font names". The
-gallery's type page checks all four, and the tour fails if one is missing.
+without any error. The gallery's type page checks all four, and the tour
+fails if one is missing.
 
 ## 2. Components
 
@@ -365,8 +365,6 @@ from iOS 17.5 in favour of a view-bound one, and SwiftUI owns the view.
 The app attaches one `WSIEHaptics` at the root with `.wsieHaptics(_:)`.
 Features call `haptics.play(.answerPicked)`; they never make a generator.
 It cannot live in WSIEServices, because Services cannot import Design.
-`docs/PLAN.md` still lists haptics under WSIEServices; that line should
-move to WSIEDesign the next time the plan is edited.
 
 | Event | When | Feedback |
 |---|---|---|
@@ -473,16 +471,11 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     Type, and element detection ("potentially inaccessible text"). Fix
     each finding in a component.
   - **A finding with no element fails** under every rule. Trace it to its
-    elements and fix the layout, or take it to the design owner. Probes
-    traced the two kinds seen so far. Clipped text on the dish page lost
-    its element because `WSIEPinnedActionLayout` swapped whole view trees
-    at the accessibility threshold, and the audit raises the text size as
-    it checks (run 48880883893); the layout now keeps one scroll view at
-    every size and moves only the action. Element detection flagged the
-    place row's number badge, hidden from VoiceOver, once a list reached
-    two digits (run 48873441880); the badge is now read (section 2, Place
-    row). Rule for views: never hide visible text from VoiceOver, and never
-    swap a screen's scroll view on the text size.
+    elements and fix the layout, or take it to the design owner. Rule for
+    views: never hide visible text from VoiceOver (section 2, Place row),
+    and never swap a screen's scroll view on the text size, since the audit
+    raises the text size as it checks (`WSIEPinnedActionLayout` keeps one
+    scroll view and moves only the action; run 48880883893).
   - **Ratcheted types: contrast, and clipped text on uncapped text.** A
     finding passes only when `UITests/AuditBaseline.json` lists it: its
     state, its type, its key (the element's identifier, or else its label
@@ -498,12 +491,9 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     gallery index heading before any scroll (78 pt on the large phone,
     63 pt on the small one, at every text size), and writes it to
     `clear-top.txt`. Screens overlap, so every element that fits is whole
-    on some screen. Where a drag stops varies by a few points, and a cut
-    element's findings came and went with it (about a third of all
-    findings, and 40 keys seen only when cut, in runs 48856966432 and
-    48884890327; gallery-index-02 at AX3 flapped between runs 48884890327
-    and 48893677803; '6 reviews' under the status bar on
-    gallery-longPlaces-09 at AX3 in run 48915843364).
+    on some screen. Where a drag stops varies by a few points, and findings
+    on cut or covered elements came and went with it (runs 48893677803 and
+    48915843364).
   - Each exemption records its reason, the gate that replaces the audit,
     its owner (design module), when it goes back to failing, and the Xcode
     it was probed on. The lint fails when `.github/macos.env` names another
@@ -532,7 +522,7 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     element that truncates by design at default sizes (a place name at two
     lines). Each entry gives the element's accessibility identifier, the
     tour configurations (default text sizes only; nothing truncates at
-    accessibility sizes) and the reason. Its `id` must be a
+    accessibility sizes) and the reason. Its `identifier` must be a
     `WSIELineLimitID` value. The tour fails on a clipped-text finding on
     capped text that no entry names, and, in a full run, on an entry that
     matched nothing in a listed configuration. The lint checks the fields,
@@ -544,15 +534,11 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     condition. A call that did not run skips the stale check for that
     state and type. Each state's `<state>.calls.tsv` records every call's
     time and result, and the run summary shows the slowest call and the
-    calls that did not run per type. The `longPlaces` gallery page shows
-    as many place rows as one search returns (`PlaceFilters.maximumLimit`;
-    the lint checks the two match), so the tour times the audit on the
-    longest list a screen shows, and shows two-digit numbers. The hidden
-    number badge also slowed the contrast call: with it hidden, contrast
-    gave up on the second screen of both place pages in both large
-    configurations (run 48856966432); with it read, it ran on every
-    screen of the long list in every configuration and gave up only on
-    gallery-places in small default (run 48884890327).
+    calls that did not run per type. The `longPlaces` gallery page is a
+    stress page for the place row, not a screen: it shows as many rows as
+    the service can return (`PlaceFilters.maximumLimit`; the lint checks
+    the two match), while Nearby shows up to three (sections 2 and 3). The
+    tour times the audit on it and sees two-digit numbers there.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the
@@ -680,15 +666,13 @@ These rules are enforced by checks, not by review.
   (section 9), saving `<state>.audit.txt` (failing findings),
   `<state>.reported.txt` (baseline and waived findings), `<state>.calls.tsv`
   (each call's time and result) and, per configuration, `baseline.json`
-  (every ratcheted finding seen). One call per
-  type, because a single call for every type timed out on the longest page
-  (screenshots run 48714540114) while each type alone takes under 6 s
-  (run 48719310864). It
+  (every ratcheted finding seen). One call per type, because a single call
+  for every type timed out on the longest page (screenshots run
+  48714540114) while each type alone takes under 6 s (run 48719310864). It
   scrolls each page until a drag leaves the `tour.end` line in place,
   measuring each step from where the screen was shown (the audit can
-  scroll the page and leave it moved), then
-  checks that line is on screen and clear of the pinned action bar
-  (`pinned.action.bar`). The `coveredEnd` gallery page lays the bar over
+  scroll the page and leave it moved), then checks that line is on screen
+  and clear of the pinned action bar (`pinned.action.bar`). The `coveredEnd` gallery page lays the bar over
   its end line on purpose, and the tour fails unless the check reports it.
   The lint fails if a gallery page has no tour line. New screen states add
   one line there.

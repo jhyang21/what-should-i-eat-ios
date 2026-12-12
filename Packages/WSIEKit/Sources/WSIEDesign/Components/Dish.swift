@@ -173,7 +173,7 @@ public struct WSIEAlternativeTiles: View {
     }
 
     public var body: some View {
-        WSIEAdaptiveStack(horizontalAlignment: .leading, verticalAlignment: .top, spacing: WSIESpace.s3) {
+        WSIEAdaptiveStack(verticalAlignment: .top) {
             ForEach(alternatives) { alternative in
                 WSIEAlternativeTile(alternative, actionLabel: actionLabel) { onSwap(alternative) }
             }

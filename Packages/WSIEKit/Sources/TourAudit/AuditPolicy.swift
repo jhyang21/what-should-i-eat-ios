@@ -42,7 +42,7 @@ public struct AuditExemption: Sendable, Equatable {
 }
 
 /// One audit type and its rule.
-public struct AuditTypePolicy: Sendable, Equatable {
+public struct AuditTypePolicy: Sendable {
     public let name: String
     public let rule: AuditRule
 }
@@ -50,7 +50,7 @@ public struct AuditTypePolicy: Sendable, Equatable {
 /// An audit call that may end without running ("Audit failed to complete in
 /// time") on one state. The tour reports such a call instead of failing.
 /// Every other call that does not run fails the tour.
-public struct AuditTimeout: Sendable, Equatable {
+public struct AuditTimeout: Sendable {
     /// A `TourState` name.
     public let state: String
     /// An `AuditPolicy.types` name.

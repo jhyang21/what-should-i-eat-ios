@@ -114,7 +114,6 @@ final class ScreenshotTour: XCTestCase {
         }
     }
 
-    @MainActor
     /// The top of the screen's clear part: where the gallery index's heading
     /// sits before any scroll. Above it the status bar and the blur iOS draws
     /// under it cover the page, and the audit flagged text there on one run
