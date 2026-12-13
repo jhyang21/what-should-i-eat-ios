@@ -7,7 +7,7 @@ named failing test, with no crash. A crash is not a catch: it ends the run,
 so it hides which check, if any, would have seen the fault. A mutant that
 does not compile is a broken mutant, not a catch.
 
-    python -I scripts/safety-mutants.py [--only ID ...] [--touching PATH ...] [--out results.json]
+    python -I scripts/safety-mutants.py [--only ID ...] [--touching PATH ...] [--shard K] [--out results.json]
 
 --touching keeps the mutants whose file is one of PATH or lies under a PATH
 folder (with or without a trailing slash); paths may start at the repo or at
@@ -18,7 +18,14 @@ run the mutants on the files you changed:
 
     python -I scripts/safety-mutants.py --touching $(git diff --name-only main)
 
-and the full set once before the pull request.
+The full set runs each night on main (.github/workflows/mutants.yml); a
+full local run before the pull request is needed only until that workflow
+has passed once. The workflow splits the set into the shard count in the
+spec's "nightly" entry, which also holds the mutant step's time limit:
+--nightly-plan prints both for the workflow, and --shard K keeps the K-th
+shard (every count-th mutant from the K-th, counted from 1). --out is
+rewritten after each mutant, so a run stopped at its time limit keeps the
+results so far.
 
 Run it from any folder. It edits files in place and restores them; do not
 edit, stage or commit the package while it runs. While a mutant is applied
@@ -75,6 +82,10 @@ def run_tests(skips):
 
 
 PKG_DIR = "Packages/WSIEKit"
+# A GitHub-hosted job stops at 360 minutes; the job's limit is the mutant
+# step's plus JOB_EXTRA_MINUTES (checkout, the Python install, the upload).
+JOB_EXTRA_MINUTES = 15
+MAX_STEP_MINUTES = 360 - JOB_EXTRA_MINUTES
 LOCK = os.path.join(PKG, ".safety-mutant.lock")
 
 
@@ -157,7 +168,48 @@ def check_spec(spec):
             problems.append(f"equivalent {k} has no reason")
         if k in ids:
             problems.append(f"{k} is both a mutant and equivalent")
+    return problems + nightly_problems(spec)
+
+
+def nightly_problems(spec):
+    """The nightly entry's problems: a shard count that leaves no shard
+    empty, a time limit a hosted job can hold, and the reason for both."""
+    nightly = spec.get("nightly")
+    if nightly is None:
+        return ["no nightly entry (shards, timeoutMinutes, why)"]
+
+    def whole(v, top):
+        return isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= top
+    problems = []
+    if not whole(nightly.get("shards"), len(spec["mutants"])):
+        problems.append(f"nightly shards must be a whole number from 1 to {len(spec['mutants'])}, the mutant count")
+    if not whole(nightly.get("timeoutMinutes"), MAX_STEP_MINUTES):
+        problems.append(f"nightly timeoutMinutes must be a whole number from 1 to {MAX_STEP_MINUTES}")
+    if not nightly.get("why"):
+        problems.append("nightly has no why")
     return problems
+
+
+def shard(mutants, k, n):
+    """Shard k of n, counted from 1: every n-th mutant from the k-th, so
+    each mutant is in exactly one shard."""
+    if not 1 <= k <= n:
+        raise ValueError(f"shard {k} is not one of 1 to {n}")
+    return mutants[k - 1::n]
+
+
+def nightly_plan(spec):
+    """The workflow's outputs: the shard list, the mutant step's limit and the job's."""
+    n, minutes = spec["nightly"]["shards"], spec["nightly"]["timeoutMinutes"]
+    return [f"shards={json.dumps(list(range(1, n + 1)))}", f"timeout={minutes}",
+            f"jobTimeout={minutes + JOB_EXTRA_MINUTES}"]
+
+
+def write_results(path, results):
+    """Writes the results whole (a temporary file, then a rename)."""
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=1)
+    os.replace(path + ".tmp", path)
 
 
 def located(text, m):
@@ -211,8 +263,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--touching", nargs="*")
+    ap.add_argument("--shard", type=int, metavar="K")
     ap.add_argument("--out")
     ap.add_argument("--restore", action="store_true")
+    ap.add_argument("--nightly-plan", action="store_true")
     args = ap.parse_args()
     if args.restore:
         try:
@@ -221,14 +275,19 @@ def main():
             sys.exit(str(e))
         print(f"restored {held}" if held else "no mutant is applied")
         return
-    if leftover(LOCK):
-        sys.exit(leftover(LOCK))
     spec = json.load(open(os.path.join(PKG, "safety-mutants.json"), encoding="utf-8"))
     problems = check_spec(spec)
     if problems:
         sys.exit("; ".join(problems))
+    if args.nightly_plan:
+        print("\n".join(nightly_plan(spec)))
+        return
+    if leftover(LOCK):
+        sys.exit(leftover(LOCK))
     try:
         mutants = select(spec, args.only, args.touching)
+        if args.shard is not None:
+            mutants = shard(mutants, args.shard, spec["nightly"]["shards"])
     except ValueError as e:
         sys.exit(str(e))
     if not mutants:
@@ -282,12 +341,12 @@ def main():
         if result != "caught":
             entry["outputTail"] = out[-3000:]
         results.append(entry)
+        if args.out:
+            write_results(args.out, results)
         print(f"{m['id']}: {result} {failed or crash}", flush=True)
 
     caught = sum(r["result"] == "caught" for r in results)
     print(f"{caught}/{len(results)} caught")
-    if args.out:
-        json.dump(results, open(args.out, "w", encoding="utf-8"), indent=1)
     sys.exit(0 if caught == len(results) else 1)
 
 

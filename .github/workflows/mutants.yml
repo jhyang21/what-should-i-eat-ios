@@ -1,0 +1,159 @@
+name: Mutants
+
+# The full fault-injection run (docs/engine-spec.md, "Fault injection") on
+# main each night, split into shards. The shard count and the time limit
+# live in one place, "nightly" in Packages/WSIEKit/safety-mutants.json; the
+# plan job reads them from there.
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: mutants
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      shards: ${{ steps.plan.outputs.shards }}
+      timeout: ${{ steps.plan.outputs.timeout }}
+      jobTimeout: ${{ steps.plan.outputs.jobTimeout }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # A scheduled night is skipped when main has not moved since the last
+      # successful run; a manual run always runs.
+      - name: Plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          HEAD: ${{ github.sha }}
+        run: |
+          python3 -I -B scripts/safety-mutants.py --nightly-plan >> "$GITHUB_OUTPUT"
+          run=true
+          if [ "$EVENT" = schedule ]; then
+            last=$(gh run list --workflow mutants.yml --branch main --status success --limit 1 \
+              --json headSha --jq '.[0].headSha // ""')
+            if [ "$last" = "$HEAD" ]; then
+              run=false
+              echo "main is still at $HEAD, the last successful run's commit: skipped"
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    container: swift:6.2.4
+    timeout-minutes: ${{ fromJSON(needs.plan.outputs.jobTimeout) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The image has no Python. The pin is the version the image's apt
+      # offers (noble-updates); when the archive replaces it the install
+      # fails, and the pin moves to the new version, or with the image.
+      - name: Python
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3=3.12.3-0ubuntu2.1
+
+      # The step's limit is below the job's, so the upload below still runs
+      # and keeps the results written so far.
+      - name: Mutants
+        timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout) }}
+        run: python3 -I scripts/safety-mutants.py --shard "$SHARD" --out "mutants-$SHARD.json"
+
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: mutants-${{ matrix.shard }}.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Opens or updates one issue while any mutant is not caught, and closes it
+  # with a comment once every mutant is. The issue text comes only from the
+  # result files, held to safety-mutants.json's ids (scripts/mutant-report.py).
+  report:
+    needs: [plan, shard]
+    if: ${{ always() && needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # No shard may have uploaded; the report then names every mutant as
+      # without a result.
+      - name: Download results
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutants-*
+          merge-multiple: true
+          path: results
+
+      - name: Report
+        id: report
+        env:
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p results
+          status=0
+          python3 -I -B scripts/mutant-report.py results --sha "$SHA" --run-url "$RUN_URL" \
+            --body body.md --summary "$GITHUB_STEP_SUMMARY" || status=$?
+          [ "$status" -le 1 ] || exit "$status"
+          echo "caughtAll=$([ "$status" = 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      # Only a run on main speaks for main; a manual run on another branch
+      # stops at the job summary.
+      - name: Open, update or close the issue
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CAUGHT_ALL: ${{ steps.report.outputs.caughtAll }}
+        run: |
+          title="Nightly mutant run: not every mutant caught"
+          n=$(gh issue list --state open --limit 500 --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ "$CAUGHT_ALL" = true ]; then
+            if [ -n "$n" ]; then
+              gh issue comment "$n" --body-file body.md
+              gh issue close "$n"
+            fi
+          elif [ -n "$n" ]; then
+            gh issue edit "$n" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi
+
+      - name: Fail when a mutant was not caught
+        if: steps.report.outputs.caughtAll != 'true'
+        run: exit 1

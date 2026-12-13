@@ -82,6 +82,10 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 ## Definition of done for a PR
 
 1. Local tests green (`scripts\swiftw.cmd test`, `deno test`).
+   Engine or catalogue changes also pass the safety mutants on the changed
+   files (`python -I scripts/safety-mutants.py --touching <paths>`). The full
+   set runs nightly (`mutants.yml`); a full local run is required only until
+   that workflow has passed once.
 2. `/simplify` pass by an agent that did not write the code.
 3. Blind review by a fresh agent (diff and description only).
 4. CI green on the ready PR, with the `macos` job succeeded on the final tree's Apple build inputs, in this run or in the run that vouched for it; screenshot workflow green for UI changes.
