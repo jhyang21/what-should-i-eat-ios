@@ -109,3 +109,5 @@ Create the public GitHub repo · install Swift in WSL · push branches, open and
 - Halal/kosher: the filter excludes obvious ingredients and adds a search word; it never claims certification.
 - Sim thresholds marked provisional get set from the first baseline run; a small human "think of a dish" test is still needed in beta.
 - Dish imagery (illustration vs photo vs typographic cards) is chosen at Checkpoint 1.
+
+<!-- probe: docs-only change -->
