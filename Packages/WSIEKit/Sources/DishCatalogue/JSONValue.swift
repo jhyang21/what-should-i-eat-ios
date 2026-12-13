@@ -12,15 +12,17 @@ public enum JSONValue: Sendable, Hashable {
     case array([JSONValue])
     case object([(String, JSONValue)])
 
+    /// Strings and keys compare scalar by scalar, never by canonical
+    /// equivalence (`ScalarText`).
     public static func == (a: JSONValue, b: JSONValue) -> Bool {
         switch (a, b) {
         case (.null, .null): return true
         case let (.bool(x), .bool(y)): return x == y
         case let (.number(x), .number(y)): return x == y
-        case let (.string(x), .string(y)): return x == y
+        case let (.string(x), .string(y)): return x.unicodeScalars.elementsEqual(y.unicodeScalars)
         case let (.array(x), .array(y)): return x == y
         case let (.object(x), .object(y)):
-            return x.count == y.count && zip(x, y).allSatisfy { $0.0 == $1.0 && $0.1 == $1.1 }
+            return x.count == y.count && zip(x, y).allSatisfy { $0.0.unicodeScalars.elementsEqual($1.0.unicodeScalars) && $0.1 == $1.1 }
         default: return false
         }
     }
@@ -30,10 +32,10 @@ public enum JSONValue: Sendable, Hashable {
         case .null: h.combine(0)
         case let .bool(x): h.combine(x)
         case let .number(x): h.combine(x)
-        case let .string(x): h.combine(x)
+        case let .string(x): h.combine(ScalarText(x))
         case let .array(x): h.combine(x)
         case let .object(x):
-            for (k, v) in x { h.combine(k); h.combine(v) }
+            for (k, v) in x { h.combine(ScalarText(k)); h.combine(v) }
         }
     }
 
@@ -41,7 +43,7 @@ public enum JSONValue: Sendable, Hashable {
 
     public subscript(key: String) -> JSONValue? {
         if case let .object(pairs) = self {
-            return pairs.first(where: { $0.0 == key })?.1
+            return pairs.first(where: { $0.0.unicodeScalars.elementsEqual(key.unicodeScalars) })?.1
         }
         return nil
     }
@@ -143,7 +145,7 @@ public enum JSONValue: Sendable, Hashable {
                     guard i < bytes.count, bytes[i] == UInt8(ascii: ":") else { throw fail("expected ':'") }
                     i += 1
                     let v = try value(depth: depth + 1)
-                    if pairs.contains(where: { $0.0 == k }) { throw fail("duplicate key \"\(k)\"") }
+                    if pairs.contains(where: { $0.0.unicodeScalars.elementsEqual(k.unicodeScalars) }) { throw fail("duplicate key \"\(k)\"") }
                     pairs.append((k, v))
                     skipSpace()
                     guard i < bytes.count else { throw fail("unexpected end") }

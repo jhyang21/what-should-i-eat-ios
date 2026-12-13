@@ -28,7 +28,9 @@ cleanup) leaves the lock behind; the next run refuses to start until
 
     python -I scripts/safety-mutants.py --restore
 
-writes the original back. CI fails on a committed mutant: the catalogue
+writes the original back. The lock is written whole (a temporary file,
+then a rename); if it still cannot be read, --restore says how to check the
+tree and delete it by hand. CI fails on a committed mutant: the catalogue
 job's test_safety_mutants.py checks every find text in the tree
 (test_shipped_mutants_are_not_stale).
 """
@@ -75,22 +77,40 @@ LOCK = os.path.join(PKG, ".safety-mutant.lock")
 
 
 def write_lock(lock, m, original):
-    """Records the applied mutant and its file's original text."""
-    with open(lock, "w", encoding="utf-8", newline="") as f:
+    """Records the applied mutant and its file's original text. The lock is
+    written to a temporary file and then renamed, so a run killed while
+    writing it leaves no lock or a whole one, never a torn one."""
+    tmp = lock + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
         json.dump({"id": m["id"], "file": m["file"], "original": original}, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, lock)
+
+
+class LockError(Exception):
+    pass
 
 
 def restore(lock, pkg):
     """Writes back the file a killed run left mutated and removes the lock;
-    returns the mutant id, or None when there is no lock."""
+    returns the mutant id, or None when there is no lock. A lock it cannot
+    read raises LockError with what to do."""
     if not os.path.exists(lock):
         return None
-    with open(lock, encoding="utf-8", newline="") as f:
-        held = json.load(f)
-    with open(os.path.join(pkg, held["file"]), "w", encoding="utf-8", newline="") as f:
-        f.write(held["original"])
+    try:
+        with open(lock, encoding="utf-8", newline="") as f:
+            held = json.load(f)
+        path, original, mid = held["file"], held["original"], held["id"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise LockError(
+            f"{lock} cannot be read ({e}). A run writes the lock whole before it applies the mutant, so this lock "
+            f"did not come from a finished write: check that `git diff -- {PKG_DIR}` shows no mutant (restore any "
+            f"mutated file with `git checkout -- <file>`), then delete the lock by hand.") from e
+    with open(os.path.join(pkg, path), "w", encoding="utf-8", newline="") as f:
+        f.write(original)
     os.remove(lock)
-    return held["id"]
+    return mid
 
 
 def package_path(path):
@@ -180,7 +200,10 @@ def main():
     ap.add_argument("--restore", action="store_true")
     args = ap.parse_args()
     if args.restore:
-        held = restore(LOCK, PKG)
+        try:
+            held = restore(LOCK, PKG)
+        except LockError as e:
+            sys.exit(str(e))
         print(f"restored {held}" if held else "no mutant is applied")
         return
     if os.path.exists(LOCK):

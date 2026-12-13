@@ -1,4 +1,5 @@
 import Testing
+@testable import DishCatalogue
 @testable import DishEngine
 
 /// The fold of a custom entry (spec section 1, "Custom free-text entries",
@@ -22,12 +23,31 @@ import Testing
         ("\u{0390}", "\u{03B9}"),
         ("  ¡Café!  ", "cafe"),
         ("a \t b", "a b"),
+        ("\u{1D40F}\u{1D404}\u{1D400}\u{1D40D}\u{1D414}\u{1D413}\u{1D412}", "peanuts"), // mathematical bold
+        ("\u{2119}eanuts", "peanuts"),  // double-struck capital P
+        ("\u{1D2C}", "a"),           // modifier capital A
     ]
 
     @Test func foldMatchesFullCaseFolding() {
         for (typed, folded) in Self.cases {
             let got = String(String.UnicodeScalarView(EntryLookup.fold(typed.unicodeScalars)))
-            #expect(got == folded, "\(typed.unicodeScalars.map { String($0.value, radix: 16) })")
+            #expect(got.unicodeScalars.elementsEqual(folded.unicodeScalars),
+                    "\(typed.unicodeScalars.map { String($0.value, radix: 16) })")
         }
+    }
+
+    /// The fold is closed: folding folded text changes nothing, for every
+    /// scalar the pinned tables map or list. Each table alone is closed
+    /// (`mappingsAreIdempotent`); this checks them in the fold's order,
+    /// where NFKD can make a capital ("\u{1D40F}" to "P").
+    @Test func foldIsClosed() {
+        let keys = UnicodeText.tables.listed
+        var open: [String] = []
+        for k in keys.sorted() {
+            let once = EntryLookup.fold([Unicode.Scalar(k)!])
+            if EntryLookup.fold(once) != once { open.append(String(k, radix: 16)) }
+        }
+        #expect(keys.count > 100_000)
+        #expect(open.isEmpty, "\(open.count) scalars: \(open.prefix(20))")
     }
 }

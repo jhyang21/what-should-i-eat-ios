@@ -157,8 +157,33 @@ def shape_faults(v, s, path=""):
     return out
 
 
+def text_faults(v, path=""):
+    """(path, fault) for each string or key in v that starts with U+FEFF or is not NFC. The app reads catalogue text
+    with JSONDecoder and String-keyed dictionaries, which keep scalars (JSONTextTests) but treat canonically
+    equivalent keys as one; NFC text, with no byte order mark to lose, reads the same either way (engine spec,
+    "Custom free-text entries")."""
+    out = []
+
+    def check(x, at):
+        if x.startswith("\ufeff"):
+            out.append((at, "starts with U+FEFF"))
+        if unicodedata.normalize("NFC", x) != x:
+            out.append((at, "is not NFC"))
+    if isinstance(v, str):
+        check(v, path or "(value)")
+    elif isinstance(v, list):
+        for i, x in enumerate(v):
+            out += text_faults(x, f"{path}[{i}]")
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            at = f"{path}.{k}" if path else k
+            check(k, at + " (key)")
+            out += text_faults(x, at)
+    return out
+
+
 def load_vocabulary():
-    """Every vocabulary file by name, and each shape fault as '<file>: <path>: <fault>'."""
+    """Every vocabulary file by name, and each shape or text fault as '<file>: <path>: <fault>'."""
     raw, faults = {}, []
     for name, shape in VOCAB_SHAPES.items():
         try:
@@ -166,7 +191,7 @@ def load_vocabulary():
         except (OSError, ValueError) as ex:  # a missing file, bad UTF-8 or bad JSON
             faults.append(f"{name}: (file): cannot read: {ex}")
             continue
-        faults += [f"{name}: {p or '(file)'}: {w}" for p, w in shape_faults(raw[name], shape)]
+        faults += [f"{name}: {p or '(file)'}: {w}" for p, w in shape_faults(raw[name], shape) + text_faults(raw[name])]
     return raw, faults
 
 
@@ -279,9 +304,11 @@ def entry_trim(x):
 
 
 def entry_fold(x):
-    """The custom-entry fold (docs/engine-spec.md "Custom free-text entries", step 1): full case folding, NFKD, drop
-    nonspacing marks (Mn) and format characters (Cf) anywhere, then entry_trim. Not the name matcher's fold."""
-    x = "".join(c for c in unicodedata.normalize("NFKD", x.casefold()) if unicodedata.category(c) not in ("Mn", "Cf"))
+    """The custom-entry fold (docs/engine-spec.md "Custom free-text entries", step 1): full case folding, NFKD, full case
+    folding again, drop nonspacing marks (Mn) and format characters (Cf) anywhere, then entry_trim. Not the name
+    matcher's fold."""
+    x = unicodedata.normalize("NFKD", x.casefold()).casefold()
+    x = "".join(c for c in x if unicodedata.category(c) not in ("Mn", "Cf"))
     return entry_trim(x)
 
 
@@ -1586,6 +1613,8 @@ def run(paths, ship=False, emit=print, allocation=ALLOCATION, reviews=REVIEWS):
         except (OSError, ValueError) as e:
             out(f"{path}: -: file: cannot read: {e}")
             continue
+        for at, w in text_faults(doc):
+            out(f"{path}: -: text: {at}: {w}")
         cuisine = os.path.splitext(os.path.basename(path))[0]
         if not isinstance(doc, dict) or set(doc) != {"cuisine", "dishes"} or not isinstance(doc.get("dishes"), list):
             out(f'{path}: -: file: expected {{"cuisine": <id>, "dishes": [...]}}')
@@ -3130,6 +3159,10 @@ def vocab_file_bad():
     ("sentinels.json: sentinels[0].require[0][0]: must be a string, not a list",
      lambda v: _first(v, "sentinels.json", "sentinels").update(require=[[["x"]]])),
     ("synonyms.json: synonyms: must be a list, not an object", lambda v: v["synonyms.json"].update(synonyms={})),
+    ("synonyms.json: wrappers.prefixes[0]: starts with U+FEFF",
+     lambda v: v["synonyms.json"]["wrappers"]["prefixes"].__setitem__(0, "\ufeff" + v["synonyms.json"]["wrappers"]["prefixes"][0])),
+    ("enums.json: restrictions[0].label: is not NFC",
+     lambda v: v["enums.json"]["restrictions"][0].update(label="cafe\u0301")),
     ("synonyms.json: wrappers.prefixes: missing", lambda v: v["synonyms.json"]["wrappers"].pop("prefixes")),
     ("synonyms.json: wrappers.infixes: unknown key", lambda v: v["synonyms.json"]["wrappers"].update(infixes=["x"])),
     ("synonyms.json: wrappers.suffixes: must not be empty", lambda v: v["synonyms.json"]["wrappers"].update(suffixes=[])),
@@ -3747,6 +3780,16 @@ def self_test():
 
     def run_one(d):
         return [ln.split(": ")[2] for ln in run_lines(d)]
+    # catalogue text is NFC with no leading U+FEFF, in values and in keys
+    d = copy.deepcopy(GOOD)
+    d["name"] = "\ufeff" + d["name"]
+    d["cafe\u0301"] = 1
+    got = [ln.split(": ", 2)[2] for ln in run_lines(d) if ": text: " in ln]
+    if got != ["text: dishes[0].name: starts with U+FEFF", "text: dishes[0].cafe\u0301 (key): is not NFC"]:
+        failures.append(f"text faults: {got}")
+    got = text_faults({"caf\u00e9": ["caf\u00e9", "\u212b"]})  # U+212B ANGSTROM SIGN is NFC U+00C5
+    if got != [("caf\u00e9[1]", "is not NFC")]:
+        failures.append(f"text faults on NFC text or U+212B: {got}")
     rules = run_one(copy.deepcopy(GOOD))
     if rules:
         failures.append(f"GOOD fails: {rules}")

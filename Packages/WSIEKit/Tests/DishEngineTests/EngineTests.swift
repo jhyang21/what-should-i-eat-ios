@@ -161,6 +161,16 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
         #expect(throws: SessionError.missingEngine) { try JSONDecoder().decode(Session.self, from: data) }
     }
 
+    /// A saved session goes through `JSONDecoder`; its custom entries must
+    /// come back scalar for scalar, or a restored session could match
+    /// differently (BannedTextCallTests.allowedIn).
+    @Test func savedSessionKeepsEntriesScalarForScalar() throws {
+        let texts = ["\u{FEFF}peanuts", "cafe\u{301}", "caf\u{E9}", "\u{212A}", "\u{1D40F}eanuts", "a\u{200B}b"]
+        let s = engine.startSession(context: context(restrictions: RestrictionSettings(custom: texts)))
+        let restored = try engine.restoreSession(from: JSONEncoder().encode(s))
+        #expect(restored.context.restrictions.custom.map(ScalarText.init) == texts.map(ScalarText.init))
+    }
+
     @Test func undoReturnsThePreviousStep() {
         let s0 = engine.startSession(context: context())
         guard case let .ask(q) = s0.nextStep else { Issue.record("no question"); return }

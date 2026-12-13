@@ -122,6 +122,20 @@ class CheckSpecTests(unittest.TestCase):
             with open(src, encoding="utf-8", newline="") as f:
                 self.assertEqual(f.read(), "original\r\n")
             self.assertFalse(os.path.exists(lock))
+            self.assertFalse(os.path.exists(lock + ".tmp"))
+
+    def test_unreadable_lock_says_what_to_do(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as pkg:
+            lock = os.path.join(pkg, ".safety-mutant.lock")
+            for torn in ('{"id": "m1", "file": "Sources/x.sw', '{"id": "m1"}', "[]"):
+                with open(lock, "w", encoding="utf-8") as f:
+                    f.write(torn)
+                with self.assertRaises(sm.LockError) as cm:
+                    sm.restore(lock, pkg)
+                self.assertIn("git diff", str(cm.exception))
+                self.assertIn("delete the lock by hand", str(cm.exception))
+                self.assertTrue(os.path.exists(lock))
 
     def test_duplicate_ids(self):
         bad = dict(SPEC, mutants=SPEC["mutants"] + SPEC["mutants"][:1])

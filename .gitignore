@@ -16,3 +16,4 @@ __pycache__/
 
 # Written by scripts/safety-mutants.py while a mutant is applied.
 Packages/WSIEKit/.safety-mutant.lock
+Packages/WSIEKit/.safety-mutant.lock.tmp

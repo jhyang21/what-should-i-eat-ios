@@ -133,10 +133,12 @@ struct EntryLookup: Sendable {
         return squeeze(t[s..<e])
     }
 
-    /// Case fold, NFKD, drop nonspacing marks and format characters, trim:
-    /// all from the pinned tables in `UnicodeText`.
+    /// Case fold, NFKD, case fold again (a capital NFKD makes, such as the
+    /// "P" of mathematical bold U+1D40F, folds too), drop nonspacing marks
+    /// and format characters, trim: all from the pinned tables in
+    /// `UnicodeText`.
     static func fold<S: Sequence>(_ s: S) -> Text where S.Element == Unicode.Scalar {
-        let kept = UnicodeText.decompose(UnicodeText.caseFold(s)).filter {
+        let kept = UnicodeText.caseFold(UnicodeText.decompose(UnicodeText.caseFold(s))).filter {
             !UnicodeText.isNonspacingMark($0) && !UnicodeText.isFormat($0)
         }
         return trim(kept[...])
@@ -337,7 +339,7 @@ public struct HardFilter: Sendable {
             items.append(Item(label: label, kind: .preset(r)))
         }
         for id in settings.presets { addPreset(id, label: id) }
-        var quoted: Set<[Unicode.Scalar]> = []
+        var quoted: Set<ScalarText> = []
         var missNotices: [String] = []
         var rejected: [String] = []
         for typed in settings.custom {
@@ -347,7 +349,7 @@ public struct HardFilter: Sendable {
                 active = true
                 guard let hit = r.hit else {
                     items.append(Item(label: label, kind: .miss(r.text)))
-                    if quoted.insert(r.shown).inserted { missNotices.append(EntryLookup.missNotice(r.shown)) }
+                    if quoted.insert(ScalarText(r.shown)).inserted { missNotices.append(EntryLookup.missNotice(r.shown)) }
                     continue
                 }
                 if let p = hit.preset { addPreset(p, label: label) }
@@ -365,8 +367,8 @@ public struct HardFilter: Sendable {
         var named: UInt32 = 0
         for (i, r) in diet.presets.enumerated() where presetIds.contains(r.id) {
             let info = core.vocabulary.restrictions[i]
-            if !disclosures.contains(info.disclosure) { disclosures.append(info.disclosure) }
-            if let q = info.searchQualifier, !q.isEmpty, !qualifiers.contains(q) { qualifiers.append(q) }
+            disclosures.append(info.disclosure)
+            if let q = info.searchQualifier, !q.isEmpty { qualifiers.append(q) }
             for n in info.notices { notices.append((diet.mask([n.className]), n.text)) }
             named |= r.classMask
         }
@@ -374,9 +376,7 @@ public struct HardFilter: Sendable {
             if case .preset = $0.kind { return false }
             return true
         }
-        if custom && !disclosures.contains(core.vocabulary.customDisclosure) {
-            disclosures.append(core.vocabulary.customDisclosure)
-        }
+        if custom { disclosures.append(core.vocabulary.customDisclosure) }
         var cross: [(UInt32, String)] = []
         let template = core.vocabulary.crossContactNotice
         for c in core.vocabulary.allergenClasses {
@@ -385,8 +385,8 @@ public struct HardFilter: Sendable {
         }
         self.items = items
         unknownPresets = unknown
-        self.disclosures = disclosures
-        self.qualifiers = qualifiers
+        self.disclosures = UnicodeText.distinct(disclosures)
+        self.qualifiers = UnicodeText.distinct(qualifiers)
         noticeRules = notices
         crossNotices = cross
         self.missNotices = missNotices
@@ -444,9 +444,9 @@ public struct HardFilter: Sendable {
     func verdict(_ i: Int, _ core: CatalogueIndex) -> (failedBy: [String], ask: Int?) {
         if !unknownPresets.isEmpty { return (unknownPresets, nil) }
         let f = failing(i, core)
-        var labels: [String] = []
-        for n in f where !labels.contains(items[n].label) { labels.append(items[n].label) }
-        let presets = core.diet.presets.map(\.id).filter(labels.contains)
+        let labels = UnicodeText.distinct(f.map { items[$0].label })
+        let failed = Set(labels.map(ScalarText.init))
+        let presets = core.diet.presets.map(\.id).filter { failed.contains(ScalarText($0)) }
         return (presets + labels.filter { UnicodeText.hasPrefix($0, Self.customLabel) }, askIndex(i, failing: f, core))
     }
 
@@ -456,11 +456,7 @@ public struct HardFilter: Sendable {
     /// notices.
     func notices(_ i: Int, _ core: CatalogueIndex) -> [String] {
         let p = core.profiles[i]
-        var out: [String] = []
-        for (mask, text) in noticeRules where mask & p.notAbsent != 0 && !out.contains(text) {
-            out.append(text)
-        }
-        for (bit, text) in crossNotices where bit & p.cross != 0 { out.append(text) }
-        return out + missNotices
+        let preset = UnicodeText.distinct(noticeRules.filter { $0.0 & p.notAbsent != 0 }.map(\.1))
+        return preset + crossNotices.filter { $0.0 & p.cross != 0 }.map(\.1) + missNotices
     }
 }

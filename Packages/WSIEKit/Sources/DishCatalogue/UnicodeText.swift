@@ -20,6 +20,12 @@ package enum UnicodeText {
         var punctuation: Set<UInt32> = []
         var whiteSpace: Set<UInt32> = []
         var alphanumeric: Set<UInt32> = []
+
+        /// Every scalar a table maps or lists, for tests that walk them all.
+        var listed: Set<UInt32> {
+            Set(caseFolding.keys).union(lowercase.keys).union(decomposition.keys).union(combiningClass.keys)
+                .union(nonspacingMark).union(format).union(punctuation).union(whiteSpace).union(alphanumeric)
+        }
     }
 
     /// Parsed once, on first use. The data is generated, so a parse
@@ -195,4 +201,27 @@ package enum UnicodeText {
         }
         return String(out)
     }
+
+    /// `items` without repeats, the first of each kept, compared scalar by
+    /// scalar (`ScalarText`).
+    package static func distinct(_ items: [String]) -> [String] {
+        var seen: Set<ScalarText> = []
+        return items.filter { seen.insert(ScalarText($0)).inserted }
+    }
+}
+
+/// Text that compares and hashes scalar by scalar. `String ==`,
+/// `[String].contains` and `String` keys in a `Set` or `Dictionary` treat
+/// canonically equivalent texts as equal ("café" with U+00E9 and "cafe"
+/// plus U+0301), which reads the runtime's normalization data. Code that
+/// compares, dedups or keys entered or catalogue text uses this type (or
+/// `[Unicode.Scalar]`). No test can see a `==`, so the type is the guard.
+/// Catalogue ids need neither: the lint holds them to a-z, 0-9, "-" and
+/// "_", and no other text is canonically equivalent to such a string.
+package struct ScalarText: Hashable, Sendable {
+    package let scalars: [Unicode.Scalar]
+
+    package init(_ s: String) { scalars = Array(s.unicodeScalars) }
+
+    package init(_ s: [Unicode.Scalar]) { scalars = s }
 }

@@ -206,8 +206,8 @@ enum Recommender {
             }
         }
         scored.sort { $0.c != $1.c ? $0.c > $1.c : $0.order < $1.order }
-        var said: Set<String> = []
-        let cited = scored.filter { said.insert(UnicodeText.caseFold($0.rec.phrase!)).inserted }
+        var said: Set<ScalarText> = []
+        let cited = scored.filter { said.insert(ScalarText(UnicodeText.caseFold($0.rec.phrase!.unicodeScalars))).inserted }
             .prefix(c.citeMax).sorted { $0.order < $1.order }
         let phrases = cited.compactMap(\.rec.phrase)
         let context = contextPhrases(i, input, max: input.mode == .instant ? 2 : 1)

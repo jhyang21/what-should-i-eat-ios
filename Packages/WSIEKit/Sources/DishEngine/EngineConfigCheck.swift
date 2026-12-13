@@ -103,9 +103,11 @@ extension EngineConfig {
             }
         }
         nonNegative("notThisPenalty", notThisPenalty)
-        check("refineEpsilon", refineEpsilon, "in [0, 1)") { $0 >= 0 && $0 < 1 }
+        // Above 0 so log(yes) stays finite; below 0.5 so a match still
+        // counts for the refinement, as for epsilon.
+        check("refineEpsilon", refineEpsilon, "in (0, 0.5)") { $0 > 0 && $0 < 0.5 }
         positive("refineSlope", refineSlope)
-        unit("refineWorseFactor", refineWorseFactor)
+        check("refineWorseFactor", refineWorseFactor, "in (0, 1]") { $0 > 0 && $0 <= 1 }
         nonNegative("moreLikeEta", moreLikeEta)
         unit("moreLikeMaxSimilarity", moreLikeMaxSimilarity)
 

@@ -224,6 +224,23 @@ struct ReferenceDiet {
         #expect(allowed(.init(custom: ["tzatziki"]), idx) == ["chana-masala"])
     }
 
+    /// Two entries that are canonically equivalent but differ in scalars
+    /// ("café" with U+00E9, "cafe" plus U+0301) are two entries: each is
+    /// named in `failedBy` and quoted in its own notice. `String ==` would
+    /// merge them.
+    @Test func canonicallyEquivalentEntriesStaySeparate() {
+        let composed = "caf\u{E9}", decomposed = "cafe\u{301}"
+        let base = Fixture.dish("chana-masala")
+        let idx = CatalogueIndex(Fixture.catalogue([base.with(id: "cafe-bowl", name: "Cafe bowl"), base]), config: .default)
+        let f = filter(.init(custom: [composed, decomposed]), idx)
+        let i = idx.indexById["cafe-bowl"]!
+        let failed = f.verdict(i, idx).failedBy.map { Array($0.unicodeScalars) }
+        #expect(failed == [Array(("custom:" + composed).unicodeScalars), Array(("custom:" + decomposed).unicodeScalars)])
+        #expect(f.missNotices.count == 2)
+        #expect(UnicodeText.distinct([composed, decomposed, composed]).map { Array($0.unicodeScalars) }
+            == [Array(composed.unicodeScalars), Array(decomposed.unicodeScalars)])
+    }
+
     @Test func halalExcludesPorkAndAlcohol() {
         let ok = allowed(.init(presets: ["halal"]))
         let idx = Fixture.index

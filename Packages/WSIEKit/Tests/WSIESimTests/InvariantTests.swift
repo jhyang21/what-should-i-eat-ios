@@ -65,3 +65,21 @@ import Testing
         #expect(hash == Self.expected)
     }
 }
+
+/// The oracle's fold against the engine's, scalar by scalar, for every
+/// scalar the pinned tables map or list, and closed like the engine's.
+@Suite struct OracleFoldTests {
+    @Test func oracleFoldMatchesTheEngineAndIsClosed() {
+        let keys = UnicodeText.tables.listed
+        var differ: [String] = []
+        for k in keys.sorted() {
+            let s = UnicodeText.text([Unicode.Scalar(k)!])
+            let once = Oracle.fold(s)
+            if !once.unicodeScalars.elementsEqual(EntryLookup.fold(s.unicodeScalars))
+                || !Oracle.fold(once).unicodeScalars.elementsEqual(once.unicodeScalars) {
+                differ.append(String(k, radix: 16))
+            }
+        }
+        #expect(differ.isEmpty, "\(differ.count) scalars: \(differ.prefix(20))")
+    }
+}

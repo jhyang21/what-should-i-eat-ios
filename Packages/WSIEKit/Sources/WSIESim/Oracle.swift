@@ -23,9 +23,9 @@ struct Oracle {
     let presetOrder: [Restriction]
     let allergenClasses: [AllergenClassInfo]
     let crossContactNotice: String
-    /// Keyed by scalars, as the engine keys them: String keys compare by
-    /// canonical equivalence, which reads the runtime's normalization data.
-    let synonyms: [[Unicode.Scalar]: Synonym]
+    /// Keyed by scalars (`ScalarText`): String keys compare by canonical
+    /// equivalence, which reads the runtime's normalization data.
+    let synonyms: [ScalarText: Synonym]
     let prefixes: [String]
     let suffixes: [String]
     let separators: [String]
@@ -52,8 +52,8 @@ struct Oracle {
         presetOrder = v.restrictions
         allergenClasses = v.allergenClasses
         crossContactNotice = v.crossContactNotice
-        var syn: [[Unicode.Scalar]: Synonym] = [:]
-        for s in v.synonyms { syn[Array(s.term.unicodeScalars)] = s }
+        var syn: [ScalarText: Synonym] = [:]
+        for s in v.synonyms { syn[ScalarText(s.term)] = s }
         synonyms = syn
         prefixes = v.wrappers.prefixes
         suffixes = v.wrappers.suffixes
@@ -118,10 +118,11 @@ struct Oracle {
 
     static func isEdge(_ u: Unicode.Scalar) -> Bool { UnicodeText.isWhiteSpace(u) || UnicodeText.isPunctuation(u) }
 
-    /// Case fold, NFKD, marks and format characters out, punctuation and
-    /// White_Space off the ends, inner White_Space runs as one space.
+    /// Case fold, NFKD, case fold again, marks and format characters out,
+    /// punctuation and White_Space off the ends, inner White_Space runs as
+    /// one space.
     static func fold(_ s: String) -> String {
-        var scalars = UnicodeText.decompose(UnicodeText.caseFold(s.unicodeScalars)).filter {
+        var scalars = UnicodeText.caseFold(UnicodeText.decompose(UnicodeText.caseFold(s.unicodeScalars))).filter {
             !UnicodeText.isNonspacingMark($0) && !UnicodeText.isFormat($0)
         }
         while let f = scalars.first, isEdge(f) { scalars.removeFirst() }
@@ -175,7 +176,7 @@ struct Oracle {
         var t = Self.fold(typed)
         var peeled = false
         while true {
-            if t.unicodeScalars.count >= 2, let s = synonyms[Array(t.unicodeScalars)], !(peeled && s.preset != nil) { return (s, t) }
+            if t.unicodeScalars.count >= 2, let s = synonyms[ScalarText(t)], !(peeled && s.preset != nil) { return (s, t) }
             guard let next = Self.peel(t, prefixes: pre, suffixes: suf) else { return (nil, t) }
             t = next
             peeled = true
@@ -341,17 +342,19 @@ struct Oracle {
         }
         let on = presetOrder.filter { active.contains($0.id) }
         var out: [String] = []
+        var said: Set<ScalarText> = []
         for p in on {
-            for n in p.notices where st[n.className] != "absent" && !out.contains(n.text) { out.append(n.text) }
+            for n in p.notices where st[n.className] != "absent" && said.insert(ScalarText(n.text)).inserted {
+                out.append(n.text)
+            }
         }
         let named = Set(on.flatMap { $0.excludes + $0.excludesTogether.flatMap { $0 } })
         let cross = Set(d.crossContact)
         for c in allergenClasses where named.contains(c.id) && cross.contains(c.id) {
             out.append(UnicodeText.filling(crossContactNotice, "{class}", with: c.sentenceLabel))
         }
-        var quoted: [[Unicode.Scalar]] = []
-        for m in misses where !quoted.contains(Array(m.unicodeScalars)) {
-            quoted.append(Array(m.unicodeScalars))
+        var quoted: Set<ScalarText> = []
+        for m in misses where quoted.insert(ScalarText(m)).inserted {
             out.append("We can't check '\(m)'. Confirm with the restaurant.")
         }
         return out
