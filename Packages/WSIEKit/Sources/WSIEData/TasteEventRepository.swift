@@ -99,13 +99,15 @@ public struct TasteEventRepository: Sendable {
         }
     }
 
-    /// "Forget this dish": deletes every event for it and keeps the erase
+    /// "Forget this dish": deletes every event for it and the session
+    /// snapshot (which may list the dish as shown), and keeps the erase
     /// count, so a meal of the dish chosen before now teaches nothing when
     /// confirmed later (`mayLearn`).
     public func forgetDish(_ dishId: String) throws {
         let time = clock.now().timeIntervalSince1970
         try database.erase { db in
             try db.execute(sql: "DELETE FROM taste_event WHERE dish_id = ?", arguments: [dishId])
+            try SessionSnapshotRepository.clear(db)
             try db.execute(
                 sql: """
                     INSERT INTO forgotten_dish (uid, dish_id, forgotten_seq, updated_at) VALUES (?, ?, ?, ?)

@@ -525,14 +525,37 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     fault on the other (blind review of PR 3, third round, H1: 156 of 293
     findings in run 49080437047 sat on such a key). Frames nested one in
     another, or equal, count as one element (`AuditScreen.separate`), so a
-    combined cell and the text inside it are not copies. Every frame test
-    (nesting, showing whole, the clear-top rules, the tour's rest
-    test) allows `AuditScreen.frameNoise`, since one snapshot gives frames
-    at two precisions (`frameNoiseHoldsOnEveryFramePath`). The fix is an
-    identifier or a label of its own: the gallery shows a pressed copy
+    combined cell and the text inside it are not copies. One snapshot
+    gives frames at two precisions, so these frame tests allow
+    `AuditScreen.frameNoise`: nesting (`AuditScreen.holds`), the
+    containment part of showing whole, the clear-top rules
+    (`frameNoiseHoldsForNestingShowingWholeAndTheClearTop`), the tour's
+    rest test (`TourStep.rest`) and its step and bottom tests
+    (`TourStep.down`, `TourStep.isBottom`). A page at rest reads the same to
+    the bit: the 150 scroll logs of screenshots runs 49098849350,
+    49104220515 and 49149211578 hold 1085 pairs of equal end-line reads and
+    no two reads less than 4.33 pt apart but not equal (gallery-index-02's
+    audit scroll, the same in every run), and the smallest step between two
+    shown screens is 11 pt. So a drag that moves the end line one pixel is
+    a scroll, not the bottom, and a rest that drifted would fail the state
+    as stuck or never at its bottom. The tour's check that the end line
+    is clear of the pinned bar allows frame noise too: at the bottom every
+    page but the covered fixture keeps its end line 16 pt above the bar,
+    and the fixture's sits 67 to 72 pt under it (the 17 trees with both in
+    those three runs). The overlap and size parts of showing whole and the
+    end-line check that the line is on screen (`CGRect.contains`) compare
+    exactly, so a read a fraction of a point past an edge fails them: a
+    false failure, never a false pass. The fix is an identifier or a label of
+    its own: the gallery shows a pressed copy
     with `gallery.pressed`, names each sample row's stand-in art by its
     number, and gives each copy of a component its own sample, with text
-    none of its twins shows (`sampleCopiesShowTheirOwnText`). Keys no
+    none of its twins shows (`sampleCopiesShowTheirOwnText`). That test is
+    also the guard where the rule is blind: the rule sees one screen at a
+    time, and a lazy container (`LazyVGrid`, `LazyVStack`) drops rows
+    scrolled away from the tree (gallery-questions at small AX3, run
+    49104220515), so two copies that no one screen loads together pass it
+    (fourth blind review of PR 3, L3). A feature screen that repeats rows
+    in a lazy container needs keys of its own, or a test like that one. Keys no
     finding lands on may repeat, such as a glyph's parts or a symbol in
     every row; making those unique would mean an identifier on every drawn
     part, and the first finding on one fails the tour and names the key.
@@ -569,8 +592,17 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     per configuration, all types together, and the summary job fails when
     a run counts more and warns when it counts fewer. Entries are added,
     never edited, and the last is in force, so the file is the count's
-    history; lowering needs no reason, while the first entry and a raise
-    need one, which the lint checks. The count at the top will not reach
+    history. The lint checks that the first entry and a raise give a
+    reason (lowering needs none), and, given the copy before the change by
+    CI's design job (a pull request's base, or the commit a push to main
+    replaced), that each of its entries is still there unchanged. The lint
+    prints which base it compared, or why there is none (a manual run, or
+    a push that created its branch). If the base has the file only at
+    another path, that copy is the base, so a move keeps its entries. A ceiling
+    counts findings, not the elements they sit
+    on: if one counted finding goes away while a new fault on another
+    element is measured outside the clear part, the count holds and the
+    run passes. The count at the top will not reach
     0 while the audit measures text that the status-bar backdrop (section
     2, Scrolling) hides. Run 49052112064 counted 57 (10 large light, 18
     large dark, 13 small default, 16 small AX3): 33 under the backdrop and
@@ -669,13 +701,41 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     49068666906, 49080437047 and 49085178733 each showed every listed
     timeout in every listed configuration. If a run fails only because a
     listed timeout did not happen, unused timeouts become a warning.
+    Only the time-limit error counts (`AuditCallError.timeLimit`, the
+    domain and code such calls threw in runs 49098849350 and
+    49104220515); a call on a listed screen that ends with any other error
+    fails the tour.
     Owner: design module. Each state's `<state>.calls.tsv` records every
-    call's time and result, and the run summary shows the slowest call and
-    the calls that did not run per type. The `longPlaces` gallery page is a stress page for the place
+    call's time and result (ran, did not run or retried), and the run
+    summary shows the slowest call and the calls that did not run or were
+    retried per type. The `longPlaces` gallery page is a stress page for the place
     row, not a screen: it shows as many rows as the service can return
     (`PlaceFilters.maximumLimit`; the lint checks the two match), while
     Nearby shows up to three (sections 2 and 3). The tour times the audit
     on it and sees two-digit numbers there.
+  - **A call the host was too slow for** gets one more call. A call that
+    ends with the time-limit error on a screen and type no timeout names
+    runs once more (`AuditLedger.retry`). If the second call finishes, its
+    findings are judged as usual and `<state>.audit.txt` gets a `retried`
+    line (state, screen, type and the first call's seconds), which fails no
+    test; if it times out again, it fails as above. Listed timeouts are not
+    retried, nor is a call that judged a finding before it ended, since the
+    ledger already holds those verdicts. Evidence: screenshots run
+    49149211578, attempt 1, small-ax3 shard 2 of 2: gallery-index-01's
+    elementDetection call gave up after 18.9 s, where it took 2.3 s and
+    2.2 s in that configuration in runs 49098849350 and 49104220515, and
+    1.4 to 3.0 s in every configuration of the three runs. It is not the
+    first audit after launch being slow: every state launches the app, and
+    over the three runs' 3,787 calls a first screen's calls have the same
+    median time as later screens' (elementDetection 0.7 s against 0.6 s).
+    The contact sheet lists the retried lines and fails a run that retried
+    more than `AUDIT_RETRY_CEILING` (1, in `scripts/lint_design.py`) calls
+    in one configuration, so a slow host cannot hide a screen that now
+    needs a timeout. Owner: design module. Remove the retry, the ceiling
+    and this rule when 10 screenshots runs in a row retry nothing: one
+    sighting in the three runs with call logs puts the rate near one run in
+    three, and at that rate 10 clean runs in a row come by chance under 2%
+    of the time ((2/3)^10 = 0.017).
   - **A simulator that stops answering** stops the tour well before the
     step limit. XCTest prints a step line for every step;
     `scripts/screenshots/watch_tour.py` runs the tour's xcodebuild and,
@@ -686,10 +746,22 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     it names the last step and the state before it, if any. What
     xcodebuild prints while it stops, such as the result bundle's path,
     reaches the job log and the log file before that message
-    (`DRAIN_WAIT`). The uploads still run. The limit
+    (`DRAIN_WAIT`). The uploads still run. After the test case ends,
+    xcodebuild writes the result bundle with no step lines. If its output
+    is still open `END_LIMIT` seconds later and xcodebuild has exited (a
+    child holds the pipe), its status stands, as a warning when 0. If
+    xcodebuild is still running, the bundle did not close: the watch stops
+    it and fails with 1, and the message gives the test case's verdict
+    (a passed tour still fails, since the bundle is the artifact) and the
+    status xcodebuild gave when stopped. `END_LIMIT` keeps the silence
+    limit's rule: four times the longest normal bundle write, 100 s after
+    a failed tour (run 49073425243); raise it only with a run whose bundle
+    took longer and then closed. `STOP_GRACE` (150 s) acts only on a run
+    already failing, so it keeps no such margin. The silence limit
     is set only there, at more than four times the longest normal silence:
-    65 s from xcodebuild's start to the first step line, and 25.6 s between
-    steps, during an audit call (run 49068666906). Run 49073425243 waited
+    65 s from xcodebuild's start to the first step line, and 29.5 s between
+    steps (run 49104220515, small default, while the first app launch
+    set up its automation session). Run 49073425243 waited
     2461 s on one app launch. XCTest's own time allowance cannot do this:
     it covers the whole tour, one test, and its message cannot name the
     state. `scripts/tests/test_screenshots.py` replays both runs' logs
@@ -775,8 +847,11 @@ These rules are enforced by checks, not by review.
   - an `AuditTimeout` that names a state, type or configuration the tour
     lacks, lists no screens or a screen below 1, or is written in a shape
     the lint cannot read; a `scripts/screenshots/measured-outside.json`
-    that lacks a configuration, has a malformed entry, or sets or raises a
-    ceiling without a reason; and a `longestPlaceList` in the gallery that differs from
+    that lacks a configuration, has a malformed entry, sets or raises a
+    ceiling without a reason, or edits or drops an entry of the copy
+    before the change (a pull request's base, or the commit a push to main
+    replaced, at its path or, if moved, at its old one); and a
+    `longestPlaceList` in the gallery that differs from
     `PlaceFilters.maximumLimit` (section 9);
   - a color pair `tokens.json` does not declare: text in a color on the
     page grounds (`contrastGrounds.page`) or on a fill around it, a
@@ -839,13 +914,24 @@ These rules are enforced by checks, not by review.
   scrolls each page until a drag leaves the `tour.end` line in place,
   measuring each step from where the screen was shown (the audit can
   scroll the page and leave it moved), then checks that line is on screen
-  and clear of the pinned action bar (`pinned.action.bar`). After the
+  and clear of the pinned action bar (`pinned.action.bar`). A step ends
+  at the first rest past where the screen was shown, so it takes no drag
+  when the audit already left the page there, and it must end with the
+  next screen overlapping the one shown: less than the clear part's height
+  (clear top to the pinned bar, or to the window's bottom) down, or the
+  tour fails with the reads, since a strip between the two screens would
+  be neither shot nor judged. The audit has never left a page further
+  down: in 541 screens of runs 49098849350, 49104220515 and 49149211578
+  it moved the page up 281 times and down none, and every step was at most
+  one drag (410.67 pt on the large phone, 361.33 pt on the small one). After the
   audit and after each drag it waits until two reads of the end line in a
-  row agree to `AuditScreen.frameNoise` (`restInterval` apart), so no
-  screen after a drag is shot while the page still moves (gallery-chips
+  row agree to `AuditScreen.frameNoise` (`restInterval` apart;
+  `TourStep`, tested without a simulator), so no step starts from a
+  moving page and no screen after a drag is shot while the page still moves (gallery-chips
   at AX3 was shot 6 pt short of where it came to rest, run 49092293282); a
   page still moving after `maxRestReads` reads fails the tour, and the
-  scroll log gives each step's wait. Screenshots run 49098849350 waited
+  scroll log gives each step's wait and how it ended. Screenshots run
+  49098849350 waited
   534 s over 205 steps (mean 2.6 s, median 1.4 s, longest 17.5 s): 1.2
   min in large light, 1.4 in large dark, 0.9 in small default and 5.4
   across the two AX3 shards. gallery-longPlaces took 277 s of it, up to
@@ -935,8 +1021,14 @@ These rules are enforced by checks, not by review.
     module. Raise it if the warning fires on runs where the states did
     not change; lower it if a real change hides under it.
   A shard tags its whole-configuration files (`baseline.1-of-2.json`), and
-  the contact sheet fails when a configuration lacks one of its n
-  baselines, so a lost shard is an error, not a short proposed baseline.
+  the contact sheet fails when a configuration of the matrix sent no
+  folder or lacks one of its n baselines, so a lost job is an error, not
+  a short proposed baseline. The sheet judges what reached the files:
+  audit findings, retried calls, shards, ceilings and timing. The tour
+  jobs are the gate for every failure the tour reports only to XCTest; the
+  `contact_sheet.py` docstring lists them all, and `test_screenshots.py`
+  counts the tour's failure sites, so a new one joins that list or the
+  audit log.
   Waivers and timeouts are judged per state, so a shard judges those of
   the states it ran.
   The `contact-sheets` artifact also holds `AuditBaseline.json`, every
