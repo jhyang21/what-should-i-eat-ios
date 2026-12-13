@@ -55,9 +55,9 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 - match does not create App IDs. Never `match nuke`; the certificates repo
   is shared with other apps on the team. match runs read-only; only a
   TestFlight run with `create_profile=true` may write to it.
-- The macOS runner and Xcode are set once, in `.github/macos.env` (the
-  fallback is written there). Never put a macOS runner label or Xcode version
-  in a workflow.
+- The macOS runner, Xcode and CI's XcodeGen release are set once, in
+  `.github/macos.env` (the fallback is written there). Never put a macOS
+  runner label or Xcode version in a workflow.
 - **Public-repo hygiene.** No sibling product names, personal names, local
   user paths or Supabase project refs in tracked files; CI's `hygiene` job
   (`scripts/ci/check-hygiene.py`) fails on them. Pointers to the owner's
@@ -84,7 +84,7 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 1. Local tests green (`scripts\swiftw.cmd test`, `deno test`).
 2. `/simplify` pass by an agent that did not write the code.
 3. Blind review by a fresh agent (diff and description only).
-4. CI green on the ready PR, with the `macos` job succeeded on the final tree (in this run or the run that vouched for it), or the change has no Apple build input; screenshot workflow green for UI changes.
+4. CI green on the ready PR, with the `macos` job succeeded on the final tree's Apple build inputs, in this run or in the run that vouched for it; screenshot workflow green for UI changes.
 5. Screenshots inspected; the PR body lists each state viewed.
 6. `docs/compile-risk.md` updated.
 

@@ -233,10 +233,10 @@ jobs:
       - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh
 
+      # The release pinned in .github/macos.env, checksum checked, so the
+      # tool is in the input key.
       - name: Install XcodeGen
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-        run: brew install xcodegen
+        run: bash scripts/ci/install-xcodegen.sh
 
       - name: Generate Xcode project
         run: xcodegen generate

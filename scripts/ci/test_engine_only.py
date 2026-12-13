@@ -5,6 +5,7 @@ Package.swift. Run: python3 -I -B scripts/ci/test_engine_only.py"""
 import importlib.util
 import json
 import os
+import posixpath
 import re
 import subprocess
 import tempfile
@@ -187,6 +188,12 @@ class DecideTests(unittest.TestCase):
         self.assertFalse(ok)  # next to A.swift
         self.assertTrue(self.run_decide(["docs/NEW.md"])[0])
 
+    def test_git_files_and_odd_paths_leave_the_fast_path(self):
+        for path in ["docs/.gitattributes", "docs/caf\u00e9.md", "docs/a\tb.md"]:
+            ok, note = self.run_decide(["docs/PLAN.md", path])
+            self.assertFalse(ok, path)
+            self.assertIn("is a git file, or holds a control or non-ASCII", note)
+
     def test_manual_and_unknown_events_run_everything(self):
         for event in ["workflow_dispatch", "", "schedule"]:
             io = FakeIO(["docs/PLAN.md"], voucher=VOUCHER)
@@ -259,7 +266,11 @@ class InputKeyTests(unittest.TestCase):
     def test_paths_that_are_always_inputs(self):
         widened = GATE + ".github/**\nscripts/**\n**\n"
         base = self.key(TREE, widened)
-        for path in [".github/macos.env", "scripts/ci/select-xcode.sh", "docs/a\tb.md"]:
+        # A .gitattributes decides how checkout writes the files below it
+        # (say scripts/ci/ with CRLF); U+017F may fold to `s` on macOS.
+        for path in [".github/macos.env", "scripts/ci/select-xcode.sh", "docs/a\tb.md",
+                     "scripts/.gitattributes", "supabase/.gitattributes", ".gitmodules",
+                     "docs/x/.gitignore", "docs/caf\u00e9.md", "AppTe\u017fts/x.md"]:
             self.assertNotEqual(self.key(TREE + [("100644", "7" * 40, path)], widened), base,
                                 path)
         self.assertEqual(self.key(TREE + [("100644", "7" * 40, "scripts/gen.py")], widened),
@@ -442,13 +453,27 @@ class GitTests(unittest.TestCase):
         self.assertEqual(eo.GitHubIO().engine_list(), LIST)
         self.assertEqual(eo.GitHubIO().gate_list(), GATE)
         self.assertIn("CI files", self.decide()[1])
-        old, eo.ALWAYS_FULL = eo.ALWAYS_FULL, ()
+        old = eo.ALWAYS_FULL, eo.odd_path
+        eo.ALWAYS_FULL, eo.odd_path = (), lambda path: False
         try:  # the base list alone also stops the fast path
             ok, note = self.decide()
         finally:
-            eo.ALWAYS_FULL = old
+            eo.ALWAYS_FULL, eo.odd_path = old
         self.assertFalse(ok)
         self.assertIn("App/main.swift", note)
+
+    def test_a_git_file_in_a_listed_folder_is_a_new_key(self):
+        def keys():
+            patterns = eo.parse_list(GATE)
+            return [eo.input_key(eo.tree_entries(c), patterns) for c in ("HEAD^1", "HEAD")]
+        self.merge(lambda: self.write("docs/b.md"))
+        base, docs = keys()
+        self.assertEqual(base, docs)
+        self.git("checkout", "-q", "-b", "attrs")
+        self.write("docs/.gitattributes", "*.md text eol=crlf\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "attrs")
+        self.assertNotEqual(*keys())
 
     def test_docs_only_draft_is_fast(self):
         self.merge(lambda: self.write("docs/c.md"))
@@ -646,6 +671,13 @@ class GateTests(unittest.TestCase):
             self.assertTrue(any(reader in f or "reads docs/" in f for f in faults),
                             (reader, faults))
 
+    def test_xcconfig_includes(self):
+        clean = '#include? "Secrets.xcconfig"\n'
+        self.assertEqual(self.faults(**{"Config/Debug.xcconfig": clean}), [])
+        faults = self.faults(**{"Config/Debug.xcconfig": clean + '#include "../docs/x.xcconfig"\n'})
+        self.assertTrue(any("Config/Debug.xcconfig reads docs/x.xcconfig" in f for f in faults),
+                        faults)
+
     def test_source_folders_must_not_hold_listed_files(self):
         for line in ["*.png", "App/**", "**/*.json", f"{eo.PACKAGE_DIR}/Sources/**"]:
             faults = self.faults(GATE + line)
@@ -692,8 +724,9 @@ class RepoTests(unittest.TestCase):
     def test_real_gate_list(self):
         files = {path: self.read(path) for path in eo.tracked_files()
                  if path in ("project.yml", eo.WORKFLOW, f"{eo.PACKAGE_DIR}/Package.swift")
-                 or path.startswith("fastlane/")
+                 or path.startswith("fastlane/") or path.endswith(".xcconfig")
                  or (path.endswith(".swift") and path.startswith(eo.SWIFT_ROOTS))}
+        self.assertIn("Config/Debug.xcconfig", files)
         patterns = eo.parse_list(self.read(eo.NOT_INPUT_FILE))
         targets = eo.parse_targets(files[f"{eo.PACKAGE_DIR}/Package.swift"])
         self.assertEqual(eo.gate_faults(patterns, files, targets,
@@ -711,6 +744,17 @@ class RepoTests(unittest.TestCase):
                              ("fastlane/Fastfile", False), ("Packages/WSIEKit/Package.swift", False),
                              ("Packages/WSIEKit/Package.resolved", False)]:
             self.assertEqual(eo.on_list(path, patterns), listed, path)
+
+    def test_git_files_and_odd_paths_are_inputs_in_every_listed_folder(self):
+        patterns = eo.parse_list(self.read(eo.NOT_INPUT_FILE))
+        entries = eo.tree_entries("HEAD")
+        base = eo.input_key(entries, patterns)
+        folders = {eo.literal_prefix(p) for p in patterns if not p.negated} - {None}
+        for folder in sorted(folders | {""}):
+            for name in (".gitattributes", ".gitmodules", "caf\u00e9.md", "AppTe\u017fts/x.md"):
+                path = posixpath.join(folder, name)
+                added = entries + [("100644", "7" * 40, path)]
+                self.assertNotEqual(eo.input_key(added, patterns), base, path)
 
     def test_contract_test_reads_what_the_table_says(self):
         reader, reads = next(iter(eo.SOURCE_TREE_READERS.items()))
@@ -733,8 +777,13 @@ class RepoTests(unittest.TestCase):
                      "skip_macos: ${{ steps.decide.outputs.skip_macos }}",
                      "if: ${{ needs.macos.result == 'success' }}",
                      "run: python3 -I -B scripts/ci/engine_only.py vouch",
-                     f"retention-days: {eo.MAX_AGE.days}"]:
+                     f"retention-days: {eo.MAX_AGE.days}",
+                     "run: bash scripts/ci/install-xcodegen.sh"]:
             self.assertIn(line, ci)
+        self.assertNotIn("brew install", eo.macos_job(ci))  # XcodeGen is pinned
+        env = self.read(".github/macos.env")
+        self.assertRegex(env, r"(?m)^XCODEGEN_VERSION=[0-9]+(\.[0-9]+)+$")
+        self.assertRegex(env, r"(?m)^XCODEGEN_SHA256=[0-9a-f]{64}$")
         vouch = re.search(r"^  vouch:\n(.*?)(?=^  \S|\Z)", ci, re.M | re.S).group(1)
         self.assertIn("needs: macos", vouch)
         self.assertNotIn("permissions", vouch)  # the workflow's contents: read

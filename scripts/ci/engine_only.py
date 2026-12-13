@@ -26,8 +26,11 @@ anything else, and any error or doubt, runs it.
      names, and has the same input key under this run's list.
    ALWAYS_FULL (.github/, scripts/ci/) is always in the key, whatever the
    list says, so an equal key means the vouching run ran the same workflows,
-   runner and Xcode choice (.github/macos.env) and scripts as this tree
-   holds. A pull request that edits ci.yml can make its own run say
+   runner, Xcode and XcodeGen choice (.github/macos.env) and scripts as this
+   tree holds. So are git's own files (.gitattributes, .gitmodules and the
+   like, in any folder: git checkout reads them, and they decide how inputs
+   land on disk) and paths with control or non-ASCII characters (the macOS
+   checkout may fold or normalize them onto an input's path). A pull request that edits ci.yml can make its own run say
    anything, but its record then vouches only for trees that carry the same
    edit; main reaches such a tree only by merging the edit, and then runs
    that workflow anyway. A change to those files is a new key, so it runs
@@ -64,8 +67,17 @@ pull request, actions/checkout puts HEAD on GitHub's merge commit, so HEAD^1
 is the base and HEAD^1..HEAD is exactly what the pull request changes.
 
 check_list() and gate_faults() check the two lists against Package.swift,
-project.yml, the macos job and the Swift files that read the source tree;
-scripts/ci/test_engine_only.py runs them on the real files.
+project.yml, the macos job, the .xcconfig files and the Swift files that read
+the source tree; scripts/ci/test_engine_only.py runs them on the real files.
+
+Known limits (each costs a macOS run or bounds a risk; none skips on doubt):
+- Not in the key: the runner image and the simulator runtime the job picks
+  (the newest on the image). GitHub changes them about weekly, so a pass
+  vouches for MAX_AGE at most.
+- A fork's pull request runs its own ci.yml and can upload many artifacts
+  named for main's key. find_voucher looks at the newest CANDIDATES only and
+  turns down every fork record, so a flood makes the run full; it cannot
+  make one skip.
 """
 
 import hashlib
@@ -95,14 +107,16 @@ ALWAYS_FULL = (".github/", "scripts/ci/")
 SKIPPED = "macOS skipped: draft, engine-only. The full run happens when the PR is marked ready."
 RECORD_PREFIX = "macos-pass-"
 RECORD_FILE = "record.json"
-# A pass vouches for this long. Owner: this script; ci.yml keeps the record
-# artifact as long. The runner image (OS, simulators) changes about weekly
-# and is not in the key, so an older pass may have been on another image.
+# A pass vouches for this long; ci.yml keeps the record artifact as long.
+# It bounds what the key leaves out: the runner image and its simulator
+# runtimes, which GitHub changes about weekly. Owner: the repo owner. Shorten
+# it if a skipped run ever hides an image break; drop it only if the key comes
+# to hold the image version and the simulator runtime.
 MAX_AGE = timedelta(days=7)
 # Records checked per lookup, newest first; each costs four API calls.
 CANDIDATES = 5
 # Changing what goes into the key changes this, so old records stop matching.
-KEY_VERSION = "apple-inputs-v1"
+KEY_VERSION = "apple-inputs-v2"
 SHA = re.compile(r"[0-9a-f]{40}")
 
 
@@ -168,6 +182,16 @@ def literal_prefix(pattern: Pattern) -> str | None:
 
 def has_control(path: str) -> bool:
     return any(ord(c) < 32 or ord(c) == 127 for c in path)
+
+
+def odd_path(path: str) -> bool:
+    """A git file (a component starting `.git`: git checkout reads
+    .gitattributes in every folder, and it decides how the files below land
+    on disk), or a path with control or non-ASCII characters (the macOS
+    checkout may fold or normalize it onto another path). Such a path is
+    always an input and never takes the fast path."""
+    return (has_control(path) or not path.isascii()
+            or any(part.startswith(".git") for part in path.split("/")))
 
 
 # --- Git --------------------------------------------------------------------
@@ -245,9 +269,9 @@ def case_clashes(changed: list[str], tracked: list[str]) -> list[str]:
 
 def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern]) -> str:
     """A hash of the tree's Apple build inputs: every path that the list
-    does not name, and, whatever the list says, ALWAYS_FULL paths, paths
-    with control characters and paths that differ only by case from another
-    (the macOS checkout folds case)."""
+    does not name, and, whatever the list says, ALWAYS_FULL paths, odd paths
+    (odd_path) and paths that differ only by case from another (the macOS
+    checkout folds case)."""
     if any(mode == "120000" for mode, _, _ in entries):
         # A link could point an input at a listed file. None are tracked.
         raise ValueError("the tree holds a symbolic link")
@@ -255,7 +279,7 @@ def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern]) -> s
     clashes = set(case_clashes(paths, paths))
     digest = hashlib.sha256(f"{KEY_VERSION}\n".encode())
     for mode, sha, path in entries:
-        if (path.startswith(ALWAYS_FULL) or has_control(path) or path in clashes
+        if (path.startswith(ALWAYS_FULL) or odd_path(path) or path in clashes
                 or not on_list(path, patterns)):
             digest.update(f"{mode} {sha} {path}\0".encode())
     return digest.hexdigest()
@@ -396,12 +420,14 @@ def draft_fast_path(head_sha: str, io) -> tuple[bool, str]:
     files = io.changed()
     if not files:
         return False, "The diff lists no changed file."
-    if any(has_control(f) for f in files):
-        return False, "A changed path holds a control character."
     own = [f for f in files if f.startswith(ALWAYS_FULL)]
     if own:
         return False, ("A change to the CI files that decide this run never takes "
                        "the fast path.\n\n" + bullet_list(own))
+    odd = [f for f in files if odd_path(f)]
+    if odd:
+        return False, ("A changed path is a git file, or holds a control or non-ASCII "
+                       "character.\n\n" + bullet_list(odd))
     outside = [f for f in files if not on_list(f, patterns)]
     if outside:
         return False, (f"{len(outside)} of {len(files)} changed files "
@@ -689,8 +715,8 @@ def referenced_paths(text: str, bases: tuple[str, ...]) -> set[str]:
 def gate_faults(patterns: list[Pattern], files: dict[str, str], targets: list[Target],
                 is_dir, is_file) -> list[str]:
     """Faults in the not-an-input list. files maps the repo paths of
-    project.yml, Package.swift, ci.yml, fastlane/* and every tracked Swift
-    file to their text."""
+    project.yml, Package.swift, ci.yml, fastlane/*, every tracked .xcconfig
+    and every tracked Swift file to their text."""
     faults = []
     for prefix in ALWAYS_FULL:
         if any(on_list(prefix + name, patterns) for name in ALWAYS_FULL_PROBES):
@@ -699,6 +725,10 @@ def gate_faults(patterns: list[Pattern], files: dict[str, str], targets: list[Ta
                for path, text in files.items()
                if path == "project.yml" or path.startswith("fastlane/")}
     readers[WORKFLOW] = (("", PACKAGE_DIR), strip_hash_comments(macos_job(files[WORKFLOW])))
+    for path, text in files.items():
+        if path.endswith(".xcconfig"):
+            readers[path] = ((posixpath.dirname(path),), " ".join(
+                re.findall(r'^\s*#include\??\s*"([^"]*)"', text, re.M)))
     package_swift = f"{PACKAGE_DIR}/Package.swift"
     readers[package_swift] = ((PACKAGE_DIR,), " ".join(
         re.findall(r'"([^"]*)"', strip_comments(files[package_swift]))))
