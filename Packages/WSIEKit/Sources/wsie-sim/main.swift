@@ -33,10 +33,11 @@ do {
     exit(2)
 }
 
-/// The defaults with the fields in `path` replaced.
+/// The defaults with the fields in `path` replaced. The merge reads and
+/// writes through `JSONValue`, which keeps every string's scalars.
 func loadConfig(_ path: String) throws -> EngineConfig {
-    let base = try JSONSerialization.jsonObject(with: JSONEncoder().encode(EngineConfig.default))
-    let patch = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path)))
+    let base = try JSONValue.parse(JSONEncoder().encode(EngineConfig.default)).plain
+    let patch = try JSONValue.parse(Data(contentsOf: URL(fileURLWithPath: path))).plain
     guard var merged = base as? [String: Any], let changes = patch as? [String: Any] else {
         throw CocoaError(.coderReadCorrupt)
     }
@@ -48,7 +49,7 @@ func loadConfig(_ path: String) throws -> EngineConfig {
         }
         merged[k] = changes[k]
     }
-    return try JSONDecoder().decode(EngineConfig.self, from: JSONSerialization.data(withJSONObject: merged))
+    return try JSONDecoder().decode(EngineConfig.self, from: Data(JSONValue(plain: merged).serialized().utf8))
 }
 
 var config = EngineConfig.default

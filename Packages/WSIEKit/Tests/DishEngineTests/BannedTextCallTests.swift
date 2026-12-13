@@ -1,15 +1,18 @@
 import Foundation
 import Testing
 
-/// DishEngine, DishCatalogue and the sweep (WSIESim) read Unicode only
+/// DishEngine, DishCatalogue and the sweep (WSIESim, wsie-sim) read Unicode only
 /// through `UnicodeText` and its pinned tables (spec section 1, "Custom
 /// free-text entries"). The calls below read the runtime's own Unicode data
 /// or compare by grapheme cluster, so their result can differ between iOS,
 /// macOS and Linux and between OS versions: CU109 once passed on Linux and
 /// failed on macOS that way. This test fails when a Swift file anywhere
-/// under those targets' folders calls one again. `//` comments outside
-/// string literals are not read, and calls on `UnicodeText` itself are
-/// allowed.
+/// under those targets' folders calls one again. Calls on `UnicodeText`
+/// itself are allowed. The scan reads a line at a time and errs toward
+/// reporting: it leaves out a `//` comment outside plain string literals,
+/// but reads the whole line, comment included, when the line holds a raw
+/// string (`#"`) or a `"""` delimiter or lies inside a multi-line string.
+/// It does not leave out `/* */` comments; a call named in one is reported.
 @Suite struct BannedTextCallTests {
     /// Each banned call and the reason, for the failure message.
     static let banned: [(call: String, why: String)] = [
@@ -71,6 +74,7 @@ import Testing
         ("DishEngine/Session.swift", "JSONDecoder", "a saved session; EngineTests.savedSessionKeepsEntriesScalarForScalar"),
         ("WSIESim/Gates.swift", "JSONDecoder", "gate ids and numbers; no text is matched"),
         ("WSIESim/SimUser.swift", "JSONDecoder", "re-reads a dish it just encoded; JSONTextTests prove the round trip"),
+        ("wsie-sim/main.swift", "JSONDecoder", "the --config file after a JSONValue merge; ids and reason wording, never matched"),
     ]
 
     /// Text that may hold a banned call, with the reason. Keep it short: a
@@ -104,8 +108,12 @@ import Testing
     /// and the names in `func` declarations removed (`UnicodeText` defines
     /// its own `hasPrefix`).
     static func code(_ text: String) -> String {
-        text.split(separator: "\n", omittingEmptySubsequences: false).map { line -> String in
-            var l = uncommented(line)
+        var inMultiLine = false
+        return text.split(separator: "\n", omittingEmptySubsequences: false).map { line -> String in
+            let delimiters = line.components(separatedBy: "\"\"\"").count - 1
+            let whole = inMultiLine || delimiters > 0 || line.contains("#\"")
+            if delimiters % 2 == 1 { inMultiLine.toggle() }
+            var l = whole ? String(line) : uncommented(line)
             for a in allowed { l = l.replacingOccurrences(of: a.text, with: "") }
             return l.replacingOccurrences(of: #"UnicodeText\.\w+"#, with: "UnicodeText", options: .regularExpression)
                 .replacingOccurrences(of: #"func \w+"#, with: "func", options: .regularExpression)
@@ -130,10 +138,10 @@ import Testing
         return all.filter { $0.hasSuffix(".swift") }.map { $0.replacingOccurrences(of: "\\", with: "/") }.sorted()
     }
 
-    static func scan(_ target: String, expecting file: String) throws {
+    static func scan(_ target: String, expecting file: String, atLeast count: Int = 6) throws {
         let dir = sources(target)
         let files = swiftFiles(dir)
-        #expect(files.contains(file) && files.count > 5, "found \(files)")
+        #expect(files.contains(file) && files.count >= count, "found \(files)")
         for f in files {
             let text = try String(contentsOf: dir.appendingPathComponent(f), encoding: .utf8)
             for x in findings(text, file: target + "/" + f) { Issue.record(Comment(rawValue: x)) }
@@ -150,6 +158,7 @@ import Testing
 
     @Test func theSweepCallsNoRuntimeTextFunctions() throws {
         try Self.scan("WSIESim", expecting: "Oracle.swift")
+        try Self.scan("wsie-sim", expecting: "main.swift", atLeast: 1)
     }
 
     /// The scan itself: a banned call is found, a comment or a `UnicodeText`
@@ -172,6 +181,12 @@ import Testing
         #expect(Self.findings("let a = c.isHexDigit || c.wholeNumberValue != nil", file: "x").count == 2)
         #expect(Self.findings("let d = JSONDecoder()", file: "DishEngine/Recommend.swift").count == 1)
         #expect(Self.findings("let d = JSONDecoder()", file: "DishEngine/Session.swift").isEmpty)
+        // a raw string or a multi-line string: the whole line is read, `//` and all
+        #expect(Self.findings("let r = #\"a\"// \"# + b.lowercased()", file: "x").count == 1)
+        #expect(Self.findings("let s = \"\"\"\nhttp:// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
+        #expect(Self.findings("let s = \"\"\" // b.lowercased()\n\"\"\"", file: "x").count == 1)
+        #expect(Self.findings("let s = \"\"\"\n\"\"\"\n// b.lowercased()", file: "x").isEmpty)
+        #expect(Self.findings("/* b.lowercased() */", file: "x").count == 1)
     }
 
     /// The scan reaches files in nested folders.

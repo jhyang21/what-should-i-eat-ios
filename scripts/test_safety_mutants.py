@@ -124,6 +124,20 @@ class CheckSpecTests(unittest.TestCase):
             self.assertFalse(os.path.exists(lock))
             self.assertFalse(os.path.exists(lock + ".tmp"))
 
+    def test_half_written_lock_blocks_a_run_and_restore_removes_it(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as pkg:
+            lock = os.path.join(pkg, ".safety-mutant.lock")
+            self.assertIsNone(sm.leftover(lock))
+            with open(lock + ".tmp", "w", encoding="utf-8") as f:
+                f.write('{"id": "m1", "fi')
+            self.assertIn(".safety-mutant.lock.tmp exists", sm.leftover(lock))
+            self.assertIsNone(sm.restore(lock, pkg))
+            self.assertFalse(os.path.exists(lock + ".tmp"))
+            self.assertIsNone(sm.leftover(lock))
+            sm.write_lock(lock, {"id": "m1", "file": "x.swift"}, "o")
+            self.assertIn(".safety-mutant.lock exists", sm.leftover(lock))
+
     def test_unreadable_lock_says_what_to_do(self):
         import tempfile
         with tempfile.TemporaryDirectory() as pkg:

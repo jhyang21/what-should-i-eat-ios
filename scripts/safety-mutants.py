@@ -29,8 +29,10 @@ cleanup) leaves the lock behind; the next run refuses to start until
     python -I scripts/safety-mutants.py --restore
 
 writes the original back. The lock is written whole (a temporary file,
-then a rename); if it still cannot be read, --restore says how to check the
-tree and delete it by hand. CI fails on a committed mutant: the catalogue
+then a rename); a run killed before the rename leaves only the temporary
+file, which also blocks the next run and which --restore deletes. If the
+lock still cannot be read, --restore says how to check the tree and delete
+it by hand. CI fails on a committed mutant: the catalogue
 job's test_safety_mutants.py checks every find text in the tree
 (test_shipped_mutants_are_not_stale).
 """
@@ -92,10 +94,23 @@ class LockError(Exception):
     pass
 
 
+def leftover(lock):
+    """Why a run may not start: a lock or a half-written lock left by a
+    killed run; None when there is neither."""
+    for p in (lock, lock + ".tmp"):
+        if os.path.exists(p):
+            return f"{p} exists: a killed run left it; run with --restore first"
+    return None
+
+
 def restore(lock, pkg):
     """Writes back the file a killed run left mutated and removes the lock;
-    returns the mutant id, or None when there is no lock. A lock it cannot
-    read raises LockError with what to do."""
+    returns the mutant id, or None when there is no lock. A half-written
+    lock (lock + ".tmp") is removed: a run applies its mutant only after
+    the rename, so none is applied for it. A lock it cannot read raises
+    LockError with what to do."""
+    if os.path.exists(lock + ".tmp"):
+        os.remove(lock + ".tmp")
     if not os.path.exists(lock):
         return None
     try:
@@ -206,8 +221,8 @@ def main():
             sys.exit(str(e))
         print(f"restored {held}" if held else "no mutant is applied")
         return
-    if os.path.exists(LOCK):
-        sys.exit(f"{LOCK} exists: a killed run left a mutant applied; run with --restore first")
+    if leftover(LOCK):
+        sys.exit(leftover(LOCK))
     spec = json.load(open(os.path.join(PKG, "safety-mutants.json"), encoding="utf-8"))
     problems = check_spec(spec)
     if problems:
