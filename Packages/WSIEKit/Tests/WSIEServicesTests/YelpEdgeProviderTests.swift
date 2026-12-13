@@ -230,6 +230,17 @@ struct YelpEdgeProviderTests {
         #expect(result.places.map(\.name) == ["Kept"])
     }
 
+    @Test func aRowWithABlankNameIsDropped() async throws {
+        let json = #"""
+        {"source":"yelp","matchedTerm":"pho","rung":0,"places":[
+          {"id":"synthBlank0000000000002","name":" \u3000"},
+          {"id":"synthBlank0000000000001","name":"Kept"}
+        ]}
+        """#
+        let result = try await provider(StubTransport(always: StubTransport.status(200, json: json))).search(query())
+        #expect(result.places.map(\.name) == ["Kept"])
+    }
+
     @Test func anEmptyAnswerHasNoTerm() async throws {
         let transport = StubTransport(always: StubTransport.status(200, json: TestValues.emptyNearbyJSON))
         let result = try await provider(transport).search(query())

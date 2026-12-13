@@ -220,6 +220,14 @@ struct AppleSearchProviderTests {
         #expect(place.ref.id.hasPrefix("local:"))
     }
 
+    @Test func aHitWithABlankNameIsDropped() async throws {
+        let local = StubLocalSearch { _ in
+            [Self.hit(" \u{3000}", dLat: 0.001, id: "I1"), Self.hit("Kept", dLat: 0.002, id: "I2")]
+        }
+        let result = try await AppleSearchProvider(local: local).search(query())
+        #expect(result.places.map(\.name) == ["Kept"])
+    }
+
     @Test func priceAndHoursComeBackUnapplied() async throws {
         let local = StubLocalSearch { _ in (1...3).map { Self.hit("P\($0)", dLat: 0.001, id: "p\($0)") } }
         let result = try await AppleSearchProvider(local: local).search(query(priceMax: 2, openNow: true))

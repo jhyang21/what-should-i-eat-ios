@@ -1,5 +1,4 @@
 import Foundation
-import WSIEData
 
 #if canImport(UIKit)
 import UIKit

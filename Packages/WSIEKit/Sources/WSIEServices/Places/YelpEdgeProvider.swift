@@ -240,11 +240,11 @@ struct NearbyResponseBody: Decodable {
         let url: String?
         let isClosedNow: Bool?
 
-        /// Nil for a row with a blank id (by `PlaceRef`'s rule) or an empty
-        /// name: the row is dropped, and nothing counts it (no event type
-        /// for it exists).
+        /// Nil for a row with a blank id or name (`TextShape.isBlank`, the
+        /// rule `PlaceRef` holds ids to): the row is dropped, and nothing
+        /// counts it (no event type for it exists).
         var place: Place? {
-            guard let ref = try? PlaceRef(source: .yelp, id: id), !name.isEmpty else { return nil }
+            guard let ref = try? PlaceRef(source: .yelp, id: id), !TextShape.isBlank(name) else { return nil }
             return Place(
                 ref: ref,
                 name: name,

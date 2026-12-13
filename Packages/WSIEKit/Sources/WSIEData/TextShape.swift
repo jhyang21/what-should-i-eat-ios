@@ -2,7 +2,8 @@ import DishCatalogue
 
 /// Checks on stored text (user text, place ids, catalogue ids), by scalar
 /// and by the engine's pinned tables, never the runtime's Unicode data.
-enum TextShape {
+/// Only `isBlank` is public: services holds provider ids and names to it.
+public enum TextShape {
     /// Equal scalar for scalar. `String ==` would call canonically
     /// equivalent texts equal ("café" composed and decomposed).
     static func same(_ a: String, _ b: String) -> Bool {
@@ -10,7 +11,7 @@ enum TextShape {
     }
 
     /// Empty, or every scalar White_Space (the engine's pinned table).
-    static func isBlank(_ text: String) -> Bool {
+    public static func isBlank(_ text: String) -> Bool {
         text.unicodeScalars.allSatisfy(UnicodeText.isWhiteSpace)
     }
 

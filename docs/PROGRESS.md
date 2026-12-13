@@ -170,8 +170,11 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   and WSIEServices depends on WSIEData (for these two types only; it opens
   no database). `PlaceRef` refuses a blank source or id, so the providers
   drop a Yelp row with a blank id and treat a blank Apple place ID as none
-  (synthetic id, not savable). Nothing counts a dropped row: telemetry has
-  no event type for it. `ModuleDependencyTests` (WSIEFeaturesTests) fails
+  (synthetic id, not savable; `AppleSearchProvider.ref` holds that rule
+  for the provider and the fixtures). A place name is held to the same
+  blank rule (`TextShape.isBlank`, public in WSIEData for this): a Yelp
+  row or Apple hit with a blank name is dropped. Nothing counts a dropped
+  row: telemetry has no event type for it. `ModuleDependencyTests` (WSIEFeaturesTests) fails
   when a module's `dependsOn` and its Package.swift `dependencies:` differ.
 - 2026-12-10: the vocabulary now has 20 classes (the 18 above plus
   later additions; `enums.json` is the source).

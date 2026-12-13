@@ -99,7 +99,8 @@ public struct AppleSearchProvider: RestaurantProvider {
         let maxDistance = Double(query.filters.radiusMeters) * radiusSlack
         var seen = Set<String>()
         var places: [Place] = []
-        for hit in hits where hit.coordinate.isValid {
+        // A blank name (`TextShape.isBlank`) leaves nothing to show.
+        for hit in hits where hit.coordinate.isValid && !TextShape.isBlank(hit.name) {
             let distance = query.origin.distance(to: hit.coordinate)
             guard distance <= maxDistance else { continue }
             guard let found = Self.ref(placeID: hit.placeID, name: hit.name, at: hit.coordinate) else { continue }
@@ -158,7 +159,8 @@ public struct MapKitLocalSearch: LocalSearching {
 
         let response = try await MKLocalSearch(request: request).start()
         return response.mapItems.compactMap { item -> LocalSearchHit? in
-            guard let name = item.name, !name.isEmpty else { return nil }
+            // `places(from:query:)` drops a blank name.
+            guard let name = item.name else { return nil }
             let coordinate = item.location.coordinate
             return LocalSearchHit(
                 name: name,
