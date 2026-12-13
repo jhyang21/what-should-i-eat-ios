@@ -81,12 +81,15 @@ class PatternTests(unittest.TestCase):
                 eo.parse_list(text)
 
 
+SHA = "a" * 40
 TRACKED = ["App/Info.plist", "docs/PLAN.md", "Packages/WSIEKit/Sources/DishEngine/A.swift"]
 
 
 class DecideTests(unittest.TestCase):
-    def run_decide(self, files, event="pull_request", draft="true", text=LIST):
-        return eo.decide(event, draft, lambda: files, lambda: text, lambda: TRACKED + files)
+    def run_decide(self, files, event="pull_request", draft="true", text=LIST,
+                   live=("true", SHA)):
+        return eo.decide(event, draft, SHA, lambda: live, lambda: files, lambda: text,
+                         lambda: TRACKED + files)
 
     def test_draft_engine_only(self):
         ok, note = self.run_decide(["Packages/WSIEKit/Sources/DishEngine/A.swift", "docs/PLAN.md"])
@@ -99,6 +102,17 @@ class DecideTests(unittest.TestCase):
             ok, note = self.run_decide(["docs/PLAN.md"], draft=draft)
             self.assertFalse(ok, draft)
             self.assertIn("ready for review", note)
+
+    def test_stale_event_data_runs_everything(self):
+        for live, why in [(("false", SHA), "no longer a draft"),
+                          (("true", "b" * 40), "head is not the commit")]:
+            ok, note = self.run_decide(["docs/PLAN.md"], live=live)
+            self.assertFalse(ok, live)
+            self.assertIn(why, note)
+        ok, note = eo.decide("pull_request", "true", "", lambda: ("true", ""),
+                             lambda: ["docs/PLAN.md"], lambda: LIST, lambda: TRACKED)
+        self.assertFalse(ok)  # no head SHA in the event
+        self.assertIn("head is not the commit", note)
 
     def test_one_file_off_the_list(self):
         ok, note = self.run_decide(["docs/PLAN.md", "App/A.swift"])
@@ -119,7 +133,7 @@ class DecideTests(unittest.TestCase):
         # macOS folds app/ into App/, which the list sends to the full path.
         ok, note = self.run_decide(["app/a/Info.md", "app/b/Info.md"])
         self.assertFalse(ok)
-        self.assertIn("differ only by case", note)
+        self.assertIn("differs only by case", note)
         ok, _ = self.run_decide(["Packages/WSIEKit/Sources/DishEngine/a.swift"])
         self.assertFalse(ok)  # next to A.swift
         self.assertTrue(self.run_decide(["docs/NEW.md"])[0])
@@ -135,11 +149,11 @@ class DecideTests(unittest.TestCase):
     def test_errors_run_everything(self):
         def broken():
             raise subprocess.CalledProcessError(1, "git")
-        works = (lambda: ["docs/a.md"], lambda: LIST, lambda: TRACKED)
-        for n in range(3):
+        works = (lambda: ("true", SHA), lambda: ["docs/a.md"], lambda: LIST, lambda: TRACKED)
+        for n in range(4):
             calls = list(works)
             calls[n] = broken
-            ok, note = eo.decide("pull_request", "true", *calls)
+            ok, note = eo.decide("pull_request", "true", SHA, *calls)
             self.assertFalse(ok, n)
             self.assertIn("could not decide", note)
         self.assertFalse(self.run_decide(["docs/PLAN.md"], text="")[0])
@@ -191,7 +205,8 @@ class GitTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def decide(self):
-        return eo.decide("pull_request", "true", eo.changed_files, eo.base_list, eo.tracked_files)
+        return eo.decide("pull_request", "true", SHA, lambda: ("true", SHA),
+                         eo.changed_files, eo.base_list, eo.tracked_files)
 
     def merge(self, change, stage=True):
         self.git("checkout", "-q", "-b", "pr")
@@ -245,7 +260,7 @@ class GitTests(unittest.TestCase):
         self.assertIn("app/Info.md", eo.tracked_files())
         ok, note = self.decide()
         self.assertFalse(ok)
-        self.assertIn("differ only by case", note)
+        self.assertIn("differs only by case", note)
 
     def test_not_a_merge_commit_runs_everything(self):
         with self.assertRaises(subprocess.CalledProcessError):
@@ -336,7 +351,11 @@ class RepoTests(unittest.TestCase):
         ci = (eo.REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("git show HEAD^1:scripts/ci/engine_only.py", ci)
         self.assertIn("ready_for_review", ci)
-        self.assertIn("PR_DRAFT: ${{ github.event.pull_request.draft }}", ci)
+        for line in ["PR_DRAFT: ${{ github.event.pull_request.draft }}",
+                     "PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}",
+                     "PR_NUMBER: ${{ github.event.pull_request.number }}",
+                     "GH_TOKEN: ${{ github.token }}", "pull-requests: read"]:
+            self.assertIn(line, ci)
 
 
 if __name__ == "__main__":

@@ -19,8 +19,14 @@ full path, so a draft's green tick still means what it says:
 
   python3 -I -B "$RUNNER_TEMP/engine_only.py" decide
 
-`decide` reads GITHUB_EVENT_NAME and PR_DRAFT (`true` on a draft pull
-request), runs git in GITHUB_WORKSPACE, writes `engine_only=true|false` to
+The event's data can be old: a re-run reuses it, and a run can start after
+a later event (the pull request marked ready, a new push). So the fast path
+also needs the pull request, read live through `gh api`, to still be a
+draft with the head SHA the event named. An API error is a full run.
+
+`decide` reads GITHUB_EVENT_NAME, PR_DRAFT (`true` on a draft pull request),
+PR_HEAD_SHA, PR_NUMBER, GITHUB_REPOSITORY and GH_TOKEN, runs git in
+GITHUB_WORKSPACE, writes `engine_only=true|false` to
 $GITHUB_OUTPUT and a note to $GITHUB_STEP_SUMMARY, and always exits 0. On a
 pull request, actions/checkout puts HEAD on GitHub's merge commit, so
 HEAD^1 is the base and HEAD^1..HEAD is exactly what the pull request
@@ -153,7 +159,18 @@ def case_clashes(changed: list[str], tracked: list[str]) -> list[str]:
     return clashes
 
 
-def decide(event: str, draft: str, read_files, read_list, read_tracked) -> tuple[bool, str]:
+def live_pull_request() -> tuple[str, str]:
+    """(draft, head SHA) of the pull request now, not when the event fired."""
+    # Anything but two words raises, and the full path runs.
+    draft, sha = subprocess.run(
+        ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{os.environ['PR_NUMBER']}",
+         "--jq", ".draft,.head.sha"],
+        check=True, capture_output=True, text=True, timeout=60).stdout.split()
+    return draft, sha
+
+
+def decide(event: str, draft: str, head_sha: str, read_live, read_files, read_list,
+           read_tracked) -> tuple[bool, str]:
     """(engine_only, Markdown note). Never raises."""
     try:
         if event != "pull_request":
@@ -161,33 +178,38 @@ def decide(event: str, draft: str, read_files, read_list, read_tracked) -> tuple
         if draft != "true":
             return False, ("Full run: the pull request is ready for review. Only a "
                            "draft that changes engine paths alone skips macOS.")
+        live_draft, live_sha = read_live()
+        if live_draft != "true":
+            return False, "Full run: the pull request is no longer a draft."
+        if not head_sha or live_sha != head_sha:
+            return False, ("Full run: the pull request's head is not the commit this "
+                           "run was started for (a re-run, or a later push).")
         patterns = parse_list(read_list())
         files = read_files()
         if not files:
             return False, "Full run: the diff lists no changed file."
-        odd = [f for f in files if any(ord(c) < 32 or ord(c) == 127 for c in f)]
-        if odd:
-            return False, f"Full run: {len(odd)} changed paths hold a control character."
+        if any(ord(c) < 32 or ord(c) == 127 for f in files for c in f):
+            return False, "Full run: a changed path holds a control character."
         own = [f for f in files if f.startswith(ALWAYS_FULL)]
         if own:
             return False, (
-                f"Full run: {len(own)} changed files are CI files that decide this "
-                "run, so they never take the fast path.\n\n" + bullet_list(own))
+                "Full run: a change to the CI files that decide this run never takes "
+                "the fast path.\n\n" + bullet_list(own))
         outside = [f for f in files if not is_engine_path(f, patterns)]
         if outside:
             return False, (
-                f"Full run: {len(outside)} of {len(files)} changed files are not "
-                f"on `{LIST_FILE}`.\n\n" + bullet_list(outside))
+                f"Full run: {len(outside)} of {len(files)} changed files "
+                f"{'is' if len(outside) == 1 else 'are'} not on `{LIST_FILE}`.\n\n"
+                + bullet_list(outside))
         clashes = case_clashes(files, read_tracked())
         if clashes:
             return False, (
-                f"Full run: {len(clashes)} changed paths differ only by case from "
-                "another tracked path, and the macOS checkout folds case.\n\n"
-                + bullet_list(clashes))
+                "Full run: a changed path differs only by case from another tracked "
+                "path, and the macOS checkout folds case.\n\n" + bullet_list(clashes))
         return True, (
-            f"**{SKIPPED}**\n\nAll {len(files)} changed files match `{LIST_FILE}`. "
-            "The other jobs ran as usual. GitHub counts a job skipped by its `if` "
-            "as passed.\n\n" + bullet_list(files))
+            f"**{SKIPPED}**\n\nEvery changed file matches `{LIST_FILE}`. The other "
+            "jobs ran as usual. GitHub counts a job skipped by its `if` as passed."
+            "\n\n" + bullet_list(files))
     except Exception as error:  # noqa: BLE001 — any doubt means the full path
         return False, f"Full run: could not decide ({type(error).__name__}: {error})."
 
@@ -211,6 +233,7 @@ def write(env_name: str, text: str) -> None:
 def run_decide() -> int:
     engine_only, note = decide(os.environ.get("GITHUB_EVENT_NAME", ""),
                                os.environ.get("PR_DRAFT", ""),
+                               os.environ.get("PR_HEAD_SHA", ""), live_pull_request,
                                changed_files, base_list, tracked_files)
     write("GITHUB_OUTPUT", f"engine_only={'true' if engine_only else 'false'}\n")
     write("GITHUB_STEP_SUMMARY", "## macOS job\n\n" + note + "\n")

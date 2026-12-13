@@ -69,6 +69,10 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # pull-requests: read for the live draft state and head SHA.
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       engine_only: ${{ steps.decide.outputs.engine_only }}
     steps:
@@ -87,6 +91,9 @@ jobs:
         continue-on-error: true
         env:
           PR_DRAFT: ${{ github.event.pull_request.draft }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git show HEAD^1:scripts/ci/engine_only.py > "$RUNNER_TEMP/engine_only.py"
           python3 -I -B "$RUNNER_TEMP/engine_only.py" decide
