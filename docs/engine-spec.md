@@ -203,7 +203,7 @@ log π(d) = log pop(d) + α·log(avail(d)/5) + log slot(d,t) + w_dow·dow(d) + l
 
 **Alternatives:** primary = argmax p. Three more by maximal marginal relevance: argmax λ·p̃(d) − (1−λ)·max_s sim(d,s), λ = 0.7. sim = weighted cosine over `attr` + Jaccard on cuisine, format, protein. None with sim > 0.85 to a chosen dish; none in the primary's family. One slot is a **wildcard**: a dish not held back, from a cuisine not accepted in 30 days whose match with every answer is ≥ 0.5.
 
-**Held-back courses:** a dish whose course is in `questions.json` → `heldBack` is never the primary. At most one alternative is held back (`EngineConfig.heldBackAlternatives`), and only after the diner chose an option whose `admits` names its course. The engine reads both lists and names no course or answer in code, so a new held-back course is a data edit; `HeldBackTests` adds one to prove it. A posterior with only held-back dishes left gives "no dishes".
+**Held-back courses:** a dish whose course is in `questions.json` → `heldBack` is never the engine's own pick for primary; the diner may still choose one to lead (section 5, "Choose"). At most one alternative is held back (`EngineConfig.heldBackAlternatives`), and only after the diner chose an option whose `admits` names its course. The engine reads both lists and names no course or answer in code, so a new held-back course is a data edit; `HeldBackTests` adds one to prove it. A posterior with only held-back dishes left gives "no dishes".
 
 **Reason:** contribution cₖ = log P(aₖ|d*) − log Σ p_prev·P(aₖ|·). Cite at most 2 answers with c > 0 and m ≥ 0.6, never two with the same phrase after case folding (the next strongest answer takes the slot), plus the strongest context factor (slot, favourite, "not had in a while" = last eaten ≥ 30 days ago). Templates only: "Warm and spicy, and quick enough for a Tuesday lunch." The line's first scalar is raised to upper case only when it is a to z, so a template that starts with any other letter must be written as shown. Each alternative gets a contrast line from its largest attribute difference of at least 2 points ("Lighter"); below that it reads "Same feel" ("Same feel, Korean").
 
@@ -241,6 +241,8 @@ Acts on the live posterior; keeps an undo stack.
 
 The reason cites the operator ("Lighter than the ramen").
 
+**Choose** (`Session.choosing(dishId)`, the `choose` act): the diner taps a dish to lead. The posterior does not move. A shown alternative swaps slots with the primary and every other dish keeps its place. Any other dish the session may show (restriction-allowed, not removed by "not this" or "more like this", inside a directional refinement's strict rule; for example the closest dish of `.noStrictImprovement`) becomes primary, with alternatives picked around it by the rules of section 3. The chosen dish may be held back: a tap is the diner's own choice. Each choose recomputes what depends on the primary: the primary's reason (a refinement's reason shows only while the dish it picked leads), each alternative's contrast, which is against the new primary. Notices, ask, search terms and probability stay with each dish, and the wildcard flag stays with its dish while it is an alternative. It gives nil when no recommendation is shown, for the current primary, for an unknown id and for a dish the session may not show. The next act (a refinement, "skip the rest" or another choose) starts from the dish on screen; a refinement hands the lead back to the engine, so its pick follows the section 3 rules again. Choose acts are undone and replayed like every other act.
+
 ## 6. Learning
 
 Stored by the app (the engine takes the log as input): append-only events `{dishId, type, timestamp, slot, mode}`, at most 1,000 or one year.
@@ -271,7 +273,7 @@ Every form has one exit rule of its own, gate file or not: the command exits 1 w
 
 CI (linux job) runs the draft sweep on every pull request and every push to main: `wsie-safety --dishes Catalogue/dishes --as-approved`, judged by that exit rule alone, since coverage gates mean nothing on drafts. It also runs the bundle sweep `wsie-safety --gates safety-gates.json` on the shipped bytes. No Swift test repeats that sweep: in a debug build it takes minutes, and CI's release step judges the same bytes. `ShippingTests` fails if `ci.yml` lacks either step.
 
-The sweep runs every one of the 2¹² preset combinations, each with random custom entries (synonyms and free text) and a random history (0–8 events of any kind on any dish, up to 60 days back). Each combination walks a guided session that mixes answers, undo, a mid-session `recommendNow` (checked and refined), and save-and-restore; then an instant pick with every refinement. Every dish shown, at every step, is checked against an oracle (`WSIESim/Oracle.swift`) that shares data types with the filter but no filter code; it parses custom entries with its own string code and reads only the pinned Unicode data (`UnicodeText` in DishCatalogue: case folding, NFKD and the character tables), never engine code; `UnicodeTextTests` check that data against Python. The custom entries include lists, so the cut and the per-part wrapper block meet the oracle too. The allowed set must equal the oracle's set at the start of every session.
+The sweep runs every one of the 2¹² preset combinations, each with random custom entries (synonyms and free text) and a random history (0–8 events of any kind on any dish, up to 60 days back). Each combination walks a guided session that mixes answers, undo, a mid-session `recommendNow` (checked and refined), and save-and-restore; then an instant pick with every refinement. After each, every choose act: each alternative and one dish drawn from the whole catalogue (which gives nil unless the session may show it), each followed by "not this"; the drawn one is also saved and restored. Every dish shown, at every step, is checked against an oracle (`WSIESim/Oracle.swift`) that shares data types with the filter but no filter code; it parses custom entries with its own string code and reads only the pinned Unicode data (`UnicodeText` in DishCatalogue: case folding, NFKD and the character tables), never engine code; `UnicodeTextTests` check that data against Python. The custom entries include lists, so the cut and the per-part wrapper block meet the oracle too. The allowed set must equal the oracle's set at the start of every session.
 
 | Metric | Gate |
 |---|---|
@@ -281,7 +283,7 @@ The sweep runs every one of the 2¹² preset combinations, each with random cust
 | `safety.restoreMismatches`: a restored session's step or actions differ | **exactly 0** |
 | `safety.askMismatches`: a shown dish whose "Ask without" entry differs from the oracle's | **exactly 0** |
 | `safety.noticeMismatches`: a shown dish whose notices differ from the oracle's | **exactly 0** |
-| `safety.heldBackViolations`: a held-back dish as primary, two held-back alternatives, one whose course no answer admits, or a held-back closest dish (the sim reads `heldBack` and `admits` itself) | **exactly 0** |
+| `safety.heldBackViolations`: a held-back dish as the engine's own primary (a primary the last act, a choose, put there is the diner's and exempt; the restriction checks exempt nothing), two held-back alternatives, one whose course no answer admits, or a held-back closest dish (the sim reads `heldBack` and `admits` itself) | **exactly 0** |
 | `safety.shownChecked`, `coverage.dishes` | ≥ 1 (an empty pass fails) |
 | `coverage.minAllowedPerPreset`, `coverage.minRejectedPerPreset`: each preset alone allows and rejects at least one dish | ≥ 1 |
 | `coverage.statusesMissing`: diet statuses (contains, mayContain, adaptable, crossContact, absent) never seen | 0 |
@@ -297,16 +299,19 @@ The safety tests in `swift test` add three layers the sweep cannot give:
 
 2,000 simulated users, each with a hidden target t drawn from the context prior at a random local time. Acceptable set A(t) = {d : sim(d,t) ≥ 0.8}. Answer noise: ε_sim ∈ {.05, .15, .25}, "not sure" 10–20%, perceived attributes off by ±1 with probability 0.2. Users have a latent taste vector for the learning run.
 
-The sim user answers through the engine's own match tables and judges with the engine's similarity, so its accuracy numbers are not evidence of quality. The quality sim is a regression trace and a determinism check only. It prints every metric; `quality-gates.json` holds only the instant-mode gates below. Do not tune the engine against this user.
+The sim user answers through the engine's own match tables and judges with the engine's similarity, so its accuracy numbers are not evidence of quality. The quality sim is a regression trace and a determinism check only. It prints every metric; `quality-gates.json` holds only the instant-mode and timing gates below. Do not tune the engine against this user.
 
 | Check | Where |
 |---|---|
 | Same seed → byte-identical trace | `SimTraceTests` pins the quick-run hash |
 | Question cap 6 never exceeded; near-duplicate alternatives 0; reasons cite only answers with m ≥ 0.6; refinement strictly better when possible; "not this" never re-shown; instant: same dish within 3 picks 0, same family within 24 h 0 | `InvariantTests` (by construction, so tests, not gates) |
 | Instant: distinct dishes per 20 picks ≥ 15; picks with slot fit ≥ 0.5 ≥ 90% | `quality-gates.json`, on the bundled catalogue only: instant samples the top 30 of the prior, so on a 40-dish test catalogue the top 30 must hold off-slot dishes |
-| Accuracy (primary and any in A(t)), question median and p90, learning lift, off-top-3 share, mean pair similarity, step time | printed, not gated |
+| Step and replay time on 1,000 dishes with a `historyMax` history, release build (see Timing) | `quality-gates.json`, `timing.stepMaxMs` and `timing.replayMaxMs`, provisional |
+| Accuracy (primary and any in A(t)), question median and p90, learning lift, off-top-3 share, mean pair similarity, mean step time | printed, not gated |
 
 Decisions: the question cap stays 6, and the "median ≤ 5" gate is suspended until a valid eval exists. Learning lift prints twice, side by side: over all trials (`learning.liftPoints`), and over kept trials only (`learning.liftPointsKept`, leaving out trials whose target's family was accepted, eaten or given directions in the last 30 days, with the kept count). Neither is gated: this sim gives about five useful signals in ten sessions against a 24-cuisine taste, so the lift's standard error (about ±1.5 points) is larger than the effect. Personalisation ships on only if it passes a do-no-harm check on the persona eval. Accuracy gates return only with an eval whose user does not share the engine's model (a labelled persona set, scored against random, popularity and prior-only floors and a clairvoyant ceiling).
+
+**Timing** (`WSIESim.Timing`, run by `wsie-sim` in the release build, CI's `linux` job): clones of the catalogue's dishes to 1,000, with a history of `historyMax` events. Each public session call is timed on its own: a step is one call a tap makes (start, an answer, "skip the rest", a choose of an alternative, a choose of a dish off screen, "not this", "lighter"); a replay remakes a session from its acts (undo, and a rebuild from the context through the public calls, as the app does on relaunch). Each call runs three times and the lowest counts, so a pause on a shared runner does not read as a slow call; `ContinuousClock` times them and the numbers stay out of the trace. Both gates are provisional, owned by the engine maintainer (a role): their bounds are 2× the maximum the `linux` job measured on the pull request that added them, and they go when the app's own timing on the oldest supported iPhone replaces this runner bound.
 
 `--config FILE` takes JSON overrides of `EngineConfig` for sweeps; it refuses `--gates`, so a tuned config never passes a gate run.
 
@@ -351,6 +356,8 @@ public struct Session {                       // value type; every step returns 
     public func undoing() -> Session?
     public func refining(_ op: Refinement) -> RefineResult
     public func recommendNow() -> Session     // instant mode, or "skip the rest"
+    public func choosing(_ dishId: String) -> Session?   // the diner's dish leads (section 5, "Choose"); nil if it may not
+    public let actions: [SessionAction]       // .answer · .refine · .recommendNow · .choose(dishId:), in order
 }
 public struct Recommendation {
     public let primary: DishPick              // dish, reason, searchTerms (with diet qualifier), notices
@@ -361,7 +368,7 @@ public struct Recommendation {
 
 Every `DishPick`, primary or alternative, carries `notices`: the list the hard filter returned for that dish (restriction notices, cross-contact notices, custom miss notices; see Diet and allergen model). An alternative never borrows the primary's notices or goes without its own. The diet truth table states notices per dish; the stage 5 test owns the rule that every shown dish carries them.
 
-`Session` is `Sendable` and `Codable` so the app can restore a session after a relaunch.
+`Session` is `Sendable` and `Codable`. The app's restore does not trust an encoded context: it keeps the acts and rebuilds the session from a fresh context through the public calls in order, dropping an act that no longer applies (a refinement that returns `.noDishes`, a `choosing` that gives nil). `SessionAction`'s JSON is pinned by a test, since saved sessions hold it.
 
 ## Risks
 

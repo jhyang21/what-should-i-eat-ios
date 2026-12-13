@@ -2,17 +2,54 @@ import DishCatalogue
 import DishEngine
 import Foundation
 
-/// The 1,000-dish timing run: clones of the catalogue's dishes with
-/// shifted attributes, timed one engine step at a time.
+/// The 1,000-dish timing run (spec section 7, "Timing"): clones of the
+/// catalogue's dishes with shifted attributes, and a history of
+/// `historyMax` events, the most the prior keeps. Every public session
+/// call is timed on its own; each runs three times on the same value
+/// (sessions are values, so the work is the same) and the lowest counts,
+/// so a pause on a shared runner does not read as a slow step. Steps are
+/// the calls a tap makes: start, an answer, "skip the rest", a choose and
+/// a refinement. Replays remake a session from its acts: undo, and a
+/// rebuild through the public calls as the app's rebuild does.
 public enum Timing {
     public struct Result: Sendable {
-        public var mean: Double
-        public var max: Double
+        public var stepMean: Double
+        public var stepMax: Double
+        public var replayMax: Double
+    }
+
+    /// Milliseconds for `body`, the lowest of three runs, and its value.
+    static func lowest<T>(_ body: () -> T) -> (T, Double) {
+        let clock = ContinuousClock()
+        var best = Double.infinity
+        var out: T?
+        for _ in 0..<3 {
+            let t0 = clock.now
+            out = body()
+            let d = (clock.now - t0).components
+            best = Swift.min(best, Double(d.seconds) * 1000 + Double(d.attoseconds) / 1e15)
+        }
+        return (out!, best)
+    }
+
+    /// The session remade from its context and acts through the public
+    /// calls; an act that no longer applies is skipped.
+    static func rebuild(_ engine: Engine, _ s: Session) -> Session {
+        var x = engine.startSession(context: s.context)
+        for a in s.actions {
+            switch a {
+            case let .answer(v): x = x.answering(v)
+            case let .refine(r): if case let .refined(n) = x.refining(r) { x = n }
+            case .recommendNow: x = x.recommendNow()
+            case let .choose(id): x = x.choosing(id) ?? x
+            }
+        }
+        return x
     }
 
     public static func run(_ catalogue: Catalogue, seed: UInt64, sessions: Int) -> Result {
         let src = catalogue.dishes
-        guard !src.isEmpty else { return Result(mean: 0, max: 0) }
+        guard !src.isEmpty else { return Result(stepMean: 0, stepMax: 0, replayMax: 0) }
         var rng = SplitMix64(seed: SplitMix64.derive(seed, 9_000_000))
         var dishes: [Dish] = []
         var k = 0
@@ -28,26 +65,50 @@ public enum Timing {
         }
         dishes.sort { $0.id < $1.id }
         let engine = Engine(catalogue: Catalogue(vocabulary: catalogue.vocabulary, dishes: dishes))
-        var times: [Double] = []
+        let kinds = HistoryEvent.Kind.allCases
+        let events = engine.config.historyMax
+        let days = Swift.max(1, Int(engine.config.historyDays) - 1)
+        var steps: [Double] = []
+        var replays: [Double] = []
+        func step<T>(_ body: () -> T) -> T {
+            let (v, ms) = lowest(body)
+            steps.append(ms)
+            return v
+        }
         for s in 0..<sessions {
-            let ctx = SessionContext(now: Date(timeIntervalSince1970: Double(20_454 * 86_400 + s * 3_517)),
-                                     timeZone: TimeZone(secondsFromGMT: 0)!, seed: rng.next())
-            var t0 = Date()
-            var session = engine.startSession(context: ctx)
-            times.append(Date().timeIntervalSince(t0) * 1000)
+            let now = Date(timeIntervalSince1970: Double(20_454 * 86_400 + s * 3_517))
+            var ctx = SessionContext(now: now, timeZone: TimeZone(secondsFromGMT: 0)!, seed: rng.next())
+            ctx.history = (0..<events).map { _ in
+                HistoryEvent(dishId: dishes[rng.nextInt(below: dishes.count)].id, type: kinds[rng.nextInt(below: kinds.count)],
+                             timestamp: now.addingTimeInterval(-Double(1 + rng.nextInt(below: days * 86_400))),
+                             mode: rng.nextDouble() < 0.5 ? .guided : .instant)
+            }
+            let start = step { engine.startSession(context: ctx) }
+            _ = step { start.recommendNow() }
+            var session = start
             while case let .ask(q) = session.nextStep {
                 let o = q.options[rng.nextInt(below: q.options.count)].id
-                t0 = Date()
-                session = session.answering(q.answer(o))
-                times.append(Date().timeIntervalSince(t0) * 1000)
+                let now = session
+                session = step { now.answering(q.answer(o)) }
             }
+            guard case let .recommend(rec) = session.nextStep else { continue }
+            let done = session
+            if let alt = rec.alternatives.first?.dish.id, let c = step({ done.choosing(alt) }) { session = c }
+            // A dish off screen leads with alternatives picked around it.
+            let other = dishes[rng.nextInt(below: dishes.count)].id
+            let swapped = session
+            if let c = step({ swapped.choosing(other) }) { session = c }
             for op in [Refinement.notThis, .lighter] {
-                t0 = Date()
-                _ = session.refining(op)
-                times.append(Date().timeIntervalSince(t0) * 1000)
+                let now = session
+                if case let .refined(n) = step({ now.refining(op) }) { session = n }
             }
+            let last = session
+            let (_, undo) = lowest { last.undoing() }
+            let (_, remade) = lowest { rebuild(engine, last) }
+            replays += [undo, remade]
         }
-        return Result(mean: times.reduce(0, +) / Double(Swift.max(times.count, 1)), max: times.max() ?? 0)
+        return Result(stepMean: steps.reduce(0, +) / Double(Swift.max(steps.count, 1)), stepMax: steps.max() ?? 0,
+                      replayMax: replays.max() ?? 0)
     }
 }
 

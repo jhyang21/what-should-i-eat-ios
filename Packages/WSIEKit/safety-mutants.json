@@ -18,7 +18,7 @@
   "nightly": {
     "shards": 4,
     "timeoutMinutes": 60,
-    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. First values from a local Linux run (swift:6.2.4, about 35 s a mutant after a 45 s baseline): 77 mutants in 4 shards is about 20 a shard, near 15 minutes there and up to 30 on a slower hosted runner. Owner: the engine maintainer (a role). Set both from the first nightly's job summary, which lists each shard's seconds, and again whenever the report job fails its check that no shard passed half its limit."
+    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. First values from a local Linux run (swift:6.2.4, about 35 s a mutant after a 45 s baseline): 80 mutants in 4 shards is about 20 a shard, near 15 minutes there and up to 30 on a slower hosted runner. Owner: the engine maintainer (a role). Set both from the first nightly's job summary, which lists each shard's seconds, and again whenever the report job fails its check that no shard passed half its limit."
   },
   "mutants": [
     {"id": "okmask-unknown-as-absent", "file": "Sources/DishCatalogue/DietModel.swift",
@@ -195,6 +195,15 @@
     {"id": "undo-drops-restrictions", "file": "Sources/DishEngine/Session.swift",
      "find": "return try? Session.replay(base, Array(actions.dropLast()))",
      "replace": "return try? Session.replay(SessionBase({ var c = base.context; c.restrictions = .init(); return c }(), core: base.core), Array(actions.dropLast()))"},
+    {"id": "choose-skips-candidates", "file": "Sources/DishEngine/Session.swift",
+     "find": "let input = recommenderInput(posterior(base), base)",
+     "replace": "let input = recommenderInput(Posterior(logw: base.prior.logPrior, candidates: Array(base.core.dishes.indices)), base)"},
+    {"id": "refine-keeps-layout", "file": "Sources/DishEngine/Session.swift",
+     "find": "next.layout = nil",
+     "replace": ""},
+    {"id": "held-exemption-outlives-choose", "file": "Sources/WSIESim/Sim.swift",
+     "find": "if case let .choose(id)? = s.actions.last { return id }",
+     "replace": "for case let .choose(id) in s.actions.reversed() { return id }"},
     {"id": "refs-synonym-class-unchecked", "file": "Sources/DishCatalogue/Vocabulary.swift",
      "find": "            classes(s.classes, place)\n",
      "replace": ""},

@@ -5,10 +5,10 @@ import Foundation
 /// The restriction sweep (spec section 7, safety). For every preset
 /// combination it draws custom entries and a feedback history, then drives
 /// sessions down every public path: guided answers with undo, "skip the
-/// rest" part way, save and restore, every refinement, and instant mode.
-/// Each dish shown, the closest dish of a refinement that finds nothing
-/// strictly better too, is checked against the oracle with its "Ask
-/// without" entry and its notices, and against the held-back rule.
+/// rest" part way, save and restore, every refinement, every choose act,
+/// and instant mode. Each dish shown, the closest dish of a refinement that
+/// finds nothing strictly better too, is checked against the oracle with
+/// its "Ask without" entry and its notices, and against the held-back rule.
 ///
 /// The coverage metrics make an empty or one-sided catalogue fail: every
 /// dish is swept, every preset both passes and fails some dish, and every
@@ -105,12 +105,14 @@ extension Simulator {
             if case .noDishes = s.nextStep, anyOpen { falseEmpty += 1 }
             checkShown(s, r, &t)
             refineAll(restored(s, &restoreMismatches), r, &t)
+            chooseAll(s, r, &t, &restoreMismatches, &rng)
 
             // Instant, then every refinement, then a restored "not this".
             let inst = engine.startSession(context: ctx).recommendNow()
             if case .noDishes = inst.nextStep, anyOpen { falseEmpty += 1 }
             checkShown(inst, r, &t)
             refineAll(inst, r, &t)
+            chooseAll(inst, r, &t, &restoreMismatches, &rng)
             if case let .refined(n) = inst.refining(.notThis) { checkShown(restored(n, &restoreMismatches), r, &t) }
 
             var line = "r \(combo) n=\(oracleSet.count) h=\(events)"

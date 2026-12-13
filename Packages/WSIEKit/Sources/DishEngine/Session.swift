@@ -111,6 +111,8 @@ public enum SessionAction: Sendable, Hashable, Codable {
     case answer(Answer)
     case refine(Refinement)
     case recommendNow
+    /// The diner tapped a dish to lead (spec section 5, "Choose").
+    case choose(dishId: String)
 }
 
 public enum SessionError: Error, Sendable, Equatable {
@@ -160,6 +162,18 @@ public struct Session: Sendable {
         return Session(base: base, actions: actions + [.recommendNow], state: s)
     }
 
+    /// The session with `dishId` leading (spec section 5, "Choose"): an
+    /// alternative on screen swaps places with the primary; any other dish
+    /// the session may show leads with alternatives picked around it. Nil
+    /// when no recommendation is showing, for the primary itself, for an
+    /// unknown dish, and for a dish the session may not show: outside the
+    /// restrictions, removed by "not this" or "more like this", or outside
+    /// a directional refinement's strict rule.
+    public func choosing(_ dishId: String) -> Session? {
+        guard let s = state.choosing(dishId, base) else { return nil }
+        return Session(base: base, actions: actions + [.choose(dishId: dishId)], state: s)
+    }
+
     static func replay(_ base: SessionBase, _ actions: [SessionAction]) throws -> Session {
         var s = SessionState.start(base)
         for (n, a) in actions.enumerated() {
@@ -169,6 +183,7 @@ public struct Session: Sendable {
             case let .refine(r):
                 if case let .success(v) = s.refining(r, base) { next = v } else { next = nil }
             case .recommendNow: next = s.recommendingNow(base)
+            case let .choose(id): next = s.choosing(id, base)
             }
             guard let ok = next else { throw SessionError.actionDoesNotApply(index: n) }
             s = ok
@@ -258,6 +273,9 @@ struct SessionState: Sendable {
     var finished = false
     var instant: InstantPick?
     var reasonOverride: String?
+    /// The dishes on screen after a choose act; nil shows the engine's own
+    /// pick. A refinement starts a new pick, so it clears this.
+    var layout: Recommender.Layout?
     var pending: QuestionPlan?
     var step: Step = .noDishes(NoDishes(disclosures: [], notices: []))
 
@@ -328,6 +346,11 @@ struct SessionState: Sendable {
 
     /// Nil when no dish that is not held back is left to lead with.
     func recommendation(_ post: Posterior, _ base: SessionBase) -> Recommendation? {
+        let input = recommenderInput(post, base)
+        return (layout ?? Recommender.layout(input)).map { Recommender.build($0, input) }
+    }
+
+    func recommenderInput(_ post: Posterior, _ base: SessionBase) -> Recommender.Input {
         var shown = post
         var allowed: (Int) -> Bool = { _ in true }
         var primary: Int?
@@ -338,10 +361,37 @@ struct SessionState: Sendable {
             allowed = { !blocked.contains(idx[$0]) }
             primary = idx.firstIndex(of: pick.dish)
         }
-        let input = Recommender.Input(
+        return Recommender.Input(
             post: shown, base: base, answers: asked, indifferent: indifferent, mode: mode,
             allowed: allowed, primaryReason: reasonOverride, primaryPosition: primary)
-        return Recommender.build(input)
+    }
+
+    /// A choose act (spec section 5, "Choose"). The posterior does not
+    /// move; only the order on screen does.
+    func choosing(_ dishId: String, _ base: SessionBase) -> SessionState? {
+        guard case let .recommend(rec) = step, dishId != rec.primary.dish.id,
+              let d = base.core.indexById[dishId] else { return nil }
+        let input = recommenderInput(posterior(base), base)
+        // Only a dish the session may show: inside the restrictions, not
+        // excluded, inside the strict rule.
+        guard let position = input.post.indices.firstIndex(of: d),
+              let current = layout ?? Recommender.layout(input) else { return nil }
+        var chosen: Recommender.Layout
+        if let k = current.alternatives.firstIndex(of: d) {
+            chosen = current
+            chosen.alternatives[k] = current.primary
+            chosen.primary = d
+        } else {
+            var forced = input
+            forced.primaryPosition = position
+            guard let l = Recommender.layout(forced) else { return nil }
+            chosen = l
+            chosen.own = current.own
+        }
+        var next = self
+        next.layout = chosen
+        next.step = .recommend(Recommender.build(chosen, input))
+        return next
     }
 
     func answering(_ a: Answer, _ base: SessionBase) -> SessionState? {
@@ -413,6 +463,7 @@ struct SessionState: Sendable {
         var next = self
         next.finished = true
         next.instant = nil
+        next.layout = nil
         switch op.kind {
         case .notThis:
             next.excluded[star] = true

@@ -9,7 +9,7 @@ import WSIESim
 // Without --dishes it runs on the bundled catalogue.json. --as-approved
 // treats draft dishes as reviewed; it changes nothing that ships. The trace
 // holds every simulated choice; its FNV-1a hash must match across platforms
-// for the same seed. Timing is printed but kept out of the trace. --config
+// for the same seed. Timing is kept out of the trace; --gates judges it. --config
 // reads a JSON object of EngineConfig fields that replace the defaults, for
 // tuning sweeps; --gates judges the defaults only, so the two do not mix.
 
@@ -74,13 +74,17 @@ if let p = options.tracePath {
 
 print("wsie-sim seed \(options.seed), \(catalogue.dishes.count) dishes, \(sim.trace.count) trace lines")
 for k in sim.metrics.keys.sorted() { print("  \(k) = \(FixedFormat.fixed(sim.metrics[k]!, 4))") }
-print("  timing.stepMeanMs = \(FixedFormat.fixed(timing.mean, 3)) (1,000 dishes)")
-print("  timing.stepMaxMs = \(FixedFormat.fixed(timing.max, 3))")
+// Timing stays out of `sim.metrics`, which the trace tests read, and
+// joins only the gate check.
+let timingMetrics = ["timing.stepMeanMs": timing.stepMean, "timing.stepMaxMs": timing.stepMax,
+                     "timing.replayMaxMs": timing.replayMax]
+print("  timing (1,000 dishes, \(config.historyMax) history events, lowest of 3 runs per call, ms):")
+for k in timingMetrics.keys.sorted() { print("  \(k) = \(FixedFormat.fixed(timingMetrics[k]!, 3))") }
 print("trace fnv1a \(hash)")
 print("ran in \(FixedFormat.fixed(seconds, 1)) s")
 
 if let p = options.gatesPath {
-    let failures = Gates.check(URL(fileURLWithPath: p), metrics: sim.metrics)
+    let failures = Gates.check(URL(fileURLWithPath: p), metrics: sim.metrics.merging(timingMetrics) { a, _ in a })
     for f in failures { print("FAIL \(f)") }
     if !failures.isEmpty { exit(1) }
     print("all gates pass")
