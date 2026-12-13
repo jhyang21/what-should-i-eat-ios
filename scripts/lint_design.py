@@ -96,6 +96,11 @@ MACOS_ENV = ROOT / ".github" / "macos.env"
 SCREENSHOTS_WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
 TOKENS = ROOT / "design" / "tokens.json"
 TOUR_WEIGHTS = ROOT / "UITests" / "TourWeights.json"
+# Per configuration, the most contrast findings a tour run may measure
+# outside the clear part; contact_sheet.py fails a run past it
+# (DesignDoc.md, section 9).
+MEASURED_OUTSIDE = ROOT / "scripts" / "screenshots" / "measured-outside.json"
+CEILING_FIELDS = ("ceiling", "run", "reason")
 # The longest a tour step may run before its configuration needs another
 # shard: the 30-minute rule (DesignDoc.md, section 10, Workflow), well
 # inside the step's 55-minute limit in screenshots.yml. check_tour_time
@@ -110,7 +115,7 @@ TOUR_OVERHEAD = 420
 # differ by more than this factor either way, so stale weights are seen.
 # The evidence, owner and change condition are in DesignDoc.md, section 10.
 STALE_WEIGHT_FACTOR = 2
-WAIVER_FIELDS = ("identifier", "configs", "reason")
+WAIVER_FIELDS = ("state", "type", "identifier", "configs", "reason")
 BASELINE_FIELDS = ("state", "type", "element", "identifier", "label", "configs", "reason")
 # The design owner reviews the list once it passes this many entries
 # (DesignDoc.md, section 9). Raise it only with that review on record.
@@ -907,17 +912,20 @@ def line_limit_callers(sources=None):
     return {case for code in sources for case in LINE_LIMIT_CALL.findall(code)}
 
 
-def check_waivers(waivers=None, identifiers=None, configs=None, called=None):
+def check_waivers(waivers=None, identifiers=None, configs=None, called=None, states=None, capped_types=None):
     """Every clipped-text waiver has the fields DesignDoc.md section 9 asks
-    for, names a capped element that some view caps (only those can fail
-    the tour), and lists only configurations that exist and run at default
-    text sizes."""
+    for, names a toured state, a type the policy waives on capped text and a
+    capped element that some view caps (only those can fail the tour), and
+    lists only configurations that exist and run at default text sizes."""
     if waivers is None:
         waivers = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["waivers"]
     if identifiers is None:
         identifiers = line_limit_ids()
     called = line_limit_callers() if called is None else called
     configs = tour_configs() if configs is None else configs
+    states = tour_state_names() if states is None else states
+    if capped_types is None:
+        capped_types = {name for name, rule in policy_types().items() if rule == "ratchetedUnlessCapped"}
     where = "AuditWaivers.json"
     problems = []
     if len(waivers) > MAX_WAIVERS:
@@ -926,13 +934,18 @@ def check_waivers(waivers=None, identifiers=None, configs=None, called=None):
     for number, waiver in enumerate(waivers, 1):
         unknown = sorted(set(waiver) - set(WAIVER_FIELDS))
         if unknown:
-            problems.append(f"{where}: waiver {number} has unknown field {', '.join(unknown)}; only textClipped "
-                            "findings can be waived, keyed by identifier and configs")
+            problems.append(f"{where}: waiver {number} has unknown field {', '.join(unknown)}; a waiver is keyed "
+                            "by state, type, identifier and configs")
         missing = [field for field in WAIVER_FIELDS if not waiver.get(field)]
         if missing:
             # An empty configs list would apply nowhere and never be reported unused.
             problems.append(f"{where}: waiver {number} has no {', '.join(missing)}")
             continue
+        if waiver["state"] not in states:
+            problems.append(f"{where}: waiver {number} names state '{waiver['state']}', which TourRegistry.swift lacks")
+        if waiver["type"] not in capped_types:
+            problems.append(f"{where}: waiver {number} names type '{waiver['type']}'; only a ratchetedUnlessCapped "
+                            f"type ({', '.join(sorted(capped_types))}) can be waived")
         if waiver["identifier"] not in identifiers:
             problems.append(f"{where}: waiver {number} names identifier '{waiver['identifier']}', which is not a "
                             "WSIELineLimitID value; only capped text fails the tour")
@@ -945,9 +958,10 @@ def check_waivers(waivers=None, identifiers=None, configs=None, called=None):
             elif configs[config]:
                 problems.append(f"{where}: waiver {number} names {config}, an accessibility text size; "
                                 "nothing truncates there, so fix the view")
-            key = (waiver["identifier"], config)
+            key = (waiver["state"], waiver["type"], waiver["identifier"], config)
             if key in seen:
-                problems.append(f"{where}: waiver {number} repeats {waiver['identifier']} in {config}")
+                problems.append(f"{where}: waiver {number} repeats {waiver['state']} {waiver['type']} "
+                                f"{waiver['identifier']} in {config}")
             seen.add(key)
     return problems
 
@@ -1060,9 +1074,18 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
         problems.append(f"{where}: lineLimited {sorted(copied)} must equal WSIELineLimitID's values {sorted(capped)}")
 
     types = policy_types(policy)
-    timeouts = re.findall(r"AuditTimeout\(\s*state:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\]", policy)
-    for state, type_name, listed in timeouts:
+    timeouts = re.findall(r"AuditTimeout\(\s*state:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\],"
+                          r"\s*screens:\s*\[([^\]]*)\]", policy)
+    # A timeout written in another shape would go unchecked.
+    if len(timeouts) != len(re.findall(r"\bAuditTimeout\(\s*state:", policy)):
+        problems.append(f"{where}: every AuditTimeout must give state, type, configs and screens in that order, "
+                        "each a literal, so the lint can read it")
+    for state, type_name, listed, screens in timeouts:
         names = re.findall(r"\"([^\"]*)\"", listed)
+        numbers = [item.strip() for item in screens.split(",") if item.strip()]
+        if not numbers or not all(n.isdigit() and int(n) > 0 for n in numbers):
+            problems.append(f"{where}: the {type_name} timeout on {state} must list screens as numbers from 1, "
+                            f"not [{screens.strip()}]")
         if state not in states:
             problems.append(f"{where}: a timeout names state '{state}', which TourRegistry.swift lacks")
         if type_name not in types:
@@ -1074,6 +1097,50 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
                 problems.append(f"{where}: the {type_name} timeout on {state} names configuration '{config}', "
                                 "which screenshots.yml lacks")
     return problems
+
+
+def check_measured_outside(data=None, configs=None):
+    """Every tour configuration has a list of measured-outside ceilings, the
+    last in force, each entry a whole-number ceiling, the run that showed
+    it and a reason. The first entry and any that raises the ceiling need a
+    reason, so growth is never silent; lowering is free (DesignDoc.md,
+    section 9)."""
+    data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
+    configs = tour_configs() if configs is None else configs
+    where = MEASURED_OUTSIDE.name
+    ceilings = data.get("ceilings")
+    if not isinstance(ceilings, dict):
+        return [f"{where}: no ceilings object"]
+    problems = [f"{where}: no ceilings for {config}" for config in sorted(set(configs) - set(ceilings))]
+    problems += [f"{where}: ceilings for '{config}', which screenshots.yml lacks"
+                 for config in sorted(set(ceilings) - set(configs))]
+    for config, entries in sorted(ceilings.items()):
+        if not isinstance(entries, list) or not entries:
+            problems.append(f"{where}: {config} lists no ceiling")
+            continue
+        previous = None
+        for number, entry in enumerate(entries, 1):
+            label = f"{where}: {config} entry {number}"
+            if not isinstance(entry, dict) or set(entry) != set(CEILING_FIELDS):
+                problems.append(f"{label} must have exactly {', '.join(CEILING_FIELDS)}")
+                continue
+            whole = [entry[field] for field in ("ceiling", "run")]
+            if not all(isinstance(value, int) and not isinstance(value, bool) and value >= 0 for value in whole):
+                problems.append(f"{label}: ceiling and run must be whole numbers")
+                continue
+            if not isinstance(entry["reason"], str):
+                problems.append(f"{label}: reason must be text")
+                continue
+            if (previous is None or entry["ceiling"] > previous) and not entry["reason"].strip():
+                problems.append(f"{label} sets the first ceiling or raises it from {previous} without a reason")
+            previous = entry["ceiling"]
+    return problems
+
+
+def measured_outside_ceilings(data=None):
+    """{config: the ceiling in force}, the last entry of each list."""
+    data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
+    return {config: entries[-1]["ceiling"] for config, entries in data["ceilings"].items()}
 
 
 def check_long_list(filters=None, samples=None):
@@ -1344,13 +1411,14 @@ def main():
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
     for message in [*check_ui_imports(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
-                    *check_long_list(), *check_color_pairs(files=files), *check_tour_time()]:
+                    *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
+                    *check_measured_outside()]:
         print(message)
         failures += 1
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline and policy well formed; tour weights fit the time rule")
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, policy and measured-outside ceilings well formed; tour weights fit the time rule")
     return 0
 
 

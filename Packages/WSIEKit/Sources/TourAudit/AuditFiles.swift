@@ -1,18 +1,25 @@
 import Foundation
 
 /// One entry of `UITests/AuditWaivers.json`: a textClipped finding the tour
-/// accepts on an element that truncates by design at default text sizes (a
-/// place name past two lines). No other audit type can be waived, and no
+/// accepts on one state's element that truncates by design at default text
+/// sizes (a place name past two lines). No other audit type can be waived, and no
 /// accessibility text size: there nothing truncates. `scripts/lint_design.py`
 /// checks every entry.
 public struct ClippedTextWaiver: Decodable, Sendable, Equatable {
+    /// A `TourState` name: a waiver covers one state, as a baseline entry
+    /// does, so it cannot accept a new finding on another page.
+    public let state: String
+    /// An `AuditPolicy.types` name whose rule is `ratchetedUnlessCapped`.
+    public let type: String
     /// The element's accessibility identifier.
     public let identifier: String
     /// Tour configurations at default text sizes (large-light, ...).
     public let configs: [String]
     public let reason: String
 
-    public init(identifier: String, configs: [String], reason: String) {
+    public init(state: String, type: String, identifier: String, configs: [String], reason: String) {
+        self.state = state
+        self.type = type
         self.identifier = identifier
         self.configs = configs
         self.reason = reason

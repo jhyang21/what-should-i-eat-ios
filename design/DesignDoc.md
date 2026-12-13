@@ -515,10 +515,23 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     white space joined; all three, so an entry for one place name does not
     cover another, and a pin "1" is not a badge "1"), the configurations it
     shows in, and a `reason`, the reviewer's own words on why the finding
-    is accepted rather than fixed. A new finding fails the tour. A baseline
-    entry that no finding matched in a configuration it lists fails as
-    stale, so the file only shrinks unless someone adds to it in a reviewed
-    commit. Before each screen's audit the tour reads the element tree and
+    is accepted rather than fixed. The key must also tell the element
+    apart from the rest of its screen: a finding on a key that two or more
+    separate elements on that screen carry fails the tour, in the baseline
+    or waived or not, since an entry written for one copy would pass a new
+    fault on the other (blind review of PR 3, third round, H1: 156 of 293
+    findings in run 49080437047 sat on such a key). Frames nested one in
+    another, or equal, count as one element (`AuditScreen.separate`), so a
+    combined cell and the text inside it are not copies. The fix is an
+    identifier or a label of its own: the gallery shows a pressed copy
+    with `gallery.pressed`, names each sample row's stand-in art by its
+    number, and gives each copy of a component its own sample. Keys no
+    finding lands on may repeat, such as a glyph's parts or a symbol in
+    every row; making those unique would mean an identifier on every drawn
+    part, and the first finding on one fails the tour and names the key.
+    A new finding fails the tour. A baseline entry that no finding matched
+    in a configuration it lists fails as stale, so the file only shrinks
+    unless someone adds to it in a reviewed commit. Before each screen's audit the tour reads the element tree and
     tells the ledger which elements the screen shows whole (the frames read
     inside the audit's handler come after the audit scrolls, so they are
     not what the screenshot shows). Whole means inside the clear part of
@@ -543,14 +556,21 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     type and configuration, the findings whose handler frame lay outside
     the clear part (each such line in the audit logs carries
     `measured=outside`). The field goes when that table shows 0 in all
-    four configurations of a tour run. The count at the top will not reach
+    four configurations of a tour run. Until then the count may not grow
+    unseen: `scripts/screenshots/measured-outside.json` holds a ceiling
+    per configuration, all types together, and the summary job fails when
+    a run counts more and warns when it counts fewer. Entries are added,
+    never edited, and the last is in force, so the file is the count's
+    history; lowering needs no reason, while the first entry and a raise
+    need one, which the lint checks. The count at the top will not reach
     0 while the audit measures text that the status-bar backdrop (section
     2, Scrolling) hides. Run 49052112064 counted 57 (10 large light, 18
     large dark, 13 small default, 16 small AX3): 33 under the backdrop and
     24 at the window's bottom edge or under the pinned bar. A real contrast
     fault the audit only ever measures outside the clear part still fails
-    `gen_tokens.py --check` or the undeclared-pair lint. Text clipping does not depend on what is
-    behind the text, so clipped-text findings are judged wherever measured.
+    `gen_tokens.py --check` or the undeclared-pair lint. Text clipping does
+    not depend on what is behind the text, so clipped-text findings are
+    judged wherever measured.
     Under the pinned action bar only the bar's own elements count as whole
     (`AuditScreen`): a page element the audit scrolled under the opaque bar
     is owed, as under the status bar. This rests on one assumption: the
@@ -568,8 +588,11 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     heading is the first element below the status bar and stays put, and
     the tour holds it to that (`ClearTop`): it fails when an element starts
     above the heading without holding it, such as a navigation bar or a
-    banner, or when the two reads differ by more than half a point. An
-    element whose frame holds the heading's is a container whatever its
+    banner, or when the two reads differ by more than half a point. The
+    same check runs on the first screen of every state, with the state's
+    ready element in place of the index heading, so a page with a bar over
+    its first heading fails there and not only on the index. An element
+    whose frame holds the heading's is a container whatever its
     type: iOS 26 puts a full-window `Toolbar` in every page's tree (run
     49000989956), so a list of container types cannot stay complete. An
     element of type Other never counts in two cases, both from run
@@ -613,19 +636,26 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
   - **Clipped-text waivers** live in one data file,
     `UITests/AuditWaivers.json`, never in code comments, and only for an
     element that truncates by design at default sizes (a place name at two
-    lines). Each entry gives the element's accessibility identifier, the
-    tour configurations (default text sizes only; nothing truncates at
-    accessibility sizes) and the reason. Its `identifier` must be a
+    lines). Each entry gives the state and the type, as a baseline entry
+    does, the element's accessibility identifier, the tour configurations
+    (default text sizes only; nothing truncates at accessibility sizes)
+    and the reason, so a waiver for a name on one page does not cover the
+    same name on another. Its `type` must be one the policy ratchets
+    unless capped (`textClipped`), and its `identifier` a
     `WSIELineLimitID` value. The tour fails on a clipped-text finding on
-    capped text that no entry names, and, in a full run, on an entry that
-    matched nothing in a listed configuration. The lint checks the fields,
+    capped text that no entry names, and, at the end of each state it
+    ran, on an entry for that state that matched nothing in a listed
+    configuration. The lint checks the fields, the state and the type,
     that some view passes the id's case to `.wsieLineLimit(…, id:)`, and
     fails past 10 entries; a longer list goes to the design owner first.
   - **An audit call that does not finish** (the audit gives up on its own
     clock) fails the tour, unless an `AuditTimeout` in the policy names
-    its state, type and configuration, with an owner and a removal
-    condition. A call that did not run skips the stale check for that
-    state and type. Each state's `<state>.calls.tsv` records every call's
+    its state, type, configuration and the screens its reason names, with
+    an owner and a removal condition. A call that did not run skips the
+    stale check only for the elements that screen showed, so the rest of
+    the state is still checked. A timeout that names a screen where the
+    call ran, or a screen the state does not have, fails the tour, as an
+    unused waiver does, so the entry shrinks when the cause goes. Each state's `<state>.calls.tsv` records every call's
     time and result, and the run summary shows the slowest call and the
     calls that did not run per type. The `longPlaces` gallery page is a
     stress page for the place row, not a screen: it shows as many rows as
@@ -636,10 +666,13 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     step limit. XCTest prints a step line for every step;
     `scripts/screenshots/watch_tour.py` runs the tour's xcodebuild and,
     when no step line comes for `SILENCE_LIMIT` seconds before the test
-    case ends, stops that xcodebuild (nothing else) and fails with "the
+    case ends (passed, failed or skipped, the last as run 49080437058
+    printed it), stops that xcodebuild (nothing else) and fails with "the
     simulator did not answer" and the tour state it was in; outside a state
-    it names the last step and the state before it, if any. The uploads
-    still run. The limit
+    it names the last step and the state before it, if any. What
+    xcodebuild prints while it stops, such as the result bundle's path,
+    reaches the job log and the log file before that message
+    (`DRAIN_WAIT`). The uploads still run. The limit
     is set only there, at more than four times the longest normal silence:
     65 s from xcodebuild's start to the first step line, and 25.6 s between
     steps, during an audit call (run 49068666906). Run 49073425243 waited
@@ -712,16 +745,21 @@ These rules are enforced by checks, not by review.
     `.github/macos.env` names, or a tour copy of the line-limited ids that
     differs from `WSIELineLimitID` (section 9);
   - a malformed entry in `UITests/AuditWaivers.json`: a waiver that lacks a
-    field or has an unknown one, names an id outside `WSIELineLimitID`, an
-    id no view passes to `.wsieLineLimit(…, id:)` or an AX configuration,
-    or repeats; and the list past its cap (section 9);
+    field or has an unknown one, names a state the tour lacks, a type the
+    policy does not ratchet unless capped, an id outside `WSIELineLimitID`,
+    an id no view passes to `.wsieLineLimit(…, id:)` or an AX
+    configuration, or repeats a state, type and id in a configuration; and
+    the list past its cap (section 9);
   - a malformed entry in `UITests/AuditBaseline.json`: one that lacks a
     field or has an unknown one, gives no reason, names a state the tour
     lacks, a type the policy does not ratchet, no element type, a label not
     in its lower-case form or an unknown configuration, or repeats a state,
     type and element (section 9);
   - an `AuditTimeout` that names a state, type or configuration the tour
-    lacks, and a `longestPlaceList` in the gallery that differs from
+    lacks, lists no screens or a screen below 1, or is written in a shape
+    the lint cannot read; a `scripts/screenshots/measured-outside.json`
+    that lacks a configuration, has a malformed entry, or sets or raises a
+    ceiling without a reason; and a `longestPlaceList` in the gallery that differs from
     `PlaceFilters.maximumLimit` (section 9);
   - a color pair `tokens.json` does not declare: text in a color on the
     page grounds (`contrastGrounds.page`) or on a fill around it, a
@@ -842,8 +880,9 @@ These rules are enforced by checks, not by review.
     not change; lower it if a real change hides under it.
   A shard tags its whole-configuration files (`baseline.1-of-2.json`), and
   the contact sheet fails when a configuration lacks one of its n
-  baselines, so a lost shard is an error, not a short proposed baseline;
-  it also calls a waiver unused only when every shard left it unused.
+  baselines, so a lost shard is an error, not a short proposed baseline.
+  Waivers and timeouts are judged per state, so a shard judges those of
+  the states it ran.
   The `contact-sheets` artifact also holds `AuditBaseline.json`, every
   configuration's findings merged in the shape of the committed file, with
   the reasons the committed file gives and an empty reason on each new

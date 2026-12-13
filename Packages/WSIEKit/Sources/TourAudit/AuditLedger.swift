@@ -37,8 +37,7 @@ public struct AuditFinding: Sendable {
         let overlaps = f.size.width > 0 && f.size.height > 0
             && f.origin.x < w.origin.x + w.size.width && f.origin.x + f.size.width > w.origin.x
             && f.origin.y < w.origin.y + w.size.height && f.origin.y + f.size.height > w.origin.y
-        let inside = f.origin.x >= w.origin.x && f.origin.x + f.size.width <= w.origin.x + w.size.width
-            && f.origin.y >= w.origin.y && f.origin.y + f.size.height <= w.origin.y + w.size.height
+        let inside = AuditScreen.holds(w, f)
         let tooBig = f.size.width > w.size.width || f.size.height > w.size.height
         return overlaps && (inside || tooBig)
     }
@@ -81,6 +80,30 @@ public struct AuditScreen: Sendable {
         guard let bar, barElements.contains(key) else { return false }
         return AuditFinding.showsWhole(frame, in: bar)
     }
+
+    /// True when `outer` holds `inner`: every edge of `inner` on or inside
+    /// `outer`'s. Reads only `origin` and `size`, like `AuditFinding.showsWhole`.
+    public static func holds(_ outer: CGRect, _ inner: CGRect) -> Bool {
+        outer.origin.x <= inner.origin.x && outer.origin.y <= inner.origin.y
+            && outer.origin.x + outer.size.width >= inner.origin.x + inner.size.width
+            && outer.origin.y + outer.size.height >= inner.origin.y + inner.size.height
+    }
+
+    /// How many separate elements the frames of one key mark on a screen:
+    /// the frames that hold no other. A frame that holds another is one
+    /// element with it: an element whose children are combined keeps them in
+    /// the tree with its label, as the dish names on gallery-glyphs and
+    /// 'Closed now' on gallery-map show (screenshots run 49080437047). Equal
+    /// frames are one element.
+    public static func separate(_ frames: [CGRect]) -> Int {
+        var distinct: [CGRect] = []
+        for frame in frames where !distinct.contains(where: { holds($0, frame) && holds(frame, $0) }) {
+            distinct.append(frame)
+        }
+        return distinct.indices.filter { index in
+            !distinct.indices.contains { $0 != index && holds(distinct[index], distinct[$0]) }
+        }.count
+    }
 }
 
 /// The tour takes the top of the clear part from the gallery index heading
@@ -101,13 +124,16 @@ public enum ClearTop {
     }
 
     /// True when an element with this frame shows on screen, starts above
-    /// the heading's top and does not hold the heading, so the heading is not
-    /// the first thing below the status bar (a navigation bar or a banner,
-    /// say). An element whose frame holds the heading's is a container
-    /// whatever its type: iOS 26 puts a full-window 'Toolbar' in every
-    /// page's tree (screenshots run 49000989956), so the tour judges by
-    /// geometry, not by a list of container types. Frames that end above
-    /// `windowTop` are scrolled off screen.
+    /// `top` and does not hold `heading`, so something other than the status
+    /// bar sits over the top of the page (a navigation bar or a banner, say).
+    /// On the gallery index `top` is its heading's top, which the tour takes
+    /// as the clear top; on every state's first screen it is that clear top
+    /// and `heading` is the state's ready element. An element whose frame
+    /// holds the heading's is a container whatever its type: iOS 26 puts a
+    /// full-window 'Toolbar' in every page's tree (screenshots run
+    /// 49000989956), so the tour judges by geometry, not by a list of
+    /// container types. Frames that end above `windowTop` are scrolled off
+    /// screen.
     ///
     /// An element of type Other (`isOther`) never counts when it has no
     /// label and no identifier, which makes it layout or decoration, or when
@@ -118,17 +144,14 @@ public enum ClearTop {
     /// backdrop (y 0 to 62 on the large phone, 440 wide, no label), the
     /// scroll indicator (30 wide, labelled 'Vertical scroll bar, 2 pages')
     /// and its thumb (3 wide, no label).
-    public static func sitsAbove(_ f: CGRect, heading h: CGRect, windowTop: CGFloat,
+    public static func sitsAbove(_ f: CGRect, top: CGFloat, heading h: CGRect, windowTop: CGFloat,
                                  isOther: Bool, label: String, identifier: String) -> Bool {
         if isOther && ((label.isEmpty && identifier.isEmpty) || f.size.width < AuditTokens.minTapTarget) {
             return false
         }
-        let holds = f.origin.x <= h.origin.x && f.origin.y <= h.origin.y
-            && f.origin.x + f.size.width >= h.origin.x + h.size.width
-            && f.origin.y + f.size.height >= h.origin.y + h.size.height
-        return f.size.width > 0 && f.size.height > 0 && !holds
+        return f.size.width > 0 && f.size.height > 0 && !AuditScreen.holds(f, h)
             && f.origin.y + f.size.height > windowTop
-            && f.origin.y < h.origin.y - tolerance
+            && f.origin.y < top - tolerance
     }
 }
 
@@ -142,22 +165,32 @@ public enum AuditVerdict: Sendable, Equatable {
 
 /// Judges the findings of one tour run in one configuration against the
 /// policy, the clipped-text waivers and the baseline, and remembers what it
-/// saw, so a waiver or a baseline entry that matched nothing can fail.
+/// saw, so a waiver, a timeout or a baseline entry that matched nothing can
+/// fail.
 ///
-/// Per screen the tour calls `showScreen(whole:)`, then each audit call
-/// ends in `didRun` or `didNotRun`; per state it calls `finish(state:)`
-/// once every screen is audited.
+/// Per screen the tour calls `showScreen`, then each audit call ends in
+/// `didRun` or `didNotRun`; per state it calls `finish(state:)` once every
+/// screen is audited.
 public final class AuditLedger {
     private let config: String
     private let accessibilitySize: Bool
     private let types: [AuditTypePolicy]
     private let timeouts: [AuditTimeout]
+    /// Screens, by timeout index, where the timeout's call did not run.
+    private var timeoutHits: [Int: Set<Int>] = [:]
     private let waivers: [ClippedTextWaiver]
     private var waiverHits: [Int]
     /// Baseline elements per state and type, this configuration only.
     private let baseline: [Pair: Set<AuditElementKey>]
     /// Elements of ratcheted findings judged, per state and type.
     private var seen: [Pair: Set<AuditElementKey>] = [:]
+    /// The current screen's number in its state, from 1.
+    private var screen = 0
+    /// Every element key in the current screen's tree.
+    private var present: Set<AuditElementKey> = []
+    /// Keys more than one element of the current screen carries, with how
+    /// many (`AuditScreen.separate`).
+    private var shared: [AuditElementKey: Int] = [:]
     /// Elements the current screen shows whole.
     private var whole: Set<AuditElementKey> = []
     /// Elements shown whole on a screen where the type's call ran.
@@ -165,15 +198,16 @@ public final class AuditLedger {
     /// Elements of findings on screens that did not show them whole: owed
     /// until a screen of the state shows them whole (`finish(state:)`).
     private var owed: [Pair: Set<AuditElementKey>] = [:]
-    /// State and type pairs with a call that did not run on some screen.
-    private var incomplete: Set<Pair> = []
+    /// Elements on screens where the type's call did not run: no stale
+    /// check for them, since their finding may sit there.
+    private var skipped: [Pair: Set<AuditElementKey>] = [:]
 
     private struct Pair: Hashable {
         let state: String
         let type: String
     }
 
-    /// Keeps only the waivers and baseline entries for `config`.
+    /// Keeps only the waivers, timeouts and baseline entries for `config`.
     /// `accessibilitySize` is true when the configuration runs at an
     /// accessibility text size, where `.wsieLineLimit` lifts every cap.
     public init(
@@ -197,10 +231,18 @@ public final class AuditLedger {
         self.baseline = keys
     }
 
-    /// The elements the next screen shows whole (`AuditFinding.showsWhole`),
-    /// read before its audit calls run.
-    public func showScreen(whole: Set<AuditElementKey>) {
-        self.whole = whole
+    /// Screen `number` of a state (from 1): the frames of every element in
+    /// its tree by key, read before its audit calls run, and what the screen
+    /// leaves uncovered. An element shows whole when one of its frames does
+    /// (`AuditScreen.showsWhole`).
+    public func showScreen(_ number: Int, elements: [AuditElementKey: [CGRect]], screen parts: AuditScreen) {
+        screen = number
+        present = Set(elements.keys)
+        whole = Set(elements.filter { key, frames in frames.contains { parts.showsWhole($0, key: key) } }.keys)
+        shared = elements.compactMapValues { frames in
+            let count = AuditScreen.separate(frames)
+            return count > 1 ? count : nil
+        }
     }
 
     /// The verdict on one finding on `state`.
@@ -212,15 +254,27 @@ public final class AuditLedger {
             guard let element = finding.element else {
                 return .fails("names no element, so nothing can match it")
             }
+            let pair = Pair(state: state, type: finding.type)
+            // A baseline entry or a waiver names a key, so on a key two
+            // elements carry it would accept a new fault on the other one
+            // (blind review of PR 3, third round, H1).
+            if let copies = shared[element] {
+                seen[pair, default: []].insert(element)
+                return .fails("""
+                    \(copies) elements on this screen carry \(element), so no baseline entry or waiver can tell \
+                    them apart; give each its own identifier or label (DesignDoc.md, section 9)
+                    """)
+            }
             if case .ratchetedUnlessCapped = policy.rule, !accessibilitySize,
                AuditPolicy.lineLimited.contains(element.identifier) {
-                guard let index = waivers.firstIndex(where: { $0.identifier == element.identifier }) else {
-                    return .fails("capped text that no AuditWaivers.json entry names")
+                guard let index = waivers.firstIndex(where: {
+                    $0.state == state && $0.type == finding.type && $0.identifier == element.identifier
+                }) else {
+                    return .fails("capped text that no AuditWaivers.json entry names for \(state) \(finding.type)")
                 }
                 waiverHits[index] += 1
                 return .reported("waived")
             }
-            let pair = Pair(state: state, type: finding.type)
             guard whole.contains(element) else {
                 owed[pair, default: []].insert(element)
                 return .reported("not whole on this screen; owed until a screen of \(state) shows it whole")
@@ -241,22 +295,28 @@ public final class AuditLedger {
         shownWhole[Pair(state: state, type: type), default: []].formUnion(whole)
     }
 
-    /// The verdict on a call of `type` that did not run on a screen of
-    /// `state`. An `AuditPolicy.timeouts` entry reports it; any other fails.
+    /// The verdict on a call of `type` that did not run on the current
+    /// screen of `state`. An `AuditPolicy.timeouts` entry that names the
+    /// screen reports it; any other fails. Either way the elements of this
+    /// screen skip the stale check for the type, and only they.
     public func didNotRun(type: String, state: String) -> AuditVerdict {
-        incomplete.insert(Pair(state: state, type: type))
-        if timeouts.contains(where: { $0.state == state && $0.type == type }) {
-            return .reported("allowed by an AuditPolicy timeout")
+        skipped[Pair(state: state, type: type), default: []].formUnion(present)
+        guard let index = timeouts.firstIndex(where: {
+            $0.state == state && $0.type == type && $0.screens.contains(screen)
+        }) else {
+            return .fails("did not run, and no AuditPolicy timeout names \(state) \(type) screen \(screen) in \(config)")
         }
-        return .fails("did not run, and no AuditPolicy timeout names \(state) \(type) in \(config)")
+        timeoutHits[index, default: []].insert(screen)
+        return .reported("allowed by an AuditPolicy timeout")
     }
 
     /// What fails `state` once its screens are all audited. First every
     /// finding still owed, whose element no screen of the state showed whole
     /// where its type ran: it is judged against the baseline like any
-    /// finding. Then the stale baseline entries, which matched no finding. A
-    /// type whose call did not run on some screen skips the stale check: the
-    /// missing finding may sit on that screen.
+    /// finding. Then the stale baseline entries, which matched no finding,
+    /// except for elements on a screen where the type's call did not run:
+    /// the missing finding may sit there. Then every waiver and timeout
+    /// screen for the state that matched nothing in this configuration.
     public func finish(state: String) -> [String] {
         var problems: [String] = []
         for type in types where type.rule != .failing {
@@ -267,10 +327,17 @@ public final class AuditLedger {
                     problems.append("never whole on a screen of \(state) where \(type.name) ran, so \(why)")
                 }
             }
-            guard !incomplete.contains(pair) else { continue }
-            let missing = (baseline[pair] ?? []).subtracting(seen[pair] ?? [])
+            let missing = (baseline[pair] ?? []).subtracting(seen[pair] ?? []).subtracting(skipped[pair] ?? [])
             for element in missing.sorted() {
                 problems.append("AuditBaseline.json: the \(state) \(type.name) entry \(element) matched no finding in \(config); remove \(config) from it")
+            }
+        }
+        for (index, waiver) in waivers.enumerated() where waiver.state == state && waiverHits[index] == 0 {
+            problems.append("AuditWaivers.json: the \(state) \(waiver.type) waiver for '\(waiver.identifier)' matched no finding in \(config); remove \(config) from it")
+        }
+        for (index, timeout) in timeouts.enumerated() where timeout.state == state {
+            for number in timeout.screens.subtracting(timeoutHits[index] ?? []).sorted() {
+                problems.append("AuditPolicy: the \(state) \(timeout.type) timeout names screen \(number), but in \(config) the call ran there or the state has no such screen; remove \(number) or \(config) from it")
             }
         }
         return problems
@@ -282,11 +349,6 @@ public final class AuditLedger {
             return .reported("in the baseline")
         }
         return .fails("new: AuditBaseline.json has no \(pair.state) \(pair.type) entry for \(element) in \(config)")
-    }
-
-    /// Waivers for this configuration that matched no finding.
-    public var unusedWaivers: [ClippedTextWaiver] {
-        waivers.indices.filter { waiverHits[$0] == 0 }.map { waivers[$0] }
     }
 
     /// Every ratcheted finding judged so far, one entry per state, type and

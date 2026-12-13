@@ -28,10 +28,12 @@ over it.
 
 Needs Pillow. Exits 1 if a configuration is missing a state another one
 has, an audit log is missing or reports issues, a shard's baseline is
-missing, a waiver went unused in every shard, or a shard visited a state
-the design lint's predicted split gives another shard, so the summary job
-fails the same way the tour does. Time only warns: runner speed varies run
-to run, and the design lint already holds the weights to the rule.
+missing, a configuration measured more findings outside the clear part
+than its ceiling in scripts/screenshots/measured-outside.json, or a shard
+visited a state the design lint's predicted split gives another shard, so
+the summary job fails the same way the tour does. A count under its
+ceiling warns to lower it. Time only warns: runner speed varies run to
+run, and the design lint already holds the weights to the rule.
 """
 
 import json
@@ -43,7 +45,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lint_design import (  # noqa: E402
-    STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS, minutes, split_tour, tour_state_order,
+    MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
+    measured_outside_ceilings, minutes, split_tour, tour_state_order,
 )
 
 COMMITTED_BASELINE = Path(__file__).resolve().parents[2] / "UITests" / "AuditBaseline.json"
@@ -53,7 +56,6 @@ SHOT = re.compile(r"^(?P<state>.+)-(?P<screen>\d{2})\.png$")
 # `<stem>.json` from a whole run, `<stem>.<k>-of-<n>.json` from shard k of n.
 BASELINE_FILE = re.compile(r"^baseline(?:\.(?P<index>\d+)-of-(?P<count>\d+))?\.json$")
 TIMING_FILE = re.compile(r"^timing(?:\.(?P<tag>\d+-of-\d+))?\.json$")
-UNUSED_WAIVERS_FILE = re.compile(r"^unused-waivers\.(?P<index>\d+)-of-(?P<count>\d+)\.txt$")
 CELL_WIDTH = 280
 GAP = 12
 LABEL_HEIGHT = 22
@@ -62,14 +64,17 @@ LABEL_COLOR = (40, 36, 32)
 MISSING_COLOR = (220, 214, 204)
 
 
+def config_rank(config):
+    """Sort key: the configurations of CONFIG_ORDER in that order, then any
+    other by name."""
+    return (CONFIG_ORDER.index(config) if config in CONFIG_ORDER else len(CONFIG_ORDER), config)
+
+
 def scan(shots):
     """{config: {state: [png paths in screen order]}}, the failing audit logs,
     the baseline and waived audit findings (TourAudit/AuditPolicy.swift) and
     the audit call logs."""
-    configs = sorted(
-        (p for p in shots.iterdir() if p.is_dir()),
-        key=lambda p: (CONFIG_ORDER.index(p.name) if p.name in CONFIG_ORDER else len(CONFIG_ORDER), p.name),
-    )
+    configs = sorted((p for p in shots.iterdir() if p.is_dir()), key=lambda p: config_rank(p.name))
     table, audits, reported, calls = {}, {}, {}, {}
     for folder in configs:
         states = {}
@@ -116,8 +121,7 @@ def audit_result(text, clean="no issues"):
 def shard_problems(shots):
     """A configuration's baseline files must be one `baseline.json` or
     exactly shards 1 to n of one n, so a lost shard fails here instead of
-    leaving a short proposed baseline. A waiver every shard of a full run
-    left unused is unused, as the tour says of a whole run."""
+    leaving a short proposed baseline."""
     problems = []
     for folder in sorted(p for p in shots.iterdir() if p.is_dir()):
         config = folder.name
@@ -136,14 +140,6 @@ def shard_problems(shots):
             missing = sorted(set(range(1, n + 1)) - {k for k, _ in shards})
             if missing:
                 problems.append(f"{config}: no baseline from shard(s) {', '.join(f'{k}-of-{n}' for k in missing)}")
-            unused = [
-                set(filter(None, path.read_text(encoding="utf-8").splitlines()))
-                for path in sorted(folder.iterdir()) if UNUSED_WAIVERS_FILE.match(path.name)
-            ]
-            if len(unused) == n:
-                for identifier in sorted(set.intersection(*unused)):
-                    problems.append(f"AuditWaivers.json: the waiver for '{identifier}' matched no textClipped "
-                                    f"finding in {config}; remove it or drop {config} from it")
     return problems
 
 
@@ -180,7 +176,7 @@ def summarize(table, audits, reported, calls, problems=(), timing=()):
             cells.append(cell)
         lines.append(f"| {state} | " + " | ".join(cells) + " |")
     lines.append("")
-    lines += measured_outside_table(audits, reported)
+    lines += measured_outside_table(measured_outside(audits, reported), configs)
     lines += call_table(states, calls)
     lines += timing
     if problems:
@@ -191,10 +187,10 @@ def summarize(table, audits, reported, calls, problems=(), timing=()):
 MEASURED_OUTSIDE = re.compile(r"\[(\w+)\][^\n]*\bmeasured=outside\b")
 
 
-def measured_outside_table(audits, reported):
-    """Findings of a type judged where measured (AuditPolicy, judgedWhereMeasured)
-    whose frame in the audit's handler lay outside the clear part, per type and
-    configuration."""
+def measured_outside(audits, reported):
+    """{type: {config: count}} of findings of a type judged where measured
+    (AuditPolicy, judgedWhereMeasured) whose frame in the audit's handler lay
+    outside the clear part."""
     counts = {}
     for logs in (audits, reported):
         for config, per_state in logs.items():
@@ -202,7 +198,32 @@ def measured_outside_table(audits, reported):
                 for match in MEASURED_OUTSIDE.finditer(text):
                     row = counts.setdefault(match[1], {})
                     row[config] = row.get(config, 0) + 1
-    configs = list(audits)
+    return counts
+
+
+def outside_ceilings(counts, configs, ceilings):
+    """Warnings and problems from each configuration's measured-outside count,
+    all types, against its ceiling: over it, or no ceiling, is a problem, so
+    growth cannot pass unseen; under it warns to lower the ceiling
+    (DesignDoc.md, section 9)."""
+    warnings, problems = [], []
+    where = MEASURED_OUTSIDE_FILE.name
+    for config in configs:
+        total = sum(row.get(config, 0) for row in counts.values())
+        ceiling = ceilings.get(config)
+        said = f"{config}: {total} finding(s) measured outside the clear part"
+        if ceiling is None:
+            problems.append(f"{said}, and {where} gives {config} no ceiling")
+        elif total > ceiling:
+            problems.append(f"{said}, over the ceiling of {ceiling} in {where}; find the cause in the audit logs' "
+                            "measured=outside lines, or add a raised ceiling with a reason")
+        elif total < ceiling:
+            warnings.append(f"{said}, under the ceiling of {ceiling}; add a lower ceiling to {where}")
+    return warnings, problems
+
+
+def measured_outside_table(counts, configs):
+    """The summary's table of `measured_outside` counts."""
     lines = ["### Measured outside the clear part", "",
              "Findings judged where measured whose frame in the audit's handler lay outside the clear part "
              "(removal rule: DesignDoc.md, section 9).", ""]
@@ -276,8 +297,7 @@ def tour_time(timings, weights, order):
              f"Rule: under {TOUR_STEP_BUDGET // 60} min; outside allowance: {TOUR_OVERHEAD} s.", "",
              "| Job | Tour | States | Outside |", "|---|---|---|---|"]
     warnings, problems = [], []
-    order_of = {config: index for index, config in enumerate(CONFIG_ORDER)}
-    for (config, tag), timing in sorted(timings.items(), key=lambda i: (order_of.get(i[0][0], len(order_of)), i[0][0], i[0][1] or "")):
+    for (config, tag), timing in sorted(timings.items(), key=lambda i: (*config_rank(i[0][0]), i[0][1] or "")):
         job = f"{config} {tag}" if tag else config
         inside = sum(timing["states"].values())
         outside = timing["seconds"] - inside
@@ -343,10 +363,9 @@ def proposed_baseline(shots, committed):
         for entry in json.loads(path.read_text(encoding="utf-8"))["findings"]:
             key = tuple(entry[k] for k in BASELINE_KEY)
             merged.setdefault(key, set()).update(entry["configs"])
-    order = {config: index for index, config in enumerate(CONFIG_ORDER)}
     findings = [
         {**dict(zip(BASELINE_KEY, key)),
-         "configs": sorted(configs, key=lambda c: (order.get(c, len(order)), c)),
+         "configs": sorted(configs, key=config_rank),
          "reason": reasons.get(key, "")}
         for key, configs in sorted(merged.items())
     ]
@@ -403,7 +422,11 @@ def main():
     weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
     timings = read_timings(shots)
     timing, warnings, split_problems = tour_time(timings, weights, tour_state_order())
-    summary, problems = summarize(table, audits, reported, calls, [*shard_problems(shots), *split_problems], timing)
+    outside_warnings, outside_problems = outside_ceilings(measured_outside(audits, reported), list(table),
+                                                          measured_outside_ceilings())
+    warnings += outside_warnings
+    summary, problems = summarize(table, audits, reported, calls,
+                                  [*shard_problems(shots), *split_problems, *outside_problems], timing)
     committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]
     baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
     (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")

@@ -23,6 +23,15 @@ nonisolated enum WSIEGallerySample {
         "Thai Basil Kitchen", "Siam Street Food and Noodle Bar on the Corner", "Lotus Thai",
         "The Original Family Kitchen of Northern and Northeastern Thai Cooking",
     ]
+
+    /// Row `number`'s name on the long places page: the names in turn, each
+    /// round after the first with its round number, so no two rows share a
+    /// name (DesignDoc.md, section 9).
+    static func longListName(_ number: Int) -> String {
+        let name = placeNames[(number - 1) % placeNames.count]
+        let round = (number - 1) / placeNames.count + 1
+        return round == 1 ? name : "\(name) \(round)"
+    }
     static let alternatives = [dish("Pho bo"), dish("Bibimbap"), dish("Doro wat")]
 
     /// The answer card eyebrow: "Thai · Rice plate" (set in capitals by the style).
@@ -45,6 +54,15 @@ nonisolated enum WSIEGallerySample {
     }
 
     static let reason = "Warm and spicy, and quick enough for a Tuesday lunch."
+    /// The dish page's lone reason line, unlike the card's.
+    static let otherReason = "Light and bright, and ready in ten minutes."
+
+    /// The pressed "Or maybe" tile: a dish the three tiles do not show.
+    static let pressedTile: WSIEAlternative = {
+        let example = dish("Banh mi")
+        return WSIEAlternative(id: example.dish, art: example.art, name: example.dish,
+                               detail: example.cuisine.capitalized, isWildcard: false)
+    }()
 
     // Diet strings stand in for engine output built from catalogue data;
     // WSIEDesign states no diet fact of its own.
@@ -57,6 +75,12 @@ nonisolated enum WSIEGallerySample {
     static let questionOptions = [
         WSIEAnswerOption(id: "noodles", title: "Noodles", subtitle: "Slurp", art: dish("Tonkotsu ramen").art),
         WSIEAnswerOption(id: "rice", title: "Rice", subtitle: "Scoop", art: dish("Bibimbap").art),
+    ]
+
+    /// The answer cards shown alone, unlike the either-or pair.
+    static let cardOptions = [
+        WSIEAnswerOption(id: "soup", title: "Soup", subtitle: "Sip", art: dish("Pho bo").art),
+        WSIEAnswerOption(id: "bread", title: "Bread", subtitle: "Tear", art: dish("Banh mi").art),
     ]
 
     static let yesNoOptions = [
@@ -72,8 +96,16 @@ nonisolated enum WSIEGallerySample {
         WSIEAnswerOption(id: "korean", title: "Korean", art: dish("Bibimbap").art),
     ]
 
+    /// The second multi-choice, none picked: other cuisines than the first.
+    static let otherMultiOptions = [
+        WSIEAnswerOption(id: "japanese", title: "Japanese", art: dish("Tonkotsu ramen").art),
+        WSIEAnswerOption(id: "greek", title: "Greek", art: dish("Greek salad").art),
+        WSIEAnswerOption(id: "ethiopian", title: "Ethiopian", art: dish("Doro wat").art),
+        WSIEAnswerOption(id: "peruvian", title: "Peruvian", art: dish("Lomo saltado").art),
+    ]
+
     static let stickers = [
-        WSIESticker(id: "noodles", label: "Noodles", art: dish("Tonkotsu ramen").art),
+        WSIESticker(id: "warm", label: "Warm", art: dish("Gumbo").art),
         WSIESticker(id: "spicy", label: "Spicy"),
     ]
 

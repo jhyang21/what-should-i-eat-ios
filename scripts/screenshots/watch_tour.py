@@ -37,12 +37,21 @@ from lint_design import tour_state_names  # noqa: E402
 SILENCE_LIMIT = 300.0
 
 STEP = re.compile(r"^\s*t =\s+(\S+)s( +)(\S.*)$")
-CASE_ENDED = re.compile(r"^Test Case '.*' (passed|failed)")
+# A skipped case ends too; run 49080437058 printed "Test Case
+# '-[WhatShouldIEatUITests.ScreenshotTour testTour]' skipped (0.262 seconds)."
+CASE_ENDED = re.compile(r"^Test Case '.*' (passed|failed|skipped) \(")
 # Time xcodebuild gets after SIGTERM before SIGKILL, to finish the result
 # bundle the error points to: writing it took 100 s after a failed tour
 # (run 49073425243). Owner: design module; raise it if a stopped run's
 # bundle comes out cut short.
 STOP_GRACE = 150.0
+# Time the reader gets, after xcodebuild has stopped, to hand on what it
+# printed in its grace period (the result bundle's path among it), so the
+# lines reach stdout and the log before the error. The pipe closes when the
+# process ends, so this only matters if a child of xcodebuild still holds
+# it. Owner: design module; raise it if a stopped run's log ends before
+# xcodebuild's last lines.
+DRAIN_WAIT = 10.0
 
 
 class Silence:
@@ -150,8 +159,14 @@ def follow(command, log, name, limit, out, silence, times):
                 lines.put(line)
         lines.put(None)
 
-    threading.Thread(target=read, daemon=True).start()
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
     with open(log, "w", encoding="utf-8") as sink:
+        def copy(line):
+            out.write(line)
+            out.flush()
+            sink.write(line)
+
         while True:
             deadline = silence.deadline()
             wait = None if deadline is None else max(0.0, deadline - time.monotonic())
@@ -159,14 +174,20 @@ def follow(command, log, name, limit, out, silence, times):
                 line = lines.get(timeout=wait)
             except queue.Empty:
                 stop(proc)
+                reader.join(DRAIN_WAIT)
+                while True:
+                    try:
+                        line = lines.get_nowait()
+                    except queue.Empty:
+                        break
+                    if line is not None:
+                        copy(line)
                 for stream in (out, sink):
                     print(message(name, silence), file=stream, flush=True)
                 return 1
             if line is None:
                 return proc.wait()
-            out.write(line)
-            out.flush()
-            sink.write(line)
+            copy(line)
             silence.feed(line, time.monotonic())
             times.feed(line)
 

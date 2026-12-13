@@ -6,6 +6,7 @@ import sys
 import json
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent.parent
@@ -124,6 +125,10 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(calls["small-ax3"]["gallery-index"], [("contrast", 2.5, True), ("contrast", 4.0, True), ("trait", 0.5, True)])
         self.assertEqual(len(table["large-light"]["gallery-chips"]), 2)
 
+    def test_config_rank_keeps_the_fixed_order_then_names(self):
+        configs = ["aaa-other", *reversed(contact_sheet.CONFIG_ORDER)]
+        self.assertEqual(sorted(configs, key=contact_sheet.config_rank), [*contact_sheet.CONFIG_ORDER, "aaa-other"])
+
     def test_clean_run_has_no_problems(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
@@ -182,33 +187,29 @@ class ContactSheet(unittest.TestCase):
         self.assertIn("### Measured outside the clear part", summary)
         self.assertIn("None in any configuration.", summary)
 
-    def shard(self, root, files):
-        """small-ax3 as shards: `files` maps a tag ("1-of-2") to the unused
-        waivers that shard wrote, or None for no waiver file."""
+    def shard(self, root, tags):
+        """small-ax3 as shards, one baseline per tag ("1-of-2")."""
         folder = root / "small-ax3"
         (folder / "baseline.json").unlink()
-        for tag, unused in files.items():
+        for tag in tags:
             (folder / f"baseline.{tag}.json").write_text(json.dumps({"findings": [
                 {"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
                  "label": tag, "configs": ["small-ax3"], "reason": ""}]}), encoding="utf-8")
-            if unused is not None:
-                (folder / f"unused-waivers.{tag}.txt").write_text("".join(f"{w}\n" for w in unused), encoding="utf-8")
 
     def test_complete_shards_have_no_problems_and_merge(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            self.shard(Path(tmp), {"1-of-2": ["a", "b"], "2-of-2": ["b", "c"]})
+            self.shard(Path(tmp), ["1-of-2", "2-of-2"])
             problems = contact_sheet.shard_problems(Path(tmp))
             labels = {e["label"] for e in contact_sheet.proposed_baseline(Path(tmp), [])["findings"]
                       if e["configs"] == ["small-ax3"]}
-        self.assertEqual(problems, ["AuditWaivers.json: the waiver for 'b' matched no textClipped finding in "
-                                    "small-ax3; remove it or drop small-ax3 from it"])
+        self.assertEqual(problems, [])
         self.assertEqual(labels, {"1-of-2", "2-of-2"})
 
     def test_a_lost_shard_is_a_problem(self):
-        cases = [({"1-of-3": [], "3-of-3": []}, "small-ax3: no baseline from shard(s) 2-of-3"),
-                 ({"1-of-2": [], "2-of-3": []}, "small-ax3: shard baselines of different counts [2, 3]"),
-                 ({}, "small-ax3: no baseline file, so the tour or one of its shards did not finish")]
+        cases = [(["1-of-3", "3-of-3"], "small-ax3: no baseline from shard(s) 2-of-3"),
+                 (["1-of-2", "2-of-3"], "small-ax3: shard baselines of different counts [2, 3]"),
+                 ([], "small-ax3: no baseline file, so the tour or one of its shards did not finish")]
         for files, problem in cases:
             with self.subTest(files=files), tempfile.TemporaryDirectory() as tmp:
                 self.make_shots(Path(tmp))
@@ -219,12 +220,35 @@ class ContactSheet(unittest.TestCase):
             (Path(tmp) / "small-ax3" / "baseline.1-of-1.json").write_text('{"findings": []}', encoding="utf-8")
             self.assertEqual(contact_sheet.shard_problems(Path(tmp)), ["small-ax3: both baseline.json and shard baselines"])
 
-    def test_waivers_are_judged_only_when_every_shard_ran_whole(self):
-        # A part run (WSIE_TOUR_ONLY) writes no unused-waivers file.
+    def test_main_fails_a_run_over_its_ceiling(self):
+        line = "gallery-chips-01: [contrast] Contrast failed | x frame=(0, 0, 1, 1) before=[] measured=outside | y"
         with tempfile.TemporaryDirectory() as tmp:
-            self.make_shots(Path(tmp))
-            self.shard(Path(tmp), {"1-of-2": ["a"], "2-of-2": None})
-            self.assertEqual(contact_sheet.shard_problems(Path(tmp)), [])
+            self.make_shots(Path(tmp) / "shots", reported_text=line)
+            err = io.StringIO()
+            with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out")]), \
+                    mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", io.StringIO()), \
+                    mock.patch("sys.stderr", err), \
+                    mock.patch.object(contact_sheet, "measured_outside_ceilings",
+                                      return_value={"large-light": 1, "small-ax3": 2}):
+                status = contact_sheet.main()
+        self.assertEqual(status, 1)
+        self.assertIn("::error::large-light: 2 finding(s) measured outside the clear part, over the ceiling of 1",
+                      err.getvalue())
+
+    def test_measured_outside_counts_meet_their_ceilings(self):
+        counts = {"contrast": {"large-light": 3, "small-ax3": 1}, "other": {"large-light": 1}}
+        configs = ["large-light", "small-ax3", "small-default"]
+        warnings, problems = contact_sheet.outside_ceilings(counts, configs,
+                                                            {"large-light": 4, "small-ax3": 2, "small-default": 0})
+        # All types count; at the ceiling passes, under it warns, 0 of 0 passes.
+        self.assertEqual(problems, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("small-ax3: 1 finding(s)", warnings[0])
+        warnings, problems = contact_sheet.outside_ceilings(counts, configs, {"large-light": 3, "small-ax3": 1})
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("large-light: 4 finding(s) measured outside the clear part, over the ceiling of 3", problems[0])
+        self.assertIn("gives small-default no ceiling", problems[1])
 
     def test_shard_problems_reach_the_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -291,6 +315,14 @@ class ContactSheet(unittest.TestCase):
         _, _, problems = self.times(**{"small_1-of-2": {"states": {"gallery-a": 100.0, "gallery-c": 40.0}}})
         self.assertEqual(problems, ["small-ax3 1-of-2 visited gallery-c, which split_tour in scripts/lint_design.py "
                                     "gives another shard; make it and TourShard.split agree"])
+
+    def test_a_folder_with_whole_and_shard_timings_sorts_and_proposes(self):
+        timings = {("small-ax3", "1-of-2"): {"seconds": 100.0, "states": {"gallery-a": 90.0}},
+                   ("small-ax3", None): {"seconds": 100.0, "states": {"gallery-a": 90.0}}}
+        lines, _, _ = contact_sheet.tour_time(timings, self.WEIGHTS, self.ORDER)
+        self.assertLess(lines.index("| small-ax3 | 1.7 min | 1.5 min | 10 s |"),
+                        lines.index("| small-ax3 1-of-2 | 1.7 min | 1.5 min | 10 s |"))
+        self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 1)["seconds"]["gallery-a"], 90)
 
     def test_timing_reaches_the_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -375,6 +407,26 @@ class WatchTour(unittest.TestCase):
         status, out, _ = self.run_fake(script)
         self.assertEqual(status, 0)
         self.assertNotIn("::error::", out)
+
+    def test_a_skipped_test_case_ends_the_watch(self):
+        # The line XCTest printed for a skip in run 49080437058.
+        script = (self.STEPS + "say(\"Test Case '-[WhatShouldIEatUITests.ScreenshotTour testTour]' skipped "
+                  "(0.262 seconds).\")\ntime.sleep(2.5)\n")
+        status, out, _ = self.run_fake(script)
+        self.assertEqual(status, 0)
+        self.assertNotIn("::error::", out)
+
+    def test_output_from_the_grace_period_reaches_stdout_and_the_log(self):
+        # xcodebuild prints the result bundle's path after SIGTERM. Here the
+        # stop lets the fake run on: it prints that line after the silence
+        # ran out, then ends, as xcodebuild does in its grace period.
+        script = self.STEPS + "time.sleep(3)\nsay('Result bundle written to path: x.xcresult')\n"
+        with mock.patch.object(watch_tour, "stop", lambda proc: proc.wait()):
+            status, out, log = self.run_fake(script)
+        self.assertEqual(status, 1)
+        for text in (out, log):
+            self.assertIn("x.xcresult", text)
+            self.assertLess(text.index("x.xcresult"), text.index("did not answer"))
 
     def test_the_run_writes_its_seconds_however_it_ends(self):
         ended = self.STEPS + "say('    t =   410.50s Open com.example.app')\n"

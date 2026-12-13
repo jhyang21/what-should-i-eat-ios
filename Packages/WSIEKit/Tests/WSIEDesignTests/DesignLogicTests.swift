@@ -184,7 +184,8 @@ import Testing
 
     @Test func identifiersAreUnique() {
         var ids = WSIEGalleryPage.allCases.map(WSIEGalleryID.page)
-        ids += [WSIEGalleryID.index, WSIEGalleryID.end, WSIEGalleryID.fonts]
+        ids += [WSIEGalleryID.index, WSIEGalleryID.end, WSIEGalleryID.fonts, WSIEGalleryID.pressed,
+                WSIEGalleryID.typeSample("body"), WSIEGalleryID.ratingArt(row: 1), WSIEGalleryID.logo(row: 1)]
         #expect(Set(ids).count == ids.count)
     }
 }

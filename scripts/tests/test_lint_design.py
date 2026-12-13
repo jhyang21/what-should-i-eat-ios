@@ -342,7 +342,7 @@ class Repository(unittest.TestCase):
 
 class Main(unittest.TestCase):
     CHECKS = ("check_ui_imports", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
-              "check_long_list", "check_color_pairs")
+              "check_long_list", "check_color_pairs", "check_measured_outside")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -391,13 +391,15 @@ class ScanList(unittest.TestCase):
 
 
 class Waivers(unittest.TestCase):
-    GOOD = {"identifier": "place.row.name", "configs": ["large-dark"], "reason": "r"}
+    GOOD = {"state": "gallery-places", "type": "textClipped", "identifier": "place.row.name",
+            "configs": ["large-dark"], "reason": "r"}
 
     CONFIGS = {"large-light": False, "large-dark": False, "small-default": False, "small-ax3": True}
 
     def check(self, waivers):
         return lint_design.check_waivers(waivers, identifiers={"place.row.name": "placeName"}, configs=self.CONFIGS,
-                                         called={"placeName"})
+                                         called={"placeName"}, states={"gallery-places", "gallery-map"},
+                                         capped_types={"textClipped"})
 
     def test_shipped_waivers_are_well_formed(self):
         self.assertEqual(lint_design.check_waivers(), [])
@@ -417,7 +419,8 @@ class Waivers(unittest.TestCase):
         self.assertTrue(any("no configs" in p for p in problems), problems)
 
     def test_unknown_names_are_caught(self):
-        for key, value in (("identifier", "place.nowhere"), ("configs", ["huge-light"])):
+        for key, value in (("identifier", "place.nowhere"), ("configs", ["huge-light"]), ("state", "gallery-nowhere"),
+                           ("type", "contrast")):
             problems = self.check([dict(self.GOOD, **{key: value})])
             self.assertEqual(len(problems), 1, (key, problems))
 
@@ -430,7 +433,8 @@ class Waivers(unittest.TestCase):
         # The case exists, but no view caps text with it, so the waiver
         # could never apply.
         problems = lint_design.check_waivers([dict(self.GOOD)], identifiers={"place.row.name": "placeName"},
-                                             configs=self.CONFIGS, called={"placeMeta"})
+                                             configs=self.CONFIGS, called={"placeMeta"}, states={"gallery-places"},
+                                             capped_types={"textClipped"})
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("id: .placeName", problems[0])
 
@@ -445,9 +449,16 @@ class Waivers(unittest.TestCase):
         typography = 'public nonisolated enum WSIELineLimitID: String, Sendable {\n    case placeName = "place.row.name"\n}\n'
         self.assertEqual(lint_design.line_limit_ids(typography), {"place.row.name": "placeName"})
 
-    def test_other_audit_types_cannot_be_waived(self):
+    def test_unknown_field_is_caught(self):
         problems = self.check([dict(self.GOOD, audit="contrast")])
-        self.assertTrue(any("only textClipped" in p for p in problems), problems)
+        self.assertTrue(any("unknown field audit" in p for p in problems), problems)
+
+    def test_only_a_capped_type_can_be_waived(self):
+        problems = self.check([dict(self.GOOD, type="contrast")])
+        self.assertTrue(any("only a ratchetedUnlessCapped type" in p for p in problems), problems)
+        # The shipped policy waives only textClipped.
+        problems = lint_design.check_waivers([dict(self.GOOD, type="contrast")])
+        self.assertTrue(any("(textClipped)" in p for p in problems), problems)
 
     def test_accessibility_size_cannot_be_waived(self):
         problems = self.check([dict(self.GOOD, configs=["small-ax3"])])
@@ -456,6 +467,8 @@ class Waivers(unittest.TestCase):
     def test_repeat_is_caught(self):
         problems = self.check([dict(self.GOOD), dict(self.GOOD, configs=["large-light", "large-dark"])])
         self.assertTrue(any("repeats" in p for p in problems), problems)
+        # The same element on another state is another waiver.
+        self.assertEqual(self.check([dict(self.GOOD), dict(self.GOOD, state="gallery-map")]), [])
 
     def test_long_list_goes_to_review(self):
         waivers = [dict(self.GOOD) for _ in range(lint_design.MAX_WAIVERS + 1)]
@@ -558,7 +571,8 @@ class AuditPolicy(unittest.TestCase):
     ENV = "MACOS_RUNNER=xcode-27\nXCODE_VERSION=27.2\n"
     TYPOGRAPHY = 'enum WSIELineLimitID: String {\n    case one = "a.b"\n    case two = "c.d"\n}\n'
 
-    TIMEOUT = 'AuditTimeout(\n    state: "gallery-places",\n    type: "contrast",\n    configs: ["large-light"],\n'
+    TIMEOUT = ('AuditTimeout(\n    state: "gallery-places",\n    type: "contrast",\n    configs: ["large-light"],\n'
+               '    screens: [2],\n')
     TYPES = 'AuditTypePolicy(name: "contrast", rule: .ratcheted(\n'
 
     def check(self, policy=POLICY, env=ENV, typography=TYPOGRAPHY):
@@ -598,9 +612,74 @@ class AuditPolicy(unittest.TestCase):
             self.assertEqual(len(problems), 1, (new, problems))
             self.assertIn(word, problems[0])
 
+    def test_timeout_screens_are_checked(self):
+        for screens in ("[]", "[0]", "[two]", "[2, -1]"):
+            problems = self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace("[2]", screens))
+            self.assertEqual(len(problems), 1, (screens, problems))
+            self.assertIn("numbers from 1", problems[0])
+        self.assertEqual(self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace("[2]", "[1, 3]")), [])
+
+    def test_timeout_in_another_shape_is_caught(self):
+        # Without screens, or with its fields in another order, the regex
+        # would skip the timeout and nothing would check it.
+        for old, new in (("    screens: [2],\n", ""), ('state: "gallery-places",\n    type: "contrast"',
+                                                         'state: "gallery-places",\n    configs: [], type: "contrast"')):
+            problems = self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace(old, new))
+            self.assertTrue(any("in that order" in p for p in problems), (new, problems))
+
     def test_drifted_line_limited_copy_is_caught(self):
         problems = self.check(typography=self.TYPOGRAPHY.replace('"c.d"', '"e.f"'))
         self.assertTrue(any("lineLimited" in p for p in problems), problems)
+
+
+class MeasuredOutside(unittest.TestCase):
+    CONFIGS = {"large-light": False, "small-ax3": True}
+
+    def data(self, light=None, ax3=None):
+        entry = {"ceiling": 10, "run": 1, "reason": "first"}
+        return {"ceilings": {"large-light": light or [dict(entry)], "small-ax3": ax3 or [dict(entry)]}}
+
+    def check(self, data):
+        return lint_design.check_measured_outside(data, configs=self.CONFIGS)
+
+    def test_shipped_ceilings_are_well_formed(self):
+        self.assertEqual(lint_design.check_measured_outside(), [])
+        self.assertEqual(set(lint_design.measured_outside_ceilings()), set(lint_design.tour_configs()))
+
+    def test_good_ceilings_pass_and_the_last_is_in_force(self):
+        light = [{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 7, "run": 2, "reason": ""}]
+        self.assertEqual(self.check(self.data(light)), [])
+        self.assertEqual(lint_design.measured_outside_ceilings(self.data(light)), {"large-light": 7, "small-ax3": 10})
+
+    def test_first_entry_and_a_raise_need_a_reason(self):
+        for light in ([{"ceiling": 10, "run": 1, "reason": " "}],
+                      [{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 11, "run": 2, "reason": ""}],
+                      [{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 5, "run": 2, "reason": ""},
+                       {"ceiling": 6, "run": 3, "reason": ""}]):
+            problems = self.check(self.data(light))
+            self.assertEqual(len(problems), 1, (light, problems))
+            self.assertIn("without a reason", problems[0])
+        raised = [{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 11, "run": 2, "reason": "a new screen"}]
+        self.assertEqual(self.check(self.data(raised)), [])
+
+    def test_configs_must_match_the_matrix(self):
+        data = self.data()
+        del data["ceilings"]["small-ax3"]
+        self.assertEqual(self.check(data), ["measured-outside.json: no ceilings for small-ax3"])
+        data = self.data()
+        data["ceilings"]["huge-light"] = [{"ceiling": 1, "run": 1, "reason": "r"}]
+        self.assertTrue(any("huge-light" in p for p in self.check(data)))
+
+    def test_malformed_entries_are_caught(self):
+        for light in ([{"ceiling": "10", "run": 1, "reason": "r"}], [{"ceiling": True, "run": 1, "reason": "r"}],
+                      [{"ceiling": -1, "run": 1, "reason": "r"}], [{"ceiling": 10, "reason": "r"}],
+                      [{"ceiling": 10, "run": 1, "reason": "r", "note": ""}], [{"ceiling": 10, "run": 1, "reason": 3}],
+                      ["10"]):
+            self.assertEqual(len(self.check(self.data(light))), 1, light)
+        data = self.data()
+        data["ceilings"]["large-light"] = []
+        self.assertEqual(len(self.check(data)), 1)
+        self.assertEqual(self.check({}), ["measured-outside.json: no ceilings object"])
 
 
 class ColorPairs(unittest.TestCase):

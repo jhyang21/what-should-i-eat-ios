@@ -64,8 +64,9 @@ public struct AuditTypePolicy: Sendable {
 }
 
 /// An audit call that may end without running ("Audit failed to complete in
-/// time") on one state. The tour reports such a call instead of failing.
-/// Every other call that does not run fails the tour.
+/// time") on the named screens of one state. The tour reports such a call
+/// instead of failing; every other call that does not run fails the tour,
+/// and so does a named screen where the call ran (`AuditLedger.finish`).
 public struct AuditTimeout: Sendable {
     /// A `TourState` name.
     public let state: String
@@ -73,6 +74,9 @@ public struct AuditTimeout: Sendable {
     public let type: String
     /// Tour configurations where the call may end without running.
     public let configs: Set<String>
+    /// Screens of the state, numbered from 1 as the PNGs are, where the call
+    /// ends without running. Only those skip the stale baseline check.
+    public let screens: Set<Int>
     public let reason: String
     public let owner: String
     public let removeWhen: String
@@ -142,6 +146,7 @@ public enum AuditPolicy {
             state: "gallery-places",
             type: "contrast",
             configs: ["large-light", "large-dark", "small-default"],
+            screens: [2],
             reason: """
                 On the second screen the contrast call ended with "Audit failed to complete in time" \
                 (Code=-56) in these three configurations of runs 48758382196 and 48764898174; every \
@@ -150,8 +155,8 @@ public enum AuditPolicy {
                 """,
             owner: "design module",
             removeWhen: """
-                the call runs on every screen of the state in two full tour runs in a row (the summary's \
-                "did not run" table shows 0)
+                the call runs on a named screen: the tour then fails, and the screen comes out of the \
+                entry, or the entry goes when it names none
                 """,
             probedOnXcode: "27.2"
         ),
@@ -159,6 +164,7 @@ public enum AuditPolicy {
             state: "gallery-longPlaces",
             type: "contrast",
             configs: ["large-light", "large-dark"],
+            screens: [2],
             reason: """
                 In screenshots run 49000989956 the contrast call ended with "Audit failed to complete in \
                 time" after 15 s on gallery-longPlaces-02 in both large configurations, while every other \
@@ -167,8 +173,8 @@ public enum AuditPolicy {
                 """,
             owner: "design module",
             removeWhen: """
-                the call runs on every screen of the state in two full tour runs in a row (the summary's \
-                "did not run" table shows 0)
+                the call runs on a named screen: the tour then fails, and the screen comes out of the \
+                entry, or the entry goes when it names none
                 """,
             probedOnXcode: "27.2"
         ),

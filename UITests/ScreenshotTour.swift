@@ -7,17 +7,15 @@ import XCTest
 /// and the accessibility audit, one call per type in `AuditPolicy.types`
 /// (TourAudit package target). `AuditLedger` judges each finding: it fails
 /// the tour unless its type is ratcheted and `AuditBaseline.json` lists it,
-/// or it is capped text that `AuditWaivers.json` waives. A baseline entry
-/// the state no longer shows fails it too, as does, in a full run, a waiver
-/// that matched nothing. Findings that do not fail go to
-/// `<state>.reported.txt`, each audit call's time to `<state>.calls.tsv`,
-/// and every ratcheted finding seen to `baseline.json`, this configuration's
-/// part of a proposed baseline (DesignDoc.md, section 9). A shard (one job of
-/// a configuration split across several, `TourShard`) visits its share of
-/// the states and tags the files it writes for the whole configuration:
-/// `baseline.1-of-2.json`, `clear-top.1-of-2.txt`, and in a full run
-/// `unused-waivers.1-of-2.txt`, the waivers it did not use, which the
-/// contact sheet checks across the shards.
+/// or it is capped text that `AuditWaivers.json` waives for the state. A
+/// baseline entry, a waiver or a timeout screen the state no longer shows
+/// fails it too. Findings that do not fail go to `<state>.reported.txt`,
+/// each audit call's time to `<state>.calls.tsv`, and every ratcheted finding
+/// seen to `baseline.json`, this configuration's part of a proposed baseline
+/// (DesignDoc.md, section 9). A shard (one job of a configuration split
+/// across several, `TourShard`) visits its share of the states and tags the
+/// files it writes for the whole configuration: `baseline.1-of-2.json` and
+/// `clear-top.1-of-2.txt`.
 ///
 /// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
 /// `TEST_RUNNER_WSIE_TOUR_OUT` through), so the plain CI test run skips it.
@@ -140,18 +138,6 @@ final class ScreenshotTour: XCTestCase {
             XCTFail("\(TourID.galleryIndex) never appeared at the end of the run, so the clear top cannot be checked")
         }
         save(try AuditFiles.encode(ledger.observed), to: tagged("baseline", "json"))
-        // A part run may skip the page a waiver is for, so only a full run
-        // can call a waiver unused, and a shard leaves the call to the
-        // contact sheet, which sees every shard.
-        if only == nil {
-            if shard != nil {
-                save(ledger.unusedWaivers.map { $0.identifier + "\n" }.joined(), to: tagged("unused-waivers", "txt"))
-            } else {
-                for waiver in ledger.unusedWaivers {
-                    XCTFail("AuditWaivers.json: the waiver for '\(waiver.identifier)' matched no textClipped finding in \(config); remove it or drop \(config) from it")
-                }
-            }
-        }
     }
 
     /// The top of the screen's clear part: where the gallery index's heading
@@ -163,7 +149,8 @@ final class ScreenshotTour: XCTestCase {
     /// 48903119552), so the tour measures it at the start of a run and again
     /// at the end. The measure assumes the heading is the first element below
     /// the status bar, so an element that starts above it without holding it
-    /// fails the tour (`ClearTop`, DesignDoc.md section 9).
+    /// fails the tour (`ClearTop`, DesignDoc.md section 9); `audit` asks the
+    /// same of every state's first screen.
     @MainActor
     private func clearTop(extraArguments: [String]) -> CGFloat? {
         let app = XCUIApplication()
@@ -176,17 +163,29 @@ final class ScreenshotTour: XCTestCase {
         let top = frame.minY
         let windowTop = app.windows.firstMatch.frame.minY
         do {
-            for element in Self.elements(in: try app.snapshot())
-            where element.identifier != TourID.galleryIndex
-                && ClearTop.sitsAbove(element.frame, heading: frame, windowTop: windowTop,
-                                      isOther: element.elementType == .other,
-                                      label: element.label, identifier: element.identifier) {
-                XCTFail("\(element.elementType) '\(element.label)' (id '\(element.identifier)', \(element.frame.size.width) wide) at y \(element.frame.minY) sits above \(TourID.galleryIndex) (y \(top)), so the heading no longer marks where the status bar ends; a screen with a bar above its first heading needs its own probe (DesignDoc.md, section 9)")
+            for problem in Self.coverTop(Self.elements(in: try app.snapshot()), top: top, heading: frame,
+                                         headingID: TourID.galleryIndex, windowTop: windowTop) {
+                XCTFail("launch: \(problem)")
             }
         } catch {
             XCTFail("could not read the accessibility tree to check what sits above \(TourID.galleryIndex): \(error)")
         }
         return top
+    }
+
+    /// One line for each element that starts above `top` without holding
+    /// `heading` (`ClearTop.sitsAbove`): something other than the status bar
+    /// covers the top of the page, so the clear top is wrong there.
+    @MainActor
+    private static func coverTop(_ all: [any XCUIElementSnapshot], top: CGFloat, heading: CGRect, headingID: String,
+                                 windowTop: CGFloat) -> [String] {
+        all.filter {
+            $0.identifier != headingID
+                && ClearTop.sitsAbove($0.frame, top: top, heading: heading, windowTop: windowTop,
+                                      isOther: $0.elementType == .other, label: $0.label, identifier: $0.identifier)
+        }.map {
+            "\($0.elementType) '\($0.label)' (id '\($0.identifier)', \($0.frame.size.width) wide) at y \($0.frame.minY) starts above the clear top (y \(top)) without holding \(headingID), so something other than the status bar covers the top of the page; a screen with a bar above its first heading needs its own probe (DesignDoc.md, section 9)"
+        }
     }
 
     /// Every element in a snapshot tree, parents first.
@@ -230,7 +229,7 @@ final class ScreenshotTour: XCTestCase {
             add(attachment)
 
             let shownY = end.exists ? end.frame.minY : nil
-            audit(app, state: state.name, screen: stem, ledger: ledger, clearTop: clearTop,
+            audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
                   failed: &failed, reported: &reported, calls: &calls)
             // No end line: one screen is enough to show the page; the
             // failure is reported below.
@@ -330,13 +329,17 @@ final class ScreenshotTour: XCTestCase {
     /// element whole (`AuditFinding.measuredWhole`). Each finding's line
     /// gives both frames, the handler's and the one read before the audit,
     /// so a run shows whether the handler's frame is where the audit
-    /// measured (DesignDoc.md, section 9).
+    /// measured (DesignDoc.md, section 9). On a state's first screen it also
+    /// checks that nothing but the status bar sits above the clear top
+    /// (`coverTop`), from the same tree read.
     /// A finding the ledger fails goes to `failed` and fails the test (the
     /// handler returns false); the others go to `reported`. Each call's time
     /// and whether it ran go to `calls`, one tab-separated line each.
     @MainActor
-    private func audit(_ app: XCUIApplication, state: String, screen: String, ledger: AuditLedger, clearTop: CGFloat,
+    private func audit(_ app: XCUIApplication, state tourState: TourState, screen number: Int, stem screen: String,
+                       ledger: AuditLedger, clearTop: CGFloat,
                        failed: inout [String], reported: inout [String], calls: inout [String]) {
+        let state = tourState.name
         let window = app.windows.firstMatch.frame
         let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
         var screenParts = AuditScreen(clear: clear, bar: nil, barElements: [])
@@ -347,15 +350,22 @@ final class ScreenshotTour: XCTestCase {
             let bar = all.first { $0.identifier == TourID.pinnedActionBar }
             let barElements = bar.map { Self.elements(in: $0).map { Self.key($0) } } ?? []
             screenParts = AuditScreen(clear: clear, bar: bar?.frame, barElements: Set(barElements))
-            var shown: Set<AuditElementKey> = []
             for element in all {
-                let key = Self.key(element)
-                before[key, default: []].append(element.frame)
-                if screenParts.showsWhole(element.frame, key: key) { shown.insert(key) }
+                before[Self.key(element), default: []].append(element.frame)
             }
-            ledger.showScreen(whole: shown)
+            ledger.showScreen(number, elements: before, screen: screenParts)
+            if number == 1 {
+                let id = tourState.readyIdentifier
+                let problems = all.first { $0.identifier == id }.map {
+                    Self.coverTop(all, top: clearTop, heading: $0.frame, headingID: id, windowTop: window.minY)
+                } ?? ["\(id) is not in the tree, so the clear top cannot be checked here"]
+                for problem in problems {
+                    failed.append("\(screen): \(problem)")
+                    XCTFail("\(screen): \(problem)")
+                }
+            }
         } catch {
-            ledger.showScreen(whole: [])
+            ledger.showScreen(number, elements: [:], screen: screenParts)
             let line = "\(screen): could not read the accessibility tree, so every finding here is owed: \(error)"
             failed.append(line)
             XCTFail(line)

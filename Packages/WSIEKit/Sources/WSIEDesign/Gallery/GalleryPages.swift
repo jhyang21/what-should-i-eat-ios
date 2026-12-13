@@ -3,7 +3,19 @@ import SwiftUI
 import UIKit
 
 // One view per WSIEGalleryPage. Each shows every state DesignDoc.md lists
-// for its components. Taps do nothing unless a state needs them.
+// for its components. Taps do nothing unless a state needs them. No two
+// elements on a page share a type, identifier and label where the audit
+// could flag one: a copy gets its own sample or identifier
+// (DesignDoc.md, section 9).
+
+extension View {
+    /// Shows a component held down, beside its resting copy.
+    func wsieGalleryPressed() -> some View {
+        environment(\.wsieForcePressed, true)
+            .accessibilityHint("Shown pressed")
+            .accessibilityIdentifier(WSIEGalleryID.pressed)
+    }
+}
 
 // MARK: - Type
 
@@ -41,6 +53,7 @@ struct WSIEGalleryTypePage: View {
                 WSIEGallerySection(title: sample.name) {
                     Text(WSIEGallerySample.pangram)
                         .wsieText(sample.style)
+                        .accessibilityIdentifier(WSIEGalleryID.typeSample(sample.name))
                 }
             }
         }
@@ -122,16 +135,14 @@ struct WSIEGalleryButtonsPage: View {
             WSIEGallerySection(title: "Primary") {
                 WSIEPrimaryButton("I'm having this") {}
                 WSIEPrimaryButton("I'm having this") {}
-                    .environment(\.wsieForcePressed, true)
-                    .accessibilityHint("Shown pressed")
+                    .wsieGalleryPressed()
                 WSIEPrimaryButton("Finding places", isLoading: true) {}
                 WSIEPrimaryButton("Type a place", systemImage: WSIEIcon.forward, size: .compact) {}
             }
             WSIEGallerySection(title: "Secondary") {
                 WSIESecondaryButton("Help me choose") {}
                 WSIESecondaryButton("Help me choose") {}
-                    .environment(\.wsieForcePressed, true)
-                    .accessibilityHint("Shown pressed")
+                    .wsieGalleryPressed()
                 WSIESecondaryButton("Try again", systemImage: WSIEIcon.forward, size: .compact) {}
             }
             WSIEGallerySection(title: "Icon only") {
@@ -163,8 +174,7 @@ struct WSIEGalleryChipsPage: View {
                 WSIEFlowLayout() {
                     WSIEChip(WSIEChipItem(id: "rest", title: "Lighter")) {}
                     WSIEChip(WSIEChipItem(id: "pressed", title: "Cheaper")) {}
-                        .environment(\.wsieForcePressed, true)
-                        .accessibilityHint("Shown pressed")
+                        .wsieGalleryPressed()
                     WSIEChip(WSIEChipItem(id: "off", title: "Closer", isSelected: false)) {}
                     WSIEChip(WSIEChipItem(id: "on", title: "Open now", isSelected: true)) {}
                 }
@@ -199,7 +209,7 @@ struct WSIEGalleryQuestionsPage: View {
 
     var body: some View {
         WSIEGalleryPageFrame(page: .questions) {
-            WSIEGallerySection(title: "So far") {
+            WSIEGallerySection(title: "Answers so far") {
                 WSIESoFarRow(title: "So far", stickers: WSIEGallerySample.stickers, undoTitle: "Undo", onUndo: {})
                 WSIESoFarRow(title: "So far", stickers: [], undoTitle: "Undo", onUndo: nil)
             }
@@ -215,10 +225,9 @@ struct WSIEGalleryQuestionsPage: View {
                 )
             }
             WSIEGallerySection(title: "Answer card pressed and picked") {
-                WSIEAnswerCard(WSIEGallerySample.questionOptions[0]) {}
-                    .environment(\.wsieForcePressed, true)
-                    .accessibilityHint("Shown pressed")
-                WSIEAnswerCard(WSIEGallerySample.questionOptions[1], isSelected: true) {}
+                WSIEAnswerCard(WSIEGallerySample.cardOptions[0]) {}
+                    .wsieGalleryPressed()
+                WSIEAnswerCard(WSIEGallerySample.cardOptions[1], isSelected: true) {}
             }
             WSIEGallerySection(title: "Yes, no, not sure") {
                 Text("Spicy today?")
@@ -229,7 +238,7 @@ struct WSIEGalleryQuestionsPage: View {
                 WSIEMultiChoiceQuestion(options: WSIEGallerySample.multiOptions, selection: $cuisines, doneTitle: "Done") {}
             }
             WSIEGallerySection(title: "Multi-choice, none picked") {
-                WSIEMultiChoiceQuestion(options: WSIEGallerySample.multiOptions, selection: $empty, doneTitle: "Done") {}
+                WSIEMultiChoiceQuestion(options: WSIEGallerySample.otherMultiOptions, selection: $empty, doneTitle: "Done") {}
             }
         }
     }
@@ -246,15 +255,14 @@ struct WSIEGalleryDishPage: View {
                     WSIEGalleryDishCard(isRevealed: true)
                 }
                 WSIEGallerySection(title: "Reason line") {
-                    WSIEReasonLine(WSIEGallerySample.reason)
+                    WSIEReasonLine(WSIEGallerySample.otherReason)
                 }
                 WSIEGallerySection(title: "Or maybe") {
                     WSIEAlternativeTiles(WSIEGallerySample.alternativeTiles, actionLabel: "Swap") { _ in }
                 }
                 WSIEGallerySection(title: "Alternative pressed") {
-                    WSIEAlternativeTile(WSIEGallerySample.alternativeTiles[0], actionLabel: "Swap") {}
-                        .environment(\.wsieForcePressed, true)
-                        .accessibilityHint("Shown pressed")
+                    WSIEAlternativeTile(WSIEGallerySample.pressedTile, actionLabel: "Swap") {}
+                        .wsieGalleryPressed()
                 }
                 WSIEGalleryEnd()
             }
@@ -400,33 +408,34 @@ struct WSIEGalleryPlaceRows: View {
                 number: 1, name: "Thai Basil Kitchen", meta: "0.3\u{00A0}mi · 6\u{00A0}min walk · $$",
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
                 isNearest: true, directionsLabel: "Directions to Thai Basil Kitchen", onDirections: {}
-            ) { WSIEGalleryRating(reviewCount: "128 reviews") }
+            ) { WSIEGalleryRating(number: 1, reviewCount: "128 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8\u{00A0}mi · 4\u{00A0}min drive · $",
                 metaAccessibilityLabel: "0.8 miles, 4 minute drive, inexpensive",
                 isNearest: false, directionsLabel: "Directions to Siam Street Food and Noodle Bar on the Corner", onDirections: {},
                 save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
-            ) { WSIEGalleryRating(reviewCount: "42 reviews") }
+            ) { WSIEGalleryRating(number: 2, reviewCount: "42 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 3, name: "Lotus Thai", meta: "1.1\u{00A0}mi · 5\u{00A0}min drive · $$$",
                 closedLabel: "Closed now",
                 isNearest: false, directionsLabel: "Directions to Lotus Thai", onDirections: {}
-            ) { WSIEGalleryRating(reviewCount: "9 reviews") }
+            ) { WSIEGalleryRating(number: 3, reviewCount: "9 reviews") }
         }
     }
 }
 
-/// A sample row's rating line, with stand-in provider art.
+/// A sample row's rating line, with stand-in provider art named by row.
 struct WSIEGalleryRating: View {
+    let number: Int
     let reviewCount: String
 
     var body: some View {
         WSIEProviderAttribution(reviewCount: reviewCount, link: nil, linkTitle: nil) {
-            WSIEGalleryProviderArt(label: "Rating art")
+            WSIEGalleryProviderArt(label: "Rating art", identifier: WSIEGalleryID.ratingArt(row: number))
         } logo: {
-            WSIEGalleryProviderArt(label: "Logo")
+            WSIEGalleryProviderArt(label: "Logo", identifier: WSIEGalleryID.logo(row: number))
         }
     }
 }
@@ -442,12 +451,12 @@ struct WSIEGalleryLongPlacesPage: View {
                         if number > 1 {
                             Divider().overlay(WSIEColor.hairline)
                         }
-                        let name = WSIEGallerySample.placeNames[(number - 1) % WSIEGallerySample.placeNames.count]
+                        let name = WSIEGallerySample.longListName(number)
                         WSIEPlaceRow(
-                            number: number, name: name, meta: "1.2\u{00A0}mi · 6\u{00A0}min walk · $$",
-                            metaAccessibilityLabel: "1.2 miles, 6 minute walk, moderately priced",
+                            number: number, name: name, meta: "\(number)\u{00A0}min walk · $$",
+                            metaAccessibilityLabel: "\(number) minute walk, moderately priced",
                             isNearest: number == 1, directionsLabel: "Directions to \(name)", onDirections: {}
-                        ) { WSIEGalleryRating(reviewCount: "\(number) reviews") }
+                        ) { WSIEGalleryRating(number: number, reviewCount: "\(number) reviews") }
                     }
                 }
             }
@@ -459,12 +468,14 @@ struct WSIEGalleryLongPlacesPage: View {
 /// the provider's images; WSIEDesign never draws them.
 struct WSIEGalleryProviderArt: View {
     let label: String
+    let identifier: String
 
     var body: some View {
         Text(label)
             .wsieText(WSIEType.footnote)
             .padding(.horizontal, WSIESpace.s2)
             .background(WSIEColor.surfaceSunken, in: Capsule())
+            .accessibilityIdentifier(identifier)
     }
 }
 

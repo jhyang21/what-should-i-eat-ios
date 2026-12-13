@@ -60,6 +60,16 @@ public nonisolated enum WSIEGalleryID {
     public static let end = "tour.end"
     /// The font check on the type page.
     public static let fonts = "gallery.fonts"
+    /// A component shown held down, beside its resting copy. The tour's
+    /// audit tells elements apart by type, identifier and label, so a copy
+    /// with the same label needs an identifier of its own (DesignDoc.md,
+    /// section 9).
+    public static let pressed = "gallery.pressed"
+    /// The type page's sample line in one text style.
+    public static func typeSample(_ style: String) -> String { "gallery.type.\(style)" }
+    /// A sample place row's stand-in rating art and logo, by row number.
+    public static func ratingArt(row: Int) -> String { "gallery.rating.\(row)" }
+    public static func logo(row: Int) -> String { "gallery.logo.\(row)" }
 }
 
 /// Which gallery the launch arguments ask for.
