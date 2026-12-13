@@ -30,11 +30,11 @@ anything else, and any error or doubt, runs it.
    tree holds. So are git's own files (.gitattributes, .gitmodules and the
    like, in any folder: git checkout reads them, and they decide how inputs
    land on disk) and paths with control or non-ASCII characters (the macOS
-   checkout may fold or normalize them onto an input's path). A pull request that edits ci.yml can make its own run say
-   anything, but its record then vouches only for trees that carry the same
-   edit; main reaches such a tree only by merging the edit, and then runs
-   that workflow anyway. A change to those files is a new key, so it runs
-   macOS at least once.
+   checkout may fold or normalize them onto an input's path). A pull request
+   that edits ci.yml can make its own run say anything, but its record then
+   vouches only for trees that carry the same edit; main reaches such a tree
+   only by merging the edit, and then runs that workflow anyway. A change to
+   those files is a new key, so it runs macOS at least once.
 
 2. The draft fast path (pull requests only). A DRAFT pull request whose
    changed files all match .github/engine-paths.txt skips `macos`, since the
@@ -180,17 +180,13 @@ def literal_prefix(pattern: Pattern) -> str | None:
     return head.rsplit("/", 1)[0] if "/" in head else ""
 
 
-def has_control(path: str) -> bool:
-    return any(ord(c) < 32 or ord(c) == 127 for c in path)
-
-
 def odd_path(path: str) -> bool:
     """A git file (a component starting `.git`: git checkout reads
     .gitattributes in every folder, and it decides how the files below land
     on disk), or a path with control or non-ASCII characters (the macOS
     checkout may fold or normalize it onto another path). Such a path is
     always an input and never takes the fast path."""
-    return (has_control(path) or not path.isascii()
+    return (not path.isascii() or any(ord(c) < 32 or ord(c) == 127 for c in path)
             or any(part.startswith(".git") for part in path.split("/")))
 
 
