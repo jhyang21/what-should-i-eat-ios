@@ -5,7 +5,8 @@
       {"ceiling": 10, "run": 49080437047, "reason": "The count in screenshots runs 49052112064, 49068666906, 49080437047 and 49085178733 alike: text the audit measured under the status-bar backdrop, at the window's bottom edge or under the pinned bar."}
     ],
     "large-dark": [
-      {"ceiling": 18, "run": 49080437047, "reason": "The count in screenshots runs 49052112064, 49068666906, 49080437047 and 49085178733 alike: text the audit measured under the status-bar backdrop, at the window's bottom edge or under the pinned bar."}
+      {"ceiling": 18, "run": 49080437047, "reason": "The count in screenshots runs 49052112064, 49068666906, 49080437047 and 49085178733 alike: text the audit measured under the status-bar backdrop, at the window's bottom edge or under the pinned bar."},
+      {"ceiling": 20, "run": 49092293282, "reason": "Two more than run 49080437047, both from new gallery samples, not layout: on gallery-questions-03 the second multi-choice group's Greek and Japanese tiles are cut by the window's bottom edge where only Thai was, and on gallery-longPlaces-05 the numbered long-list names wrap differently, so one more rating logo sits under the status-bar backdrop."}
     ],
     "small-default": [
       {"ceiling": 13, "run": 49080437047, "reason": "The count in screenshots runs 49052112064, 49068666906, 49080437047 and 49085178733 alike: text the audit measured under the status-bar backdrop, at the window's bottom edge or under the pinned bar."}

@@ -522,19 +522,24 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     fault on the other (blind review of PR 3, third round, H1: 156 of 293
     findings in run 49080437047 sat on such a key). Frames nested one in
     another, or equal, count as one element (`AuditScreen.separate`), so a
-    combined cell and the text inside it are not copies. The fix is an
+    combined cell and the text inside it are not copies. Every frame test
+    (nesting, showing whole, the clear-top container rule, the tour's rest
+    test) allows `AuditScreen.frameNoise`, since one snapshot gives frames
+    at two precisions (`frameNoiseHoldsOnEveryFramePath`). The fix is an
     identifier or a label of its own: the gallery shows a pressed copy
     with `gallery.pressed`, names each sample row's stand-in art by its
-    number, and gives each copy of a component its own sample. Keys no
+    number, and gives each copy of a component its own sample, with text
+    none of its twins shows (`sampleCopiesShowTheirOwnText`). Keys no
     finding lands on may repeat, such as a glyph's parts or a symbol in
     every row; making those unique would mean an identifier on every drawn
     part, and the first finding on one fails the tour and names the key.
     A new finding fails the tour. A baseline entry that no finding matched
     in a configuration it lists fails as stale, so the file only shrinks
-    unless someone adds to it in a reviewed commit. Before each screen's audit the tour reads the element tree and
-    tells the ledger which elements the screen shows whole (the frames read
-    inside the audit's handler come after the audit scrolls, so they are
-    not what the screenshot shows). Whole means inside the clear part of
+    unless someone adds to it in a reviewed commit. Before each screen's
+    audit the tour reads the element tree and tells the ledger which
+    elements the screen shows whole (the frames read inside the audit's
+    handler come after the audit scrolls, so they are not what the
+    screenshot shows). Whole means inside the clear part of
     the screen: below the status bar and the blur iOS draws under it,
     inside the window, and above a pinned action bar (`AuditFinding.
     clearPart`), or for the bar's own elements inside the bar. A finding on
@@ -655,13 +660,19 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     stale check only for the elements that screen showed, so the rest of
     the state is still checked. A timeout that names a screen where the
     call ran, or a screen the state does not have, fails the tour, as an
-    unused waiver does, so the entry shrinks when the cause goes. Each state's `<state>.calls.tsv` records every call's
-    time and result, and the run summary shows the slowest call and the
-    calls that did not run per type. The `longPlaces` gallery page is a
-    stress page for the place row, not a screen: it shows as many rows as
-    the service can return (`PlaceFilters.maximumLimit`; the lint checks
-    the two match), while Nearby shows up to three (sections 2 and 3). The
-    tour times the audit on it and sees two-digit numbers there.
+    unused waiver does, so the entry shrinks when the cause goes. This
+    holds while the timeouts come every run: runs 49052112064,
+    49068666906, 49080437047 and 49085178733 each showed every listed
+    timeout in every listed configuration. If a run fails only because a
+    listed timeout did not happen, unused timeouts become a warning.
+    Owner: design module. Each
+    state's `<state>.calls.tsv` records every call's time and result, and
+    the run summary shows the slowest call and the calls that did not run
+    per type. The `longPlaces` gallery page is a stress page for the place
+    row, not a screen: it shows as many rows as the service can return
+    (`PlaceFilters.maximumLimit`; the lint checks the two match), while
+    Nearby shows up to three (sections 2 and 3). The tour times the audit
+    on it and sees two-digit numbers there.
   - **A simulator that stops answering** stops the tour well before the
     step limit. XCTest prints a step line for every step;
     `scripts/screenshots/watch_tour.py` runs the tour's xcodebuild and,
@@ -822,8 +833,15 @@ These rules are enforced by checks, not by review.
   scrolls each page until a drag leaves the `tour.end` line in place,
   measuring each step from where the screen was shown (the audit can
   scroll the page and leave it moved), then checks that line is on screen
-  and clear of the pinned action bar (`pinned.action.bar`). The `coveredEnd` gallery page lays the bar over
-  its end line on purpose, and the tour fails unless the check reports it.
+  and clear of the pinned action bar (`pinned.action.bar`). After the
+  audit and after each drag it waits until two reads of the end line in a
+  row agree to `AuditScreen.frameNoise` (`restInterval` apart), so no
+  screen after a drag is shot while the page still moves (gallery-chips
+  at AX3 was shot 6 pt short of where it came to rest, run 49092293282); a
+  page still moving after `maxRestReads` reads fails the tour, and the
+  scroll log gives each step's wait. The `coveredEnd`
+  gallery page lays the bar over its end line on purpose, and the tour
+  fails unless the check reports it.
   The lint fails if a gallery page has no tour line. New screen states add
   one line there.
 - **Workflow.** `.github/workflows/screenshots.yml` runs the tour on the
@@ -844,9 +862,9 @@ These rules are enforced by checks, not by review.
     lets one slow state drag others over the line: with mod 3,
     gallery-longPlaces (1151 s) and its share of the others come to
     1400 s, against 1195 s for the heaviest of two weighted shards (the
-    weights of run 49080437047). A state with no weight fails the tour rather than
-    getting a guess. `split_tour` in the lint predicts the same split, and
-    both test against `Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json`.
+    weights of run 49080437047). A state with no weight fails the tour
+    rather than getting a guess. `split_tour` in the lint predicts the
+    same split, and both test against `Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json`.
   - *The lint (every pull request).* Every registry state has a whole
     number of seconds, only the weighed configuration runs as shards, its
     rows are shards 1 to n of one n, and the heaviest predicted shard plus
@@ -859,14 +877,14 @@ These rules are enforced by checks, not by review.
     writes `TourWeights.proposed.json` (the committed file with this
     run's seconds) to the `contact-sheets` artifact, and warns, never
     fails, since runner speed varies run to run (small-default's states
-    took 759 s in run 49068666906 and 874 s in run 49080437047). It warns when a job passes the rule, when
-    a job spends more than `TOUR_OVERHEAD` outside its states, and when a
-    state's seconds and its weight differ more than
-    `STALE_WEIGHT_FACTOR` either way. To refresh the weights, copy the
-    proposed file over the committed one; the lint then says whether a
-    shard is needed. It fails when a shard visited a state the lint's
-    split gives another shard, since the lint would then check a split
-    the tour does not take.
+    took 759 s in run 49068666906 and 874 s in run 49080437047). It warns
+    when a job passes the rule, when a job spends more than
+    `TOUR_OVERHEAD` outside its states, and when a state's seconds and its
+    weight differ more than `STALE_WEIGHT_FACTOR` either way. To refresh
+    the weights, copy the proposed file over the committed one; the lint
+    then says whether a shard is needed. It fails when a shard visited a
+    state the lint's split gives another shard, since the lint would then
+    check a split the tour does not take.
   - *`TOUR_OVERHEAD` = 420 s.* The time a step spends outside its
     states: starting xcodebuild and the app, the second clear-top read
     and writing the result bundle. The five jobs of run 49080437047

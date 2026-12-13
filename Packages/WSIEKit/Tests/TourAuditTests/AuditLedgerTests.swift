@@ -45,7 +45,7 @@ private func show(_ audit: AuditLedger, _ number: Int = 1, whole: [AuditElementK
     var elements: [AuditElementKey: [CGRect]] = [:]
     for key in whole { elements[key, default: []].append(rect(24, 100, 342, 40)) }
     for key in cut { elements[key, default: []].append(rect(24, 10, 342, 40)) }
-    audit.showScreen(number, elements: elements, screen: parts)
+    audit.showScreen(number, elements: elements, parts: parts)
 }
 
 /// Judges `finding` on a screen that shows its element whole.
@@ -514,7 +514,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     // review of PR 3, third round, H1).
     let thai = key("Thai")
     let audit = ledger(baseline: [entry("thai")])
-    audit.showScreen(1, elements: [thai: [rect(24, 100, 160, 40), rect(200, 100, 160, 40)]], screen: parts)
+    audit.showScreen(1, elements: [thai: [rect(24, 100, 160, 40), rect(200, 100, 160, 40)]], parts: parts)
     let verdict = audit.judge(finding("contrast", "Thai"), state: "gallery-places")
     #expect(failed(verdict))
     if case .fails(let why) = verdict { #expect(why.contains("2 elements")) }
@@ -523,13 +523,13 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     // A waiver cannot cover a shared key either.
     let name = key("Lotus Thai", identifier: "place.row.name")
     let waived = ledger(waivers: [waiver])
-    waived.showScreen(1, elements: [name: [rect(24, 100, 342, 40), rect(24, 300, 342, 40)]], screen: parts)
+    waived.showScreen(1, elements: [name: [rect(24, 100, 342, 40), rect(24, 300, 342, 40)]], parts: parts)
     #expect(failed(waived.judge(finding("textClipped", "Lotus Thai", identifier: "place.row.name"), state: "gallery-places")))
     // Another key on the same screen, carried once, goes through the
     // baseline as usual.
     let mexican = ledger(baseline: [entry("mexican")])
     mexican.showScreen(1, elements: [thai: [rect(24, 100, 160, 40), rect(200, 100, 160, 40)],
-                                     key("Mexican"): [rect(24, 200, 160, 40)]], screen: parts)
+                                     key("Mexican"): [rect(24, 200, 160, 40)]], parts: parts)
     #expect(mexican.judge(finding("contrast", "Mexican"), state: "gallery-places") == .reported("in the baseline"))
 }
 
@@ -547,6 +547,37 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(AuditScreen.separate([rect(24, 100, 160, 40), rect(24, 100, 160, 40), rect(24, 300, 160, 40)]) == 2)
     // Two copies inside one container that shares their key: still two.
     #expect(AuditScreen.separate([rect(0, 0, 390, 844), rect(24, 100, 160, 40), rect(24, 300, 160, 40)]) == 2)
+}
+
+@Test func framesAtTwoPrecisionsStillNest() {
+    // The combined tile and its text on gallery-glyphs, as one snapshot read
+    // them (screenshots run 49092293282): the tile in single precision, the
+    // text in double, 0.000005 pt wider.
+    let tile = CGRect(x: 24.0, y: 564.6666870117188, width: 152.3333282470703, height: 83.66668701171875)
+    let text = CGRect(x: 24.0, y: 632.6666666666665, width: 152.33333333333331, height: 15.666666666666629)
+    #expect(AuditScreen.separate([tile, text]) == 1)
+    // The same allowance holds for showing whole: a frame 0.002 pt past the
+    // visible part's right edge, and narrower than it, shows whole.
+    #expect(AuditFinding.showsWhole(CGRect(x: 24.005, y: 600, width: 152.33, height: 15), in: tile))
+    // Edges one pixel apart (1/3 pt at 3x) are a layout, not noise: separate.
+    #expect(AuditScreen.separate([rect(24, 100, 160, 40), CGRect(x: 24 + 1.0 / 3, y: 100, width: 160, height: 40)]) == 2)
+}
+
+@Test func frameNoiseHoldsOnEveryFramePath() {
+    // Showing whole: a frame 0.005 pt past the visible part's right edge
+    // shows whole; 0.02 pt past does not.
+    let visible = rect(0, 100, 390, 600)
+    #expect(AuditFinding.showsWhole(rect(300, 200, 90.005, 20), in: visible))
+    #expect(!AuditFinding.showsWhole(rect(300, 200, 90.02, 20), in: visible))
+    // Clear top: a container whose bottom stops 0.005 pt short of the
+    // heading's still holds it; 0.02 pt short, it sits above the heading.
+    let heading = rect(24, 63, 286, 120)
+    let above = { (frame: CGRect) in
+        ClearTop.sitsAbove(frame, top: heading.origin.y, heading: heading, windowTop: 0, isOther: false, label: "",
+                           identifier: "")
+    }
+    #expect(!above(rect(0, 0, 390, 182.995)))
+    #expect(above(rect(0, 0, 390, 182.98)))
 }
 
 @Test func observedFindingsFormABaseline() {

@@ -234,6 +234,16 @@ whose tour showed `WSIEScrollPage`'s status-bar backdrop: no text under the
 clock on any scrolled page, in all four configurations, and the heading
 still at the clear top); git history names the run that proved each part.
 
+Open (compile; written from memory for the rest wait, not yet built):
+
+- `UITests/ScreenshotTour.swift:353` — `Thread.sleep(forTimeInterval:)` in
+  a `@MainActor` function, new to the repo.
+- `UITests/ScreenshotTour.swift:327-331` — a local function in `stepDown`
+  that captures the `inout` parameter `waited` and calls the
+  `@MainActor` `restingY`.
+- `UITests/ScreenshotTour.swift:233,264,267` — `break screens` from a
+  `switch` to the labelled screen loop.
+
 ### Runtime checks the compiler will not make
 
 1. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a

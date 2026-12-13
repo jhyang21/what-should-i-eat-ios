@@ -81,12 +81,23 @@ public struct AuditScreen: Sendable {
         return AuditFinding.showsWhole(frame, in: bar)
     }
 
+    /// How far an edge of `inner` may pass `outer`'s and still count as held.
+    /// One snapshot gives frames at two precisions: a combined tile on
+    /// gallery-glyphs read 152.3333282470703 wide (single precision) and its
+    /// text 152.33333333333331 (screenshots run 49092293282). Single
+    /// precision is off by under 0.005 pt below y 65536; a layout moves
+    /// edges by a pixel or more (1/3 pt at 3x). Users: `holds` (nesting,
+    /// showing whole, the clear-top container rule) and the tour's rest test
+    /// (two reads of the end line that agree to it show a page at rest).
+    /// Owner: design module. Goes when every frame reads at one precision.
+    public static let frameNoise: CGFloat = 0.01
+
     /// True when `outer` holds `inner`: every edge of `inner` on or inside
-    /// `outer`'s. Reads only `origin` and `size`, like `AuditFinding.showsWhole`.
+    /// `outer`'s, to within `frameNoise`. Reads only `origin` and `size`.
     public static func holds(_ outer: CGRect, _ inner: CGRect) -> Bool {
-        outer.origin.x <= inner.origin.x && outer.origin.y <= inner.origin.y
-            && outer.origin.x + outer.size.width >= inner.origin.x + inner.size.width
-            && outer.origin.y + outer.size.height >= inner.origin.y + inner.size.height
+        outer.origin.x <= inner.origin.x + frameNoise && outer.origin.y <= inner.origin.y + frameNoise
+            && outer.origin.x + outer.size.width + frameNoise >= inner.origin.x + inner.size.width
+            && outer.origin.y + outer.size.height + frameNoise >= inner.origin.y + inner.size.height
     }
 
     /// How many separate elements the frames of one key mark on a screen:
@@ -113,9 +124,11 @@ public struct AuditScreen: Sendable {
 /// `AuditFinding.showsWhole`.
 public enum ClearTop {
     /// Two reads in one run agree to float noise (77.99999999999989 pt both
-    /// times in screenshots run 48923844138); a layout change moves the
-    /// heading by whole points. Owner: design module. Goes when the tour
-    /// reads the status bar's height from the system instead of the heading.
+    /// times in screenshots run 48923844138). Half a point is far above that
+    /// noise but not under every layout change: edges sit on pixels (1/3 pt
+    /// at 3x), so a move of one pixel alone would pass. Owner: design module.
+    /// Goes when the tour reads the status bar's height from the system
+    /// instead of the heading.
     public static let tolerance: CGFloat = 0.5
 
     /// True when two reads of the clear top in one run disagree.
@@ -235,7 +248,7 @@ public final class AuditLedger {
     /// its tree by key, read before its audit calls run, and what the screen
     /// leaves uncovered. An element shows whole when one of its frames does
     /// (`AuditScreen.showsWhole`).
-    public func showScreen(_ number: Int, elements: [AuditElementKey: [CGRect]], screen parts: AuditScreen) {
+    public func showScreen(_ number: Int, elements: [AuditElementKey: [CGRect]], parts: AuditScreen) {
         screen = number
         present = Set(elements.keys)
         whole = Set(elements.filter { key, frames in frames.contains { parts.showsWhole($0, key: key) } }.keys)

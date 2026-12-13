@@ -57,6 +57,18 @@ final class ScreenshotTour: XCTestCase {
     /// 48702113627, gallery-dish), so getting back takes one drag per screen
     /// already shown, and one more steps down. A guard.
     private static let maxDragsPerStep = maxScreensPerState + 1
+    /// After a drag the page may still move: gallery-chips screen 02 at AX3
+    /// was shot with the end line at y 765, and the page came to rest at 759
+    /// (screenshots run 49092293282). A screen shot mid-scroll differs from
+    /// run to run. So a step reads the end line every `restInterval` until
+    /// two reads in a row agree to `AuditScreen.frameNoise`, and fails
+    /// rather than shoot a page still moving after `maxRestReads` reads.
+    /// `restInterval` sets the slowest motion seen as moving (0.01 pt in
+    /// 0.2 s); `maxRestReads` is a guard. Owner: design module. Go when
+    /// XCUITest can wait for a scroll view to stop. The scroll log gives
+    /// each step's wait.
+    private static let restInterval: TimeInterval = 0.2
+    private static let maxRestReads = 25
 
     @MainActor
     func testTour() throws {
@@ -218,7 +230,7 @@ final class ScreenshotTour: XCTestCase {
         var calls: [String] = []
         var scrollLog: [String] = []
         var reachedBottom = false
-        for screen in 1...Self.maxScreensPerState {
+        screens: for screen in 1...Self.maxScreensPerState {
             let shot = XCUIScreen.main.screenshot()
             let png = shot.pngRepresentation
             let stem = "\(state.name)-\(String(format: "%02d", screen))"
@@ -238,10 +250,21 @@ final class ScreenshotTour: XCTestCase {
             // run 48702113627: 21 of 46 AX3 screens, each page back to one
             // fixed point), so the step is measured from where this screen
             // was shown, not from where the audit left the page.
-            scrollLog.append("\(stem): end line y \(shownY) when shown, \(end.frame.minY) after the audit")
-            guard let nextY = stepDown(app, end: end, from: shownY) else {
+            let auditedY = end.frame.minY
+            var waited: TimeInterval = 0
+            let step = stepDown(app, end: end, from: shownY, waited: &waited)
+            scrollLog.append("\(stem): end line y \(shownY) when shown, \(auditedY) after the audit; "
+                             + "\(String(format: "%.2f", waited)) s for the next step to rest")
+            let nextY: CGFloat
+            switch step {
+            case .rests(let y):
+                nextY = y
+            case .stuck:
                 XCTFail("\(stem): \(Self.maxDragsPerStep) drags did not move the page a step down")
-                break
+                break screens
+            case .moving:
+                XCTFail("\(stem): the page still moved \(Self.maxRestReads) reads after a drag, so the tour stopped rather than shoot it moving")
+                break screens
             }
             if abs(nextY - shownY) < Self.stillTolerance {
                 reachedBottom = true
@@ -280,24 +303,57 @@ final class ScreenshotTour: XCTestCase {
         save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
     }
 
-    /// Drags until the end line sits above `shownY` (the next screen) or a
+    /// How a step down ended.
+    enum StepEnd {
+        /// The end line rests at this y.
+        case rests(CGFloat)
+        /// `maxDragsPerStep` drags neither passed `shownY` nor left the page in place.
+        case stuck
+        /// The end line still moved `maxRestReads` reads after a drag.
+        case moving
+    }
+
+    /// Drags until the end line rests above `shownY` (the next screen) or a
     /// drag leaves it in place (the bottom). Stopping at the first drag past
     /// `shownY` keeps a step to one drag at most, so screens still overlap.
     /// Pixels cannot tell the bottom: the scroll bar is still fading there,
-    /// so two screens differ (screenshots run 48675867887). Returns where the
-    /// end line stopped, or nil if neither happened in `maxDragsPerStep` drags.
+    /// so two screens differ (screenshots run 48675867887). Each drag is
+    /// judged where the page comes to rest (`restingY`), and so is the start,
+    /// since the audit can scroll the page; `waited` adds the time spent
+    /// waiting.
     @MainActor
-    private func stepDown(_ app: XCUIApplication, end: XCUIElement, from shownY: CGFloat) -> CGFloat? {
-        var y = end.frame.minY
+    private func stepDown(_ app: XCUIApplication, end: XCUIElement, from shownY: CGFloat,
+                          waited: inout TimeInterval) -> StepEnd {
+        func rested() -> CGFloat? {
+            let began = Date()
+            defer { waited += Date().timeIntervalSince(began) }
+            return restingY(end)
+        }
+        var y = rested() ?? end.frame.minY
         for _ in 1...Self.maxDragsPerStep {
             let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
             let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
             start.press(forDuration: Self.dragPress, thenDragTo: stop, withVelocity: .slow, thenHoldForDuration: Self.dragHold)
-            let after = end.frame.minY
+            guard let after = rested() else { return .moving }
             if abs(after - y) < Self.stillTolerance || after < shownY - Self.stillTolerance {
-                return after
+                return .rests(after)
             }
             y = after
+        }
+        return .stuck
+    }
+
+    /// Reads the end line every `restInterval` until two reads in a row
+    /// agree to `AuditScreen.frameNoise`, and returns that y; nil when it
+    /// still moves after `maxRestReads` reads.
+    @MainActor
+    private func restingY(_ end: XCUIElement) -> CGFloat? {
+        var last = end.frame.minY
+        for _ in 1...Self.maxRestReads {
+            Thread.sleep(forTimeInterval: Self.restInterval)
+            let now = end.frame.minY
+            if abs(now - last) <= AuditScreen.frameNoise { return now }
+            last = now
         }
         return nil
     }
@@ -336,37 +392,37 @@ final class ScreenshotTour: XCTestCase {
     /// handler returns false); the others go to `reported`. Each call's time
     /// and whether it ran go to `calls`, one tab-separated line each.
     @MainActor
-    private func audit(_ app: XCUIApplication, state tourState: TourState, screen number: Int, stem screen: String,
+    private func audit(_ app: XCUIApplication, state tourState: TourState, screen: Int, stem: String,
                        ledger: AuditLedger, clearTop: CGFloat,
                        failed: inout [String], reported: inout [String], calls: inout [String]) {
         let state = tourState.name
         let window = app.windows.firstMatch.frame
         let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
-        var screenParts = AuditScreen(clear: clear, bar: nil, barElements: [])
+        var parts = AuditScreen(clear: clear, bar: nil, barElements: [])
         var before: [AuditElementKey: [CGRect]] = [:]
         do {
             let tree = try app.snapshot()
             let all = Self.elements(in: tree)
             let bar = all.first { $0.identifier == TourID.pinnedActionBar }
             let barElements = bar.map { Self.elements(in: $0).map { Self.key($0) } } ?? []
-            screenParts = AuditScreen(clear: clear, bar: bar?.frame, barElements: Set(barElements))
+            parts = AuditScreen(clear: clear, bar: bar?.frame, barElements: Set(barElements))
             for element in all {
                 before[Self.key(element), default: []].append(element.frame)
             }
-            ledger.showScreen(number, elements: before, screen: screenParts)
-            if number == 1 {
+            ledger.showScreen(screen, elements: before, parts: parts)
+            if screen == 1 {
                 let id = tourState.readyIdentifier
                 let problems = all.first { $0.identifier == id }.map {
                     Self.coverTop(all, top: clearTop, heading: $0.frame, headingID: id, windowTop: window.minY)
                 } ?? ["\(id) is not in the tree, so the clear top cannot be checked here"]
                 for problem in problems {
-                    failed.append("\(screen): \(problem)")
-                    XCTFail("\(screen): \(problem)")
+                    failed.append("\(stem): \(problem)")
+                    XCTFail("\(stem): \(problem)")
                 }
             }
         } catch {
-            ledger.showScreen(number, elements: [:], screen: screenParts)
-            let line = "\(screen): could not read the accessibility tree, so every finding here is owed: \(error)"
+            ledger.showScreen(screen, elements: [:], parts: parts)
+            let line = "\(stem): could not read the accessibility tree, so every finding here is owed: \(error)"
             failed.append(line)
             XCTFail(line)
         }
@@ -384,7 +440,7 @@ final class ScreenshotTour: XCTestCase {
                     if let found = issue.element {
                         let key = Self.key(found.elementType, identifier: found.identifier, label: found.label)
                         finding = AuditFinding(type: name, element: key,
-                                               measuredWhole: screenParts.showsWhole(found.frame, key: key))
+                                               measuredWhole: parts.showsWhole(found.frame, key: key))
                         let earlier = before[key].map { "\($0)" } ?? "none"
                         element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) before=\(earlier)"
                         // contact_sheet.py counts the "outside" tags per type
@@ -395,7 +451,7 @@ final class ScreenshotTour: XCTestCase {
                     } else {
                         finding = AuditFinding(type: name)
                     }
-                    let line = "\(screen): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
+                    let line = "\(stem): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
                     switch ledger.judge(finding, state: state) {
                     case .fails(let why):
                         fails.append("\(line) | \(why)")
@@ -408,7 +464,7 @@ final class ScreenshotTour: XCTestCase {
                 ledger.didRun(type: name, state: state)
             } catch {
                 result = "did not run"
-                let line = "\(screen): [\(name)] audit did not run: \(error)"
+                let line = "\(stem): [\(name)] audit did not run: \(error)"
                 switch ledger.didNotRun(type: name, state: state) {
                 case .fails(let why):
                     fails.append("\(line) | \(why)")
@@ -417,7 +473,7 @@ final class ScreenshotTour: XCTestCase {
                     reports.append("\(line) | \(why)")
                 }
             }
-            calls.append("\(screen)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)")
+            calls.append("\(stem)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)")
             failed += fails
             reported += reports
         }

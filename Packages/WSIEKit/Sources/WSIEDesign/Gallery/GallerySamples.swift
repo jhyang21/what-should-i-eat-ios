@@ -57,9 +57,10 @@ nonisolated enum WSIEGallerySample {
     /// The dish page's lone reason line, unlike the card's.
     static let otherReason = "Light and bright, and ready in ten minutes."
 
-    /// The pressed "Or maybe" tile: a dish the three tiles do not show.
+    /// The pressed "Or maybe" tile: a dish and a cuisine the three tiles do
+    /// not show, so no text on it repeats theirs (DesignDoc.md, section 9).
     static let pressedTile: WSIEAlternative = {
-        let example = dish("Banh mi")
+        let example = dish("Tacos al pastor")
         return WSIEAlternative(id: example.dish, art: example.art, name: example.dish,
                                detail: example.cuisine.capitalized, isWildcard: false)
     }()

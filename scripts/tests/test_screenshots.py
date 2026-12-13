@@ -117,11 +117,21 @@ class ContactSheet(unittest.TestCase):
                  "label": config, "configs": [config], "reason": ""},
             ]}), encoding="utf-8")
 
+    def summarize(self, root, *rest):
+        """contact_sheet.summarize on a scan of `root`, with its counts
+        measured outside the clear part, as main passes them."""
+        table, audits, reported, calls = contact_sheet.scan(root)
+        return contact_sheet.summarize(table, audits, reported, calls,
+                                       contact_sheet.measured_outside(audits, reported), *rest)
+
     def test_configs_keep_the_fixed_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            table, _, _, calls = contact_sheet.scan(Path(tmp))
+            table, audits, reported, calls = contact_sheet.scan(Path(tmp))
         self.assertEqual(list(table), ["large-light", "small-ax3"])
+        # The summary's tables take their columns from the table; the counts
+        # come from the logs, so both must name the same configurations.
+        self.assertEqual((list(audits), list(reported), list(calls)), (list(table),) * 3)
         self.assertEqual(calls["small-ax3"]["gallery-index"], [("contrast", 2.5, True), ("contrast", 4.0, True), ("trait", 0.5, True)])
         self.assertEqual(len(table["large-light"]["gallery-chips"]), 2)
 
@@ -132,27 +142,27 @@ class ContactSheet(unittest.TestCase):
     def test_clean_run_has_no_problems(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+            summary, problems = self.summarize(Path(tmp))
         self.assertEqual(problems, [])
         self.assertIn("| gallery-chips | 2 screens, audit ok | 2 screens, audit ok |", summary)
 
     def test_audit_issues_are_problems(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp), audit_text="gallery-chips-01: Contrast failed\ngallery-chips-02: Hit region too small")
-            _, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+            _, problems = self.summarize(Path(tmp))
         self.assertTrue(any("2 audit issue(s)" in p for p in problems), problems)
 
     def test_reported_findings_show_but_do_not_fail(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp), reported_text="gallery-chips-01: [contrast] Contrast nearly passed")
-            summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+            summary, problems = self.summarize(Path(tmp))
         self.assertEqual(problems, [])
         self.assertIn("| gallery-chips | 2 screens, audit ok, 1 reported | 2 screens, audit ok, 1 reported |", summary)
 
     def test_call_table_shows_slowest_call_and_calls_that_did_not_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            summary, _ = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+            summary, _ = self.summarize(Path(tmp))
         self.assertIn("| State | contrast | trait |", summary)
         self.assertIn("| gallery-chips | 4.0 s, 2 did not run | 0.5 s |", summary)
         self.assertIn("| gallery-index | 4.0 s | 0.5 s |", summary)
@@ -177,13 +187,13 @@ class ContactSheet(unittest.TestCase):
         line = "gallery-chips-01: [contrast] Contrast failed | staticText 'One' frame=(1, 2, 3, 4) measured={}"
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp), reported_text=line.format("outside") + "\n" + line.format("whole"))
-            summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+            summary, problems = self.summarize(Path(tmp))
         self.assertEqual(problems, [])
         # Two states per configuration, one outside tag each.
         self.assertIn("| contrast | 2 | 2 |", summary)
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            summary, _ = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+            summary, _ = self.summarize(Path(tmp))
         self.assertIn("### Measured outside the clear part", summary)
         self.assertIn("None in any configuration.", summary)
 
@@ -224,9 +234,9 @@ class ContactSheet(unittest.TestCase):
         line = "gallery-chips-01: [contrast] Contrast failed | x frame=(0, 0, 1, 1) before=[] measured=outside | y"
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp) / "shots", reported_text=line)
-            err = io.StringIO()
+            out, err = io.StringIO(), io.StringIO()
             with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out")]), \
-                    mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", io.StringIO()), \
+                    mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", out), \
                     mock.patch("sys.stderr", err), \
                     mock.patch.object(contact_sheet, "measured_outside_ceilings",
                                       return_value={"large-light": 1, "small-ax3": 2}):
@@ -234,6 +244,8 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("::error::large-light: 2 finding(s) measured outside the clear part, over the ceiling of 1",
                       err.getvalue())
+        # The summary's table shows the same counts the ceilings judged.
+        self.assertIn("| contrast | 2 | 2 |", out.getvalue())
 
     def test_measured_outside_counts_meet_their_ceilings(self):
         counts = {"contrast": {"large-light": 3, "small-ax3": 1}, "other": {"large-light": 1}}
@@ -253,7 +265,7 @@ class ContactSheet(unittest.TestCase):
     def test_shard_problems_reach_the_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)), ["lost"])
+            summary, problems = self.summarize(Path(tmp), ["lost"])
         self.assertEqual(problems, ["lost"])
         self.assertIn("- lost", summary)
 
@@ -327,7 +339,7 @@ class ContactSheet(unittest.TestCase):
     def test_timing_reaches_the_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            summary, _ = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)), [], ["### Tour time", ""])
+            summary, _ = self.summarize(Path(tmp), [], ["### Tour time", ""])
         self.assertIn("### Tour time", summary)
 
     def test_timing_files_are_read_per_job(self):
@@ -348,7 +360,7 @@ class ContactSheet(unittest.TestCase):
     def test_missing_state_is_a_problem(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp), skip=("small-ax3", "gallery-index"))
-            _, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+            _, problems = self.summarize(Path(tmp))
         self.assertIn("small-ax3: no screenshots for gallery-index", problems)
         self.assertIn("small-ax3: no audit log for gallery-index", problems)
 

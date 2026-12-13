@@ -188,6 +188,21 @@ import Testing
                 WSIEGalleryID.typeSample("body"), WSIEGalleryID.ratingArt(row: 1), WSIEGalleryID.logo(row: 1)]
         #expect(Set(ids).count == ids.count)
     }
+
+    /// A copy of a component on the same page shows other text than its
+    /// resting twin, so no two elements share a key the audit can flag
+    /// (DesignDoc.md, section 9; screenshots run 49092293282).
+    @Test func sampleCopiesShowTheirOwnText() {
+        let tiles = WSIEGallerySample.alternativeTiles
+        let pressed = WSIEGallerySample.pressedTile
+        #expect(!tiles.contains { $0.name == pressed.name || $0.detail == pressed.detail })
+        let firstGroup = Set(WSIEGallerySample.multiOptions.map(\.title))
+        #expect(firstGroup.isDisjoint(with: WSIEGallerySample.otherMultiOptions.map(\.title)))
+        let pair = Set(WSIEGallerySample.questionOptions.map(\.title))
+        #expect(pair.isDisjoint(with: WSIEGallerySample.cardOptions.map(\.title)))
+        let names = (1...WSIEGallerySample.longestPlaceList).map(WSIEGallerySample.longListName)
+        #expect(Set(names).count == names.count)
+    }
 }
 
 @Suite struct HapticTests {

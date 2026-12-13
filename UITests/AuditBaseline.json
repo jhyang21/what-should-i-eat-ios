@@ -145,95 +145,7 @@
       "type": "textClipped",
       "element": "staticText",
       "identifier": "place.row.name",
-      "label": "siam street food and noodle bar on the corner 2",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "siam street food and noodle bar on the corner 3",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "siam street food and noodle bar on the corner 4",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "siam street food and noodle bar on the corner 5",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
       "label": "the original family kitchen of northern and northeastern thai cooking",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "the original family kitchen of northern and northeastern thai cooking 2",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "the original family kitchen of northern and northeastern thai cooking 3",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "the original family kitchen of northern and northeastern thai cooking 4",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "the original family kitchen of northern and northeastern thai cooking 5",
       "configs": [
         "small-ax3"
       ],
@@ -346,7 +258,44 @@
       "type": "contrast",
       "element": "staticText",
       "identifier": "",
+      "label": "ethiopian",
+      "configs": [
+        "large-dark"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "greek",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
       "label": "italian",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "japanese",
       "configs": [
         "large-light",
         "large-dark",
@@ -375,6 +324,19 @@
       "label": "mexican",
       "configs": [
         "large-light",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "peruvian",
+      "configs": [
+        "large-light",
+        "large-dark",
         "small-default"
       ],
       "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."

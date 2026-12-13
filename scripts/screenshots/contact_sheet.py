@@ -143,9 +143,10 @@ def shard_problems(shots):
     return problems
 
 
-def summarize(table, audits, reported, calls, problems=(), timing=()):
+def summarize(table, audits, reported, calls, outside, problems=(), timing=()):
     """Markdown summary and the list of problems, starting from `problems`
-    (shard_problems, tour_time); `timing` is tour_time's lines."""
+    (shard_problems, tour_time); `outside` is measured_outside's counts and
+    `timing` is tour_time's lines."""
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
     problems = list(problems)
@@ -176,7 +177,7 @@ def summarize(table, audits, reported, calls, problems=(), timing=()):
             cells.append(cell)
         lines.append(f"| {state} | " + " | ".join(cells) + " |")
     lines.append("")
-    lines += measured_outside_table(measured_outside(audits, reported), configs)
+    lines += measured_outside_table(outside, configs)
     lines += call_table(states, calls)
     lines += timing
     if problems:
@@ -422,10 +423,10 @@ def main():
     weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
     timings = read_timings(shots)
     timing, warnings, split_problems = tour_time(timings, weights, tour_state_order())
-    outside_warnings, outside_problems = outside_ceilings(measured_outside(audits, reported), list(table),
-                                                          measured_outside_ceilings())
+    outside = measured_outside(audits, reported)
+    outside_warnings, outside_problems = outside_ceilings(outside, list(table), measured_outside_ceilings())
     warnings += outside_warnings
-    summary, problems = summarize(table, audits, reported, calls,
+    summary, problems = summarize(table, audits, reported, calls, outside,
                                   [*shard_problems(shots), *split_problems, *outside_problems], timing)
     committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]
     baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
