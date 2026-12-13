@@ -357,7 +357,7 @@ def fold_faults():
     sys.path.insert(0, HERE)  # -I leaves this folder off the path; the scripts are import-safe
     with open(FOLD_CASES, encoding="utf-8") as f:
         cases = json.load(f)["cases"]
-    out = []
+    out = [] if len(cases) > 20 else [f"entry-fold-cases.json: {len(cases)} cases, want more than 20 (as EntryFoldTests)"]
     for script in ("validate", "recompute"):
         fold = importlib.import_module(SCRIPTS[script][0][:-3]).fold
         out += [f"fold ({script}): {c['typed']!r} gives {fold(c['typed'])!r}, want {c['folded']!r}"

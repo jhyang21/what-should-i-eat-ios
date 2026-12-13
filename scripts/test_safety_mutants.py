@@ -4,10 +4,13 @@ and for the nightly report (mutant-report.py).
     python -I -B scripts/test_safety_mutants.py
 """
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import tempfile
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -174,6 +177,18 @@ class ShardTests(unittest.TestCase):
             got = [i for k in range(1, n + 1) for i in ids(sm.shard(spec["mutants"], k, n))]
             self.assertEqual(sorted(got), sorted(every), n)
 
+    def test_a_touched_set_splits_into_shards(self):
+        spec = shipped()
+        touched = sm.select(spec, touching=["Sources/DishEngine/Restrictions.swift"])
+        self.assertGreater(len(touched), 4)
+        got = [i for k in range(1, 5) for i in ids(sm.shard(touched, *sm.parse_shard(f"{k}/4", 99)))]
+        self.assertEqual(sorted(got), sorted(ids(touched)))
+        self.assertEqual(sm.parse_shard("2", 4), (2, 4))
+        self.assertEqual(sm.parse_shard("2/3", 4), (2, 3))
+        for bad in ("x", "2/", "/3", "2/x"):
+            with self.assertRaises(ValueError, msg=bad):
+                sm.parse_shard(bad, 4)
+
     def test_a_shard_outside_the_count_is_an_error(self):
         for k in (0, 4):
             with self.assertRaises(ValueError):
@@ -181,7 +196,17 @@ class ShardTests(unittest.TestCase):
 
     def test_plan_comes_from_the_nightly_entry(self):
         self.assertEqual(sm.nightly_plan({"nightly": {"shards": 3, "timeoutMinutes": 40}}),
-                         ['shards=[1, 2, 3]', 'timeout=40', 'jobTimeout=55'])
+                         ['run=true', 'shards=[1, 2, 3]', 'timeout=40', 'jobTimeout=55'])
+
+    def test_a_night_is_skipped_only_when_main_has_not_moved(self):
+        head, other = "a" * 40, "b" * 40
+        self.assertFalse(sm.nightly_runs("schedule", head, head))
+        self.assertTrue(sm.nightly_runs("schedule", head, other))
+        # No successful run yet, or the lookup failed: run.
+        self.assertTrue(sm.nightly_runs("schedule", head, ""))
+        self.assertTrue(sm.nightly_runs("workflow_dispatch", head, head))
+        self.assertEqual(sm.nightly_plan({"nightly": {"shards": 1, "timeoutMinutes": 9}}, "schedule", head, head)[0],
+                         "run=false")
 
     def test_a_bad_nightly_entry_is_a_spec_problem(self):
         for bad in ({"shards": 0, "timeoutMinutes": 40}, {"shards": 2, "timeoutMinutes": 0},
@@ -199,50 +224,116 @@ def entry(i, result="caught", tests=("t",), **kw):
     return dict({"id": i, "result": result, "failedTests": list(tests), "crash": [], "seconds": 5}, **kw)
 
 
+def shard_file(*entries, finished=True, seconds=10):
+    return {"finished": finished, "seconds": seconds, "results": list(entries)}
+
+
 class ReportTests(unittest.TestCase):
     SHA, URL = "a" * 40, "https://github.com/o/r/actions/runs/1"
 
+    def write(self, d, files):
+        for name, content in files.items():
+            with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                f.write(content if isinstance(content, str) else json.dumps(content))
+
     def run_report(self, files):
         with tempfile.TemporaryDirectory() as d:
-            for name, content in files.items():
-                with open(os.path.join(d, name), "w", encoding="utf-8") as f:
-                    f.write(content if isinstance(content, str) else json.dumps(content))
+            self.write(d, files)
             return mr.report(SPEC, d, self.SHA, self.URL)
 
     def test_all_caught(self):
-        body, summary, ok = self.run_report({"mutants-1.json": [entry("m1"), entry("m3")],
-                                             "mutants-2.json": [entry("m2")]})
+        body, summary, ok, slow = self.run_report({"mutants-1.json": shard_file(entry("m1"), entry("m3")),
+                                                   "mutants-2.json": shard_file(entry("m2"))})
         self.assertTrue(ok)
+        self.assertFalse(slow)
         self.assertIn("3 of 3 mutants caught", body)
-        self.assertIn("| mutants-1.json | 10 |", summary)
+        self.assertIn("Every mutant caught.", body)
+        self.assertIn("| mutants-1.json | 10 | yes |", summary)
 
     def test_missed_missing_and_twice(self):
-        body, _, ok = self.run_report({"mutants-1.json": [entry("m1", "MISSED", ()), entry("m2")],
-                                       "mutants-2.json": [entry("m2")]})
+        body, _, ok, _ = self.run_report({"mutants-1.json": shard_file(entry("m1", "MISSED", ()), entry("m2")),
+                                          "mutants-2.json": shard_file(entry("m2"))})
         self.assertFalse(ok)
         self.assertIn("| `m1` | MISSED | - |", body)
         self.assertIn("| `m2` | reported more than once | - |", body)
         self.assertIn("| `m3` | no result (its shard did not finish) | - |", body)
 
+    def test_a_shard_that_did_not_finish_is_never_all_caught(self):
+        # Stopped at its limit after its last mutant's write but before the last write.
+        body, summary, ok, _ = self.run_report({
+            "mutants-1.json": shard_file(entry("m1"), entry("m3"), finished=False),
+            "mutants-2.json": shard_file(entry("m2"))})
+        self.assertFalse(ok)
+        self.assertIn("did not finish (cancelled, stopped at the time limit or no result file): mutants-1.json", body)
+        self.assertIn("| mutants-1.json | 10 | no |", summary)
+        # A cancelled shard uploads nothing.
+        body, _, ok, _ = self.run_report({"mutants-1.json": shard_file(entry("m1"), entry("m3"))})
+        self.assertFalse(ok)
+        self.assertIn("did not finish (cancelled, stopped at the time limit or no result file): mutants-2.json", body)
+
+    def test_a_shard_past_half_its_limit_is_slow(self):
+        # SPEC's limit is 40 minutes: 1200 s is half, not past it.
+        for s, want in ((1200, False), (1201, True)):
+            _, summary, ok, slow = self.run_report({"mutants-1.json": shard_file(entry("m1"), entry("m3"), seconds=s),
+                                                    "mutants-2.json": shard_file(entry("m2"))})
+            self.assertTrue(ok)
+            self.assertEqual(slow, want, s)
+            self.assertEqual("Warning: mutants-1.json took more than half" in summary, want, s)
+
     def test_no_log_text_reaches_the_issue(self):
         leak = "Fatal error: secret at /home/runner"
-        body, _, ok = self.run_report({
-            "mutants-1.json": [entry("m1", "crash", (), crash=[leak], outputTail=leak),
-                               entry("m2", tests=["foldIsClosed", leak]), entry(["m3"]), entry({"m3": 1}),
-                               entry("<img src=x>"), entry("m3", "something else")],
-            "notes; rm -rf.json": [entry("m3")],
-            "mutants-3.json": "{not json"})
+        body, _, ok, _ = self.run_report({
+            "mutants-1.json": shard_file(entry("m1", "crash", (), crash=[leak], outputTail=leak),
+                                         entry("m2", tests=["foldIsClosed", leak]), entry(["m3"]), entry({"m3": 1}),
+                                         entry("<img src=x>"), entry("m3", "something else")),
+            "notes; rm -rf.json": shard_file(entry("m3")),
+            "mutants-3.json": "{not json",
+            "mutants-4.json": [entry("m3")],
+            "mutants-5.json": dict(shard_file(entry("m3")), note=leak)})
         self.assertFalse(ok)
         for text in (leak, "<img", "something else", "rm -rf", "secret"):
             self.assertNotIn(text, body)
         self.assertIn("| `m1` | crash | - |", body)
-        self.assertIn("Unreadable result entries in: mutants-1.json, mutants-3.json", body)
+        self.assertIn("Unreadable result entries in: mutants-1.json, mutants-3.json, mutants-4.json, mutants-5.json",
+                      body)
 
-    def test_bad_usage(self):
+    def test_exit_status_tells_a_verdict_from_a_failure(self):
+        quiet = io.StringIO()
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(quiet), contextlib.redirect_stderr(quiet):
+            out, body = os.path.join(d, "out"), os.path.join(d, "body")
+            os.mkdir(os.path.join(d, "r"))
+            args = [os.path.join(d, "r"), "--sha", self.SHA, "--run-url", self.URL, "--body", body, "--outputs", out]
+            self.assertEqual(mr.run(args), mr.NOT_CAUGHT)
+            with open(out, encoding="utf-8") as f:
+                self.assertEqual(f.read(), "caughtAll=false\nslow=false\n")
+            self.assertEqual(mr.run([d, "--sha", "abc", "--run-url", self.URL, "--body", body]), mr.BAD_USAGE)
+            self.assertEqual(mr.run([d, "--sha", self.SHA, "--run-url", "https://evil.example/x", "--body", body]),
+                             mr.BAD_USAGE)
+            # The body cannot be written (its folder is missing): the script's own failure, not a verdict.
+            self.assertEqual(mr.run(args[:-3] + [os.path.join(d, "no", "body")]), mr.OWN_FAILURE)
+        # mutants.yml reads 0 and 1 as verdicts and anything else as no verdict.
+        self.assertEqual((mr.CAUGHT_ALL, mr.NOT_CAUGHT, mr.BAD_USAGE, mr.OWN_FAILURE), (0, 1, 2, 3))
+
+    def test_the_runner_writes_what_the_report_reads(self):
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(mr.main([d, "--sha", "abc", "--run-url", self.URL, "--body", os.path.join(d, "b")]), 2)
-            self.assertEqual(mr.main([d, "--sha", self.SHA, "--run-url", "https://evil.example/x",
-                                      "--body", os.path.join(d, "b")]), 2)
+            path = os.path.join(d, "mutants-1.json")
+            sm.write_results(path, [entry("m1"), entry("m3")], time.time(), False)
+            self.write(d, {"mutants-2.json": shard_file(entry("m2"))})
+            self.assertFalse(mr.report(SPEC, d, self.SHA, self.URL)[2])
+            sm.write_results(path, [entry("m1"), entry("m3")], time.time(), True)
+            self.assertTrue(mr.report(SPEC, d, self.SHA, self.URL)[2])
+
+
+class WorkflowTests(unittest.TestCase):
+    def test_every_multi_line_step_stops_on_a_failed_command(self):
+        """A failed command in a pipe (`script | tee`) must fail the step: a
+        spec problem must fail the nightly, never show green. Actions runs
+        bash without pipefail, so each multi-line block sets it first."""
+        with open(os.path.join(HERE, "..", ".github", "workflows", "mutants.yml"), encoding="utf-8") as f:
+            lines = f.read().split("\n")
+        blocks = [lines[n + 1].strip() for n, line in enumerate(lines) if line.strip() == "run: |"]
+        self.assertGreaterEqual(len(blocks), 5)
+        self.assertEqual(set(blocks), {"set -euo pipefail"})
 
 
 if __name__ == "__main__":

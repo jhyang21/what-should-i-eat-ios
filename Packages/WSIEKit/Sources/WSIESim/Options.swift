@@ -117,3 +117,24 @@ public struct SimOptions: Sendable {
         return (c, nil)
     }
 }
+
+extension JSONValue {
+    /// The first object key, at any depth, that holds a scalar outside
+    /// ASCII. wsie-sim's `--config` merge goes through `[String: Any]`,
+    /// whose keys compare canonically; with ASCII keys only, no two keys
+    /// merge and none is changed.
+    package var firstNonASCIIKey: String? {
+        switch self {
+        case let .array(items):
+            return items.lazy.compactMap(\.firstNonASCIIKey).first
+        case let .object(pairs):
+            for (k, v) in pairs {
+                if !k.unicodeScalars.allSatisfy(\.isASCII) { return k }
+                if let inner = v.firstNonASCIIKey { return inner }
+            }
+            return nil
+        default:
+            return nil
+        }
+    }
+}

@@ -34,10 +34,19 @@ do {
 }
 
 /// The defaults with the fields in `path` replaced. The merge reads and
-/// writes through `JSONValue`, which keeps every string's scalars.
+/// writes through `JSONValue`, which keeps every value's scalars. Keys, at
+/// every depth, become `[String: Any]` keys, which compare canonically, so
+/// a key could merge with another or name one it does not spell. The check
+/// below refuses any key outside ASCII (`firstNonASCIIKey`), and `JSONValue`
+/// refuses two keys with the same scalars, so no key is lost or changed.
 func loadConfig(_ path: String) throws -> EngineConfig {
     let base = try JSONValue.parse(JSONEncoder().encode(EngineConfig.default)).plain
-    let patch = try JSONValue.parse(Data(contentsOf: URL(fileURLWithPath: path))).plain
+    let file = try JSONValue.parse(Data(contentsOf: URL(fileURLWithPath: path)))
+    if let k = file.firstNonASCIIKey {
+        print("wsie-sim: config keys are ASCII: \(k)")
+        exit(2)
+    }
+    let patch = file.plain
     guard var merged = base as? [String: Any], let changes = patch as? [String: Any] else {
         throw CocoaError(.coderReadCorrupt)
     }

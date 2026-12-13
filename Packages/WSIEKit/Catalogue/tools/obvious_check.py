@@ -187,6 +187,8 @@ def self_test():
             failures.append(f"run: got {lines}")
     with open(FOLD_CASES, encoding="utf-8") as f:
         folds = json.load(f)["cases"]
+    if len(folds) <= 20:  # the floor EntryFoldTests holds, so a cut file fails
+        failures.append(f"entry-fold-cases.json: {len(folds)} cases, want more than 20")
     for c in folds:
         if words(c["typed"]) != re.findall(r"[a-z]+", c["folded"]):
             failures.append(f"words({c['typed']!r}): {words(c['typed'])}, want the a-z runs of {c['folded']!r}")

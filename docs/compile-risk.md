@@ -259,9 +259,9 @@ macOS or iOS:
    `"peanuts"` on macOS (CI run 49066773685). DishCatalogue now reads JSON
    through `JSONValue`, which keeps every scalar
    (`Sources/DishCatalogue/JSONValue.swift`, `JSONValueTextTests`), and
-   `BannedTextCallTests` keeps those calls out of DishCatalogue, DishEngine
-   and WSIESim. The data layer must give the same promise: a custom entry
-   saved and loaded through GRDB, `Codable` or any other store comes back
+   `BannedTextCallTests` keeps those calls out of DishCatalogue, DishEngine,
+   the sweep's targets and catalogue-lint. The data layer must give the same
+   promise: a custom entry saved and loaded through GRDB, `Codable` or any other store comes back
    scalar for scalar, a leading U+FEFF and other Cf scalars included (the
    engine's fold drops Cf itself; storage must not do it first). Add a test
    in WSIEData, run on Apple, that round-trips `"\u{FEFF}peanuts"`,

@@ -233,8 +233,20 @@ jobs:
           python3 -I -B "$fixtures/lint_diet_truth_table.py" "$table" "$catalogue/tools/dish_check.py"
           python3 -I -B "$fixtures/test_diet_truth_table_scripts.py"
 
-      # The mutant runner's selection and its stale-mutant check; the mutant
-      # run itself is local (docs/engine-spec.md, "Fault injection").
+      # LintOracleParity reads lint-cases.json, the exporter's output from
+      # dish_check.py's self-test cases; a change to either side without a
+      # fresh export fails here.
+      - name: Lint cases match the oracle
+        if: ${{ !cancelled() }}
+        working-directory: Packages/WSIEKit
+        run: |
+          python3 -I -B Tests/Fixtures/tools/export_lint_cases.py Catalogue/tools "$RUNNER_TEMP/lint-cases.json"
+          cmp "$RUNNER_TEMP/lint-cases.json" Tests/Fixtures/lint-cases.json
+
+      # Tests of the mutant runner (selection, shards, the stale-mutant
+      # check) and of the nightly report. The mutants themselves run locally
+      # on the changed files and in full each night (mutants.yml);
+      # docs/engine-spec.md, "Fault injection".
       - name: Mutant runner
         if: ${{ !cancelled() }}
         working-directory: .

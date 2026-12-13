@@ -183,7 +183,9 @@ def text_faults(v, path=""):
 
 
 VOCAB_ID = re.compile(r"[a-z0-9_-]+")
-ENUM_ID_LISTS = ("courses", "formats", "slots", "textures", "proteins", "seasons")  # enums.json lists of bare ids
+# enums.json's lists of bare ids, read from its shape: every top-level list of strings defines ids, so a new one is
+# held to the id characters without an edit here.
+ENUM_ID_LISTS = tuple(k for k, s in VOCAB_SHAPES["enums.json"].items() if s == [str, ...])
 ID_FAULT = 'an id holds only a-z, 0-9, "-" and "_"'
 
 
@@ -3914,6 +3916,8 @@ def self_test():
     # The (typed, folded) cases every implementation of the custom-entry fold tests against.
     with open(os.path.join(CAT, "..", "Tests", "Fixtures", "entry-fold-cases.json"), encoding="utf-8") as f:
         fold_cases = [(c["typed"], c["folded"]) for c in json.load(f)["cases"]]
+    if len(fold_cases) <= 20:  # the floor EntryFoldTests holds, so a cut file fails
+        failures.append(f"entry-fold-cases.json: {len(fold_cases)} cases, want more than 20")
     for raw, want in fold_cases:
         if entry_fold(raw) != want:
             failures.append(f"entry_fold({raw!r}): {entry_fold(raw)!r}, want {want!r}")

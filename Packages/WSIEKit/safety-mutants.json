@@ -18,7 +18,7 @@
   "nightly": {
     "shards": 4,
     "timeoutMinutes": 60,
-    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. First values from a local Linux run (swift:6.2.4, about 35 s a mutant after a 45 s baseline): 77 mutants in 4 shards is about 20 a shard, near 15 minutes there and up to 30 on a slower hosted runner. Owner: whoever reads the first nightly's job summary, which lists each shard's seconds; set both from it, and again whenever a shard passes half its limit."
+    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. First values from a local Linux run (swift:6.2.4, about 35 s a mutant after a 45 s baseline): 77 mutants in 4 shards is about 20 a shard, near 15 minutes there and up to 30 on a slower hosted runner. Owner: the engine maintainer (a role). Set both from the first nightly's job summary, which lists each shard's seconds, and again whenever the report job fails its check that no shard passed half its limit."
   },
   "mutants": [
     {"id": "okmask-unknown-as-absent", "file": "Sources/DishCatalogue/DietModel.swift",
