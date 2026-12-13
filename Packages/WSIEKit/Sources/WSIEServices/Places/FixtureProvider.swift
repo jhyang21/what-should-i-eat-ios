@@ -106,7 +106,16 @@ public enum PlaceFixtures {
     /// (`fixtures/yelp_search_pho.json`; the permanently closed one is
     /// dropped there).
     public static let yelp: [Place] = yelpEntries.compactMap { $0 }
-    public static let apple: [Place] = appleEntries.compactMap { $0 }
+    /// The first two have Apple place IDs; the third has none, so it
+    /// shows under a synthetic ID and cannot be saved.
+    public static let apple: [Place] = [
+        applePlace(id: "I0000000000000A01", name: "Sample Noodle House", distance: 380, lat: 37.78440, lng: -122.41580,
+                   address: "10 Example St"),
+        applePlace(id: "I0000000000000A02", name: "Fixture Pho Bar", distance: 720, lat: 37.78100, lng: -122.41200,
+                   address: "20 Sample Ave"),
+        applePlace(id: nil, name: "Test Street Cafe", distance: 990, lat: 37.79050, lng: -122.41900,
+                   address: "30 Test Blvd"),
+    ]
 
     /// Nil for an entry `PlaceRef` refuses; `fixturesKeepEveryEntry` fails
     /// if any is.
@@ -126,15 +135,6 @@ public enum PlaceFixtures {
             distance: 1_534, lat: 37.7861, lng: -122.4102, address: "7 Placeholder Plz, San Francisco, CA 94108",
             categories: ["Vietnamese", "Sandwiches"], closed: nil
         ),
-    ]
-
-    static let appleEntries: [Place?] = [
-        applePlace(id: "I0000000000000A01", name: "Sample Noodle House", distance: 380, lat: 37.78440, lng: -122.41580,
-                   address: "10 Example St"),
-        applePlace(id: "I0000000000000A02", name: "Fixture Pho Bar", distance: 720, lat: 37.78100, lng: -122.41200,
-                   address: "20 Sample Ave"),
-        applePlace(id: nil, name: "Test Street Cafe", distance: 990, lat: 37.79050, lng: -122.41900,
-                   address: "30 Test Blvd"),
     ]
 
     private static func yelpPlace(
@@ -159,9 +159,9 @@ public enum PlaceFixtures {
 
     private static func applePlace(
         id: String?, name: String, distance: Double, lat: Double, lng: Double, address: String
-    ) -> Place? {
+    ) -> Place {
         let point = GeoPoint(latitude: lat, longitude: lng)
-        guard let found = AppleSearchProvider.ref(placeID: id, name: name, at: point) else { return nil }
+        let found = AppleSearchProvider.ref(placeID: id, name: name, at: point)
         return Place(
             ref: found.ref,
             name: name,
