@@ -279,8 +279,8 @@ def entry_trim(x):
 
 
 def entry_fold(x):
-    """The custom-entry fold (README "custom entries", step 1): full case folding, NFKD, drop nonspacing marks (Mn)
-    and format characters (Cf) anywhere, then entry_trim. Not the name matcher's fold."""
+    """The custom-entry fold (docs/engine-spec.md "Custom free-text entries", step 1): full case folding, NFKD, drop
+    nonspacing marks (Mn) and format characters (Cf) anywhere, then entry_trim. Not the name matcher's fold."""
     x = "".join(c for c in unicodedata.normalize("NFKD", x.casefold()) if unicodedata.category(c) not in ("Mn", "Cf"))
     return entry_trim(x)
 
@@ -392,31 +392,27 @@ def cuisine_defaults(d):
 
 
 def statuses(d, approved):
-    """Status per class: contains > mayContain > adaptable > crossContact > absent (approved only) > unknown.
-    An ingredient's own mayContain counts as the dish's mayContain, or as adaptable when the ingredient is removable.
-    A sometimes ingredient (some kitchens add it) gives mayContain for its classes and its own mayContain, or
-    adaptable when the dish's adaptable entries name it."""
+    """Status per class: adaptable > contains > mayContain > crossContact > absent (approved only) > unknown.
+    A class is adaptable when every item that brings it (its classes or its own mayContain, listed or sometimes) is
+    named in one adaptable entry's remove. Otherwise listed classes give contains; an ingredient's own mayContain,
+    the classes and mayContain of a sometimes ingredient, authored and cuisine mayContain give mayContain
+    (docs/engine-spec.md "Diet and allergen model")."""
     ings = [i for i in d.get("ingredients", []) if isinstance(i, str)]
     some = [i for i in d.get("sometimes", []) if isinstance(i, str)]
-    removable = {r for a in d.get("adaptable", []) if isinstance(a, dict) and str_list(a.get("remove"))
-                 for r in a["remove"]}
-    fixed = [i for i in ings if i not in removable]
-    some_fixed = [i for i in some if i not in removable]
-    held = [i for i in ings + some if i in removable]
-    contains = classes_of(fixed)
-    adapt = classes_of(held) | may_of(held)
-    may = set(d.get("mayContain", [])) | may_of(fixed) | classes_of(some_fixed) | may_of(some_fixed)
-    for cs in cuisine_defaults(d).values():
-        may |= set(cs)
+    entries = [set(a["remove"]) for a in d.get("adaptable", []) if isinstance(a, dict) and str_list(a.get("remove"))]
+    contains = classes_of(ings)
+    own_may = set(d.get("mayContain", [])).union(*cuisine_defaults(d).values())
+    may = own_may | may_of(ings) | classes_of(some) | may_of(some)
     cross = set(d.get("crossContact", []))
     st = {}
     for c in CLASSES:
-        if c in contains:
+        sources = {i for i in ings + some if c in classes_of([i]) | may_of([i])}
+        if sources and c not in own_may and any(sources <= e for e in entries):
+            st[c] = "adaptable"
+        elif c in contains:
             st[c] = "contains"
         elif c in may:
             st[c] = "mayContain"
-        elif c in adapt:
-            st[c] = "adaptable"
         elif c in cross:
             st[c] = "crossContact"
         else:
@@ -834,7 +830,7 @@ def check_dish(d, cuisine, ship, err, ledger):
         err("cross-contact", f"{c!r} is in both mayContain and crossContact; keep it in mayContain only")
     # statuses read only fields checked above, so a malformed dish reports errors instead of crashing
     clean = {"course": d.get("course"), "ingredients": ings, "cuisines": cu_list, "mayContain": mc, "crossContact": cc,
-             "sometimes": so, "adaptable": [{"remove": removed}]}
+             "sometimes": so, "adaptable": [{"remove": rs} for rs in entries]}
     st_full = statuses(clean, True)
     for c in CLASSES:
         for need in sorted(IMPLIES.get(c, ())):
@@ -3937,6 +3933,16 @@ def self_test():
         r = run_one(d)
         if want not in r:
             failures.append(f"BAD {want}: got {r}")
+    # a class two adaptable entries bring between them is contains, not adaptable (docs/engine-spec.md status order),
+    # in lint too: a name that says fish sauce is answered by fish two entries bring, not by fish one entry brings
+    for removes, want in ((["salmon", "anchovy"], False), (["salmon"], True)):
+        d = copy.deepcopy(GOOD)
+        d["name"] = "Fish sauce test bowl"
+        d["ingredients"] = GOOD["ingredients"] + removes
+        d["adaptable"] = [{"remove": [i], "ask": "leave_off", "note": "x"} for i in removes]
+        if ("composite" in run_one(d)) != want:
+            failures.append(f"adaptable entries {removes}: composite {'missing' if want else 'raised'}; fish from "
+                            "two entries is contains, from one entry adaptable")
     # obvious-flesh holds even when a preset stops excluding the flesh it names
     keep = PRESETS["vegetarian"]["excludes"]
     PRESETS["vegetarian"]["excludes"] = [c for c in keep if c != "poultry"]

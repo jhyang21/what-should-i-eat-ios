@@ -2,6 +2,10 @@ name: CI
 
 on:
   pull_request:
+    # ready_for_review: marking a draft ready starts the full run (the
+    # changes job below). converted_to_draft is left out on purpose: it would
+    # start a draft run that cancels a full one in progress.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -50,6 +54,11 @@ jobs:
           python3 scripts/ci/check-hygiene.py --self-test
           python3 scripts/ci/check-hygiene.py
 
+      # Also checks .github/engine-paths.txt against Package.swift.
+      - name: Engine path rule tests
+        if: ${{ !cancelled() }}
+        run: python3 -I -B scripts/ci/test_engine_only.py
+
   # Design rules on every pull request, UI change or not: generated tokens,
   # contrast and glyph catalog are current; the design lint (tokens only in
   # views, diet claims, gallery Debug-only, every gallery page on the tour);
@@ -77,6 +86,45 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install --quiet "pillow==12.3.0"
           .venv/bin/python -m unittest discover -s scripts/tests -v
+
+  # A fast path for iteration, not for merging: a DRAFT pull request whose
+  # changed files all match .github/engine-paths.txt skips the macos job.
+  # A pull request marked ready, any non-draft one, push to main and manual
+  # runs always run everything, so nothing merges without a full macOS run
+  # on its final code (GitHub does not merge drafts). Any error here also
+  # runs everything: macos runs unless this job says `true`. The rules are in
+  # scripts/ci/engine_only.py; the job summary says which way it went.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # pull-requests: read for the live draft state and head SHA.
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      engine_only: ${{ steps.decide.outputs.engine_only }}
+    steps:
+      # On a pull request HEAD is GitHub's merge commit; its first parent is
+      # the base, so HEAD^1..HEAD is what the pull request changes.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      # The base commit's script and list decide, so a pull request cannot
+      # judge itself with its own copies. A base without them fails this
+      # step, and macos runs.
+      - name: Decide
+        id: decide
+        continue-on-error: true
+        env:
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git show HEAD^1:scripts/ci/engine_only.py > "$RUNNER_TEMP/engine_only.py"
+          python3 -I -B "$RUNNER_TEMP/engine_only.py" decide
 
   # The wsie_ edge functions (supabase/). Tests inject every dependency, so
   # the job needs no secrets and the tests get no network permission; Deno
@@ -140,12 +188,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Python packages
+        id: packages
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -r tools/requirements.txt
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
+      # Each check step below runs even if an earlier check failed: one failing
+      # check must not hide another. Any failed step still fails the job.
       - name: Self-tests
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         run: |
           python3 -B -I tools/dish_check.py --self-test
           python3 -B tools/panel.py --self-test --require-xlsx
@@ -153,6 +205,7 @@ jobs:
           python3 -B -I tools/obvious_check.py --self-test
 
       - name: Lint and coverage of every dish file
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         run: python3 -B -I tools/dish_check.py --coverage dishes
 
       # A second guard, apart from dish_check.py: names, proteins and claims only
@@ -160,13 +213,34 @@ jobs:
         if: ${{ !cancelled() }}  # speaks even when lint failed: it is a separate guard
         run: python3 -B -I tools/obvious_check.py dishes
 
+      # Diet truth table. Owner: the spec owner; see
+      # Packages/WSIEKit/Tests/Fixtures/diet-truth-table.README.md. Shape and
+      # fixtures against the shipped catalogue; a second derivation of every
+      # row; every row dish through the catalogue checker's one-dish lint;
+      # then the scripts' own fault tests. Any difference fails the step.
+      - name: Diet truth table
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
+        working-directory: Packages/WSIEKit
+        run: |
+          set -eu
+          fixtures=Tests/Fixtures
+          table="$fixtures/diet-truth-table.json"
+          catalogue=Catalogue
+          python3 -I -B "$fixtures/validate_diet_truth_table.py" "$table" "$catalogue/enums.json" "$catalogue/ingredients.json" "$catalogue/synonyms.json"
+          python3 -I -B "$fixtures/recompute_diet_truth_table.py" "$table" "$catalogue/enums.json" "$catalogue/synonyms.json"
+          python3 -I -B "$fixtures/lint_diet_truth_table.py" "$table" "$catalogue/tools/dish_check.py"
+          python3 -I -B "$fixtures/test_diet_truth_table_scripts.py"
+
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).
   target:
     uses: ./.github/workflows/macos-target.yml
 
+  # Skipped for an engine-only draft (see `changes`). GitHub counts a job
+  # skipped by its `if` as passed.
   macos:
-    needs: target
+    needs: [target, changes]
+    if: ${{ !cancelled() && needs.target.result == 'success' && needs.changes.outputs.engine_only != 'true' }}
     runs-on: ${{ needs.target.outputs.runner }}
     timeout-minutes: 60
     env:
