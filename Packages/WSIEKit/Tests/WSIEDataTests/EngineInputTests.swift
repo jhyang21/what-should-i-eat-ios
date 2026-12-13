@@ -10,7 +10,7 @@ struct EngineInputTests {
     func sessionContext() throws {
         let clock = TestClock()
         let store = try Fixture.store(clock: clock)
-        let restrictions = RestrictionSettings(presets: ["vegetarian"], custom: ["coriander"], adaptableOptIn: true)
+        let restrictions = RestrictionSettings(presets: ["vegetarian"], custom: ["coriander"])
         try store.restrictions.save(restrictions)
         try store.events.record(.accepted, dishId: "pho-bo", sessionId: "s1", mode: .guided, slot: "lunch")
         try store.settings.setPreviousOpener("warm-cold")
@@ -57,5 +57,12 @@ struct EngineInputTests {
         if !catalogue.dishes.isEmpty, case .noDishes = session.nextStep {
             Issue.record("no restrictions are set, so some dish must be left")
         }
+    }
+
+    @Test("a store refuses an engine config the engine refuses")
+    func invalidConfigRefused() throws {
+        var config = EngineConfig.default
+        config.historyMax = -1
+        #expect(throws: EngineConfigError.self) { try Fixture.store(config: config) }
     }
 }

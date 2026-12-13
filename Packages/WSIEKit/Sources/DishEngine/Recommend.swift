@@ -32,10 +32,11 @@ public struct DishPick: Sendable, Hashable {
     public let contrast: String?
     public let isWildcard: Bool
     public let search: SearchQuery
-    /// Items to ask the kitchen to leave out, when the dish passes a diet
-    /// only because they can be held.
-    public let adaptations: [String]
-    /// Restriction notices for this dish.
+    /// The "Ask without" entry, when the dish passes a diet only once its
+    /// items are left out (spec section 1).
+    public let ask: Dish.Adaptation?
+    /// This dish's notices: restriction notices, cross-contact notices,
+    /// then custom miss notices (spec section 1, "Notices and disclosures").
     public let notices: [String]
     public let probability: Double
     public let citations: [Citation]
@@ -44,16 +45,16 @@ public struct DishPick: Sendable, Hashable {
 public struct Recommendation: Sendable, Hashable {
     public let primary: DishPick
     public let alternatives: [DishPick]
-    /// One per distinct active-restriction disclosure, in preset order.
+    /// One per distinct active-preset disclosure, in preset order, then the
+    /// custom disclosure. Notices live on each `DishPick`.
     public let disclosures: [String]
-    /// Restriction notices for the primary dish, then unmapped custom entries.
-    public let notices: [String]
     public let mode: SessionMode
 }
 
 /// Everything excluded leaves nothing to suggest.
 public struct NoDishes: Sendable, Hashable {
     public let disclosures: [String]
+    /// The custom miss notices: they hold for every dish.
     public let notices: [String]
 }
 
@@ -61,7 +62,9 @@ public struct NoDishes: Sendable, Hashable {
 enum Recommender {
     /// Maximal marginal relevance: argmax λ·p̃(d) − (1−λ)·max_s sim(d, s).
     /// `allowed` filters candidate positions; the primary is position `first`.
-    static func diverse(_ post: Posterior, first: Int, count: Int, core: CatalogueIndex,
+    /// A held-back dish is a pick only when `admitted` holds its course, and
+    /// at most `heldBackAlternatives` of them.
+    static func diverse(_ post: Posterior, first: Int, count: Int, admitted: Set<String>, core: CatalogueIndex,
                         allowed: (Int) -> Bool) -> [Int] {
         let c = core.config
         let primary = post.indices[first]
@@ -72,26 +75,36 @@ enum Recommender {
         var maxSim = Array(repeating: 0.0, count: post.indices.count)
         for (k, i) in post.indices.enumerated() { maxSim[k] = core.similarity(i, primary) }
         var used = Set([first])
+        var heldLeft = c.heldBackAlternatives
         while chosen.count < count + 1 {
             var best: (k: Int, v: Double)?
             for (k, i) in post.indices.enumerated() where !used.contains(k) {
                 if core.dishes[i].family == family || maxSim[k] > c.maxAltSimilarity || !allowed(k) { continue }
+                if core.isHeld[i] && (heldLeft == 0 || !admitted.contains(core.dishes[i].course)) { continue }
                 let v = c.mmrLambda * (pmax > 0 ? post.p[k] / pmax : 0) - (1 - c.mmrLambda) * maxSim[k]
                 if best == nil || v > best!.v { best = (k, v) }
             }
             guard let b = best else { break }
             used.insert(b.k)
             let i = post.indices[b.k]
+            if core.isHeld[i] { heldLeft -= 1 }
             chosen.append(i)
             for (k, j) in post.indices.enumerated() { maxSim[k] = Swift.max(maxSim[k], core.similarity(j, i)) }
         }
         return Array(chosen.dropFirst())
     }
 
-    /// Posterior mass of the primary and its diverse alternatives.
-    static func diverseMass(_ post: Posterior, core: CatalogueIndex) -> Double {
-        guard let first = post.ranked().first else { return 0 }
-        let alts = diverse(post, first: first, count: core.config.alternatives, core: core) { _ in true }
+    /// Positions in `post`, most likely first, of the dishes that may lead
+    /// a recommendation: none held back. The stop rules and the primary
+    /// both read this one ranking, so a dish that cannot be shown never
+    /// decides when to stop.
+    static func showable(_ post: Posterior, core: CatalogueIndex) -> [Int] {
+        post.ranked().filter { !core.isHeld[post.indices[$0]] }
+    }
+
+    /// Posterior mass of the primary at position `first` and its diverse alternatives.
+    static func diverseMass(_ post: Posterior, first: Int, admitted: Set<String>, core: CatalogueIndex) -> Double {
+        let alts = diverse(post, first: first, count: core.config.alternatives, admitted: admitted, core: core) { _ in true }
         var m = post.p[first]
         for i in alts { m += post.p[post.indices.firstIndex(of: i)!] }
         return m
@@ -107,19 +120,23 @@ enum Recommender {
         let allowed: (Int) -> Bool
         /// Overrides the primary's reason (refinements).
         let primaryReason: String?
-        /// Forces the primary (instant mode samples it).
+        /// Forces the primary (instant mode samples it); never held back.
         let primaryPosition: Int?
     }
 
+    /// The primary is never held back; an answer that admits a held-back
+    /// course lets one such alternative show (spec section 3, "Held-back
+    /// courses"). Nil when only held-back dishes are left.
     static func build(_ input: Input) -> Recommendation? {
         let post = input.post
         let s = input.base
         let core = s.core
         let c = core.config
-        let ranked = post.ranked().filter(input.allowed)
-        guard let first = input.primaryPosition ?? ranked.first else { return nil }
+        let open = showable(post, core: core).filter(input.allowed)
+        guard let first = input.primaryPosition ?? open.first else { return nil }
         let primary = post.indices[first]
-        var alts = diverse(post, first: first, count: c.alternatives, core: core, allowed: input.allowed)
+        var alts = diverse(post, first: first, count: c.alternatives, admitted: core.admitted(input.answers),
+                           core: core, allowed: input.allowed)
         var wildcard: Int?
         if !alts.isEmpty, let w = wildcardPick(input, primary: primary, keep: Array(alts.dropLast())) {
             wildcard = w
@@ -127,14 +144,12 @@ enum Recommender {
         }
         let primaryPick = pick(primary, input, contrastTo: nil, wildcard: false, reasonOverride: input.primaryReason)
         let altPicks = alts.map { pick($0, input, contrastTo: primary, wildcard: $0 == wildcard, reasonOverride: nil) }
-        var notices = s.filter.notices(primary, core)
-        for n in s.filter.unmappedNotices where !notices.contains(n) { notices.append(n) }
         return Recommendation(primary: primaryPick, alternatives: altPicks, disclosures: s.filter.disclosures,
-                              notices: notices, mode: input.mode)
+                              mode: input.mode)
     }
 
-    /// A dish from a cuisine not taken in `wildcardDays`, matching every
-    /// answer at ≥ `wildcardMinMatch`, diverse from the picks so far.
+    /// A dish not held back, from a cuisine not taken in `wildcardDays`, matching
+    /// every answer at ≥ `wildcardMinMatch`, diverse from the picks so far.
     static func wildcardPick(_ input: Input, primary: Int, keep: [Int]) -> Int? {
         let s = input.base
         let core = s.core
@@ -144,7 +159,7 @@ enum Recommender {
         var best: (i: Int, p: Double)?
         for (k, i) in input.post.indices.enumerated() where input.allowed(k) && !chosen.contains(i) {
             let d = core.dishes[i]
-            if d.family == family { continue }
+            if d.family == family || core.isHeld[i] { continue }
             if chosen.contains(where: { core.similarity($0, i) > c.maxAltSimilarity }) { continue }
             if chosen.contains(where: { core.dishes[$0].cuisines.first == d.cuisines.first }) { continue }
             let recent = d.cuisines.contains { (s.prior.history.cuisineTakenDays[$0] ?? .infinity) < c.wildcardDays }
@@ -169,7 +184,7 @@ enum Recommender {
             contrast: contrastTo.map { contrast(i, to: $0, core: core) },
             isWildcard: wildcard,
             search: SearchQuery(core.dishes[i].search, qualifiers: s.filter.qualifiers),
-            adaptations: s.filter.adaptations(i, core),
+            ask: s.filter.ask(i, core),
             notices: s.filter.notices(i, core),
             probability: k.map { input.post.p[$0] } ?? 0,
             citations: cites)
@@ -191,8 +206,8 @@ enum Recommender {
             }
         }
         scored.sort { $0.c != $1.c ? $0.c > $1.c : $0.order < $1.order }
-        var said: Set<String> = []
-        let cited = scored.filter { said.insert($0.rec.phrase!.lowercased()).inserted }
+        var said: Set<ScalarText> = []
+        let cited = scored.filter { said.insert(ScalarText(UnicodeText.caseFold($0.rec.phrase!.unicodeScalars))).inserted }
             .prefix(c.citeMax).sorted { $0.order < $1.order }
         let phrases = cited.compactMap(\.rec.phrase)
         let context = contextPhrases(i, input, max: input.mode == .instant ? 2 : 1)
@@ -209,7 +224,7 @@ enum Recommender {
             Citation(questionId: core.questions[$0.rec.question].id,
                      optionId: core.questions[$0.rec.question].question.options[$0.rec.chosen].id, match: $0.m)
         }
-        return (capitalized(text) + ".", cites)
+        return (UnicodeText.capitalizedASCII(text) + ".", cites)
     }
 
     /// Context factors by strength: favourite, slot fit, not had in a while.
@@ -219,18 +234,18 @@ enum Recommender {
         let t = c.text
         let h = s.prior.history
         var out: [(Double, Int, String)] = []
-        if h.isFavourite(i, c) { out.append((1.0, 0, t.favourite)) }
+        if h.isFavourite(i, c) { out.append((c.reasonFavouriteScore, 0, t.favourite)) }
         let fit = s.prior.slotFit[i]
         let slot = s.prior.dominantSlot
-        if fit >= 0.6 {
+        if fit >= c.reasonSlotMinFit {
             let day = t.weekdays.indices.contains(s.prior.time.weekday - 1) ? t.weekdays[s.prior.time.weekday - 1] : ""
             if let tmpl = t.slotWithDay[slot], !day.isEmpty {
-                out.append((fit * 0.9, 1, tmpl.replacingOccurrences(of: "{day}", with: day)))
+                out.append((fit * c.reasonSlotScale, 1, UnicodeText.filling(tmpl, "{day}", with: day)))
             } else if let p = t.slot[slot] {
-                out.append((fit * 0.9, 1, p))
+                out.append((fit * c.reasonSlotScale, 1, p))
             }
         }
-        if let days = h.lastTakenDays[i], days >= c.whileDays { out.append((0.7, 2, t.notInAWhile)) }
+        if let days = h.lastTakenDays[i], days >= c.whileDays { out.append((c.reasonWhileScore, 2, t.notInAWhile)) }
         out.sort { $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 < $1.1 }
         return out.prefix(max).map(\.2)
     }
@@ -252,10 +267,5 @@ enum Recommender {
         let cj = core.dishes[j].cuisines.first ?? ""
         if ci != cj, let label = core.cuisineLabel[ci] { return head + ", " + label }
         return head
-    }
-
-    static func capitalized(_ s: String) -> String {
-        guard let f = s.first else { return s }
-        return f.uppercased() + s.dropFirst()
     }
 }

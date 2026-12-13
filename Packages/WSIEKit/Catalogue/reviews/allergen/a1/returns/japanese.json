@@ -1,0 +1,234 @@
+{
+ "round": "a1",
+ "cuisine": "japanese",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "agedashi-tofu",
+   "fingerprint": "7b367f057dac3c5be75aad83f70c0553713616f4eebecd6fb451a82e62f2bc67",
+   "checked": "Starch coat, fry oil, tsuyu broth (instant dashi, soy, mirin), bonito and daikon toppings, and what else shares the Japanese fryer.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "The tofu goes into the same fryer as karaage and chicken katsu in most US Japanese kitchens; the record lists only egg and shellfish from that fryer."},
+    {"class": "pork", "want": "crossContact", "note": "Tonkatsu and fried gyoza share the deep fryer with agedashi at many izakaya and Japanese restaurants, so pork oil reaches the tofu."},
+    {"class": "meat", "want": "crossContact", "note": "Follows from the pork cutlets in the shared fryer; the record's chicken-katsu entry already lists meat for the same fryer, so this dish should match."}
+   ]
+  },
+  {
+   "dish": "avocado-roll",
+   "fingerprint": "badbf935ec132b8002186d0607804b01f4f93f61f23fb20b5dab137d73cc7c28",
+   "checked": "Sushi-rice seasoning (vinegar, sugar, salt), nori, sesame, soy on the side, and the shared board, mat and hands at a US sushi bar.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "The same board, bamboo mat and gloves handle tamago, Kewpie and spicy mayo all shift; the record names fish and shellfish from the sushi bar but leaves egg out."},
+    {"class": "dairy", "want": "crossContact", "note": "Philadelphia and other cream-cheese rolls are made on the same station at nearly every US sushi bar, so cream cheese residue is likely."}
+   ]
+  },
+  {
+   "dish": "california-roll",
+   "fingerprint": "5931df3820f4af83a94970d05ecd4fa5990d60e64d7be6077659681c536bf0ae",
+   "checked": "Surimi, Kewpie, masago, sesame, rice seasoning, and whether the sushi_bar entry in crossContactChecked hides any class from the shared station.",
+   "findings": [
+    {"class": "dairy", "want": "crossContact", "note": "Cream-cheese rolls are rolled on the same mat and board as California rolls in US sushi bars; dairy is the one class this station adds that the dish does not already contain."},
+    {"class": null, "want": null, "note": "crossContactChecked lists sushi_bar as cleared, but that station handles cream cheese, so the check hides dairy and should not be marked as done."}
+   ]
+  },
+  {
+   "dish": "chicken-katsu",
+   "fingerprint": "6ea02b8610097dd965c5028952ad907dd7f466ed4e253dfc899511334e47b675",
+   "checked": "Flour-egg-panko breading, panko labels, Bull-Dog style katsu sauce, sesame dressing on the cabbage, rice, and the shared fryer.",
+   "findings": []
+  },
+  {
+   "dish": "chicken-teriyaki",
+   "fingerprint": "508adfe3c51c36a1bee69113b5ee153b21604da972d8de37c438a0dbee717cce",
+   "checked": "Teriyaki glaze (soy, mirin, sake, cornstarch), butter on the flat-top, sesame garnish, steamed sides, and the shared grill.",
+   "findings": [
+    {"class": "beef", "want": "crossContact", "note": "US teriyaki shops cook beef teriyaki and steak on the same grill or flat-top as the chicken; the record only names fish and shellfish for that grill."},
+    {"class": "meat", "want": "crossContact", "note": "Beef on the shared grill also brings the meat class; listing beef without meat would leave the two out of step."}
+   ]
+  },
+  {
+   "dish": "chirashi-bowl",
+   "fingerprint": "20a37e0631943e72594650cb46ef5ce5548a4f271ac7d199a1a31913468060da",
+   "checked": "Assorted raw fish, tamago made with instant dashi, roe, sometimes shrimp, octopus or eel with eel sauce, soy, and the sushi station.",
+   "findings": []
+  },
+  {
+   "dish": "edamame",
+   "fingerprint": "87a2a72e2a6b7fa3ca72c79703d6d7abf8f61290c31b824ac18b592eecb84c6a",
+   "checked": "Boiled or steamed pods with salt only; looked for butter, garlic sauce or a shared fryer and found none in the plain version.",
+   "findings": []
+  },
+  {
+   "dish": "gyoza",
+   "fingerprint": "332fa47ed60bf60fe55c74e9e2f33046c1153ddfcb7155d7e7d5acb5d905f703",
+   "checked": "Wheat wrapper, pork filling with possible stock, sake or oyster sauce, pan-fry oil, and the dipping sauce served alongside.",
+   "findings": [
+    {"class": "fish", "want": "mayContain", "note": "Many places serve gyoza with ponzu, and ponzu is usually made with bonito flakes (Kikkoman's description; Just One Cookbook ponzu recipe), so fish_free is not safe."}
+   ]
+  },
+  {
+   "dish": "gyudon",
+   "fingerprint": "ce5b17430461f4b61a66bd440d8a4fb779d836c9f138e5ae29d8af69bf368407",
+   "checked": "Simmering liquid of instant dashi, soy, mirin, sake and sugar, beef fat, egg topping, beni shoga and shichimi on the side.",
+   "findings": []
+  },
+  {
+   "dish": "hot-sake",
+   "fingerprint": "29192c247b65b752a1b6e2666207cc3451b09c331de8c9abd3722b18439fccd3",
+   "checked": "Rice and koji sake, added brewer's alcohol in cheap futsu-shu, and the warming flask; nothing else goes into the cup.",
+   "findings": []
+  },
+  {
+   "dish": "karaage",
+   "fingerprint": "749af90cb2c48a24c30e6d6861028cdc34ccc4b28d382b83aa3d5199da7b2eec",
+   "checked": "Soy-ginger-sake marinade, egg and starch coat, fryer neighbours, lemon and Kewpie on the plate, sesame oil in some marinades.",
+   "findings": []
+  },
+  {
+   "dish": "katsu-curry",
+   "fingerprint": "cc3a46920b25f901b72c40b0e0d08fe8ba20afd7725db832d396404e39117da1",
+   "checked": "Store-bought curry roux labels, breaded cutlet, katsu sauce, curry add-ins like honey and Worcestershire, and the fryer.",
+   "findings": [
+    {"class": "peanut", "want": "mayContain", "note": "House Foods Vermont Curry med/hot, a common restaurant roux, lists peanut butter (Wegmans product 101712 listing), so a peanut-allergic diner can meet it here."},
+    {"class": null, "want": null, "note": "The japanese_curry_roux ingredient record carries no peanut at all; it needs peanut as a may-contain so every curry dish built on it inherits the risk."}
+   ]
+  },
+  {
+   "dish": "matcha-latte",
+   "fingerprint": "3f2dc52c56e3100cc0ae2d1504c6040f1a77d94e96e350d141edd5752b24819c",
+   "checked": "Matcha powder or sweetened blend, dairy milk, syrup or honey, and the steam wand shared with oat, almond and soy milks.",
+   "findings": []
+  },
+  {
+   "dish": "miso-soup",
+   "fingerprint": "b2c49b7668156e4efb3d25de01739a22449cd9b2c18f33c18f2a13accb51a6cb",
+   "checked": "Hondashi-type stock, miso paste, tofu, wakame, any clam or shellfish extract in bases, and egg in the broth.",
+   "findings": []
+  },
+  {
+   "dish": "mochi-ice-cream",
+   "fingerprint": "51391c72608327f322035f2c5bffa26288d17d81735672ad1d3fd8446590a9a0",
+   "checked": "Rice dough, starch dusting, ice cream base, mix-in flavours like cookies and cream, and brand allergen labels.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "Restaurants serve mixed flavours; a My/Mo cookies-and-cream listing declares wheat (Fred Meyer product page) and Sundae Shoppe mochi was recalled for undeclared wheat, so gluten_free overpromises."}
+   ]
+  },
+  {
+   "dish": "salmon-nigiri",
+   "fingerprint": "eed61da88171f2007d25b4ad165542bde11716a75459ebe472f23c2acaaaa065",
+   "checked": "Rice seasoning, salmon, wasabi, nikiri glaze, soy at the table, and what the shared cutting board and hands also touch.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "Nigiri is shaped by hand on the board where the chef also cuts tamago and spoons spicy mayo; that egg exposure is missing from the record."},
+    {"class": "dairy", "want": "crossContact", "note": "Cream cheese sits at the same US sushi station for Philly rolls, and a nikiri made with instant dashi would bring lactose too."}
+   ]
+  },
+  {
+   "dish": "salmon-onigiri",
+   "fingerprint": "ca45c1860fdd6c99c88cea779ada641b3e7c4c9ae32753b447edb9724f6b8994",
+   "checked": "Salted or flaked salmon filling, plain rice, nori, furikake on some, and soy brushed on grilled versions.",
+   "findings": []
+  },
+  {
+   "dish": "sashimi-platter",
+   "fingerprint": "85ec69a117b2df038642221e13eeae7b02327e0e042253cc202618302c303b08",
+   "checked": "What goes on a US assorted sashimi plate (tamago slice, octopus, scallop), garnishes, soy or ponzu, and the sushi_bar entry in crossContactChecked.",
+   "findings": [
+    {"class": "egg", "want": "mayContain", "note": "Sashimi deluxe plates at many US sushi bars include a slice of tamagoyaki among the fish, so egg is on the plate in a fair share of kitchens."},
+    {"class": "dairy", "want": "crossContact", "note": "Fish is sliced on the same board used for cream-cheese rolls; tamago made with instant dashi would also carry lactose."},
+    {"class": null, "want": null, "note": "Marking sushi_bar as checked clears a station that handles tamago, spicy mayo and cream cheese, so egg and dairy slip through; the check is wrong."}
+   ]
+  },
+  {
+   "dish": "seaweed-salad",
+   "fingerprint": "b55f03c08544acb8bc15ed98c76c51d29db49df6f50c389cd40d19948862e016",
+   "checked": "Frozen goma wakame labels (soy sauce, sesame oil, HFCS, agar, colours), house dressings with mirin or bonito, and kani toppings.",
+   "findings": []
+  },
+  {
+   "dish": "shrimp-tempura",
+   "fingerprint": "c36adc0e3d24a6c36db309137b29cd6e24dd44a139799bc2931eac10b54df07e",
+   "checked": "Wheat-egg batter or tempura mix, tentsuyu with instant dashi, daikon, and every food that shares the tempura fryer.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "Karaage and chicken katsu go into the one deep fryer most US Japanese restaurants keep, alongside the shrimp."},
+    {"class": "pork", "want": "crossContact", "note": "Tonkatsu cutlets are fried in the same oil as tempura in many kitchens that run a single fryer."},
+    {"class": "meat", "want": "crossContact", "note": "Pork in the shared oil also means meat; it should be listed with pork as the katsu record already does."},
+    {"class": null, "want": null, "note": "crossContactChecked marks the fryer as cleared, yet that fryer also cooks chicken and pork cutlets; the entry hides those classes."}
+   ]
+  },
+  {
+   "dish": "spicy-garlic-edamame",
+   "fingerprint": "400214a331ab5cd5b85a37f726fbe3196bc9bf6b849aa2ab428ac21f5d2eef4c",
+   "checked": "Garlic-chili-soy sauce, sesame oil, butter or oyster sauce in some, mirin, and which other dishes pass through the same wok.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "The wok also makes fried rice and yakisoba with egg between batches; an egg-allergic diner is exposed, and only fish is listed today."},
+    {"class": "pork", "want": "crossContact", "note": "Yakisoba with pork belly is a usual partner dish in that wok at Japanese restaurants."},
+    {"class": "poultry", "want": "crossContact", "note": "Chicken fried rice and chicken stir-fries share the wok with the edamame at most places that serve both."},
+    {"class": "meat", "want": "crossContact", "note": "Tied to the pork from yakisoba in the same pan; meat should appear beside pork."}
+   ]
+  },
+  {
+   "dish": "spicy-miso-ramen",
+   "fingerprint": "02a02a9a715e813a49d5259cd533692289432242d8db1618d2dc9c8f6f9fb4ef",
+   "checked": "Pork and chicken stock, dashi, miso, chili paste and rayu, noodle egg, ajitama, ground pork, and any nut paste in the spicy base.",
+   "findings": []
+  },
+  {
+   "dish": "spicy-tuna-roll",
+   "fingerprint": "7fda1a01575bc1fa6d75a995c17909838291947a6f95be40fced4dc5061c8793",
+   "checked": "Spicy mayo (mayo, sriracha, masago), tempura crunch in the tuna mix, rice seasoning, soy, and the shared rolling station.",
+   "findings": [
+    {"class": "dairy", "want": "crossContact", "note": "The mat and board are reused for cream-cheese rolls during service at US sushi bars; dairy is left absent here."}
+   ]
+  },
+  {
+   "dish": "takoyaki",
+   "fingerprint": "18aea932cd8e70c5d262b91029734abf015ab9b3226103990fa6806922f9a0ab",
+   "checked": "Batter with dashi and egg, octopus, okonomiyaki sauce, Kewpie, bonito, frozen takoyaki labels (Tanota, Takumi) for pork or alcohol.",
+   "findings": []
+  },
+  {
+   "dish": "tempura-udon",
+   "fingerprint": "f1648ee92f0bae541123d4ee974701427fd3dbeca2a67917992ff0e1d4c8779c",
+   "checked": "Udon, soy-dashi broth, kamaboko, shrimp tempura batter, and the fryer that cooks the tempura topping.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "The tempura topping comes out of the same fryer that cooks karaage, so chicken oil reaches the bowl."},
+    {"class": "pork", "want": "crossContact", "note": "Pork cutlets for tonkatsu are fried in that same oil at restaurants that serve both udon and katsu."},
+    {"class": "meat", "want": "crossContact", "note": "Since pork is in the oil, meat belongs on the crossContact list beside it."},
+    {"class": null, "want": null, "note": "The fryer is recorded as checked and clean, but a Japanese restaurant fryer is not limited to seafood and vegetables; that promise hides poultry and pork."}
+   ]
+  },
+  {
+   "dish": "tonkotsu-ramen",
+   "fingerprint": "a1a7331c2d5baacf2582affc9e3b87e24b5359c50aae355a540e11e9f4ec1f8c",
+   "checked": "Foodservice tonkotsu bases, shoyu or shio tare with fish, chashu, ajitama, black garlic oil, sesame, and chicken or scallop in double soups.",
+   "findings": []
+  },
+  {
+   "dish": "vegetable-tempura",
+   "fingerprint": "2c2c34a2438750ab27936d4a5580210f96d003ce366dd83f697f2cc7fea43477",
+   "checked": "Batter, dipping sauce with instant dashi, and the fried proteins that share oil with the vegetables.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "Vegetables are dropped into oil that also fries karaage and chicken katsu; only shellfish is recorded from that fryer."},
+    {"class": "pork", "want": "crossContact", "note": "Tonkatsu goes into the same fryer as the vegetables in single-fryer kitchens."},
+    {"class": "meat", "want": "crossContact", "note": "Meat should be listed next to the pork that the shared oil carries."}
+   ]
+  },
+  {
+   "dish": "yakitori",
+   "fingerprint": "ae847b6bad38636e7c6758821392e4742dd0363da8ea1f5224139c7ddea1226b",
+   "checked": "Tare (soy, mirin, sake), the shared dipping pot, and the other skewers that share the charcoal grill at a yakitori bar.",
+   "findings": [
+    {"class": "pork", "want": "crossContact", "note": "Pork belly and bacon-wrapped skewers cook on the same grill and dip in the same tare pot as the chicken."},
+    {"class": "beef", "want": "crossContact", "note": "Beef tongue and beef skewers are standard on yakitori menus and share the grill."},
+    {"class": "meat", "want": "crossContact", "note": "With pork and beef on the grill and in the tare pot, the meat class follows."},
+    {"class": "egg", "want": "crossContact", "note": "Tsukune bound with egg, often served with yolk, is dipped in the same tare pot as negima; egg_free is not safe for an allergy."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "edamame", "class": "sesame", "note": "Plain salted edamame rarely meets sesame; the cuisine-wide default blocks a dish sesame-allergic diners usually can eat."},
+  {"dish": "hot-sake", "class": "sesame", "note": "Sake is poured from a bottle into a flask; the Japanese sesame default should not apply to a drink."},
+  {"dish": "matcha-latte", "class": "sesame", "note": "A café matcha latte has no sesame path; the cuisine default overreaches for a drink made at the espresso bar."},
+  {"dish": "miso-soup", "class": "gluten", "note": "Most restaurant miso is rice-koji white or awase miso and Hondashi has no wheat; barley miso is the exception, so mayContain fits better than contains."}
+ ]
+}

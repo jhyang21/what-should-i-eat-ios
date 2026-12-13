@@ -174,8 +174,12 @@ struct MissingRow: Error, Hashable {
 }
 
 /// Row helpers shared by the repositories.
+@usableFromInline
 enum Columns {
-    /// A new row `uid`: minted once, never changed (see `Schema`).
+    /// A new row `uid`: minted once, never changed (see `Schema`). Also
+    /// the default install id. The one `lowercased()` in WSIEData: ASCII
+    /// hex, never user text (hygiene allow-list).
+    @usableFromInline
     static func newUid() -> String {
         UUID().uuidString.lowercased()
     }
@@ -199,13 +203,5 @@ enum Columns {
         // The schema refuses empty parts; a blank one (written by a sync)
         // reads as no place rather than failing the whole row.
         return try? PlaceRef(source: PlaceSource(source), id: id)
-    }
-
-    /// Trims a user's text; empty becomes nil.
-    static func text(_ value: String?) -> String? {
-        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
-            return nil
-        }
-        return trimmed
     }
 }

@@ -47,17 +47,24 @@
     "egg",
     "onion"
    ],
+   "sometimes": [
+    "chicken_bouillon"
+   ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "worcestershire"
+   ],
    "claims": [
-    "fish_free",
-    "gluten_free",
-    "nut_free",
     "sesame_free",
-    "shellfish_free",
-    "soy_free"
+    "nut_free"
    ],
    "search": {
     "term": "picanha",
@@ -70,9 +77,11 @@
    "imageKey": "dish/picanha",
    "blurb": "Grilled sirloin cap with rice, farofa and tomato vinaigrette",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "831153d98be4aa0e909303ac2e839c5e7776724ad0117ff53f60ee703e93a8c3",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -133,18 +142,17 @@
     "salt",
     "black_pepper"
    ],
-   "mayContain": [
-    "egg"
-   ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
+   "sometimes": [
+    "banana_milanesa"
+   ],
    "absentChecked": [],
    "claims": [
-    "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "nut_free"
    ],
    "search": {
@@ -158,9 +166,11 @@
    "imageKey": "dish/feijoada",
    "blurb": "Black beans stewed with pork, sausage and dried beef; rice, greens, farofa",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "73fcccce2411e64200fcadbe007c1a7f200bedc8239178cba90a66fd54af2773",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -217,11 +227,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "sesame_free",
@@ -239,10 +249,15 @@
    "imageKey": "dish/moqueca",
    "blurb": "Fish and shrimp stewed in coconut milk and palm oil, with rice",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d9241b07858931264957acd2f0d8b071342f0e79e2606565cf10119332f3b03d",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "butter"
+   ]
   },
   {
    "id": "pao-de-queijo",
@@ -291,6 +306,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -314,9 +330,11 @@
    "imageKey": "dish/pao-de-queijo",
    "blurb": "Warm, chewy cheese rolls made with tapioca starch",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "579045c74d000c715e3fdbf16f2f527d189dabfbeed7cc6cfa5d32899fb2e8cb",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -361,19 +379,24 @@
     "cream_cheese",
     "butter",
     "onion",
-    "breadcrumbs",
+    "plain_breadcrumbs",
     "egg",
     "vegetable_oil"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "shellfish"
+    "shellfish",
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "sesame_free",
     "nut_free",
     "halal"
    ],
@@ -387,9 +410,11 @@
    "imageKey": "dish/coxinha",
    "blurb": "Teardrop fritter of shredded chicken and cream cheese in a crisp crust",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bb60ea37d963971f04b08296985cbf129d91320aee571bd0a9678859b863a66d",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -440,17 +465,20 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "dairy",
     "fish",
-    "shellfish"
+    "shellfish",
+    "peanut",
+    "poultry",
+    "pork"
    ],
+   "equipment": [],
    "adaptable": [],
+   "sometimes": [
+    "beef_bouillon"
+   ],
    "absentChecked": [],
    "claims": [
-    "soy_free",
-    "sesame_free",
-    "nut_free",
-    "kosher"
+    "sesame_free"
    ],
    "search": {
     "term": "pastel",
@@ -463,9 +491,11 @@
    "imageKey": "dish/pastel",
    "blurb": "Crisp fried pastry filled with seasoned ground beef, olive and egg",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "22129d6c65a70c42647601ec5ff80c2068ab73937c5eff4b722c69a2ce4d6f96",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -508,13 +538,15 @@
     "condensed_milk",
     "cocoa_powder",
     "butter",
-    "chocolate_sprinkles",
-    "vanilla_extract"
+    "chocolate_sprinkles"
    ],
    "mayContain": [],
    "crossContact": [
     "peanut",
-    "tree_nut"
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -524,7 +556,6 @@
     "egg_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -538,10 +569,16 @@
    "imageKey": "dish/brigadeiros",
    "blurb": "Fudgy chocolate truffles of condensed milk, rolled in sprinkles",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "bcb400daf1917589e5e3069d73e7859bd4e438dea340ff4bee7abbb7b81080d2",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "pistachio",
+    "vanilla_extract"
+   ]
   },
   {
    "id": "brazilian-lemonade",
@@ -554,6 +591,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": false,
    "slots": {
     "lunch": 0.6,
     "afternoon": 0.9,
@@ -589,6 +627,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -613,9 +652,11 @@
    "imageKey": "dish/brazilian-lemonade",
    "blurb": "Limes blended with sugar and sweetened condensed milk, served iced",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "729e03606b597b18acfa5d399165c12a3377fdfbf8d947b745dbdc356805fa02",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -627,6 +668,7 @@
    ],
    "course": "drink",
    "format": "drink",
+   "alcoholic": true,
    "slots": {
     "dinner": 0.8,
     "late": 0.7,
@@ -661,6 +703,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -686,9 +729,11 @@
    "imageKey": "dish/caipirinha",
    "blurb": "Cachaça muddled with lime and sugar over ice",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "67a3cf4caa94aea06f1553ef0fae407837c9bdf2546efd3e51edb424db548a7f",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   }
  ]

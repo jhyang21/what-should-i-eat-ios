@@ -21,7 +21,7 @@ struct SavedMealRepositoryTests {
         #expect(first.note == nil)
         #expect(first.savedAt == Fixture.start)
         #expect(second.place == yelpPlace)
-        #expect(second.note == "ask for extra egg")
+        #expect(scalars(second.note) == scalars("  ask for extra egg "))
         #expect(try meals.all().map(\.id) == [second.id, first.id])
     }
 

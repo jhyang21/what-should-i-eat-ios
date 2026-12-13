@@ -1,0 +1,156 @@
+import Foundation
+import Synchronization
+
+/// Recorded places, for tests and the UI tour. Never reaches the network.
+///
+/// Every name, ID and address here is synthetic. No real Yelp content is
+/// stored in this repo.
+public final class FixtureProvider: RestaurantProvider {
+    public enum Outcome: Sendable {
+        /// These places, matched on `rung` of the ladder.
+        case places([Place], rung: Int)
+        /// Every rung empty.
+        case empty
+        case failure(ProviderFailure)
+    }
+
+    public let source: PlaceSource
+    private let outcome: Outcome
+    private let unsupported: Set<PlaceRefinement>
+    private let attribution: Attribution?
+    private let log = Mutex<[ProviderQuery]>([])
+
+    /// - Parameters:
+    ///   - unsupported: refinements this provider cannot apply; they come
+    ///     back in `unappliedRefinements` when asked for.
+    public init(
+        source: PlaceSource,
+        outcome: Outcome,
+        unsupported: Set<PlaceRefinement> = [],
+        attribution: Attribution? = nil
+    ) {
+        self.source = source
+        self.outcome = outcome
+        self.unsupported = unsupported
+        self.attribution = attribution
+    }
+
+    /// The recorded Yelp set, with Yelp's credit line.
+    public static func yelp(_ outcome: Outcome = .places(PlaceFixtures.yelp, rung: 0)) -> FixtureProvider {
+        FixtureProvider(source: .yelp, outcome: outcome, attribution: .yelpDefault)
+    }
+
+    /// The recorded Apple set; like MapKit, it cannot filter by price or
+    /// hours.
+    public static func apple(_ outcome: Outcome = .places(PlaceFixtures.apple, rung: 0)) -> FixtureProvider {
+        FixtureProvider(source: .apple, outcome: outcome, unsupported: [.cheaper, .openNow])
+    }
+
+    /// Every query this provider was asked, in order.
+    public var queries: [ProviderQuery] { log.withLock { $0 } }
+
+    public func search(_ query: ProviderQuery) async throws -> ProviderResult {
+        log.withLock { $0.append(query) }
+        try Task.checkCancellation()
+        let filters = query.filters
+        let unapplied = filters.requestedRefinements.intersection(unsupported)
+        let none = ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: attribution, unappliedRefinements: unapplied)
+
+        switch outcome {
+        case .failure(let failure):
+            throw failure
+        case .empty:
+            return none
+        case .places(let recorded, let recordedRung):
+            var places = recorded
+            if let cap = filters.priceMax, !unsupported.contains(.cheaper) {
+                places = places.filter { ($0.priceLevel ?? 1) <= cap }
+            }
+            if filters.openNow, !unsupported.contains(.openNow) {
+                places = places.filter { $0.isClosedNow != true }
+            }
+            if filters.sort == .distance {
+                places.sort { ($0.distanceMeters ?? .infinity) < ($1.distanceMeters ?? .infinity) }
+            }
+            places = Array(places.prefix(filters.limit))
+            let ladder = query.search.ladder
+            guard !places.isEmpty, !ladder.isEmpty else { return none }
+            let rung = min(max(recordedRung, 0), ladder.count - 1)
+            return ProviderResult(
+                places: places,
+                matchedTerm: ladder[rung],
+                rung: rung,
+                attribution: attribution,
+                unappliedRefinements: unapplied
+            )
+        }
+    }
+}
+
+/// Synthetic places around a fixed point in San Francisco.
+public enum PlaceFixtures {
+    public static let origin = GeoPoint(latitude: 37.78373, longitude: -122.41721)
+
+    /// The three places `wsie_nearby` returns for its own Yelp test fixture
+    /// (`fixtures/yelp_search_pho.json`; the permanently closed one is
+    /// dropped there).
+    public static let yelp: [Place] = [
+        yelpPlace(
+            id: "synthPho0000000000001a", name: "Pho Synthetic One", rating: 4.5, reviews: 812, price: 2,
+            distance: 413, lat: 37.78412, lng: -122.41893, address: "100 Example St, San Francisco, CA 94102",
+            categories: ["Vietnamese", "Noodles"], closed: false
+        ),
+        yelpPlace(
+            id: "synthPho0000000000002b", name: "Synthetic Noodle House", rating: 4.0, reviews: 233, price: 1,
+            distance: 890, lat: 37.78201, lng: -122.41511, address: "250 Sample Ave, San Francisco, CA 94103",
+            categories: ["Vietnamese"], closed: true
+        ),
+        yelpPlace(
+            id: "synthPho0000000000004d", name: "Synthetic Bánh Mì & Phở", rating: 4.0, reviews: 61, price: nil,
+            distance: 1_534, lat: 37.7861, lng: -122.4102, address: "7 Placeholder Plz, San Francisco, CA 94108",
+            categories: ["Vietnamese", "Sandwiches"], closed: nil
+        ),
+    ]
+
+    public static let apple: [Place] = [
+        applePlace(id: "I0000000000000A01", name: "Sample Noodle House", distance: 380, lat: 37.78440, lng: -122.41580,
+                   address: "10 Example St"),
+        applePlace(id: "I0000000000000A02", name: "Fixture Pho Bar", distance: 720, lat: 37.78100, lng: -122.41200,
+                   address: "20 Sample Ave"),
+        applePlace(id: nil, name: "Test Street Cafe", distance: 990, lat: 37.79050, lng: -122.41900,
+                   address: "30 Test Blvd"),
+    ]
+
+    private static func yelpPlace(
+        id: String, name: String, rating: Double, reviews: Int, price: Int?, distance: Double,
+        lat: Double, lng: Double, address: String, categories: [String], closed: Bool?
+    ) -> Place {
+        Place(
+            ref: PlaceRef(source: .yelp, id: id),
+            name: name,
+            distanceMeters: distance,
+            coordinate: GeoPoint(latitude: lat, longitude: lng),
+            address: address,
+            rating: rating,
+            reviewCount: reviews,
+            priceLevel: price,
+            categories: categories,
+            link: URL(string: "https://www.yelp.com/biz/\(id)"),
+            isClosedNow: closed
+        )
+    }
+
+    private static func applePlace(
+        id: String?, name: String, distance: Double, lat: Double, lng: Double, address: String
+    ) -> Place {
+        let point = GeoPoint(latitude: lat, longitude: lng)
+        return Place(
+            ref: PlaceRef(source: .apple, id: id ?? AppleSearchProvider.syntheticID(name: name, at: point)),
+            name: name,
+            distanceMeters: distance,
+            coordinate: point,
+            address: address,
+            hasStableID: id != nil
+        )
+    }
+}

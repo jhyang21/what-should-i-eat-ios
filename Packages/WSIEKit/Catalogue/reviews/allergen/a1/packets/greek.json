@@ -1,0 +1,3383 @@
+{
+ "round": "a1",
+ "cuisine": "greek",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "avgolemono-soup",
+   "fingerprint": "995ef159987ab4afda4569f501cbf13b917514d732591c18833644e9c0d59213",
+   "record": {
+    "id": "avgolemono-soup",
+    "name": "Avgolemono soup",
+    "aliases": [
+     "egg lemon soup",
+     "lemon egg soup"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "main",
+    "format": "soup",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soupy"
+    ],
+    "proteins": [
+     "chicken",
+     "egg"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.7
+    },
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "chicken_stock",
+     "chicken",
+     "white_rice",
+     "orzo",
+     "egg",
+     "lemon",
+     "onion",
+     "carrot",
+     "celery",
+     "dill"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "white_wine",
+     "red_wine"
+    ],
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "avgolemono soup",
+     "alt": [
+      "egg lemon soup",
+      "avgolemono"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/avgolemono-soup",
+    "blurb": "Chicken and rice soup thickened with egg and bright with lemon"
+   },
+   "ingredients": {
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "celery": {
+     "id": "celery",
+     "name": "Celery",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "dill": {
+     "id": "dill",
+     "name": "Dill",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "orzo": {
+     "id": "orzo",
+     "name": "Orzo",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "red_wine": {
+     "id": "red_wine",
+     "name": "Red wine",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    },
+    "white_wine": {
+     "id": "white_wine",
+     "name": "White wine",
+     "classes": [
+      "alcohol"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:avgolemono",
+    "hidden:soup_stock",
+    "hidden:western_main_wine"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "baklava",
+   "fingerprint": "0cdceb3b4fc04f636ca3beedba2b34fe24f4ea0c1df1054121802f1c4b56207c",
+   "record": {
+    "id": "baklava",
+    "name": "Baklava",
+    "aliases": [
+     "greek baklava",
+     "walnut baklava"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.9,
+     "dinner": 0.6,
+     "lunch": 0.2,
+     "late": 0.3
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "flaky",
+     "sticky",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "phyllo",
+     "butter",
+     "walnut",
+     "pistachio",
+     "honey",
+     "sugar",
+     "cinnamon",
+     "clove",
+     "lemon",
+     "vanilla_extract"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "baklava",
+     "alt": [
+      "greek baklava",
+      "greek pastry"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/baklava",
+    "blurb": "Layers of buttery phyllo and chopped nuts soaked in honey syrup",
+    "sometimes": [
+     "peanut"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "clove": {
+     "id": "clove",
+     "name": "Clove",
+     "classes": []
+    },
+    "honey": {
+     "id": "honey",
+     "name": "Honey",
+     "classes": [
+      "animal_product"
+     ]
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "peanut": {
+     "id": "peanut",
+     "name": "Peanut",
+     "classes": [
+      "peanut"
+     ]
+    },
+    "phyllo": {
+     "id": "phyllo",
+     "name": "Phyllo",
+     "classes": [
+      "gluten"
+     ],
+     "base": true,
+     "notes": "Dough itself; the layers are usually brushed with butter, listed separately."
+    },
+    "pistachio": {
+     "id": "pistachio",
+     "name": "Pistachio",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "walnut": {
+     "id": "walnut",
+     "name": "Walnut",
+     "classes": [
+      "tree_nut"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:phyllo_sweets",
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "mayContain",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "chicken-souvlaki-plate",
+   "fingerprint": "3085aeaf7fce5b3fcae506dbc7c060e6825cef817b9625140fd6bd6c61ed8a4b",
+   "record": {
+    "id": "chicken-souvlaki-plate",
+    "name": "Chicken souvlaki plate",
+    "aliases": [
+     "chicken souvlaki",
+     "souvlaki platter",
+     "chicken skewer plate"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.9,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "chicken",
+     "olive_oil",
+     "lemon",
+     "oregano",
+     "garlic",
+     "red_wine_vinegar",
+     "pita",
+     "tzatziki",
+     "tomato",
+     "onion"
+    ],
+    "mayContain": [
+     "soy"
+    ],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "chicken souvlaki",
+     "alt": [
+      "souvlaki",
+      "souvlaki plate"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/chicken-souvlaki-plate",
+    "blurb": "Grilled marinated chicken skewers with pita, tzatziki, tomato and onion",
+    "sometimes": [
+     "white_wine"
+    ]
+   },
+   "ingredients": {
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "red_wine_vinegar": {
+     "id": "red_wine_vinegar",
+     "name": "Red wine vinegar",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "tzatziki": {
+     "id": "tzatziki",
+     "name": "Tzatziki",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "white_wine": {
+     "id": "white_wine",
+     "name": "White wine",
+     "classes": [
+      "alcohol"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:western_main_wine",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "dolmades",
+   "fingerprint": "1bb3e43b2ea7909c7077f3a9cdb212fb6a9956b672a6ef8757d2aae7be015350",
+   "record": {
+    "id": "dolmades",
+    "name": "Dolmades (stuffed grape leaves)",
+    "aliases": [
+     "dolmas",
+     "dolmathes",
+     "stuffed grape leaves"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 0.6,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 1,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 4,
+    "ingredients": [
+     "grape_leaves",
+     "white_rice",
+     "olive_oil",
+     "onion",
+     "dill",
+     "mint",
+     "parsley",
+     "lemon"
+    ],
+    "sometimes": [
+     "ground_beef",
+     "pine_nut",
+     "tzatziki",
+     "chicken_stock"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal"
+    ],
+    "search": {
+     "term": "dolmades",
+     "alt": [
+      "stuffed grape leaves",
+      "dolmas"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/dolmades",
+    "blurb": "Grape leaves rolled around lemony herbed rice"
+   },
+   "ingredients": {
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "dill": {
+     "id": "dill",
+     "name": "Dill",
+     "classes": []
+    },
+    "grape_leaves": {
+     "id": "grape_leaves",
+     "name": "Grape leaves",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "pine_nut": {
+     "id": "pine_nut",
+     "name": "Pine nut",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "tzatziki": {
+     "id": "tzatziki",
+     "name": "Tzatziki",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "mayContain",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "mayContain",
+    "pork": "absent",
+    "beef": "mayContain",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "gigantes",
+   "fingerprint": "e53ac11ce3ccaf908343d94849c358d8f33cdc618dd043b3b2784342bbd6b0ec",
+   "record": {
+    "id": "gigantes",
+    "name": "Gigantes (baked giant beans)",
+    "aliases": [
+     "gigantes plaki",
+     "greek baked beans",
+     "giant beans"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "side",
+    "format": "bowl",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "butter_bean",
+     "tomato",
+     "onion",
+     "garlic",
+     "olive_oil",
+     "dill",
+     "parsley",
+     "red_wine_vinegar",
+     "feta"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [
+     {
+      "remove": "feta",
+      "note": "Most places will leave out the feta."
+     }
+    ],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "gigantes",
+     "alt": [
+      "giant beans",
+      "greek baked beans"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/gigantes",
+    "blurb": "Giant white beans baked in tomato, dill and olive oil, topped with feta"
+   },
+   "ingredients": {
+    "butter_bean": {
+     "id": "butter_bean",
+     "name": "Butter bean",
+     "classes": []
+    },
+    "dill": {
+     "id": "dill",
+     "name": "Dill",
+     "classes": []
+    },
+    "feta": {
+     "id": "feta",
+     "name": "Feta",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Greek feta is traditionally set with lamb or kid rennet; brands vary (Président uses animal lipase, Dodoni is vegetarian)."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "red_wine_vinegar": {
+     "id": "red_wine_vinegar",
+     "name": "Red wine vinegar",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "adaptable",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "adaptable",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "adaptable",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "greek-frappe",
+   "fingerprint": "0383d809e422dfa356c5b9dc7aec375716f21d54924c68a4b064ce334309fde6",
+   "record": {
+    "id": "greek-frappe",
+    "name": "Greek frappé",
+    "aliases": [
+     "frappe",
+     "iced greek coffee",
+     "nescafe frappe"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "drink",
+    "format": "drink",
+    "slots": {
+     "afternoon": 1,
+     "breakfast": 0.4,
+     "brunch": 0.5,
+     "lunch": 0.4
+    },
+    "attr": {
+     "temp": 0,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 2,
+     "speed": 4,
+     "comfort": 1,
+     "price": 1
+    },
+    "textures": [
+     "creamy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {
+     "summer": 1.4,
+     "winter": 0.6
+    },
+    "popularity": 0.3,
+    "availability": 3,
+    "ingredients": [
+     "coffee",
+     "sugar",
+     "milk"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "greek frappe",
+     "alt": [
+      "iced coffee",
+      "frappe"
+     ],
+     "fallback": "coffee"
+    },
+    "imageKey": "dish/greek-frappe",
+    "blurb": "Shaken iced instant coffee with foam, sugar and milk"
+   },
+   "ingredients": {
+    "coffee": {
+     "id": "coffee",
+     "name": "Coffee",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "greek-salad",
+   "fingerprint": "ad7ce45595741b684d18016a2cb18b06778261b41a4197aa75ba1c38996690a2",
+   "record": {
+    "id": "greek-salad",
+    "name": "Greek salad",
+    "aliases": [
+     "horiatiki",
+     "village salad"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "main",
+    "format": "salad",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7,
+     "afternoon": 0.2
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 4,
+     "familiar": 4,
+     "speed": 3,
+     "comfort": 1,
+     "price": 2
+    },
+    "textures": [
+     "crunchy",
+     "juicy"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {
+     "summer": 1.3,
+     "winter": 0.8
+    },
+    "popularity": 0.8,
+    "availability": 5,
+    "ingredients": [
+     "tomato",
+     "cucumber",
+     "onion",
+     "bell_pepper",
+     "olive",
+     "feta",
+     "olive_oil",
+     "oregano",
+     "red_wine_vinegar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "greek salad",
+     "alt": [
+      "horiatiki"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/greek-salad",
+    "blurb": "Tomato, cucumber, olives, peppers and feta in oregano dressing",
+    "sometimes": [
+     "anchovy"
+    ]
+   },
+   "ingredients": {
+    "anchovy": {
+     "id": "anchovy",
+     "name": "Anchovy",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "feta": {
+     "id": "feta",
+     "name": "Feta",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Greek feta is traditionally set with lamb or kid rennet; brands vary (Président uses animal lipase, Dodoni is vegetarian)."
+    },
+    "olive": {
+     "id": "olive",
+     "name": "Olive",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "red_wine_vinegar": {
+     "id": "red_wine_vinegar",
+     "name": "Red wine vinegar",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:salad_dressing"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "mayContain",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "greek-yogurt-honey",
+   "fingerprint": "981fbaafbe53e633c2d546eaa38eac1dd942ac2a2591999ea48e2d9e6bd03ab3",
+   "record": {
+    "id": "greek-yogurt-honey",
+    "name": "Greek yogurt with honey and walnuts",
+    "aliases": [
+     "yogurt with honey",
+     "yiaourti me meli"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "dessert",
+    "format": "bowl",
+    "slots": {
+     "breakfast": 0.7,
+     "brunch": 0.6,
+     "afternoon": 0.6,
+     "dinner": 0.3
+    },
+    "attr": {
+     "temp": 1,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "crunchy"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 4,
+    "ingredients": [
+     "yogurt",
+     "honey",
+     "walnut",
+     "cinnamon"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "vanilla_extract"
+    ],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "greek yogurt honey",
+     "alt": [
+      "yogurt with honey",
+      "greek yogurt"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/greek-yogurt-honey",
+    "blurb": "Thick strained yogurt drizzled with honey and crushed walnuts"
+   },
+   "ingredients": {
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "honey": {
+     "id": "honey",
+     "name": "Honey",
+     "classes": [
+      "animal_product"
+     ]
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "walnut": {
+     "id": "walnut",
+     "name": "Walnut",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "yogurt": {
+     "id": "yogurt",
+     "name": "Yogurt",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:dessert_vanilla"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "grilled-branzino",
+   "fingerprint": "8455503d8fcb6abb190a6e706ff5ffeb05819d8b89c487b90de2541a4ab70281",
+   "record": {
+    "id": "grilled-branzino",
+    "name": "Grilled whole branzino",
+    "aliases": [
+     "branzino",
+     "greek grilled sea bass",
+     "lavraki"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "dinner": 1,
+     "lunch": 0.5
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 1,
+     "price": 4
+    },
+    "textures": [
+     "tender",
+     "flaky"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "sea_bass",
+     "olive_oil",
+     "lemon",
+     "oregano",
+     "garlic",
+     "parsley"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [
+     "white_wine",
+     "red_wine"
+    ],
+    "claims": [
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "branzino",
+     "alt": [
+      "grilled branzino",
+      "whole grilled fish"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/grilled-branzino",
+    "blurb": "Whole sea bass grilled and dressed with olive oil, lemon and oregano",
+    "sometimes": [
+     "butter"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "red_wine": {
+     "id": "red_wine",
+     "name": "Red wine",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "sea_bass": {
+     "id": "sea_bass",
+     "name": "Sea bass",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "white_wine": {
+     "id": "white_wine",
+     "name": "White wine",
+     "classes": [
+      "alcohol"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:western_main_wine",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "grilled-octopus",
+   "fingerprint": "66e2c6ca7c6fbeec5cefcf8a16733e75f89ac6ec48e5b2a1e2dae4a0b7cb09b2",
+   "record": {
+    "id": "grilled-octopus",
+    "name": "Grilled octopus",
+    "aliases": [
+     "octopus",
+     "htapodi"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "dinner": 1,
+     "lunch": 0.5
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 2,
+     "speed": 2,
+     "comfort": 0,
+     "price": 3
+    },
+    "textures": [
+     "tender",
+     "chewy"
+    ],
+    "proteins": [
+     "shellfish"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "octopus",
+     "olive_oil",
+     "lemon",
+     "red_wine_vinegar",
+     "red_wine",
+     "oregano",
+     "caper",
+     "parsley"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "grilled octopus",
+     "alt": [
+      "octopus",
+      "greek octopus"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/grilled-octopus",
+    "blurb": "Tender charred octopus dressed with olive oil, lemon and oregano"
+   },
+   "ingredients": {
+    "caper": {
+     "id": "caper",
+     "name": "Caper",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "octopus": {
+     "id": "octopus",
+     "name": "Octopus",
+     "classes": [
+      "shellfish",
+      "animal_product"
+     ],
+     "notes": "Mollusc. The shellfish class covers molluscs as well as crustaceans."
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "red_wine": {
+     "id": "red_wine",
+     "name": "Red wine",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "red_wine_vinegar": {
+     "id": "red_wine_vinegar",
+     "name": "Red wine vinegar",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:western_main_wine",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "contains",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "gyro",
+   "fingerprint": "1b19d9500260cf288ebd84c9084d596972bbb9a3727d292578ef637d4ac3adee",
+   "record": {
+    "id": "gyro",
+    "name": "Gyro",
+    "aliases": [
+     "gyros",
+     "lamb and beef gyro",
+     "gyro sandwich"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "main",
+    "format": "handheld",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7,
+     "late": 0.7,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 2,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "juicy",
+     "soft"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 5,
+    "ingredients": [
+     "pita",
+     "gyro_meat",
+     "tomato",
+     "onion",
+     "tzatziki"
+    ],
+    "sometimes": [
+     "pork",
+     "mayonnaise"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "gyro",
+     "alt": [
+      "gyros",
+      "gyro sandwich"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/gyro",
+    "blurb": "Sliced gyro meat in warm pita with tomato, onion and tzatziki"
+   },
+   "ingredients": {
+    "gyro_meat": {
+     "id": "gyro_meat",
+     "name": "Gyro meat",
+     "classes": [
+      "gluten",
+      "soy",
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "notes": "Commercial gyro cones (beef and lamb) contain wheat filler and often soy protein."
+    },
+    "mayonnaise": {
+     "id": "mayonnaise",
+     "name": "Mayonnaise",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "pork": {
+     "id": "pork",
+     "name": "Pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "tzatziki": {
+     "id": "tzatziki",
+     "name": "Tzatziki",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:gyro",
+    "hidden:sandwich_spread"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "keftedes",
+   "fingerprint": "5f36d077d1fc7b35895599d0683f83301d81bd68a8e7e092c031f55b455848b2",
+   "record": {
+    "id": "keftedes",
+    "name": "Keftedes (Greek meatballs)",
+    "aliases": [
+     "greek meatballs",
+     "keftedakia",
+     "keftethes"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.5,
+     "dinner": 0.8,
+     "afternoon": 0.3
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "crispy"
+    ],
+    "proteins": [
+     "beef",
+     "lamb"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "ground_beef",
+     "ground_lamb",
+     "breadcrumbs",
+     "egg",
+     "onion",
+     "garlic",
+     "mint",
+     "parsley",
+     "oregano",
+     "wheat_flour",
+     "olive_oil",
+     "tzatziki"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "greek meatballs",
+     "alt": [
+      "keftedes",
+      "keftedakia"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/keftedes",
+    "blurb": "Herbed beef and lamb meatballs, pan-fried, with tzatziki",
+    "sometimes": [
+     "red_wine",
+     "ground_pork"
+    ]
+   },
+   "ingredients": {
+    "breadcrumbs": {
+     "id": "breadcrumbs",
+     "name": "Breadcrumbs",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Italian-style breadcrumbs often contain parmesan or Romano (animal rennet)."
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_lamb": {
+     "id": "ground_lamb",
+     "name": "Ground lamb",
+     "classes": [
+      "meat",
+      "animal_product"
+     ]
+    },
+    "ground_pork": {
+     "id": "ground_pork",
+     "name": "Ground pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "mint": {
+     "id": "mint",
+     "name": "Mint",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "red_wine": {
+     "id": "red_wine",
+     "name": "Red wine",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "tzatziki": {
+     "id": "tzatziki",
+     "name": "Tzatziki",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:bound_cakes",
+    "hidden:kofta_beef",
+    "hidden:ground_meat_blend"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "contains",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "contains",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "lamb-chops",
+   "fingerprint": "f2a3f8524d9e1fb8587c90e1f5485405f860aa3b1991861bf706343292666984",
+   "record": {
+    "id": "lamb-chops",
+    "name": "Grilled lamb chops (paidakia)",
+    "aliases": [
+     "paidakia",
+     "greek lamb chops"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "dinner": 1,
+     "lunch": 0.4
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 2,
+     "price": 4
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "lamb"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "lamb",
+     "olive_oil",
+     "lemon",
+     "oregano",
+     "garlic",
+     "potato",
+     "chicken_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "lamb chops",
+     "alt": [
+      "paidakia",
+      "greek lamb chops"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/lamb-chops",
+    "blurb": "Charcoal-grilled lamb chops with lemon, oregano and roast potatoes",
+    "sometimes": [
+     "white_wine"
+    ]
+   },
+   "ingredients": {
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lamb": {
+     "id": "lamb",
+     "name": "Lamb",
+     "classes": [
+      "meat",
+      "animal_product"
+     ]
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "white_wine": {
+     "id": "white_wine",
+     "name": "White wine",
+     "classes": [
+      "alcohol"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:western_main_wine",
+    "equipment:grill"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "lemon-potatoes",
+   "fingerprint": "d6f5ae069b05d5e162c23bce7a3a179e04f076b4e5ec5de1f332e9854d3003d3",
+   "record": {
+    "id": "lemon-potatoes",
+    "name": "Greek lemon potatoes",
+    "aliases": [
+     "lemon potatoes",
+     "patates lemonates",
+     "greek roasted potatoes"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "side",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.5,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 4,
+     "price": 1
+    },
+    "textures": [
+     "tender",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 4,
+    "ingredients": [
+     "potato",
+     "lemon",
+     "olive_oil",
+     "oregano",
+     "garlic",
+     "chicken_stock"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal"
+    ],
+    "search": {
+     "term": "greek potatoes",
+     "alt": [
+      "lemon potatoes",
+      "greek lemon potatoes"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/lemon-potatoes",
+    "blurb": "Potatoes roasted in lemon, olive oil, garlic and oregano"
+   },
+   "ingredients": {
+    "chicken_stock": {
+     "id": "chicken_stock",
+     "name": "Chicken stock",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "mayContain": [
+      "gluten",
+      "dairy",
+      "soy"
+     ],
+     "notes": "Scratch stock. Restaurants usually use a commercial base, so gluten, soy and dairy are may-contains; list the matching *_bouillon instead when the kitchen is known to use a base."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "loukoumades",
+   "fingerprint": "51108dd0e639f8997d8896928ec2065f373b7d2a446d4dbf9b8f63c30f0b3b32",
+   "record": {
+    "id": "loukoumades",
+    "name": "Loukoumades (honey puffs)",
+    "aliases": [
+     "honey puffs",
+     "greek donuts",
+     "greek doughnuts"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "dessert",
+    "format": "pastry",
+    "slots": {
+     "afternoon": 0.8,
+     "dinner": 0.5,
+     "late": 0.5,
+     "brunch": 0.2
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "fluffy",
+     "sticky"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "wheat_flour",
+     "vegetable_oil",
+     "honey",
+     "sugar",
+     "cinnamon",
+     "walnut",
+     "vanilla_extract"
+    ],
+    "sometimes": [
+     "sesame_seed"
+    ],
+    "mayContain": [
+     "dairy",
+     "egg"
+    ],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "loukoumades",
+     "alt": [
+      "greek donuts",
+      "honey puffs"
+     ],
+     "fallback": "bakery"
+    },
+    "imageKey": "dish/loukoumades",
+    "blurb": "Fried yeast dough puffs with honey syrup, cinnamon and walnuts"
+   },
+   "ingredients": {
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "honey": {
+     "id": "honey",
+     "name": "Honey",
+     "classes": [
+      "animal_product"
+     ]
+    },
+    "sesame_seed": {
+     "id": "sesame_seed",
+     "name": "Sesame seed",
+     "classes": [
+      "sesame"
+     ]
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "walnut": {
+     "id": "walnut",
+     "name": "Walnut",
+     "classes": [
+      "tree_nut"
+     ]
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:dessert_vanilla",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "mayContain",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "contains",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "mayContain",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "moussaka",
+   "fingerprint": "2ff3275fe19ff3c52096c2121dfb52443020f1c637f4f1f940fb7d6e020c1929",
+   "record": {
+    "id": "moussaka",
+    "name": "Moussaka",
+    "aliases": [
+     "eggplant moussaka",
+     "greek moussaka"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.4,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 1,
+     "comfort": 4,
+     "price": 3
+    },
+    "textures": [
+     "creamy",
+     "tender"
+    ],
+    "proteins": [
+     "lamb",
+     "beef"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.8
+    },
+    "popularity": 0.6,
+    "availability": 4,
+    "ingredients": [
+     "eggplant",
+     "ground_lamb",
+     "ground_beef",
+     "potato",
+     "onion",
+     "tomato",
+     "garlic",
+     "red_wine",
+     "olive_oil",
+     "cinnamon",
+     "oregano",
+     "parsley",
+     "bechamel",
+     "egg",
+     "kefalograviera",
+     "breadcrumbs"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "moussaka",
+     "alt": [
+      "greek moussaka"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/moussaka",
+    "blurb": "Baked layers of eggplant and spiced meat sauce under creamy bechamel"
+   },
+   "ingredients": {
+    "bechamel": {
+     "id": "bechamel",
+     "name": "Béchamel",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Milk, butter and flour."
+    },
+    "breadcrumbs": {
+     "id": "breadcrumbs",
+     "name": "Breadcrumbs",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Italian-style breadcrumbs often contain parmesan or Romano (animal rennet)."
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "eggplant": {
+     "id": "eggplant",
+     "name": "Eggplant",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "ground_lamb": {
+     "id": "ground_lamb",
+     "name": "Ground lamb",
+     "classes": [
+      "meat",
+      "animal_product"
+     ]
+    },
+    "kefalograviera": {
+     "id": "kefalograviera",
+     "name": "Kefalograviera",
+     "classes": [
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Greek hard cheese used for saganaki; made with animal rennet."
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oregano": {
+     "id": "oregano",
+     "name": "Oregano",
+     "classes": []
+    },
+    "parsley": {
+     "id": "parsley",
+     "name": "Parsley",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "red_wine": {
+     "id": "red_wine",
+     "name": "Red wine",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:bechamel_bakes",
+    "hidden:kofta_beef",
+    "hidden:western_main_wine"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "contains",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "pastitsio",
+   "fingerprint": "21fcd97f5a3b73a309d0af447adbd63de0ab6dae72b07142c070947aa65ed9c5",
+   "record": {
+    "id": "pastitsio",
+    "name": "Pastitsio",
+    "aliases": [
+     "pastitsada",
+     "greek baked pasta"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.4,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "creamy",
+     "tender"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.8
+    },
+    "popularity": 0.4,
+    "availability": 3,
+    "ingredients": [
+     "pasta",
+     "ground_beef",
+     "onion",
+     "tomato",
+     "garlic",
+     "red_wine",
+     "olive_oil",
+     "cinnamon",
+     "bechamel",
+     "egg",
+     "kefalograviera",
+     "butter"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "search": {
+     "term": "pastitsio",
+     "alt": [
+      "greek baked pasta"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/pastitsio",
+    "blurb": "Baked tube pasta with cinnamon beef sauce and a thick bechamel top"
+   },
+   "ingredients": {
+    "bechamel": {
+     "id": "bechamel",
+     "name": "Béchamel",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Milk, butter and flour."
+    },
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "kefalograviera": {
+     "id": "kefalograviera",
+     "name": "Kefalograviera",
+     "classes": [
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Greek hard cheese used for saganaki; made with animal rennet."
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "pasta": {
+     "id": "pasta",
+     "name": "Pasta",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Dried durum pasta. Use fresh_pasta when the dish is usually made with fresh egg pasta."
+    },
+    "red_wine": {
+     "id": "red_wine",
+     "name": "Red wine",
+     "classes": [
+      "alcohol"
+     ]
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:bechamel_bakes",
+    "hidden:western_main_wine"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "contains",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "saganaki",
+   "fingerprint": "1969be78a8daa642f6102c63339a8682c01929a5f703064f3b81d13ca5e65eb8",
+   "record": {
+    "id": "saganaki",
+    "name": "Saganaki (flaming cheese)",
+    "aliases": [
+     "flaming cheese",
+     "pan-fried cheese",
+     "opa cheese"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "dinner": 1,
+     "lunch": 0.4,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 0,
+     "rich": 4,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "crispy",
+     "creamy"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "kefalograviera",
+     "wheat_flour",
+     "olive_oil",
+     "lemon",
+     "brandy"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ],
+    "search": {
+     "term": "saganaki",
+     "alt": [
+      "flaming cheese",
+      "fried cheese"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/saganaki",
+    "blurb": "Pan-fried cheese flamed with brandy and finished with lemon"
+   },
+   "ingredients": {
+    "brandy": {
+     "id": "brandy",
+     "name": "Brandy",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Includes cognac."
+    },
+    "kefalograviera": {
+     "id": "kefalograviera",
+     "name": "Kefalograviera",
+     "classes": [
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Greek hard cheese used for saganaki; made with animal rennet."
+    },
+    "lemon": {
+     "id": "lemon",
+     "name": "Lemon",
+     "classes": []
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "contains",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "spanakopita",
+   "fingerprint": "e03d4ff24edba9328b83e2a4fd3b47af4dec5be3cb5257f91b622988ede31bd9",
+   "record": {
+    "id": "spanakopita",
+    "name": "Spanakopita",
+    "aliases": [
+     "spinach pie",
+     "spinach and feta pie"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "snack",
+    "format": "pastry",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 0.5,
+     "afternoon": 0.5,
+     "breakfast": 0.3
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "flaky",
+     "crispy"
+    ],
+    "proteins": [
+     "cheese"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 5,
+    "ingredients": [
+     "phyllo",
+     "spinach",
+     "feta",
+     "egg",
+     "butter",
+     "onion",
+     "scallion",
+     "dill",
+     "olive_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "spanakopita",
+     "alt": [
+      "spinach pie",
+      "greek spinach pie"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/spanakopita",
+    "blurb": "Flaky phyllo filled with spinach, feta and herbs"
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "dill": {
+     "id": "dill",
+     "name": "Dill",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "feta": {
+     "id": "feta",
+     "name": "Feta",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "mayContain": [
+      "animal_rennet"
+     ],
+     "notes": "Greek feta is traditionally set with lamb or kid rennet; brands vary (Président uses animal lipase, Dodoni is vegetarian)."
+    },
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "phyllo": {
+     "id": "phyllo",
+     "name": "Phyllo",
+     "classes": [
+      "gluten"
+     ],
+     "base": true,
+     "notes": "Dough itself; the layers are usually brushed with butter, listed separately."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "spinach": {
+     "id": "spinach",
+     "name": "Spinach",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [
+    "hidden:greek_pies",
+    "hidden:pie_crust_fat",
+    "hidden:spanakopita"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "mayContain",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "tzatziki-and-pita",
+   "fingerprint": "0606ecc678f7b2d3b942c6e667e8f4b8b4b69ed10ca6b26bf83842b386ed08de",
+   "record": {
+    "id": "tzatziki-and-pita",
+    "name": "Tzatziki and pita",
+    "aliases": [
+     "tzatziki",
+     "tzatziki dip"
+    ],
+    "cuisines": [
+     "greek"
+    ],
+    "course": "snack",
+    "format": "shareable",
+    "slots": {
+     "lunch": 0.5,
+     "afternoon": 0.5,
+     "dinner": 0.6,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 0,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 4,
+     "speed": 4,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "creamy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.6,
+    "availability": 5,
+    "ingredients": [
+     "tzatziki",
+     "pita",
+     "olive_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "tzatziki",
+     "alt": [
+      "greek dip",
+      "tzatziki and pita"
+     ],
+     "fallback": "greek"
+    },
+    "imageKey": "dish/tzatziki-and-pita",
+    "blurb": "Cool yogurt, cucumber and garlic dip with warm pita"
+   },
+   "ingredients": {
+    "olive_oil": {
+     "id": "olive_oil",
+     "name": "Olive oil",
+     "classes": [],
+     "base": true
+    },
+    "pita": {
+     "id": "pita",
+     "name": "Pita",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "tzatziki": {
+     "id": "tzatziki",
+     "name": "Tzatziki",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "greek": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

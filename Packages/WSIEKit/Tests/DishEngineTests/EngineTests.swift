@@ -44,7 +44,7 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
         c.epsilon = 0
         c.nu = 0
         c.gamma = 0
-        let base = Fixture.dish("pho-bo")
+        let base = Fixture.dish("pho-bo-house")
         let idx = toyIndex([base.with(id: "a-light", attr: attrs(base, rich: 0)),
                             base.with(id: "b-hearty", attr: attrs(base, rich: 4))], config: c)
         let q = idx.questions[idx.questionById["light_or_hearty"]!]
@@ -56,7 +56,7 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
     @Test func identicalLikelihoodsGiveZero() {
         let post = Posterior(indices: [0, 1], p: [0.3, 0.7])
         #expect(Planner.eig(post, likelihood: [[0.6, 0.6], [0.4, 0.4]], answerEntropy: [0.971, 0.971]) < 1e-3)
-        let d = Fixture.dish("pho-bo")
+        let d = Fixture.dish("pho-bo-house")
         let idx = toyIndex([d, d.with(id: "pho-twin")])
         let p = Posterior(indices: [0, 1], p: [0.5, 0.5])
         for q in idx.questions {
@@ -107,12 +107,12 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
         }
     }
 
-    @Test func stopsAtTheCap() {
+    @Test func stopsAtTheCap() throws {
         var c = EngineConfig()
         c.stopTopMass = 2
         c.stopDiverseMass = 2
         c.stopMinScore = 0
-        let e = Engine(catalogue: Fixture.catalogue, config: c)
+        let e = try Engine(catalogue: Fixture.catalogue, config: c)
         for seed in UInt64(0)..<10 {
             let (s, asked) = run(e, context(seed: seed), pick: randomPick(seed))
             #expect(asked.count == 6)
@@ -120,10 +120,10 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
         }
     }
 
-    @Test func asksAtLeastTwoEvenWhenTheStopRuleHolds() {
+    @Test func asksAtLeastTwoEvenWhenTheStopRuleHolds() throws {
         var c = EngineConfig()
         c.stopMinScore = 1_000
-        let (_, asked) = run(Engine(catalogue: Fixture.catalogue, config: c), context(), pick: randomPick(1))
+        let (_, asked) = run(try Engine(catalogue: Fixture.catalogue, config: c), context(), pick: randomPick(1))
         #expect(asked.count == 2)
     }
 
@@ -161,6 +161,16 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
         #expect(throws: SessionError.missingEngine) { try JSONDecoder().decode(Session.self, from: data) }
     }
 
+    /// A saved session goes through `JSONDecoder`; its custom entries must
+    /// come back scalar for scalar, or a restored session could match
+    /// differently (BannedTextCallTests.allowedIn).
+    @Test func savedSessionKeepsEntriesScalarForScalar() throws {
+        let texts = ["\u{FEFF}peanuts", "cafe\u{301}", "caf\u{E9}", "\u{212A}", "\u{1D40F}eanuts", "a\u{200B}b"]
+        let s = engine.startSession(context: context(restrictions: RestrictionSettings(custom: texts)))
+        let restored = try engine.restoreSession(from: JSONEncoder().encode(s))
+        #expect(restored.context.restrictions.custom.map(ScalarText.init) == texts.map(ScalarText.init))
+    }
+
     @Test func undoReturnsThePreviousStep() {
         let s0 = engine.startSession(context: context())
         guard case let .ask(q) = s0.nextStep else { Issue.record("no question"); return }
@@ -172,12 +182,12 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
         #expect(wrong.actions == s1.actions)
     }
 
-    @Test func openerRepeatIsDamped() {
+    @Test func openerRepeatIsDamped() throws {
         let (_, plain) = run(engine, context(), pick: randomPick(3))
         let opener = plain[0].question.id
         var c = EngineConfig()
         c.openerRepeatFactor = 0
-        let (_, damped) = run(Engine(catalogue: Fixture.catalogue, config: c), context(opener: opener), pick: randomPick(3))
+        let (_, damped) = run(try Engine(catalogue: Fixture.catalogue, config: c), context(opener: opener), pick: randomPick(3))
         #expect(damped[0].question.id != opener)
     }
 

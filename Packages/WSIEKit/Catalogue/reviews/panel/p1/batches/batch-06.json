@@ -1,0 +1,165 @@
+{
+ "run": "p1",
+ "batch": "batch-06",
+ "dishes": [
+  {
+   "id": "carne-asada-burrito",
+   "name": "Carne asada burrito",
+   "aliases": [
+    "steak burrito",
+    "burrito de asada"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Grilled steak, rice, beans, cheese and salsa in a flour tortilla"
+  },
+  {
+   "id": "carne-asada-tacos",
+   "name": "Carne asada tacos",
+   "aliases": [
+    "steak tacos",
+    "tacos de asada"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Grilled marinated steak with onion and cilantro on corn tortillas"
+  },
+  {
+   "id": "carnitas-tacos",
+   "name": "Carnitas tacos",
+   "aliases": [
+    "tacos de carnitas",
+    "pork carnitas tacos"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Pork slow-cooked in lard until tender and crisp, on corn tortillas"
+  },
+  {
+   "id": "casamiento",
+   "name": "Casamiento",
+   "aliases": [
+    "gallo pinto"
+   ],
+   "cuisines": [
+    "Salvadoran"
+   ],
+   "description": "Rice and red beans fried together with onion, pepper and cilantro"
+  },
+  {
+   "id": "ceviche",
+   "name": "Ceviche",
+   "aliases": [
+    "Ceviche clásico"
+   ],
+   "cuisines": [
+    "Peruvian"
+   ],
+   "description": "Raw fish cured in lime and chili juice with red onion, sweet potato and corn"
+  },
+  {
+   "id": "cha-gio",
+   "name": "Fried egg rolls (cha gio)",
+   "aliases": [
+    "Vietnamese egg rolls",
+    "imperial rolls",
+    "nem ran"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Crisp rolls of pork, shrimp and glass noodles with lettuce, mint and nuoc cham"
+  },
+  {
+   "id": "chana-masala",
+   "name": "Chana masala",
+   "aliases": [
+    "chole",
+    "chickpea curry"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Chickpeas simmered in a tangy spiced tomato and onion gravy"
+  },
+  {
+   "id": "char-siu-bao",
+   "name": "Char siu bao",
+   "aliases": [
+    "bbq pork buns",
+    "cha siu bao",
+    "roast pork buns"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Fluffy bun filled with sweet barbecued pork"
+  },
+  {
+   "id": "che-ba-mau",
+   "name": "Three-color dessert (che ba mau)",
+   "aliases": [
+    "che ba mau",
+    "three color dessert",
+    "Vietnamese three colour dessert"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Sweet red beans, mung bean and pandan jelly in coconut milk over shaved ice"
+  },
+  {
+   "id": "cheese-enchiladas",
+   "name": "Cheese enchiladas",
+   "aliases": [
+    "enchiladas de queso",
+    "enchiladas"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Corn tortillas rolled around melted cheese, covered in red sauce"
+  },
+  {
+   "id": "cheese-grits",
+   "name": "Cheese grits",
+   "aliases": [
+    "cheesy grits",
+    "creamy grits"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Stone-ground corn grits cooked soft with butter, cream and cheddar"
+  },
+  {
+   "id": "cheese-quesadilla",
+   "name": "Cheese quesadilla",
+   "aliases": [
+    "quesadilla",
+    "queso quesadilla"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Flour tortilla griddled with melted cheese, served with salsa and sour cream"
+  }
+ ],
+ "inputs": {
+  "carne-asada-burrito": "9cfa4d6ac6636086f3097b7301541d84a72acc948b6ae4dcb76a8bb0d8b24e17",
+  "carne-asada-tacos": "e33893818187ee60890500881e53915a0640fe9e4748831d3e5babfcd1f2ee25",
+  "carnitas-tacos": "69271bdf67cd1e91391da4c07370677749366cbd92a4b788838f2791ba94c32f",
+  "casamiento": "996cf6cc5ec361bb6b140342f29750315ee8300e0da602b74c86ed4a336c52e7",
+  "ceviche": "e11a8904cf6fcbb0143bd17ccc2a97c6dd852404587c9710758f2dae29e10620",
+  "cha-gio": "043d85c1a255a29b565d95a00ff67568a389536080448ae03ff56de1edd3009e",
+  "chana-masala": "09723bf4a391e4a3078a2cef8d96908832b74c6efa899858efa3638a7addad8c",
+  "char-siu-bao": "f48d15237119e3c41965a442a8efed9094d090406b6af5ee971ad434138c3d23",
+  "che-ba-mau": "d0cc02f90c920e0509b1faa3a7a6ce60628a5523dfdd56b187649a46768399d5",
+  "cheese-enchiladas": "cfa165f5455a04b39e945460f8ec62f8878962dd2488f0f13394fda197420903",
+  "cheese-grits": "2adf3e1673895a162c21c0b3804225325a764273385ab2f48ff795652237d2d1",
+  "cheese-quesadilla": "d09b99a3b6a0b7833c0289de50f5adb656cbff6721e6863ac708b42a682328f2"
+ }
+}

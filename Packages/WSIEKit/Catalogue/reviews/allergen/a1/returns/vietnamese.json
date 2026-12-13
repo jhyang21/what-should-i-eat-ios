@@ -1,0 +1,155 @@
+{
+ "round": "a1",
+ "cuisine": "vietnamese",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "banh-flan",
+   "fingerprint": "af0b24bf43de090f21a7220c20aaaa63077c2f03c7afe531e2975ac84b3ec578",
+   "checked": "Custard of egg, condensed and fresh milk under burnt-sugar caramel; looked for gelatin, flour, coffee topping and nut garnish; nothing new turned up.",
+   "findings": []
+  },
+  {
+   "dish": "banh-mi-thit",
+   "fingerprint": "f43b9d9279af08309436965b9550b6f5ddfcb0fa04f8ffeec23624385f7b39f9",
+   "checked": "Baguette, butter-egg spread, liver pate, cha lua, head cheese, Maggi and grilled pork marinade; beef, blood and odd animals do not appear in the usual dac biet build.",
+   "findings": []
+  },
+  {
+   "dish": "banh-xeo",
+   "fingerprint": "a5431f91ff0c7457fbdf6f17a4217c3e703fbb1b30f33f4091b56a039df99950",
+   "checked": "Turmeric rice-flour batter (bought mix or scratch), coconut milk, beer or soda water for crispness, pork and shrimp filling, nuoc cham, pan or griddle cooking.",
+   "findings": [
+    {"class": "alcohol", "want": "mayContain", "note": "Restaurant-style recipes thin the batter with beer for a crisper shell, e.g. whiskeyandbooch.com 'Restaurant Style Banh Xeo'; soda water is the other choice, so alcohol is a may-contain."}
+   ]
+  },
+  {
+   "dish": "bun-bo-hue",
+   "fingerprint": "bd56098d10132fe061fa86a76dd953daa74fb2406cdac754c5841d79511ad917",
+   "checked": "Beef shank and pork hock broth with mam ruoc, sate chili oil, cha Hue, pork blood cubes and cabbage; tested egg, sesame, poultry and alcohol and found none in the usual bowl.",
+   "findings": []
+  },
+  {
+   "dish": "bun-rieu",
+   "fingerprint": "511074d59cfecf7269ae74ad03da451ca061dc406e8984a865a526b09b8a9411",
+   "checked": "Pork-bone tomato broth, jarred crab paste in soybean oil, egg-crab patties, fried tofu, shrimp paste, optional blood; poultry stock and beef slices are not the norm.",
+   "findings": []
+  },
+  {
+   "dish": "bun-thit-nuong",
+   "fingerprint": "1fc91aa5fd2a5ab6371d0547272f733b3cb4c9b0e9e96abf4b65d117fb15dcc4",
+   "checked": "Lemongrass pork marinade (honey, condensed milk, hoisin in some), grill, peanuts, fried shallots, scallion oil, nuoc cham and the optional cha gio topping.",
+   "findings": [
+    {"class": "dairy", "want": "mayContain", "note": "Many thit nuong marinades sweeten with condensed milk (wokandkin.com bun thit nuong lists 1 tbsp), and shops use one pork for bun and com tam, whose record already lists condensed milk; the dairy_free claim is unsafe."}
+   ]
+  },
+  {
+   "dish": "ca-kho-to",
+   "fingerprint": "17d4b5666eaab47245c98da9ae12387ff95363a0280d2ec927ca6296a0bac753",
+   "checked": "Catfish braised in nuoc mau caramel, fish sauce and coconut water in a clay pot, sometimes with pork belly or soy; shellfish, dairy, egg and sesame are not used.",
+   "findings": []
+  },
+  {
+   "dish": "cha-gio",
+   "fingerprint": "48f668193958e2522b0881246b951ea8d30738d87e45f697e7c54af8527e2fd6",
+   "checked": "Wheat or rice-paper wrapper, pork-shrimp-taro-glass-noodle filling bound with egg, deep fryer, herb plate and nuoc cham; sesame and alcohol play no part.",
+   "findings": []
+  },
+  {
+   "dish": "che-ba-mau",
+   "fingerprint": "2bf53f9595f0426ca8455d3825ee33eb8ce07b0e8f9afe42eef009ecc0e08386",
+   "checked": "Red bean, mung bean paste, agar or tapioca pandan jelly, salted coconut cream and ice; checked for gelatin jelly, sesame topping and vanilla flavoring.",
+   "findings": []
+  },
+  {
+   "dish": "com-tam",
+   "fingerprint": "a95282a8171ede9a2f9f99a8ef46b587d5111e86cae40687442d710edd670a1e",
+   "checked": "Grilled chop marinade, shredded pork skin with rice powder, egg meatloaf, fried egg, scallion oil and nuoc cham on broken rice; no beef, poultry or wine in the base plate.",
+   "findings": []
+  },
+  {
+   "dish": "fish-sauce-wings",
+   "fingerprint": "aaa21c97db1c6223083f3a01e0b572809c22c968c2cfd14fc6d100a38a617066",
+   "checked": "Cornstarch or rice-flour dredge, shared deep fryer, garlic fish-sauce and sugar glaze; the fryer cross-contact list already covers egg rolls and fried shrimp.",
+   "findings": []
+  },
+  {
+   "dish": "goi-cuon",
+   "fingerprint": "61b37e8528f4d1057873866ca4e6b8266e1954712c1164a6de18d349dd13f635",
+   "checked": "Rice paper, boiled shrimp and pork, vermicelli, herbs, hoisin-peanut dip and nuoc cham; Chinese sausage belongs to bo bia, not this roll, so alcohol stays out.",
+   "findings": []
+  },
+  {
+   "dish": "lemongrass-chicken",
+   "fingerprint": "39c0e69ef870762a124d500f7d65225d51ddaae04e743736004e2986616349b2",
+   "checked": "Ga xao sa ot in the line wok (or grilled at some shops) with fish sauce, soy, curry powder and chili; the record names no shared equipment at all.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "Stir-fried in the same wok a Vietnamese kitchen uses for egg fried rice (com chien); shops that grill it share the grill with egg-washed items, yet no equipment is recorded."},
+    {"class": "dairy", "want": "crossContact", "note": "The line wok also sears shaking beef finished with butter, so dairy reaches this stir-fry unless the wok is scrubbed between orders."}
+   ]
+  },
+  {
+   "dish": "lemongrass-tofu",
+   "fingerprint": "4edef71e161da53b889e3b1151e27f7400d9099953b9b1291837e2449a7ff4be",
+   "checked": "Tofu deep-fried before the stir-fry, then tossed in the shared wok with lemongrass, chili and soy; looked at what the fryer and wok also cook.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "Kitchens fry the tofu in the deep fryer that also cooks egg-bound cha gio, and the wok also makes egg fried rice."},
+    {"class": "dairy", "want": "crossContact", "note": "This catalogue already gives cha gio dairy cross-contact for the fryer; the tofu goes through that same oil, and the wok also sees butter for shaking beef."},
+    {"class": "pork", "want": "crossContact", "note": "Pork-filled egg rolls share the frying oil with the tofu, which a vegetarian ordering this plate would want flagged."},
+    {"class": "meat", "want": "crossContact", "note": "Same fryer as the pork egg rolls, so meat follows pork; the fish-sauce-wings record already lists meat for that fryer."},
+    {"class": "poultry", "want": "crossContact", "note": "Fish sauce chicken wings come out of the same fryer basket line as the fried tofu."}
+   ]
+  },
+  {
+   "dish": "pho-bo",
+   "fingerprint": "d58827264538de1a89169499a02e3510ffc0419cae22a32855b6eb1abb0f8456",
+   "checked": "Charred-spice beef bone broth, brisket, rare steak, beef balls with starch and fillers, table hoisin and sriracha; egg yolk only as a paid add-on.",
+   "findings": []
+  },
+  {
+   "dish": "pho-ga",
+   "fingerprint": "c17440029850476cf6f977748a2e858697f9bbc9e0ffa7def09b746030b1c610",
+   "checked": "Chicken broth from bones or powder, star anise and ginger, poached chicken, sometimes unlaid eggs or giblets; no source showed pork bones or seasoning granules as the norm.",
+   "findings": []
+  },
+  {
+   "dish": "shaking-beef",
+   "fingerprint": "a2fcb199c2183c6d35205c1318f7c05b129dc03b5da25f08463f636837018943",
+   "checked": "Oyster-soy-fish sauce marinade, butter finish, hot wok, watercress or lettuce, tomato rice or fries and lime-pepper dip; sesame oil found in none of the recipes searched.",
+   "findings": [
+    {"class": "egg", "want": "mayContain", "note": "Com bo luc lac plates are often topped with a fried egg, and the beef is seared in the wok that makes egg fried rice; absent is too loose."}
+   ]
+  },
+  {
+   "dish": "tofu-banh-mi",
+   "fingerprint": "0d373f6ca09b129ec1c8044655333772d62274af3f5c00516854810172b9779a",
+   "checked": "Fried lemongrass tofu built on the same banh mi line as the cold-cut sandwiches, with the same spread, Maggi and pickles; checked fryer and cutting-board sharing.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Banh mi shops fry the tofu in the oil used for shrimp-and-pork egg rolls, so a shellfish allergy should not pass this sandwich."},
+    {"class": "pork", "want": "crossContact", "note": "Assembled on the board and with the knives used for pate, cha lua and head cheese, and fried beside pork rolls."},
+    {"class": "meat", "want": "crossContact", "note": "Pork cold cuts on the shared sandwich board carry meat as well as pork; the halal and kosher claims ignore that board."}
+   ]
+  },
+  {
+   "dish": "vegetable-pho",
+   "fingerprint": "2761923fb9607e3ab827d53625ad4c00fe06fb3f565905307af71f672e2c1855",
+   "checked": "Which broth a pho shop ladles for its veggie bowl unless told otherwise (beef, chicken or true vegetable), plus fried tofu, soy and table sauces.",
+   "findings": [
+    {"class": "beef", "want": "mayContain", "note": "HappyCow reviews (Pho 3 Mien Lemoyne, Pho Bom Paris and others) report veggie pho served in beef broth or offered only in chicken or beef broth unless a diner asks."},
+    {"class": "meat", "want": "mayContain", "note": "The beef broth that many shops use for their default veggie bowl brings meat with it; a vegetarian filter should not pass this dish on the record as written."},
+    {"class": null, "want": null, "note": "absentChecked lists beef_bone_broth, but pho shops often default veggie pho to the house beef broth; that promise does not hold for the typical US restaurant."}
+   ]
+  },
+  {
+   "dish": "vietnamese-iced-coffee",
+   "fingerprint": "9240d9f09ab2af7a423909359a0680fadad94845993f3b58bfb920b95df389a8",
+   "checked": "Phin-dripped robusta or Cafe Du Monde chicory blend over condensed milk and ice; butter roasting only adds dairy, which the drink already contains.",
+   "findings": []
+  }
+ ],
+ "overBlock": [
+  {"dish": "pho-bo", "class": "sesame", "note": "Sesame comes only from the tonkotsu-style pork_bone_broth base; pho shops simmer pork bones from scratch with no sesame oil."},
+  {"dish": "bun-rieu", "class": "sesame", "note": "The pork broth here is plain bones simmered with tomato and crab; the sesame-oil tonkotsu bases that set this status are not used for bun rieu."},
+  {"dish": "banh-flan", "class": "alcohol", "note": "Many Vietnamese flan recipes flavor with vanillin powder or none at all, so contains may overstate it; mayContain would still guard halal users."}
+ ]
+}

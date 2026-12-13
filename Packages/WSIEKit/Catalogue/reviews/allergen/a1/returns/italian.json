@@ -1,0 +1,216 @@
+{
+ "round": "a1",
+ "cuisine": "italian",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "aperol-spritz",
+   "fingerprint": "1c003d8e36c23cb4d3283cf91b395d890e89f8c35559ede6126989ad43ebed27",
+   "checked": "Bitter liqueur, prosecco, soda and orange slice; looked at wine fining agents and the vegan and kosher promises.",
+   "findings": [
+    {"class": "animal_product", "want": "mayContain", "note": "Many proseccos and other sparkling wines are fined with casein, egg white or isinglass, so the vegan pass is not safe for the typical bar pour."},
+    {"class": null, "want": null, "note": "The kosher claim is false for ordinary prosecco and Aperol: grape wine needs kosher supervision, and no class here makes the kosher filter fail an unsupervised wine."}
+   ]
+  },
+  {
+   "dish": "arancini",
+   "fingerprint": "a4ca3e7022d26e85648935143909b1abf3e17cce33155fa659dfc1cf4bac8a8b",
+   "checked": "Risotto core, cheese center, egg and crumb coat, deep fryer, marinara and ragu filling; tested nuts, sesame and the crumb label.",
+   "findings": [
+    {"class": "sesame", "want": "mayContain", "note": "Store-bought Italian-style crumbs can declare sesame; Target's listing for Progresso Italian Style Bread Crumbs names sesame among its allergens."},
+    {"class": null, "want": null, "note": "The breadcrumbs ingredient record lacks soy and sesame; retailer pages for Progresso Italian crumbs list both, so every breaded dish inherits the gap."}
+   ]
+  },
+  {
+   "dish": "bruschetta",
+   "fingerprint": "4fd17e160818817c137914a4cf128dda88b16f930c112f00ff62eb21bbce20f0",
+   "checked": "Toasted bread, tomato topping, balsamic and an optional cheese grating; probed pesto variants and seeded loaves.",
+   "findings": [
+    {"class": "tree_nut", "want": "mayContain", "note": "A pine-nut pesto smear or drizzle under the tomatoes is a frequent US menu variation of bruschetta."},
+    {"class": "sesame", "want": "mayContain", "note": "Italian-American bakery loaves sliced for crostini are often sesame-seeded or baked on lines that handle seeded bread."}
+   ]
+  },
+  {
+   "dish": "cacio-e-pepe",
+   "fingerprint": "1121ba3df1b42e21017744cc6691aea47acb5a6da953ae6f4233c2353df03ee5",
+   "checked": "Pecorino and parmesan emulsion with butter and pepper on dried or fresh pasta; reviewed wine absence and the halal and kosher claims.",
+   "findings": [
+    {"class": null, "want": null, "note": "Halal and kosher are claimed while both cheeses set with lamb or calf rennet; since no preset excludes animal_rennet, observant users pass a dish their rule may forbid."}
+   ]
+  },
+  {
+   "dish": "cannoli",
+   "fingerprint": "31e195d3ba6a40284417d061b4a4f2574f88974a7cdd645c4f705792630d1e25",
+   "checked": "Fried shell, sweet ricotta cream, chocolate chips, pistachio and vanilla; looked at peanut on chips, ricotta make and shell frying fat.",
+   "findings": [
+    {"class": "animal_rennet", "want": "mayContain", "note": "Cannoli fillers often use impastata or whey ricotta, made from whey left after rennet-set cheese, so the vegetarian notice should show."}
+   ]
+  },
+  {
+   "dish": "cappuccino",
+   "fingerprint": "4fcbf669059d190cde2c0e85d5738609d665349e7bc1b2febb2f45bb89c838f8",
+   "checked": "Espresso and steamed milk; the shared steam wand already covers almond, soy and oat milks, and no egg or sesame goes in.",
+   "findings": []
+  },
+  {
+   "dish": "caprese-salad",
+   "fingerprint": "b0424e38326d4b60163ae9ba8006183b142fa1e7c16e9edb3c4dc86811971107",
+   "checked": "Tomato, fresh mozzarella, basil, oil and balsamic or glaze; checked plated sides and the gluten-free promise.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "Plenty of US menus plate caprese with toasted crostini or garlic bread on the side, which undercuts the gluten-free claim."}
+   ]
+  },
+  {
+   "dish": "chicken-parmesan",
+   "fingerprint": "3747bdbfdb460d5202a3604cc023161256ae22514d5ee43a61487c2a245e8131",
+   "checked": "Breaded cutlet, fryer or pan, marinara, melted cheeses and spaghetti; pressed on the crumb label and the soy-free claim.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Retail listings for Progresso Italian Style crumbs (Target, Safeway) declare soy, and frozen pre-breaded cutlets often do too; soy_free is not safe."},
+    {"class": "sesame", "want": "mayContain", "note": "The same Progresso Italian crumb listing at Target names sesame, so a cutlet coated in packaged crumbs can carry it."}
+   ]
+  },
+  {
+   "dish": "chicken-piccata",
+   "fingerprint": "d629d49be0dd0c18504757674b8df3502cd8fd59ad696c60c0b62c771348c9ed",
+   "checked": "Flour-dredged cutlet in butter, wine, stock, lemon and caper sauce; stock base soy and egg dip are already covered, no nuts or fish.",
+   "findings": []
+  },
+  {
+   "dish": "eggplant-parmesan",
+   "fingerprint": "3d7c840b9078a5ecdcad49173684851000e7d74d0d040ca189a22791a55b0757",
+   "checked": "Breaded fried eggplant layered with marinara, mozzarella, parmesan, sometimes meat sauce, over pasta; tested crumbs for soy and sesame.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Packaged Italian crumbs such as Progresso declare soy on several retailer pages, so the soy-free claim fails for breaded eggplant."},
+    {"class": "sesame", "want": "mayContain", "note": "Sesame appears in the allergen line of Progresso Italian crumbs on Target's listing; breaded slices should not pass a sesame filter."}
+   ]
+  },
+  {
+   "dish": "fettuccine-alfredo",
+   "fingerprint": "87570e67bd9f15d5b424f53f74aaae666047c6ac8959c37e5f3a4072d3192323",
+   "checked": "Fettuccine in butter, cream and parmesan sauce, flour roux or wine in some kitchens; found no nut, soy or fish source worth raising.",
+   "findings": []
+  },
+  {
+   "dish": "garlic-knots",
+   "fingerprint": "cdb406b7aed887cb84a290edc3a8324f1435c63b57a8ea599213f08d4125374a",
+   "checked": "Pizza dough knots in garlic butter and parmesan with marinara dip; butter blends and dough soy already counted, no egg wash typical.",
+   "findings": []
+  },
+  {
+   "dish": "gelato",
+   "fingerprint": "00df6eb181878eeb7a181be6da2b16c86f11e8d44a42d8648b722724e2063e5c",
+   "checked": "Gelato base, vanilla, cup or cone, shared scoops in a display case; considered nut, sesame and gelatin stabilizers.",
+   "findings": [
+    {"class": "sesame", "want": "crossContact", "note": "Shops that carry black sesame or halva flavors dip one scoop well for every tub, so sesame should fail an allergy filter like the nuts do."}
+   ]
+  },
+  {
+   "dish": "lasagna",
+   "fingerprint": "11b3a98b33b6a61b555e620bfef37ad78fe7553ab45da122799046892a40eb14",
+   "checked": "Egg noodles, beef and pork ragu with wine, ricotta-egg layer, mozzarella and parmesan, bechamel in some kitchens; nothing absent looks wrong.",
+   "findings": []
+  },
+  {
+   "dish": "linguine-alle-vongole",
+   "fingerprint": "25b4ca57f863d8e54b2033d07c1d8b305607b4484ecc0be2ab8198cf39947a0a",
+   "checked": "Clams, clam juice, wine, garlic, butter and chili on linguine; asked about anchovy, cured pork and cheese finishes.",
+   "findings": [
+    {"class": "pork", "want": "mayContain", "note": "Italian-American white clam sauce is often started with diced pancetta or bacon rendered in the pan before the garlic."},
+    {"class": "meat", "want": "mayContain", "note": "That pancetta or bacon start also makes the dish fail a no-meat filter in a fair share of kitchens."}
+   ]
+  },
+  {
+   "dish": "margherita-pizza",
+   "fingerprint": "cd9492719ad7faaf194cf052667bc5ae7a785933108c81bf941827a123ddfa1b",
+   "checked": "Dough, tomato sauce, mozzarella, basil and oil in a shared pizza oven; looked at peel, deck and cutter shared with other pies.",
+   "findings": [
+    {"class": "tree_nut", "want": "crossContact", "note": "Pesto pies go on the same peel, deck and rolling cutter as the margherita in most pizzerias."},
+    {"class": "fish", "want": "crossContact", "note": "Anchovy is a standard pizzeria topping, cut with the same wheel and baked on the same deck stones."}
+   ]
+  },
+  {
+   "dish": "minestrone",
+   "fingerprint": "a271ccdd6c425c30c9ead3d010a48ce972ee9c5f889d8194f2db6ed514765f50",
+   "checked": "Vegetable, bean and pasta soup with stock, parmesan rind or grating, optional pancetta and pesto; probed other broths and meats.",
+   "findings": [
+    {"class": "beef", "want": "mayContain", "note": "Some kitchens build minestrone on beef broth or add ground beef or Italian sausage, so beef cannot be absent."}
+   ]
+  },
+  {
+   "dish": "mushroom-risotto",
+   "fingerprint": "326df692de873a9d2a9dfc09fe64eb18db3213fee823648d5c3fd7f28e231989",
+   "checked": "Arborio rice, mushrooms, wine, chicken stock, butter and parmesan; truffle oil and cream add nothing beyond the listed classes.",
+   "findings": []
+  },
+  {
+   "dish": "osso-buco",
+   "fingerprint": "80bfd153fdd7e01d11e6595e220a9a5850bcda77da87a5c07b69221487724d2d",
+   "checked": "Floured veal shank braised in wine, tomato and stock, gremolata and saffron risotto; looked for cured pork and fish.",
+   "findings": [
+    {"class": "pork", "want": "mayContain", "note": "Many US recipes render diced pancetta first and brown the shanks in its fat (Food.com veal osso buco, McCormick osso buco)."}
+   ]
+  },
+  {
+   "dish": "panna-cotta",
+   "fingerprint": "dd509222f342055f494b1fa3192b4dd930d2fc1514ac95fd57ac67ea46608647",
+   "checked": "Cream, milk, sugar, gelatin, vanilla and berry sauce; looked at garnishes, cookies on the plate and the gluten-free claim.",
+   "findings": [
+    {"class": "tree_nut", "want": "mayContain", "note": "Restaurants often top panna cotta with crushed pistachio or almond, or flavor it with amaretto or almond extract."},
+    {"class": "gluten", "want": "mayContain", "note": "A biscotti, tuile or cookie crumble served alongside is common, so the gluten-free promise is too strong."}
+   ]
+  },
+  {
+   "dish": "penne-alla-vodka",
+   "fingerprint": "fc0d0a5690fd904bc95d8fb5f7baed0cfbb27870d079d8afa6ebe00d1b9e702c",
+   "checked": "Penne in tomato, cream and vodka sauce with parmesan, optional pancetta; checked for egg pasta, nuts and stock and found none.",
+   "findings": []
+  },
+  {
+   "dish": "pepperoni-pizza",
+   "fingerprint": "e1072c004daefebec920503720fbbcd671d08dd89e018eda8adf426872f70b9f",
+   "checked": "Dough, sauce, mozzarella and pork-beef pepperoni baked in a pizzeria oven; tested shared tools against nut and fish toppings.",
+   "findings": [
+    {"class": "tree_nut", "want": "crossContact", "note": "Slices are cut with one wheel and moved with one peel used for pesto pies, leaving pine-nut residue."},
+    {"class": "fish", "want": "crossContact", "note": "Shared deck and cutter also handle anchovy pies at a typical US pizza shop."}
+   ]
+  },
+  {
+   "dish": "spaghetti-aglio-e-olio",
+   "fingerprint": "91bcb8a80f93ce86e963d921e2e3d8fe1a0f1f8cdeb6f7f132bbd51e849f2c61",
+   "checked": "Spaghetti with garlic, oil, chili, parsley and cheese, anchovy in some kitchens; wine is not part of the typical recipe.",
+   "findings": []
+  },
+  {
+   "dish": "spaghetti-and-meatballs",
+   "fingerprint": "c1442ca4ce44a0fe6e5813601c33284412916ef14bb44d3528be6879e3e5bd21",
+   "checked": "Beef-pork meatballs bound with crumbs, egg and cheese, marinara, pasta and grated cheese; looked at meatball add-ins.",
+   "findings": [
+    {"class": "tree_nut", "want": "mayContain", "note": "Sicilian-style Italian-American meatballs often carry pine nuts and raisins mixed into the meat."}
+   ]
+  },
+  {
+   "dish": "spaghetti-carbonara",
+   "fingerprint": "4b1bd1458f2759411d0c13b5aca01b688fff244c299097e92639a5660e1889d4",
+   "checked": "Pancetta or bacon, egg, pecorino, parmesan, US-style cream and pepper on spaghetti; wine is optional and already flagged.",
+   "findings": []
+  },
+  {
+   "dish": "tiramisu",
+   "fingerprint": "c926229b325c7766c9bb02ee5dc69299bbecda7644bc5971a4fcd4d20a4c5125",
+   "checked": "Savoiardi, mascarpone cream with egg, espresso, Marsala, cocoa and vanilla; read ladyfinger labels and cake-style set creams.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Alessi, Balocco and Matilde Vicenzi savoiardi carry a may-contain-soy line on retailer listings, so soy_free is not safe."},
+    {"class": "meat", "want": "mayContain", "note": "Cake-style tiramisu often sets the mascarpone cream with gelatin (Gale Gand's Food Network recipe does), which breaks the vegetarian claim."},
+    {"class": "pork", "want": "mayContain", "note": "Restaurant gelatin is mostly pork skin, so a gelatin-set cream should fail pork filters."},
+    {"class": "beef", "want": "mayContain", "note": "Beef-hide gelatin is the other common source for a stabilized tiramisu cream."},
+    {"class": null, "want": null, "note": "Kosher is claimed although Marsala is a grape wine that needs kosher supervision and the cheese cream is rarely certified."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "cannoli", "class": "pork", "note": "Lard frying is traditional, but most US commercial shells are fried in vegetable shortening; mayContain may fit better than contains."},
+  {"dish": "fettuccine-alfredo", "class": "egg", "note": "Most US restaurants serve alfredo on dried semolina fettuccine; fresh egg pasta is the minority, so mayContain may suffice."},
+  {"dish": "gelato", "class": "egg", "note": "Many US gelato shops use egg-free commercial bases and fruit flavors carry none; contains is stricter than the typical scoop."},
+  {"dish": "minestrone", "class": "poultry", "note": "A large share of restaurant minestrone, chain versions included, uses vegetable broth; poultry could be mayContain."}
+ ]
+}

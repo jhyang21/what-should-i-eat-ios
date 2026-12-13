@@ -11,17 +11,28 @@ final class CatalogueIndex: Sendable {
     let dishes: [Dish]
     let indexById: [String: Int]
     let profiles: [DietProfile]
+    /// Per dish, one profile per `adaptable` entry with its items left out.
+    let askProfiles: [[DietProfile]]
     let features: [SimilarityFeatures]
-    /// Folded name, aliases, ingredient names and ids, for custom substring
-    /// exclusions.
-    let searchText: [[String]]
-    let synonyms: [String: Synonym]
+    /// Per dish, the folds of its name, aliases and the names of every
+    /// listed and `sometimes` ingredient: the text a custom miss searches
+    /// (custom entries step 6).
+    let searchText: [[[Unicode.Scalar]]]
+    /// The custom-entry lookup (custom entries steps 0 to 4).
+    let entries: EntryLookup
     let cuisineFamily: [String: String]
     let cuisineLabel: [String: String]
     let attributes: [AttributeInfo]
     let featureKeys: [[String]]
     let questions: [CompiledQuestion]
     let questionById: [String: Int]
+    /// Per dish: its course is held back (`questions.json` → `heldBack`).
+    /// A held-back dish is never the primary or the instant pick (spec
+    /// section 3, "Held-back courses").
+    let isHeld: [Bool]
+    /// Question index → option index → the held-back courses that answer
+    /// admits (its `admits`).
+    let admits: [Int: [Int: Set<String>]]
     /// Hash of the catalogue bytes, so a saved session can tell whether the
     /// catalogue changed under it.
     let fingerprint: UInt64
@@ -38,22 +49,17 @@ final class CatalogueIndex: Sendable {
         for (i, d) in ds.enumerated() where byId[d.id] == nil { byId[d.id] = i }
         indexById = byId
         profiles = ds.map { diet.profile(of: $0) }
+        askProfiles = ds.map { diet.askProfiles(of: $0) }
         attributes = v.attributes
         features = ds.map { SimilarityFeatures($0, attributes: v.attributes) }
-        featureKeys = ds.map { CatalogueIndex.featureKeys($0, attributes: v.attributes) }
+        featureKeys = ds.map { CatalogueIndex.featureKeys($0, attributes: v.attributes, bucketWidth: config.attributeBucketWidth) }
         var ingName: [String: String] = [:]
         for ing in v.ingredients { ingName[ing.id] = ing.name }
         searchText = ds.map { d in
-            var t = [d.name] + d.aliases
-            for i in d.ingredients {
-                t.append(i.replacingOccurrences(of: "_", with: " "))
-                if let n = ingName[i] { t.append(n) }
-            }
-            return t.map(TextMatch.normalizeEntry)
+            let names = d.ingredients + (d.sometimes ?? [])
+            return ([d.name] + d.aliases + names.compactMap { ingName[$0] }).map { EntryLookup.fold($0.unicodeScalars) }
         }
-        var syn: [String: Synonym] = [:]
-        for s in v.synonyms { syn[TextMatch.normalizeEntry(s.term)] = s }
-        synonyms = syn
+        entries = EntryLookup(v)
         cuisineFamily = v.cuisineFamilyMap
         var labels: [String: String] = [:]
         for c in v.cuisines { labels[c.id] = c.label }
@@ -66,7 +72,24 @@ final class CatalogueIndex: Sendable {
         }
         questions = qs
         questionById = qById
+        let held = Set(v.heldBack)
+        isHeld = ds.map { held.contains($0.course) }
+        var admits: [Int: [Int: Set<String>]] = [:]
+        for q in qs {
+            for (o, opt) in q.question.options.enumerated() {
+                let cs = held.intersection(opt.admits ?? [])
+                if !cs.isEmpty { admits[q.index, default: [:]][o] = cs }
+            }
+        }
+        self.admits = admits
         fingerprint = Fnv.hash((try? catalogue.encoded()) ?? Data())
+    }
+
+    /// The held-back courses the answers admit.
+    func admitted(_ answers: [AnswerRecord]) -> Set<String> {
+        var out: Set<String> = []
+        for a in answers { out.formUnion(admits[a.question]?[a.chosen] ?? []) }
+        return out
     }
 
     func similarity(_ a: Int, _ b: Int) -> Double {

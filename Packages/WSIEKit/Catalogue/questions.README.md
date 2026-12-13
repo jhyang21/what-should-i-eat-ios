@@ -2,6 +2,14 @@
 
 Each question has `id`, `kind` (`pair` | `ternary` | `multi`), `axis`, `stage` (`broad` | `mid` | `specific`), `prompt`, `imageKey`, `reliability` (ε) and `options[]`. Each option has `id`, `role`, `label`, `match`, `reasonPhrase`, and for pair and multi options an `imageKey`.
 
+## Held-back courses
+
+The file's `heldBack` lists the courses the pick leaves out until the diner chooses an option that admits them; today it holds `drink`. An option may add `admits`, the held-back courses that answer lets in: `meal_or_bite` "Just a bite" has `["drink"]` (`docs/engine-spec.md` section 2). The checker fails:
+
+- a `heldBack` course that is not in `enums.json` `courses`, is listed twice, or that no option admits (it could never be offered);
+- an `admits` course that is listed twice or is not in `heldBack`;
+- an `admits` course that the option's own match does not score as a hit: the match must be `{"in": "course", ...}` naming the course, with `hit` above `miss`.
+
 ## Roles
 
 | kind | roles, in order | likelihood (spec §2) |
@@ -38,7 +46,7 @@ Fields for `in`:
 | `cuisineFamily` | the `family` of any of `d.cuisines` | `cuisineFamilies[].id` |
 | `ingredients` | any of `d.ingredients` | ids in `ingredients.json` |
 
-`hit` and `miss` are always written out. Sub-expressions nest without limit; the bank uses at most two levels.
+`hit` and `miss` are always written out. Every value must exist in the list its field names; the checker fails an unknown one. A `proteins` list that names both `beef` and `pork` is a meat group and must name every land-animal protein (`beef`, `pork`, `chicken`, `duck`, `turkey`, `lamb`, `goat`, `other_meat`), so a rabbit or venison dish never scores as veggie. `other_meat` is any land-animal meat outside the named ones; a question may count it as meat or land, but must not single it out as one animal. Sub-expressions nest without limit; the bank uses at most two levels.
 
 ## Reason phrases
 

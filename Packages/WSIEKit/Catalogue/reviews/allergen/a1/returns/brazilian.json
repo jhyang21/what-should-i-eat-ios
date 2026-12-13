@@ -1,0 +1,84 @@
+{
+ "round": "a1",
+ "cuisine": "brazilian",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "brazilian-lemonade",
+   "fingerprint": "63faaef2b37ea6595a77235e791ad2c429dca19c6b057eeee966c8590cfac64b",
+   "checked": "Blended whole limes, sugar, condensed milk, water and ice; looked for nut milks, egg, whipped toppings or a cachaca spike and found none in the usual steakhouse glass.",
+   "findings": []
+  },
+  {
+   "dish": "brigadeiros",
+   "fingerprint": "1d6d590bab0500bcfacf8f41e49c27958a35124efeee5d605b5158ad819f6eca",
+   "checked": "Condensed milk, cocoa, butter and sprinkles; tested sprinkle labels for wheat (no source showed it), egg, sesame and shop flavors like pistachio, hazelnut and paçoca.",
+   "findings": []
+  },
+  {
+   "dish": "caipirinha",
+   "fingerprint": "fe2807df33a67b68cdc9330b9dec5e4eb23c56957aa2b0b4c5294172d49f1638",
+   "checked": "Cachaca, muddled lime and sugar or simple syrup over ice; probed for honey, egg white foam, dairy and gluten-grain spirits; none belong to the standard drink.",
+   "findings": []
+  },
+  {
+   "dish": "coxinha",
+   "fingerprint": "890893bd5fdfa5c960edd4bf7af84d5257720fdf54af12547414f92c453b8399",
+   "checked": "Broth-and-flour dough, chicken and catupiry filling, egg wash, crumbs, deep fried; checked what else Brazilian snack bars drop in that same fryer oil.",
+   "findings": [
+    {"class": "beef", "want": "crossContact", "note": "Kibe and pastel de carne are the usual fryer mates of coxinha in Brazilian bakeries and snack counters, so the oil carries beef."},
+    {"class": "meat", "want": "crossContact", "note": "Follows the beef point: kibe and beef pastel share the coxinha fryer, which puts land-animal meat in contact with it."},
+    {"class": "pork", "want": "crossContact", "note": "Ham-and-cheese risoles and pizza pastel (presunto) are common in the same salgado fryer as coxinha."}
+   ]
+  },
+  {
+   "dish": "feijoada",
+   "fingerprint": "889b0ff15fbc60302ec17aedad91162a607700729422e96fc67ef33005dca9ec",
+   "checked": "Bean stew with dried beef, smoked sausage, bacon and ribs plus rice, couve, farofa and orange; looked at sausage labels and the fried sides of a feijoada completa.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Brazilian linguica tipo calabresa may hold up to 2.5% soy protein; Sadia lists about 1.7% and Ceratti 2% (tudogostoso.com.br, paodeacucar.com labels)."},
+    {"class": "poultry", "want": "mayContain", "note": "Ceratti tipo calabresa lists mechanically separated poultry beside pork (paodeacucar.com label), so a fair share of sausages bring chicken in."},
+    {"class": "gluten", "want": "mayContain", "note": "Feijoada completa is often plated with banana empanada / a milanesa, breaded in wheat crumbs (easyanddelish.com; Sao Paulo feijoada menus on 99food)."},
+    {"class": null, "want": null, "note": "The gluten_free and soy_free claims do not hold once the breaded banana side and soy-extended sausage are counted; drop both claims."}
+   ]
+  },
+  {
+   "dish": "moqueca",
+   "fingerprint": "bf689d1aa43fba00206f0236f0d4b1c797f491c735808985cec25b7131a74461",
+   "checked": "Fish and shrimp in coconut milk and dende with rice; weighed pirao, butter farofa and the Bahian vatapa side, and the fish species used.",
+   "findings": [
+    {"class": "peanut", "want": "mayContain", "note": "Bahian restaurants offer vatapa (ground peanuts and cashews, bread, dried shrimp) as a moqueca side, e.g. Casa de Tereza, Afrika Artesanal (salvadordabahia.com, 99food)."},
+    {"class": "tree_nut", "want": "mayContain", "note": "The same vatapa side is thickened with ground cashews, so a moqueca plate served Bahian-style can carry tree nuts."},
+    {"class": "gluten", "want": "mayContain", "note": "Vatapa is built on soaked bread, so when that side comes with the stew the plate has wheat; US share of this pairing is unclear, so I ask the stricter status."}
+   ]
+  },
+  {
+   "dish": "pao-de-queijo",
+   "fingerprint": "1154468acba32bbea27ea8c968c7438ae7f9730723223f7e16f20450c47651f8",
+   "checked": "Tapioca starch, egg, milk, oil and parmesan or similar cheese, oven baked; checked frozen-mix style versions for wheat, soy or nuts and found none typical.",
+   "findings": []
+  },
+  {
+   "dish": "pastel",
+   "fingerprint": "efa4cb5be91d0a564e93e30bdafcedc44bd209d155478ba580c848d7f066e6c4",
+   "checked": "Wheat dough with cachaca, picadinho of beef, olive and egg, deep fried; read feira dough and filling recipes and the other pastels that share the oil.",
+   "findings": [
+    {"class": "pork", "want": "mayContain", "note": "Feira-style pastel dough is often shortened with banha de porco (TudoGostoso Dona Jura and basic dough recipes), and some beef fillings add bacon."},
+    {"class": "soy", "want": "mayContain", "note": "Many beef pastel fillings are seasoned with a caldo de carne tablet (TudoGostoso 141238, 141122; Vitat); such cubes often carry soy."},
+    {"class": "dairy", "want": "mayContain", "note": "The bouillon tablet in the filling can hold milk solids, and carne com queijo is a stock variant on pastel menus; that is more than fryer contact."},
+    {"class": "poultry", "want": "crossContact", "note": "Frango com catupiry pastels are fried in the same oil as the beef ones at pastel counters."},
+    {"class": null, "want": null, "note": "The kosher claim fails: lard dough is common, and the beef pastel shares oil with cheese and shrimp pastels; drop the claim."}
+   ]
+  },
+  {
+   "dish": "picanha",
+   "fingerprint": "8afc679faaa45eeba380c9e21f75f255620e5e6b13543c5ec6af596d98903fdf",
+   "checked": "Rock-salt sirloin cap off the churrasco grill with garlic butter, rice, farofa and vinagrete; checked beer or cachaca marinades, chimichurri and grill neighbors.",
+   "findings": []
+  }
+ ],
+ "overBlock": [
+  {"dish": "brigadeiros", "class": "alcohol", "note": "Classic brigadeiro is condensed milk, cocoa, butter and sprinkles only; vanilla extract is not part of the standard recipe, so alcohol contains is stricter than needed."},
+  {"dish": "coxinha", "class": "animal_rennet", "note": "Coxinha is coated in plain farinha de rosca or panko, not Italian cheese crumbs, so the rennet flag from the breadcrumbs record overstates the dish."}
+ ]
+}

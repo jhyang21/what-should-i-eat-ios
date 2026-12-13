@@ -1,0 +1,161 @@
+{
+ "run": "p1",
+ "batch": "batch-02",
+ "dishes": [
+  {
+   "id": "avgolemono-soup",
+   "name": "Avgolemono soup",
+   "aliases": [
+    "egg lemon soup",
+    "lemon egg soup"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Chicken and rice soup thickened with egg and bright with lemon"
+  },
+  {
+   "id": "avocado-roll",
+   "name": "Avocado roll",
+   "aliases": [
+    "avocado maki"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Sliced avocado rolled in seasoned rice, seaweed and sesame"
+  },
+  {
+   "id": "avocado-toast",
+   "name": "Avocado toast",
+   "aliases": [
+    "smashed avocado toast"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Mashed avocado on toasted sourdough with lemon and chili flakes"
+  },
+  {
+   "id": "baba-ghanoush",
+   "name": "Baba ghanoush",
+   "aliases": [
+    "baba ganoush",
+    "smoky eggplant dip"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Smoky mashed eggplant with tahini and lemon, served with pita"
+  },
+  {
+   "id": "bacon-egg-and-cheese",
+   "name": "Bacon, egg and cheese sandwich",
+   "aliases": [
+    "BEC",
+    "breakfast sandwich"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Fried egg, bacon and melted American cheese on a bagel"
+  },
+  {
+   "id": "bagel-cream-cheese",
+   "name": "Bagel with cream cheese",
+   "aliases": [
+    "bagel and schmear"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Toasted chewy bagel spread with cream cheese"
+  },
+  {
+   "id": "baingan-bharta",
+   "name": "Baingan bharta",
+   "aliases": [
+    "eggplant bharta"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Fire-roasted mashed eggplant cooked with onion, tomato and spices"
+  },
+  {
+   "id": "baklava",
+   "name": "Baklava",
+   "aliases": [
+    "greek baklava",
+    "walnut baklava"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Layers of buttery phyllo and chopped nuts soaked in honey syrup"
+  },
+  {
+   "id": "banana-pudding",
+   "name": "Banana pudding",
+   "aliases": [
+    "southern banana pudding"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Vanilla custard layered with banana slices and soft vanilla wafers"
+  },
+  {
+   "id": "bananas-foster",
+   "name": "Bananas Foster",
+   "aliases": [
+    "bananas foster flambe",
+    "flambe bananas"
+   ],
+   "cuisines": [
+    "Cajun & Creole"
+   ],
+   "description": "Bananas in warm rum caramel sauce over vanilla ice cream"
+  },
+  {
+   "id": "banh-flan",
+   "name": "Banh flan (caramel custard)",
+   "aliases": [
+    "Vietnamese flan",
+    "caramel custard",
+    "Vietnamese flan"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Silky egg and milk custard under a layer of dark caramel"
+  },
+  {
+   "id": "banh-mi-thit",
+   "name": "Banh mi thit (pork banh mi)",
+   "aliases": [
+    "pork banh mi",
+    "banh mi dac biet",
+    "grilled pork banh mi"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Grilled pork, pate and pickles in a crisp baguette with herbs and chili"
+  }
+ ],
+ "inputs": {
+  "avgolemono-soup": "c4b9f11af70b2e0bcb08b1e0d058ed3ea204dae7aa23ffbb3a96717e3ae98c51",
+  "avocado-roll": "d25a1ebc87d41701c28c9cbc401479bfc1c444dfbd29304fd0eb3bb897e49118",
+  "avocado-toast": "95fe02abb122731a0268ec725e3d6edd037460f0ddcfe03e649fe3821da72797",
+  "baba-ghanoush": "f86142c5008edb50f67f211f2d3866188ebc880dc4a0450b37a44878cc8d3022",
+  "bacon-egg-and-cheese": "897389a4491d3fc910341f9260396549899e3ecd405a2993c128ccc13af95e0a",
+  "bagel-cream-cheese": "d50c31ed5ed3337e7fa05ae44f027371c5bb03194d0d0d2f48f675aa2cddc236",
+  "baingan-bharta": "00a2f6562592bfb5ae8ccc4033150f08ab246da08a76cc57e9368798eb3ca507",
+  "baklava": "a70837f321030b04e91640a2391ff55d8d9ec5f0c0d0b0c5b247063a9441ef0b",
+  "banana-pudding": "54cc1b8fe4ae2768a3b26951705bf386a32fadf859bfd94f8d8ab887573989dd",
+  "bananas-foster": "1f58a10a971fd51e57d5d8c075125d7cbb06f96d5da929c157c87908decbdd70",
+  "banh-flan": "54022b4060b63dd23fd8e6db9f2578d94d9d6c60a9a2f5dd5fcba3151e2cdc37",
+  "banh-mi-thit": "056e549003d4a594d6d15a6c3f433ea517376887fff174bf92318ddae2be6c6d"
+ }
+}

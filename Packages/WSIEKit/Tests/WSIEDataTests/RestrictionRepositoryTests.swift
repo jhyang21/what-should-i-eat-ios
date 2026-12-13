@@ -9,33 +9,43 @@ struct RestrictionRepositoryTests {
         let settings = try Fixture.store().restrictions.load()
         #expect(settings.presets.isEmpty)
         #expect(settings.custom.isEmpty)
-        #expect(!settings.adaptableOptIn)
     }
 
     @Test("save and load round-trip in the engine's type, order kept")
     func roundTrip() throws {
         let repo = try Fixture.store().restrictions
-        let settings = RestrictionSettings(presets: ["vegan", "nut_free"], custom: ["coriander", "no mushrooms"],
-                                           adaptableOptIn: true)
+        let settings = RestrictionSettings(presets: ["vegan", "nut_free"], custom: ["coriander", "no mushrooms"])
         try repo.save(settings)
         #expect(try repo.load() == settings)
     }
 
-    @Test("repeats are kept once, blanks dropped, entries trimmed")
+    @Test("exact repeats are kept once and blank entries dropped; entries are kept as typed")
     func cleansInput() throws {
         let repo = try Fixture.store().restrictions
         try repo.save(RestrictionSettings(
-            presets: ["halal", "halal", "", "kosher"],
-            custom: ["  Peanut allergy ", "peanut ALLERGY", "   ", "kiwi"]))
+            presets: ["halal", "halal", "kosher"],
+            custom: ["  Peanut allergy ", "  Peanut allergy ", "peanut ALLERGY", "   ", "", "kiwi"]))
         let loaded = try repo.load()
         #expect(loaded.presets == ["halal", "kosher"])
-        #expect(loaded.custom == ["Peanut allergy", "kiwi"])
+        #expect(scalars(loaded.custom) == scalars(["  Peanut allergy ", "peanut ALLERGY", "kiwi"]))
     }
 
-    @Test("save replaces everything, including the opt-in")
+    @Test("a preset id that is not a catalogue id is refused, and nothing changes")
+    func refusesMalformedPresetIds() throws {
+        let repo = try Fixture.store().restrictions
+        try repo.save(RestrictionSettings(presets: ["vegan"], custom: ["kiwi"]))
+        for bad in ["vegan\u{0}x", "", "Vegan", "vegan ", "v\u{E9}gan", "vegan\u{FEFF}", "nut free"] {
+            #expect(throws: InvalidPresetId(id: bad), "\(scalars(bad) ?? [])") {
+                try repo.save(RestrictionSettings(presets: ["halal", bad]))
+            }
+        }
+        #expect(try repo.load() == RestrictionSettings(presets: ["vegan"], custom: ["kiwi"]))
+    }
+
+    @Test("save replaces everything")
     func saveReplaces() throws {
         let repo = try Fixture.store().restrictions
-        try repo.save(RestrictionSettings(presets: ["vegan"], custom: ["kiwi"], adaptableOptIn: true))
+        try repo.save(RestrictionSettings(presets: ["vegan"], custom: ["kiwi"]))
         try repo.save(RestrictionSettings(presets: ["gluten_free"]))
         #expect(try repo.load() == RestrictionSettings(presets: ["gluten_free"]))
     }

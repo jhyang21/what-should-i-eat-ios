@@ -39,7 +39,7 @@ Failure modes: **location denied** → type a place (city, ZIP, address); never 
 |---|---|---|
 | `DishCatalogue`, `DishEngine` | Models, loader, validator; prior, Bayesian update, question choice, stopping, alternatives, reasons, refinement, learning. Foundation only, seeded RNG, injected clock. Plus CLIs `catalogue-lint`, `wsie-sim`. | WSL locally + Linux CI + macOS CI |
 | `WSIEData` | GRDB/SQLite: restrictions, event log, saved meals, history | macOS CI |
-| `WSIEServices` | `RestaurantProvider` protocol (`YelpEdgeProvider`, `AppleSearchProvider`, `FixtureProvider`), `RestaurantSearchCoordinator`, location, telemetry, App Attest | macOS CI |
+| `WSIEServices` | `RestaurantProvider` protocol (`YelpEdgeProvider`, `AppleSearchProvider`, `FixtureProvider`), `RestaurantSearchCoordinator`, location, telemetry (queue storage is a protocol here; the app shell adapts WSIEData to it), App Attest. No haptics: they live in `WSIEDesign`. | macOS CI |
 | `WSIEDesign` | Generated tokens, motion (Reduce Motion handled once), haptics player, components | macOS CI |
 | `WSIEFeatures` | Screens and view models | macOS CI + screenshot tour |
 
@@ -56,7 +56,7 @@ Reference patterns from the owner's other app repos live in the gitignored
 ## Feedback loop
 
 1. **Local, seconds:** `swift test` in WSL (toolchain installed with `swiftly`) for the engine; `deno test` for edge functions.
-2. **CI, minutes:** one push per layer or feature. Every macOS job uploads a `diagnostics` artifact; fix all errors from one run in one commit.
+2. **CI, minutes:** one push per layer or feature. Every macOS job uploads a `diagnostics` artifact; fix all errors from one run in one commit. The `macos` job runs only when it can tell us something new. Every tracked file is an input of the Apple build unless `.github/not-apple-inputs.txt` lists it (docs, edge functions, catalogue data and tools); `.github/`, `scripts/ci/` and git's own files (`.gitattributes` and the like) always are. `.github/macos.env` pins the runner, Xcode and XcodeGen, so they are in the key; the runner image and simulator runtime are not, and the 7-day limit bounds them. When `macos` passed on the same inputs in the last 7 days, a pull request or a push to `main` skips it, and the job summary links the run that vouched; so the push of a merged up-to-date pull request and a progress commit cost no macOS run. A draft pull request that changes only files on `.github/engine-paths.txt` (the Foundation-only targets, catalogue data, docs) also skips it, so engine work can iterate on the Linux jobs alone; marking it ready starts a run where only a voucher can skip. Manual runs always run everything. `main` has no branch protection: a change merged through a pull request with green CI has had `macos` pass on its Apple build inputs, but a direct push to `main` is judged by its own script and lists, and nothing stops a merge with a red check.
 3. **Seeing the UI:** an XCUITest tour. Launch argument `-uitest-fixture <name>` builds an in-memory database, fixed clock, fixture restaurants and a fake location. Each named state saves a PNG and the accessibility tree and runs `performAccessibilityAudit()`. Matrix: large iPhone light + dark, small iPhone default + AX3 text. I download the PNGs with `gh run download` and inspect every state.
 
 ## Phases and exit criteria
@@ -69,9 +69,9 @@ Reference patterns from the owner's other app repos live in the gitignored
 | 3 ∥ | **Engine + catalogue:** build stages 0–10 of the spec; catalogue drafted per cuisine, linted, then an adversarial allergen-review pass | `catalogue-lint` clean; sim gates pass: **0 restriction violations** over all preset combinations, median ≤ 5 questions, instant-mode variety, same seed → same trace |
 | 4 ∥ | **Edge functions:** test the old Yelp key, check dish-term search quality on ~30 dishes, deploy, record fixtures | `deno test` green; smoke returns ≥ 5 places, or key is dead and fixtures come from the documented schema |
 | 5 ∥ 6 | Data layer ∥ Design module + component gallery + screenshot workflow | Kit tests green; gallery tour passes audit; PNGs inspected |
-| 7 | Services | Coordinator table test green over {Yelp ok, 5xx, 429, timeout, malformed} × {location states} × {online, offline} |
+| 7 | Services | Coordinator table test green over {Yelp ok, empty, 5xx, 429, timeout, malformed, no key} × {Apple ok, empty, failed} × {location states} × {online, offline}; a Yelp answer empty after the whole ladder falls to the next provider (recorded as `empty`, not a failure), and `.empty` only when no provider found a place; geocoder "no match" and "could not look up" are separate states |
 | 8 | App shell, navigation, fixtures, tour registry (serial, one owner) | Tour runs on empty screens |
-| 9 ∥ | Features, one branch each: decide + reveal · nearby + map · meals (saved + history) · restrictions + settings | Each state passes the tour with 0 unwaived audit issues |
+| 9 ∥ | Features, one branch each: decide + reveal · nearby + map · meals (saved + history) · restrictions + settings | Each state passes the tour with no audit finding outside the baseline; the baseline only shrinks |
 | 10 | Hardening: failure-mode tours, privacy manifest, purpose strings, icon, Yelp display rules check, version | Full matrix green |
 | 11 | TestFlight build → **Checkpoint 2: the owner's phone pass**, with an allergen spot-check sheet | Build state VALID in App Store Connect |
 
@@ -97,7 +97,7 @@ Create the public GitHub repo · install Swift in WSL · push branches, open and
 
 ## Verification (end to end)
 
-- Engine: `swift run wsie-sim --seed 42` passes every gate in `eval-thresholds.json`; `catalogue-lint` clean.
+- Engine: `swift run wsie-safety` passes every gate in `safety-gates.json` on the bundled catalogue; `swift run wsie-sim --seed 42` passes `quality-gates.json`; `catalogue-lint` clean.
 - Edge: `deno test`; one hand-run smoke call per deploy.
 - App: full CI green; screenshot tour over the matrix, including `nearby.locationDenied`, `nearby.offline`, `nearby.yelpDown`; accessibility audit clean.
 - Device: the owner's phone pass against a short script: guided pick, instant pick, refine dish, refine place, save, history confirm, airplane mode, location off.

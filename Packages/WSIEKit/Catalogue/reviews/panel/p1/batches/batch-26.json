@@ -1,0 +1,159 @@
+{
+ "run": "p1",
+ "batch": "batch-26",
+ "dishes": [
+  {
+   "id": "pecan-pie",
+   "name": "Pecan pie",
+   "aliases": [
+    "southern pecan pie"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Sweet custard of eggs, brown sugar and syrup full of pecans in a pastry shell"
+  },
+  {
+   "id": "peking-duck",
+   "name": "Peking duck",
+   "aliases": [
+    "beijing duck"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Crisp-skinned roast duck with thin pancakes, scallion and hoisin"
+  },
+  {
+   "id": "penne-alla-vodka",
+   "name": "Penne alla vodka",
+   "aliases": [
+    "penne vodka"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Penne in a creamy pink tomato and vodka sauce"
+  },
+  {
+   "id": "pepperoni-pizza",
+   "name": "Pepperoni pizza",
+   "aliases": [
+    "pepperoni slice",
+    "pepperoni pie"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Pizza with tomato sauce, mozzarella and spicy cured pepperoni slices"
+  },
+  {
+   "id": "philly-cheesesteak",
+   "name": "Philly cheesesteak",
+   "aliases": [
+    "cheesesteak",
+    "Philly cheese steak"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Thin-sliced griddled beef and onions with melted cheese on a long roll"
+  },
+  {
+   "id": "pho-bo",
+   "name": "Pho bo",
+   "aliases": [
+    "beef pho",
+    "pho tai",
+    "Vietnamese beef noodle soup"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Rice noodles and beef in spiced broth with fresh herbs and sprouts"
+  },
+  {
+   "id": "pho-ga",
+   "name": "Pho ga (chicken pho)",
+   "aliases": [
+    "chicken pho",
+    "Vietnamese chicken noodle soup"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Rice noodles and sliced chicken in a clear spiced chicken broth"
+  },
+  {
+   "id": "picadillo",
+   "name": "Picadillo",
+   "aliases": [
+    "cuban picadillo"
+   ],
+   "cuisines": [
+    "Cuban"
+   ],
+   "description": "Ground beef simmered with tomato, olives and raisins; sweet, salty, savory"
+  },
+  {
+   "id": "picanha",
+   "name": "Picanha",
+   "aliases": [
+    "Brazilian steak"
+   ],
+   "cuisines": [
+    "Brazilian"
+   ],
+   "description": "Grilled sirloin cap with rice, farofa and tomato vinaigrette"
+  },
+  {
+   "id": "picarones",
+   "name": "Picarones",
+   "aliases": [
+    "Peruvian donuts"
+   ],
+   "cuisines": [
+    "Peruvian"
+   ],
+   "description": "Fried sweet potato and squash rings with spiced cane syrup"
+  },
+  {
+   "id": "pimientos-de-padron",
+   "name": "Pimientos de padrón",
+   "aliases": [
+    "padron peppers",
+    "blistered peppers"
+   ],
+   "cuisines": [
+    "Spanish"
+   ],
+   "description": "Small green peppers blistered in olive oil and sprinkled with sea salt"
+  },
+  {
+   "id": "pineapple-fried-rice",
+   "name": "Pineapple fried rice",
+   "aliases": [
+    "khao pad sapparot",
+    "thai pineapple fried rice"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Fried rice with pineapple, shrimp, egg, cashews and raisins, lightly curried"
+  }
+ ],
+ "inputs": {
+  "pecan-pie": "3422b8785fa541cd8a99b623c0b36aca5872bc1e1c94bc9edb2ef75cb830a937",
+  "peking-duck": "feff6ad8a869a3649a4ff138d74fef76919c529d56ba7ec4f4c5e8e88226b888",
+  "penne-alla-vodka": "bf97d5c282cdc6c27b7baa8a69af40b0cd3d631e2dc2d7733a2c1d0ddf5568ff",
+  "pepperoni-pizza": "03783f5b49cc295dc4a0d4494e82fa624e658bffa784e85c8bcfc158cc1cc218",
+  "philly-cheesesteak": "5dbe6677a33fbbdb7116fa602776f01c391e078ad001c9dfc11aed0a81a437e5",
+  "pho-bo": "f0825baaa54bfb8037cf056181079d793d515c46dd46b04cb7f9967086dabfb5",
+  "pho-ga": "95660850fe088a70a810788b57264b3441c7827c386fd4e2121fc3998c997b36",
+  "picadillo": "2547849d30bc9f652d408dbf54caa5a41ace0ac1bb797e4784f9b7ede8136347",
+  "picanha": "b453b51751901607d1bbf2461a08c6fc0b53e4943b939e9c3e201452c1f68b2c",
+  "picarones": "a05b571a0cc8b9c6bedb4edcbc9336cf25f27207264e288f851de6d3170e8422",
+  "pimientos-de-padron": "7998426ec32ac76b5d2cd0026a976e7875f7bc2e2bf505a6cede53c3a785bac1",
+  "pineapple-fried-rice": "9f01997ff8e289544b60306bbb4950a7900787534f51c2de618ccea753abd485"
+ }
+}

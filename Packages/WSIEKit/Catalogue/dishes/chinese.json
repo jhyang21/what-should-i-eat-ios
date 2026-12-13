@@ -54,21 +54,24 @@
     "dried_chile",
     "scallion"
    ],
-   "mayContain": [],
+   "mayContain": [
+    "dairy"
+   ],
    "crossContact": [
     "fish",
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
    ],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
    ],
-   "claims": [
-    "dairy_free",
-    "kosher"
-   ],
+   "claims": [],
    "search": {
     "term": "orange chicken",
     "alt": [
@@ -80,9 +83,11 @@
    "imageKey": "dish/orange-chicken",
    "blurb": "Crispy battered chicken in a sweet orange glaze",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "09825c29ab234282311c19d5da1f33620120c93e49b6ada0ab650302e217a66e",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -140,14 +145,16 @@
     "dried_chile",
     "scallion",
     "broccoli",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "sesame_oil"
    ],
    "mayContain": [],
    "crossContact": [
     "fish",
-    "meat",
-    "pork"
+    "beef"
+   ],
+   "equipment": [
+    "wok"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -162,9 +169,11 @@
    "imageKey": "dish/general-tsos-chicken",
    "blurb": "Fried chicken pieces in a sweet, tangy, mildly spicy sauce",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "921d928e2e253f109d40fdfa8743c84f0c1d052979904d7ed75d912de177be59",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -222,15 +231,19 @@
     "celery",
     "vegetable_oil",
     "sesame_oil",
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "kung pao chicken",
     "alt": [
@@ -241,9 +254,11 @@
    "imageKey": "dish/kung-pao-chicken",
    "blurb": "Wok-fried chicken, peanuts and dried chiles in a tangy brown sauce",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "2c3b4a27f4e6df816bea82d59cd726a6433b1ac5563fd3c22651e5d70ddb1c4d",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -294,15 +309,18 @@
     "ginger",
     "sesame_oil",
     "vegetable_oil",
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "beef and broccoli",
     "alt": [
@@ -313,9 +331,11 @@
    "imageKey": "dish/beef-and-broccoli",
    "blurb": "Sliced beef and broccoli in a savory brown sauce",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "79fac543c6408936eac52e962427054d83e843f23915b35a6f33e4c96eebf7f0",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -365,22 +385,27 @@
     "chili_oil",
     "soy_sauce",
     "shaoxing_wine",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "cornstarch",
     "garlic",
     "ginger",
     "scallion",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "oyster_sauce",
+    "ground_beef"
    ],
-   "crossContact": [],
+   "mayContain": [],
+   "crossContact": [
+    "fish"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "mapo tofu",
     "alt": [
@@ -392,9 +417,11 @@
    "imageKey": "dish/mapo-tofu",
    "blurb": "Soft tofu and minced pork in a numbing, spicy chili sauce",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "73f8d3fe8eced363ab3a7ee7a05d2e6ac4d75eb0002a019fe4bb02be25bfba94",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -446,15 +473,19 @@
     "sesame_oil",
     "vegetable_oil",
     "garlic",
-    "asian_chicken_stock"
+    "chinese_house_stock"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "chicken lo mein",
     "alt": [
@@ -465,9 +496,11 @@
    "imageKey": "dish/chicken-lo-mein",
    "blurb": "Soft egg noodles tossed with chicken and vegetables in soy sauce",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "80131886360884ec0eb2091bffa0cd397e915dd6a5ba8f057f22567eb802f1cd",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -523,13 +556,16 @@
     "garlic"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "vegetable lo mein",
     "alt": [
@@ -540,10 +576,15 @@
    "imageKey": "dish/vegetable-lo-mein",
    "blurb": "Soft egg noodles tossed with mixed vegetables in soy sauce",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f5efd660391bc0bc4eb5237f6b635c773d34f6a219993716b6f87824446a4d1c",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "chinese_house_stock"
+   ]
   },
   {
    "id": "shrimp-fried-rice",
@@ -596,13 +637,16 @@
     "garlic"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "shrimp fried rice",
     "alt": [
@@ -613,10 +657,15 @@
    "imageKey": "dish/shrimp-fried-rice",
    "blurb": "Wok-fried rice with shrimp, egg, peas and carrot",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "df12140762791a4c168a0bbdbf402b1d84a5f4a2abb27c96420f8559aa3d2d53",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "chinese_house_stock"
+   ]
   },
   {
    "id": "vegetable-fried-rice",
@@ -666,13 +715,16 @@
     "garlic"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "vegetable fried rice",
     "alt": [
@@ -683,10 +735,15 @@
    "imageKey": "dish/vegetable-fried-rice",
    "blurb": "Wok-fried rice with egg, peas, carrot and scallion",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "0b8a9e15a09cffda3be5c32b601624a12d87b4e505737f1f0c5fb817d1cb8667",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "chinese_house_stock"
+   ]
   },
   {
    "id": "dan-dan-noodles",
@@ -739,19 +796,22 @@
     "peanut",
     "sugar",
     "shaoxing_wine",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [
     "oyster_sauce"
    ],
-   "claims": [
-    "fish_free",
-    "shellfish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "dan dan noodles",
     "alt": [
@@ -763,10 +823,15 @@
    "imageKey": "dish/dan-dan-noodles",
    "blurb": "Wheat noodles with spicy pork, sesame sauce and chili oil",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c764eded4119f91188475081177df023a2b05b2b73609c67e3a705a818afc5e7",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "ground_beef"
+   ]
   },
   {
    "id": "hot-and-sour-soup",
@@ -809,7 +874,7 @@
    "availability": 5,
    "ingredients": [
     "pork_bone_broth",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "pork",
     "egg",
     "tofu",
@@ -824,11 +889,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "fish_free",
-    "shellfish_free"
+    "fish_free"
    ],
    "search": {
     "term": "hot and sour soup",
@@ -838,10 +903,16 @@
    "imageKey": "dish/hot-and-sour-soup",
    "blurb": "Peppery, tangy broth with pork, tofu, mushroom and egg ribbons",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "10745ae1f2d49b823ecb0bc38a1ba8a111fd32f425570d4d906efedcf721d40b",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "shaoxing_wine",
+    "shrimp"
+   ]
   },
   {
    "id": "wonton-soup",
@@ -883,7 +954,7 @@
    "availability": 5,
    "ingredients": [
     "pork_bone_broth",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "wonton_wrapper",
     "ground_pork",
     "shrimp",
@@ -897,11 +968,10 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "wonton soup",
     "alt": [
@@ -912,10 +982,15 @@
    "imageKey": "dish/wonton-soup",
    "blurb": "Pork and shrimp wontons in a light savory broth",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "df94b189d705fd48bf6a87a9ff881b770db573ea56ae21f4143521d69ebbeb7e",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "dried_flounder"
+   ]
   },
   {
    "id": "egg-rolls",
@@ -967,17 +1042,23 @@
     "sesame_oil",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "shrimp",
+    "shaoxing_wine",
+    "chicken"
    ],
+   "mayContain": [],
    "crossContact": [
-    "fish"
+    "fish",
+    "dairy",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
-   "claims": [
-    "dairy_free"
+   "absentChecked": [
+    "sake"
    ],
+   "claims": [],
    "search": {
     "term": "egg rolls",
     "alt": [
@@ -988,9 +1069,11 @@
    "imageKey": "dish/egg-rolls",
    "blurb": "Crisp fried wrapper filled with pork and cabbage",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f30561691654ae8b24a700a432053822b0f346ffaa018c8b778cf6e9322fca23",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -1041,19 +1124,28 @@
     "vegetable_oil"
    ],
    "mayContain": [
-    "egg"
+    "egg",
+    "animal_product"
    ],
    "crossContact": [
     "fish",
     "shellfish",
     "meat",
-    "pork"
+    "pork",
+    "dairy",
+    "poultry",
+    "beef"
    ],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "shaoxing_wine",
+    "rice_wine",
+    "sake",
+    "mirin"
+   ],
    "claims": [
     "vegetarian",
-    "dairy_free",
     "halal",
     "kosher"
    ],
@@ -1068,9 +1160,11 @@
    "imageKey": "dish/vegetable-spring-rolls",
    "blurb": "Thin crisp wrappers filled with cabbage, carrot and mushroom",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "02fccbfe117d4db315624d9805ae83685d90041539c487fd0636b86214729c85",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -1124,7 +1218,12 @@
    "mayContain": [],
    "crossContact": [
     "meat",
-    "pork"
+    "pork",
+    "poultry",
+    "beef"
+   ],
+   "equipment": [
+    "fryer"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -1139,9 +1238,11 @@
    "imageKey": "dish/crab-rangoon",
    "blurb": "Fried wontons stuffed with cream cheese and crab",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "153bf6100508cf584d7e8505a535eeb9c17024185ae2d092bed62d8ec9c2e596",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -1195,15 +1296,17 @@
     "cornstarch",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "shellfish"
+   "sometimes": [
+    "oyster_sauce",
+    "shrimp",
+    "chinese_house_stock"
    ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
     "fish_free"
    ],
    "search": {
@@ -1217,9 +1320,11 @@
    "imageKey": "dish/pork-potstickers",
    "blurb": "Pan-fried pork and cabbage dumplings with a crisp base",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3763500dd8f9add57dc0d709ab3e34684eb7f103ccd7452cdd634e6df52006d2",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -1271,17 +1376,28 @@
     "sesame_oil",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "egg",
-    "shellfish"
+   "sometimes": [
+    "oyster_sauce",
+    "shaoxing_wine"
    ],
-   "crossContact": [],
+   "mayContain": [
+    "egg"
+   ],
+   "crossContact": [
+    "meat",
+    "poultry",
+    "pork"
+   ],
+   "equipment": [
+    "steamer"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "sake"
+   ],
    "claims": [
     "dairy_free",
-    "fish_free",
-    "halal"
+    "fish_free"
    ],
    "search": {
     "term": "vegetable dumplings",
@@ -1291,9 +1407,11 @@
    "imageKey": "dish/vegetable-dumplings",
    "blurb": "Steamed or pan-fried dumplings filled with cabbage, mushroom and tofu",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d736c2b6e41e672db70a66d98e045497f25cd103bfb46d01f30115a143add4d0",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -1339,7 +1457,6 @@
    "ingredients": [
     "dumpling_wrapper",
     "ground_pork",
-    "gelatin",
     "pork_bone_broth",
     "ginger",
     "scallion",
@@ -1350,14 +1467,16 @@
     "black_vinegar"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish"
+   ],
+   "equipment": [
+    "steamer"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "fish_free",
-    "shellfish_free"
+    "fish_free"
    ],
    "search": {
     "term": "xiao long bao",
@@ -1370,10 +1489,16 @@
    "imageKey": "dish/xiao-long-bao",
    "blurb": "Thin-skinned steamed dumplings holding pork and hot broth",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "5b437c85be0e51a9529918061ddf53235f9dc06a92b5fd2efa6e3690f1718f99",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "chinese_house_stock",
+    "gelatin"
+   ]
   },
   {
    "id": "har-gow",
@@ -1430,8 +1555,13 @@
     "egg"
    ],
    "crossContact": [],
+   "equipment": [
+    "steamer"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "sake"
+   ],
    "claims": [
     "fish_free"
    ],
@@ -1446,9 +1576,22 @@
    "imageKey": "dish/har-gow",
    "blurb": "Translucent steamed dumplings filled with shrimp",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "7be19510460e59942081be067a6c35ea5c6daa71ff5509ccc17b1d077931a33c",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "shaoxing_wine"
+   ],
+   "crossContactChecked": {
+    "steamer": [
+     "shellfish",
+     "meat",
+     "poultry",
+     "pork"
+    ]
    }
   },
   {
@@ -1504,7 +1647,10 @@
     "egg"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "poultry"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -1521,9 +1667,11 @@
    "imageKey": "dish/char-siu-bao",
    "blurb": "Fluffy bun filled with sweet barbecued pork",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e452bbf322e884fd9e6ae539e9260dad41a2d8f66be8def125d42027d6947844",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -1573,10 +1721,17 @@
     "shaoxing_wine"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "meat",
+    "pork"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
-    "oyster_sauce"
+    "oyster_sauce",
+    "chicken_stock",
+    "asian_chicken_stock",
+    "chinese_house_stock"
    ],
    "claims": [
     "dairy_free",
@@ -1596,9 +1751,11 @@
    "imageKey": "dish/peking-duck",
    "blurb": "Crisp-skinned roast duck with thin pancakes, scallion and hoisin",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "f18a0b34cdcd10edc57491dd26fb18bfbc5296faa1e43fc9efabb4780af02d74",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -1645,7 +1802,7 @@
    "availability": 3,
    "ingredients": [
     "beef_tallow",
-    "asian_chicken_stock",
+    "chinese_house_stock",
     "chili_oil",
     "doubanjiang",
     "sichuan_peppercorn",
@@ -1666,10 +1823,12 @@
     "sesame_paste",
     "sesame_oil",
     "cilantro",
-    "scallion"
+    "scallion",
+    "pork"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [],
@@ -1685,10 +1844,16 @@
    "imageKey": "dish/sichuan-hot-pot",
    "blurb": "Table-top bubbling chili broth for cooking meat, seafood and vegetables",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "41d19526478b6937dfa094035b31f5c203e73e5647c29ec037487125b8bc2ffd",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "catfish",
+    "frog_legs"
+   ]
   },
   {
    "id": "pork-century-egg-congee",
@@ -1746,16 +1911,18 @@
     "sesame_oil",
     "black_pepper"
    ],
-   "mayContain": [
-    "fish",
-    "shellfish"
+   "sometimes": [
+    "dried_scallop",
+    "dried_flounder",
+    "chinese_house_stock",
+    "shaoxing_wine"
    ],
+   "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free"
-   ],
+   "claims": [],
    "search": {
     "term": "congee",
     "alt": [
@@ -1768,9 +1935,11 @@
    "imageKey": "dish/pork-century-egg-congee",
    "blurb": "Silky rice porridge with pork, century egg and ginger",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "c6ea96910d5c182041a966e4bd5aac57734b95e81b13daa0312034efb7915a9f",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -1819,19 +1988,33 @@
     "sesame_oil",
     "sesame_seed"
    ],
+   "sometimes": [
+    "soy_sauce"
+   ],
    "mayContain": [
     "egg",
+    "animal_product"
+   ],
+   "crossContact": [
+    "dairy",
+    "fish",
+    "shellfish",
+    "poultry",
+    "beef",
     "meat",
     "pork"
    ],
-   "crossContact": [],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "lard"
+   ],
    "claims": [
-    "dairy_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free"
+    "vegetarian",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "scallion pancake",
@@ -1843,9 +2026,11 @@
    "imageKey": "dish/scallion-pancake",
    "blurb": "Flaky pan-fried flatbread layered with scallion",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d89a272d99ab1005fc95371fda4a23a2bfe74d787353e97f8742074ea46ecde1",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -1907,14 +2092,16 @@
     "vegetable_oil"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "fish",
+    "beef"
+   ],
+   "equipment": [
+    "wok"
+   ],
    "adaptable": [],
    "absentChecked": [],
-   "claims": [
-    "dairy_free",
-    "egg_free",
-    "fish_free"
-   ],
+   "claims": [],
    "search": {
     "term": "buddha's delight",
     "alt": [
@@ -1926,10 +2113,15 @@
    "imageKey": "dish/buddhas-delight",
    "blurb": "Tofu, mushrooms and mixed vegetables in a light brown sauce",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4b4055121b50bb66bb6ecf0e373232262b7ff23d19687b07ca805f0db820d4ac",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "chinese_house_stock"
+   ]
   },
   {
    "id": "smashed-cucumber-salad",
@@ -1982,10 +2174,14 @@
     "cilantro",
     "sesame_seed"
    ],
+   "sometimes": [],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "chicken_bouillon"
+   ],
    "claims": [
     "vegetarian",
     "vegan",
@@ -2007,9 +2203,11 @@
    "imageKey": "dish/smashed-cucumber-salad",
    "blurb": "Crushed cucumber with garlic, vinegar and chili oil",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "09618cd56e69cb42d6bfe4e6a144b053cda47e8c376ba3e5bdad8814e0ae12f8",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -2061,17 +2259,30 @@
    "mayContain": [
     "gluten"
    ],
-   "crossContact": [],
+   "crossContact": [
+    "shellfish",
+    "egg",
+    "fish",
+    "soy",
+    "poultry",
+    "beef",
+    "dairy",
+    "meat",
+    "pork",
+    "animal_product"
+   ],
+   "equipment": [
+    "fryer"
+   ],
    "adaptable": [],
    "absentChecked": [
     "vanilla_extract"
    ],
    "claims": [
-    "dairy_free",
-    "egg_free",
-    "soy_free",
-    "fish_free",
-    "shellfish_free"
+    "vegetarian",
+    "vegan",
+    "halal",
+    "kosher"
    ],
    "search": {
     "term": "sesame balls",
@@ -2084,9 +2295,11 @@
    "imageKey": "dish/sesame-balls",
    "blurb": "Chewy fried rice-flour balls with sesame crust and sweet bean filling",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d83b2b3b5de8caf655770691f88d367212db1f2bd8eb21ec008ced533f6e4e6f",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -2135,15 +2348,16 @@
     "egg",
     "sugar",
     "milk",
-    "evaporated_milk",
-    "vanilla_extract"
+    "evaporated_milk"
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [
+    "bakery_case"
+   ],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free"
    ],
@@ -2158,9 +2372,101 @@
    "imageKey": "dish/egg-tarts",
    "blurb": "Flaky pastry shell with a smooth baked egg custard",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "a70044ca882f8ea939a87a5d31841d06aa183152553654b0480d816299a790eb",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "crossContactChecked": {
+    "bakery_case": [
+     "peanut",
+     "tree_nut",
+     "sesame"
+    ]
+   },
+   "sometimes": [
+    "margarine",
+    "vanilla_extract"
+   ]
+  },
+  {
+   "id": "tanghulu",
+   "name": "Tanghulu",
+   "aliases": [
+    "candied fruit skewer",
+    "bing tang hu lu"
+   ],
+   "cuisines": [
+    "chinese"
+   ],
+   "course": "dessert",
+   "format": "handheld",
+   "slots": {
+    "afternoon": 1,
+    "dinner": 0.3,
+    "late": 0.3
+   },
+   "attr": {
+    "temp": 1,
+    "spice": 0,
+    "rich": 1,
+    "fresh": 2,
+    "familiar": 2,
+    "speed": 4,
+    "comfort": 1,
+    "price": 1
+   },
+   "textures": [
+    "crunchy",
+    "juicy"
+   ],
+   "proteins": [
+    "none"
+   ],
+   "seasons": {},
+   "popularity": 0.2,
+   "availability": 2,
+   "ingredients": [
+    "strawberry",
+    "grape",
+    "sugar"
+   ],
+   "sometimes": [],
+   "mayContain": [],
+   "crossContact": [],
+   "equipment": [],
+   "adaptable": [],
+   "absentChecked": [
+    "vanilla_extract"
+   ],
+   "claims": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "dairy_free",
+    "egg_free",
+    "soy_free",
+    "fish_free",
+    "shellfish_free",
+    "halal",
+    "kosher"
+   ],
+   "search": {
+    "term": "tanghulu",
+    "alt": [
+     "candied fruit"
+    ],
+    "fallback": "chinese dessert"
+   },
+   "imageKey": "dish/tanghulu",
+   "blurb": "Fruit on a skewer in a thin, glassy shell of hard candy",
+   "review": {
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e746102ad70533ff1c8625bbad3f314a419a3dde9630640d3f90ae50b4d5069d",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   }
  ]

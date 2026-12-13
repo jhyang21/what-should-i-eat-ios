@@ -1,0 +1,164 @@
+{
+ "run": "p1",
+ "batch": "batch-32",
+ "dishes": [
+  {
+   "id": "sundubu-jjigae",
+   "name": "Sundubu jjigae (soft tofu stew)",
+   "aliases": [
+    "soon tofu",
+    "soondubu",
+    "soft tofu stew"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Bubbling stew of silken tofu, seafood and egg in a spicy broth"
+  },
+  {
+   "id": "sweet-tea",
+   "name": "Sweet tea",
+   "aliases": [
+    "southern sweet tea",
+    "iced sweet tea"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Strong black tea sweetened while hot and served over ice"
+  },
+  {
+   "id": "tabbouleh",
+   "name": "Tabbouleh",
+   "aliases": [
+    "tabouli",
+    "tabouleh"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Chopped parsley salad with bulgur, tomato, mint, lemon and olive oil"
+  },
+  {
+   "id": "tacos-al-pastor",
+   "name": "Tacos al pastor",
+   "aliases": [
+    "al pastor tacos",
+    "tacos de pastor"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Spiced pork with pineapple, onion and cilantro on corn tortillas"
+  },
+  {
+   "id": "tacos-de-lengua",
+   "name": "Tacos de lengua",
+   "aliases": [
+    "lengua tacos",
+    "beef tongue tacos"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Slow-simmered beef tongue, chopped and seared, on corn tortillas"
+  },
+  {
+   "id": "tacos-de-tripas",
+   "name": "Tacos de tripas",
+   "aliases": [
+    "tripas tacos",
+    "crispy tripe tacos"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Beef tripe simmered, then fried crisp in lard, on corn tortillas"
+  },
+  {
+   "id": "takoyaki",
+   "name": "Takoyaki",
+   "aliases": [
+    "octopus balls",
+    "octopus dumplings"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Crisp round batter balls with octopus, topped with sauce, mayo and bonito"
+  },
+  {
+   "id": "tamales-de-elote",
+   "name": "Tamales de elote",
+   "aliases": [
+    "sweet corn tamales",
+    "tamal de elote"
+   ],
+   "cuisines": [
+    "Salvadoran"
+   ],
+   "description": "Steamed sweet corn tamale in a husk, served with a spoon of crema"
+  },
+  {
+   "id": "tandoori-chicken",
+   "name": "Tandoori chicken",
+   "aliases": [
+    "chicken tandoori"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Yogurt-marinated chicken roasted in a clay oven with onion and lemon"
+  },
+  {
+   "id": "tapsilog",
+   "name": "Tapsilog",
+   "aliases": [
+    "tapa silog",
+    "beef tapa with egg and rice"
+   ],
+   "cuisines": [
+    "Filipino"
+   ],
+   "description": "Sweet-salty cured beef with garlic fried rice and a fried egg"
+  },
+  {
+   "id": "tater-tots",
+   "name": "Tater tots",
+   "aliases": [
+    "tots",
+    "tater tot"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Bite-size shredded potato nuggets, fried crisp and salted"
+  },
+  {
+   "id": "tempura-udon",
+   "name": "Tempura udon",
+   "aliases": [
+    "shrimp tempura udon",
+    "udon noodle soup"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Thick wheat noodles in soy-dashi broth with crisp shrimp tempura"
+  }
+ ],
+ "inputs": {
+  "sundubu-jjigae": "32ea7a94718d2530c89baeaffbf500f6c281117c32622e96c5ff8cf23d9b14af",
+  "sweet-tea": "b704d3aacce1ddccaf9bf21cc93192353318496035bbfb220b6911aecfccac72",
+  "tabbouleh": "e2592e7cc9bd4377c273338411fb037e3d3f39d8cf4752c7c0a4f6259ffe2d34",
+  "tacos-al-pastor": "7abbc89d081adfcaa4baf6557a4ac0253d6c6355342cbd82d1065aaab6e63f93",
+  "tacos-de-lengua": "bec886ce3744a5b5d5f72edbe0043a63e68f0aaa10587d773ceddedda0ab3141",
+  "tacos-de-tripas": "414a6f804966886df0708d2be52d57ab107459cc5376bb6c49990a3b2eb899e6",
+  "takoyaki": "cbc8e0b503fffd387964163ccd86430b73ba1f2fdd4e01e6c50a2d8c58210bec",
+  "tamales-de-elote": "2d4d4dc8653665598a446f3b58ea91c04adafb453d6e382d532c492c08e528ec",
+  "tandoori-chicken": "050be26395c88ee88876181fe0311cedaeba4f2b2842a29cbe1bff0d8d415f65",
+  "tapsilog": "4f1937b84e2823111a9f9f1bd5098c71ea926686c31158bf7ebfd87cb82c821a",
+  "tater-tots": "65f2610f326a48ecc84c94d55176fb7b9e8be127c7d0583ceccd7547267292de",
+  "tempura-udon": "d39a6e7fd6c413e26d921b75f7ce858d1ed1076ea7f89aa85ec0c2cf8f94e59b"
+ }
+}

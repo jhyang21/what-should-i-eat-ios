@@ -80,7 +80,6 @@ enum Schema {
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
           install_id TEXT,
           telemetry_enabled INTEGER NOT NULL DEFAULT 1 CHECK (telemetry_enabled IN (0, 1)),
-          adaptable_opt_in INTEGER NOT NULL DEFAULT 0 CHECK (adaptable_opt_in IN (0, 1)),
           previous_opener TEXT,
           erase_seq INTEGER NOT NULL DEFAULT 0,
           taste_reset_seq INTEGER,
@@ -90,8 +89,12 @@ enum Schema {
         "INSERT INTO settings (id) VALUES (1)",
 
         // Active restrictions. Preset ids come from the catalogue's
-        // `enums.json`; custom entries are kept as typed and read by the
-        // engine at session start.
+        // `enums.json`; custom entries are kept as typed, scalar for scalar,
+        // and read by the engine at session start. UNIQUE uses SQLite's
+        // BINARY collation, which compares UTF-8 bytes, so two entries are
+        // one only when their scalars are equal: the engine's own rule
+        // (`ScalarText`, engine-spec "Custom free-text entries"). "Peanuts"
+        // and "peanuts", or "café" composed and decomposed, stay two.
         """
         CREATE TABLE restriction_preset (
           position INTEGER PRIMARY KEY NOT NULL,
@@ -101,7 +104,7 @@ enum Schema {
         """
         CREATE TABLE restriction_custom (
           position INTEGER PRIMARY KEY NOT NULL,
-          entry TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (entry <> '')
+          entry TEXT NOT NULL UNIQUE CHECK (entry <> '')
         )
         """,
 

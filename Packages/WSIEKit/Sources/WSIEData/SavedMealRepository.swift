@@ -25,12 +25,14 @@ public struct SavedMealRepository: Sendable {
     /// A new save also logs one `saved` taste event, in the same
     /// transaction. Saving the same dish and place again logs nothing,
     /// keeps the meal's id, moves it to the top, and replaces the note only
-    /// when a new non-empty one is given. A new note over a different old
-    /// one erases the old text from the files, as `setNote` does.
+    /// when a new one that is not blank is given. A new note over a
+    /// different old one (compared scalar for scalar) erases the old text
+    /// from the files, as `setNote` does. The note is kept as typed
+    /// (`UserText`); one holding U+0000 throws `TextHoldsNull`.
     @discardableResult
     public func save(dishId: String, place: PlaceRef? = nil, note: String? = nil, sessionId: String?,
                      mode: SessionMode, slot: String? = nil) throws -> (meal: SavedMeal, isNew: Bool) {
-        let note = Columns.text(note)
+        let note = try UserText.kept(note)
         let now = clock.now()
         let time = now.timeIntervalSince1970
         return try database.write(erasingIf: { db in
@@ -39,7 +41,7 @@ public struct SavedMealRepository: Sendable {
                 try db.execute(
                     sql: "UPDATE saved_meal SET saved_at = ?, updated_at = ?, note = IFNULL(?, note) WHERE uid = ?",
                     arguments: [time, time, note, uid])
-                let replaced = note != nil && old != nil && note != old
+                let replaced = if let note, let old { !UserText.same(note, old) } else { false }
                 return ((meal: try Self.require(db, uid: uid), isNew: false), replaced)
             }
             let uid = Columns.newUid()
@@ -55,15 +57,17 @@ public struct SavedMealRepository: Sendable {
         })
     }
 
-    /// Replaces the note; nil or blank clears it. The old text is erased
-    /// from the files. Returns false when no meal has that id.
+    /// Replaces the note, kept as typed; nil or blank clears it. The old
+    /// text is erased from the files. Returns false when no meal has that
+    /// id.
     @discardableResult
     public func setNote(_ note: String?, for id: SavedMeal.ID) throws -> Bool {
+        let note = try UserText.kept(note)
         let time = clock.now().timeIntervalSince1970
         return try database.erase { db in
             try db.execute(
                 sql: "UPDATE saved_meal SET note = ?, updated_at = ? WHERE uid = ?",
-                arguments: [Columns.text(note), time, id])
+                arguments: [note, time, id])
             return db.changesCount > 0
         }
     }

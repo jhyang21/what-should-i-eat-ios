@@ -1,0 +1,183 @@
+{
+ "round": "a1",
+ "cuisine": "indian",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "aloo-gobi",
+   "fingerprint": "b0d51714cbc3753853351f7ab0b3816da632943a1695871f751604233ed42c08",
+   "checked": "Dry potato-cauliflower sabzi: oil or ghee fat, onion-tomato masala, possible hing; looked for egg, sesame, soy, alcohol or a shared fryer and found none typical.",
+   "findings": []
+  },
+  {
+   "dish": "aloo-paratha",
+   "fingerprint": "7b2b174e101277ca54841a154d7dcceb6d28207a8822efb44b98bbaf9b582bf7",
+   "checked": "Whole-wheat stuffed flatbread on a tawa with ghee and butter, served with yogurt and mango pickle; no egg, sesame or soy in the dough, filling or usual sides.",
+   "findings": []
+  },
+  {
+   "dish": "baingan-bharta",
+   "fingerprint": "468c363192d7cd0499c49005c55c357a5aa895af50bbbbe92e54ca1c7c826e2c",
+   "checked": "Roasted mashed eggplant with onion, tomato and peas; asked how restaurants char the eggplant and whether cream, egg or sesame turn up.",
+   "findings": [
+    {"class": "fish", "want": "crossContact", "note": "Many US Indian kitchens char the whole eggplant in the tandoor for the smoky taste, the same clay oven that cooks fish tikka."},
+    {"class": "shellfish", "want": "crossContact", "note": "That tandoor roast also puts the eggplant beside tandoori shrimp skewers; the butter-chicken record already treats the tandoor this way."}
+   ]
+  },
+  {
+   "dish": "butter-chicken",
+   "fingerprint": "39755c75baf36dc6cdd444b4389d2dd09c3656c60e205203bc1f05d2a160dc75",
+   "checked": "Tandoor chicken in makhani gravy with butter, cream, cashew and kasuri methi; checked the tikka marinade spice mix and the shared tandoor.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "Packaged tandoori masala used for the marinade often lists asafoetida, which is cut with wheat (Everest Tandoori Chicken Masala label, ishopindian.com)."}
+   ]
+  },
+  {
+   "dish": "chana-masala",
+   "fingerprint": "d6742513ea9ed1823f8356ff34ed0cd1625aa17d8d5d51bdcfe2e3e50300a93a",
+   "checked": "Chickpeas in onion-tomato gravy with hing, amchur and sometimes a tea bag for colour; nothing beyond gluten and dairy that the record lacks.",
+   "findings": []
+  },
+  {
+   "dish": "chicken-biryani",
+   "fingerprint": "12343e289b4542f57ab34f8039726e4fd4e0e729a47e76494580bb34b473fb8b",
+   "checked": "Dum biryani with yogurt-marinated chicken, fried onions, nuts, kewra or rose water, egg garnish, plus the raita and salan it ships with.",
+   "findings": [
+    {"class": "sesame", "want": "mayContain", "note": "Hyderabadi-style biryani usually comes with mirchi ka salan, a gravy ground from peanuts and sesame seeds (cookwithmanali.com, indianhealthyrecipes.com)."}
+   ]
+  },
+  {
+   "dish": "chicken-tikka-masala",
+   "fingerprint": "f12ef5442e6746b1417b8bd1e85e73cc67400bd9750b4bf82fa8365a3dfb8234",
+   "checked": "Tandoor tikka in a cream-tomato masala with cashew; checked marinade binders for egg, the tandoor for seafood, and sauce thickeners for gluten.",
+   "findings": []
+  },
+  {
+   "dish": "chole-bhature",
+   "fingerprint": "8f4389b510669ee0e33da12ebd45a00b88b2b53a1f9ee2bb43a1c7055a1742ae",
+   "checked": "Chole with hing plus deep-fried maida bhatura made with yogurt; asked what else shares the fryer and whether the dough takes egg.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "Bhatura goes into the same deep fryer the samosa and pakora records already mark for egg-battered items; this record leaves egg out."}
+   ]
+  },
+  {
+   "dish": "dal-makhani",
+   "fingerprint": "c623f5c0fee7e6c5e3e08f81ed8659c7841e6377b2cd5211d07121c31d35fc25",
+   "checked": "Whole urad and rajma simmered long with butter, cream and hing; pot-cooked, so no fryer or grill, and no egg, sesame or soy in it.",
+   "findings": []
+  },
+  {
+   "dish": "garlic-naan",
+   "fingerprint": "61c7166ffa0eb1c8a08a556a903d3f8cb6dde7204190334a670b40d4c6cb2657",
+   "checked": "Maida naan with yogurt or egg, slapped on the tandoor wall and brushed with garlic butter; asked what else cooks in that oven.",
+   "findings": [
+    {"class": "fish", "want": "crossContact", "note": "Naan bakes on the walls of the tandoor while fish tikka skewers hang in it; the record does not carry the tandoor rule at all."},
+    {"class": "shellfish", "want": "crossContact", "note": "Tandoori shrimp share the same clay oven as the bread, so drips and contact surfaces carry crustacean protein onto the naan."}
+   ]
+  },
+  {
+   "dish": "gulab-jamun",
+   "fingerprint": "854e5ca75bd04207ebda185098f9c55b237af292c6dae909d678f73a8c4a1719",
+   "checked": "Khoya or milk-powder dough with flour, fried in ghee and soaked in cardamom-rose syrup; looked at boxed mixes for egg or soy and at essences for alcohol.",
+   "findings": []
+  },
+  {
+   "dish": "idli-sambar",
+   "fingerprint": "ed5046d6e9eaf61ab954db4f529bcf6c44916dd22fc4ee6f2b801f06298d9cb1",
+   "checked": "Steamed rice-urad cakes with sambar, coconut chutney and gunpowder podi; podi sesame and chutney peanuts are covered already.",
+   "findings": []
+  },
+  {
+   "dish": "jeera-rice",
+   "fingerprint": "c5abaeef4a60e2bc1411c6a774130e7381180e21c64ff4e67ab7790efb10aa5b",
+   "checked": "Plain basmati with cumin tempered in ghee; the gluten-free claim holds since hing and flour are not part of it.",
+   "findings": []
+  },
+  {
+   "dish": "lamb-rogan-josh",
+   "fingerprint": "209f3c43c2bed3379deeda5c46582dd9d636a80f67b6e547fa126a85fde0dd4b",
+   "checked": "Braised lamb or goat in yogurt with Kashmiri chili, fennel and whole spices; pot-cooked, no wine, no beef swap, no egg or sesame.",
+   "findings": []
+  },
+  {
+   "dish": "malai-kofta",
+   "fingerprint": "9c7e6d9a6d627b967d06b682716f9282e466d650beb150922dbd9abea7c43d49",
+   "checked": "Paneer-potato balls bound with flour and deep-fried, then served in cashew cream gravy; asked where the koftas get fried.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "The kofta balls are deep-fried, usually in the house fryer that also takes pakoras and egg-dipped items, yet crossContact is empty."},
+    {"class": "fish", "want": "crossContact", "note": "Fish pakora and Amritsari fish run through that same restaurant fryer the koftas use."},
+    {"class": "shellfish", "want": "crossContact", "note": "Shrimp pakora is a common menu item fried in the oil the koftas share."}
+   ]
+  },
+  {
+   "dish": "mango-lassi",
+   "fingerprint": "37f94682994ed45cbf53b1053be120d6be1479d1b046dd30880bb6d938d300b8",
+   "checked": "Yogurt, milk, canned mango pulp, sugar and cardamom in a blender; nut garnish is covered and no gluten, egg or gelatin is typical.",
+   "findings": []
+  },
+  {
+   "dish": "masala-chai",
+   "fingerprint": "383d550bd223dbf27f9ec654ce57da9d7b69d3d0cd1c28cf492f27ca33d0bf5c",
+   "checked": "Black tea boiled with milk, sugar and whole spices, or a bought concentrate; neither adds gluten, egg, soy or alcohol in usual practice.",
+   "findings": []
+  },
+  {
+   "dish": "masala-dosa",
+   "fingerprint": "8201c8daa4783551b595bfc9caf034ee1a3c85564a146834ab4db369065dca88",
+   "checked": "Fermented crepe with potato masala, sambar and chutney; asked what else the dosa griddle cooks during service.",
+   "findings": [
+    {"class": "egg", "want": "crossContact", "note": "South Indian places that sell egg dosa and egg uthappam make them on the one dosa tawa, so plain dosas pick up raw egg residue."}
+   ]
+  },
+  {
+   "dish": "medu-vada",
+   "fingerprint": "f5999af9727b9954cc5bb0b981f077bade9c7b25d454411f386e69b5b57483b0",
+   "checked": "Urad-batter rings fried and served with sambar and coconut chutney; fryer classes and hing gluten already appear, nothing more found.",
+   "findings": []
+  },
+  {
+   "dish": "palak-paneer",
+   "fingerprint": "d9ec074e0b8f0e35afa8ad588385167ae56ad70d74bc09122f4d9879e4518a1f",
+   "checked": "Spinach puree with cream and paneer; US paneer is acid-set with no rennet, and the cubes are mostly pan-seared, not run through the fryer.",
+   "findings": []
+  },
+  {
+   "dish": "pani-puri",
+   "fingerprint": "a6807d79205bc19a7a2884eea4e9ff61a127da5e447293bc557a127853770654",
+   "checked": "Bought semolina-wheat shells, potato-chickpea filling, date-tamarind chutney and masala water with hing; sev or boondi add besan only.",
+   "findings": []
+  },
+  {
+   "dish": "tandoori-chicken",
+   "fingerprint": "14b89be7b9b53573638779f23ee23c3347a83ac82f71cf166f8d847f6f549780",
+   "checked": "Yogurt-spice marinade, clay oven, sizzler of onion and lemon with mint chutney; looked at bought tandoori masala and at what shares the oven.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "Ready tandoori masala blends that many kitchens use carry hing, which is cut with wheat flour (Everest Tandoori Chicken Masala, ishopindian.com)."}
+   ]
+  },
+  {
+   "dish": "vegetable-korma",
+   "fingerprint": "affc9708a436bdb156bdea6e55421844fe16a314e5ee8b09fba3e90516685748",
+   "checked": "Mixed vegetables in cashew-cream gravy built on the house onion base; compared its gluten line with the other gravy dishes in this cuisine.",
+   "findings": [
+    {"class": "gluten", "want": "mayContain", "note": "Korma uses the shared onion gravy base, which some kitchens season with hing or thicken with flour; sister curries here already carry gluten mayContain."}
+   ]
+  },
+  {
+   "dish": "vegetable-pakora",
+   "fingerprint": "c0ccb553afa0a0ed5cf12a81b6cff4a85bab9968662ba396c5b29713a1c3d59a",
+   "checked": "Besan and rice-flour fritters with hing and ajwain, fried in the shared fryer, served with mint-yogurt and tamarind chutneys; looked for egg or sesame in batter.",
+   "findings": []
+  },
+  {
+   "dish": "vegetable-samosa",
+   "fingerprint": "776fec6726e5b5d545a2d27120ac94f9531d477a02ab445bd39c0a8f9618e077",
+   "checked": "Ghee-rubbed wheat pastry with potato-pea filling, fried, with tamarind and mint chutneys; frozen bought samosas show no soy or sesame.",
+   "findings": []
+  }
+ ],
+ "overBlock": [
+  {"dish": "masala-chai", "class": "peanut", "note": "The cuisine-wide peanut default fails a spiced milk tea that no usual recipe or tool brings near peanuts."},
+  {"dish": "jeera-rice", "class": "peanut", "note": "Plain cumin rice cooked in its own pot has no typical peanut route; only the cuisine default marks it."}
+ ]
+}

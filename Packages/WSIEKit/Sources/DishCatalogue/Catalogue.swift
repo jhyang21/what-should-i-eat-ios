@@ -17,18 +17,29 @@ public struct Catalogue: Codable, Sendable {
 
     /// The catalogue shipped in the `DishCatalogue` resources.
     public static func bundled() throws -> Catalogue {
+        try decode(bundledData())
+    }
+
+    /// The exact bytes of the shipped `catalogue.json`.
+    public static func bundledData() throws -> Data {
         guard let url = Bundle.module.url(forResource: "catalogue", withExtension: "json") else {
             throw CatalogueError.missingResource
         }
-        return try decode(Data(contentsOf: url))
+        return try Data(contentsOf: url)
     }
 
+    /// The `DishCatalogue` resource bundle; tests check what it holds.
+    static var resourceBundleURL: URL { Bundle.module.bundleURL }
+
     public static func decode(_ data: Data) throws -> Catalogue {
+        let c: Catalogue
         do {
-            return try JSONDecoder().decode(Catalogue.self, from: data)
+            c = try JSONDecoder().decode(Catalogue.self, from: data)
         } catch {
             throw CatalogueError.unreadable(path: "catalogue.json", reason: "\(error)")
         }
+        try c.vocabulary.checkReferences()
+        return c
     }
 
     /// Lints dish files against a `Catalogue` folder and builds the catalogue.
@@ -52,6 +63,21 @@ public struct Catalogue: Codable, Sendable {
         report.dishes = report.dishes.filter { $0.value["review"]?["status"]?.string == "approved" }
         let cat = Catalogue(vocabulary: linter.lint.vocabulary, dishes: try decodeDishes(report))
         return (cat, all - cat.dishes.count)
+    }
+
+    /// The vocabulary and the dish files in `dir`, decoded without lint.
+    /// Internal: engine and sim tests load their fixtures this way, so a fault
+    /// in the diet model fails a named test, not the fixture load. LintTests
+    /// lint the same files: `CatalogueLinter.isDishFile` keeps the folder files
+    /// the lint lists (`isFolderFile`) less the ones it reads as reports.
+    /// A folder that cannot be listed throws.
+    static func unlinted(vocabulary: URL, dishesIn dir: URL) throws -> Catalogue {
+        struct File: Decodable { let dishes: [Dish] }
+        let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+            .filter { CatalogueLinter.isDishFile($0.lastPathComponent) }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        let dishes = try files.flatMap { try JSONDecoder().decode(File.self, from: Data(contentsOf: $0)).dishes }
+        return Catalogue(vocabulary: try Vocabulary.load(directory: vocabulary), dishes: dishes.sorted { $0.id < $1.id })
     }
 
     static func decodeDishes(_ report: LintReport) throws -> [Dish] {

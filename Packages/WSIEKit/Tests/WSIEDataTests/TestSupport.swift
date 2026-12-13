@@ -46,6 +46,16 @@ final class Switch: @unchecked Sendable {
     }
 }
 
+/// Text as its scalars, for comparing stored user text. `String ==` calls
+/// canonically equivalent texts equal, so it would pass a changed text.
+func scalars(_ text: String?) -> [Unicode.Scalar]? {
+    text.map { Array($0.unicodeScalars) }
+}
+
+func scalars(_ texts: [String]) -> [[Unicode.Scalar]] {
+    texts.map { Array($0.unicodeScalars) }
+}
+
 /// What an injected checkpoint throws to act like a busy database.
 struct CheckpointRefused: Error {}
 

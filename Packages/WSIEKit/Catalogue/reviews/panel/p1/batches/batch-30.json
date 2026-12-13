@@ -1,0 +1,163 @@
+{
+ "run": "p1",
+ "batch": "batch-30",
+ "dishes": [
+  {
+   "id": "shiro",
+   "name": "Shiro",
+   "aliases": [
+    "Shiro wat",
+    "Shiro wot"
+   ],
+   "cuisines": [
+    "Ethiopian"
+   ],
+   "description": "Smooth chickpea-flour stew with berbere and garlic, served on injera"
+  },
+  {
+   "id": "shish-tawook",
+   "name": "Shish tawook (chicken kebab)",
+   "aliases": [
+    "chicken tawook",
+    "chicken kebab",
+    "shish taouk"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Yogurt-marinated chicken skewers with garlic sauce, grilled tomato and pita"
+  },
+  {
+   "id": "shrimp-and-grits",
+   "name": "Shrimp and grits",
+   "aliases": [
+    "low country shrimp and grits"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Sauteed shrimp and bacon in a savory pan sauce over creamy cheese grits"
+  },
+  {
+   "id": "shrimp-fried-rice",
+   "name": "Shrimp fried rice",
+   "aliases": [],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Wok-fried rice with shrimp, egg, peas and carrot"
+  },
+  {
+   "id": "shrimp-po-boy",
+   "name": "Shrimp po' boy",
+   "aliases": [
+    "fried shrimp po boy",
+    "shrimp poboy",
+    "shrimp po'boy sandwich"
+   ],
+   "cuisines": [
+    "Cajun & Creole"
+   ],
+   "description": "Crisp fried shrimp, remoulade and lettuce on French bread"
+  },
+  {
+   "id": "shrimp-tempura",
+   "name": "Shrimp tempura",
+   "aliases": [
+    "ebi tempura",
+    "tempura shrimp"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Light crisp batter-fried shrimp with soy-dashi dipping sauce"
+  },
+  {
+   "id": "sichuan-hot-pot",
+   "name": "Sichuan hot pot",
+   "aliases": [
+    "mala hot pot",
+    "hot pot",
+    "chinese hot pot"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Table-top bubbling chili broth for cooking meat, seafood and vegetables"
+  },
+  {
+   "id": "sinigang",
+   "name": "Pork sinigang",
+   "aliases": [
+    "sinigang na baboy",
+    "filipino sour soup"
+   ],
+   "cuisines": [
+    "Filipino"
+   ],
+   "description": "Pork ribs and vegetables in a sour tamarind broth"
+  },
+  {
+   "id": "sisig",
+   "name": "Pork sisig",
+   "aliases": [
+    "sizzling sisig",
+    "sisig"
+   ],
+   "cuisines": [
+    "Filipino"
+   ],
+   "description": "Chopped pork and liver on a sizzling plate with onion, chili and egg"
+  },
+  {
+   "id": "smashed-cucumber-salad",
+   "name": "Smashed cucumber salad",
+   "aliases": [
+    "chinese cucumber salad",
+    "pai huang gua"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Crushed cucumber with garlic, vinegar and chili oil"
+  },
+  {
+   "id": "smoked-brisket",
+   "name": "Smoked brisket",
+   "aliases": [
+    "Texas brisket",
+    "sliced brisket"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Salt-and-pepper beef brisket smoked low and slow, sliced thick"
+  },
+  {
+   "id": "southern-fried-chicken",
+   "name": "Southern fried chicken",
+   "aliases": [
+    "fried chicken",
+    "buttermilk fried chicken"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Buttermilk-soaked chicken in a seasoned flour crust, fried until crisp"
+  }
+ ],
+ "inputs": {
+  "shiro": "427dae042ff8b4a4fa9ead3c375ff1190706f9c97cf5a6264de9c6eebbf1f9ac",
+  "shish-tawook": "5bc4e69d1c3220d933529df6666f906978cd32f7cb9169b3fe9587cec554ec54",
+  "shrimp-and-grits": "196144d789249963e74bf3b5322cf6dce137e98f4fa3d1a22b9a19b21beef5bc",
+  "shrimp-fried-rice": "168fe4218a14cc857d1110c7586f3f65ced396a0d67bafbae0ade3abe835481c",
+  "shrimp-po-boy": "63bfbf830f0c3ca4428dc1dd1c82fcde5f2340f66d21bef82e81cefbb6806b7c",
+  "shrimp-tempura": "0f0a2df4a5c5133d19d37a330cb2154b23c94c5c34d2459beaa51e3955961743",
+  "sichuan-hot-pot": "b27bffa2cba80c9ee1b19681ba4bfc3d77dbe9d25fb3a60e3a823c1cc700864c",
+  "sinigang": "e81f90912ade3fc573d50a05927be829a0574e8b2dfeaed2d87e4a8ed1ac7f53",
+  "sisig": "98558a167040f3af44bfe054612d6012a4b4c46da7c788bbd1e90fa0d7758575",
+  "smashed-cucumber-salad": "3e9a62e19144eeb62e8fb6fccb9c0fad565feaa4b791015cb51cedf5261ac536",
+  "smoked-brisket": "606a59f79eca59d224ac247149d8bc0b4551471f9833e0ab4470724f7c6d41ab",
+  "southern-fried-chicken": "a8a3ecdbb3af8c0ea8fa3b4ccc93866fd7b75e43f17f99e104b6c830fb51b91d"
+ }
+}

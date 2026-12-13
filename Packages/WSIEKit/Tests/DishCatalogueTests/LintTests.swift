@@ -119,8 +119,15 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(try rules(d) == [])
         let ings = d["ingredients"]?.stringList ?? []
         let base = try #require(ings.first { Paths.linter.diet.baseIngredients.contains($0) })
-        let bad = d.setting("adaptable", .array([.object([("remove", .string(base)), ("note", .string("Hold it"))])]))
-        #expect(try rules(bad).contains("adaptable-base"))
+        func entry(_ ask: String) -> JSONValue {
+            d.setting("adaptable", .array([.object([("remove", .strings([base])), ("ask", .string(ask)),
+                                                    ("note", .string("Hold it"))])]))
+        }
+        #expect(try rules(entry("leave_off")).contains("adaptable-base"))
+        // An ask that allows a base ingredient does not trip the rule.
+        let baseAsks = Paths.linter.lint.asks.filter(\.allowsBase)
+        let baseAsk = try #require(baseAsks.first).id
+        #expect(!(try rules(entry(baseAsk)).contains("adaptable-base")))
     }
 
     @Test func crossContactChecks() throws {
@@ -160,17 +167,39 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         for i in v.ingredients {
             // An ingredient's own mayContain names real classes it does not already hold.
             #expect(Set(i.mayContain).isSubset(of: classes) && Set(i.mayContain).isDisjoint(with: i.classes), "\(i.id)")
-            // Every pork is meat, every animal_rennet is dairy, and so on.
-            for (c, need) in LintWords.implies where i.classes.contains(c) {
-                #expect(i.classes.contains(need), "\(i.id): \(c) without \(need)")
-            }
+            // Every pork is meat, every animal_rennet is dairy, and so on (classImplies).
+            let m = Paths.linter.diet.mask(i.classes)
+            #expect(Paths.linter.diet.closed(m) == m, "\(i.id): classes not closed over classImplies")
         }
-        for (c, need) in LintWords.implies { #expect(classes.contains(c) && classes.contains(need)) }
+        #expect(!v.classImplies.isEmpty)
+        for (c, needs) in v.classImplies { #expect(classes.contains(c) && Set(needs).isSubset(of: classes), "\(c)") }
+    }
+
+    /// Every id the lint names in code is a vocabulary id, so renaming one
+    /// in the vocabulary fails here instead of switching a rule off.
+    @Test func hardCodedIdsAreInTheVocabulary() {
+        let v = Paths.linter.lint.vocabulary
+        let classes = Set(v.allergenClasses.map(\.id))
+        let ingredients = Set(v.ingredients.map(\.id))
+        let presets = Set(v.restrictions.map(\.id))
+        func check(_ ids: some Sequence<String>, in set: some Collection<String>, _ what: String) {
+            for id in ids { #expect(set.contains(id), "\(what) \(id)") }
+        }
+        check(LintWords.proteinClass.keys, in: v.proteins, "protein")
+        check(LintWords.proteinClass.values, in: classes, "class")
+        check(LintWords.namedOnly, in: classes, "class")
+        check([LintWords.animalProduct], in: classes, "class")
+        check([LintWords.noProtein], in: v.proteins, "protein")
+        check(LintWords.frozenIngredients, in: ingredients, "ingredient")
+        check(LintWords.dietWords.map(\.preset), in: presets, "preset")
+        check(LintWords.soupFormats.union([LintWords.drinkFormat]), in: v.formats, "format")
+        check(LintWords.frozenCourses, in: v.courses, "course")
     }
 
     @Test func shipModeNeedsApproval() throws {
         let d = try fixtureDish("american", "oatmeal")
-            .setting("review", .object([("status", .string("draft")), ("allergenReviewer", .null), ("date", .string("2026-12-10"))]))
+            .setting("review", .object([("status", .string("draft")), ("commit", .null), ("fingerprint", .null),
+                                        ("allergenReview", .null), ("panel", .null)]))
         #expect(try rules(d) == [])
         #expect(try rules(d, ship: true) == ["review-approved"])
     }
@@ -186,7 +215,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func goodCasesPass() throws {
         let goods = Self.cases["good"]?.array ?? []
-        #expect(goods.count == 12)
+        #expect(goods.count == 42)
         for d in goods {
             let got = try rules(d)
             #expect(got == [], "\(d["name"]?.string ?? ""): \(got)")
@@ -195,7 +224,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func badCasesMatchOracle() throws {
         let bads = Self.cases["bad"]?.array ?? []
-        #expect(bads.count == 67)
+        #expect(bads.count == 244)
         for c in bads {
             let want = c["want"]?.string ?? ""
             let oracle = c["rules"]?.stringList ?? []
@@ -207,7 +236,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
 
     @Test func malformedValuesMatchOracle() throws {
         let junk = Self.cases["junk"]?.array ?? []
-        #expect(junk.count == 138)
+        #expect(junk.count == 144)
         for c in junk {
             let got = try rules(c["dish"] ?? .null)
             #expect(got == (c["rules"]?.stringList ?? []), "\(got) for \(c["dish"]?.serialized() ?? "")")
@@ -245,11 +274,31 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(Paths.linter.run(paths: [bad], ship: false).errors.map(\.rule) == ["file"])
     }
 
-    @Test func coverageFailsOnOneDish() throws {
-        let good = (Self.cases["good"]?.array ?? [])[0]
-        let dish = try JSONDecoder().decode(Dish.self, from: Data(good.serialized().utf8))
-        var lines: [String] = []
-        #expect(Paths.linter.coverage([dish]) { lines.append($0) } > 0)
+    /// The oracle's diet truth table over the good cases: for each dish and
+    /// preset, whether it passes as approved, and the entry an ask names.
+    @Test func dietTableMatchesOracle() throws {
+        let goods = try (Self.cases["good"]?.array ?? []).map {
+            try JSONDecoder().decode(Dish.self, from: Data($0.serialized().utf8))
+        }
+        let rows = Self.cases["diets"]?.array ?? []
+        #expect(rows.count == goods.count * Paths.linter.diet.presets.count)
+        let diet = Paths.linter.diet
+        for row in rows {
+            let d = goods[Int(row["good"]?.number ?? -1)]
+            let pid = row["preset"]?.string ?? ""
+            let rule = try #require(diet.preset(pid))
+            let p = diet.profile(of: d, asApproved: true)
+            #expect(rule.passes(p) == (row["eligible"] == .bool(true)), "\(d.name) \(pid)")
+            let k = rule.asks ? DietModel.ask([rule], profile: p, asks: diet.askProfiles(of: d, asApproved: true)) : nil
+            #expect(k.map { d.adaptable[$0].remove } == row["ask"]?.stringList, "\(d.name) \(pid)")
+        }
+    }
+
+    /// The question match fields the oracle accepts are the MatchField cases.
+    @Test func matchFieldsMatchOracle() {
+        let want = Self.cases["matchFields"]?.stringList ?? []
+        #expect(!want.isEmpty)
+        #expect(MatchField.allCases.map(\.rawValue).sorted() == want)
     }
 }
 
@@ -280,6 +329,15 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(TextMatch.normalize("  Jalapeño-Cheddar  Bites! ") == "jalapeno cheddar bites")
         #expect(TextMatch.normalize("ＣＡＦＥ") == "cafe")
     }
+
+    /// The id shapes, scalar by scalar: a mark after a hyphen or underscore
+    /// never hides a doubled one.
+    @Test func idShapes() {
+        for s in ["pad-thai", "a1", "b-2-c"] { #expect(CatalogueLinter.isSlug(s), "\(s)") }
+        for s in ["", "-a", "a-", "a--b", "a-\u{301}-b", "A", "é"] { #expect(!CatalogueLinter.isSlug(s), "\(s)") }
+        for s in ["tree_nut", "a1", "b_2_c"] { #expect(CatalogueLinter.isSnake(s), "\(s)") }
+        for s in ["", "_a", "1a", "a_", "a__b", "a_\u{301}_b", "a-b"] { #expect(!CatalogueLinter.isSnake(s), "\(s)") }
+    }
 }
 
 @Suite struct CatalogueLoadTests {
@@ -300,6 +358,57 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(throws: CatalogueError.self) {
             try Catalogue.load(vocabulary: Paths.catalogue, dishes: [dir.url], ship: true)
         }
+    }
+
+    /// The unlinted load the engine and sim tests use reads the same dish
+    /// files as the linter: a `.missing.json` report beside them is skipped.
+    @Test func unlintedLoadReadsTheLintersDishFiles() throws {
+        let dir = try TempDir()
+        try dir.write("american.json", dishFile("american", [fixtureDish("american", "oatmeal")]))
+        try dir.write("american.missing.json", JSONValue.parse(Data(#"""
+            {"cuisine": "american", "missing": [{"id": "unicorn_meat", "name": "unicorn meat",
+             "classes": ["meat"], "note": "test", "neededBy": []}]}
+            """#.utf8)))
+        let linted = try Catalogue.load(vocabulary: Paths.catalogue, dishes: [dir.url], ship: true)
+        #expect(linted.dishes.count == 1)
+        #expect(try Catalogue.unlinted(vocabulary: Paths.catalogue, dishesIn: dir.url).encoded() == linted.encoded())
+    }
+
+    /// The one dish-file rule, edge cases included.
+    @Test func dishFileRule() {
+        for n in ["american.json", "middle_eastern.json", ".json"] { #expect(CatalogueLinter.isDishFile(n), "\(n)") }
+        for n in ["_allocation.json", "american.missing.json", "american.json.bak", "american.JSON",
+                  "american"] {
+            #expect(!CatalogueLinter.isDishFile(n), "\(n)")
+        }
+    }
+
+    /// A file named just `.json` is a dish file to both loaders: the lint
+    /// reports it (its name is no cuisine id), and the unlinted load reads it.
+    @Test func bareDotJsonIsReadNotSkipped() throws {
+        let dir = try TempDir()
+        try dir.write(".json", dishFile("american", [fixtureDish("american", "oatmeal")]))
+        let report = Paths.linter.run(paths: [dir.url], ship: true)
+        #expect(report.errors.contains { URL(fileURLWithPath: $0.path).lastPathComponent == ".json" && $0.rule == "file" })
+        #expect(try Catalogue.unlinted(vocabulary: Paths.catalogue, dishesIn: dir.url).dishes.map(\.id) == ["oatmeal"])
+    }
+
+    /// The unlinted load throws on a folder it cannot list; it never yields
+    /// an empty catalogue.
+    @Test func unlintedLoadThrowsOnAMissingFolder() throws {
+        let dir = try TempDir()
+        #expect(throws: (any Error).self) {
+            try Catalogue.unlinted(vocabulary: Paths.catalogue, dishesIn: dir.url.appendingPathComponent("none"))
+        }
+    }
+
+    /// A question match on a field the engine cannot read fails the load,
+    /// so no option silently scores every dish as a miss.
+    @Test func unknownMatchFieldFailsTheLoad() throws {
+        let good = #"{"in": "course", "values": ["main"], "hit": 1, "miss": 0.1}"#
+        #expect(try JSONDecoder().decode(MatchExpr.self, from: Data(good.utf8)) == .inField(field: .course, values: ["main"], hit: 1, miss: 0.1))
+        let bad = #"{"in": "colour", "values": ["red"], "hit": 1, "miss": 0.1}"#
+        #expect(throws: DecodingError.self) { try JSONDecoder().decode(MatchExpr.self, from: Data(bad.utf8)) }
     }
 
     /// The bundled resource must be the current merge of `Catalogue/`. If this
@@ -324,33 +433,46 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         let gluten = try #require(d.classBit["gluten"])
         let pork = try #require(d.classBit["pork"])
         let fish = try #require(d.classBit["fish"])
+        let animal = try #require(d.classBit["animal_product"])
         let p = d.profile(ingredients: ["cheddar", "bacon"], mayContain: ["gluten"], cuisines: ["american"],
-                          removable: ["bacon"], approved: true)
+                          entries: [["bacon"]], approved: true)
         #expect(p.status(dairy) == .contains)
         #expect(p.status(gluten) == .mayContain)
+        // adaptable ranks first: only the bacon brings pork, though it is listed.
         #expect(p.status(pork) == .adaptable)
+        // The cheddar brings animal_product too, outside the entry.
+        #expect(p.status(animal) == .contains)
         #expect(p.status(fish) == .absent)
-        let draft = d.profile(ingredients: ["cheddar"], mayContain: [], cuisines: ["american"], removable: [], approved: false)
+        let draft = d.profile(ingredients: ["cheddar"], mayContain: [], cuisines: ["american"], entries: [], approved: false)
         #expect(draft.status(fish) == .unknown)
         #expect(draft.status(dairy) == .contains)
     }
 
     @Test func unknownIngredientFailsEveryPreset() {
         let p = Self.diet.profile(ingredients: ["brown_rice", "unicorn_meat"], mayContain: [], cuisines: ["american"],
-                                  removable: [], approved: true)
-        for r in Self.diet.presets { #expect(!r.passes(p, optIn: true), "\(r.id)") }
+                                  entries: [], approved: true)
+        for r in Self.diet.presets { #expect(!r.passes(p), "\(r.id)") }
     }
 
-    @Test func adaptablePassesOnlyDietPresetsWithOptIn() throws {
+    /// adaptable never passes as served; only a rule that asks may show the
+    /// dish, through an entry that leaves the item out.
+    @Test func adaptableFailsAndOnlyAskingRulesAsk() throws {
         let d = Self.diet
         let p = d.profile(ingredients: ["brown_rice", "bacon"], mayContain: [], cuisines: ["american"],
-                          removable: ["bacon"], approved: true)
-        let veg = try #require(d.preset("vegetarian"))
-        #expect(!veg.passes(p, optIn: false))
-        #expect(veg.passes(p, optIn: true))
+                          entries: [["bacon"]], approved: true)
+        let gone = d.profile(ingredients: ["brown_rice"], mayContain: [], cuisines: ["american"],
+                             entries: [], approved: true)
         for r in d.presets where r.excludes & (1 << UInt32(d.classBit["pork"]!)) != 0 {
             let def = try #require(d.presetById[r.id])
-            #expect(r.passes(p, optIn: true) == (def.adaptableAllowed && !def.allergy), "\(r.id)")
+            #expect(!r.passes(p), "\(r.id)")
+            #expect(r.asks == (def.adaptableAllowed && !def.allergy), "\(r.id)")
+            #expect(DietModel.ask([r], profile: p, asks: [gone]) == 0, "\(r.id)")
         }
+        #expect(try #require(d.preset("vegetarian")).asks)
+    }
+
+    /// The drink course is a vocabulary course.
+    @Test func drinkCourseIsInTheVocabulary() {
+        #expect(Paths.linter.lint.vocabulary.courses.contains(DietModel.drinkCourse))
     }
 }

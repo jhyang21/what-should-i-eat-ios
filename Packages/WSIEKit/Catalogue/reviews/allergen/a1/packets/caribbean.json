@@ -1,0 +1,1819 @@
+{
+ "round": "a1",
+ "cuisine": "caribbean",
+ "prompt": "018e4ff98bfcd0f254313d6cbdc34eb4c2ed498b63f9eb2cdc4228d0b6e79bb2",
+ "dishes": [
+  {
+   "dish": "ackee-and-saltfish",
+   "fingerprint": "05f5c89d3e24fa80bcf4995fca01c70971bccb93bbc2046b8439f8f4a568450c",
+   "record": {
+    "id": "ackee-and-saltfish",
+    "name": "Ackee and saltfish",
+    "aliases": [
+     "ackee saltfish"
+    ],
+    "cuisines": [
+     "caribbean"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "breakfast": 0.8,
+     "brunch": 0.6,
+     "lunch": 0.6,
+     "dinner": 0.5
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 1,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "soft",
+     "tender"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "ackee",
+     "salt_cod",
+     "onion",
+     "tomato",
+     "bell_pepper",
+     "scotch_bonnet",
+     "scallion",
+     "thyme",
+     "garlic",
+     "vegetable_oil",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "ackee and saltfish",
+     "alt": [
+      "ackee saltfish",
+      "jamaican breakfast"
+     ],
+     "fallback": "jamaican"
+    },
+    "imageKey": "dish/ackee-and-saltfish",
+    "blurb": "Salted cod sauteed with ackee, onion, tomato and peppers; a Jamaican breakfast",
+    "claims": [
+     "gluten_free",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "sometimes": [
+     "salt_pork"
+    ]
+   },
+   "ingredients": {
+    "ackee": {
+     "id": "ackee",
+     "name": "Ackee",
+     "classes": []
+    },
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salt_cod": {
+     "id": "salt_cod",
+     "name": "Salt cod",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Bacalao, saltfish."
+    },
+    "salt_pork": {
+     "id": "salt_pork",
+     "name": "Salt pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "scotch_bonnet": {
+     "id": "scotch_bonnet",
+     "name": "Scotch bonnet",
+     "classes": []
+    },
+    "thyme": {
+     "id": "thyme",
+     "name": "Thyme",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "caribbean": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "contains",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "curry-goat",
+   "fingerprint": "1f7a64f2fe0836ab0ea984783dbead6a996a8c81fda91ed02fdd872abc15694e",
+   "record": {
+    "id": "curry-goat",
+    "name": "Curry goat",
+    "aliases": [
+     "goat curry",
+     "curried goat"
+    ],
+    "cuisines": [
+     "caribbean"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 4,
+     "price": 2
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "goat"
+    ],
+    "seasons": {
+     "winter": 1.2,
+     "summer": 0.9
+    },
+    "popularity": 0.7,
+    "availability": 3,
+    "ingredients": [
+     "goat",
+     "curry_powder",
+     "onion",
+     "garlic",
+     "ginger",
+     "scotch_bonnet",
+     "thyme",
+     "scallion",
+     "potato",
+     "vegetable_oil"
+    ],
+    "mayContain": [
+     "gluten",
+     "dairy",
+     "soy"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "curry goat",
+     "alt": [
+      "goat curry",
+      "curried goat"
+     ],
+     "fallback": "jamaican"
+    },
+    "imageKey": "dish/curry-goat",
+    "blurb": "Bone-in goat simmered with Jamaican curry powder, thyme and potato",
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal"
+    ]
+   },
+   "ingredients": {
+    "curry_powder": {
+     "id": "curry_powder",
+     "name": "Curry powder",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "goat": {
+     "id": "goat",
+     "name": "Goat",
+     "classes": [
+      "meat",
+      "animal_product"
+     ]
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "potato": {
+     "id": "potato",
+     "name": "Potato",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "scotch_bonnet": {
+     "id": "scotch_bonnet",
+     "name": "Scotch bonnet",
+     "classes": []
+    },
+    "thyme": {
+     "id": "thyme",
+     "name": "Thyme",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "caribbean": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "doubles",
+   "fingerprint": "e87a7b5da8f946b1af385bfa755aa39c358ccbb123ed87d798855c0aff6d3924",
+   "record": {
+    "id": "doubles",
+    "name": "Doubles",
+    "aliases": [
+     "trini doubles",
+     "bara and channa"
+    ],
+    "cuisines": [
+     "caribbean"
+    ],
+    "course": "snack",
+    "format": "handheld",
+    "slots": {
+     "breakfast": 0.8,
+     "brunch": 0.5,
+     "lunch": 0.6,
+     "afternoon": 0.5,
+     "late": 0.6
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 3,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 0,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "soft",
+     "saucy"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.4,
+    "availability": 1,
+    "ingredients": [
+     "bara",
+     "chickpea",
+     "curry_powder",
+     "turmeric",
+     "cumin",
+     "garlic",
+     "onion",
+     "scotch_bonnet",
+     "tamarind",
+     "cucumber",
+     "cilantro",
+     "vegetable_oil",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "doubles",
+     "alt": [
+      "trini doubles",
+      "bara channa"
+     ],
+     "fallback": "trinidadian"
+    },
+    "imageKey": "dish/doubles",
+    "blurb": "Two soft fried flatbreads holding curried chickpeas, tamarind and pepper sauce",
+    "claims": [
+     "vegetarian",
+     "vegan",
+     "dairy_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ]
+   },
+   "ingredients": {
+    "bara": {
+     "id": "bara",
+     "name": "Bara",
+     "classes": [
+      "gluten"
+     ],
+     "notes": "Turmeric yeast flatbread, fried; the bread in doubles."
+    },
+    "chickpea": {
+     "id": "chickpea",
+     "name": "Chickpea",
+     "classes": []
+    },
+    "cilantro": {
+     "id": "cilantro",
+     "name": "Cilantro",
+     "classes": []
+    },
+    "cucumber": {
+     "id": "cucumber",
+     "name": "Cucumber",
+     "classes": []
+    },
+    "cumin": {
+     "id": "cumin",
+     "name": "Cumin",
+     "classes": []
+    },
+    "curry_powder": {
+     "id": "curry_powder",
+     "name": "Curry powder",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "scotch_bonnet": {
+     "id": "scotch_bonnet",
+     "name": "Scotch bonnet",
+     "classes": []
+    },
+    "tamarind": {
+     "id": "tamarind",
+     "name": "Tamarind",
+     "classes": [],
+     "base": true
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "caribbean": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "absent",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "escovitch-fish",
+   "fingerprint": "067c778a362fe538ce13d2f06cef76f6c438b892ccf375af78117c5768962181",
+   "record": {
+    "id": "escovitch-fish",
+    "name": "Escovitch fish",
+    "aliases": [
+     "escovitch snapper",
+     "fried snapper"
+    ],
+    "cuisines": [
+     "caribbean"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.7,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 2,
+     "spice": 2,
+     "rich": 2,
+     "fresh": 2,
+     "familiar": 1,
+     "speed": 1,
+     "comfort": 2,
+     "price": 3
+    },
+    "textures": [
+     "crispy",
+     "juicy"
+    ],
+    "proteins": [
+     "fish"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 2,
+    "ingredients": [
+     "snapper",
+     "wheat_flour",
+     "vegetable_oil",
+     "onion",
+     "carrot",
+     "bell_pepper",
+     "scotch_bonnet",
+     "white_vinegar",
+     "thyme",
+     "salt",
+     "black_pepper"
+    ],
+    "mayContain": [],
+    "crossContact": [
+     "shellfish",
+     "egg",
+     "dairy"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "escovitch fish",
+     "alt": [
+      "fried snapper",
+      "jamaican fried fish"
+     ],
+     "fallback": "jamaican"
+    },
+    "imageKey": "dish/escovitch-fish",
+    "blurb": "Fried whole snapper topped with spicy pickled onion, carrot and pepper",
+    "claims": [
+     "soy_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ]
+   },
+   "ingredients": {
+    "bell_pepper": {
+     "id": "bell_pepper",
+     "name": "Bell pepper",
+     "classes": []
+    },
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "scotch_bonnet": {
+     "id": "scotch_bonnet",
+     "name": "Scotch bonnet",
+     "classes": []
+    },
+    "snapper": {
+     "id": "snapper",
+     "name": "Snapper",
+     "classes": [
+      "fish",
+      "animal_product"
+     ]
+    },
+    "thyme": {
+     "id": "thyme",
+     "name": "Thyme",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "white_vinegar": {
+     "id": "white_vinegar",
+     "name": "White vinegar",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "caribbean": []
+   },
+   "rules": [
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "crossContact",
+    "egg": "crossContact",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "contains",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "festival",
+   "fingerprint": "66b1d42d13000ca2d229755528e411e07e36872a4b505fe4bb8d2852459696da",
+   "record": {
+    "id": "festival",
+    "name": "Festival (sweet fried dumpling)",
+    "aliases": [
+     "jamaican festival",
+     "festival dumpling"
+    ],
+    "cuisines": [
+     "caribbean"
+    ],
+    "course": "side",
+    "format": "bread",
+    "slots": {
+     "lunch": 0.6,
+     "afternoon": 0.4,
+     "dinner": 0.8
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 0,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "crispy",
+     "soft"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "wheat_flour",
+     "cornmeal",
+     "sugar",
+     "milk",
+     "vanilla_extract",
+     "cinnamon",
+     "salt",
+     "vegetable_oil"
+    ],
+    "mayContain": [
+     "egg"
+    ],
+    "crossContact": [
+     "fish",
+     "shellfish"
+    ],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "festival",
+     "alt": [
+      "jamaican festival",
+      "fried dumpling"
+     ],
+     "fallback": "jamaican"
+    },
+    "imageKey": "dish/festival",
+    "blurb": "Sweet cornmeal dumpling, fried until crisp outside and soft within",
+    "claims": [
+     "vegetarian",
+     "soy_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ]
+   },
+   "ingredients": {
+    "cinnamon": {
+     "id": "cinnamon",
+     "name": "Cinnamon",
+     "classes": []
+    },
+    "cornmeal": {
+     "id": "cornmeal",
+     "name": "Cornmeal",
+     "classes": []
+    },
+    "milk": {
+     "id": "milk",
+     "name": "Milk",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ]
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "sugar": {
+     "id": "sugar",
+     "name": "Sugar",
+     "classes": [],
+     "notes": "Some cane sugar is filtered through bone char; not marked."
+    },
+    "vanilla_extract": {
+     "id": "vanilla_extract",
+     "name": "Vanilla extract",
+     "classes": [
+      "alcohol"
+     ],
+     "notes": "Pure vanilla extract is about 35% alcohol. Marked for halal users."
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "caribbean": []
+   },
+   "rules": [
+    "hidden:dumplings",
+    "equipment:fryer"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "mayContain",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "crossContact",
+    "shellfish": "crossContact",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "contains",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "jamaican-beef-patty",
+   "fingerprint": "11a42ab7d00f7a130d632852b9992f160659e1f55e7d2155f3a2baad8e2cc79a",
+   "record": {
+    "id": "jamaican-beef-patty",
+    "name": "Jamaican beef patty",
+    "aliases": [
+     "beef patty",
+     "jamaican patty"
+    ],
+    "cuisines": [
+     "caribbean"
+    ],
+    "course": "snack",
+    "format": "pastry",
+    "slots": {
+     "breakfast": 0.4,
+     "lunch": 0.9,
+     "afternoon": 0.8,
+     "dinner": 0.4,
+     "late": 0.4
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 3,
+     "speed": 4,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "flaky",
+     "tender"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {},
+    "popularity": 0.85,
+    "availability": 4,
+    "ingredients": [
+     "wheat_flour",
+     "shortening",
+     "egg",
+     "turmeric",
+     "ground_beef",
+     "breadcrumbs",
+     "onion",
+     "scallion",
+     "scotch_bonnet",
+     "thyme",
+     "curry_powder",
+     "garlic",
+     "salt"
+    ],
+    "mayContain": [
+     "soy"
+    ],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "jamaican beef patty",
+     "alt": [
+      "beef patties",
+      "jamaican patty"
+     ],
+     "fallback": "jamaican"
+    },
+    "imageKey": "dish/jamaican-beef-patty",
+    "blurb": "Flaky turmeric pastry filled with spiced ground beef",
+    "claims": [
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ],
+    "sometimes": [
+     "lard"
+    ]
+   },
+   "ingredients": {
+    "breadcrumbs": {
+     "id": "breadcrumbs",
+     "name": "Breadcrumbs",
+     "classes": [
+      "gluten",
+      "dairy",
+      "animal_product",
+      "animal_rennet"
+     ],
+     "notes": "Italian-style breadcrumbs often contain parmesan or Romano (animal rennet)."
+    },
+    "curry_powder": {
+     "id": "curry_powder",
+     "name": "Curry powder",
+     "classes": []
+    },
+    "egg": {
+     "id": "egg",
+     "name": "Egg",
+     "classes": [
+      "egg",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ground_beef": {
+     "id": "ground_beef",
+     "name": "Ground beef",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "lard": {
+     "id": "lard",
+     "name": "Lard",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "scotch_bonnet": {
+     "id": "scotch_bonnet",
+     "name": "Scotch bonnet",
+     "classes": []
+    },
+    "shortening": {
+     "id": "shortening",
+     "name": "Shortening",
+     "classes": [],
+     "base": true
+    },
+    "thyme": {
+     "id": "thyme",
+     "name": "Thyme",
+     "classes": []
+    },
+    "turmeric": {
+     "id": "turmeric",
+     "name": "Turmeric",
+     "classes": []
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    }
+   },
+   "cuisineMayContain": {
+    "caribbean": []
+   },
+   "rules": [
+    "hidden:patty_pastry"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "contains",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "mayContain",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "contains",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "jerk-chicken",
+   "fingerprint": "f7cfa48e57967803385672d9061003c3d3ba933d7b64fac27b1114f243ec2002",
+   "record": {
+    "id": "jerk-chicken",
+    "name": "Jerk chicken",
+    "aliases": [
+     "jamaican jerk chicken"
+    ],
+    "cuisines": [
+     "caribbean"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 3,
+     "rich": 2,
+     "fresh": 1,
+     "familiar": 3,
+     "speed": 2,
+     "comfort": 3,
+     "price": 2
+    },
+    "textures": [
+     "juicy",
+     "tender"
+    ],
+    "proteins": [
+     "chicken"
+    ],
+    "seasons": {},
+    "popularity": 0.9,
+    "availability": 4,
+    "ingredients": [
+     "chicken",
+     "jerk_marinade",
+     "scotch_bonnet",
+     "scallion",
+     "thyme",
+     "garlic",
+     "ginger",
+     "brown_sugar",
+     "lime",
+     "vegetable_oil"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "jerk chicken",
+     "alt": [
+      "jamaican jerk chicken"
+     ],
+     "fallback": "jamaican"
+    },
+    "imageKey": "dish/jerk-chicken",
+    "blurb": "Charred chicken in a hot, smoky allspice and scotch bonnet marinade",
+    "claims": [
+     "dairy_free",
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "kosher"
+    ]
+   },
+   "ingredients": {
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "chicken": {
+     "id": "chicken",
+     "name": "Chicken",
+     "classes": [
+      "poultry",
+      "animal_product"
+     ]
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "ginger": {
+     "id": "ginger",
+     "name": "Ginger",
+     "classes": []
+    },
+    "jerk_marinade": {
+     "id": "jerk_marinade",
+     "name": "Jerk marinade",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "mayContain": [
+      "alcohol"
+     ],
+     "base": true,
+     "notes": "Many Jamaican jerk marinades include soy sauce; some add rum or beer."
+    },
+    "lime": {
+     "id": "lime",
+     "name": "Lime",
+     "classes": []
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "scotch_bonnet": {
+     "id": "scotch_bonnet",
+     "name": "Scotch bonnet",
+     "classes": []
+    },
+    "thyme": {
+     "id": "thyme",
+     "name": "Thyme",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "caribbean": []
+   },
+   "rules": [
+    "hidden:jerk"
+   ],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "absent",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "contains",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "mayContain",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "oxtail-stew",
+   "fingerprint": "32eae66eef08beac9581b0e0a73c8d7dc39caaf5762a542fb2c6c58de8b8a1f0",
+   "record": {
+    "id": "oxtail-stew",
+    "name": "Oxtail stew",
+    "aliases": [
+     "jamaican oxtail",
+     "braised oxtail"
+    ],
+    "cuisines": [
+     "caribbean"
+    ],
+    "course": "main",
+    "format": "plate",
+    "slots": {
+     "lunch": 0.6,
+     "dinner": 1,
+     "late": 0.2
+    },
+    "attr": {
+     "temp": 4,
+     "spice": 2,
+     "rich": 4,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 1,
+     "comfort": 4,
+     "price": 3
+    },
+    "textures": [
+     "tender",
+     "saucy"
+    ],
+    "proteins": [
+     "beef"
+    ],
+    "seasons": {
+     "winter": 1.3,
+     "summer": 0.8
+    },
+    "popularity": 0.7,
+    "availability": 3,
+    "ingredients": [
+     "oxtail",
+     "butter_bean",
+     "onion",
+     "garlic",
+     "scallion",
+     "thyme",
+     "scotch_bonnet",
+     "carrot",
+     "browning_sauce",
+     "soy_sauce",
+     "worcestershire",
+     "beef_bouillon",
+     "wheat_flour",
+     "vegetable_oil",
+     "brown_sugar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "search": {
+     "term": "oxtail",
+     "alt": [
+      "jamaican oxtail"
+     ],
+     "fallback": "jamaican"
+    },
+    "imageKey": "dish/oxtail-stew",
+    "blurb": "Oxtail braised until falling off the bone with butter beans in a rich gravy",
+    "claims": [
+     "egg_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal"
+    ]
+   },
+   "ingredients": {
+    "beef_bouillon": {
+     "id": "beef_bouillon",
+     "name": "Beef bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "meat",
+      "beef",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Commercial beef base or cube; most contain wheat, soy or milk. All marked."
+    },
+    "brown_sugar": {
+     "id": "brown_sugar",
+     "name": "Brown sugar",
+     "classes": []
+    },
+    "browning_sauce": {
+     "id": "browning_sauce",
+     "name": "Browning sauce",
+     "classes": [],
+     "base": true
+    },
+    "butter_bean": {
+     "id": "butter_bean",
+     "name": "Butter bean",
+     "classes": []
+    },
+    "carrot": {
+     "id": "carrot",
+     "name": "Carrot",
+     "classes": []
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "oxtail": {
+     "id": "oxtail",
+     "name": "Oxtail",
+     "classes": [
+      "meat",
+      "beef",
+      "animal_product"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "scotch_bonnet": {
+     "id": "scotch_bonnet",
+     "name": "Scotch bonnet",
+     "classes": []
+    },
+    "soy_sauce": {
+     "id": "soy_sauce",
+     "name": "Soy sauce",
+     "classes": [
+      "gluten",
+      "soy"
+     ],
+     "base": true,
+     "notes": "Brewed with wheat. Alcohol from brewing is not counted (see halal note)."
+    },
+    "thyme": {
+     "id": "thyme",
+     "name": "Thyme",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    },
+    "wheat_flour": {
+     "id": "wheat_flour",
+     "name": "Wheat flour",
+     "classes": [
+      "gluten"
+     ]
+    },
+    "worcestershire": {
+     "id": "worcestershire",
+     "name": "Worcestershire sauce",
+     "classes": [
+      "gluten",
+      "fish",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Contains anchovy. US Lea & Perrins uses distilled vinegar; other brands use malt vinegar, so gluten is marked."
+    }
+   },
+   "cuisineMayContain": {
+    "caribbean": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "contains",
+    "dairy": "contains",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "contains",
+    "fish": "contains",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "contains",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "contains",
+    "alcohol": "absent",
+    "animal_product": "contains",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "rice-and-peas",
+   "fingerprint": "78ce5979d92cbcf45be701b99dfd733e3624776f739f6b3e753140d90648538d",
+   "record": {
+    "id": "rice-and-peas",
+    "name": "Rice and peas",
+    "aliases": [
+     "jamaican rice and peas",
+     "coconut rice and peas"
+    ],
+    "cuisines": [
+     "caribbean"
+    ],
+    "course": "side",
+    "format": "rice",
+    "slots": {
+     "lunch": 0.8,
+     "dinner": 1
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 3,
+     "fresh": 0,
+     "familiar": 2,
+     "speed": 3,
+     "comfort": 3,
+     "price": 1
+    },
+    "textures": [
+     "fluffy",
+     "soft"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {},
+    "popularity": 0.7,
+    "availability": 4,
+    "ingredients": [
+     "white_rice",
+     "kidney_bean",
+     "coconut_milk",
+     "scallion",
+     "thyme",
+     "garlic",
+     "scotch_bonnet",
+     "salt",
+     "black_pepper"
+    ],
+    "sometimes": [
+     "chicken_bouillon",
+     "salt_pork"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [
+     "chorizo"
+    ],
+    "search": {
+     "term": "rice and peas",
+     "alt": [
+      "jamaican rice and peas",
+      "coconut rice and peas"
+     ],
+     "fallback": "jamaican"
+    },
+    "imageKey": "dish/rice-and-peas",
+    "blurb": "Rice cooked with coconut milk, kidney beans, thyme and scallion",
+    "claims": [
+     "egg_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free"
+    ]
+   },
+   "ingredients": {
+    "black_pepper": {
+     "id": "black_pepper",
+     "name": "Black pepper",
+     "classes": []
+    },
+    "chicken_bouillon": {
+     "id": "chicken_bouillon",
+     "name": "Chicken bouillon",
+     "classes": [
+      "gluten",
+      "dairy",
+      "soy",
+      "poultry",
+      "animal_product"
+     ],
+     "base": true,
+     "notes": "Bouillon cubes, powders and bases (e.g. caldo de pollo). Many contain wheat, soy or milk; all marked."
+    },
+    "chorizo": {
+     "id": "chorizo",
+     "name": "Chorizo",
+     "classes": [
+      "meat",
+      "pork",
+      "beef",
+      "animal_product"
+     ],
+     "notes": "Mostly pork; some Mexican chorizo is beef. Both marked."
+    },
+    "coconut_milk": {
+     "id": "coconut_milk",
+     "name": "Coconut milk",
+     "classes": [],
+     "notes": "See coconut."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "kidney_bean": {
+     "id": "kidney_bean",
+     "name": "Kidney bean",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "salt_pork": {
+     "id": "salt_pork",
+     "name": "Salt pork",
+     "classes": [
+      "meat",
+      "pork",
+      "animal_product"
+     ]
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "scotch_bonnet": {
+     "id": "scotch_bonnet",
+     "name": "Scotch bonnet",
+     "classes": []
+    },
+    "thyme": {
+     "id": "thyme",
+     "name": "Thyme",
+     "classes": []
+    },
+    "white_rice": {
+     "id": "white_rice",
+     "name": "White rice",
+     "classes": []
+    }
+   },
+   "cuisineMayContain": {
+    "caribbean": []
+   },
+   "rules": [
+    "hidden:mexican_rice",
+    "hidden:latin_beans"
+   ],
+   "statuses": {
+    "gluten": "mayContain",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "mayContain",
+    "fish": "absent",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "mayContain",
+    "poultry": "mayContain",
+    "pork": "mayContain",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  },
+  {
+   "dish": "steamed-callaloo",
+   "fingerprint": "5b80a01f69ea10568da2e03d15359a363d94968a123ad80f13cba3a0f7b66e99",
+   "record": {
+    "id": "steamed-callaloo",
+    "name": "Steamed callaloo",
+    "aliases": [
+     "jamaican callaloo",
+     "callaloo"
+    ],
+    "cuisines": [
+     "caribbean"
+    ],
+    "course": "side",
+    "format": "plate",
+    "slots": {
+     "breakfast": 1,
+     "brunch": 0.8,
+     "lunch": 0.5,
+     "dinner": 0.5
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 2,
+     "rich": 1,
+     "fresh": 3,
+     "familiar": 1,
+     "speed": 3,
+     "comfort": 2,
+     "price": 1
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "none"
+    ],
+    "seasons": {},
+    "popularity": 0.25,
+    "availability": 2,
+    "ingredients": [
+     "callaloo",
+     "onion",
+     "tomato",
+     "garlic",
+     "scallion",
+     "scotch_bonnet",
+     "thyme",
+     "vegetable_oil",
+     "salt"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "callaloo",
+     "alt": [
+      "jamaican callaloo",
+      "steamed callaloo"
+     ],
+     "fallback": "caribbean"
+    },
+    "imageKey": "dish/steamed-callaloo",
+    "blurb": "Jamaican greens steamed with onion, tomato, thyme and Scotch bonnet",
+    "sometimes": [
+     "butter",
+     "salt_cod"
+    ]
+   },
+   "ingredients": {
+    "butter": {
+     "id": "butter",
+     "name": "Butter",
+     "classes": [
+      "dairy",
+      "animal_product"
+     ],
+     "base": true
+    },
+    "callaloo": {
+     "id": "callaloo",
+     "name": "Callaloo",
+     "classes": [],
+     "notes": "Jamaican callaloo: amaranth greens, fresh or canned."
+    },
+    "garlic": {
+     "id": "garlic",
+     "name": "Garlic",
+     "classes": []
+    },
+    "onion": {
+     "id": "onion",
+     "name": "Onion",
+     "classes": []
+    },
+    "salt": {
+     "id": "salt",
+     "name": "Salt",
+     "classes": []
+    },
+    "salt_cod": {
+     "id": "salt_cod",
+     "name": "Salt cod",
+     "classes": [
+      "fish",
+      "animal_product"
+     ],
+     "notes": "Bacalao, saltfish."
+    },
+    "scallion": {
+     "id": "scallion",
+     "name": "Scallion",
+     "classes": []
+    },
+    "scotch_bonnet": {
+     "id": "scotch_bonnet",
+     "name": "Scotch bonnet",
+     "classes": []
+    },
+    "thyme": {
+     "id": "thyme",
+     "name": "Thyme",
+     "classes": []
+    },
+    "tomato": {
+     "id": "tomato",
+     "name": "Tomato",
+     "classes": []
+    },
+    "vegetable_oil": {
+     "id": "vegetable_oil",
+     "name": "Vegetable oil",
+     "classes": [],
+     "base": true,
+     "notes": "Highly refined soybean oil is not treated as soy."
+    }
+   },
+   "cuisineMayContain": {
+    "caribbean": []
+   },
+   "rules": [],
+   "statuses": {
+    "gluten": "absent",
+    "dairy": "mayContain",
+    "egg": "absent",
+    "peanut": "absent",
+    "tree_nut": "absent",
+    "soy": "absent",
+    "fish": "mayContain",
+    "shellfish": "absent",
+    "sesame": "absent",
+    "meat": "absent",
+    "poultry": "absent",
+    "pork": "absent",
+    "beef": "absent",
+    "alcohol": "absent",
+    "animal_product": "mayContain",
+    "blood": "absent",
+    "nonkosher_fish": "absent",
+    "nonkosher_meat": "absent",
+    "animal_rennet": "absent",
+    "other_animal": "absent"
+   }
+  }
+ ]
+}

@@ -1,0 +1,277 @@
+{
+ "round": "a1",
+ "cuisine": "american",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "acai-bowl",
+   "fingerprint": "7be6a0db3e8180d9e9f47b39e97b1109c27a84a8432de3f0703157dcac361e29",
+   "checked": "Açaí packs, granola, nut butters, honey, coconut and the shared smoothie blender; egg, fish and meat stay out of juice-bar bowls.",
+   "findings": []
+  },
+  {
+   "dish": "apple-pie",
+   "fingerprint": "c5e291775e7d822d3318010bc6c8384e69bdaec5155ec950fec0588ece83d5ab",
+   "checked": "Crust fat (butter, shortening, lard), egg wash, vanilla, streusel toppings and what else a bakery or diner pie case holds.",
+   "findings": [
+    {"class": "peanut", "want": "crossContact", "note": "Diner and bakery pie cases sit peanut butter pie and peanut butter cookies beside the apple pie, cut and boxed with the same tools; tree nut already gets this, peanut should too."}
+   ]
+  },
+  {
+   "dish": "avocado-toast",
+   "fingerprint": "2a8f50c094f5e98d61bbe3d830d8cb5aed5047bbe40b592a77a4540445328ddf",
+   "checked": "Bread, butter on the toast, egg add-on, feta, everything-bagel seasoning and chili-crisp style drizzles over the avocado.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Cafés often finish this toast with chili crisp (soybeans, often soy sauce) and buy sliced loaves whose dough conditioners list soy flour; the soy_free claim is too sure."}
+   ]
+  },
+  {
+   "dish": "bacon-egg-and-cheese",
+   "fingerprint": "9cbab8c13973ce782cc58667a51baf8a30a7ddf1f75b982657c0b9dcbb48ec33",
+   "checked": "Bagel or roll, bacon, griddle egg, American cheese, butter and pan spray; looked for fish, nut or shellfish on a deli flat top and found none.",
+   "findings": []
+  },
+  {
+   "dish": "bagel-cream-cheese",
+   "fingerprint": "e224030555f4fc80fd89b87b4746b5e723ff9bd6bd59a484cb734136e7ad36fd",
+   "checked": "Plain bagel dough, cream cheese, the flavored spreads and bagel varieties a shop keeps on the same counter, slicer and knives.",
+   "findings": [
+    {"class": "tree_nut", "want": "crossContact", "note": "Bagel counters spread walnut-raisin and honey-walnut cream cheese with the same knives and tubs used for plain schmear."},
+    {"class": "fish", "want": "crossContact", "note": "Lox spread and sliced nova are handled on the same board and with the same spreaders, so fish reaches plain orders."},
+    {"class": "egg", "want": "crossContact", "note": "Egg bagels and challah share bins, the slicer and the toaster with plain bagels at most bagel shops."}
+   ]
+  },
+  {
+   "dish": "breakfast-burrito",
+   "fingerprint": "4f58849e68dcfc97c47ca02594a013a423341c105e8941af45259903a739f5c6",
+   "checked": "Tortilla fat, potato frying, salsa, cheese, bacon and plancha sharing; the flour_dough_fat rule fired but the record names no lard.",
+   "findings": [
+    {"class": "pork", "want": "mayContain", "note": "Many taquerias and burrito shops make or buy flour tortillas with lard (Gringos Tex-Mex veg guide; Cardona tortilla recall 2026 for undeclared lard), so pork stays even without bacon."},
+    {"class": "meat", "want": "mayContain", "note": "Same lard tortilla, plus the refried beans some shops add, carries meat that dropping the bacon does not remove."},
+    {"class": null, "want": null, "note": "The bacon removal is offered as a path to vegetarian, but a lard tortilla defeats it; the record should state the tortilla fat as the flour_dough_fat rule asks."}
+   ]
+  },
+  {
+   "dish": "buffalo-wings",
+   "fingerprint": "f0e257091c62ad95f7c51bb48cbf73516cd3ecb3db5db0de7a7955c60dcf65fb",
+   "checked": "Wing dredge, fryer oil, hot sauce and butter, house sauce additions, both dips, and the toss bowls wing bars share across flavors.",
+   "findings": [
+    {"class": "fish", "want": "mayContain", "note": "Restaurant-style buffalo sauce is commonly Frank's, butter and a dash of Worcestershire, which has anchovy (Fifteen Spatulas, Budget Bytes, Tasting Table recipes)."},
+    {"class": "sesame", "want": "crossContact", "note": "Wing bars toss every flavor, including sesame-teriyaki and Asian glazes, in the same bowls right after the same fryer."}
+   ]
+  },
+  {
+   "dish": "buttermilk-pancakes",
+   "fingerprint": "2f790adc95a889bd40784fcc3664c5595c6cc91ded91f5490d41851bed16b4a0",
+   "checked": "Batter or mix, buttermilk, vanilla, syrup, pan spray and the diner griddle where mix-in pancakes are made.",
+   "findings": [
+    {"class": "peanut", "want": "crossContact", "note": "Pancake houses run peanut butter and peanut-butter-cup pancakes on the same griddle and ladles; the record covers tree nut but leaves peanut absent."}
+   ]
+  },
+  {
+   "dish": "cheeseburger",
+   "fingerprint": "84aee7cc39e4f19c736ad36d4d464142276feff3496446f22742a4a28cd6a67c",
+   "checked": "Bun, patty seasoning, cheese, special sauce, condiments and the flat top; peanut oil shops fry fries, not patties.",
+   "findings": []
+  },
+  {
+   "dish": "chia-pudding",
+   "fingerprint": "77670947eebc703602b30eaec5ddaf4a5c7e159e2509e69f6dcbaa954f5fac60",
+   "checked": "Milk base (coconut, almond, oat, dairy), sweetener, vanilla and granola topping; custard and gelatin are not part of chia pudding.",
+   "findings": []
+  },
+  {
+   "dish": "chicken-caesar-salad",
+   "fingerprint": "9f515dbc64dc485da390f36644af98babafa0fe626b9e510ca0e213cfef2053e",
+   "checked": "Dressing (anchovy, egg, parmesan, Worcestershire), croutons, chicken marinade and the grill that cooks the other Caesar proteins.",
+   "findings": [
+    {"class": "shellfish", "want": "crossContact", "note": "Menus sell Caesar with a choice of chicken, shrimp or salmon, and the chicken goes on the same grill as the shrimp."}
+   ]
+  },
+  {
+   "dish": "chocolate-milkshake",
+   "fingerprint": "39a06676e2841e7b0160d36f2693b2614a2167950fa0246b7db266fdd54c896c",
+   "checked": "Ice cream base, syrup, whipped cream, malt option and the spindle mixer shared with cookie and candy shakes.",
+   "findings": []
+  },
+  {
+   "dish": "clam-chowder",
+   "fingerprint": "1a19ea98478a3a1b9572800de492fc5a825ce03595032be494813163e127ba9e",
+   "checked": "Clam stock or base, roux, cream, bacon, sherry, crackers, and the bought chowders many restaurants heat and serve.",
+   "findings": [
+    {"class": "fish", "want": "mayContain", "note": "Bought chowders often carry fish: a Blount 30 oz chowder declares fish (cod), and the Legal Sea Foods chowder Blount makes lists cod or pollock base."},
+    {"class": "soy", "want": "mayContain", "note": "Knorr Professional and LeGout clam chowder bases, both sold to kitchens, list soy, so the soy_free claim does not hold for kitchens that use a base."}
+   ]
+  },
+  {
+   "dish": "cold-brew",
+   "fingerprint": "7ce1ddcd9d6c249931c4cab755e6806a35586c462ec42b15ce543b91b706c4d3",
+   "checked": "Plain black cold brew as poured; cream and flavored syrups are separate orders, and the brew system is not shared with milk.",
+   "findings": []
+  },
+  {
+   "dish": "curly-fries",
+   "fingerprint": "2b1e047cde996da55ed4e1e3e726b4921507a96ccb6a8adc55dc941b8eec0158",
+   "checked": "Seasoned wheat batter, spice blend, beef flavor, peanut oil and what else shares the fryer at chains and bars.",
+   "findings": [
+    {"class": "poultry", "want": "crossContact", "note": "Curly fries drop in the same oil as chicken tenders and wings at most fast-food and bar kitchens."}
+   ]
+  },
+  {
+   "dish": "eggs-benedict",
+   "fingerprint": "96588afacdf16a4b15e1bf50ec65b19cc88482e3585a765b241cedc7fa0048dd",
+   "checked": "English muffin, Canadian bacon, poached egg, hollandaise from scratch or a packet mix; smoked salmon and crab versions are other dishes.",
+   "findings": []
+  },
+  {
+   "dish": "french-fries",
+   "fingerprint": "9a22a7b95142638ca0d1116b789d983ac8d98b5cc06a20d00872fcf78ea6b86e",
+   "checked": "Coated or plain cut, beef flavor, peanut oil, and the breaded foods that fry in the same oil.",
+   "findings": [
+    {"class": "soy", "want": "crossContact", "note": "Shared fryers also cook breaded nuggets, patties and fish whose coatings often list soy flour or soy protein; the soy_free claim ignores the oil."},
+    {"class": "poultry", "want": "crossContact", "note": "Chicken nuggets, tenders and wings are fried in the very vats used for fries in most US kitchens."}
+   ]
+  },
+  {
+   "dish": "french-toast",
+   "fingerprint": "d0b9e43062413c761127c1e50218c27c16713dac8fef51027da9b2f17626fe9e",
+   "checked": "Bread choice (brioche, challah, Texas toast), custard soak, vanilla, toppings and the brunch griddle.",
+   "findings": [
+    {"class": "sesame", "want": "mayContain", "note": "Challah is a common French toast bread and is often sesame-topped (Porto's and Acme Bread sell sesame challah, Porto's pitches it for French toast)."},
+    {"class": "peanut", "want": "crossContact", "note": "Stuffed versions with peanut butter or peanut-butter-cup filling cook on the same brunch griddle as the plain slices."}
+   ]
+  },
+  {
+   "dish": "green-smoothie",
+   "fingerprint": "61fd18ef6ca3199770ab0b7da0961b17619e427a025666d8cc24d1add9d55b94",
+   "checked": "Fruit and greens, liquid base, yogurt, protein boosts and the juice-bar blender jars used for every menu item.",
+   "findings": [
+    {"class": "gluten", "want": "crossContact", "note": "Juice bars blend oat-milk and oat or granola smoothies in the same jars, rinsed between orders, so the gluten_free claim is weak."},
+    {"class": "soy", "want": "crossContact", "note": "Soy milk and soy-protein boosts go through the same blenders, and a rinse does not clear them."}
+   ]
+  },
+  {
+   "dish": "grilled-cheese-tomato-soup",
+   "fingerprint": "e3472ea1e5eed5e3270411a227beccb36af2d4fea65746863c2c02fdbd7a8c2d",
+   "checked": "Sandwich bread, cheeses, butter or mayo outside, and the soup's stock, roux, cream and basil or pesto finish.",
+   "findings": []
+  },
+  {
+   "dish": "hash-browns",
+   "fingerprint": "cb4a7cf82b77c497b0114affa8f48029662fd1ba1d6044311d9ecff86f6a64ab",
+   "checked": "Shredded or patty potatoes, griddle fats (butter, bacon grease, spray) and fast-food beef flavor; shellfish rarely touches a breakfast flat top.",
+   "findings": []
+  },
+  {
+   "dish": "home-fries",
+   "fingerprint": "b372ff9f7751f30f2f28846a6a27dad21baa4b524ef7ca9d05b2755d343f054a",
+   "checked": "Cooking fat, seasoning salt, peppers and onions, and the release spray and butter blends a diner griddle runs on.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Home fries go on the same sprayed griddle as hash browns, and liquid butter blends with soy lecithin are common there; the soy_free claim misses both."}
+   ]
+  },
+  {
+   "dish": "lemonade",
+   "fingerprint": "c45c89900e1633eaaef6fbcafd397bfaf35cfb23b3fbf01efcc112e968673d76",
+   "checked": "Lemon juice, sugar syrup and ice; no class could be found in a plain fresh lemonade.",
+   "findings": []
+  },
+  {
+   "dish": "lobster-roll",
+   "fingerprint": "ee449b54b7025211aa1ec358beb6025be200a50df54d046a1c17bd03c2618bbc",
+   "checked": "Lobster salad, mayo, buttered bun on the flat top, and the seafood-shack kitchen it comes from.",
+   "findings": [
+    {"class": "fish", "want": "crossContact", "note": "Seafood shacks toast the buns on the griddle that sears fish and prep lobster salad beside fish; some cheaper rolls also stretch the meat with surimi."}
+   ]
+  },
+  {
+   "dish": "mimosa",
+   "fingerprint": "8faf2f2c48532fc45b4c72e15cfbfa661cd442bcda76570386f809e28ac144a7",
+   "checked": "Sparkling wine fining agents, kosher status of uncertified wine, and the orange juice.",
+   "findings": [
+    {"class": "animal_product", "want": "mayContain", "note": "Many sparkling wines are fined with casein, egg white, gelatin or isinglass and are not labeled, so the vegan claim cannot stand."},
+    {"class": null, "want": null, "note": "The kosher claim is false: wine needs kosher certification even when every input is kosher, and house sparkling wine almost never has it (Wikipedia, Kosher wine; Total Wine guide)."}
+   ]
+  },
+  {
+   "dish": "new-york-cheesecake",
+   "fingerprint": "01096be896f53a2d2b2a26ff6dfe823d65a4d8bf90ceedb4a6ca3d08d13f67b1",
+   "checked": "Cream cheese filling, graham crust, sour cream top, vanilla, and the other cheesecakes a bakery cuts with one knife.",
+   "findings": [
+    {"class": "tree_nut", "want": "crossContact", "note": "Bakeries selling many cheesecake flavors (pecan, praline, pistachio) slice them with the same knife and plate them in one case."},
+    {"class": "peanut", "want": "crossContact", "note": "Peanut butter cup cheesecake is a common sibling flavor, cut and stored next to plain New York slices."}
+   ]
+  },
+  {
+   "dish": "oatmeal",
+   "fingerprint": "977dabe2cf3f7565ec80b9ed4efb9ddf4c0e3e140a411e9a51bfa58571945574",
+   "checked": "Oats, cooking liquid, brown sugar, fruit, nut and nut-butter toppings; nothing in a café oatmeal adds egg, soy or sesame.",
+   "findings": []
+  },
+  {
+   "dish": "philly-cheesesteak",
+   "fingerprint": "e84ff3cb73dd3059cce7396b37e49955edbcefcb727b3d65767cef540c7708bc",
+   "checked": "Roll, ribeye, onions, provolone or American or Whiz, steak seasoning and mayo; US Cheez Whiz lists Worcestershire but no anchovy.",
+   "findings": []
+  },
+  {
+   "dish": "quinoa-grain-bowl",
+   "fingerprint": "8d5d0d1aa922cb5e1b48c7a66b6fb193394b361fcead48f48ad89f5e43fadf3d",
+   "checked": "Dressing options (tahini, miso, peanut-lime, vinaigrette), cheese crumbles, seeds and nut toppings on a build-your-own line.",
+   "findings": [
+    {"class": "peanut", "want": "mayContain", "note": "Spicy peanut and peanut-lime dressings are a regular choice on fast-casual grain bowls, and the line shares scoops with peanut toppings."},
+    {"class": "animal_rennet", "want": "mayContain", "note": "The dairy may-contain is mostly feta or goat cheese crumbles, and feta is often set with animal rennet."}
+   ]
+  },
+  {
+   "dish": "ribeye-steak",
+   "fingerprint": "4f6cfd51f52fbdba2f1bc738f426021625b646bbfc305ba53ff29502394f1cdb",
+   "checked": "Rub, marinade, finishing butter, Worcestershire and the steakhouse grill shared with shrimp and lobster.",
+   "findings": [
+    {"class": "soy", "want": "mayContain", "note": "Casual steakhouse marinades often include soy sauce, and many grills baste with liquid margarine that lists soy lecithin."}
+   ]
+  },
+  {
+   "dish": "spinach-cheese-omelette",
+   "fingerprint": "cff4e20f1f6129ebe4988659d19ebebffa3744aaa91e5415a5366ac78588cf89",
+   "checked": "Eggs, milk, pancake batter in the mix, cheese, spray and the diner griddle where ham and bacon omelettes cook alongside.",
+   "findings": [
+    {"class": "meat", "want": "crossContact", "note": "The griddle the record says it checked also cooks bacon, sausage and diced ham for other omelettes, often in the same pan or spot."},
+    {"class": "pork", "want": "crossContact", "note": "Ham and bacon fat sit on that flat top all morning, which matters to people with alpha-gal reactions."}
+   ]
+  },
+  {
+   "dish": "tater-tots",
+   "fingerprint": "4ef9a5152a162fcdcd3b91dda6f0c8e09feacaba82e65635ba0a6ffed09ee373",
+   "checked": "Frozen tot brands, peanut oil, and the bar or drive-in fryer shared with breaded and battered foods.",
+   "findings": [
+    {"class": "soy", "want": "crossContact", "note": "Tots share oil with breaded chicken and fish whose coatings commonly carry soy, so soy_free overstates it."},
+    {"class": "poultry", "want": "crossContact", "note": "Bar and drive-in fryers cook wings and tenders in the oil the tots go into."}
+   ]
+  },
+  {
+   "dish": "tofu-scramble",
+   "fingerprint": "c6ebe38ee2d079c1b8fb755463e130a723fd187a4a05d6f545b6c80f2017a0ab",
+   "checked": "Tofu, seasonings (nutritional yeast, tamari, black salt), cooking fat, vegan cheese and cashew cream add-ins, and the egg griddle.",
+   "findings": [
+    {"class": "tree_nut", "want": "mayContain", "note": "Vegan cafés often fold cashew cream or cashew-based cheese into tofu scrambles; nut_free is not safe to promise."}
+   ]
+  },
+  {
+   "dish": "veggie-burger",
+   "fingerprint": "0b092a8025bb6d635f63a73b8ee116757d3fb9458ac437ef419dddb66183866a",
+   "checked": "Patty type (bought soy or pea, house bean patty), bun, mayo, butter, and whether it shares the flat top with beef.",
+   "findings": [
+    {"class": "beef", "want": "crossContact", "note": "Burger kitchens cook veggie patties on the same flat top as beef patties unless asked, and the record checks no equipment."},
+    {"class": "meat", "want": "crossContact", "note": "Grease from the beef and bacon on that griddle touches the patty and the toasted bun."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "acai-bowl", "class": "peanut", "note": "Peanut butter is an add-on drizzle at most bowl shops, not part of the base; mayContain would fit if the granola record dropped peanut too."},
+  {"dish": "cheeseburger", "class": "fish", "note": "Most burger spreads are mayo, ketchup and relish with no Worcestershire, and few patties get it; fish fits mayContain better than contains."},
+  {"dish": "grilled-cheese-tomato-soup", "class": "poultry", "note": "Many café tomato soups use vegetable stock or none; chicken stock is common but not the rule, so mayContain fits."},
+  {"dish": "oatmeal", "class": "dairy", "note": "Many cafés and chains cook oatmeal in water and serve milk on the side; dairy could be mayContain."},
+  {"dish": "philly-cheesesteak", "class": "sesame", "note": "The classic Philly cheesesteak roll is unseeded; sesame comes from shared bakery lines, which fits mayContain."}
+ ]
+}

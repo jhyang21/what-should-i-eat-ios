@@ -1,0 +1,138 @@
+{
+  "_synthetic": "SYNTHETIC FIXTURE. Hand-built from the documented Yelp Fusion v3 /v3/businesses/search 200 response schema. No field was copied from a live Yelp response; every business, address, phone number and ID is invented.",
+  "businesses": [
+    {
+      "id": "synthPho0000000000001a",
+      "alias": "pho-synthetic-one-san-francisco",
+      "name": "Pho Synthetic One",
+      "image_url": "https://s3-media0.fl.yelpcdn.com/bphoto/SYNTHETICPHOTO1/o.jpg",
+      "is_closed": false,
+      "url": "https://www.yelp.com/biz/pho-synthetic-one-san-francisco?adjust_creative=SYNTHCLIENT&utm_campaign=yelp_api_v3&utm_medium=api_v3_business_search&utm_source=SYNTHCLIENT",
+      "review_count": 812,
+      "categories": [
+        { "alias": "vietnamese", "title": "Vietnamese" },
+        { "alias": "noodles", "title": "Noodles" }
+      ],
+      "rating": 4.5,
+      "coordinates": { "latitude": 37.78412, "longitude": -122.41893 },
+      "transactions": ["delivery", "pickup"],
+      "price": "$$",
+      "location": {
+        "address1": "100 Example St",
+        "address2": "",
+        "address3": null,
+        "city": "San Francisco",
+        "zip_code": "94102",
+        "country": "US",
+        "state": "CA",
+        "display_address": ["100 Example St", "San Francisco, CA 94102"],
+        "cross_streets": "Sample Ave & Test St"
+      },
+      "phone": "+15555550101",
+      "display_phone": "(555) 555-0101",
+      "distance": 412.7731,
+      "attributes": {
+        "business_temp_closed": null,
+        "menu_url": "https://example.com/menu-synthetic",
+        "open24_hours": null,
+        "waitlist_reservation": null
+      },
+      "business_hours": [
+        {
+          "open": [
+            { "is_overnight": false, "start": "1000", "end": "2200", "day": 0 },
+            { "is_overnight": false, "start": "1000", "end": "2200", "day": 1 }
+          ],
+          "hour_type": "REGULAR",
+          "is_open_now": true
+        }
+      ]
+    },
+    {
+      "id": "synthPho0000000000002b",
+      "alias": "synthetic-noodle-house-san-francisco",
+      "name": "Synthetic Noodle House",
+      "image_url": "https://s3-media0.fl.yelpcdn.com/bphoto/SYNTHETICPHOTO2/o.jpg",
+      "is_closed": false,
+      "url": "https://www.yelp.com/biz/synthetic-noodle-house-san-francisco?adjust_creative=SYNTHCLIENT&utm_campaign=yelp_api_v3&utm_medium=api_v3_business_search&utm_source=SYNTHCLIENT",
+      "review_count": 233,
+      "categories": [{ "alias": "vietnamese", "title": "Vietnamese" }],
+      "rating": 4.0,
+      "coordinates": { "latitude": 37.78201, "longitude": -122.41511 },
+      "transactions": [],
+      "price": "$",
+      "location": {
+        "address1": "250 Sample Ave",
+        "address2": null,
+        "address3": "",
+        "city": "San Francisco",
+        "zip_code": "94103",
+        "country": "US",
+        "state": "CA",
+        "display_address": ["250 Sample Ave", "San Francisco, CA 94103"],
+        "cross_streets": null
+      },
+      "phone": "+15555550102",
+      "display_phone": "(555) 555-0102",
+      "distance": 890.0412,
+      "attributes": {
+        "business_temp_closed": null,
+        "menu_url": null,
+        "open24_hours": null,
+        "waitlist_reservation": true
+      },
+      "business_hours": {
+        "open": [{ "is_overnight": true, "start": "1700", "end": "0200", "day": 4 }],
+        "hours_type": "REGULAR",
+        "is_open_now": false
+      }
+    },
+    {
+      "id": "synthPho0000000000003c",
+      "alias": "pho-closed-forever-san-francisco",
+      "name": "Pho Closed Forever",
+      "image_url": "https://s3-media0.fl.yelpcdn.com/bphoto/SYNTHETICPHOTO3/o.jpg",
+      "is_closed": true,
+      "url": "https://www.yelp.com/biz/pho-closed-forever-san-francisco",
+      "review_count": 54,
+      "categories": [{ "alias": "vietnamese", "title": "Vietnamese" }],
+      "rating": 3.5,
+      "coordinates": { "latitude": 37.7799, "longitude": -122.4201 },
+      "transactions": [],
+      "price": "$",
+      "location": { "display_address": ["9 Gone Ln", "San Francisco, CA 94109"] },
+      "phone": "+15555550103",
+      "display_phone": "(555) 555-0103",
+      "distance": 1201.5
+    },
+    {
+      "id": "synthPho0000000000004d",
+      "alias": "synthetic-banh-mi-and-pho-san-francisco",
+      "name": "Synthetic Bánh Mì & Phở",
+      "image_url": "",
+      "is_closed": false,
+      "url": "https://www.yelp.com/biz/synthetic-banh-mi-and-pho-san-francisco?utm_source=SYNTHCLIENT",
+      "review_count": 61,
+      "categories": [
+        { "alias": "vietnamese", "title": "Vietnamese" },
+        { "alias": "sandwiches", "title": "Sandwiches" }
+      ],
+      "rating": 4.0,
+      "coordinates": { "latitude": 37.7861, "longitude": -122.4102 },
+      "transactions": ["pickup"],
+      "location": {
+        "address1": "7 Placeholder Plz",
+        "city": "San Francisco",
+        "zip_code": "94108",
+        "country": "US",
+        "state": "CA",
+        "display_address": ["7 Placeholder Plz", "San Francisco, CA 94108"]
+      },
+      "phone": "",
+      "display_phone": "",
+      "distance": 1533.9
+    }
+  ],
+  "total": 4,
+  "region": { "center": { "latitude": 37.7837, "longitude": -122.4172 } }
+}

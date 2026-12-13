@@ -1,0 +1,80 @@
+{
+ "round": "a1",
+ "cuisine": "hawaiian",
+ "reviewer": "opus",
+ "dishes": [
+  {
+   "dish": "garlic-shrimp",
+   "fingerprint": "39dd6f2bb621c94fff8a8a4570f75e1e1a75adfdd12bd03071ecc4b0c67e4d8f",
+   "checked": "Truck-style sautéed or pan-fried shrimp in flour, butter and garlic; fryer mates such as tempura, fried cod and katsu; mac salad side; nut, sesame and meat paths.",
+   "findings": []
+  },
+  {
+   "dish": "hawaiian-mac-salad",
+   "fingerprint": "f2a3c531ac7c26fb56733a356919dd57f4678e5da9bfd7f5ee926cdbb1993f5f",
+   "checked": "Elbow pasta, mayo, milk, cider vinegar, carrot and onion; add-ins like hard-boiled egg, peas, tuna and crab stick; no nut, sesame or meat step found.",
+   "findings": []
+  },
+  {
+   "dish": "huli-huli-chicken",
+   "fingerprint": "287f6d371ac6692dc23cede21182795541fc4ea0b51d6aabd705462989eab8cf",
+   "checked": "Soy, ketchup, sugar, pineapple and ginger glaze with optional sesame oil, sherry and Worcestershire; the grill it shares at plate-lunch counters; mac salad side.",
+   "findings": [
+    {"class": "beef", "want": "crossContact", "note": "Hawaiian BBQ counters usually charbroil this chicken on the same grill as kalbi short ribs and teriyaki beef; no source names one counter, so this rests on common practice."},
+    {"class": "meat", "want": "crossContact", "note": "Follows from the shared grill with kalbi and teriyaki beef; meat should carry the same grill contact that beef does."}
+   ]
+  },
+  {
+   "dish": "kalua-pork-plate",
+   "fingerprint": "c254e233f7aaa3777c88458a4bc9e6b3feccb1c219fe91c62a23a9b8ec5b25d0",
+   "checked": "Oven or imu pork shoulder with Hawaiian salt and liquid smoke, cabbage cooked in its juices, rice and mac salad; looked for broth, soy or sesame in the pork.",
+   "findings": []
+  },
+  {
+   "dish": "loco-moco",
+   "fingerprint": "da090b3df303e6aa729b15a67d2bcb22ec8e4b089522836420bf007d5fa6481e",
+   "checked": "Patty binders (panko, egg, milk, oyster sauce in some recipes), beef-stock roux gravy with soy and Worcestershire, griddle shared with Spam and sausage, mac salad.",
+   "findings": []
+  },
+  {
+   "dish": "malasadas",
+   "fingerprint": "811408788fc4660c6404e2a644ef4720bd001ee8dbe05267078d96baf124aa44",
+   "checked": "Enriched yeast dough, frying fat, sugar coatings, filled versions (haupia, custard, dobash, guava), vanilla use and the bakery fryer shared with other items.",
+   "findings": [
+    {"class": "pork", "want": "mayContain", "note": "Malasadas grew from a pre-Lent custom of using up lard (Tasting Table; Wikipedia), and no Hawaii bakery found states its frying fat, so some kitchens may still fry in lard."},
+    {"class": "meat", "want": "mayContain", "note": "If a bakery fries in lard the dish carries meat as well as pork; the vegetarian and kosher claims cannot stand without a stated plant frying fat."}
+   ]
+  },
+  {
+   "dish": "poke-bowl",
+   "fingerprint": "b6fbf87b20ae949b11476d125f3ac1b6dc55fe7d1342c55794957e4fdce53fba",
+   "checked": "Shoyu ahi, sesame, edamame, seaweed salad, spicy mayo with masago; common counter mix-ins like crab salad, tako and shrimp; eel sauce, crisps and nut toppings.",
+   "findings": [
+    {"class": "shellfish", "want": "mayContain", "note": "Imitation-crab salad is a standard poke-bowl mix-in at many US shops and most surimi lists crab extract (Onolicious Hawaii crab salad guide; retail poke bowls); scoop contact alone understates it."}
+   ]
+  },
+  {
+   "dish": "shave-ice",
+   "fingerprint": "b296013c43e18caffc208e4f5fb1ec023f27e090b0306968af771e428b1e5946",
+   "checked": "Ice, flavored syrups and snow cap; common unders (vanilla or macadamia ice cream, azuki, mochi) and whether the vanilla_extract absence check holds once ice cream goes in.",
+   "findings": [
+    {"class": "egg", "want": "mayContain", "note": "A vanilla ice cream scoop under the ice is a standard order (Hawaii Magazine toppings guide; Wikipedia), and custard-style ice creams use egg yolk."},
+    {"class": "tree_nut", "want": "mayContain", "note": "Shimazu Store puts macadamia nut ice cream at the bottom of every order (Honolulu shave-ice coverage found by search; Hawaii Magazine or Star-Advertiser, not pinned to one page), so a nut allergy cannot pass on the base record."},
+    {"class": "alcohol", "want": "mayContain", "note": "The absentChecked vanilla_extract covers the syrup only; ice cream unders are usually flavored with vanilla extract, which keeps its alcohol because nothing is cooked."}
+   ]
+  },
+  {
+   "dish": "spam-musubi",
+   "fingerprint": "be42a755530b0aefa762c0ec22d941c97177efc612550ef7dfeb14e5b68f726b",
+   "checked": "Spam seared in a soy, sugar and mirin glaze; nori, rice and optional furikake; egg-layer house versions and the shared griddle; dairy and shellfish add-ins.",
+   "findings": [
+    {"class": "egg", "want": "mayContain", "note": "Many shops build musubi with a tamago omelet layer or fry the Spam beside eggs (Hawaii Magazine musubi guide; Musubi Cafe Iyasume menu), so the egg_free claim is too strong."}
+   ]
+  }
+ ],
+ "overBlock": [
+  {"dish": "malasadas", "class": "alcohol", "note": "Plain malasada dough is flour, eggs, milk, butter, sugar and yeast; vanilla shows up in some recipes, not most, so mayContain would fit better than contains."},
+  {"dish": "spam-musubi", "class": "fish", "note": "Furikake is optional at many Hawaii counters and the common nori komi blend is usually sesame and seaweed without bonito, so fish reads closer to mayContain."},
+  {"dish": "spam-musubi", "class": "sesame", "note": "Sesame enters only through the furikake sprinkle, which plenty of classic musubi leave off; mayContain would describe it more fairly than contains."}
+ ]
+}

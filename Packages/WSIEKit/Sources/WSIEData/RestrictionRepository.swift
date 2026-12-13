@@ -1,3 +1,4 @@
+import DishCatalogue
 import DishEngine
 import Foundation
 import GRDB
@@ -16,19 +17,22 @@ public struct RestrictionRepository: Sendable {
         try database.read { db in try Self.load(db) }
     }
 
-    /// Replaces every restriction in one transaction. Order is kept; a
-    /// repeated preset, or a custom entry repeated in any letter case, is
-    /// kept once; blank custom entries are dropped. Custom entries are
-    /// trimmed but otherwise kept as typed. An entry the user removed is
-    /// erased from the files (`AppDatabase.erase`).
+    /// Replaces every restriction in one transaction. Order is kept. A
+    /// preset id must be a catalogue id (`TextShape.isCatalogueId`), or the
+    /// save throws `InvalidPresetId` and changes nothing; a repeat is kept
+    /// once. Blank custom entries are dropped. Custom entries are kept as typed, scalar
+    /// for scalar (`UserText`), and a repeat is kept once only when its
+    /// scalars are equal, as the engine dedups (`UnicodeText.distinct`):
+    /// "Peanuts" and "peanuts" stay two entries, and the engine names each
+    /// in `failedBy`. An entry holding U+0000 throws `TextHoldsNull`. An
+    /// entry the user removed is erased from the files
+    /// (`AppDatabase.erase`).
     public func save(_ settings: RestrictionSettings) throws {
-        var presets: [String] = []
-        for id in settings.presets where !id.isEmpty && !presets.contains(id) { presets.append(id) }
-        var custom: [String] = []
-        for typed in settings.custom {
-            guard let entry = Columns.text(typed) else { continue }
-            if !custom.contains(where: { $0.caseInsensitiveCompare(entry) == .orderedSame }) { custom.append(entry) }
+        if let bad = settings.presets.first(where: { !TextShape.isCatalogueId($0) }) {
+            throw InvalidPresetId(id: bad)
         }
+        let presets = UnicodeText.distinct(settings.presets)
+        let custom = try UnicodeText.distinct(settings.custom.compactMap { try UserText.kept($0) })
         try database.erase { db in
             try db.execute(sql: "DELETE FROM restriction_preset")
             try db.execute(sql: "DELETE FROM restriction_custom")
@@ -40,15 +44,12 @@ public struct RestrictionRepository: Sendable {
                 try db.execute(
                     sql: "INSERT INTO restriction_custom (position, entry) VALUES (?, ?)", arguments: [position, entry])
             }
-            try db.execute(
-                sql: "UPDATE settings SET adaptable_opt_in = ? WHERE id = 1", arguments: [settings.adaptableOptIn])
         }
     }
 
     static func load(_ db: Database) throws -> RestrictionSettings {
         let presets = try String.fetchAll(db, sql: "SELECT preset_id FROM restriction_preset ORDER BY position")
         let custom = try String.fetchAll(db, sql: "SELECT entry FROM restriction_custom ORDER BY position")
-        let optIn = try Bool.fetchOne(db, sql: "SELECT adaptable_opt_in FROM settings WHERE id = 1") ?? false
-        return RestrictionSettings(presets: presets, custom: custom, adaptableOptIn: optIn)
+        return RestrictionSettings(presets: presets, custom: custom)
     }
 }

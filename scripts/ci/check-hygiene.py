@@ -10,12 +10,15 @@ hash of it joined to the next word ("Foo Bar" -> "foobar"), is listed.
 
   python3 scripts/ci/check-hygiene.py              check every tracked file
   python3 scripts/ci/check-hygiene.py --hash WORD  print the hash to add
+  python3 scripts/ci/check-hygiene.py --self-test  check the rules themselves
 
 To guard a new word, add its hash to BLOCKED_WORD_HASHES with a note on the
 kind of word it is (never the word itself).
 
 It also holds SOURCE_RULES: code patterns that may appear only in named
-files, such as reading the system clock outside the one clock type.
+files, such as reading the system clock outside the one clock type, or
+reading user text by the runtime's Unicode rules in WSIEData (the engine's
+banned list, read from BannedTextCallTests.swift).
 """
 
 import hashlib
@@ -34,21 +37,58 @@ BLOCKED_WORD_HASHES = {
     "fc21dc780e2159f189e88072f99270c5e647ed389b2dd751401d6d5825461d1d",
 }
 
+# Folders under a user's home that no tracked file should point into. Every
+# home-path pattern below uses this one list.
+HOME_FOLDERS = r"(?:Documents|Desktop|Downloads|projects|AppData|OneDrive)\b"
+# A home variable in sh, PowerShell or cmd spelling: $HOME, ${HOME:-x},
+# $env:USERPROFILE, ${env:HOME}, %USERPROFILE%, %HOMEPATH%.
+HOME_VAR = (r"(?:\$\{?(?:env:)?(?:HOME|USERPROFILE|HOMEPATH)(?::-[^}]*)?\}?"
+            r"|%(?:USERPROFILE|HOMEPATH)%)")
+
 # Local paths. Repo paths are always relative.
 BLOCKED_PATTERNS = [
     (re.compile(r"[A-Za-z]:[\\/]+Users[\\/]", re.I), "Windows user path"),
     (re.compile(r"(?<![\w.])/Users/[^/\s]+/"), "macOS user path"),
     (re.compile(r"(?<![\w.])/home/[^/\s]+/"), "Linux home path"),
-    (re.compile(r"~[\\/](Documents|Desktop|Downloads|projects)\b", re.I), "home-relative path"),
+    (re.compile(r"~[\\/]+" + HOME_FOLDERS, re.I), "home-relative path"),
+    # The same folders reached through a home variable; a quote may close
+    # the variable or open the folder.
+    (re.compile(HOME_VAR + r"""["']?[\\/]+["']?""" + HOME_FOLDERS, re.I),
+     "home-variable path"),
     # A real Supabase project ref. Read the URL and ref from an env var or a
     # secret, never a literal.
     (re.compile(r"\b[a-z0-9]{20}\.supabase\.(co|com|in)\b"), "Supabase project URL"),
     (re.compile(r"--project-ref[= ]+[a-z0-9]{20}\b"), "Supabase project ref"),
 ]
 
-# Source rules: (folder, pattern, files allowed to match, message). Each
-# Swift file under the folder fails on a code line (not a comment) that
-# matches, unless it is allowed.
+# The engine's list of calls that read the runtime's Unicode data, compare
+# by grapheme cluster or decode bytes in a way that may drop a leading
+# U+FEFF. The WSIEData text rule below reads it from there, so the two
+# never drift apart.
+ENGINE_BANNED_TEXT_CALLS = "Packages/WSIEKit/Tests/DishEngineTests/BannedTextCallTests.swift"
+
+
+def engine_banned_text_calls() -> list[str]:
+    """The `call` strings of `BannedTextCallTests.banned`, unescaped."""
+    with open(ENGINE_BANNED_TEXT_CALLS, encoding="utf-8") as f:
+        text = f.read()
+    start = text.find("static let banned")
+    end = text.find("static let allowedIn", start)
+    if start < 0 or end < 0:
+        raise SystemExit(f"{ENGINE_BANNED_TEXT_CALLS}: cannot find `banned` before `allowedIn`")
+    calls = re.findall(r'\(\s*"((?:[^"\\]|\\.)*)",\s*"', text[start:end])
+    return [re.sub(r"\\(.)", r"\1", c) for c in calls]
+
+
+TEXT_CALLS = engine_banned_text_calls()
+# Calls only the store can make: SQLite's ASCII case fold.
+STORE_TEXT_PATTERNS = [r"\bCOLLATE\s+NOCASE\b"]
+
+# Source rules: (folder, pattern, allowed, message). Each Swift file under
+# the folder fails on a code line (comments removed) that matches. Each
+# `allowed` entry is (file, text, why): with text None the file is exempt;
+# otherwise that text is removed from the file's lines before matching.
+# Every entry needs its reason.
 SOURCE_RULES = [
     (
         # The store stamps every row with an injected WallClock, so tests
@@ -61,8 +101,22 @@ SOURCE_RULES = [
             r"|\b(?:Continuous|Suspending)Clock\b|DispatchTime\.now|systemUptime"
             r"|(?<![\w.])\.now\b(?!\()|\bclock_gettime\b|\bmach_absolute_time\b|\btime\(nil\)"
         ),
-        {"Packages/WSIEKit/Sources/WSIEData/WallClock.swift"},
+        [("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", None, "the one clock type")],
         "reads the system clock; take the time from the injected WallClock",
+    ),
+    (
+        # The store keeps text the user typed scalar for scalar and compares
+        # it as the engine does (UserText.swift, engine-spec "Custom
+        # free-text entries"): the engine's banned calls, plus SQL that
+        # folds case.
+        "Packages/WSIEKit/Sources/WSIEData/",
+        re.compile("|".join([re.escape(c) for c in TEXT_CALLS] + STORE_TEXT_PATTERNS)),
+        [
+            ("Packages/WSIEKit/Sources/WSIEData/", "unicodeScalars.contains(\"", "compares one scalar"),
+            ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()",
+             "a new row uid: the ASCII hex of a UUID, never user text"),
+        ],
+        "compares or decodes text with the runtime's rules; keep user text scalar for scalar (UserText)",
     ),
 ]
 
@@ -80,13 +134,13 @@ def tracked_files() -> list[str]:
     return [p for p in out.decode().split("\0") if p]
 
 
-def check_line(line: str) -> list[str]:
+def check_line(line: str, hashes: set[str] = BLOCKED_WORD_HASHES) -> list[str]:
     found = []
     words = WORD.findall(line)
     for i, w in enumerate(words):
-        if digest(w) in BLOCKED_WORD_HASHES:
+        if digest(w) in hashes:
             found.append(f"blocked word '{w}'")
-        if i + 1 < len(words) and digest(w + words[i + 1]) in BLOCKED_WORD_HASHES:
+        if i + 1 < len(words) and digest(w + words[i + 1]) in hashes:
             found.append(f"blocked word '{w}{words[i + 1]}'")
     for pattern, label in BLOCKED_PATTERNS:
         if pattern.search(line):
@@ -94,21 +148,166 @@ def check_line(line: str) -> list[str]:
     return found
 
 
+def uncommented(line: str) -> str:
+    """`line` up to its first `//` outside a string literal."""
+    out, in_string, escaped = [], False, False
+    for c in line:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif c == "\\":
+                escaped = True
+            elif c == '"':
+                in_string = False
+        elif c == '"':
+            in_string = True
+        elif c == "/" and out and out[-1] == "/":
+            out.pop()
+            break
+        out.append(c)
+    return "".join(out)
+
+
 def check_source(path: str, text: str) -> list[tuple[int, str]]:
     found = []
     for folder, pattern, allowed, message in SOURCE_RULES:
-        if not path.startswith(folder) or not path.endswith(".swift") or path in allowed:
+        if not path.startswith(folder) or not path.endswith(".swift"):
+            continue
+        mine = [text for file, text, _ in allowed if path.startswith(file)]
+        if None in mine:
             continue
         for n, line in enumerate(text.splitlines(), 1):
-            if not line.lstrip().startswith("//") and pattern.search(line):
+            code = uncommented(line)
+            for allowed_text in mine:
+                code = code.replace(allowed_text, "")
+            if pattern.search(code):
                 found.append((n, message))
     return found
+
+
+# One line per pattern label that must be caught, and lines that must pass.
+# main() skips this file, so the samples may spell the paths out. A new
+# pattern needs a sample here: the self-test fails for a label without one.
+MUST_FAIL = [
+    ("Windows user path", r"C:\Users\someone\repo"),
+    ("Windows user path", "c:/Users/someone/repo"),
+    ("macOS user path", "open /Users/someone/repo"),
+    ("Linux home path", "cd /home/someone/repo"),
+    ("home-relative path", "~/Documents/notes"),
+    ("home-relative path", r"~\AppData\Local"),
+    ("home-variable path", "$USERPROFILE/Documents/x"),
+    ("home-variable path", "${HOME}/projects/x"),
+    ("home-variable path", '"$HOME"/Documents/x'),
+    ("home-variable path", '$HOME/"Documents"/x'),
+    ("home-variable path", "${HOME:-/tmp}/projects"),
+    ("home-variable path", "$env:HOME/projects"),
+    ("home-variable path", r"${env:USERPROFILE}\Documents"),
+    ("home-variable path", r"%USERPROFILE%\AppData\Local"),
+    ("home-variable path", r"%USERPROFILE%\OneDrive\Documents"),
+    ("home-variable path", r"%HOMEDRIVE%%HOMEPATH%\Desktop"),
+    ("home-variable path", r"$env:USERPROFILE\Desktop"),
+    ("Supabase project URL", "https://abcdefghij0123456789.supabase.co"),
+    ("Supabase project ref", "--project-ref abcdefghij0123456789"),
+]
+# The word check, tested with a made-up word so no real one is spelled here.
+PROBE = "zzqprobe"
+PROBE_MUST_FAIL = ["zzqprobe", "ZZQPROBE", "ZzqProbe", "zzq_probe", "zzq-probe kit", "Zzq Probe"]
+PROBE_MUST_PASS = ["zzqprobes", "zzq", "probe zzq"]
+
+# Code lines each source rule must catch, keyed by a word of the rule's
+# message, and lines no rule may catch. The self-test fails for a rule
+# without a sample.
+DATA = "Packages/WSIEKit/Sources/WSIEData/X.swift"
+SOURCE_MUST_FAIL = [
+    ("system clock", DATA, "let t: Date = .now"),
+    ("system clock", DATA, "let t = Date()"),
+    ("system clock", DATA, "let t = Date() // stamped"),
+    ("runtime's rules", DATA, "entry TEXT NOT NULL COLLATE NOCASE UNIQUE"),
+    ("runtime's rules", DATA, "let a = name.lowercased() // \"quoted // text\" first"),
+    ("runtime's rules", DATA, "let id = UUID().uuidString.lowercased()"),
+] + [("runtime's rules", DATA, f"let x = y{call}z)") for call in TEXT_CALLS]
+SOURCE_MUST_PASS = [
+    (DATA, "let t = clock.now()"),
+    (DATA, "// Date() in a comment"),
+    (DATA, "let n = 1 // trimmingCharacters( in a comment"),
+    (DATA, "text.unicodeScalars.allSatisfy(UnicodeText.isWhiteSpace)"),
+    (DATA, "if value.unicodeScalars.contains(\"\\u{0}\") { throw E() }"),
+    ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()"),
+    ("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", "let t = Date()"),
+    ("Packages/WSIEKit/Sources/DishEngine/X.swift", "let t = Date()"),
+]
+# Calls the engine's list must keep; the WSIEData rule leans on them.
+TEXT_CALLS_KEPT = ["lowercased(", "uppercased(", "hasPrefix(", "hasSuffix(", "range(of:",
+                   "applyingTransform(", "localizedCompare", "trimmingCharacters(", "String(data:",
+                   "JSONDecoder", ".isWhitespace"]
+
+MUST_PASS = [
+    "Packages/WSIEKit/Sources/Users/File.swift",
+    "$HOME/.cache/tool",
+    "$HOME/Library/Developer/Xcode",
+    "$HOMEBREW_PREFIX/projects",
+    "$HOME_DIR/projects",
+    "https://example.supabase.co",
+    "$IOS_SUPABASE_URL/functions/v1/wsie_nearby",
+    "--project-ref \"$SUPABASE_PROJECT_REF\"",
+]
+
+
+def self_test() -> int:
+    faults = []
+    for label, line in MUST_FAIL:
+        if label not in check_line(line):
+            faults.append(f"not caught as {label}: {line}")
+    for line in MUST_PASS:
+        found = check_line(line)
+        if found:
+            faults.append(f"wrongly caught {found}: {line}")
+    labels = [label for _, label in BLOCKED_PATTERNS]
+    sampled = {label for label, _ in MUST_FAIL}
+    for label in labels:
+        if labels.count(label) > 1:
+            faults.append(f"label '{label}' names more than one pattern")
+        if label not in sampled:
+            faults.append(f"pattern '{label}' has no MUST_FAIL sample")
+    probe = {digest(PROBE)}
+    for line in PROBE_MUST_FAIL:
+        if not check_line(line, probe):
+            faults.append(f"word check missed the probe word in: {line}")
+    for line in PROBE_MUST_PASS:
+        if check_line(line, probe):
+            faults.append(f"word check wrongly caught: {line}")
+    for call in TEXT_CALLS_KEPT:
+        if call not in TEXT_CALLS:
+            faults.append(f"{ENGINE_BANNED_TEXT_CALLS} no longer bans {call}")
+    for folder, _, allowed, message in SOURCE_RULES:
+        for file, _, why in allowed:
+            if not file.startswith(folder) or not why.strip():
+                faults.append(f"source rule '{message}': allowed entry {file} needs a reason and its folder")
+    caught = set()
+    for word, path, line in SOURCE_MUST_FAIL:
+        found = [m for _, m in check_source(path, line) if word in m]
+        if not found:
+            faults.append(f"source rule '{word}' missed: {line}")
+        caught.update(found)
+    for _, _, _, message in SOURCE_RULES:
+        if message not in caught:
+            faults.append(f"source rule '{message}' has no SOURCE_MUST_FAIL sample")
+    for path, line in SOURCE_MUST_PASS:
+        found = check_source(path, line)
+        if found:
+            faults.append(f"source rule wrongly caught {found}: {path}: {line}")
+    for fault in faults:
+        print(f"::error::{fault}")
+    print("Hygiene self-test " + ("FAILED." if faults else "passed."))
+    return 1 if faults else 0
 
 
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--hash":
         print(digest(sys.argv[2]))
         return 0
+    if sys.argv[1:] == ["--self-test"]:
+        return self_test()
 
     problems = 0
     source_problems = 0

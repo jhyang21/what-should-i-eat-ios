@@ -17,9 +17,13 @@ public struct DataStore: Sendable {
 
     /// `config` must be the `EngineConfig` the app gives the engine: the
     /// event log keeps what the engine reads (`historyMax`, `historyDays`)
-    /// and drops zero-signal kinds first (`signals`).
+    /// and drops zero-signal kinds first (`signals`). Throws
+    /// `EngineConfigError` for a config the engine refuses
+    /// (`EngineConfig.validate`), so the store never keeps a log by numbers
+    /// no engine runs on.
     public init(database: AppDatabase, clock: WallClock = .system, config: EngineConfig = .default,
-                makeInstallId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }) {
+                makeInstallId: @escaping @Sendable () -> String = Columns.newUid) throws {
+        try config.validate()
         self.database = database
         self.clock = clock
         let events = TasteEventRepository(database: database, clock: clock, retention: EventRetention(config: config))
@@ -39,7 +43,7 @@ public struct DataStore: Sendable {
     /// An empty store in memory, for tests and UI fixtures.
     public static func inMemory(
         clock: WallClock, config: EngineConfig = .default,
-        makeInstallId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }
+        makeInstallId: @escaping @Sendable () -> String = Columns.newUid
     ) throws -> DataStore {
         try DataStore(database: AppDatabase.inMemory(), clock: clock, config: config, makeInstallId: makeInstallId)
     }
@@ -88,7 +92,7 @@ public struct DataStore: Sendable {
             }
             try db.execute(
                 sql: """
-                    UPDATE settings SET install_id = NULL, adaptable_opt_in = 0, previous_opener = NULL,
+                    UPDATE settings SET install_id = NULL, previous_opener = NULL,
                       taste_reset_seq = NULL, activity_days = ''
                     WHERE id = 1
                     """)

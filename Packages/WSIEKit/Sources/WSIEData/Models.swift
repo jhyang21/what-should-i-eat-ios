@@ -51,7 +51,7 @@ public struct PlaceRef: Sendable, Hashable, Codable {
     /// Throws `Invalid` when either part is blank, so a half place never
     /// reaches the store or a lookup. JSON decoding runs the same check.
     public init(source: PlaceSource, id: String) throws {
-        guard !Self.isBlank(source.rawValue), !Self.isBlank(id) else {
+        guard !TextShape.isBlank(source.rawValue), !TextShape.isBlank(id) else {
             throw Invalid(source: source.rawValue, id: id)
         }
         self.source = source
@@ -66,10 +66,6 @@ public struct PlaceRef: Sendable, Hashable, Codable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         try self.init(source: container.decode(PlaceSource.self, forKey: .source),
                       id: container.decode(String.self, forKey: .id))
-    }
-
-    private static func isBlank(_ text: String) -> Bool {
-        text.allSatisfy(\.isWhitespace)
     }
 }
 

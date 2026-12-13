@@ -12,15 +12,17 @@ public enum JSONValue: Sendable, Hashable {
     case array([JSONValue])
     case object([(String, JSONValue)])
 
+    /// Strings and keys compare scalar by scalar, never by canonical
+    /// equivalence (`ScalarText`).
     public static func == (a: JSONValue, b: JSONValue) -> Bool {
         switch (a, b) {
         case (.null, .null): return true
         case let (.bool(x), .bool(y)): return x == y
         case let (.number(x), .number(y)): return x == y
-        case let (.string(x), .string(y)): return x == y
+        case let (.string(x), .string(y)): return x.unicodeScalars.elementsEqual(y.unicodeScalars)
         case let (.array(x), .array(y)): return x == y
         case let (.object(x), .object(y)):
-            return x.count == y.count && zip(x, y).allSatisfy { $0.0 == $1.0 && $0.1 == $1.1 }
+            return x.count == y.count && zip(x, y).allSatisfy { $0.0.unicodeScalars.elementsEqual($1.0.unicodeScalars) && $0.1 == $1.1 }
         default: return false
         }
     }
@@ -30,10 +32,10 @@ public enum JSONValue: Sendable, Hashable {
         case .null: h.combine(0)
         case let .bool(x): h.combine(x)
         case let .number(x): h.combine(x)
-        case let .string(x): h.combine(x)
+        case let .string(x): h.combine(ScalarText(x))
         case let .array(x): h.combine(x)
         case let .object(x):
-            for (k, v) in x { h.combine(k); h.combine(v) }
+            for (k, v) in x { h.combine(ScalarText(k)); h.combine(v) }
         }
     }
 
@@ -41,7 +43,7 @@ public enum JSONValue: Sendable, Hashable {
 
     public subscript(key: String) -> JSONValue? {
         if case let .object(pairs) = self {
-            return pairs.first(where: { $0.0 == key })?.1
+            return pairs.first(where: { $0.0.unicodeScalars.elementsEqual(key.unicodeScalars) })?.1
         }
         return nil
     }
@@ -143,7 +145,7 @@ public enum JSONValue: Sendable, Hashable {
                     guard i < bytes.count, bytes[i] == UInt8(ascii: ":") else { throw fail("expected ':'") }
                     i += 1
                     let v = try value(depth: depth + 1)
-                    if pairs.contains(where: { $0.0 == k }) { throw fail("duplicate key \"\(k)\"") }
+                    if pairs.contains(where: { $0.0.unicodeScalars.elementsEqual(k.unicodeScalars) }) { throw fail("duplicate key \"\(k)\"") }
                     pairs.append((k, v))
                     skipSpace()
                     guard i < bytes.count else { throw fail("unexpected end") }
@@ -263,8 +265,48 @@ public enum JSONValue: Sendable, Hashable {
                     throw fail("bad escape")
                 }
             }
-            guard let s = String(bytes: out, encoding: .utf8) else { throw fail("invalid UTF-8") }
+            // Not String(bytes:encoding:): Foundation drops a leading U+FEFF
+            // there. A round trip finds bytes that are not UTF-8.
+            let s = String(decoding: out, as: UTF8.self)
+            guard s.utf8.elementsEqual(out) else { throw fail("invalid UTF-8") }
             return s
+        }
+    }
+
+    // MARK: Plain values
+
+    /// The value as plain Swift values: `[String: Any]`, `[Any]`, `String`,
+    /// `Bool`, `Int` (a number with no point or exponent), `Double` or
+    /// `NSNull`. Every string keeps its scalars as written, which
+    /// `JSONSerialization` does not promise (it can drop a string's leading
+    /// U+FEFF), so test tables that hold exact text read through this.
+    package var plain: Any {
+        switch self {
+        case .null: return NSNull()
+        case let .bool(b): return b
+        case let .number(raw): return int ?? Double(raw)!
+        case let .string(s): return s
+        case let .array(a): return a.map(\.plain)
+        case let .object(pairs):
+            var o: [String: Any] = [:]
+            for (k, v) in pairs { o[k] = v.plain }
+            return o
+        }
+    }
+
+    /// The reverse of `plain`, object keys sorted. Throws on any other type.
+    package init(plain x: Any) throws {
+        switch x {
+        case is NSNull: self = .null
+        case let b as Bool where type(of: x) == Bool.self: self = .bool(b)
+        case let i as Int where type(of: x) == Int.self: self = .number(String(i))
+        case let d as Double where type(of: x) == Double.self && d.isFinite: self = .number("\(d)")
+        case let s as String: self = .string(s)
+        case let a as [Any]: self = try .array(a.map { try JSONValue(plain: $0) })
+        case let o as [String: Any]:
+            self = try .object(o.keys.sorted().map { ($0, try JSONValue(plain: o[$0]!)) })
+        default:
+            throw ParseError(offset: 0, reason: "no JSON form for a \(type(of: x))")
         }
     }
 

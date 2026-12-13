@@ -1,0 +1,164 @@
+{
+ "run": "p1",
+ "batch": "batch-11",
+ "dishes": [
+  {
+   "id": "dan-bing",
+   "name": "Dan bing (egg crepe)",
+   "aliases": [
+    "egg crepe",
+    "taiwanese egg pancake"
+   ],
+   "cuisines": [
+    "Taiwanese"
+   ],
+   "description": "Thin wheat crepe cooked with egg and scallion, rolled with soy glaze"
+  },
+  {
+   "id": "dan-dan-noodles",
+   "name": "Dan dan noodles",
+   "aliases": [
+    "dandan noodles",
+    "dan dan mian"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Wheat noodles with spicy pork, sesame sauce and chili oil"
+  },
+  {
+   "id": "deviled-eggs",
+   "name": "Deviled eggs",
+   "aliases": [
+    "stuffed eggs"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Halved hard-boiled eggs filled with a creamy yolk and mustard mix"
+  },
+  {
+   "id": "dolmades",
+   "name": "Dolmades (stuffed grape leaves)",
+   "aliases": [
+    "dolmas",
+    "dolmathes",
+    "stuffed grape leaves"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Grape leaves rolled around lemony herbed rice"
+  },
+  {
+   "id": "doro-wat",
+   "name": "Doro wat",
+   "aliases": [
+    "Doro wot",
+    "Doro wet"
+   ],
+   "cuisines": [
+    "Ethiopian"
+   ],
+   "description": "Chicken and boiled egg in a spicy berbere stew, served on injera"
+  },
+  {
+   "id": "doubles",
+   "name": "Doubles",
+   "aliases": [
+    "trini doubles",
+    "bara and channa"
+   ],
+   "cuisines": [
+    "Caribbean"
+   ],
+   "description": "Two soft fried flatbreads holding curried chickpeas, tamarind and pepper sauce"
+  },
+  {
+   "id": "drunken-noodles",
+   "name": "Drunken noodles (pad kee mao)",
+   "aliases": [
+    "pad kee mao",
+    "pad kii mao",
+    "spicy basil noodles"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Wide rice noodles tossed with chicken, holy basil, peppers and fresh chili"
+  },
+  {
+   "id": "edamame",
+   "name": "Edamame",
+   "aliases": [
+    "steamed edamame",
+    "salted soybeans"
+   ],
+   "cuisines": [
+    "Japanese"
+   ],
+   "description": "Steamed young soybeans in the pod, tossed with sea salt"
+  },
+  {
+   "id": "egg-rolls",
+   "name": "Egg rolls",
+   "aliases": [
+    "pork egg rolls"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Crisp fried wrapper filled with pork and cabbage"
+  },
+  {
+   "id": "egg-tarts",
+   "name": "Egg tarts",
+   "aliases": [
+    "dan tat",
+    "hong kong egg tarts",
+    "chinese egg custard tarts"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Flaky pastry shell with a smooth baked egg custard"
+  },
+  {
+   "id": "eggplant-parmesan",
+   "name": "Eggplant parmesan",
+   "aliases": [
+    "eggplant parm",
+    "melanzane alla parmigiana"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Breaded eggplant layered with marinara and melted cheese, served over spaghetti"
+  },
+  {
+   "id": "eggs-benedict",
+   "name": "Eggs Benedict",
+   "aliases": [
+    "eggs benny"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Poached eggs and ham on an English muffin under hollandaise"
+  }
+ ],
+ "inputs": {
+  "dan-bing": "42e6a21a704e60fbc3acee1fdd0f5422cbfe9e5191fecbcf1997ab5abbe39d8d",
+  "dan-dan-noodles": "f28ba1d20f684fa8e7f07ae9905d7e6373896be9b0f37b426eca52dddf228472",
+  "deviled-eggs": "7253cefe6a8b34172ebbf92437c034e1df8eb30c74edad775b846b054224d2fb",
+  "dolmades": "b4ee614063c4ac25ab6a4c5df67fb43fc68d3ce27b4e8ec1bd31db93d7d527c9",
+  "doro-wat": "2bc96f9af80239ca7414378e6de8f2de54f409fc703256ccc42034e8f2931f84",
+  "doubles": "d1dfaa62899826e7246234aece6cef94b9970edeea9f548704776e69f1fb8dc1",
+  "drunken-noodles": "49a5645d23aa2d7582d9364363d28aafffe1572bc98b5baf833ed0e555a8cf2e",
+  "edamame": "7d73e7e16f914dbed67f033bc9af65f2551e5caca8a07ed6102f45360eb6b72f",
+  "egg-rolls": "765ffaa339538f8e0ebe229fad59a12a5800f99e594ca8184fea0d6498f7f3b9",
+  "egg-tarts": "d43d1e6ae7eaca36c40bd168e675c97df07198eccd4d18f4f571549dd8ca2432",
+  "eggplant-parmesan": "b45d47aede9a705323660db1c35ed64b98715af608e12b378a7a963ad60d0107",
+  "eggs-benedict": "706a1cdfc367b8790b1d36d099251d6c7bc390f8cf06a2135093a63e3f3fb60f"
+ }
+}

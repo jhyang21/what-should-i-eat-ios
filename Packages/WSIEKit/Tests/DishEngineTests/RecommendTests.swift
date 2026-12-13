@@ -14,7 +14,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
     for p in presets where rng.nextDouble() < 0.12 { chosen.append(p) }
     let customs = ["coriander", "peanut allergy", "mushroom", "no pork", "kosher", ""]
     let custom = rng.nextDouble() < 0.3 ? [customs[rng.nextInt(below: customs.count)]] : []
-    return RestrictionSettings(presets: chosen, custom: custom, adaptableOptIn: rng.nextDouble() < 0.5)
+    return RestrictionSettings(presets: chosen, custom: custom)
 }
 
 @Suite struct RecommendTests {
@@ -29,7 +29,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
             let r = randomRestrictions(&rng, presets: presets)
             let ctx = context(hour: Int(seed % 24), day: 6 + Int(seed % 7), seed: seed, restrictions: r)
             let (s, _) = run(engine, ctx, pick: randomPick(seed))
-            let filter = HardFilter(r, core: idx, customDisclosure: idx.config.customDisclosure)
+            let filter = HardFilter(r, core: idx)
             switch s.nextStep {
             case .ask: Issue.record("still asking")
             case .noDishes: #expect(idx.dishes.indices.allSatisfy { !filter.allows($0, idx) })
@@ -71,16 +71,19 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
         let byId = Dictionary(uniqueKeysWithValues: idx.vocabulary.restrictions.map { ($0.id, $0) })
         #expect(rec.disclosures.first == byId["vegetarian"]!.disclosure)
         #expect(rec.disclosures.contains(byId["halal"]!.disclosure))
-        #expect(rec.disclosures.contains(idx.config.customDisclosure))
+        #expect(rec.disclosures.contains(idx.vocabulary.customDisclosure))
         #expect(Set(rec.disclosures).count == rec.disclosures.count)
-        #expect(rec.notices.last == "We can't check 'dragonfruit'. Confirm with the restaurant.")
+        // The miss notice holds for every pick, last.
+        for p in [rec.primary] + rec.alternatives {
+            #expect(p.notices.last == "We can't check 'dragonfruit'. Confirm with the restaurant.")
+        }
         if let q = byId["halal"]!.searchQualifier {
             #expect(rec.primary.search.term.hasSuffix(q))
             #expect(rec.primary.search.fallback.hasSuffix(q))
         }
         // No restriction, no disclosure.
         let plain = recommendation(run(engine, context(), pick: randomPick(2)).0)!
-        #expect(plain.disclosures.isEmpty && plain.notices.isEmpty)
+        #expect(plain.disclosures.isEmpty && plain.primary.notices.isEmpty)
     }
 
     @Test func rennetNoticeFollowsThePrimary() {
@@ -95,8 +98,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
         s.advance(base)
         guard case let .recommend(rec) = s.step else { Issue.record("no recommendation"); return }
         #expect(rec.primary.dish.id == idx.dishes[i].id)
-        #expect(rec.notices == base.filter.notices(i, idx))
-        #expect(rec.primary.notices == rec.notices)
+        #expect(rec.primary.notices == base.filter.notices(i, idx))
     }
 
     @Test func reasonsCiteStrongAnswersAndUseTemplates() {
@@ -137,7 +139,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
     }
 
     @Test func contrastNamesTheLargestGapAndCuisine() {
-        let d = Fixture.dish("pho-bo")
+        let d = Fixture.dish("pho-bo-house")
         let light = d.with(id: "pho-light", cuisines: ["korean"], attr: attrs(d, rich: 0))
         let heavy = d.with(id: "pho-heavy", attr: attrs(d, rich: 4))
         let i2 = toyIndex([light, heavy])
@@ -156,7 +158,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
             // Recent meals in two cuisines: neither may be the wildcard.
             let history = [
                 HistoryEvent(dishId: "pad-thai", type: .confirmedEaten, timestamp: now.addingTimeInterval(-5 * 86_400)),
-                HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: now.addingTimeInterval(-9 * 86_400)),
+                HistoryEvent(dishId: "pho-bo-house", type: .accepted, timestamp: now.addingTimeInterval(-9 * 86_400)),
             ]
             let (s, _) = run(engine, context(seed: seed, history: history), pick: randomPick(seed))
             guard let rec = recommendation(s) else { continue }

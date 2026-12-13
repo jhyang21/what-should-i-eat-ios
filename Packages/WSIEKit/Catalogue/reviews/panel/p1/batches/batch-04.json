@@ -1,0 +1,163 @@
+{
+ "run": "p1",
+ "batch": "batch-04",
+ "dishes": [
+  {
+   "id": "boba-milk-tea",
+   "name": "Boba milk tea",
+   "aliases": [
+    "bubble tea",
+    "pearl milk tea",
+    "tapioca milk tea"
+   ],
+   "cuisines": [
+    "Taiwanese"
+   ],
+   "description": "Iced black tea with milk and chewy tapioca pearls in brown sugar syrup"
+  },
+  {
+   "id": "boiled-peanuts",
+   "name": "Boiled peanuts",
+   "aliases": [
+    "Cajun boiled peanuts",
+    "southern boiled peanuts"
+   ],
+   "cuisines": [
+    "Southern & BBQ"
+   ],
+   "description": "Raw peanuts boiled in brine until soft and salty"
+  },
+  {
+   "id": "boudin",
+   "name": "Boudin",
+   "aliases": [
+    "boudin sausage",
+    "boudin links"
+   ],
+   "cuisines": [
+    "Cajun & Creole"
+   ],
+   "description": "Pork and rice sausage seasoned with onion, peppers and Cajun spice"
+  },
+  {
+   "id": "brazilian-lemonade",
+   "name": "Brazilian lemonade",
+   "aliases": [
+    "Limonada suíça"
+   ],
+   "cuisines": [
+    "Brazilian"
+   ],
+   "description": "Limes blended with sugar and sweetened condensed milk, served iced"
+  },
+  {
+   "id": "breakfast-burrito",
+   "name": "Breakfast burrito",
+   "aliases": [
+    "bacon breakfast burrito"
+   ],
+   "cuisines": [
+    "American",
+    "Mexican"
+   ],
+   "description": "Eggs, bacon, potato and cheese rolled in a flour tortilla"
+  },
+  {
+   "id": "brigadeiros",
+   "name": "Brigadeiros",
+   "aliases": [
+    "Brigadeiro"
+   ],
+   "cuisines": [
+    "Brazilian"
+   ],
+   "description": "Fudgy chocolate truffles of condensed milk, rolled in sprinkles"
+  },
+  {
+   "id": "bruschetta",
+   "name": "Bruschetta",
+   "aliases": [
+    "tomato bruschetta"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Grilled bread topped with chopped tomato, garlic, basil and olive oil"
+  },
+  {
+   "id": "budae-jjigae",
+   "name": "Budae jjigae (army stew)",
+   "aliases": [
+    "army stew",
+    "korean army base stew"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Shared hot pot of Spam, sausage, kimchi, noodles and cheese in spicy broth"
+  },
+  {
+   "id": "buddhas-delight",
+   "name": "Buddha's delight",
+   "aliases": [
+    "buddha delight",
+    "lo han jai",
+    "buddhas delight tofu"
+   ],
+   "cuisines": [
+    "Chinese"
+   ],
+   "description": "Tofu, mushrooms and mixed vegetables in a light brown sauce"
+  },
+  {
+   "id": "buffalo-wings",
+   "name": "Buffalo wings",
+   "aliases": [
+    "hot wings",
+    "chicken wings"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Fried chicken wings tossed in hot sauce with celery and dip"
+  },
+  {
+   "id": "bulgogi",
+   "name": "Bulgogi",
+   "aliases": [
+    "beef bulgogi",
+    "korean marinated beef"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Thin sliced beef in a sweet soy-sesame marinade, griddled with onion"
+  },
+  {
+   "id": "bun-bo-hue",
+   "name": "Bun bo Hue",
+   "aliases": [
+    "spicy beef noodle soup",
+    "Hue-style noodle soup"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Thick noodles, beef and pork in a spicy lemongrass shrimp-paste broth"
+  }
+ ],
+ "inputs": {
+  "boba-milk-tea": "766c997b285992ead6dc5f1a254e7994ec965c91d4ca7c66d61826698b0fba0e",
+  "boiled-peanuts": "e34469bb59380e278250ce178fab21329faecd1c93787d6396738c1e6e108d62",
+  "boudin": "bb7c5000442eaa1033a1dd87e176048b1e616ffb6d86a1ae42bdf0c69832cccc",
+  "brazilian-lemonade": "b2d81fc5eb5a5edf1c03829f9c5638bcd4e4befc5500546c730dada0ea5bff8f",
+  "breakfast-burrito": "c6ed1bc3269c820acb1e627ae000c942f818624cb0dc220c79841e43f3f74f43",
+  "brigadeiros": "41379c26adf17c7ad894b1c844e6b2fcdbdd4fc337da8371c4a610a8c75c8dc9",
+  "bruschetta": "54f7f1b095b7d45d6898cabbcd7b84e2babd5cde7243d0026d24418a42d5bd2d",
+  "budae-jjigae": "3fbe2da23bfe3dfb1347353352575a3baab1865eecf705600a289828a000d49f",
+  "buddhas-delight": "27924931e2795c7346e916b73870e742c6d534a35899f78731dd3cadbbb34579",
+  "buffalo-wings": "ac120e508a956e855e5220dbe09bc414e3f5a72173c1600ea2afeed76bc6857d",
+  "bulgogi": "1de4717f81f22b2d9282371de9b239dbdd78f3c5238dd652147d6cef2edc10c9",
+  "bun-bo-hue": "dee179c8716f67073445b258124916942283766becaa23b2e6fd9b38ce00d84d"
+ }
+}

@@ -95,6 +95,13 @@ enum Planner {
         return (rows, ent)
     }
 
+    /// In the greedy cuisine pick, an option replaces the best so far only
+    /// when its gain is higher by more than this many bits, so rounding in
+    /// the EIG sum never reorders options of equal gain: the first in pool
+    /// order keeps a tie. Spec section 3, constants table; changed only if
+    /// EIG is computed another way.
+    static let cuisineTieBits = 1e-12
+
     /// Greedy choice of up to `cuisineGroups` options with the highest
     /// information gain, each with posterior mass ≥ `cuisineMinMass`, plus
     /// the constant option. Nil when fewer than two groups qualify.
@@ -121,7 +128,7 @@ enum Planner {
                 let set = (chosen + [o]).sorted() + constant
                 let (rows, ent) = subsetLikelihood(q, options: set, core: core)
                 let g = eig(sigPost, likelihood: rows, answerEntropy: ent)
-                if pick == nil || g > pick!.eig + 1e-12 { pick = (o, g) }
+                if pick == nil || g > pick!.eig + Self.cuisineTieBits { pick = (o, g) }
             }
             guard let p = pick else { break }
             chosen.append(p.o)
@@ -157,6 +164,9 @@ enum Planner {
             guard var plan = q.question.dynamicOptions ? dynamicPlan(q, post, core: core) : staticPlan(q, post) else {
                 continue
             }
+            // A question whose answers cannot move the posterior wastes the
+            // diner's time (spec section 3, "Next question").
+            guard plan.eig > c.minQuestionGain else { continue }
             if first && q.id == previousOpener {
                 plan = QuestionPlan(question: plan.question, options: plan.options, likelihood: plan.likelihood,
                                     eig: plan.eig, score: plan.score * c.openerRepeatFactor)

@@ -77,14 +77,15 @@ extension CatalogueIndex {
     }
 
     /// Learning features of a dish: cuisines, format, proteins and a
-    /// low/mid/high bucket per attribute.
-    static func featureKeys(_ d: Dish, attributes: [AttributeInfo]) -> [String] {
+    /// low/mid/high bucket per attribute. Lint requires every attribute; an
+    /// unlinted dish missing one counts at the attribute's minimum.
+    static func featureKeys(_ d: Dish, attributes: [AttributeInfo], bucketWidth w: Int) -> [String] {
         var keys = d.cuisines.map { "cuisine:" + $0 }
         keys.append("format:" + d.format)
         keys += d.proteins.map { "protein:" + $0 }
         for a in attributes {
             let v = d.attr[a.id] ?? a.min
-            let bucket = v <= a.min + 1 ? "low" : (v >= a.max - 1 ? "high" : "mid")
+            let bucket = v <= a.min + w ? "low" : (v >= a.max - w ? "high" : "mid")
             keys.append("attr:\(a.id):\(bucket)")
         }
         return keys

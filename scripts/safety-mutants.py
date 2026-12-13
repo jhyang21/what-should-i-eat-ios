@@ -1,0 +1,280 @@
+"""Fault injection for the restriction path.
+
+Applies each one-line fault in Packages/WSIEKit/safety-mutants.json on its
+own, runs `swift test` (less the suites the file skips), records which
+tests failed, and restores the file. The gate: every mutant is caught by a
+named failing test, with no crash. A crash is not a catch: it ends the run,
+so it hides which check, if any, would have seen the fault. A mutant that
+does not compile is a broken mutant, not a catch.
+
+    python -I scripts/safety-mutants.py [--only ID ...] [--touching PATH ...] [--out results.json]
+
+--touching keeps the mutants whose file is one of PATH or lies under a PATH
+folder (with or without a trailing slash); paths may start at the repo or at
+Packages/WSIEKit. --only or --touching with no value is an error, not a full
+run (an empty `git diff` must not start a two-hour run); the full set is the
+form with no flags. While working,
+run the mutants on the files you changed:
+
+    python -I scripts/safety-mutants.py --touching $(git diff --name-only main)
+
+and the full set once before the pull request.
+
+Run it from any folder. It edits files in place and restores them; do not
+edit, stage or commit the package while it runs. While a mutant is applied
+the file Packages/WSIEKit/.safety-mutant.lock (gitignored) holds its id and
+the file's original text. A killed run (TerminateProcess on Windows runs no
+cleanup) leaves the lock behind; the next run refuses to start until
+
+    python -I scripts/safety-mutants.py --restore
+
+writes the original back. The lock is written whole (a temporary file,
+then a rename); if it still cannot be read, --restore says how to check the
+tree and delete it by hand. CI fails on a committed mutant: the catalogue
+job's test_safety_mutants.py checks every find text in the tree
+(test_shipped_mutants_are_not_stale).
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PKG = os.path.join(ROOT, "Packages", "WSIEKit")
+FAILED_TEST = re.compile(r"[×✘] Test (\S+?)\(.*?\) (?:recorded an issue|failed)")
+# A crash ends the test process before it names a failing test.
+# "Fatal error" is the Swift trap message; a stack trace ends in
+# RtlUserThreadStart on Windows and in "Crash" or "Signal" lines elsewhere.
+CRASH = re.compile(r"(Fatal error: [^\r\n]*|RtlUserThreadStart|Received signal \d+|signal code \d+)")
+
+
+def test_command(skips):
+    if os.name == "nt":
+        cmd = ["cmd", "/c", os.path.join(ROOT, "scripts", "swiftw.cmd"), "test"]
+    else:
+        cmd = ["swift", "test"]
+    for s in skips:
+        cmd += ["--skip", s]
+    return cmd
+
+
+def run_tests(skips):
+    p = subprocess.run(test_command(skips), cwd=PKG, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    out = p.stdout + p.stderr
+    failed = sorted(set(FAILED_TEST.findall(out)))
+    compiled = "Build complete!" in out
+    crash = sorted(set(CRASH.findall(out)))
+    return p.returncode, failed, crash, compiled, out
+
+
+PKG_DIR = "Packages/WSIEKit"
+LOCK = os.path.join(PKG, ".safety-mutant.lock")
+
+
+def write_lock(lock, m, original):
+    """Records the applied mutant and its file's original text. The lock is
+    written to a temporary file and then renamed, so a run killed while
+    writing it leaves no lock or a whole one, never a torn one."""
+    tmp = lock + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
+        json.dump({"id": m["id"], "file": m["file"], "original": original}, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, lock)
+
+
+class LockError(Exception):
+    pass
+
+
+def restore(lock, pkg):
+    """Writes back the file a killed run left mutated and removes the lock;
+    returns the mutant id, or None when there is no lock. A lock it cannot
+    read raises LockError with what to do."""
+    if not os.path.exists(lock):
+        return None
+    try:
+        with open(lock, encoding="utf-8", newline="") as f:
+            held = json.load(f)
+        path, original, mid = held["file"], held["original"], held["id"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise LockError(
+            f"{lock} cannot be read ({e}). A run writes the lock whole before it applies the mutant, so this lock "
+            f"did not come from a finished write: check that `git diff -- {PKG_DIR}` shows no mutant (restore any "
+            f"mutated file with `git checkout -- <file>`), then delete the lock by hand.") from e
+    with open(os.path.join(pkg, path), "w", encoding="utf-8", newline="") as f:
+        f.write(original)
+    os.remove(lock)
+    return mid
+
+
+def package_path(path):
+    """`path` relative to Packages/WSIEKit, with forward slashes and no
+    trailing slash; "" for the package folder itself."""
+    p = path.replace("\\", "/").rstrip("/")
+    while p.startswith("./"):
+        p = p[2:]
+    if p in (".", PKG_DIR):
+        return ""
+    return p[len(PKG_DIR) + 1:] if p.startswith(PKG_DIR + "/") else p
+
+
+def check_spec(spec):
+    """The spec's own rules; a list of problems, empty when it is sound."""
+    problems = []
+    ids = [m["id"] for m in spec["mutants"]]
+    if len(ids) != len(set(ids)):
+        problems.append("duplicate mutant ids")
+    # Only a test that states a spec rule may catch a mutant; each skip
+    # says why it fails that test.
+    unexplained = [s for s in spec["skip"] + spec["skipForData"] if not spec.get("skipReasons", {}).get(s)]
+    if unexplained:
+        problems.append(f"skips without a reason in skipReasons: {unexplained}")
+    # A fault no test can see on today's code and data is listed with the
+    # reason, never left in the run to fail the gate or dropped silently.
+    for k, why in spec.get("equivalent", {}).items():
+        if not why:
+            problems.append(f"equivalent {k} has no reason")
+        if k in ids:
+            problems.append(f"{k} is both a mutant and equivalent")
+    return problems
+
+
+def located(text, m):
+    """`m`'s find and replace in the line endings of `text`."""
+    find, replace = m["find"], m["replace"]
+    if "\r\n" in text:
+        find, replace = find.replace("\n", "\r\n"), replace.replace("\n", "\r\n")
+    return find, replace
+
+
+def stale(spec, read):
+    """Mutants whose find text is not in its file exactly once.
+
+    Checked for every mutant before the baseline, so a stale mutant stops
+    the run at once instead of reading as missed or caught. `read(file)`
+    gives a file's text."""
+    problems = []
+    for m in spec["mutants"]:
+        text = read(m["file"])
+        find, replace = located(text, m)
+        n = text.count(find)
+        if n == 1:
+            continue
+        if n == 0 and replace in text:
+            problems.append(f"{m['id']} is still applied in {m['file']}; restore the file first")
+        else:
+            problems.append(f"{m['id']}: find occurs {n} times in {m['file']}")
+    return problems
+
+
+def select(spec, only=None, touching=None):
+    """The mutants to run: by id (`only`), by file (`touching`), or all when
+    both are None. A flag given with no values is an error, so an empty
+    `git diff` never turns into a full run."""
+    for flag, values in (("--only", only), ("--touching", touching)):
+        if values is not None and not values:
+            raise ValueError(f"{flag} needs at least one value; run with no flags for the full set")
+    ids = {m["id"] for m in spec["mutants"]}
+    unknown = [i for i in only or [] if i not in ids]
+    if unknown:
+        raise ValueError(f"unknown mutant ids: {unknown}")
+    paths = [package_path(p) for p in touching or []]
+
+    def touched(f):
+        return any(p == "" or f == p or f.startswith(p + "/") for p in paths)
+    return [m for m in spec["mutants"]
+            if (only is None or m["id"] in only) and (touching is None or touched(m["file"]))]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="*")
+    ap.add_argument("--touching", nargs="*")
+    ap.add_argument("--out")
+    ap.add_argument("--restore", action="store_true")
+    args = ap.parse_args()
+    if args.restore:
+        try:
+            held = restore(LOCK, PKG)
+        except LockError as e:
+            sys.exit(str(e))
+        print(f"restored {held}" if held else "no mutant is applied")
+        return
+    if os.path.exists(LOCK):
+        sys.exit(f"{LOCK} exists: a killed run left a mutant applied; run with --restore first")
+    spec = json.load(open(os.path.join(PKG, "safety-mutants.json"), encoding="utf-8"))
+    problems = check_spec(spec)
+    if problems:
+        sys.exit("; ".join(problems))
+    try:
+        mutants = select(spec, args.only, args.touching)
+    except ValueError as e:
+        sys.exit(str(e))
+    if not mutants:
+        print("no mutant targets these files")
+        return
+
+    # A killed run can leave a fault in place, and an edit can leave a
+    # mutant's find text behind; refuse to start on either.
+    def read(file):
+        with open(os.path.join(PKG, file), encoding="utf-8", newline="") as f:
+            return f.read()
+    problems = stale(spec, read)
+    if problems:
+        sys.exit("stale mutants:\n  " + "\n  ".join(problems))
+
+    code, failed, _, _, out = run_tests(spec["skip"])
+    if code != 0:
+        print(out[-4000:])
+        sys.exit(f"baseline fails ({failed}); fix the tests before injecting faults")
+    print(f"baseline passes; {len(mutants)} mutants")
+
+    results = []
+    for m in mutants:
+        path = os.path.join(PKG, m["file"])
+        with open(path, encoding="utf-8", newline="") as f:
+            original = f.read()
+        find, replace = located(original, m)
+        if original.count(find) != 1:  # a file changed during the run
+            sys.exit(f"{m['id']}: find text changed in {m['file']} during the run")
+        skips = spec["skip"] + (spec["skipForData"] if m["file"].startswith("Catalogue/") else [])
+        started = time.time()
+        write_lock(LOCK, m, original)
+        try:
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(original.replace(find, replace))
+            code, failed, crash, compiled, out = run_tests(skips)
+        finally:
+            restore(LOCK, PKG)
+        if not compiled:
+            result = "does not compile"
+        elif crash:
+            result = "crash"
+        elif code != 0 and failed:
+            result = "caught"
+        elif code != 0:
+            result = "test run failed without a named test"
+        else:
+            result = "MISSED"
+        entry = {"id": m["id"], "result": result, "failedTests": failed, "crash": crash,
+                 "seconds": round(time.time() - started)}
+        if result != "caught":
+            entry["outputTail"] = out[-3000:]
+        results.append(entry)
+        print(f"{m['id']}: {result} {failed or crash}", flush=True)
+
+    caught = sum(r["result"] == "caught" for r in results)
+    print(f"{caught}/{len(results)} caught")
+    if args.out:
+        json.dump(results, open(args.out, "w", encoding="utf-8"), indent=1)
+    sys.exit(0 if caught == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

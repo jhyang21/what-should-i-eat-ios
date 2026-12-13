@@ -1,18 +1,15 @@
-import Foundation
-
 /// Text folding and the name matcher (`Catalogue/README.md`, "The name
-/// matcher"). Pure string code apart from Foundation's NFKD mapping, which
-/// follows the Unicode tables on every platform.
+/// matcher"). Scalar code on the pinned tables of `UnicodeText`, so a name
+/// folds the same on every platform and matches `dish_check.py`'s `fold`.
 public enum TextMatch {
-    /// Lower-case, curly apostrophes made straight, accents removed.
+    /// Curly apostrophes made straight, NFKD, every scalar with a combining
+    /// class above 0 dropped, then lower case: Python's
+    /// `normalize("NFKD", x)`, `combining` and `str.lower`.
     public static func fold(_ s: String) -> String {
-        let straight = s.replacingOccurrences(of: "\u{2019}", with: "'").replacingOccurrences(of: "\u{2018}", with: "'")
-        let decomposed = straight.decomposedStringWithCompatibilityMapping
-        var out = String.UnicodeScalarView()
-        for u in decomposed.unicodeScalars where u.properties.canonicalCombiningClass == .notReordered {
-            out.append(u)
-        }
-        return String(out).lowercased()
+        let straight = s.unicodeScalars.map { $0 == "\u{2019}" || $0 == "\u{2018}" ? "'" : $0 }
+        return UnicodeText.text(UnicodeText.lowercase(UnicodeText.decompose(straight).filter {
+            UnicodeText.combiningClass($0) == 0
+        }))
     }
 
     /// `fold`, then every character other than a-z, 0-9 and the apostrophe
@@ -32,10 +29,6 @@ public enum TextMatch {
         return words.joined(separator: " ")
     }
 
-    /// Lower-case, fold accents, collapse spaces: the custom-entry form.
-    public static func normalizeEntry(_ s: String) -> String {
-        fold(s).split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
-    }
 
     @inline(__always)
     static func isWordByte(_ b: UInt8) -> Bool {
@@ -46,7 +39,7 @@ public enum TextMatch {
     /// apply to its last word.
     public static func forms(_ w: String) -> [String] {
         var f: Set<String> = [w, w + "s", w + "es", w + "ed", w + "d"]
-        if w.hasSuffix("y") {
+        if w.unicodeScalars.last == "y" {
             let stem = String(w.dropLast())
             f.insert(stem + "ies")
             f.insert(stem + "ied")

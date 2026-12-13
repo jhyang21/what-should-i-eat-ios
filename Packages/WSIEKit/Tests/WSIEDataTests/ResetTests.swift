@@ -9,7 +9,7 @@ struct ResetTests {
     /// A store with a row in every table.
     static func filledStore(ids: InstallIds = InstallIds()) throws -> DataStore {
         let store = try Fixture.store(ids: ids)
-        try store.restrictions.save(RestrictionSettings(presets: ["vegan"], custom: ["kiwi"], adaptableOptIn: true))
+        try store.restrictions.save(RestrictionSettings(presets: ["vegan"], custom: ["kiwi"]))
         try store.events.record(.rejected, dishId: "ramen", sessionId: "s1", mode: .guided)
         try store.savedMeals.save(dishId: "pho-bo", place: Fixture.yelpPlace, note: "good", sessionId: "s1",
                                   mode: .guided)
@@ -28,7 +28,7 @@ struct ResetTests {
         try store.resetTaste()
         #expect(try store.events.count() == 0)
         #expect(try store.restrictions.load() ==
-            RestrictionSettings(presets: ["vegan"], custom: ["kiwi"], adaptableOptIn: true))
+            RestrictionSettings(presets: ["vegan"], custom: ["kiwi"]))
         #expect(try store.savedMeals.all().count == 1)
         #expect(try store.history.all().count == 1)
         #expect(try store.settings.previousOpener() == "light-hearty")
@@ -159,7 +159,7 @@ struct EraseTests {
             if refuse.isOn { throw CheckpointRefused() }
             try AppDatabase.truncateLog(writer)
         })
-        let store = DataStore(database: database, clock: TestClock().wall)
+        let store = try DataStore(database: database, clock: TestClock().wall)
         let meal = try store.savedMeals.save(dishId: "pho-bo", note: marker, sessionId: nil, mode: .guided).meal
 
         refuse.isOn = true
@@ -183,7 +183,7 @@ struct EraseTests {
             if refuse.isOn { throw CheckpointRefused() }
             try AppDatabase.truncateLog(writer)
         })
-        let store = DataStore(database: first, clock: TestClock().wall)
+        let store = try DataStore(database: first, clock: TestClock().wall)
         let meal = try store.savedMeals.save(dishId: "pho-bo", note: marker, sessionId: nil, mode: .guided).meal
         refuse.isOn = true
         #expect(try store.savedMeals.remove(meal.id))

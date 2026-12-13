@@ -44,16 +44,17 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "tree_nut",
+    "peanut",
+    "sesame"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "soy_free",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -68,9 +69,11 @@
    "imageKey": "dish/croissant",
    "blurb": "Flaky, buttery layered pastry baked golden",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "adb31797318a9ad93cf296130f1f11febef7db75e36e842327ec40c71d6f7abf",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -117,15 +120,15 @@
    ],
    "mayContain": [],
    "crossContact": [
-    "tree_nut"
+    "sesame"
    ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "halal",
     "kosher"
    ],
@@ -139,9 +142,11 @@
    "imageKey": "dish/pain-au-chocolat",
    "blurb": "Flaky croissant dough wrapped around bars of dark chocolate",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "fd4b84b7b47fbbf101abf29bd02d703e9b69e96a6212f6add9cbaf05d7821197",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -193,13 +198,16 @@
     "vanilla_extract"
    ],
    "mayContain": [],
-   "crossContact": [],
+   "crossContact": [
+    "peanut",
+    "fish",
+    "shellfish"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "fish_free",
-    "shellfish_free",
     "sesame_free",
     "kosher"
    ],
@@ -214,9 +222,11 @@
    "imageKey": "dish/nutella-banana-crepe",
    "blurb": "Thin crepe folded around chocolate hazelnut spread and banana",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "431563a1fc3d47f4bb5036a241e9f42189c0ce6d4cf04dfc273d62db9eed7e49",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -269,6 +279,7 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
@@ -287,9 +298,11 @@
    "imageKey": "dish/croque-madame",
    "blurb": "Grilled ham and Gruyere sandwich with bechamel and a fried egg",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "4e17e5233ee43ba124cc6bb9be0eb498999ddcc9a85831ef7f71bac2f5d536ef",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -342,10 +355,13 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
-   "absentChecked": [],
+   "absentChecked": [
+    "white_wine",
+    "red_wine"
+   ],
    "claims": [
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
@@ -361,9 +377,11 @@
    "imageKey": "dish/quiche-lorraine",
    "blurb": "Egg custard with bacon and Gruyere in a buttery pastry crust",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "3999e20afe441b686c41da66390d8ed9fe54bd5480bd6d18df9edbb66bab835a",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -419,11 +437,11 @@
    ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "egg_free",
-    "fish_free",
     "shellfish_free",
     "sesame_free",
     "nut_free"
@@ -438,10 +456,16 @@
    "imageKey": "dish/french-onion-soup",
    "blurb": "Beef broth with sweet onions, toasted bread and melted Gruyere",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "691415b344feb27d19e2141869b5f3f8e3537da47cfbe862b5aeab097572ec68",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "chicken_stock",
+    "worcestershire"
+   ]
   },
   {
    "id": "steak-frites",
@@ -490,21 +514,27 @@
     "black_pepper",
     "vegetable_oil"
    ],
-   "mayContain": [
-    "egg",
-    "alcohol"
+   "sometimes": [
+    "bearnaise",
+    "duck_fat",
+    "worcestershire",
+    "peanut_oil"
    ],
-   "crossContact": [],
+   "mayContain": [],
+   "crossContact": [
+    "shellfish",
+    "soy",
+    "pork"
+   ],
+   "equipment": [
+    "grill"
+   ],
    "adaptable": [],
    "absentChecked": [
     "beef_flavoring"
    ],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "shellfish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "steak frites",
@@ -516,9 +546,11 @@
    "imageKey": "dish/steak-frites",
    "blurb": "Pan-seared steak with herb butter and a pile of crisp fries",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "1d8cd6f37890893648e06a0074e51e48a20640c7799c7cf3425afec9db9c70d8",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -569,21 +601,25 @@
     "celery",
     "bay_leaf"
    ],
-   "mayContain": [
-    "egg",
-    "meat",
-    "beef"
+   "sometimes": [
+    "beef_tallow",
+    "mayonnaise",
+    "peanut_oil",
+    "bacon"
    ],
-   "crossContact": [],
+   "mayContain": [],
+   "crossContact": [
+    "fish",
+    "soy",
+    "poultry"
+   ],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [
     "beef_flavoring"
    ],
    "claims": [
-    "soy_free",
-    "fish_free",
-    "sesame_free",
-    "nut_free"
+    "sesame_free"
    ],
    "search": {
     "term": "moules frites",
@@ -596,9 +632,11 @@
    "imageKey": "dish/moules-frites",
    "blurb": "Mussels steamed in white wine and garlic with a side of fries",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "373fd185dcc1c17b36d4a03652d0a3cedca950e088b1baaa1455c52fc3ec353a",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -653,20 +691,16 @@
    ],
    "mayContain": [],
    "crossContact": [],
-   "adaptable": [],
+   "equipment": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "vegan",
     "gluten_free",
-    "dairy_free",
     "egg_free",
     "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
-    "halal",
     "kosher"
    ],
    "search": {
@@ -677,10 +711,18 @@
    "imageKey": "dish/ratatouille",
    "blurb": "Slow-cooked eggplant, zucchini, peppers and tomato in olive oil",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "d62e8b4cf130c4b105b91d03dcbfc3f0d42055b660531348caa0a13d40011fd4",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "white_wine",
+    "parmesan",
+    "pesto"
+   ],
+   "adaptable": []
   },
   {
    "id": "creme-brulee",
@@ -725,18 +767,29 @@
     "sugar",
     "vanilla_extract"
    ],
+   "sometimes": [
+    "almond",
+    "cookie"
+   ],
+   "sources": [
+    {
+     "kind": "us_menu",
+     "for": [
+      "cookie"
+     ],
+     "source": "Portland City Grill, Portland, OR: https://www.portlandcitygrill.com/menu/dessert-rpcg: Vanilla Bean Crème Brûlée, caramelized custard, with Lord Bergamot and Vanilla Bean Shortbread Cookie, fresh seasonal berries"
+    }
+   ],
    "mayContain": [],
    "crossContact": [],
+   "equipment": [],
    "adaptable": [],
    "absentChecked": [],
    "claims": [
     "vegetarian",
-    "gluten_free",
-    "soy_free",
     "fish_free",
     "shellfish_free",
     "sesame_free",
-    "nut_free",
     "kosher"
    ],
    "search": {
@@ -749,9 +802,11 @@
    "imageKey": "dish/creme-brulee",
    "blurb": "Chilled vanilla custard under a crackling burnt sugar top",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "470953253b9e2b1165b970f5498aa7510766f9305a3b8aaf59cc307cb0e4a7b0",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
    }
   },
   {
@@ -801,8 +856,10 @@
    "mayContain": [],
    "crossContact": [
     "gluten",
-    "peanut",
-    "soy"
+    "sesame"
+   ],
+   "equipment": [
+    "bakery_case"
    ],
    "adaptable": [],
    "absentChecked": [],
@@ -810,7 +867,6 @@
     "vegetarian",
     "fish_free",
     "shellfish_free",
-    "sesame_free",
     "kosher"
    ],
    "search": {
@@ -824,10 +880,15 @@
    "imageKey": "dish/macarons",
    "blurb": "Almond meringue shells filled with buttercream",
    "review": {
-    "status": "draft",
-    "allergenReviewer": null,
-    "date": "2026-12-10"
-   }
+    "status": "approved",
+    "commit": "bc6d15d04998a815853ec438ee121fd1cdab7c9f",
+    "fingerprint": "e28c2b14c74f84024eb82aa58bb2e6bc3ad3fe9162872a7ea1592ccff8cca70b",
+    "allergenReview": "blind-2026-12-11",
+    "panel": null
+   },
+   "sometimes": [
+    "dark_chocolate"
+   ]
   }
  ]
 }

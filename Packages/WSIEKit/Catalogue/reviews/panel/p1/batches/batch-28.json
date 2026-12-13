@@ -1,0 +1,162 @@
+{
+ "run": "p1",
+ "batch": "batch-28",
+ "dishes": [
+  {
+   "id": "pupusa-revuelta",
+   "name": "Pupusa revuelta",
+   "aliases": [
+    "pupusa",
+    "pupusas revueltas"
+   ],
+   "cuisines": [
+    "Salvadoran"
+   ],
+   "description": "Griddled corn pocket stuffed with pork, beans and cheese, with curtido and salsa"
+  },
+  {
+   "id": "quesadilla-salvadorena",
+   "name": "Quesadilla salvadoreña (sweet cheese cake)",
+   "aliases": [
+    "salvadoran cheese cake",
+    "quesadilla salvadorena"
+   ],
+   "cuisines": [
+    "Salvadoran"
+   ],
+   "description": "Dense sweet cheese cake with sesame seeds on top; eaten with coffee"
+  },
+  {
+   "id": "quiche-lorraine",
+   "name": "Quiche Lorraine",
+   "aliases": [
+    "bacon and cheese quiche",
+    "quiche"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Egg custard with bacon and Gruyere in a buttery pastry crust"
+  },
+  {
+   "id": "quinoa-grain-bowl",
+   "name": "Quinoa grain bowl",
+   "aliases": [],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Quinoa with roasted sweet potato, chickpeas, kale and avocado"
+  },
+  {
+   "id": "ramyeon",
+   "name": "Ramyeon",
+   "aliases": [
+    "korean ramen",
+    "korean instant noodles",
+    "ramyun"
+   ],
+   "cuisines": [
+    "Korean"
+   ],
+   "description": "Spicy instant-style wheat noodles in red broth with egg and scallion"
+  },
+  {
+   "id": "ratatouille",
+   "name": "Ratatouille",
+   "aliases": [
+    "ratatouille nicoise",
+    "provencal vegetables"
+   ],
+   "cuisines": [
+    "French"
+   ],
+   "description": "Slow-cooked eggplant, zucchini, peppers and tomato in olive oil"
+  },
+  {
+   "id": "red-beans-and-rice",
+   "name": "Red beans and rice",
+   "aliases": [
+    "red beans & rice",
+    "Monday red beans"
+   ],
+   "cuisines": [
+    "Cajun & Creole"
+   ],
+   "description": "Slow-simmered red beans with sausage and ham hock over white rice"
+  },
+  {
+   "id": "red-curry",
+   "name": "Red curry",
+   "aliases": [
+    "gaeng phet",
+    "thai red curry",
+    "chicken red curry"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Chicken and bamboo in a red chili coconut curry with basil and lime leaf"
+  },
+  {
+   "id": "refried-beans",
+   "name": "Refried beans",
+   "aliases": [
+    "frijoles refritos",
+    "refritos"
+   ],
+   "cuisines": [
+    "Mexican"
+   ],
+   "description": "Mashed pinto beans cooked down with onion and garlic, topped with melted cheese"
+  },
+  {
+   "id": "ribeye-steak",
+   "name": "Ribeye steak",
+   "aliases": [
+    "rib eye steak",
+    "grilled ribeye"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Grilled bone-in or boneless ribeye finished with garlic butter"
+  },
+  {
+   "id": "rice-and-peas",
+   "name": "Rice and peas",
+   "aliases": [
+    "jamaican rice and peas",
+    "coconut rice and peas"
+   ],
+   "cuisines": [
+    "Caribbean"
+   ],
+   "description": "Rice cooked with coconut milk, kidney beans, thyme and scallion"
+  },
+  {
+   "id": "ropa-vieja",
+   "name": "Ropa vieja",
+   "aliases": [
+    "shredded beef"
+   ],
+   "cuisines": [
+    "Cuban"
+   ],
+   "description": "Shredded beef stewed in a tomato, pepper and wine sauce with olives"
+  }
+ ],
+ "inputs": {
+  "pupusa-revuelta": "fb320ef281f67aa51a2cf8a880c10e99be3091956ce0edf661ee53a50e2db25c",
+  "quesadilla-salvadorena": "0abc4cbacf3398721559c4b382f571ff69a47da746fd8c9f72c3202bc54e855b",
+  "quiche-lorraine": "d09ff6939982734ce936c06ab952ff74cb0f73f004fbf2e8ac4bfffd37559cde",
+  "quinoa-grain-bowl": "bc85514954dbd308831d20588807c4057b7ff0959794a7a1f175d75a667507b0",
+  "ramyeon": "44b704bd20162b8cf66775add28275b90e28248df118a3dd0a177f34dd116572",
+  "ratatouille": "ef8ae86b0e3b3dbbc5c6576ceec066e923bbe527d3639a41356bdc62f7a53fe6",
+  "red-beans-and-rice": "85999256c441696be9141337c6e84cabc4e493cf23b806c61ce9fcfb4b57729c",
+  "red-curry": "d75e76699ad64d703678f501d5d478d1c72e75cf0f3e59b6a92054f41b41a828",
+  "refried-beans": "2d0d703557326abc3fc45f834296b40572e1ac255b99c84d783f29b04eef4210",
+  "ribeye-steak": "b01c3c7c9f837344f2cb12929b3612447399fcf096010ae9651e9ba8df98e0e8",
+  "rice-and-peas": "c67b082a2535477d3a42605174330b4c45638539ce7c1849efc92ae5c0c8c086",
+  "ropa-vieja": "8934c12a417cc0ee47dda8dd2bca2c728e70a15d08dc9df5f3fac31c13482d2b"
+ }
+}

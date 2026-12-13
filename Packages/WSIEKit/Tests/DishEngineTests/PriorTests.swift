@@ -26,6 +26,30 @@ extension PriorModel {
 }
 
 @Suite struct PriorTests {
+    /// New York, 2026: clocks jump 02:00 → 03:00 on 8 March (07:00 UTC)
+    /// and fall back 02:00 → 01:00 on 1 November (06:00 UTC). Slots and
+    /// weekdays read the local clock; ages read elapsed seconds.
+    @Test func daylightSavingChangesReadTheLocalClock() throws {
+        let ny = try #require(TimeZone(identifier: "America/New_York"))
+        let beforeJump = LocalTime(instant(day: 8, month: 3, hour: 6, minute: 59), ny)
+        let afterJump = LocalTime(instant(day: 8, month: 3, hour: 7), ny)
+        #expect(beforeJump.minuteOfDay == 1 * 60 + 59)
+        #expect(afterJump.minuteOfDay == 3 * 60)
+        #expect(beforeJump.dayNumber == afterJump.dayNumber && afterJump.day == 8 && afterJump.weekday == 1)
+
+        let firstOneThirty = instant(day: 1, month: 11, hour: 5, minute: 30)
+        let secondOneThirty = instant(day: 1, month: 11, hour: 6, minute: 30)
+        let a = LocalTime(firstOneThirty, ny)
+        let b = LocalTime(secondOneThirty, ny)
+        #expect(a == b && a.minuteOfDay == 90 && a.isWeekend)
+        // The same local time gives the same prior, though an hour passed.
+        #expect(prior(firstOneThirty, zone: ny).logPrior == prior(secondOneThirty, zone: ny).logPrior)
+        // A dish passed over at the first 01:30 is one hour old at the second.
+        let shown = HistoryEvent(dishId: "pad-thai", type: .impression, timestamp: firstOneThirty)
+        let h = HistorySummary([shown], now: secondOneThirty, core: Fixture.index)
+        #expect(h.unactedShownHours[Fixture.index.indexById["pad-thai"]!] == 1)
+    }
+
     @Test func tuesdayBreakfastTopTen() {
         let now = instant(hour: 7, minute: 30)
         #expect(LocalTime(now, Fixture.utc).weekday == 3)
@@ -70,8 +94,8 @@ extension PriorModel {
         let gapSaturday = saturday.lp("eggs-benedict") - saturday.lp("oatmeal")
         #expect(gapSaturday > gapWeekday + 0.3)
         let eb = Fixture.dish("eggs-benedict")
-        #expect(PriorModel.dow(eb, LocalTime(instant(day: 12, hour: 10), Fixture.utc)) == 1)
-        #expect(PriorModel.dow(eb, LocalTime(instant(day: 9, hour: 10), Fixture.utc)) == 0)
+        #expect(PriorModel.dow(eb, LocalTime(instant(day: 12, hour: 10), Fixture.utc), .default) == 1)
+        #expect(PriorModel.dow(eb, LocalTime(instant(day: 9, hour: 10), Fixture.utc), .default) == 0)
     }
 
     @Test func recentMealPenaltyAndFamily() {
@@ -97,9 +121,9 @@ extension PriorModel {
     @Test func favouritesGetASmallerPenalty() {
         let now = instant(hour: 12)
         let idx = Fixture.index
-        let once = [HistoryEvent(dishId: "pho-bo", type: .confirmedEaten, timestamp: now.addingTimeInterval(-86_400))]
-        let twice = once + [HistoryEvent(dishId: "pho-bo", type: .confirmedEaten, timestamp: now.addingTimeInterval(-20 * 86_400))]
-        let i = idx.indexById["pho-bo"]!
+        let once = [HistoryEvent(dishId: "pho-bo-house", type: .confirmedEaten, timestamp: now.addingTimeInterval(-86_400))]
+        let twice = once + [HistoryEvent(dishId: "pho-bo-house", type: .confirmedEaten, timestamp: now.addingTimeInterval(-20 * 86_400))]
+        let i = idx.indexById["pho-bo-house"]!
         let h1 = HistorySummary(once, now: now, core: idx)
         let h2 = HistorySummary(twice, now: now, core: idx)
         #expect(!h1.isFavourite(i, .default) && h2.isFavourite(i, .default))
@@ -107,7 +131,7 @@ extension PriorModel {
         let r2 = PriorModel.repetition(i, h2, idx)
         #expect(r2 < r1 && abs(r2 - 0.4 * r1) < 1e-12)
         // A rejection removes favourite status.
-        let rejected = twice + [HistoryEvent(dishId: "pho-bo", type: .rejected, timestamp: now.addingTimeInterval(-3600))]
+        let rejected = twice + [HistoryEvent(dishId: "pho-bo-house", type: .rejected, timestamp: now.addingTimeInterval(-3600))]
         #expect(!HistorySummary(rejected, now: now, core: idx).isFavourite(i, .default))
     }
 
@@ -148,7 +172,7 @@ extension PriorModel {
     }
 
     @Test func weatherIsZeroWithoutTemperature() {
-        let d = Fixture.dish("pho-bo")
+        let d = Fixture.dish("pho-bo-house")
         #expect(PriorModel.weather(d, nil, .default) == 0)
         #expect(PriorModel.weather(d, 0, .default) > 0)
         #expect(PriorModel.weather(d, 30, .default) < 0)

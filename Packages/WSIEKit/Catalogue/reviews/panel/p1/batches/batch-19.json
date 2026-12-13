@@ -1,0 +1,166 @@
+{
+ "run": "p1",
+ "batch": "batch-19",
+ "dishes": [
+  {
+   "id": "lamb-chops",
+   "name": "Grilled lamb chops (paidakia)",
+   "aliases": [
+    "paidakia",
+    "greek lamb chops"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Charcoal-grilled lamb chops with lemon, oregano and roast potatoes"
+  },
+  {
+   "id": "lamb-kofta",
+   "name": "Lamb kofta kebab",
+   "aliases": [
+    "kafta",
+    "lamb kafta",
+    "kofta kebab"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Grilled spiced ground lamb skewers with pita, tahini, tomato and sumac onions"
+  },
+  {
+   "id": "lamb-rogan-josh",
+   "name": "Lamb rogan josh",
+   "aliases": [
+    "rogan josh"
+   ],
+   "cuisines": [
+    "Indian"
+   ],
+   "description": "Slow-cooked lamb in a spiced yogurt and tomato gravy"
+  },
+  {
+   "id": "larb",
+   "name": "Larb",
+   "aliases": [
+    "laab",
+    "larb gai",
+    "laap"
+   ],
+   "cuisines": [
+    "Thai"
+   ],
+   "description": "Minced chicken tossed with lime, fish sauce, mint and toasted rice, in lettuce"
+  },
+  {
+   "id": "lasagna",
+   "name": "Lasagna",
+   "aliases": [
+    "lasagne",
+    "meat lasagna",
+    "lasagna bolognese"
+   ],
+   "cuisines": [
+    "Italian"
+   ],
+   "description": "Layers of pasta, meat sauce, ricotta and melted mozzarella"
+  },
+  {
+   "id": "lechon-asado",
+   "name": "Lechón asado",
+   "aliases": [
+    "cuban roast pork",
+    "pernil"
+   ],
+   "cuisines": [
+    "Cuban"
+   ],
+   "description": "Pork shoulder marinated in garlic and sour orange, slow roasted"
+  },
+  {
+   "id": "lechon-kawali",
+   "name": "Lechon kawali",
+   "aliases": [
+    "crispy pork belly",
+    "filipino fried pork belly"
+   ],
+   "cuisines": [
+    "Filipino"
+   ],
+   "description": "Boiled then deep-fried pork belly with a crackling skin, served with liver sauce"
+  },
+  {
+   "id": "lemon-potatoes",
+   "name": "Greek lemon potatoes",
+   "aliases": [
+    "lemon potatoes",
+    "patates lemonates",
+    "greek roasted potatoes"
+   ],
+   "cuisines": [
+    "Greek"
+   ],
+   "description": "Potatoes roasted in lemon, olive oil, garlic and oregano"
+  },
+  {
+   "id": "lemonade",
+   "name": "Fresh lemonade",
+   "aliases": [
+    "fresh squeezed lemonade"
+   ],
+   "cuisines": [
+    "American"
+   ],
+   "description": "Squeezed lemon juice, sugar syrup and ice"
+  },
+  {
+   "id": "lemongrass-chicken",
+   "name": "Lemongrass chicken over rice",
+   "aliases": [
+    "ga xao sa ot",
+    "lemongrass chicken plate"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Sauteed lemongrass chicken with onion and chili on steamed rice"
+  },
+  {
+   "id": "lemongrass-tofu",
+   "name": "Spicy lemongrass tofu",
+   "aliases": [
+    "lemongrass tofu",
+    "dau hu xao sa ot"
+   ],
+   "cuisines": [
+    "Vietnamese"
+   ],
+   "description": "Fried tofu stir-fried with lemongrass, chili and onion"
+  },
+  {
+   "id": "lentil-soup",
+   "name": "Lebanese lentil soup",
+   "aliases": [
+    "shorbet adas",
+    "red lentil soup"
+   ],
+   "cuisines": [
+    "Middle Eastern"
+   ],
+   "description": "Smooth red lentil soup with cumin and lemon"
+  }
+ ],
+ "inputs": {
+  "lamb-chops": "aee4268a03bf980ec2dc2c75e0e21d8c2a3e237f2f2709865b4b46e7567aec02",
+  "lamb-kofta": "ead4950063d169acdf6bf80988e6f7878bc2c44796e18714b26560ac929a334e",
+  "lamb-rogan-josh": "344a50b6a2874060a8a066f701d01cf1806b88691b5dd95ff7ac3087a109192a",
+  "larb": "1b1be736e07a3a0fc2b6128eb34846e071e179a8349b7a969bd80c9ccd22c0ef",
+  "lasagna": "a760b6f59c08ef9c6226befe8fb76d33191cf8526aeb1bbf953451b028186ef1",
+  "lechon-asado": "725085aff6f672b8f8906ec9b1a97f6532efe332876ab393e4f24d9f7ead403d",
+  "lechon-kawali": "f80aec3d3b9fcda11f0f3bc51d3796a6574a01bd0f3163bef3e0686a0c3e3249",
+  "lemon-potatoes": "e5f95639e2546b0605f5a154d8ebc89e69ab298153a92d7c7537085ec071da75",
+  "lemonade": "b94a10be86d5c35971428cec1f2e378aab2390cfa337fd537c39c81a10ee2d38",
+  "lemongrass-chicken": "1f3b174c0e75cd71ef580d1e0911d217159e2615bd090dba096d1eee5cfa6b4d",
+  "lemongrass-tofu": "f5403270f78a673087869ec925348d6ff5f8a407805246a76542dfb92a1415b7",
+  "lentil-soup": "fdad70e9b63f08b0fa114f647feccb83658a095dde82c40398daa4693c3f2833"
+ }
+}

@@ -3,9 +3,14 @@ import Foundation
 /// One dish as authored in `Catalogue/dishes/<cuisine>.json` (spec section 1).
 /// Diet facts are not fields: they are derived from `ingredients`.
 public struct Dish: Codable, Sendable, Hashable, Identifiable {
+    /// One "Ask without" entry: the items a kitchen leaves out on request,
+    /// the kind of ask (`enums.json` → `asks`) and the card's note.
+    /// `sources` back a `kitchen_version`; the engine does not read them.
     public struct Adaptation: Codable, Sendable, Hashable {
-        public let remove: String
+        public let remove: [String]
+        public let ask: String
         public let note: String
+        public let sources: [String]?
     }
 
     public struct SearchTerms: Codable, Sendable, Hashable {
@@ -14,10 +19,11 @@ public struct Dish: Codable, Sendable, Hashable, Identifiable {
         public let fallback: String
     }
 
+    /// The engine reads only `status`. The file's other review keys
+    /// (commit, fingerprint, allergenReview, panel) are checker-only: the
+    /// lint checks them on the raw JSON, and the bundle drops them.
     public struct Review: Codable, Sendable, Hashable {
         public let status: String
-        public let allergenReviewer: String?
-        public let date: String
     }
 
     public let id: String
@@ -35,8 +41,20 @@ public struct Dish: Codable, Sendable, Hashable, Identifiable {
     public let availability: Int
     public let ingredients: [String]
     public let mayContain: [String]
-    /// Classes reached through shared equipment. Optional in the files.
-    public let crossContact: [String]?
+    /// Classes reached through shared equipment or a shared kitchen,
+    /// as authored. The lint makes it hold every equipment rule's shares.
+    public let crossContact: [String]
+    /// Equipment rule ids (`hidden-ingredients.json` → `equipmentRules`)
+    /// the dish is cooked on, beyond those its ingredients bring.
+    public let equipment: [String]
+    /// Equipment rule id → the classes a reviewer cleared for it. Lint only.
+    public let crossContactChecked: [String: [String]]?
+    /// Drinks only: whether a listed ingredient is beverage alcohol.
+    public let alcoholic: Bool?
+    /// Ingredients some kitchens add. Their classes and their own
+    /// `mayContain` count as the dish's `mayContain`, or `adaptable` when an
+    /// "Ask without" entry removes the item. Optional in the files.
+    public let sometimes: [String]?
     public let adaptable: [Adaptation]
     public let absentChecked: [String]
     public let claims: [String]
@@ -51,10 +69,18 @@ public struct Dish: Codable, Sendable, Hashable, Identifiable {
     public var family: String { (cuisines.first ?? "") + "/" + format }
 }
 
+/// The dish fields an `in` match may read. Decoding fails on any other
+/// name, so a misspelt field stops the catalogue load instead of
+/// matching nothing. The checker's `MATCH_FIELDS` must hold the same set
+/// (LintOracleParity).
+public enum MatchField: String, Codable, Sendable, Hashable, CaseIterable {
+    case format, course, proteins, textures, cuisines, cuisineFamily, ingredients
+}
+
 /// A match expression from `questions.json` (see `questions.README.md`).
 public indirect enum MatchExpr: Codable, Sendable, Hashable {
     case attr(String, [Double])
-    case inField(field: String, values: [String], hit: Double, miss: Double)
+    case inField(field: MatchField, values: [String], hit: Double, miss: Double)
     case mean([MatchExpr])
     case min([MatchExpr])
     case max([MatchExpr])
@@ -71,7 +97,7 @@ public indirect enum MatchExpr: Codable, Sendable, Hashable {
         let c = try decoder.container(keyedBy: Keys.self)
         if let a = try c.decodeIfPresent(String.self, forKey: .attr) {
             self = .attr(a, try c.decode([Double].self, forKey: .table))
-        } else if let f = try c.decodeIfPresent(String.self, forKey: .inField) {
+        } else if let f = try c.decodeIfPresent(MatchField.self, forKey: .inField) {
             self = .inField(field: f, values: try c.decode([String].self, forKey: .values),
                             hit: try c.decode(Double.self, forKey: .hit), miss: try c.decode(Double.self, forKey: .miss))
         } else if let xs = try c.decodeIfPresent([MatchExpr].self, forKey: .mean) {
@@ -113,14 +139,13 @@ public indirect enum MatchExpr: Codable, Sendable, Hashable {
         case let .inField(field, values, hit, miss):
             let have: [String]
             switch field {
-            case "format": have = [d.format]
-            case "course": have = [d.course]
-            case "proteins": have = d.proteins
-            case "textures": have = d.textures
-            case "cuisines": have = d.cuisines
-            case "cuisineFamily": have = d.cuisines.compactMap { families[$0] }
-            case "ingredients": have = d.ingredients
-            default: have = []
+            case .format: have = [d.format]
+            case .course: have = [d.course]
+            case .proteins: have = d.proteins
+            case .textures: have = d.textures
+            case .cuisines: have = d.cuisines
+            case .cuisineFamily: have = d.cuisines.compactMap { families[$0] }
+            case .ingredients: have = d.ingredients
             }
             return have.contains(where: values.contains) ? hit : miss
         case let .mean(xs):

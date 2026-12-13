@@ -142,7 +142,7 @@ struct MigrationTests {
                 try String.fetchOne(db, sql: "SELECT install_id FROM settings WHERE id = 1")
             }
 
-            let store = DataStore(database: try AppDatabase(queue), clock: TestClock().wall)
+            let store = try DataStore(database: AppDatabase(queue), clock: TestClock().wall)
             let version = Schema.migrations[last].id
             #expect(try store.database.appliedMigrations() == Schema.migrations.map(\.id), "from \(version)")
             #expect(try store.database.schemaDump() == fresh, "upgraded schema differs from a new one, from \(version)")

@@ -2,6 +2,10 @@ name: CI
 
 on:
   pull_request:
+    # ready_for_review: marking a draft ready starts a run without the draft
+    # fast path (the changes job below). converted_to_draft is left out on
+    # purpose: it would start a draft run that cancels a full one in progress.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -36,6 +40,14 @@ jobs:
       - name: Test
         run: swift test
 
+      # Drafts as approved; exits 1 on any fault count (engine-spec section 7).
+      - name: Draft safety sweep
+        run: swift run -c release wsie-safety --dishes Catalogue/dishes --as-approved
+
+      # The bundled catalogue.json bytes against every gate in the file.
+      - name: Bundle safety gates
+        run: swift run -c release wsie-safety --gates safety-gates.json
+
   # Fails if a tracked file names a sibling product, a person or a local
   # user path. The public repo must never carry them.
   hygiene:
@@ -46,15 +58,198 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check for private names and paths
-        run: python3 scripts/ci/check-hygiene.py
+        run: |
+          python3 scripts/ci/check-hygiene.py --self-test
+          python3 scripts/ci/check-hygiene.py
+
+      # Also checks both path lists against Package.swift, project.yml and
+      # the macos job.
+      - name: macOS gate tests
+        if: ${{ !cancelled() }}
+        run: python3 -I -B scripts/ci/test_engine_only.py
+
+      # The entry fold's Unicode tables are generated from Python's
+      # unicodedata; Python 3.13 has the Unicode version they pin (15.1.0,
+      # set in the script). Kept last: it changes the job's Python.
+      - name: Python for the Unicode tables
+        if: ${{ !cancelled() }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Unicode tables match their generator
+        if: ${{ !cancelled() }}
+        run: python -I -B scripts/gen-unicode-tables.py --check
+
+  # Decides whether macos can tell us anything new. It skips when macos
+  # already passed on the same Apple build inputs (.github/not-apple-inputs.txt
+  # lists what is not one; .github/ and scripts/ci/ always are; the `vouch`
+  # job keeps the record), and for a DRAFT pull request whose changed files
+  # all match .github/engine-paths.txt. A manual run always runs everything.
+  # Any error here also runs everything: macos runs unless this job says
+  # `true`. The rules are in scripts/ci/engine_only.py; the job summary says
+  # which way it went and links the run that vouched.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # pull-requests: read for the live draft state and head SHA; actions:
+    # read for the records and the runs that wrote them.
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      skip_macos: ${{ steps.decide.outputs.skip_macos }}
+    steps:
+      # On a pull request HEAD is GitHub's merge commit; its first parent is
+      # the base, so HEAD^1..HEAD is what the pull request changes. Full
+      # history: a record's commits are merged again here to check it.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # On a pull request the base commit's script and lists decide, so a
+      # pull request cannot judge itself with its own copies; on a push to
+      # main, the pushed commit's. A base without them fails this step, and
+      # macos runs. A manual run skips the step, so macos runs.
+      - name: Decide
+        id: decide
+        if: ${{ github.event_name != 'workflow_dispatch' }}
+        continue-on-error: true
+        env:
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          judge=HEAD
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then judge=HEAD^1; fi
+          git show "$judge:scripts/ci/engine_only.py" > "$RUNNER_TEMP/engine_only.py"
+          python3 -I -B "$RUNNER_TEMP/engine_only.py" decide
+
+  # The wsie_ edge functions (supabase/). Tests inject every dependency, so
+  # the job needs no secrets and the tests get no network permission; Deno
+  # itself downloads the locked modules before they run.
+  deno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.5
+
+      # esm.sh rebuilds modules, so the hash in deno.lock goes stale and a
+      # frozen run fails at random. npm: and jsr: content never changes. The
+      # pattern matches any quoted esm.sh URL, so static, dynamic
+      # (`import('...')`) and re-export imports are all caught; the lock file
+      # catches one pulled in by a dependency.
+      - name: No esm.sh imports
+        run: |
+          if grep -rnE "['\"\`]https?://esm\.sh/" supabase/ || grep -n "esm\.sh" deno.lock; then
+            echo "Import with npm: or jsr:, not esm.sh (see supabase/functions/_shared_wsie/db.ts)."
+            exit 1
+          fi
+
+      - name: Format
+        run: deno fmt --check
+
+      - name: Lint
+        run: deno lint
+
+      - name: Type-check
+        run: >-
+          deno check --frozen
+          supabase/functions/wsie_nearby/index.ts
+          supabase/functions/wsie_event/index.ts
+          supabase/functions/wsie_nearby/smoke/smoke.ts
+
+      - name: Test
+        run: deno test --frozen --allow-env --allow-read=supabase/migrations_reference supabase/functions/
+
+  # Every Python check of the dish catalogue runs here
+  # (Packages/WSIEKit/Catalogue/README.md, reviews/README.md). Add new
+  # catalogue checks as steps of this job. The swift image of `linux` has no
+  # python3. The panel self-test writes and reads an xlsx sheet, so openpyxl
+  # comes from tools/requirements.txt (pinned) in a venv; the runner's
+  # system Python refuses pip installs (PEP 668).
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Packages/WSIEKit/Catalogue
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Python packages
+        id: packages
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -r tools/requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      # Each check step below runs even if an earlier check failed: one failing
+      # check must not hide another. Any failed step still fails the job.
+      - name: Self-tests
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
+        run: |
+          python3 -B -I tools/dish_check.py --self-test
+          python3 -B tools/panel.py --self-test --require-xlsx
+          python3 -B tools/allergen.py --self-test
+          python3 -B -I tools/obvious_check.py --self-test
+
+      - name: Lint and coverage of every dish file
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
+        run: python3 -B -I tools/dish_check.py --coverage dishes
+
+      # A second guard, apart from dish_check.py: names, proteins and claims only
+      - name: Obvious facts
+        if: ${{ !cancelled() }}  # speaks even when lint failed: it is a separate guard
+        run: python3 -B -I tools/obvious_check.py dishes
+
+      # Diet truth table. Owner: the spec owner; see
+      # Packages/WSIEKit/Tests/Fixtures/diet-truth-table.README.md. Shape and
+      # fixtures against the shipped catalogue; a second derivation of every
+      # row; every row dish through the catalogue checker's one-dish lint;
+      # then the scripts' own fault tests. Any difference fails the step.
+      - name: Diet truth table
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
+        working-directory: Packages/WSIEKit
+        run: |
+          set -eu
+          fixtures=Tests/Fixtures
+          table="$fixtures/diet-truth-table.json"
+          catalogue=Catalogue
+          python3 -I -B "$fixtures/validate_diet_truth_table.py" "$table" "$catalogue/enums.json" "$catalogue/ingredients.json" "$catalogue/synonyms.json"
+          python3 -I -B "$fixtures/recompute_diet_truth_table.py" "$table" "$catalogue/enums.json" "$catalogue/synonyms.json"
+          python3 -I -B "$fixtures/lint_diet_truth_table.py" "$table" "$catalogue/tools/dish_check.py"
+          python3 -I -B "$fixtures/test_diet_truth_table_scripts.py"
+
+      # The mutant runner's selection and its stale-mutant check; the mutant
+      # run itself is local (docs/engine-spec.md, "Fault injection").
+      - name: Mutant runner
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: python3 -I -B scripts/test_safety_mutants.py
 
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).
   target:
     uses: ./.github/workflows/macos-target.yml
 
+  # Skipped when `changes` says so. GitHub counts a job skipped by its `if`
+  # as passed.
   macos:
-    needs: target
+    needs: [target, changes]
+    if: ${{ !cancelled() && needs.target.result == 'success' && needs.changes.outputs.skip_macos != 'true' }}
     runs-on: ${{ needs.target.outputs.runner }}
     timeout-minutes: 45
     env:
@@ -66,10 +261,10 @@ jobs:
       - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh
 
+      # The release pinned in .github/macos.env, checksum checked, so the
+      # tool is in the input key.
       - name: Install XcodeGen
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-        run: brew install xcodegen
+        run: bash scripts/ci/install-xcodegen.sh
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -175,3 +370,34 @@ jobs:
             build/diagnostics
             build/logs
           if-no-files-found: warn
+
+  # Records that macos passed on this tree, so a later run with the same
+  # Apple build inputs can skip it (see `changes`). A job of its own that
+  # starts after macos ends: code that macos ran cannot write the record,
+  # and `changes` only trusts a record made after macos finished. The record
+  # lives as long as engine_only.py's MAX_AGE. A failure here costs a later
+  # run its skip, nothing more, so it does not fail the run.
+  vouch:
+    needs: macos
+    if: ${{ needs.macos.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Record
+        id: record
+        run: python3 -I -B scripts/ci/engine_only.py vouch
+
+      - name: Upload the record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.record.outputs.name }}
+          path: ${{ steps.record.outputs.path }}
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: error
