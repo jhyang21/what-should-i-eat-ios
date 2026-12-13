@@ -23,7 +23,9 @@ struct Oracle {
     let presetOrder: [Restriction]
     let allergenClasses: [AllergenClassInfo]
     let crossContactNotice: String
-    let synonyms: [String: Synonym]
+    /// Keyed by scalars, as the engine keys them: String keys compare by
+    /// canonical equivalence, which reads the runtime's normalization data.
+    let synonyms: [[Unicode.Scalar]: Synonym]
     let prefixes: [String]
     let suffixes: [String]
     let separators: [String]
@@ -50,8 +52,8 @@ struct Oracle {
         presetOrder = v.restrictions
         allergenClasses = v.allergenClasses
         crossContactNotice = v.crossContactNotice
-        var syn: [String: Synonym] = [:]
-        for s in v.synonyms { syn[s.term] = s }
+        var syn: [[Unicode.Scalar]: Synonym] = [:]
+        for s in v.synonyms { syn[Array(s.term.unicodeScalars)] = s }
         synonyms = syn
         prefixes = v.wrappers.prefixes
         suffixes = v.wrappers.suffixes
@@ -173,7 +175,7 @@ struct Oracle {
         var t = Self.fold(typed)
         var peeled = false
         while true {
-            if t.unicodeScalars.count >= 2, let s = synonyms[t], !(peeled && s.preset != nil) { return (s, t) }
+            if t.unicodeScalars.count >= 2, let s = synonyms[Array(t.unicodeScalars)], !(peeled && s.preset != nil) { return (s, t) }
             guard let next = Self.peel(t, prefixes: pre, suffixes: suf) else { return (nil, t) }
             t = next
             peeled = true
@@ -227,11 +229,11 @@ struct Oracle {
             }
         }
         parts.append((start, typed.count))
-        let lone = Set(prefixes + separatorWords + suffixes.map {
+        let lone = Set((prefixes + separatorWords + suffixes.map {
             $0.unicodeScalars.first == "-" ? UnicodeText.text($0.unicodeScalars.dropFirst()) : $0
-        })
+        }).map { Array($0.unicodeScalars) })
         let kept = parts.filter { p in
-            let f = Self.fold(text(p.0, p.1))
+            let f = Array(Self.fold(text(p.0, p.1)).unicodeScalars)
             return !f.isEmpty && !lone.contains(f)
         }
         if kept.isEmpty { return [result(whole, 0, typed.count)] }
