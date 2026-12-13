@@ -11,7 +11,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 4 | Edge functions | Merged (PR #7, 6c31d5b), not deployed | Two blind reviews, three simplify passes; 192 tests, 61 mutations caught. Nothing has run on a real project: the "Not proven" list in `supabase/README.md` (client IP header, gateway key on `apikey`, rate SQL on real Postgres, bundling, real device attestation) closes with the owner's setup steps there. Client follow-up merged (PR #8, e043367): key on `apikey` only, `qualifiers` list, full `Retry-After`, and `supabase/contract.json` checked by both test suites. |
 | 5 | Data layer | Merged (PR #5, 291f779, 2026-12-13) | Stored user text is kept scalar for scalar; preset ids have the catalogue id shape; the engine's banned text calls apply to the store. Follow-ups on branches: `placeref-swap` (services uses the data layer's `PlaceRef`; module `dependsOn` checked against Package.swift) and `data-shell-needs` (telemetry queue bytes, session snapshot, intro flag in schema v1). Phase 8 owes: a caller for `pruneExpired`, impressions logged only once the dish is on screen. Phase 11 owes: list schema v1 in `shipped-migrations` in the first TestFlight commit (the TestFlight workflow fails until then; listing freezes v1). |
 | 6 | Design module + tour | Merged (PR #3, e69a3c7, 2026-12-13) | Four blind reviews; the fourth said merge. CI and all five tours green on 4f6f897; sheets inspected. Tour: weighted two-shard split at AX3, log-silence watchdog, wait-until-still before each shot, audit ledger with baseline (35 entries, each with a reason), scoped waivers and timeouts, measured-outside ceilings. Follow-up PR (`design-followups`) owed: the fourth review's eight Lows, one logged retry for an unlisted audit timeout (seen once, run 49149211578 attempt 1), scroll checks at frame noise, narrowed glyph resource. |
-| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type on branch `placeref-swap`. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
+| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type on branch `placeref-swap`. PR 2a (`PlaceLookup`, G6, G9) on branch `services-place-lookup`. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
 | 8 | App shell | Spec accepted | `docs/app-spec.md` (2026-12-13): screens, state, shell and feature contract, 35 tour states, decisions D1 to D18, gaps G1 to G10 with owners. Before the shell: data PR (G2, G4, G5), services PR 2a (`PlaceLookup` protocol, G6, G9). Before branches: engine PR (G1, timing gate), design PR (G7, G8, G10), services PR 2b (lookups, blocks Meals only). |
 | 9 | Features | Not started | |
 | 10 | Hardening | Not started | |
@@ -176,6 +176,20 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   row or Apple hit with a blank name is dropped. Nothing counts a dropped
   row: telemetry has no event type for it. `ModuleDependencyTests` (WSIEFeaturesTests) fails
   when a module's `dependsOn` and its Package.swift `dependencies:` differ.
+- 2026-12-13: services PR 2a (app spec 6.3). `PlaceLookup` finds a saved
+  place by ref; every lookup answers without a distance (a lookup by id
+  has no origin, and neither Apple's place-id request nor Yelp's details
+  call gives one) and answers nil for a place without a stable id (its id
+  was made up and is never saved). `NoPlaceLookup` answers nil (owner
+  services; live app until PR 2b, then previews only). `FixturePlaceLookup`
+  answers from `PlaceFixtures` or throws one `ProviderFailure`
+  (`meals-offline`). Answers kept by ref in `PlaceCache` come with the live
+  lookups in PR 2b. `FixtureProvider` gains `.waitsUntilCancelled` for
+  `nearby-loading`. `InstallID.loadOrCreate` is gone (D13): it was a
+  second id store, and it read UserDefaults, a required-reason API that
+  `App/PrivacyInfo.xcprivacy` does not declare. `check-hygiene.py` now
+  fails on `UserDefaults`, `@AppStorage` and `NSUbiquitousKeyValueStore`
+  in kit sources and `App/`.
 - 2026-12-10: the vocabulary now has 20 classes (the 18 above plus
   later additions; `enums.json` is the source).
 - 2026-12-10: allergen round a1 rulings. Evidence standard is the typical

@@ -13,6 +13,9 @@ public final class FixtureProvider: RestaurantProvider {
         /// Every rung empty.
         case empty
         case failure(ProviderFailure)
+        /// No answer until the task is cancelled, then `CancellationError`:
+        /// holds the loading state for the tour (`nearby-loading`).
+        case waitsUntilCancelled
     }
 
     public let source: PlaceSource
@@ -62,6 +65,13 @@ public final class FixtureProvider: RestaurantProvider {
             throw failure
         case .empty:
             return none
+        case .waitsUntilCancelled:
+            // Cancelling wakes `Task.sleep` at once and it throws, so the 60
+            // seconds is only how often the loop wakes, never when the search
+            // ends; any length gives the same behaviour.
+            while true {
+                try await Task.sleep(for: .seconds(60))
+            }
         case .places(let recorded, let recordedRung):
             var places = recorded
             if let cap = filters.priceMax, !unsupported.contains(.cheaper) {

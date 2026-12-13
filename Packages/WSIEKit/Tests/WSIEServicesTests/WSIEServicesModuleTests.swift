@@ -30,13 +30,6 @@ struct InstallIDTests {
         #expect(InstallID("wsie:abcdef12-3456-4789-8abc-def012345678") == nil)
         #expect(InstallID("") == nil)
     }
-
-    @Test func itIsMadeOnceAndKept() throws {
-        let defaults = try #require(UserDefaults(suiteName: "wsie.tests.\(UUID().uuidString)"))
-        let first = InstallID.loadOrCreate(in: defaults)
-        let second = InstallID.loadOrCreate(in: defaults)
-        #expect(first == second)
-    }
 }
 
 struct DirectionsTests {

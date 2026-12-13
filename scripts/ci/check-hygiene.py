@@ -115,8 +115,9 @@ STORE_TEXT_PATTERNS = {
     ],
 }
 
-# Source rules: (folder, pattern, allowed, message). Each Swift file under
-# the folder fails on a code line (comments removed) that matches. Each
+# Source rules: (folder, pattern, allowed, message). `folder` is a path
+# prefix or a tuple of them. Each Swift file under the folder fails on a
+# code line (comments removed) that matches. Each
 # `allowed` entry is (file, text, why): with text None the file is exempt;
 # otherwise that text is removed from the file's lines before matching.
 # Every entry needs its reason.
@@ -151,6 +152,18 @@ SOURCE_RULES = [
              "a new row uid: the ASCII hex of a UUID, never user text"),
         ],
         "compares or decodes text with the runtime's rules; keep user text scalar for scalar (UserText)",
+    ),
+    (
+        # App state lives in the data layer, so a wipe clears all of it and
+        # the install id has one source (app spec D13). UserDefaults is also
+        # a required-reason API, and App/PrivacyInfo.xcprivacy declares
+        # none. @AppStorage and the iCloud key-value store are the same kind
+        # of second store.
+        ("Packages/WSIEKit/Sources/", "App/"),
+        re.compile(r"\bUserDefaults\b|@AppStorage\b|\bNSUbiquitousKeyValueStore\b"),
+        [],
+        "keeps app state in a second store; use the data layer (D13), and the privacy manifest declares no "
+        "UserDefaults reason",
     ),
 ]
 
@@ -262,6 +275,9 @@ SOURCE_MUST_FAIL = [
     ("system clock", DATA, "gettimeofday(&tv, nil)"),
     ("runtime's rules", DATA, "let a = name.lowercased() // \"quoted // text\" first"),
     ("runtime's rules", DATA, "let id = UUID().uuidString.lowercased()"),
+    ("second store", "Packages/WSIEKit/Sources/WSIEServices/X.swift", "let d = UserDefaults.standard"),
+    ("second store", "Packages/WSIEKit/Sources/WSIEFeatures/X.swift", "@AppStorage(\"seen\") var seen = false"),
+    ("second store", "App/X.swift", "let kv = NSUbiquitousKeyValueStore.default"),
 ] + [("runtime's rules", DATA, f"let x = y{call}z)") for call in TEXT_CALLS + STORE_TEXT_CALLS] + [
     ("runtime's rules", DATA, sample) for samples in STORE_TEXT_PATTERNS.values() for sample in samples]
 SOURCE_MUST_PASS = [
@@ -276,6 +292,9 @@ SOURCE_MUST_PASS = [
     (DATA, "let r = range.lowerBound..<range.upperBound"),
     (DATA, "let n = 1 // WHERE entry LIKE ? in a comment"),
     (DATA, "let t = Date(timeIntervalSince1970: seconds)"),
+    ("Packages/WSIEKit/Sources/WSIEServices/X.swift", "// UserDefaults in a comment"),
+    ("Packages/WSIEKit/Sources/WSIEServices/X.swift", "let s = settings.userDefaultsLike"),
+    ("Tests/X.swift", "let d = UserDefaults.standard"),
     ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()"),
     ("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", "let t = Date()"),
     ("Packages/WSIEKit/Sources/DishEngine/X.swift", "let t = Date()"),

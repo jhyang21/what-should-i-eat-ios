@@ -93,6 +93,14 @@ public struct Place: Sendable, Hashable, Identifiable {
         return copy
     }
 
+    /// This place as a lookup by id answers it (`PlaceLookup`): no origin,
+    /// so no distance.
+    func withoutDistance() -> Place {
+        var copy = self
+        copy.distanceMeters = nil
+        return copy
+    }
+
     /// "$" to "$$$$", or nil.
     public var priceText: String? { priceLevel.map { String(repeating: "$", count: $0) } }
 
