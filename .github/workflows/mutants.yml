@@ -1,0 +1,207 @@
+name: Mutants
+
+# The full fault-injection run (docs/engine-spec.md, "Fault injection") on
+# main each night, split into shards. The shard count and the time limit
+# live in one place, "nightly" in Packages/WSIEKit/safety-mutants.json; the
+# plan job reads them from there.
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: mutants-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    # Forks do not run the nightly; shard and report need plan's output.
+    # The id is this repository's (jhyang21/what-should-i-eat-ios, verified
+    # 2026-12-13), which a rename or transfer keeps, so neither stops the
+    # nightly.
+    if: github.repository_id == 1491592873
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      shards: ${{ steps.plan.outputs.shards }}
+      timeout: ${{ steps.plan.outputs.timeout }}
+      jobTimeout: ${{ steps.plan.outputs.jobTimeout }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A scheduled night is skipped when main has not moved since the last
+      # successful run; a manual run always runs. A failed lookup runs the
+      # mutants (nightly_runs in scripts/safety-mutants.py decides, tested).
+      - name: Plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          last=""
+          if [ "$EVENT" = schedule ]; then
+            last=$(gh run list --workflow mutants.yml --branch main --status success --limit 1 \
+              --json headSha --jq '.[0].headSha // ""') \
+              || { echo "::warning::Could not look up the last successful run; running the mutants."; last=""; }
+          fi
+          python3 -I -B scripts/safety-mutants.py --nightly-plan --event "$EVENT" --head "$HEAD" --last "$last" \
+            | tee -a "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    # swift:6.2.4 (Ubuntu 24.04), pinned by digest so the tag cannot move under the run.
+    container: swift@sha256:27e5cc21c07d96c69772d5ac5051c96fbb5c0ea4732ffcc598f173d8a29e4670
+    timeout-minutes: ${{ fromJSON(needs.plan.outputs.jobTimeout) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The image has no Python. Ubuntu's archive keeps only the newest
+      # build of a package, so an exact version pin would break the night
+      # the archive moves on; the image digest is the pin, and the runner
+      # uses only the standard library. The version is in the job summary.
+      - name: Python
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends python3
+          echo "Shard $SHARD: $(python3 --version)" >> "$GITHUB_STEP_SUMMARY"
+
+      # The step's limit is below the job's, so the upload below still runs
+      # and keeps the results written so far.
+      - name: Mutants
+        timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout) }}
+        run: python3 -I scripts/safety-mutants.py --shard "$SHARD" --out "mutants-$SHARD.json"
+
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: mutants-${{ matrix.shard }}.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Opens or updates one issue while any mutant is not caught, and closes it
+  # with a comment once every mutant is. The issue text comes only from the
+  # result files, held to safety-mutants.json's ids (scripts/mutant-report.py).
+  # A shard that failed, timed out or was cancelled still gets a report: its
+  # mutants without a result "did not finish", never "caught".
+  report:
+    needs: [plan, shard]
+    if: ${{ !cancelled() && needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # If no shard uploaded, the download finds nothing and the report names
+      # every mutant as without a result. A failed download is not that: the next step stops
+      # the job with no verdict and the issue is left alone.
+      - name: Download results
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutants-*
+          merge-multiple: true
+          path: results
+
+      - name: Stop when the download failed
+        if: steps.download.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          echo "::error::Could not download the shards' results; no verdict, the issue is left alone."
+          exit 1
+
+      # Exit 0 and 1 are verdicts (all caught, not); any other status (2 bad
+      # usage, 3 the script's own failure) stops the job with no verdict.
+      - name: Report
+        id: report
+        env:
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          status=0
+          python3 -I -B scripts/mutant-report.py results --sha "$SHA" --run-url "$RUN_URL" \
+            --body "$RUNNER_TEMP/body.md" --summary "$GITHUB_STEP_SUMMARY" --outputs "$GITHUB_OUTPUT" || status=$?
+          case "$status" in
+            0|1) ;;
+            *) echo "::error::mutant-report.py failed (exit $status); no verdict"; exit 1 ;;
+          esac
+
+      # Only a run on main speaks for main; a manual run on another branch
+      # stops at the job summary. On a public repo anyone can open an issue
+      # with the same title, so the workflow touches only an open issue that
+      # its own bot (github-actions[bot]) wrote and that carries its label.
+      - name: Open, update or close the issue
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CAUGHT_ALL: ${{ steps.report.outputs.caughtAll }}
+          LABEL: nightly-mutants
+        run: |
+          set -euo pipefail
+          title="Nightly mutant run: not every mutant caught"
+          n=$(gh api "repos/$GH_REPO/issues?state=open&labels=$LABEL&per_page=100" \
+            --jq "map(select(.pull_request == null and .user.login == \"github-actions[bot]\")) | .[0].number // empty")
+          if [ "$CAUGHT_ALL" = true ]; then
+            if [ -n "$n" ]; then
+              gh issue comment "$n" --body-file "$RUNNER_TEMP/body.md"
+              gh issue close "$n"
+            fi
+          elif [ -n "$n" ]; then
+            gh issue edit "$n" --body-file "$RUNNER_TEMP/body.md"
+          else
+            # Fails when the label exists, which is fine; a label that is
+            # still missing then fails the create below.
+            gh label create "$LABEL" --color B60205 \
+              --description "Opened and closed by the nightly mutant workflow" || true
+            gh issue create --title "$title" --label "$LABEL" --body-file "$RUNNER_TEMP/body.md"
+          fi
+
+      - name: Fail when a mutant was not caught
+        if: steps.report.outputs.caughtAll != 'true'
+        run: exit 1
+
+      # The shard count and limit come from the first nights' times; a shard
+      # past half its limit means they need raising. This fails the report
+      # job, not the mutants, and the summary names the shard.
+      - name: Fail when a shard passed half its time limit
+        if: ${{ !cancelled() && steps.report.outputs.slow == 'true' }}
+        run: |
+          set -euo pipefail
+          echo "::error::A shard passed half its time limit; see the job summary and raise the nightly entry in safety-mutants.json."
+          exit 1

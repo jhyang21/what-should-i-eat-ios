@@ -63,10 +63,29 @@ public struct AuditTypePolicy: Sendable {
     }
 }
 
-/// An audit call that may end without running ("Audit failed to complete in
-/// time") on the named screens of one state. The tour reports such a call
-/// instead of failing; every other call that does not run fails the tour,
-/// and so does a named screen where the call ran (`AuditLedger.finish`).
+/// The domain and code of the error an audit call ended with, read from the
+/// `NSError` the call throws.
+public struct AuditCallError: Equatable, Sendable {
+    public let domain: String
+    public let code: Int
+
+    public init(domain: String, code: Int) {
+        self.domain = domain
+        self.code = code
+    }
+
+    /// The call ran past XCTest's time limit: the calls that did not run in
+    /// screenshots runs 49098849350 (all five) and 49104220515 threw `Error
+    /// Domain=com.apple.xcode.xctest.accessibilityAudit Code=-56 "Audit
+    /// failed to complete in time"`. Only this error can match an
+    /// `AuditTimeout`. Probed on Xcode 27.2, like the timeouts.
+    public static let timeLimit = AuditCallError(domain: "com.apple.xcode.xctest.accessibilityAudit", code: -56)
+}
+
+/// An audit call that may end without running (`AuditCallError.timeLimit`)
+/// on the named screens of one state. The tour reports such a call instead
+/// of failing; every other call that does not run fails the tour, and so
+/// does a named screen where the call ran (`AuditLedger.finish`).
 public struct AuditTimeout: Sendable {
     /// A `TourState` name.
     public let state: String

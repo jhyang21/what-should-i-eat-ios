@@ -11,9 +11,12 @@ claims the other. It fails when:
 - a protein or a name or alias word names cheese, egg, tofu, sesame, peanut, fish or shellfish and the dish claims
   the matching free-from preset (or vegan, for cheese and egg).
 
-Words match whole, after case and accents fold ("Jamón" is "jamon"); a plural matches its singular ("sausages",
-"anchovies"); a word that starts with "cheese" counts as cheese ("cheesecake") and one that ends in "fish" as fish
-("catfish"). The lists hold the Spanish words the catalogue's names use (pollo, camarones, queso).
+Words match whole, after the custom-entry fold of docs/engine-spec.md ("Jamón" is "jamon"); a plural matches its
+singular ("sausages", "anchovies"); a word that starts with "cheese" counts as cheese ("cheesecake") and one that
+ends in "fish" as fish ("catfish"). The lists hold the Spanish words the catalogue's names use (pollo, camarones, queso).
+
+The self-test also checks the fold against Tests/Fixtures/entry-fold-cases.json, the cases every implementation of
+the fold shares; that file is test data, and the only file outside the dishes this script reads.
 
 The word lists are this script's own on purpose (owner direction 2026-12-11: obvious facts held by lint); owner:
 catalogue. A word that is wrong for one dish goes in EXCEPTIONS with its reason; an exception no dish needs fails.
@@ -30,6 +33,7 @@ import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DISHES = os.path.join(HERE, "..", "dishes")
+FOLD_CASES = os.path.join(HERE, "..", "..", "Tests", "Fixtures", "entry-fold-cases.json")
 
 MEAT = {"meat", "beef", "steak", "brisket", "veal", "pork", "bacon", "ham", "sausage", "chorizo", "pepperoni",
         "prosciutto", "pancetta", "carnitas", "lamb", "mutton", "goat", "chicken", "duck", "turkey", "meatball",
@@ -53,8 +57,11 @@ EXCEPTIONS = {}
 
 
 def words(text):
-    text = unicodedata.normalize("NFKD", text.lower())
-    return re.findall(r"[a-z]+", "".join(c for c in text if not unicodedata.combining(c)))
+    """The a-z runs of text after the custom-entry fold's letter steps (docs/engine-spec.md "Custom free-text
+    entries", step 1): full case folding, NFKD, full case folding again, drop Mn and Cf. The fold is closed, so
+    "\U0001d40fork" (bold P) is "pork" and "chick\u00aden" (soft hyphen) is "chicken"."""
+    text = unicodedata.normalize("NFKD", text.casefold()).casefold()
+    return re.findall(r"[a-z]+", "".join(c for c in text if unicodedata.category(c) not in ("Mn", "Cf")))
 
 
 def list_word(w):
@@ -178,7 +185,15 @@ def self_test():
         if (lines[-1] != "obvious check: 2 dishes, 2 errors" or not any(": a: allergen-word:" in x for x in lines)
                 or not any(": t: exception:" in x for x in lines)):
             failures.append(f"run: got {lines}")
-    print("\n".join(failures) if failures else f"obvious_check self-test: PASS ({len(bad)} bad, {len(good)} good)")
+    with open(FOLD_CASES, encoding="utf-8") as f:
+        folds = json.load(f)["cases"]
+    if len(folds) <= 20:  # the floor EntryFoldTests holds, so a cut file fails
+        failures.append(f"entry-fold-cases.json: {len(folds)} cases, want more than 20")
+    for c in folds:
+        if words(c["typed"]) != re.findall(r"[a-z]+", c["folded"]):
+            failures.append(f"words({c['typed']!r}): {words(c['typed'])}, want the a-z runs of {c['folded']!r}")
+    print("\n".join(failures) if failures else
+          f"obvious_check self-test: PASS ({len(bad)} bad, {len(good)} good, {len(folds)} fold cases)")
     return 1 if failures else 0
 
 
