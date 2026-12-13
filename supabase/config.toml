@@ -24,3 +24,5 @@ verify_jwt = true
 
 [functions.wsie_event]
 verify_jwt = true
+
+# probe: supabase-only change
