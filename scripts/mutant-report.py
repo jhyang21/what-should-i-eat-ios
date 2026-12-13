@@ -102,20 +102,22 @@ def counts(n, ran, caught, did_not_run, twice):
     return ", ".join(parts)
 
 
-def title(n, ran, caught, did_not_run, ok):
-    """The issue title: a night that did not finish is never called a miss."""
-    not_caught = ran - caught
+def title(n, ran, caught, did_not_run, twice, ok):
+    """The issue title. It agrees with counts(): a night where nothing ran
+    says it did not finish, and is never called a miss; a mutant reported
+    more than once ran, so its night is not called unfinished."""
     if ok:
         return "Nightly mutant run: every mutant caught"
-    if ran == 0:
+    if ran == 0 and not twice:
         return f"Nightly mutant run: did not finish (0 of {n} ran)"
-    if not_caught and did_not_run:
-        return f"Nightly mutant run: {not_caught} not caught, {did_not_run} of {n} did not run"
-    if not_caught:
-        return f"Nightly mutant run: {not_caught} of {n} not caught"
-    if did_not_run:
+    faults = [(c, what) for c, what in ((ran - caught, "not caught"), (twice, "reported more than once"),
+                                        (did_not_run, "did not run")) if c]
+    if not faults:
+        return "Nightly mutant run: results incomplete"
+    if faults == [(did_not_run, "did not run")]:
         return f"Nightly mutant run: did not finish ({ran} of {n} ran, all caught)"
-    return "Nightly mutant run: results incomplete"
+    *rest, (c, what) = faults
+    return "Nightly mutant run: " + ", ".join([f"{k} {w}" for k, w in rest] + [f"{c} of {n} {what}"])
 
 
 def report(spec, results_dir, sha, run_url):
@@ -159,7 +161,7 @@ def report(spec, results_dir, sha, run_url):
                     f"({limit // 60} min). Raise the nightly entry's shards or timeoutMinutes in "
                     "Packages/WSIEKit/safety-mutants.json."]
     return ("\n".join(lines) + "\n", "\n".join(summary) + "\n", ok, bool(slow),
-            title(len(ids), len(ran_results), caught, did_not_run, ok))
+            title(len(ids), len(ran_results), caught, did_not_run, len(twice), ok))
 
 
 def main(argv):

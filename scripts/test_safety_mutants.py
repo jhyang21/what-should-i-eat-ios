@@ -260,10 +260,11 @@ class ReportTests(unittest.TestCase):
             return mr.report(SPEC, d, self.SHA, self.URL)
 
     def test_all_caught(self):
-        body, summary, ok, slow, _ = self.run_report({"mutants-1.json": shard_file(entry("m1"), entry("m3")),
-                                                   "mutants-2.json": shard_file(entry("m2"))})
+        body, summary, ok, slow, name = self.run_report({"mutants-1.json": shard_file(entry("m1"), entry("m3")),
+                                                      "mutants-2.json": shard_file(entry("m2"))})
         self.assertTrue(ok)
         self.assertFalse(slow)
+        self.assertEqual(name, "Nightly mutant run: every mutant caught")
         self.assertIn("3 of 3 mutants caught", body)
         self.assertIn("Every mutant caught.", body)
         self.assertIn("| mutants-1.json | 10 | yes |", summary)
@@ -294,8 +295,7 @@ class ReportTests(unittest.TestCase):
         body, _, ok, _, name = self.run_report({})
         self.assertFalse(ok)
         self.assertEqual(name, "Nightly mutant run: did not finish (0 of 3 ran)")
-        self.assertIn(f"Nightly mutant run on {self.SHA}: did not finish: 0 of 3 mutants ran.", body)
-        self.assertNotIn("caught", body.split("\n")[0])
+        self.assertEqual(body.split("\n")[0], f"Nightly mutant run on {self.SHA}: did not finish: 0 of 3 mutants ran.")
         # Some ran, all of those caught.
         body, _, ok, _, name = self.run_report({"mutants-1.json": shard_file(entry("m1"), entry("m3"))})
         self.assertFalse(ok)
@@ -312,10 +312,18 @@ class ReportTests(unittest.TestCase):
                                              "mutants-2.json": shard_file(entry("m2"))})
         self.assertFalse(ok)
         self.assertEqual(name, "Nightly mutant run: 1 of 3 not caught")
-        _, _, ok, _, name = self.run_report({"mutants-1.json": shard_file(entry("m1"), entry("m3")),
-                                             "mutants-2.json": shard_file(entry("m2"))})
-        self.assertTrue(ok)
-        self.assertEqual(name, "Nightly mutant run: every mutant caught")
+
+    def test_a_mutant_reported_twice_ran(self):
+        # The only result is one mutant reported twice: it ran, so neither
+        # the title nor the headline says the night did not finish.
+        body, _, ok, _, name = self.run_report({"mutants-1.json": shard_file(entry("m1"), entry("m1"))})
+        self.assertFalse(ok)
+        self.assertEqual(name, "Nightly mutant run: 1 reported more than once, 2 of 3 did not run")
+        self.assertEqual(body.split("\n")[0], f"Nightly mutant run on {self.SHA}: "
+                         "0 of 3 mutants caught, 2 did not run, 1 reported more than once.")
+        _, _, _, _, name = self.run_report({"mutants-1.json": shard_file(entry("m1"), entry("m3")),
+                                            "mutants-2.json": shard_file(entry("m2"), entry("m2"))})
+        self.assertEqual(name, "Nightly mutant run: 1 of 3 reported more than once")
 
     def test_a_shard_past_half_its_limit_is_slow(self):
         # SPEC's limit is 40 minutes: 1200 s is half, not past it.
@@ -391,24 +399,46 @@ def shell_in(block, indent):
     return s.group(1) if s else None
 
 
+PIPEFAIL = re.compile(r"^\s*[^#\s].*pipefail", re.M)   # a pipefail line that is not a comment
+JOB = r"^  [\w-]+: *(?:#[^\n]*)?\n"   # a job key; read with re.S, so no `.` in it
+
+
 def pipefail_under_sh(text):
     """"job: step" for each step that sets pipefail and runs under a shell
     that is not bash: its own `shell:`, else the job's or the workflow's
-    defaults, else sh in a container and bash on a runner."""
-    text = "\n" + text if not text.startswith("\n") else text
-    head, _, jobs = text.partition("\njobs:\n")
-    top = shell_in(head + "\n", "")
-    out = []
-    for job in re.finditer(r"^  ([\w-]+):\n(.*?)(?=^  [\w-]+:\n|\Z)", jobs, re.S | re.M):
+    defaults, else the runner's default. That is sh in a container and pwsh
+    on a windows- runner; every other runner (ubuntu-, macos- and the macOS
+    target expression) is taken to run bash, which holds for non-Windows
+    runners only. What the parser cannot read fails too: a file with no
+    jobs, or a pipefail line it did not place in a step."""
+    text = "\n" + text
+    at = re.search(r"\njobs: *(?:#.*)?\n", text)
+    if not at:
+        return ["(no jobs found)"]
+    top = shell_in(text[:at.start()] + "\n", "")
+    out, placed = [], 0
+    for job in re.finditer(r"^  ([\w-]+): *(?:#[^\n]*)?\n(.*?)(?=" + JOB + r"|\Z)", text[at.end():], re.S | re.M):
         body = "\n" + job.group(2)
-        default = shell_in(body, "    ") or top or ("sh" if re.search(r"\n    container:", body) else "bash")
-        for st in re.finditer(r"\n      - (.*?)(?=\n      - |\Z)", body, re.S):
-            if "pipefail" not in st.group(1):
+        runner = re.search(r"\n    runs-on: *['\"]?(\S*)", body)
+        base = ("sh" if re.search(r"\n    container:", body) else
+                "pwsh" if runner and runner.group(1).startswith("windows-") else "bash")
+        default = shell_in(body, "    ") or top or base
+        steps = re.search(r"\n    steps: *(?:#.*)?\n( *)- ", body)
+        if not steps:
+            continue
+        item = steps.group(1)
+        for st in re.finditer(r"\n" + item + r"- (.*?)(?=\n" + item + r"- |\Z)", body[steps.start():], re.S):
+            lines = len(PIPEFAIL.findall(st.group(1)))
+            if not lines:
                 continue
-            own = re.search(r"\n        shell: *(\S+)", "\n" + st.group(1))
+            placed += lines
+            own = re.search(r"(?:\A|\n" + item + r"  )shell: *(\S+)", st.group(1))
             if (own.group(1) if own else default) != "bash":
                 name = re.search(r"name: *(.*)", st.group(1))
                 out.append(f"{job.group(1)}: {name.group(1) if name else '?'}")
+    unplaced = len(PIPEFAIL.findall(text)) - placed
+    if unplaced:
+        out.append(f"({unplaced} pipefail line(s) outside any step the check could read)")
     return out
 
 
@@ -436,7 +466,7 @@ class WorkflowTests(unittest.TestCase):
         `set -o pipefail` (run 49176505608 lost every shard to it). Every
         step that sets pipefail, in every workflow, must run under bash."""
         folder = os.path.join(HERE, "..", ".github", "workflows")
-        names = sorted(n for n in os.listdir(folder) if n.endswith(".yml"))
+        names = sorted(n for n in os.listdir(folder) if n.endswith((".yml", ".yaml")))
         self.assertIn("mutants.yml", names)
         for name in names:
             self.assertEqual(pipefail_under_sh(workflow(name)), [], name)
@@ -444,12 +474,30 @@ class WorkflowTests(unittest.TestCase):
         job = ("jobs:\n  shard:\n    runs-on: ubuntu-latest\n    container: swift\n{d}    steps:\n"
                "      - name: Python\n{s}        run: |\n          set -euo pipefail\n          true\n")
         bash = "    defaults:\n      run:\n        shell: bash\n"
-        self.assertEqual(pipefail_under_sh(job.format(d="", s="")), ["shard: Python"])
-        self.assertEqual(pipefail_under_sh(job.format(d=bash, s="")), [])
-        self.assertEqual(pipefail_under_sh(job.format(d="", s="        shell: bash\n")), [])
-        self.assertEqual(pipefail_under_sh(job.format(d=bash, s="        shell: sh\n")), ["shard: Python"])
-        self.assertEqual(pipefail_under_sh(job.format(d="", s="").replace("    container: swift\n", "")), [])
-        self.assertEqual(pipefail_under_sh("defaults:\n  run:\n    shell: bash\n" + job.format(d="", s="")), [])
+        sh, ok, miss = job.format(d="", s=""), [], ["shard: Python"]
+        runner = sh.replace("    container: swift\n", "")
+        cases = [
+            (sh, miss),
+            (job.format(d=bash, s=""), ok),
+            (job.format(d="", s="        shell: bash\n"), ok),
+            (job.format(d=bash, s="        shell: sh\n"), miss),
+            (runner, ok),
+            ("defaults:\n  run:\n    shell: bash\n" + sh, ok),
+            # The bash default holds for non-Windows runners only.
+            (runner.replace("ubuntu-latest", "windows-latest"), miss),
+            (runner.replace("ubuntu-latest", "windows-latest").replace("      - name: Python\n",
+                                                                   "      - name: Python\n        shell: bash\n"), ok),
+            # Layouts the parser must still read.
+            (sh.replace("      - name: Python\n", "      - shell: bash\n        name: Python\n"), ok),
+            (sh.replace("  shard:\n", "  shard:  # note\n"), miss),
+            (sh.replace("jobs:\n", "jobs:  # note\n"), miss),
+            (sh.replace("\n      ", "\n    "), miss),                      # a compact step list
+            # What it cannot read fails rather than passes.
+            (sh.replace("    steps:\n", "    stepz:\n"), ["(1 pipefail line(s) outside any step the check could read)"]),
+            ("name: x\n", ["(no jobs found)"]),
+        ]
+        for text, want in cases:
+            self.assertEqual(pipefail_under_sh(text), want, text)
 
     def test_the_issue_title_says_what_happened(self):
         s = step(self.yml, "Open, update or close the issue")
