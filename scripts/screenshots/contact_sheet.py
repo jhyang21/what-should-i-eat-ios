@@ -44,11 +44,23 @@ ceiling warns to lower it. Time only warns: runner speed varies run to
 run, and the design lint already holds the weights to the rule.
 
 The tour jobs, not this sheet, are the gate for every failure the tour
-reports only to XCTest (UITests/ScreenshotTour.swift), such as a step
-stuck or still moving, an end line missing, off screen or under the
-pinned bar, a page that never reached its bottom, a clear top that moved
-or is missing, the launch check and an Xcode other than the one the audit
-policy was probed on.
+reports only to XCTest (UITests/ScreenshotTour.swift and the state checks
+in UITests/TourRegistry.swift). The full list:
+- the run's setup: WSIE_TOUR_ONLY matched no state, two states share a
+  name, a TourShard or TourWeights error, WSIE_TOUR_XCODE empty or an
+  Xcode other than the one the audit policy was probed on, and
+  AuditTypes.byName missing an AuditPolicy type;
+- the clear top: the gallery index heading never appeared at the start or
+  the end of the run, the clear top moved, the launch check of what sits
+  above it, or a tree that could not be read for that check;
+- each state: its ready element never appeared, its own check failed (the
+  fonts' status line), a step stuck, still moving or past the overlap, no
+  end line, an end line off screen or under the pinned bar, the covered
+  fixture's check not reporting its covered end line, and a page that
+  never reached its bottom;
+- a file the tour could not write.
+test_screenshots.py counts the tour's failure sites, so a new one comes
+here or into the audit log.
 """
 
 import json

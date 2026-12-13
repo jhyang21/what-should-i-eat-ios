@@ -36,9 +36,6 @@ final class ScreenshotTour: XCTestCase {
     /// Stops a page that never reaches its bottom from looping. A guard,
     /// not a budget: the longest page at AX3 is well under it.
     private static let maxScreensPerState = 40
-    /// Points the end line may overlap the pinned bar and still count as
-    /// clear of it: rounding, not a covered line.
-    private static let coverTolerance: CGFloat = 1
     /// How long a state may take to appear after launch.
     private static let readyTimeout: TimeInterval = 20
     /// One scroll step: drag from this share of the screen height to the next.
@@ -241,8 +238,8 @@ final class ScreenshotTour: XCTestCase {
             add(attachment)
 
             let shownY = end.exists ? end.frame.minY : nil
-            audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
-                  failed: &failed, reported: &reported, retried: &retried, calls: &calls)
+            let maxStep = audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
+                                failed: &failed, reported: &reported, retried: &retried, calls: &calls)
             // No end line: one screen is enough to show the page; the
             // failure is reported below.
             guard let shownY else { break }
@@ -252,7 +249,7 @@ final class ScreenshotTour: XCTestCase {
             // was shown, not from where the audit left the page.
             let auditedY = end.frame.minY
             var waited: TimeInterval = 0
-            let step = stepDown(app, end: end, from: shownY, waited: &waited)
+            let step = stepDown(app, end: end, from: shownY, maxStep: maxStep, waited: &waited)
             scrollLog.append("\(stem): end line y \(shownY) when shown, \(auditedY) after the audit; "
                              + "\(String(format: "%.2f", waited)) s for the next step to rest; it ended \(step)")
             let nextY: CGFloat
@@ -265,6 +262,10 @@ final class ScreenshotTour: XCTestCase {
             case .moving(let drags):
                 let when = drags == 0 ? "after the audit" : "after drag \(drags) of the step"
                 XCTFail("\(stem): the end line still moved \(Self.maxRestReads) reads \(when), so the tour stopped rather than step from or shoot a moving page")
+                break screens
+            case .pastOverlap(let y, let drags):
+                let by = drags == 0 ? "the audit" : "drag \(drags) of the step"
+                XCTFail("\(stem): \(by) left the end line at y \(y), \(shownY - y) pt past y \(shownY) where this screen showed it (y \(auditedY) after the audit), and the clear part is \(maxStep) pt high, so the next screen would not overlap this one and a strip of the page would be neither shot nor judged")
                 break screens
             }
             if TourStep.isBottom(restY: nextY, shownY: shownY) {
@@ -308,7 +309,7 @@ final class ScreenshotTour: XCTestCase {
     /// Pixels cannot tell the bottom: the scroll bar is still fading there,
     /// so two screens differ (screenshots run 48675867887).
     @MainActor
-    private func stepDown(_ app: XCUIApplication, end: XCUIElement, from shownY: CGFloat,
+    private func stepDown(_ app: XCUIApplication, end: XCUIElement, from shownY: CGFloat, maxStep: CGFloat,
                           waited: inout TimeInterval) -> TourStep.End {
         func rested() -> CGFloat? {
             let began = Date()
@@ -316,7 +317,7 @@ final class ScreenshotTour: XCTestCase {
             return TourStep.rest(maxReads: Self.maxRestReads, read: { end.frame.minY },
                                  pause: { Thread.sleep(forTimeInterval: Self.restInterval) })
         }
-        return TourStep.down(from: shownY, maxDrags: Self.maxDragsPerStep,
+        return TourStep.down(from: shownY, maxStep: maxStep, maxDrags: Self.maxDragsPerStep,
                              rested: { rested() }, drag: {
             let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
             let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
@@ -335,8 +336,9 @@ final class ScreenshotTour: XCTestCase {
     private func endLineProblem(_ app: XCUIApplication, end: XCUIElement) -> EndLineProblem? {
         guard app.windows.firstMatch.frame.contains(end.frame) else { return .offScreen }
         let bar = app.descendants(matching: .any)[TourID.pinnedActionBar]
-        // A null intersection (no overlap) has zero height.
-        if bar.exists, end.frame.intersection(bar.frame).height >= Self.coverTolerance {
+        // A null intersection (no overlap) has zero height. Frame noise,
+        // not a point (DesignDoc.md, section 9).
+        if bar.exists, end.frame.intersection(bar.frame).height > AuditScreen.frameNoise {
             return .coveredByPinnedBar
         }
         return nil
@@ -358,12 +360,14 @@ final class ScreenshotTour: XCTestCase {
     /// handler returns false); the others go to `reported`. A call the
     /// ledger gives a second call (`AuditLedger.retry`) adds its line to
     /// `retried`. Each call's time and whether it ran, did not run or was
-    /// retried go to `calls`, one tab-separated line each.
+    /// retried go to `calls`, one tab-separated line each. Returns the
+    /// height of the screen's clear part above the pinned bar, which the
+    /// next screen must overlap (`TourStep.down`).
     @MainActor
     private func audit(_ app: XCUIApplication, state tourState: TourState, screen: Int, stem: String,
                        ledger: AuditLedger, clearTop: CGFloat,
                        failed: inout [String], reported: inout [String], retried: inout [String],
-                       calls: inout [String]) {
+                       calls: inout [String]) -> CGFloat {
         let state = tourState.name
         let window = app.windows.firstMatch.frame
         let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
@@ -459,6 +463,7 @@ final class ScreenshotTour: XCTestCase {
             failed += fails
             reported += reports
         }
+        return parts.open.size.height
     }
 
     /// How the audit baseline names an element. The type's name, since

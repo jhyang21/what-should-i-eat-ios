@@ -13,6 +13,11 @@ public enum TourStep {
         /// The end line had not come to rest after the drags made so far: 0
         /// when the page still moved after the audit, before any drag.
         case moving(drags: Int)
+        /// The end line rests at this y, `maxStep` or more above `shownY`, so
+        /// the next screen would not overlap the one shown and the strip
+        /// between them would be neither shot nor judged; `drags` is 0 when
+        /// the audit moved the page that far.
+        case pastOverlap(CGFloat, drags: Int)
     }
 
     /// Reads the end line, then reads it again after each `pause` until two
@@ -29,27 +34,34 @@ public enum TourStep {
         return nil
     }
 
-    /// Drags until the end line rests above `shownY` (the next screen) or a
-    /// drag leaves it where it rested (the bottom), both to
+    /// Takes the page one step down from the screen shown with the end line
+    /// at `shownY`: drags until the end line rests above `shownY` (the next
+    /// screen) or a drag leaves it where it rested (the bottom), both to
     /// `AuditScreen.frameNoise`: a page at rest reads the same to the bit
     /// (DesignDoc.md, section 9), so any move larger is a scroll.
-    /// Stopping at the first drag past `shownY` keeps a step to one drag at
-    /// most, so screens still overlap. `rested` waits for the page to rest
-    /// (`rest`), and every wait must end at rest, the first included, since
-    /// the audit can scroll the page and a step measured from a moving read
-    /// can call the bottom early (fourth blind review of PR 3, L1).
-    public static func down(from shownY: CGFloat, maxDrags: Int,
+    ///
+    /// The step must end with the next screen overlapping the one shown:
+    /// less than `maxStep` (the height of the screen's clear part) past
+    /// `shownY`, or the step fails as `pastOverlap`. If the audit already
+    /// left the page past `shownY`, the step takes no drag; if not, it
+    /// stops at the first rest past `shownY`. `rested` waits for the page to
+    /// rest (`rest`), and every wait must end at rest, the first included,
+    /// since the audit can scroll the page and a step measured from a moving
+    /// read can call the bottom early (fourth blind review of PR 3, L1).
+    /// With `maxDrags` below 1 a step that needs a drag is `stuck`.
+    public static func down(from shownY: CGFloat, maxStep: CGFloat, maxDrags: Int,
                             rested: () -> CGFloat?, drag: () -> Void) -> End {
         guard var y = rested() else { return .moving(drags: 0) }
-        for drags in 1...maxDrags {
+        var drags = 0
+        while y >= shownY - AuditScreen.frameNoise {
+            guard drags < maxDrags else { return .stuck }
             drag()
+            drags += 1
             guard let after = rested() else { return .moving(drags: drags) }
-            if abs(after - y) <= AuditScreen.frameNoise || after < shownY - AuditScreen.frameNoise {
-                return .rests(after)
-            }
+            if abs(after - y) <= AuditScreen.frameNoise { return .rests(after) }
             y = after
         }
-        return .stuck
+        return shownY - y < maxStep ? .rests(y) : .pastOverlap(y, drags: drags)
     }
 
     /// True when the step after a screen shown with its end line at

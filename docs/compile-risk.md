@@ -295,33 +295,35 @@ of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
   CGRect has (`insetBy`, `offsetBy`, `intersects`, `isNull`, `integral`,
   `divided`). `width`, `height`, `contains`, `intersection`, `union`,
   `isEmpty` and `standardized` share names with other types, so they are
-  linted only on a name the file declares as a CGRect (`let r: CGRect`,
-  `var r = CGRect(`). Read `origin` and `size`.
+  linted only on a name declared as a CGRect (`let r: CGRect`,
+  `var r = CGRect(`), and only where that declaration is in force: the
+  whole file for a property, the rest of its block for a local, the body
+  for a parameter. An argument label (`f(frame: CGRect(`) declares
+  nothing, and `intersects(integersIn:` with a label is not CGRect's.
+  Also linted: `$0.width` and `$1.height` in a closure (a CGSize element
+  is flagged too; name the parameter), `r!.width`, and a shared member on
+  `CGRect.zero`, `.null` or `.infinite`. Read `origin` and `size`.
 - `==` on `CGRect` (CI run 49000989862). Not linted: compare fields, as
   `AuditLedgerTests.same` does.
 
 Not covered: a typealias of CGRect, an array element (`rects[0].width`),
-a property chain (`screen.frame.width`) and `.init(x:` where the type
-comes from context (`rects.append(.init(x:`). A miss there fails on macOS
-CI, not on a phone.
+a property chain (`screen.frame.width`), `.init(x:` where the type comes
+from context (`rects.append(.init(x:`), a loop variable
+(`for f in frames where f.isEmpty`), a closure parameter with no type
+(`{ r in r.width }`), a member on a call's result
+(`CGRect(origin:size:).width`), and CoreGraphics' `CGPoint` and `CGSize`
+`init(x: Double, …)` and `init(x: Int, …)`: text cannot tell their
+arguments from CGFloat ones, so only the CGFloat form is known to build.
+Whether `CGRect.zero` or `.null` alone build without CoreGraphics is not
+known; only a member read on them is flagged. `NSSet.intersects(_:)` is
+flagged though it is not geometry. A miss fails on macOS CI, not on a
+phone.
 
 ### Not yet compiled on Apple
 
-1. `UITests/ScreenshotTour.swift:314-325` — `stepDown` passes closures
-   that read `end.frame` (main actor) and call `Thread.sleep` to the
-   nonisolated `TourStep.rest` and `TourStep.down`, and a nested function
-   that writes the `inout` `waited` through a non-escaping closure.
-   Swift 6 should accept both (the closures do not escape and run on the
-   caller's actor); if not, make `TourStep`'s functions take `@MainActor`
-   closures or mark the enum `@MainActor` in the UI test only.
-2. `UITests/ScreenshotTour.swift:438-439` — `error as NSError` and its
-   `domain` and `code`, to build an `AuditCallError` for
-   `AuditLedger.retry` and `AuditLedger.didNotRun`.
-3. `Packages/WSIEKit/Package.swift:78` — `.process("Resources/Glyphs.xcassets")`
-   names the asset catalog folder itself, not `Resources`. SwiftPM should
-   compile it into `Assets.car` as before, so `Image(name, bundle: .module)`
-   finds every glyph; the macOS build and gallery-glyphs on the tour show
-   whether it does.
+None. CI run 49160420516 and screenshots run 49160420573 compiled the
+last three (the tour's `stepDown` closures, `error as NSError`, and the
+Glyphs `.process` rule).
 
 ### Runtime checks the compiler will not make
 

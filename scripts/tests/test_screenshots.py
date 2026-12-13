@@ -125,6 +125,19 @@ class ContactSheet(unittest.TestCase):
         return contact_sheet.summarize(table, audits, reported, calls,
                                        contact_sheet.measured_outside(audits, reported), *rest)
 
+    # The tour's XCTest failure sites. Each is in contact_sheet.py's list of
+    # failures only XCTest reports, or also writes its audit log line. A new
+    # site changes the count: list it (or log it), then change this.
+    TOUR_FAILURE_SITES = 26
+
+    def test_every_tour_failure_is_listed_or_logged(self):
+        ui = SCRIPTS.parent / "UITests"
+        sites = sum(len(re.findall(r"\bXCT(?:Fail|Assert\w*)\(", (ui / name).read_text(encoding="utf-8")))
+                    for name in ("ScreenshotTour.swift", "TourRegistry.swift"))
+        self.assertEqual(sites, self.TOUR_FAILURE_SITES,
+                         "the tour's failure sites changed: add a new one to contact_sheet.py's list of "
+                         "failures only XCTest reports, or to the audit log, then update TOUR_FAILURE_SITES")
+
     def test_configs_keep_the_fixed_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
@@ -517,29 +530,65 @@ class WatchTour(unittest.TestCase):
                   + self.CASE_FAILED + "sys.exit(65)\n")
         status, out, log, seconds = self.run_ended(script)
         self.assertEqual(status, 65)
-        message = ("::error::small-default: the output stayed open 1 s after the test case ended, so the watch "
-                   "stopped xcodebuild, which exited 65 (DesignDoc.md, section 9).")
+        message = ("::error::small-default: the test case failed and xcodebuild exited 65, but the output stayed "
+                   "open 1 s after the test case ended (a child held it), so the watch stopped reading "
+                   "(DesignDoc.md, section 9).")
         self.assertIn(message, out)
         self.assertIn(message, log)
         self.assertLess(seconds, 6)
         # Exited 0: the status stands, and the line only warns.
         status, out, _, _ = self.run_ended(script.replace("sys.exit(65)", "sys.exit(0)"))
         self.assertEqual(status, 0)
-        self.assertIn("::warning::small-default: the output stayed open", out)
+        self.assertIn("::warning::small-default: the test case failed and xcodebuild exited 0, but the output", out)
         self.assertNotIn("::error::", out)
 
     def test_the_first_test_case_line_sets_the_end(self):
         silence = watch_tour.Silence([], 30, 0.0, end_limit=10)
         silence.feed("Test Case '-[A b]' passed (1.0 seconds).", 5.0)
-        silence.feed("Test Case '-[A b]' passed (1.0 seconds).", 50.0)
+        silence.feed("Test Case '-[A b]' failed (1.0 seconds).", 50.0)
         self.assertEqual(silence.deadline(), 15.0)
+        self.assertEqual(silence.verdict, "passed")
 
-    def test_a_run_still_going_after_the_test_case_is_stopped(self):
-        # A result bundle that never finishes: the stopped run's status stands.
-        status, out, _, seconds = self.run_ended(self.STEPS + self.CASE_FAILED + "time.sleep(60)\n")
-        self.assertNotEqual(status, 0)
-        self.assertIn("::error::small-default: the output stayed open 1 s after the test case ended", out)
-        self.assertLess(seconds, 30)
+    def test_a_bundle_that_does_not_close_fails_the_job_and_keeps_the_verdict(self):
+        # Blind review of PR 33, L2: a passed tour whose bundle hung ended
+        # as "exited -15" and lost its verdict. xcodebuild is still running,
+        # so the watch stops it; the job fails with 1 for either verdict,
+        # whether the stopped xcodebuild reports SIGTERM (-15 on macOS) or
+        # catches it and exits 0. Windows' terminate() always gives 1, so
+        # the stop here sets the status itself.
+        def stopped_with(code):
+            def stop(proc):
+                proc.kill()
+                proc.wait()
+                proc.returncode = code
+            return stop
+
+        for verdict, code in (("passed", -15), ("failed", -15), ("passed", 0)):
+            with self.subTest(verdict=verdict, code=code), mock.patch.object(watch_tour, "stop", stopped_with(code)):
+                case = self.CASE_FAILED.replace("' failed (", f"' {verdict} (")
+                status, out, log, seconds = self.run_ended(self.STEPS + case + "time.sleep(60)\n")
+                self.assertEqual(status, 1)
+                message = (f"::error::small-default: the test case {verdict}, but the result bundle did not close "
+                           f"within 1 s after it, so the watch stopped xcodebuild (it exited {code}) and fails the "
+                           "job: the bundle is the run's evidence (DesignDoc.md, section 9).")
+                self.assertIn(message, out)
+                self.assertIn(message, log)
+                self.assertLess(seconds, 30)
+
+    def test_the_end_limit_sits_far_above_the_bundle_write(self):
+        # The result bundle took 100 s after a failed tour (run
+        # 49073425243); the end limit keeps the silence limit's four times.
+        self.assertGreaterEqual(watch_tour.END_LIMIT, 4 * 100)
+
+    def test_a_stopped_bundle_still_ends_inside_the_tour_step(self):
+        # A tour at its time rule, then a hung bundle: the watch must stop
+        # it, wait out the grace and drain before the step limit, so the
+        # uploads run.
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        step = workflow.split("      - name: Tour ", 1)[1].split("\n      - ", 1)[0]
+        limit = int(re.search(r"timeout-minutes: (\d+)", step).group(1)) * 60
+        worst = contact_sheet.TOUR_STEP_BUDGET + watch_tour.END_LIMIT + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT
+        self.assertLess(worst, limit)
 
     def test_a_skipped_test_case_ends_the_watch(self):
         # The line XCTest printed for a skip in run 49080437058.

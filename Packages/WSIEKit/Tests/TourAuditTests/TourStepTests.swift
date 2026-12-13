@@ -15,12 +15,14 @@ private final class Reads {
     }
 }
 
-/// `TourStep.down` with 5 drags, where `rests` gives each
-/// wait's result in turn, the first being the wait after the audit.
-private func step(from shownY: CGFloat, rests: [CGFloat?]) -> (end: TourStep.End, drags: Int) {
+/// `TourStep.down` with a 600-pt clear part and 5 drags unless given,
+/// where `rests` gives each wait's result in turn, the first being the wait
+/// after the audit.
+private func step(from shownY: CGFloat, maxStep: CGFloat = 600, maxDrags: Int = 5,
+                  rests: [CGFloat?]) -> (end: TourStep.End, drags: Int) {
     var waits = rests[...]
     var drags = 0
-    let end = TourStep.down(from: shownY, maxDrags: 5,
+    let end = TourStep.down(from: shownY, maxStep: maxStep, maxDrags: maxDrags,
                             rested: { waits.popFirst() ?? nil }, drag: { drags += 1 })
     return (end, drags)
 }
@@ -116,4 +118,33 @@ private let pixel: CGFloat = 1.0 / 3
     let bottom = step(from: 500, rests: [900, 700, still])
     #expect(bottom.end == .rests(still))
     #expect(bottom.drags == 2)
+}
+
+@Test func aStepTheAuditAlreadyTookNeedsNoDrag() {
+    // Blind review of PR 33, L1: a drag after an audit that left the
+    // page past the shown line made the step longer than one drag.
+    let taken = step(from: 700, rests: [700 - pixel])
+    #expect(taken.end == .rests(700 - pixel))
+    #expect(taken.drags == 0)
+    #expect(step(from: 700, rests: [300]).end == .rests(300))
+}
+
+@Test func aStepThatLeavesNoOverlapFails() {
+    // The audit left the page a whole clear part down: no drag, and fail.
+    let byAudit = step(from: 700, rests: [100])
+    #expect(byAudit.end == .pastOverlap(100, drags: 0))
+    #expect(byAudit.drags == 0)
+    #expect(step(from: 700, rests: [100 + pixel]).end == .rests(100 + pixel))
+    // A drag that took the page a clear part or more down fails too, after
+    // the audit left it in place or above.
+    #expect(step(from: 700, rests: [700, 100]).end == .pastOverlap(100, drags: 1))
+    #expect(step(from: 700, rests: [900, 760, 50]).end == .pastOverlap(50, drags: 2))
+    #expect(step(from: 700, maxStep: 700, rests: [700, 50]).end == .rests(50))
+}
+
+@Test func noDragsAllowedOnlyEndsAStepTheAuditTook() {
+    let none = step(from: 700, maxDrags: 0, rests: [700])
+    #expect(none.end == .stuck)
+    #expect(none.drags == 0)
+    #expect(step(from: 700, maxDrags: 0, rests: [400]).end == .rests(400))
 }

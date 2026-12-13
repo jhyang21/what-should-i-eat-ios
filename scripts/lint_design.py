@@ -731,18 +731,79 @@ APPLE_GEOMETRY_IMPORT = re.compile(r"^\s*(?:@\w+\s+)*import\s+(?:CoreGraphics|UI
 # receiver: the initializer, spelled with the type or as `.init(x:` on a
 # name declared CGRect (CGPoint's `init(x:y:)` builds without CoreGraphics), and the
 # members no other Foundation type has (docs/compile-risk.md).
+CGRECT_SHARED_MEMBERS = r"contains|intersection|union|isEmpty|standardized|width|height"
 CGRECT_ADDITIONS = (
     (re.compile(r"\bCGRect\s*(?:\.\s*init\s*)?\(\s*x\s*:|:\s*CGRect\??\s*=\s*\.init\s*\(\s*x\s*:"),
      "CGRect(x:y:width:height:)", "CGRect(origin:size:)"),
-    (re.compile(r"\.\s*(?:(?:min|max|mid)[XY]|insetBy|offsetBy|intersects|isNull|integral|divided)\b"),
+    # IndexSet's `intersects(integersIn:)` and NSIndexSet's `intersects(in:)`
+    # take a label; CGRect's takes none.
+    (re.compile(r"\.\s*(?:(?:min|max|mid)[XY]|insetBy|offsetBy|isNull|integral|divided)\b"
+                r"|\.\s*intersects\b(?!\s*\(\s*\w+\s*:)"),
      "CGRect's minX, insetBy and the like", "origin and size"),
+    # The shared names below on a value that can only be a CGRect.
+    (re.compile(rf"\bCGRect\s*\.\s*(?:zero|null|infinite)\s*\.\s*(?:{CGRECT_SHARED_MEMBERS})\b"),
+     "CGRect's contains, width and the like", "origin and size"),
+    # A closure's `$0.width`: the element is most often a frame. A CGSize
+    # element is flagged too; name the parameter (`{ size in size.width }`).
+    (re.compile(r"\$\d+\s*[?!]?\s*\.\s*(?:width|height)\b"),
+     "CGRect's width and height", "origin and size"),
 )
 # Additions whose names Set, String, URL or CGSize share (`contains`,
-# `width`): found only on a name the file declares as a CGRect. A CGRect
-# reached another way (an array element, a property chain, a typealias) is
-# not found, and neither is `==` (docs/compile-risk.md).
-CGRECT_SHARED_MEMBERS = r"contains|intersection|union|isEmpty|standardized|width|height"
-CGRECT_NAME = re.compile(r"\b(\w+)\s*:\s*CGRect\b|\b(?:let|var)\s+(\w+)\s*=\s*CGRect\s*\(")
+# `width`): found only on a name declared as a CGRect where that
+# declaration is in force (cgrect_scopes). A CGRect reached another way (an
+# array element, a property chain, a loop variable, a typealias) is not
+# found, and neither is `==` (docs/compile-risk.md). A name followed by `(`
+# or `.` is an argument label (`f(frame: CGRect(...))`), not a declaration.
+CGRECT_NAME = re.compile(r"\b(\w+)\s*:\s*CGRect\b(?!\s*[(.])|\b(?:let|var)\s+(\w+)\s*=\s*CGRect\s*\(")
+TYPE_BODY = re.compile(r"\b(?:struct|class|enum|extension|actor|protocol)\b[^{};]*$")
+# Between a parameter list and the next `{`: a declaration or an
+# assignment there means the list had no body (a protocol requirement, a
+# tuple type). A return type's or typed throws' parentheses and a where
+# clause's `==` do not.
+DECLARATION_START = re.compile(r"\b(?:func|var|let|init|subscript)\b|[};]|(?<![=!<>])=(?!=)")
+
+
+def bracket_pairs(code, opener, closer):
+    """{index of each opener: index of its closer}; an unclosed one closes
+    at the end of the code."""
+    pairs, stack = {}, []
+    for i, ch in enumerate(code):
+        if ch == opener:
+            stack.append(i)
+        elif ch == closer and stack:
+            pairs[stack.pop()] = i
+    for i in stack:
+        pairs[i] = len(code)
+    return pairs
+
+
+def cgrect_scopes(code):
+    """{name: [(start, end)]}: where each name declared as a CGRect is in
+    force. A property (a declaration directly in a type body, or at the top
+    level) holds in the whole file; a local in the rest of its block; a
+    closure's parameter in the closure; a function's parameter in the body
+    that follows its parameter list."""
+    braces, parens = bracket_pairs(code, "{", "}"), bracket_pairs(code, "(", ")")
+    scopes = {}
+    for match in CGRECT_NAME.finditer(code):
+        at = match.start()
+        block = max((o for o, c in braces.items() if o < at < c), default=None)
+        paren = max((o for o, c in parens.items() if o < at < c and (block is None or o > block)), default=None)
+        end = len(code) if block is None else braces[block]
+        if paren is not None and block is not None and not code[block + 1:paren].strip():
+            scope = (block, end)  # `{ (r: CGRect) in`
+        elif paren is not None:
+            body = code.find("{", parens[paren])
+            between = code[parens[paren] + 1:body]
+            if body < 0 or DECLARATION_START.search(between):
+                continue  # a requirement with no body, or a tuple type
+            scope = (body, braces[body])
+        elif block is None or TYPE_BODY.search(code[:block]):
+            scope = (0, len(code))
+        else:
+            scope = (at, end)
+        scopes.setdefault(match.group(1) or match.group(2), []).append(scope)
+    return scopes
 
 
 def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
@@ -756,15 +817,17 @@ def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
             code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
             if APPLE_GEOMETRY_IMPORT.search(code):
                 continue
-            names = sorted({a or b for a, b in CGRECT_NAME.findall(code)})
-            checks = list(CGRECT_ADDITIONS)
-            if names:
-                shared = re.compile(rf"\b(?:{'|'.join(names)})\s*\??\s*\.\s*(?:{CGRECT_SHARED_MEMBERS})\b")
-                checks.append((shared, "CGRect's contains, width and the like", "origin and size"))
-            for pattern, name, instead in checks:
-                for found in pattern.finditer(code):
-                    problems.append(f"{shown(path)}:{line_of(code, found.start())}: {name} comes from CoreGraphics, "
-                                    f"which this file does not import, so macOS fails to build it; use {instead}")
+            found = [(hit.start(), name, instead) for pattern, name, instead in CGRECT_ADDITIONS
+                     for hit in pattern.finditer(code)]
+            scopes = cgrect_scopes(code)
+            if scopes:
+                shared = re.compile(rf"\b({'|'.join(sorted(scopes))})\s*[?!]?\s*\.\s*(?:{CGRECT_SHARED_MEMBERS})\b")
+                found += [(hit.start(), "CGRect's contains, width and the like", "origin and size")
+                          for hit in shared.finditer(code)
+                          if any(start < hit.start() < end for start, end in scopes[hit.group(1)])]
+            for at, name, instead in sorted(found):
+                problems.append(f"{shown(path)}:{line_of(code, at)}: {name} comes from CoreGraphics, "
+                                f"which this file does not import, so macOS fails to build it; use {instead}")
     return problems
 
 
@@ -1206,20 +1269,44 @@ def check_measured_outside_kept(base, data=None):
     return problems
 
 
-def measured_outside_at(ref):
-    """measured-outside.json as commit `ref` has it, read at the path this
-    lint reads, so a moved file cannot leave CI comparing a stale path. A
-    commit without the file gives {}, which holds nothing: main before PR 3
-    has none, and a pull request that moves the file has none at its base.
-    A ref git cannot find is an error."""
+# What GitHub sends as a push's `before` when the push creates the branch.
+NO_COMMIT = "0" * 40
+
+
+def measured_outside_base(ref):
+    """(measured-outside.json as commit `ref` has it, one line saying what
+    was compared). CI passes the pull request's base, or on a push the
+    commit the branch held before it. No ref (a manual run) or GitHub's
+    all-zero `before` (a push that creates the branch) has no base, and the
+    line says so. The file is read at the path this lint reads; if the base
+    has it at another path only, that copy is the base, so a move must
+    carry its entries. A base with none at any path gives {}: every entry is
+    new. A ref git cannot find, or two copies at the base, is an error."""
+    name = MEASURED_OUTSIDE.name
+    if not ref:
+        return {}, f"{name}: no base commit (a manual run has none), so entries were not compared with one"
+    if ref == NO_COMMIT:
+        return {}, (f"{name}: no base commit (the push created its branch, so GitHub's before is all zeros), "
+                    "so entries were not compared with one")
+
     def git(*args):
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     if git("cat-file", "-e", f"{ref}^{{commit}}").returncode:
-        sys.exit(f"design lint: no commit {ref} to read measured-outside.json from")
-    path = f"{ref}:{MEASURED_OUTSIDE.relative_to(ROOT).as_posix()}"
-    if git("cat-file", "-e", path).returncode:
-        return {}
-    return json.loads(git("show", path).stdout)
+        sys.exit(f"design lint: no commit {ref} to read {name} from")
+    here = MEASURED_OUTSIDE.relative_to(ROOT).as_posix()
+    listed = git("ls-tree", "-r", "--name-only", "-z", ref)
+    if listed.returncode:
+        sys.exit(f"design lint: cannot list commit {ref}: {listed.stderr.strip()}")
+    paths = sorted(path for path in listed.stdout.split("\0") if path.rsplit("/", 1)[-1] == name)
+    if here in paths:
+        paths = [here]
+    if not paths:
+        return {}, f"{name}: base {ref} has none at any path, so every entry is new"
+    if len(paths) > 1:
+        sys.exit(f"design lint: base {ref} has {name} at {', '.join(paths)}, none at {here}; "
+                 "cannot tell which one moved here")
+    moved = "" if paths[0] == here else f" (it moved from {paths[0]})"
+    return json.loads(git("show", f"{ref}:{paths[0]}").stdout), f"{name}: compared with base {ref}{moved}"
 
 
 def measured_outside_ceilings(data=None):
@@ -1489,10 +1576,14 @@ def check_color_pairs(tokens=None, files=None, design_dir=None):
 def main(argv=()):
     parser = argparse.ArgumentParser(description="The design lint (DesignDoc.md, section 10).")
     parser.add_argument("--measured-outside-base", metavar="REF",
-                        help="the base branch's commit, whose measured-outside.json entries this one must keep")
+                        help="the commit before this change, whose measured-outside.json entries this one must "
+                             "keep; empty or all zeros when there is none (the lint says which)")
     args = parser.parse_args(argv)
-    base = args.measured_outside_base
-    kept = check_measured_outside_kept(measured_outside_at(base)) if base else []
+    kept = []
+    if args.measured_outside_base is not None:
+        base, compared = measured_outside_base(args.measured_outside_base)
+        print(compared)
+        kept = check_measured_outside_kept(base)
     failures = 0
     files = list(swift_files())
     blanked = {path: blank_strings_and_comments(path.read_text(encoding="utf-8")) for path in files}

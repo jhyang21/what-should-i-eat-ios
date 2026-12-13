@@ -1,6 +1,8 @@
 """Tests for scripts/lint_design.py. Run: python -m unittest discover -s scripts/tests"""
 
+import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -426,6 +428,60 @@ class FoundationGeometry(unittest.TestCase):
                                  "Methods.swift:3", "Methods.swift:3", "Methods.swift:4", "Named.swift:4",
                                  "Named.swift:4", "Named.swift:4", "Named.swift:5"], problems)
 
+    def geometry(self, files):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, text in files.items():
+                (root / name).write_text("import Foundation\n" + text, encoding="utf-8")
+            problems = lint_design.check_foundation_geometry(roots=(root,))
+        return sorted(problem.split(": ")[0] for problem in problems)
+
+    def test_misses_from_the_pr_33_review_are_caught(self):
+        # Blind review of PR 33, L5: none of these was flagged.
+        files = {
+            "Closure.swift": "let a = frames.filter { $0.width > 0 }\nlet b = frames.map { $1 . height }\n",
+            "Zero.swift": "let w = CGRect.zero.width\nlet e = CGRect . null . isEmpty\n",
+            "Forced.swift": "func f(r: CGRect?) -> Double {\n    r!.height\n}\n",
+        }
+        self.assertEqual(self.geometry(files), ["Closure.swift:2", "Closure.swift:3", "Forced.swift:3",
+                                                "Zero.swift:2", "Zero.swift:3"])
+
+    def test_false_alarms_from_the_pr_33_review_pass(self):
+        # Blind review of PR 33, L5: each of these was flagged.
+        files = {
+            "IndexSets.swift": "let a = IndexSet().intersects(integersIn: 1..<3)\n"
+                               "let b = NSIndexSet().intersects(in: NSRange())\n",
+            # A CGRect parameter of one function does not make another
+            # function's parameter of the same name a CGRect.
+            "Scoped.swift": "func g(r: CGRect) -> Bool { r.origin.x > 0 }\n"
+                            "func h(r: Set<Int>) -> Bool {\n    r.contains(1) || r.isEmpty\n}\n",
+            "Locals.swift": "func g() -> Double {\n    let r = CGRect(origin: .zero, size: .zero)\n"
+                            "    return r.origin.x\n}\nfunc h(r: [Int]) -> Bool { r.isEmpty }\n",
+            "Closures.swift": "let a = rects.map { (r: CGRect) in r.origin.x }\nlet b = sets.map { r in r.isEmpty }\n",
+            # An argument label is not a declaration.
+            "Label.swift": "func k(frame: Set<Int>) -> Bool {\n"
+                           "    if f(frame: CGRect(origin: .zero, size: .zero)) { return frame.isEmpty }\n"
+                           "    if g(frame: CGRect.zero) { return frame.contains(1) }\n    return false\n}\n",
+        }
+        self.assertEqual(self.geometry(files), [])
+
+    def test_a_declared_cgrect_is_still_caught_where_it_is_in_force(self):
+        files = {
+            # A property holds in the whole file, an extension included.
+            "Property.swift": "struct A {\n    let frame: CGRect\n}\nextension A {\n    var w: Double { frame.width }\n}\n",
+            "Param.swift": "func g(r: CGRect) -> Bool {\n    r.isEmpty\n}\n",
+            "Closure.swift": "let a = rects.map { (r: CGRect) -> Bool in r.isEmpty }\n",
+            "Local.swift": "func g() -> Bool {\n    let r = CGRect(origin: .zero, size: .zero)\n    return r.isEmpty\n}\n",
+            "Top.swift": "let r: CGRect = .zero\nfunc g() -> Bool { r.isEmpty }\n",
+            "Init.swift": "struct B {\n    init(r: CGRect) throws {\n        _ = r.width\n    }\n}\n",
+            # Parentheses or `==` between the parameter list and the body.
+            "Returns.swift": "func g(r: CGRect) -> (Int, Int) {\n    (Int(r.width), 0)\n}\n"
+                             "func h<T>(r: CGRect, t: T) throws(E) -> Bool where T == Int {\n    r.isEmpty\n}\n",
+        }
+        self.assertEqual(self.geometry(files), ["Closure.swift:2", "Init.swift:4", "Local.swift:4", "Param.swift:3",
+                                                "Property.swift:6", "Returns.swift:3", "Returns.swift:6",
+                                                "Top.swift:3"])
+
 
 class Waivers(unittest.TestCase):
     GOOD = {"state": "gallery-places", "type": "textClipped", "identifier": "place.row.name",
@@ -747,19 +803,83 @@ class MeasuredOutside(unittest.TestCase):
         edited = json.loads(json.dumps(shipped))
         first = next(iter(sorted(edited["ceilings"])))
         edited["ceilings"][first][0]["ceiling"] -= 1
-        with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
-            for base, status in ((shipped, 0), (edited, 1)):
-                with self.subTest(status=status), \
-                        mock.patch.object(lint_design, "measured_outside_at", return_value=base) as read:
-                    self.assertEqual(lint_design.main(["--measured-outside-base", "abc123"]), status)
-                    read.assert_called_once_with("abc123")
+        for base, status in ((shipped, 0), (edited, 1)):
+            with self.subTest(status=status), mock.patch("sys.stdout", new_callable=io.StringIO) as out, \
+                    mock.patch("sys.stderr"), \
+                    mock.patch.object(lint_design, "measured_outside_base", return_value=(base, "the line")) as read:
+                self.assertEqual(lint_design.main(["--measured-outside-base", "abc123"]), status)
+                read.assert_called_once_with("abc123")
+                self.assertEqual(out.getvalue().splitlines()[0], "the line")
 
     def test_the_base_copy_is_read_from_git_at_the_lint_path(self):
-        self.assertIn("ceilings", lint_design.measured_outside_at("HEAD"))
-        with mock.patch.object(lint_design, "MEASURED_OUTSIDE", lint_design.ROOT / "no" / "such.json"):
-            self.assertEqual(lint_design.measured_outside_at("HEAD"), {})
+        base, line = lint_design.measured_outside_base("HEAD")
+        self.assertIn("ceilings", base)
+        self.assertEqual(line, "measured-outside.json: compared with base HEAD")
         with self.assertRaises(SystemExit):
-            lint_design.measured_outside_at("0" * 40)
+            lint_design.measured_outside_base("f" * 40)
+
+    def test_no_base_says_why(self):
+        # Blind review of PR 33, L3: a run with no base compared nothing and
+        # said nothing.
+        for ref, why in (("", "(a manual run has none)"),
+                         ("0" * 40, "(the push created its branch, so GitHub's before is all zeros)")):
+            with self.subTest(ref=ref), mock.patch("sys.stdout", new_callable=io.StringIO) as out, \
+                    mock.patch("sys.stderr"):
+                self.assertEqual(lint_design.main(["--measured-outside-base", ref]), 0)
+                self.assertEqual(out.getvalue().splitlines()[0],
+                                 f"measured-outside.json: no base commit {why}, so entries were not compared with one")
+
+    def git_repo(self, tmp, commits):
+        """A throwaway repository with one commit per {path: text} in
+        `commits`, each the whole tree; returns their hashes."""
+        def git(*args):
+            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=tmp,
+                                  check=True, capture_output=True, text=True).stdout.strip()
+        git("init", "-q")
+        hashes = []
+        for tree in commits:
+            git("rm", "-rq", "--ignore-unmatch", ".")
+            for path, text in tree.items():
+                (tmp / path).parent.mkdir(parents=True, exist_ok=True)
+                (tmp / path).write_text(text, encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-q", "--allow-empty", "-m", "c")
+            hashes.append(git("rev-parse", "HEAD"))
+        return hashes
+
+    def test_a_moved_file_is_compared_with_its_old_copy(self):
+        # Blind review of PR 33, L3: a move read {} at base, so the same
+        # change could edit entries.
+        here = "scripts/screenshots/measured-outside.json"
+        old = json.dumps(self.data())
+        edited = json.dumps(self.data([{"ceiling": 12, "run": 1, "reason": "first"}]))
+        with tempfile.TemporaryDirectory() as folder:
+            tmp = Path(folder)
+            before, moved_away, none, two = self.git_repo(tmp, [
+                {here: old}, {"old/measured-outside.json": old}, {"x.txt": ""},
+                {"a/measured-outside.json": old, "b/measured-outside.json": old}])
+            with mock.patch.object(lint_design, "ROOT", tmp), \
+                    mock.patch.object(lint_design, "MEASURED_OUTSIDE", tmp / here):
+                self.assertEqual(lint_design.measured_outside_base(before),
+                                 (self.data(), f"measured-outside.json: compared with base {before}"))
+                base, line = lint_design.measured_outside_base(moved_away)
+                self.assertEqual(line, f"measured-outside.json: compared with base {moved_away} "
+                                       "(it moved from old/measured-outside.json)")
+                self.assertEqual(len(lint_design.check_measured_outside_kept(base, json.loads(edited))), 1)
+                self.assertEqual(lint_design.check_measured_outside_kept(base, json.loads(old)), [])
+                self.assertEqual(lint_design.measured_outside_base(none),
+                                 ({}, f"measured-outside.json: base {none} has none at any path, so every entry is new"))
+                with self.assertRaises(SystemExit) as two_copies:
+                    lint_design.measured_outside_base(two)
+                self.assertIn("cannot tell which one moved here", str(two_copies.exception))
+
+    def test_ci_passes_a_base_on_pull_requests_and_pushes(self):
+        ci = (lint_design.ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        step = ci.split("- name: Design lint\n", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}", step)
+        # Every run passes the flag, so the lint always prints its base line.
+        self.assertIn('python3 -I -B scripts/lint_design.py --measured-outside-base "$BASE_SHA"\n', step + "\n")
+        self.assertEqual(step.count("scripts/lint_design.py"), 1)
 
 
 class ColorPairs(unittest.TestCase):
