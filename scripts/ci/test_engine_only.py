@@ -189,7 +189,8 @@ class DecideTests(unittest.TestCase):
         self.assertTrue(self.run_decide(["docs/NEW.md"])[0])
 
     def test_git_files_and_odd_paths_leave_the_fast_path(self):
-        for path in ["docs/.gitattributes", "docs/caf\u00e9.md", "docs/a\tb.md"]:
+        for path in ["docs/.gitattributes", "docs/.GITATTRIBUTES", "docs/caf\u00e9.md",
+                     "docs/a\tb.md"]:
             ok, note = self.run_decide(["docs/PLAN.md", path])
             self.assertFalse(ok, path)
             self.assertIn("is a git file, or holds a control or non-ASCII", note)
@@ -270,7 +271,8 @@ class InputKeyTests(unittest.TestCase):
         # (say scripts/ci/ with CRLF); U+017F may fold to `s` on macOS.
         for path in [".github/macos.env", "scripts/ci/select-xcode.sh", "docs/a\tb.md",
                      "scripts/.gitattributes", "supabase/.gitattributes", ".gitmodules",
-                     "docs/x/.gitignore", "docs/caf\u00e9.md", "AppTe\u017fts/x.md"]:
+                     "docs/x/.gitignore", "scripts/.GITATTRIBUTES", "docs/caf\u00e9.md",
+                     "AppTe\u017fts/x.md"]:
             self.assertNotEqual(self.key(TREE + [("100644", "7" * 40, path)], widened), base,
                                 path)
         self.assertEqual(self.key(TREE + [("100644", "7" * 40, "scripts/gen.py")], widened),
@@ -781,6 +783,9 @@ class RepoTests(unittest.TestCase):
                      "run: bash scripts/ci/install-xcodegen.sh"]:
             self.assertIn(line, ci)
         self.assertNotIn("brew install", eo.macos_job(ci))  # XcodeGen is pinned
+        testflight = self.read(".github/workflows/testflight.yml")
+        self.assertIn("run: bash scripts/ci/install-xcodegen.sh", testflight)
+        self.assertNotIn("brew install xcodegen", testflight)
         env = self.read(".github/macos.env")
         self.assertRegex(env, r"(?m)^XCODEGEN_VERSION=[0-9]+(\.[0-9]+)+$")
         self.assertRegex(env, r"(?m)^XCODEGEN_SHA256=[0-9a-f]{64}$")

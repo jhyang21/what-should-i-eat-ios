@@ -181,13 +181,14 @@ def literal_prefix(pattern: Pattern) -> str | None:
 
 
 def odd_path(path: str) -> bool:
-    """A git file (a component starting `.git`: git checkout reads
+    """A git file (a component starting `.git`, in any case, as the macOS
+    checkout folds it: git checkout reads
     .gitattributes in every folder, and it decides how the files below land
     on disk), or a path with control or non-ASCII characters (the macOS
     checkout may fold or normalize it onto another path). Such a path is
     always an input and never takes the fast path."""
     return (not path.isascii() or any(ord(c) < 32 or ord(c) == 127 for c in path)
-            or any(part.startswith(".git") for part in path.split("/")))
+            or any(part.lower().startswith(".git") for part in path.split("/")))
 
 
 # --- Git --------------------------------------------------------------------
