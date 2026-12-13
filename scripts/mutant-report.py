@@ -19,7 +19,10 @@ so the run is never "every mutant caught".
 A shard that took more than half the mutant step's limit (the nightly
 entry's timeoutMinutes) is named in the summary, and --outputs (the step's
 $GITHUB_OUTPUT) gets `slow=true`, so the workflow can fail a check of its
-own without changing the verdict. --outputs also gets `caughtAll`.
+own without changing the verdict. --outputs also gets `caughtAll` and
+`title`, the issue title. The title and the body's first line count the
+mutants that ran apart from those that did not: a night whose shards all
+died says "did not finish (0 of N ran)", never that N mutants were missed.
 
 Exit status: 0 when every mutant was caught, 1 when not, 2 on bad usage,
 3 when the script itself failed. Only 0 and 1 are verdicts.
@@ -85,8 +88,39 @@ def collect(results_dir, ids):
     return by_id, twice, sorted(set(unreadable)), files
 
 
+def counts(n, ran, caught, did_not_run, twice):
+    """The headline's counts: what ran and what it found, then what did not run."""
+    if ran == 0 and not twice:
+        return f"did not finish: 0 of {n} mutants ran"
+    parts = [f"{caught} of {n} mutants caught"]
+    if ran - caught:
+        parts.append(f"{ran - caught} not caught")
+    if did_not_run:
+        parts.append(f"{did_not_run} did not run")
+    if twice:
+        parts.append(f"{twice} reported more than once")
+    return ", ".join(parts)
+
+
+def title(n, ran, caught, did_not_run, ok):
+    """The issue title: a night that did not finish is never called a miss."""
+    not_caught = ran - caught
+    if ok:
+        return "Nightly mutant run: every mutant caught"
+    if ran == 0:
+        return f"Nightly mutant run: did not finish (0 of {n} ran)"
+    if not_caught and did_not_run:
+        return f"Nightly mutant run: {not_caught} not caught, {did_not_run} of {n} did not run"
+    if not_caught:
+        return f"Nightly mutant run: {not_caught} of {n} not caught"
+    if did_not_run:
+        return f"Nightly mutant run: did not finish ({ran} of {n} ran, all caught)"
+    return "Nightly mutant run: results incomplete"
+
+
 def report(spec, results_dir, sha, run_url):
-    """(issue text, summary text, every mutant caught, a shard passed half its limit)."""
+    """(issue text, summary text, every mutant caught, a shard passed half its
+    limit, issue title)."""
     ids = [m["id"] for m in spec["mutants"]]
     by_id, twice, unreadable, files = collect(results_dir, set(ids))
     expected = [f"mutants-{k}.json" for k in range(1, spec["nightly"]["shards"] + 1)]
@@ -101,9 +135,12 @@ def report(spec, results_dir, sha, run_url):
             rows.append((i, "no result (its shard did not finish)", []))
         elif by_id[i]["result"] != "caught":
             rows.append((i, by_id[i]["result"], by_id[i]["failedTests"]))
-    caught = len(ids) - len(rows)
+    ran_results = [by_id[i]["result"] for i in ids if i in by_id and i not in twice]
+    caught = ran_results.count("caught")
+    did_not_run = sum(1 for i in ids if i not in by_id)
     ok = not rows and not unreadable and not unfinished
-    lines = [f"Nightly mutant run on {sha}: {caught} of {len(ids)} mutants caught.", "", f"Run: {run_url}", ""]
+    head = counts(len(ids), len(ran_results), caught, did_not_run, len(twice))
+    lines = [f"Nightly mutant run on {sha}: {head}.", "", f"Run: {run_url}", ""]
     if rows:
         lines += ["| Mutant | Result | Failed tests |", "|---|---|---|"]
         lines += [f"| `{i}` | {r} | {', '.join(f'`{t}`' for t in tests) or '-'} |" for i, r, tests in rows]
@@ -121,7 +158,8 @@ def report(spec, results_dir, sha, run_url):
         summary += ["", f"Warning: {', '.join(slow)} took more than half the mutant step's limit "
                     f"({limit // 60} min). Raise the nightly entry's shards or timeoutMinutes in "
                     "Packages/WSIEKit/safety-mutants.json."]
-    return "\n".join(lines) + "\n", "\n".join(summary) + "\n", ok, bool(slow)
+    return ("\n".join(lines) + "\n", "\n".join(summary) + "\n", ok, bool(slow),
+            title(len(ids), len(ran_results), caught, did_not_run, ok))
 
 
 def main(argv):
@@ -138,7 +176,7 @@ def main(argv):
         return BAD_USAGE
     with open(SPEC, encoding="utf-8") as f:
         spec = json.load(f)
-    body, summary, ok, slow = report(spec, args.results, args.sha, args.run_url)
+    body, summary, ok, slow, name = report(spec, args.results, args.sha, args.run_url)
     with open(args.body, "w", encoding="utf-8") as f:
         f.write(body)
     if args.summary:
@@ -146,7 +184,7 @@ def main(argv):
             f.write(summary)
     if args.outputs:
         with open(args.outputs, "a", encoding="utf-8") as f:
-            f.write(f"caughtAll={str(ok).lower()}\nslow={str(slow).lower()}\n")
+            f.write(f"caughtAll={str(ok).lower()}\nslow={str(slow).lower()}\ntitle={name}\n")
     print(body)
     return CAUGHT_ALL if ok else NOT_CAUGHT
 

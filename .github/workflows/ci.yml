@@ -26,8 +26,11 @@ jobs:
     # (test_safety_mutants.py checks they match).
     container: swift@sha256:27e5cc21c07d96c69772d5ac5051c96fbb5c0ea4732ffcc598f173d8a29e4670
     timeout-minutes: 20
+    # In a container a step's default shell is sh; name bash, as the
+    # nightly's shards do, so a multi-line step can set pipefail.
     defaults:
       run:
+        shell: bash
         working-directory: Packages/WSIEKit
     steps:
       - name: Checkout
