@@ -11,7 +11,8 @@
 #   SHARD       k-of-n to run shard k of n (TourAudit/TourShard.swift),
 #               empty for the whole tour
 #   TOUR_OUT    host folder the tour writes into
-#   DERIVED_DATA  the build-for-testing derived data
+#   DERIVED_DATA  the build-for-testing derived data; the tour runs from
+#                 the one .xctestrun file it holds
 #
 # The tour also gets the Xcode version this runner selected, so it can fail
 # when an audit exemption was probed on another (AuditPolicy.xcodeProblems).
@@ -35,8 +36,17 @@ NAME="$CONFIG${SHARD:+-$SHARD}"
 BASELINE="$TOUR_OUT/$CONFIG/baseline${SHARD:+.$SHARD}.json"
 TIMING="$TOUR_OUT/$CONFIG/timing${SHARD:+.$SHARD}.json"
 
-# watch_tour.py copies the output to the log, stops the run when the
-# simulator stops answering (DesignDoc.md, section 9), and writes the run's
+# Run from the .xctestrun file, not -project/-scheme: opening the project
+# resolves the package graph again (DesignDoc.md, section 9).
+XCTESTRUN=$(find "$DERIVED_DATA/Build/Products" -maxdepth 1 -name '*.xctestrun' 2>/dev/null || true)
+found=$(printf '%s' "$XCTESTRUN" | grep -c . || true)
+if [ "$found" -ne 1 ]; then
+  echo "::error::$NAME: expected one .xctestrun in $DERIVED_DATA/Build/Products, found $found."
+  exit 1
+fi
+
+# watch_tour.py copies the output to the log, stops the run when no test
+# step comes in time (DesignDoc.md, section 9), and writes the run's
 # seconds for the contact sheet (section 10, Workflow).
 status=0
 TEST_RUNNER_WSIE_TOUR_XCODE="$XCODE" \
@@ -47,10 +57,8 @@ TEST_RUNNER_WSIE_TOUR_ONLY="${ONLY:-}" \
 TEST_RUNNER_WSIE_TOUR_SHARD="${SHARD:-}" \
 python3 -I -B scripts/screenshots/watch_tour.py --name "$NAME" --log "build/logs/tour-$NAME.log" --timing "$TIMING" -- \
 xcodebuild test-without-building \
-  -project WhatShouldIEat.xcodeproj \
-  -scheme WhatShouldIEat \
+  -xctestrun "$XCTESTRUN" \
   -destination "platform=iOS Simulator,id=$UDID" \
-  -derivedDataPath "$DERIVED_DATA" \
   -resultBundlePath "build/results/tour-$NAME.xcresult" \
   -only-testing:WhatShouldIEatUITests/ScreenshotTour/testTour \
   || status=$?

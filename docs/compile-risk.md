@@ -321,9 +321,15 @@ phone.
 
 ### Not yet compiled on Apple
 
-None. CI run 49160420516 and screenshots run 49160420573 compiled the
-last three (the tour's `stepDown` closures, `error as NSError`, and the
-Glyphs `.process` rule).
+1. `scripts/screenshots/run_tour.sh:59-63` — `xcodebuild test-without-building
+   -xctestrun <file> -destination ... -only-testing:...` with no project or
+   scheme, written from memory and a forum reply. Two things to see in the
+   first screenshots run: the tour step's log has no "Resolve Package
+   Graph" line, and the `TEST_RUNNER_WSIE_TOUR_*` variables reach the
+   runner (a tour that did not get them is skipped and writes no baseline,
+   which fails the job). If `-only-testing` or the variables do not work
+   with `-xctestrun`, set them in the file's `TestingEnvironmentVariables`
+   and `OnlyTestIdentifiers` keys.
 
 ### Runtime checks the compiler will not make
 

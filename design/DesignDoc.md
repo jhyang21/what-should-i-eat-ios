@@ -740,7 +740,16 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     case ends (passed, failed or skipped, the last as run 49080437058
     printed it), stops that xcodebuild (nothing else) and fails with "the
     simulator did not answer" and the tour state it was in; outside a state
-    it names the last step and the state before it, if any. What
+    it names the last step and the state before it, if any. Before the
+    first step the silence includes xcodebuild's own setup, so that message
+    names no simulator: it gives xcodebuild's longest wait between lines,
+    the phase it fell in (a line of words alone, such as "Resolve Package
+    Graph") and when the test runner started. Screenshots job 151245140691
+    (run 49165853518) waited 222 s there while xcodebuild resolved the
+    package graph again, and its runner started 20 s before the stop; the
+    other jobs of that run resolved it in 11 to 22 s. So `run_tour.sh` runs
+    the tour from the `.xctestrun` file build-for-testing wrote, not the
+    project and scheme, and xcodebuild no longer opens the project there. What
     xcodebuild prints while it stops, such as the result bundle's path,
     reaches the job log and the log file before that message
     (`DRAIN_WAIT`). The uploads still run. After the test case ends,

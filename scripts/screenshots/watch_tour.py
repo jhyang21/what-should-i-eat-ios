@@ -1,15 +1,17 @@
 """Runs the tour's xcodebuild, copies its output to stdout and a log file,
-and stops it when the simulator stops answering (DesignDoc.md, section 9).
+and stops it when no test step comes in time (DesignDoc.md, section 9).
 
 XCTest prints a step line (`t = 12.34s ...`) for every step it takes. When
-none comes for SILENCE_LIMIT seconds before the test case ends, the
-simulator has stopped answering: run 49073425243 waited 2461 s on one app
-launch before XCTest gave up. The script then stops the xcodebuild it
-started, names the tour state it was in (the tour runs each state as a
-top-level activity named after it), and exits 1 well before the step limit,
-so the job's uploads still run. After the test case ends, xcodebuild writes
-the result bundle and prints no steps; if its output is still open
-END_LIMIT seconds later, the script stops waiting. If xcodebuild has exited
+none comes for SILENCE_LIMIT seconds before the test case ends, the run is
+hung: run 49073425243 waited 2461 s on one app launch before XCTest gave up.
+The script then stops the xcodebuild it started and exits 1 well before the
+step limit, so the job's uploads still run. Its message names the tour
+state it was in (the tour runs each state as a top-level activity named
+after it); before the first step, when xcodebuild's own setup is what went
+quiet, it names the setup phase that held the longest wait instead.
+After the test case ends, xcodebuild writes the result bundle and prints
+no steps; if its output is still open END_LIMIT seconds later, the script
+stops waiting. If xcodebuild has exited
 (a child holds the pipe), its status stands; if not, the bundle did not
 close: the script stops xcodebuild and exits 1, and its message gives the
 test case's verdict, so a passed tour with a hung bundle says so.
@@ -45,6 +47,12 @@ STEP = re.compile(r"^\s*t =\s+(\S+)s( +)(\S.*)$")
 # A skipped case ends too; run 49080437058 printed "Test Case
 # '-[WhatShouldIEatUITests.ScreenshotTour testTour]' skipped (0.262 seconds)."
 CASE_ENDED = re.compile(r"^Test Case '.*' (passed|failed|skipped) \(")
+# Before the first step xcodebuild names its phases on lines of their own,
+# such as "Resolve Package Graph" and "Writing result bundle at path:";
+# its warnings carry more than words on the line.
+PHASE = re.compile(r"^[A-Z][A-Za-z ]*[a-z]:?$")
+# The test runner's first line once it has started, before its first step.
+RUNNER_STARTED = re.compile(r"-Runner\[\d+:\d+\] .*Running tests\.\.\.$")
 # Seconds the output may stay open after the test case ends, while
 # xcodebuild writes the result bundle and prints nothing. Like the silence
 # limit it is four times the longest normal wait: the bundle took 100 s
@@ -76,9 +84,15 @@ class Silence:
     def __init__(self, states, limit, now, end_limit=END_LIMIT):
         self.states, self.limit, self.end_limit = states, limit, end_limit
         self.last, self.state, self.step, self.ended, self.verdict = now, None, None, None, None
+        # For a stop before the first step (`before_first_step`): when
+        # xcodebuild started, when it last printed, its current phase, its
+        # longest wait between lines and the phase that wait fell in, and
+        # when the test runner started.
+        self.started, self.said, self.phase, self.wait, self.runner = now, now, None, (0.0, None), None
 
     def feed(self, line, now):
         match = STEP.match(line)
+        self.setup(line, now)
         if match:
             self.last = now
             if match.group(2) == " ":
@@ -89,6 +103,26 @@ class Silence:
             # xcodebuild then writes the result bundle, which logs no steps
             # and took 100 s for a failed tour.
             self.ended, self.verdict = now, ended.group(1)
+
+    def setup(self, line, now):
+        if now - self.said > self.wait[0]:
+            self.wait = (now - self.said, self.phase)
+        self.said = now
+        text = line.strip()
+        if PHASE.match(text):
+            self.phase = text.rstrip(":")
+        elif self.runner is None and RUNNER_STARTED.search(text):
+            self.runner = now - self.started
+
+    def before_first_step(self):
+        """Where the time before the first step went: the longest wait
+        between xcodebuild's lines, the last one counted up to the
+        deadline, and the phase it fell in."""
+        wait, phase = max(self.wait, (self.deadline() - self.said, self.phase), key=lambda wait: wait[0])
+        where = f"in its phase '{phase}'" if phase else "before it named a phase"
+        runner = ("; the test runner never started" if self.runner is None
+                  else f"; the test runner started at {self.runner:.0f} s")
+        return f"xcodebuild's longest wait, {wait:.0f} s, came {where}{runner}"
 
     def deadline(self):
         """When the watch stops the run: `limit` after the last step line
@@ -102,9 +136,7 @@ class Silence:
             return f"during '{self.step}'"
         if self.state:
             return f"after tour state '{self.state}', at '{self.step}'"
-        if self.step:
-            return f"before the first tour state, at '{self.step}'"
-        return "before the test runner's first step"
+        return f"before the first tour state, at '{self.step}'"
 
 
 class StateTimes:
@@ -145,6 +177,12 @@ class StateTimes:
 
 
 def message(name, silence):
+    if silence.step is None:
+        # The silence includes xcodebuild's own setup (job 151245140691
+        # resolved packages for 224 s), so it names no simulator.
+        return (f"::error::{name}: no test step came in the {silence.limit:g} s after xcodebuild started "
+                f"({silence.before_first_step()}), so the tour stopped before the test runner's first "
+                "step (DesignDoc.md, section 9).")
     return (f"::error::{name}: the simulator did not answer for {silence.limit:g} s "
             f"{silence.where()}, so the tour stopped there (DesignDoc.md, section 9).")
 

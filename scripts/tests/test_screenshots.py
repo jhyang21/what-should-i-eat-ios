@@ -1,5 +1,6 @@
 """Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
 
+import datetime
 import io
 import re
 import sys
@@ -490,7 +491,8 @@ class WatchTour(unittest.TestCase):
     def test_silence_before_the_first_step_counts(self):
         status, out, _ = self.run_fake("import time\ntime.sleep(60)\n")
         self.assertEqual(status, 1)
-        self.assertIn("before the test runner's first step", out)
+        self.assertIn("(xcodebuild's longest wait, 2 s, came before it named a phase; the test runner never "
+                      "started), so the tour stopped before the test runner's first step", out)
 
     def test_steps_in_time_pass_and_keep_the_exit_status(self):
         # Four 0.5 s gaps: each is under the 1.5 s limit, their sum is not.
@@ -673,6 +675,34 @@ class TourLogReplay(unittest.TestCase):
                                 f"{watch_tour.SILENCE_LIMIT:g} s during 'gallery-questions', so the tour "
                                 "stopped there (DesignDoc.md, section 9).")
 
+    def test_a_stall_in_xcodebuilds_setup_names_its_phase(self):
+        # Screenshots job 151245140691 (run 49165853518, attempt 1): the
+        # tour's xcodebuild printed nothing for 222 s while it resolved the
+        # package graph, and the runner started 20 s before the watchdog
+        # stopped it. GitHub's time stamps are the clock; the paths and the
+        # command line are cut.
+        stamped = [(datetime.datetime.strptime(line[:26], "%Y-%m-%dT%H:%M:%S.%f"), line[29:])
+                   for line in self.lines("tour-setup-stall-151245140691.log")]
+        start = stamped[0][0]
+        silence = watch_tour.Silence(watch_tour.tour_state_names(), watch_tour.SILENCE_LIMIT, 0.0)
+        for at, line in stamped:
+            now = (at - start).total_seconds()
+            self.assertLess(now, silence.deadline())
+            silence.feed(line, now)
+        self.assertEqual(watch_tour.message("small-ax3-1-of-2", silence),
+                         "::error::small-ax3-1-of-2: no test step came in the 300 s after xcodebuild started "
+                         "(xcodebuild's longest wait, 222 s, came in its phase 'Resolve Package Graph'; the test "
+                         "runner started at 277 s), so the tour stopped before the test runner's first step "
+                         "(DesignDoc.md, section 9).")
+
+    def test_equal_waits_before_the_first_step_still_give_a_message(self):
+        # Two waits of the same length once compared their phases, None
+        # against a string, and raised on the failure path.
+        silence = watch_tour.Silence(set(), 10.0, 0.0)
+        silence.feed("Resolve Package Graph\n", 5.0)
+        self.assertEqual(silence.before_first_step(), "xcodebuild's longest wait, 5 s, came before it named a "
+                                                      "phase; the test runner never started")
+
     def test_a_hang_before_the_first_state_says_so(self):
         lines = self.lines("tour-hang-49073425243.log")
         first = next(i for i, line in enumerate(lines) if line.strip().endswith("s gallery-index"))
@@ -723,6 +753,18 @@ class TourLogReplay(unittest.TestCase):
         # A renamed or removed gallery page lands here: rename it in both
         # fixture logs, or drop its lines.
         self.assertLessEqual(toured, watch_tour.tour_state_names())
+
+
+class RunTour(unittest.TestCase):
+    def test_the_tour_runs_from_the_xctestrun_file_not_the_project(self):
+        # With -project and -scheme xcodebuild resolves the package graph
+        # again before the tour; job 151245140691 spent 222 s there and the
+        # watchdog stopped it (DesignDoc.md, section 9).
+        text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
+        call = text[text.index("xcodebuild test-without-building"):text.index("|| status=$?")]
+        self.assertIn('-xctestrun "$XCTESTRUN"', call)
+        for flag in ("-project", "-scheme", "-workspace", "-derivedDataPath"):
+            self.assertNotIn(flag, call)
 
 
 class ScreenshotTrigger(unittest.TestCase):
