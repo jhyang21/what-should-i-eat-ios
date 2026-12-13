@@ -303,6 +303,15 @@ def entry_trim(x):
     return " ".join(w for w in x[i:j].split(" ") if w)
 
 
+ENTRY_FOLD_CASES = os.path.join(CAT, "..", "Tests", "Fixtures", "entry-fold-cases.json")
+
+
+def entry_fold_cases():
+    """(typed, folded) pairs every implementation of the custom-entry fold tests against."""
+    with open(ENTRY_FOLD_CASES, encoding="utf-8") as f:
+        return [(c["typed"], c["folded"]) for c in json.load(f)["cases"]]
+
+
 def entry_fold(x):
     """The custom-entry fold (docs/engine-spec.md "Custom free-text entries", step 1): full case folding, NFKD, full case
     folding again, drop nonspacing marks (Mn) and format characters (Cf) anywhere, then entry_trim. Not the name
@@ -3871,9 +3880,7 @@ def self_test():
                        ("weißwurst", "store the term folded, 'weisswurst'"), ("tree  nut", "store the term folded"),
                        ("x", "under 2 characters"), ("nuts", "listed twice")):
         enum_case(f"synonym {term!r}: {want}", fs=lambda syn, t=term: syn.append(dict(syn[0], term=t)))
-    for raw, want in (("  Wei\u00dfwurst\u3000\tJALAPE\u00d1O ", "weisswurst jalapeno"), ("a\x1cb", "a\x1cb"),
-                      ("\ufeffpea\u200bnut", "peanut"), ("\u00a1\u00bfPeanut?!\u201d", "peanut"),
-                      ("(cow's milk)", "cow's milk"), ("+peanut$", "+peanut$"), ("- . -", "")):
+    for raw, want in entry_fold_cases():
         if entry_fold(raw) != want:
             failures.append(f"entry_fold({raw!r}): {entry_fold(raw)!r}, want {want!r}")
 

@@ -3,8 +3,9 @@
 Usage:
     python -I -B test_diet_truth_table_scripts.py
 
-Each case changes the table in memory, writes it to a temporary file and runs
-one script on it as a subprocess; a synonyms fault case changes a copy of the
+One case checks that validate's and recompute's folds give every result in
+entry-fold-cases.json. Each other case changes the table in memory, writes
+it to a temporary file and runs one script on it as a subprocess; a synonyms fault case changes a copy of the
 shipped synonyms.json instead. A fault case passes when the script exits 1
 and prints no Python traceback and no "validator fault" line (the validator's
 last guard); a good case passes when it exits 0. The
@@ -15,6 +16,7 @@ Exit status 0 when every case passes, 1 otherwise.
 
 import ast
 import copy
+import importlib
 import json
 import os
 import subprocess
@@ -24,6 +26,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 CATALOGUE = os.path.normpath(os.path.join(HERE, "..", "..", "Catalogue"))
 TABLE = os.path.join(HERE, "diet-truth-table.json")
+FOLD_CASES = os.path.join(HERE, "entry-fold-cases.json")
 ENUMS = os.path.join(CATALOGUE, "enums.json")
 INGREDIENTS = os.path.join(CATALOGUE, "ingredients.json")
 SYNONYMS = os.path.join(CATALOGUE, "synonyms.json")
@@ -348,10 +351,24 @@ def imports_of(path):
     return names
 
 
+def fold_faults():
+    """validate's and recompute's fold against the cases every implementation of the custom-entry fold shares."""
+    sys.path.insert(0, HERE)  # -I leaves this folder off the path; the scripts are import-safe
+    with open(FOLD_CASES, encoding="utf-8") as f:
+        cases = json.load(f)["cases"]
+    out = []
+    for script in ("validate", "recompute"):
+        fold = importlib.import_module(SCRIPTS[script][0][:-3]).fold
+        out += [f"fold ({script}): {c['typed']!r} gives {fold(c['typed'])!r}, want {c['folded']!r}"
+                for c in cases if fold(c["typed"]) != c["folded"]]
+    return out
+
+
 def main():
     with open(TABLE, encoding="utf-8") as f:
         base = json.load(f)
-    failures = []
+    folds = fold_faults()  # one case
+    failures = ["; ".join(folds)] if folds else []
 
     # Independence: the only import between the scripts is lint -> recompute
     # (the checker judges the claims the harness takes from the recompute).
@@ -399,7 +416,7 @@ def main():
             write_json(synonyms_path, s)
             check(f"{name} ({script})", script, path, want, synonyms_path, need, avoid)
 
-    total = 1 + len(cases) + len(files) + len(SYNONYM_CASES)
+    total = 2 + len(cases) + len(files) + len(SYNONYM_CASES)
     for f in failures:
         print("FAIL", f)
     print(f"{total - len(failures)} of {total} cases passed")
