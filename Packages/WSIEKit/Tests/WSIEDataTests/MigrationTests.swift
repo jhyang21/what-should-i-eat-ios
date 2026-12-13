@@ -83,9 +83,12 @@ struct MigrationTests {
             try db.execute(
                 sql: """
                     UPDATE settings SET install_id = 'seed-v1-install', previous_opener = 'seed', erase_seq = 2,
-                      taste_reset_seq = 1, activity_days = '20797'
+                      taste_reset_seq = 1, activity_days = '20797', wipe_seq = 3, intro_done = 1
                     WHERE id = 1
                     """)
+            try db.execute(sql: "INSERT INTO telemetry_queue (id, data) VALUES (1, X'7631')")
+            try db.execute(
+                sql: "INSERT INTO session_snapshot (id, data, saved_at) VALUES (1, X'7631', ?)", arguments: [time])
         },
     ]
 
@@ -151,6 +154,12 @@ struct MigrationTests {
             let installId = try queue.read { db in
                 try String.fetchOne(db, sql: "SELECT install_id FROM settings WHERE id = 1")
             }
+            let (storedQueue, introDone, snapshot, wipeSeq) = try queue.read { db in
+                (try Data.fetchOne(db, sql: "SELECT data FROM telemetry_queue WHERE id = 1"),
+                 try Bool.fetchOne(db, sql: "SELECT intro_done FROM settings WHERE id = 1"),
+                 try Data.fetchOne(db, sql: "SELECT data FROM session_snapshot WHERE id = 1"),
+                 try Int64.fetchOne(db, sql: "SELECT wipe_seq FROM settings WHERE id = 1"))
+            }
 
             let store = try DataStore(database: AppDatabase(queue), clock: TestClock().wall)
             let version = Schema.migrations[last].id
@@ -168,6 +177,18 @@ struct MigrationTests {
             #expect(restrictions.custom.count == counts["restriction_custom"] ?? 0)
             #expect(installId != nil)
             #expect(try store.settings.installId() == installId, "the install id changed upgrading from \(version)")
+            // Set, so a seed that stops writing them fails here.
+            #expect(snapshot != nil, "the seed wrote no snapshot")
+            #expect(storedQueue != nil, "the seed wrote no telemetry queue")
+            #expect(introDone == true, "the seed did not set intro_done")
+            let seq = try #require(wipeSeq, "the seed wrote no wipe_seq")
+            #expect(seq > 0, "the seed left wipe_seq at its default")
+            #expect(try store.sessionSnapshot.load()?.data == snapshot, "from \(version)")
+            // A session saved before the upgrade still saves after it.
+            #expect(try store.sessionSnapshot.epoch() == .init(wipeSeq: seq), "from \(version)")
+            try store.sessionSnapshot.save(Data("after upgrade".utf8), epoch: .init(wipeSeq: seq))
+            #expect(try store.settings.telemetryQueue() == storedQueue, "from \(version)")
+            #expect(try store.settings.introDone() == introDone, "from \(version)")
         }
     }
 
@@ -326,6 +347,11 @@ struct StableValueTests {
         // The same; the entry text is the key (UNIQUE, compared as BINARY:
         // scalar for scalar).
         "restriction_custom": "keyed by entry",
+        // One row on this device (id = 1), replaced whole; a sync never
+        // copies a session in progress.
+        "session_snapshot": "one local row",
+        // The same: one row of this device's unsent telemetry.
+        "telemetry_queue": "one local row",
     ]
 
     /// User tables without `updated_at`, and why. Every other user table
@@ -337,6 +363,9 @@ struct StableValueTests {
         // Append-only (a trigger refuses updates): occurred_at is its only
         // time.
         "taste_event": "append-only",
+        // Replaced whole on each save; saved_at is its only time.
+        "session_snapshot": "replaced, never edited",
+        "telemetry_queue": "replaced, never edited",
     ]
 
     @Test("every user table has a uid and updated_at, or a written reason not to")

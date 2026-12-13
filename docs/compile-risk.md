@@ -346,9 +346,15 @@ Glyphs `.process` rule).
 Every other GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1, and the
 WSIEData tests passed on the iOS 27.2 simulator (Xcode 27.2): 73 in run
-48668009366, 86 in run 48677351194, 97 in run 49149475897. The second run
-also compiled `Database.totalChangesCount` and the `#filePath` read of
-`shipped-migrations`; the third ran `UserTextTests`, so typed text
-(a leading U+FEFF, decomposed accents, mathematical bold capitals) comes
-back from a file through real GRDB scalar for scalar. No GRDB call behaved
-differently from the Windows stand-in.
+48668009366, 86 in run 48677351194, 97 in run 49149475897, 112 in run
+49173049821. The second run also compiled `Database.totalChangesCount` and
+the `#filePath` read of `shipped-migrations`; the third ran
+`UserTextTests`, so typed text (a leading U+FEFF, decomposed accents,
+mathematical bold capitals) comes back from a file through real GRDB
+scalar for scalar; the fourth compiled the BLOB code (`Data` arguments,
+`Data.fetchOne`, a `Row` subscript to `Data`). No GRDB call behaved
+differently from the Windows stand-in. Not known: whether GRDB on Apple
+binds an empty `Data` as NULL or as a zero-length BLOB (the stand-in does
+the latter). Nothing relies on it: the snapshot table refuses both NULL
+and `X''`, the queue repository never sends empty bytes (it deletes the
+row), and both CHECKs are tested by raw SQL.
