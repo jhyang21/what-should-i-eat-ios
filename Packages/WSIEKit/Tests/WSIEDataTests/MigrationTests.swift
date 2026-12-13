@@ -153,17 +153,10 @@ struct MigrationTests {
             let installId = try queue.read { db in
                 try String.fetchOne(db, sql: "SELECT install_id FROM settings WHERE id = 1")
             }
-            // Read raw, in the shape the old version wrote, when it has them.
-            let (storedQueue, introDone, snapshot) = try queue.read { db -> (Data?, Bool, Data?) in
-                let settings = try String.fetchAll(db, sql: "SELECT name FROM pragma_table_info('settings')")
-                return (
-                    settings.contains("telemetry_queue")
-                        ? try Data.fetchOne(db, sql: "SELECT telemetry_queue FROM settings WHERE id = 1") : nil,
-                    settings.contains("intro_done")
-                        ? try Bool.fetchOne(db, sql: "SELECT intro_done FROM settings WHERE id = 1") ?? false : false,
-                    try db.tableExists("session_snapshot")
-                        ? try Data.fetchOne(db, sql: "SELECT data FROM session_snapshot WHERE id = 1") : nil
-                )
+            let (storedQueue, introDone, snapshot) = try queue.read { db in
+                (try Data.fetchOne(db, sql: "SELECT telemetry_queue FROM settings WHERE id = 1"),
+                 try Bool.fetchOne(db, sql: "SELECT intro_done FROM settings WHERE id = 1"),
+                 try Data.fetchOne(db, sql: "SELECT data FROM session_snapshot WHERE id = 1"))
             }
 
             let store = try DataStore(database: AppDatabase(queue), clock: TestClock().wall)
@@ -182,6 +175,8 @@ struct MigrationTests {
             #expect(restrictions.custom.count == counts["restriction_custom"] ?? 0)
             #expect(installId != nil)
             #expect(try store.settings.installId() == installId, "the install id changed upgrading from \(version)")
+            // Non-nil, so a seed that stops writing them fails here.
+            #expect(snapshot != nil && storedQueue != nil && introDone == true)
             #expect(try store.sessionSnapshot.load()?.data == snapshot, "from \(version)")
             #expect(try store.settings.telemetryQueue() == storedQueue, "from \(version)")
             #expect(try store.settings.introDone() == introDone, "from \(version)")
@@ -199,8 +194,6 @@ struct MigrationTests {
         let store = try Fixture.store()
         #expect(try store.database.rowCount("settings") == 1)
         #expect(try store.settings.previousOpener() == nil)
-        #expect(try store.settings.telemetryQueue() == nil)
-        #expect(try !store.settings.introDone())
         #expect(throws: (any Error).self) {
             try store.database.write { db in try db.execute(sql: "INSERT INTO settings (id) VALUES (2)") }
         }

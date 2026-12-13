@@ -264,8 +264,15 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   never reads either set of bytes, and its API is plain `Data`, so it does
   not import WSIEServices. "Reset taste", "Forget this dish" and "Delete
   everything" clear the snapshot inside their erase transactions, so the
-  `-wal` is emptied too; Start over (`clear()`) is a plain write. "Delete
+  `-wal` is emptied too; Start over (`clear()`) is a plain write, so it
+  does not bump the erase count or force a checkpoint each session. "Delete
   everything" also clears the telemetry queue (it would send pre-wipe
   events under the new install id) and the intro flag (the restrictions
   the card leads to are gone); the telemetry switch still keeps its value.
-  The shell still owes the queue adapter and its size test.
+  Privacy: the snapshot may hold place text the user typed; plain save and
+  clear leave the old bytes in the `-wal` until the next erase or open, and
+  the three erase paths are the removal guarantee. Owed checks: Phase 8
+  (app shell) owes the queue adapter and `DataTelemetryQueueStoreTests`,
+  which proves the client's largest queue fits the bound; the features
+  layer owes `SnapshotPrivacyTests`, which proves no place content goes
+  into the snapshot.

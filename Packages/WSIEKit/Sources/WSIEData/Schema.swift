@@ -38,8 +38,8 @@ struct Migration: Sendable {
 /// checks column names only. No check reads values: that `note`,
 /// `place_id`, `session_id`, `slot`, `settings.telemetry_queue` and
 /// `session_snapshot.data` never hold provider text is a rule for the
-/// layers that write them (the snapshot's check is the features layer's
-/// `SnapshotPrivacyTests`).
+/// layers that write them (the snapshot's check, `SnapshotPrivacyTests`,
+/// is owed by the features layer).
 enum Schema {
     static let migrations: [Migration] = [
         Migration(id: "v1", statements: v1),

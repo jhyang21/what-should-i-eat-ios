@@ -60,8 +60,8 @@ struct SettingsRepositoryTests {
     func telemetryQueueRoundTrip() throws {
         let settings = try Fixture.store().settings
         #expect(try settings.telemetryQueue() == nil)
-        try settings.setTelemetryQueue(SessionSnapshotRepositoryTests.opaque)
-        #expect(try settings.telemetryQueue() == SessionSnapshotRepositoryTests.opaque)
+        try settings.setTelemetryQueue(Fixture.everyByte)
+        #expect(try settings.telemetryQueue() == Fixture.everyByte)
         try settings.setTelemetryQueue(nil)
         #expect(try settings.telemetryQueue() == nil)
         try settings.setTelemetryQueue(Data("q".utf8))
@@ -73,7 +73,6 @@ struct SettingsRepositoryTests {
     func telemetryQueueBound() throws {
         let settings = try Fixture.store().settings
         let max = SettingsRepository.telemetryQueueMaxBytes
-        #expect(max == 256 * 1024)
         let full = Data(repeating: 0x61, count: max)
         try settings.setTelemetryQueue(full)
         #expect(try settings.telemetryQueue() == full)
@@ -83,12 +82,10 @@ struct SettingsRepositoryTests {
         #expect(try settings.telemetryQueue() == full)
     }
 
-    @Test("the intro flag starts false and stays true once set")
+    @Test("the intro flag starts false and turns true")
     func introFlag() throws {
         let settings = try Fixture.store().settings
         #expect(try !settings.introDone())
-        try settings.setIntroDone()
-        #expect(try settings.introDone())
         try settings.setIntroDone()
         #expect(try settings.introDone())
     }

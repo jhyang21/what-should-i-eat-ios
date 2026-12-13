@@ -13,12 +13,12 @@ struct YelpColumnGuardTests {
     /// step: a new column must not hold provider content.
     static let expected: [String: [String]] = [
         // `telemetry_queue` is bytes the telemetry client encodes from its
-        // own events (dish ids, no place).
+        // own events (a place's source name at most; no place id or content).
         "settings": ["id", "install_id", "telemetry_enabled", "previous_opener",
                      "erase_seq", "taste_reset_seq", "activity_days", "telemetry_queue", "intro_done"],
-        // Bytes the features layer encodes; that layer's
-        // `SnapshotPrivacyTests` holds them free of place content. No column
-        // here may split a place out of them.
+        // Bytes the features layer encodes; `SnapshotPrivacyTests`, owed by
+        // that layer, will hold them free of place content. A new column
+        // must not hold place content taken from these bytes.
         "session_snapshot": ["id", "data", "saved_at"],
         "restriction_preset": ["position", "preset_id"],
         "restriction_custom": ["position", "entry"],

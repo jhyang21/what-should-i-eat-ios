@@ -9,9 +9,16 @@ public struct SessionSnapshot: Sendable, Equatable {
     public let savedAt: Date
 }
 
-/// One snapshot at most, replaced whole on each save. "Reset taste",
-/// "Forget this dish" and "Delete everything" clear it inside their own
-/// transactions, so no snapshot outlives the taste it was built on.
+/// One snapshot at most, replaced whole on each save.
+///
+/// Privacy: the bytes may hold place text the user typed (a Nearby origin).
+/// `save` and `clear` are plain writes, so the bytes they replace or remove
+/// stay in the `-wal` until the next erase or the next open. The removal
+/// guarantee is the three erase paths: "Reset taste", "Forget this dish"
+/// and "Delete everything" clear the snapshot inside their erase
+/// transactions, which also empty the `-wal` (`AppDatabase.erase`). Start
+/// over is not an erase: making it one would bump the erase count and
+/// force a truncating checkpoint on every new session.
 public struct SessionSnapshotRepository: Sendable {
     let database: AppDatabase
     let clock: WallClock
@@ -35,13 +42,14 @@ public struct SessionSnapshotRepository: Sendable {
     public func load() throws -> SessionSnapshot? {
         try database.read { db in
             try Row.fetchOne(db, sql: "SELECT data, saved_at FROM session_snapshot WHERE id = 1").map { row in
-                SessionSnapshot(data: row["data"], savedAt: Date(timeIntervalSince1970: row["saved_at"]))
+                SessionSnapshot(data: row["data"], savedAt: Columns.date(row, "saved_at"))
             }
         }
     }
 
-    /// Removes the snapshot ("Start over"). A plain write: the erase paths
-    /// call `clear(_:)` inside their own transactions instead.
+    /// Removes the snapshot ("Start over"). A plain write (see the type's
+    /// privacy note); the erase paths call `clear(_:)` inside their own
+    /// transactions instead.
     public func clear() throws {
         try database.write { db in try Self.clear(db) }
     }

@@ -143,7 +143,6 @@ struct EraseTests {
             let file = try TemporaryDatabaseFile()
             let marker = "marker-\(UUID().uuidString)"
             let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
-            try store.events.record(.rejected, dishId: "ramen", sessionId: nil, mode: .guided)
             try store.sessionSnapshot.save(Data(marker.utf8))
             #expect(!file.filesContaining(marker).isEmpty, "the marker never reached the disk")
             try path(store)

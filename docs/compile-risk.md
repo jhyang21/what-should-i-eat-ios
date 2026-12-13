@@ -312,10 +312,10 @@ of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
    accepts only catalogue-id text (`TextShape.isCatalogueId`).
 2. The BLOB code has run only on the stand-in, given BLOB support
    copied from GRDB 7.11.1's `Data.swift` (read; not compiled here):
-   `Data.fetchOne` and `Data` arguments in
-   `Sources/WSIEData/SettingsRepository.swift:67-81`, `Row` subscripts
-   to `Data` in `Sources/WSIEData/SessionSnapshotRepository.swift:38`,
-   and `pragma_table_info` in `Tests/WSIEDataTests/MigrationTests.swift:158`.
+   `Data.fetchOne` and a `Data` argument in
+   `Sources/WSIEData/SettingsRepository.swift:69-83`, and a `Data`
+   argument and a `Row` subscript to `Data` in
+   `Sources/WSIEData/SessionSnapshotRepository.swift:37-45`.
    The source binds empty bytes through `withUnsafeBytes`, so they may
    store as NULL; the schema refuses an empty snapshot and the repository
    stores an empty queue as nil, so neither result is relied on. Owner:

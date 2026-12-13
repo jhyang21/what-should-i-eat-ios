@@ -61,6 +61,9 @@ func scalars(_ texts: [String]) -> [[Unicode.Scalar]] {
 struct CheckpointRefused: Error {}
 
 enum Fixture {
+    /// Every byte value, so a text or encoding step on the way would show.
+    static let everyByte = Data((0...255).map { UInt8($0) })
+
     /// 2026-12-10 12:00:00 UTC.
     static let start = Date(timeIntervalSince1970: 1_796_904_000)
 

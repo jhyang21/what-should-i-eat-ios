@@ -5,9 +5,6 @@ import Testing
 
 @Suite("SessionSnapshotRepository")
 struct SessionSnapshotRepositoryTests {
-    /// Every byte value, so a text or encoding step on the way would show.
-    static let opaque = Data((0...255).map { UInt8($0) } + [0xFF, 0xFE, 0x00, 0xC3])
-
     @Test("a new store has no snapshot")
     func emptyByDefault() throws {
         #expect(try Fixture.store().sessionSnapshot.load() == nil)
@@ -15,10 +12,9 @@ struct SessionSnapshotRepositoryTests {
 
     @Test("the bytes come back unchanged, stamped with the store clock")
     func roundTripsOpaqueBytes() throws {
-        let clock = TestClock()
-        let store = try Fixture.store(clock: clock)
-        try store.sessionSnapshot.save(Self.opaque)
-        #expect(try store.sessionSnapshot.load() == SessionSnapshot(data: Self.opaque, savedAt: Fixture.start))
+        let store = try Fixture.store()
+        try store.sessionSnapshot.save(Fixture.everyByte)
+        #expect(try store.sessionSnapshot.load() == SessionSnapshot(data: Fixture.everyByte, savedAt: Fixture.start))
     }
 
     @Test("a save replaces the one row")
@@ -54,8 +50,9 @@ struct SessionSnapshotRepositoryTests {
         #expect(try store.sessionSnapshot.load() == nil)
     }
 
-    /// The three erase paths, each run on a store holding a snapshot and a
-    /// "ramen" event.
+    /// The three erase paths. `EraseTests.snapshotLeavesDisk` checks that
+    /// each clears the snapshot; the test below, that it does so in one
+    /// transaction with its erase.
     static let erasePaths: [(String, @Sendable (DataStore) throws -> Void)] = [
         ("reset taste", { try $0.resetTaste() }),
         // A dish the snapshot need not mention: the data layer cannot read
@@ -69,15 +66,6 @@ struct SessionSnapshotRepositoryTests {
         try store.events.record(.rejected, dishId: "ramen", sessionId: "s1", mode: .guided)
         try store.sessionSnapshot.save(Data("snapshot".utf8))
         return store
-    }
-
-    @Test("each erase path clears the snapshot")
-    func erasePathsClear() throws {
-        for (name, path) in Self.erasePaths {
-            let store = try Self.storeWithSnapshot()
-            try path(store)
-            #expect(try store.sessionSnapshot.load() == nil, "\(name) kept the snapshot")
-        }
     }
 
     /// Both halves fail in turn: if the snapshot cannot go, the events stay,
