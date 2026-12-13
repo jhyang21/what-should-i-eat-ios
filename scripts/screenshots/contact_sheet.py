@@ -289,10 +289,10 @@ def tour_time(timings, weights, order):
     """Markdown lines with each job's time, the warnings, and the problems.
     Warnings: a job past TOUR_STEP_BUDGET or with more than TOUR_OVERHEAD
     outside its states, and a state measured more than STALE_WEIGHT_FACTOR
-    from its weight in the configuration the weights come from. A problem: a
-    shard that visited a state split_tour gives another shard, since the
-    design lint would then check a split the tour does not take."""
-    seconds = weights["seconds"]
+    from its weight in the job's configuration. A problem: a shard that
+    visited a state split_tour gives another shard under its
+    configuration's weights, since the design lint would then check a split
+    the tour does not take."""
     lines = ["### Tour time", "",
              f"Each job's tour step, its states and the time outside them (DesignDoc.md, section 10, Workflow). "
              f"Rule: under {TOUR_STEP_BUDGET // 60} min; outside allowance: {TOUR_OVERHEAD} s.", "",
@@ -311,8 +311,9 @@ def tour_time(timings, weights, order):
         if outside > TOUR_OVERHEAD:
             warnings.append(f"{job}: {outside:.0f} s outside the tour states, over the {TOUR_OVERHEAD} s "
                             "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats")
-        if config != weights["config"]:
+        if config not in weights["configs"]:
             continue
+        seconds = weights["configs"][config]["seconds"]
         for state, measured in timing["states"].items():
             weight = seconds.get(state)
             if weight and not weight / STALE_WEIGHT_FACTOR <= measured <= weight * STALE_WEIGHT_FACTOR:
@@ -335,16 +336,27 @@ def tour_time(timings, weights, order):
 
 
 def proposed_weights(timings, weights, run):
-    """UITests/TourWeights.json with the seconds this run measured in the
-    configuration it names, to whole seconds; a state the run did not visit
-    keeps its weight. `run` is this run's id, None outside Actions (the
-    design lint refuses that, so a local run cannot be copied in)."""
-    seconds = dict(weights["seconds"])
+    """UITests/TourWeights.json with the seconds this run measured, per
+    configuration, to whole seconds. A configuration the run measured gets
+    this run's id; a state the run did not visit keeps its weight. A
+    measured state leaves the estimates list, and the list goes once
+    empty. `run` is this run's id, None outside Actions (the design lint
+    refuses that, so a local run cannot be copied in)."""
+    configs = {config: {"run": entry["run"], "seconds": dict(entry["seconds"])}
+               for config, entry in weights["configs"].items()}
+    estimates = json.loads(json.dumps(weights.get("estimates") or {}))
+    listed = estimates.get("states", {})
     for (config, _), timing in sorted(timings.items(), key=lambda i: (i[0][0], i[0][1] or "")):
-        if config == weights["config"]:
-            for state, measured in timing["states"].items():
-                seconds[state] = max(1, round(measured))
-    return {"config": weights["config"], "run": run, "seconds": seconds}
+        if config not in configs:
+            continue
+        configs[config]["run"] = run
+        for state, measured in timing["states"].items():
+            configs[config]["seconds"][state] = max(1, round(measured))
+            if state in listed.get(config, []):
+                listed[config].remove(state)
+    for config in [c for c, states in listed.items() if not states]:
+        del listed[config]
+    return {"configs": configs, "estimates": estimates if listed else {}}
 
 
 BASELINE_KEY = ("state", "type", "element", "identifier", "label")
@@ -432,7 +444,7 @@ def main():
     baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
     (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")
     run = int(os.environ["GITHUB_RUN_ID"]) if os.environ.get("GITHUB_RUN_ID") else None
-    proposed = json.dumps(proposed_weights(timings, weights, run), indent=2) + "\n"
+    proposed = json.dumps(proposed_weights(timings, weights, run), indent=2, sort_keys=True) + "\n"
     (out / "TourWeights.proposed.json").write_text(proposed, encoding="utf-8")
     states = sorted({state for per_config in table.values() for state in per_config})
     for state in states:

@@ -52,15 +52,22 @@ import Testing
 }
 
 @Test func aMissingWeightStopsTheSplit() throws {
-    let weights = try TourWeights.decode(Data(#"{"config": "small-ax3", "run": 1, "seconds": {"a": 3}}"#.utf8))
+    let weights = try TourWeights.decode(Data(#"""
+        {"configs": {"small-ax3": {"run": 1, "seconds": {"a": 3}}, "large-dark": {"run": 2, "seconds": {"a": 5, "b": 1}}},
+         "estimates": {}}
+        """#.utf8))
     let shard = try #require(try TourShard.parse("1-of-2"))
-    #expect(throws: TourWeights.Missing.self) { try shard.pick(["a", "b"]) { try weights.weight(of: $0) } }
-    #expect(try weights.weight(of: "a") == 3)
+    #expect(throws: TourWeights.Missing.self) { try shard.pick(["a", "b"]) { try weights.weight(of: $0, in: "small-ax3") } }
+    #expect(throws: TourWeights.Missing.self) { try weights.weight(of: "a", in: "small-default") }
+    #expect(try weights.weight(of: "a", in: "small-ax3") == 3)
+    #expect(try weights.weight(of: "a", in: "large-dark") == 5, "each configuration splits by its own seconds")
 }
 
 @Test func shippedWeightsDecode() throws {
     let url = root.appendingPathComponent("UITests/TourWeights.json")
-    #expect(try !TourWeights.decode(Data(contentsOf: url)).seconds.isEmpty)
+    let configs = try TourWeights.decode(Data(contentsOf: url)).configs
+    #expect(!configs.isEmpty)
+    #expect(configs.values.allSatisfy { !$0.seconds.isEmpty })
 }
 
 @Test func emptyShardMeansTheWholeTour() throws {

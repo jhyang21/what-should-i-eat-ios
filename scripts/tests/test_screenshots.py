@@ -272,7 +272,9 @@ class ContactSheet(unittest.TestCase):
     def test_committed_baseline_is_read(self):
         self.assertTrue(contact_sheet.COMMITTED_BASELINE.is_file())
 
-    WEIGHTS = {"config": "small-ax3", "run": 1, "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40}}
+    WEIGHTS = {"configs": {"small-ax3": {"run": 1, "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40}},
+                           "large-light": {"run": 2, "seconds": {"gallery-a": 10, "gallery-b": 400, "gallery-c": 4}}},
+               "estimates": {}}
     ORDER = ["gallery-a", "gallery-b", "gallery-c"]
 
     def times(self, **changes):
@@ -311,7 +313,17 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(warnings, [f"small-ax3 1-of-2: {overhead + 1} s outside the tour states, over the {overhead} s "
                                     "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats"])
 
-    def test_a_state_far_from_its_weight_warns_in_the_weighed_configuration_only(self):
+    def test_a_state_far_from_its_configurations_weight_warns(self):
+        _, warnings, _ = self.times(**{"large": {"states": {"gallery-a": 100.0, "gallery-b": 400.0}, "seconds": 600.0}})
+        self.assertEqual([w for w in warnings if "apart" in w], [
+            f"large-light: gallery-a took 100 s against a weight of 10 s, more than {contact_sheet.STALE_WEIGHT_FACTOR}x "
+            "apart; if that holds, copy TourWeights.proposed.json over UITests/TourWeights.json"])
+        weights = {"configs": {"small-ax3": self.WEIGHTS["configs"]["small-ax3"]}, "estimates": {}}
+        timings = {("large-light", None): {"seconds": 500.0, "states": {"gallery-a": 100.0}}}
+        self.assertEqual(contact_sheet.tour_time(timings, weights, self.ORDER)[1], [],
+                         "a configuration with no weights has nothing to compare")
+
+    def test_a_state_far_from_its_weight_warns(self):
         factor = contact_sheet.STALE_WEIGHT_FACTOR
         for measured, warned in ((100.0 * factor, False), (100.0 * factor + 1, True),
                                  (100.0 / factor, False), (100.0 / factor - 1, True)):
@@ -334,7 +346,8 @@ class ContactSheet(unittest.TestCase):
         lines, _, _ = contact_sheet.tour_time(timings, self.WEIGHTS, self.ORDER)
         self.assertLess(lines.index("| small-ax3 | 1.7 min | 1.5 min | 10 s |"),
                         lines.index("| small-ax3 1-of-2 | 1.7 min | 1.5 min | 10 s |"))
-        self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 1)["seconds"]["gallery-a"], 90)
+        proposed = contact_sheet.proposed_weights(timings, self.WEIGHTS, 1)
+        self.assertEqual(proposed["configs"]["small-ax3"]["seconds"]["gallery-a"], 90)
 
     def test_timing_reaches_the_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -354,8 +367,30 @@ class ContactSheet(unittest.TestCase):
     def test_proposed_weights_take_the_measured_seconds(self):
         timings = {("small-ax3", "1-of-2"): {"seconds": 1, "states": {"gallery-a": 120.4, "gallery-b": 0.2}},
                    ("large-light", None): {"seconds": 1, "states": {"gallery-c": 900.0}}}
-        self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 7), {
-            "config": "small-ax3", "run": 7, "seconds": {"gallery-a": 120, "gallery-b": 1, "gallery-c": 40}})
+        self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 7), {"configs": {
+            "small-ax3": {"run": 7, "seconds": {"gallery-a": 120, "gallery-b": 1, "gallery-c": 40}},
+            "large-light": {"run": 7, "seconds": {"gallery-a": 10, "gallery-b": 400, "gallery-c": 900}}},
+            "estimates": {}})
+        self.assertEqual(self.WEIGHTS["configs"]["small-ax3"]["seconds"]["gallery-a"], 100, "the input is not changed")
+
+    def test_a_configuration_the_run_did_not_measure_keeps_its_run(self):
+        timings = {("large-light", None): {"seconds": 1, "states": {"gallery-c": 5.0}}}
+        proposed = contact_sheet.proposed_weights(timings, self.WEIGHTS, 7)
+        self.assertEqual(proposed["configs"]["small-ax3"], self.WEIGHTS["configs"]["small-ax3"])
+        self.assertEqual(proposed["configs"]["large-light"]["run"], 7)
+
+    def test_a_measured_state_leaves_the_estimates(self):
+        weights = {**self.WEIGHTS, "estimates": {"owner": "app shell", "removal": "the first full tour",
+                                                 "states": {"large-light": ["gallery-b", "gallery-c"],
+                                                            "small-ax3": ["gallery-c"]}}}
+        timings = {("large-light", None): {"seconds": 1, "states": {"gallery-b": 300.0}},
+                   ("small-ax3", "2-of-2"): {"seconds": 1, "states": {"gallery-c": 41.0}}}
+        self.assertEqual(contact_sheet.proposed_weights(timings, weights, 7)["estimates"], {
+            "owner": "app shell", "removal": "the first full tour", "states": {"large-light": ["gallery-c"]}})
+        timings[("large-light", None)]["states"]["gallery-c"] = 5.0
+        self.assertEqual(contact_sheet.proposed_weights(timings, weights, 7)["estimates"], {},
+                         "with every estimate measured, the list goes")
+        self.assertEqual(weights["estimates"]["states"]["small-ax3"], ["gallery-c"], "the input is not changed")
 
     def test_missing_state_is_a_problem(self):
         with tempfile.TemporaryDirectory() as tmp:

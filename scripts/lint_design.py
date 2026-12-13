@@ -857,11 +857,14 @@ def split_tour(weights, count):
 
 def check_tour_time(weights=None, order=None, names=None, configs=None, shards=None):
     """UITests/TourWeights.json gives every tour state a whole number of
-    seconds, measured in a configuration screenshots.yml runs; only that
-    configuration runs as shards, its matrix rows are shards 1 to n of one
-    n; and the heaviest shard the split predicts, plus TOUR_OVERHEAD, stays
-    under TOUR_STEP_BUDGET. Deterministic, so a slow runner cannot fail it;
-    contact_sheet.py compares the weights with each run and warns."""
+    seconds in every configuration screenshots.yml runs, each with the run
+    it was measured in; estimates (seconds no run has measured yet) are
+    listed with an owner and a removal condition; each sharded
+    configuration's matrix rows are shards 1 to n of one n; and in every
+    configuration the heaviest shard its own weights predict, plus
+    TOUR_OVERHEAD, stays under TOUR_STEP_BUDGET. Deterministic, so a slow
+    runner cannot fail it; contact_sheet.py compares the weights with each
+    run and warns."""
     if weights is None:
         weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
     order = tour_state_order() if order is None else order
@@ -873,50 +876,109 @@ def check_tour_time(weights=None, order=None, names=None, configs=None, shards=N
     if set(order) != names or len(order) != len(names):
         problems.append("TourRegistry.swift: the states array does not read as one line per state, so the "
                         "shard split cannot be predicted; keep one `name:` or `.gallery(` line per state")
-    unknown = sorted(set(weights) - {"config", "run", "seconds"})
+    unknown = sorted(set(weights) - {"configs", "estimates"})
     if unknown:
         problems.append(f"{where}: unknown field {', '.join(unknown)}")
-    config, run, seconds = weights.get("config"), weights.get("run"), weights.get("seconds")
-    if config not in configs:
+    weighed = weights.get("configs")
+    if not isinstance(weighed, dict):
+        return problems + [f"{where}: configs must map each configuration to its run and seconds"]
+    for config in sorted(set(configs) - set(weighed)):
+        problems.append(f"{where} has no weights for {config}, which screenshots.yml runs; each configuration "
+                        "splits by its own seconds")
+    for config in sorted(set(weighed) - set(configs)):
         problems.append(f"{where}: config '{config}' is not a configuration screenshots.yml runs")
-    if type(run) is not int:
+    for config in sorted(set(weighed) & set(configs)):
+        problems += config_weight_problems(f"{where} {config}", weighed[config], order, names)
+    problems += estimate_problems(weights.get("estimates"), weighed)
+    for sharded in sorted(counts):
+        if len(counts[sharded]) != 1 or sorted(indexes[sharded]) != list(range(1, max(counts[sharded]) + 1)):
+            problems.append(f"screenshots.yml: the {sharded} rows must be shards 1-of-n to n-of-n of one n")
+    if problems:
+        return problems
+    for config in sorted(configs):
+        problems += shard_time_problems(config, weighed[config]["seconds"], order, max(counts.get(config, {1})))
+    return problems
+
+
+def config_weight_problems(where, entry, order, names):
+    """One configuration's `{"run": id, "seconds": {state: seconds}}`."""
+    if not isinstance(entry, dict):
+        return [f"{where}: must hold run and seconds"]
+    problems = []
+    unknown = sorted(set(entry) - {"run", "seconds"})
+    if unknown:
+        problems.append(f"{where}: unknown field {', '.join(unknown)}")
+    if type(entry.get("run")) is not int:
         problems.append(f"{where}: run must be the id of the run the seconds come from")
+    seconds = entry.get("seconds")
     if not isinstance(seconds, dict):
         return problems + [f"{where}: seconds must map each tour state to its seconds"]
     for state in order:
         if state not in seconds:
-            problems.append(f"{where} has no weight for '{state}'; add an estimate, and copy the measured value "
-                            "from the next run's TourWeights.proposed.json")
+            problems.append(f"{where} has no weight for '{state}'; add an estimate, list it under estimates, and "
+                            "copy the measured value from the next run's TourWeights.proposed.json")
     for state, value in seconds.items():
         if state not in names:
             problems.append(f"{where} weighs '{state}', which TourRegistry.swift lacks")
         if type(value) is not int or value < 1:
             problems.append(f"{where}: the weight of '{state}' must be a whole number of seconds, at least 1")
-    for sharded in sorted(counts):
-        if sharded != config:
-            problems.append(f"screenshots.yml: {sharded} runs as shards, but {where} measures {config}; "
-                            "the split needs weights from the configuration it splits")
-        if len(counts[sharded]) != 1 or sorted(indexes[sharded]) != list(range(1, max(counts[sharded]) + 1)):
-            problems.append(f"screenshots.yml: the {sharded} rows must be shards 1-of-n to n-of-n of one n")
-    if problems:
-        return problems
-    count = max(counts.get(config, {1}))
+    return problems
+
+
+ESTIMATE_FIELDS = ("owner", "removal", "states")
+
+
+def estimate_problems(estimates, weighed):
+    """`estimates` is {} when every weight was measured, or {"owner": a
+    role, "removal": the condition that ends them, "states": {config:
+    [states whose seconds are estimates]}}. A listed state must be weighed
+    in that configuration. check_full_tour.py fails a ready pull request
+    while any is listed (DesignDoc.md, section 10)."""
+    where = "TourWeights.json estimates"
+    if estimates == {}:
+        return []
+    if not isinstance(estimates, dict):
+        return [f"{where}: must be {{}} or an object with {', '.join(ESTIMATE_FIELDS)}"]
+    problems = []
+    unknown = sorted(set(estimates) - set(ESTIMATE_FIELDS))
+    if unknown:
+        problems.append(f"{where}: unknown field {', '.join(unknown)}")
+    for field in ("owner", "removal"):
+        if not isinstance(estimates.get(field), str) or not estimates[field].strip():
+            problems.append(f"{where}: {field} must name {'a role' if field == 'owner' else 'what ends them'}")
+    states = estimates.get("states")
+    if not isinstance(states, dict) or not states:
+        return problems + [f"{where}: states must map each configuration to its estimated states; "
+                           "with none, estimates is {}"]
+    for config, listed in sorted(states.items()):
+        seconds = weighed.get(config, {}).get("seconds", {}) if isinstance(weighed.get(config), dict) else {}
+        if not isinstance(listed, list) or not listed or len(listed) != len(set(listed)):
+            problems.append(f"{where}: {config} must list its estimated states once each")
+            continue
+        for state in listed:
+            if state not in seconds:
+                problems.append(f"{where}: {config} lists '{state}', which {config} does not weigh")
+    return problems
+
+
+def shard_time_problems(config, seconds, order, count):
+    """The heaviest of `count` shards split by this configuration's seconds,
+    plus TOUR_OVERHEAD, against TOUR_STEP_BUDGET."""
+    where = "TourWeights.json"
     values = [seconds[state] for state in order]
     loads = [sum(values[p] for p in shard) for shard in split_tour(values, count)]
     heaviest = max(range(count), key=lambda k: loads[k])
-    if loads[heaviest] + TOUR_OVERHEAD > TOUR_STEP_BUDGET:
-        alone = [state for state in order if seconds[state] + TOUR_OVERHEAD > TOUR_STEP_BUDGET]
-        budget = f"over the {TOUR_STEP_BUDGET // 60}-minute rule (DesignDoc.md, section 10, Workflow)"
-        if alone:
-            problems += [f"{where}: {state} alone is predicted at {minutes(seconds[state] + TOUR_OVERHEAD)} min with "
-                         f"the {TOUR_OVERHEAD} s overhead allowance, {budget}; no shard count fixes that, so split "
-                         "the state" for state in alone]
-        else:
-            tag = f"{heaviest + 1}-of-{count}" if count > 1 else "the whole tour"
-            problems.append(f"{where}: {config} {tag} is predicted at {minutes(loads[heaviest] + TOUR_OVERHEAD)} min "
-                            f"with the {TOUR_OVERHEAD} s overhead allowance, {budget}; add a shard row to "
-                            "screenshots.yml")
-    return problems
+    if loads[heaviest] + TOUR_OVERHEAD <= TOUR_STEP_BUDGET:
+        return []
+    alone = [state for state in order if seconds[state] + TOUR_OVERHEAD > TOUR_STEP_BUDGET]
+    budget = f"over the {TOUR_STEP_BUDGET // 60}-minute rule (DesignDoc.md, section 10, Workflow)"
+    if alone:
+        return [f"{where}: {config} {state} alone is predicted at {minutes(seconds[state] + TOUR_OVERHEAD)} min with "
+                f"the {TOUR_OVERHEAD} s overhead allowance, {budget}; no shard count fixes that, so split "
+                "the state" for state in alone]
+    tag = f"{heaviest + 1}-of-{count}" if count > 1 else "the whole tour"
+    return [f"{where}: {config} {tag} is predicted at {minutes(loads[heaviest] + TOUR_OVERHEAD)} min "
+            f"with the {TOUR_OVERHEAD} s overhead allowance, {budget}; add a shard row to screenshots.yml"]
 
 
 def minutes(seconds):

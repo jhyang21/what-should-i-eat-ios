@@ -902,10 +902,16 @@ class TourTime(unittest.TestCase):
     ORDER = ["gallery-a", "gallery-b", "gallery-c"]
     CONFIGS = {"small-ax3": True, "large-light": False}
 
-    def check(self, seconds=None, shards=({"small-ax3": [1, 2]}, {"small-ax3": {2}}), **fields):
-        weights = {"config": "small-ax3", "run": 1,
-                   "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40} if seconds is None else seconds,
-                   **fields}
+    FAST = {"gallery-a": 30, "gallery-b": 20, "gallery-c": 10}
+
+    def check(self, seconds=None, shards=({"small-ax3": [1, 2]}, {"small-ax3": {2}}), small=None, light=None,
+              **fields):
+        """small-ax3 weighs `seconds`; large-light weighs FAST."""
+        weights = {"configs": {
+            "small-ax3": {"run": 1, "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40}
+                          if seconds is None else seconds, **(small or {})},
+            "large-light": {"run": 2, "seconds": dict(self.FAST), **(light or {})},
+        }, "estimates": {}, **fields}
         return lint_design.check_tour_time(weights, self.ORDER, set(self.ORDER), self.CONFIGS, shards)
 
     def test_shipped_weights_fit(self):
@@ -939,27 +945,63 @@ class TourTime(unittest.TestCase):
 
     def test_weights_must_cover_the_registry_exactly(self):
         problems = self.check({"gallery-a": 100, "gallery-b": 50, "gallery-z": 40})
-        self.assertIn("TourWeights.json has no weight for 'gallery-c'; add an estimate, and copy the measured "
-                      "value from the next run's TourWeights.proposed.json", problems)
-        self.assertIn("TourWeights.json weighs 'gallery-z', which TourRegistry.swift lacks", problems)
+        self.assertIn("TourWeights.json small-ax3 has no weight for 'gallery-c'; add an estimate, list it under "
+                      "estimates, and copy the measured value from the next run's TourWeights.proposed.json", problems)
+        self.assertIn("TourWeights.json small-ax3 weighs 'gallery-z', which TourRegistry.swift lacks", problems)
 
     def test_weights_are_whole_positive_seconds(self):
         for bad in (0, 1.5, True, "40"):
             with self.subTest(bad=bad):
                 self.assertEqual(self.check({"gallery-a": 100, "gallery-b": 50, "gallery-c": bad}), [
-                    "TourWeights.json: the weight of 'gallery-c' must be a whole number of seconds, at least 1"])
+                    "TourWeights.json small-ax3: the weight of 'gallery-c' must be a whole number of seconds, "
+                    "at least 1"])
 
-    def test_the_file_names_a_run_and_a_known_configuration(self):
-        self.assertEqual(self.check(run=None), ["TourWeights.json: run must be the id of the run the seconds come from"])
-        self.assertIn("TourWeights.json: config 'medium' is not a configuration screenshots.yml runs",
-                      self.check(config="medium", shards=({}, {})))
+    def test_each_configuration_names_a_run(self):
+        self.assertEqual(self.check(light={"run": None}),
+                         ["TourWeights.json large-light: run must be the id of the run the seconds come from"])
+        self.assertEqual(self.check(small={"extra": 1}), ["TourWeights.json small-ax3: unknown field extra"])
         self.assertEqual(self.check(extra=1), ["TourWeights.json: unknown field extra"])
 
-    def test_only_the_weighed_configuration_runs_as_shards(self):
+    def test_every_configuration_the_matrix_runs_is_weighed_and_no_other(self):
+        weights = {"configs": {"small-ax3": {"run": 1, "seconds": dict(self.FAST)},
+                               "medium": {"run": 1, "seconds": dict(self.FAST)}}, "estimates": {}}
+        problems = lint_design.check_tour_time(weights, self.ORDER, set(self.ORDER), self.CONFIGS, ({}, {}))
+        self.assertEqual(problems, [
+            "TourWeights.json has no weights for large-light, which screenshots.yml runs; each configuration splits "
+            "by its own seconds",
+            "TourWeights.json: config 'medium' is not a configuration screenshots.yml runs"])
+
+    def test_any_weighed_configuration_may_run_as_shards(self):
         shards = ({"small-ax3": [1, 2], "large-light": [1, 2]}, {"small-ax3": {2}, "large-light": {2}})
-        self.assertEqual(self.check(shards=shards), [
-            "screenshots.yml: large-light runs as shards, but TourWeights.json measures small-ax3; "
-            "the split needs weights from the configuration it splits"])
+        self.assertEqual(self.check(shards=shards), [])
+
+    def test_each_configuration_is_split_by_its_own_seconds(self):
+        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        # small-ax3 fits in two shards; large-light runs whole and its own
+        # seconds pass the rule, though small-ax3's would not.
+        heavy = {"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 480}
+        self.assertEqual(self.check(heavy), [])
+        problems = self.check(light={"seconds": {"gallery-a": budget, "gallery-b": 1, "gallery-c": 1}}, shards=(
+            {"small-ax3": [1, 2]}, {"small-ax3": {2}}))
+        self.assertEqual(len(problems), 1)
+        self.assertRegex(problems[0], r"^TourWeights.json: large-light the whole tour is predicted")
+
+    def test_estimates_name_an_owner_a_removal_and_weighed_states(self):
+        good = {"owner": "app shell", "removal": "the first full tour", "states": {"large-light": ["gallery-a"]}}
+        self.assertEqual(self.check(estimates=good), [])
+        self.assertEqual(self.check(estimates={**good, "owner": " "}),
+                         ["TourWeights.json estimates: owner must name a role"])
+        self.assertEqual(self.check(estimates={**good, "removal": None}),
+                         ["TourWeights.json estimates: removal must name what ends them"])
+        self.assertEqual(self.check(estimates={**good, "states": {}}),
+                         ["TourWeights.json estimates: states must map each configuration to its estimated states; "
+                          "with none, estimates is {}"])
+        self.assertEqual(self.check(estimates={**good, "states": {"large-light": ["gallery-z"]}}),
+                         ["TourWeights.json estimates: large-light lists 'gallery-z', which large-light does not "
+                          "weigh"])
+        self.assertEqual(self.check(estimates={**good, "states": {"large-light": ["gallery-a", "gallery-a"]}}),
+                         ["TourWeights.json estimates: large-light must list its estimated states once each"])
+        self.assertEqual(self.check(estimates={**good, "why": 1}), ["TourWeights.json estimates: unknown field why"])
 
     def test_shard_rows_are_one_to_n(self):
         for shards in (({"small-ax3": [1, 3]}, {"small-ax3": {3}}), ({"small-ax3": [1, 2]}, {"small-ax3": {2, 3}}),
@@ -981,8 +1023,8 @@ class TourTime(unittest.TestCase):
         budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
         problems = self.check({"gallery-a": budget + 1, "gallery-b": 50, "gallery-c": 40})
         self.assertEqual(len(problems), 1)
-        self.assertRegex(problems[0], r"^TourWeights.json: gallery-a alone is predicted .* no shard count fixes "
-                                      r"that, so split the state$")
+        self.assertRegex(problems[0], r"^TourWeights.json: small-ax3 gallery-a alone is predicted .* no shard count "
+                                      r"fixes that, so split the state$")
 
     def test_a_configuration_that_runs_whole_is_held_to_the_rule_whole(self):
         budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
@@ -991,7 +1033,7 @@ class TourTime(unittest.TestCase):
                          r"small-ax3 the whole tour is predicted")
 
     def test_an_unreadable_registry_is_reported(self):
-        problems = lint_design.check_tour_time({"config": "small-ax3", "run": 1, "seconds": {}}, [],
+        problems = lint_design.check_tour_time({"configs": {}, "estimates": {}}, [],
                                                {"gallery-a"}, self.CONFIGS, ({}, {}))
         self.assertIn("TourRegistry.swift: the states array does not read as one line per state, so the shard split "
                       "cannot be predicted; keep one `name:` or `.gallery(` line per state", problems)

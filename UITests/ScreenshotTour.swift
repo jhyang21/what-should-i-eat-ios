@@ -98,7 +98,7 @@ final class ScreenshotTour: XCTestCase {
             shard = try TourShard.parse(env["WSIE_TOUR_SHARD"] ?? "")
             if let shard {
                 let weights = try TourWeights.decode(AuditTypes.bundled("TourWeights"))
-                mine = try shard.pick(TourRegistry.states) { try weights.weight(of: $0.name) }
+                mine = try shard.pick(TourRegistry.states) { try weights.weight(of: $0.name, in: config) }
             } else {
                 mine = TourRegistry.states
             }

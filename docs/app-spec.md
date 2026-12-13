@@ -505,9 +505,11 @@ states.
 | large light | ~870 s | ~1,660 s | ~2,530 s | 2 |
 | large dark | ~870 s | ~1,660 s | ~2,530 s | 2 |
 
-Full-tour jobs per run go from 5 to about 11. The lint allows shards only
-for the weighed configuration today; the other three need their own
-weights and split (D3). Draft pushes run a scoped tour (D2).
+Full-tour jobs per run go from 5 to about 11. `TourWeights.json` holds
+seconds per configuration, and the lint and `TourShard` split each
+configuration by its own (D3; the gallery seconds of large-light,
+large-dark and small-default come from run 49160420573). Draft pushes run
+a scoped tour (D2).
 
 ---
 

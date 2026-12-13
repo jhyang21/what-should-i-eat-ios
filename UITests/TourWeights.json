@@ -1,21 +1,85 @@
 {
-  "config": "small-ax3",
-  "run": 49080437047,
-  "seconds": {
-    "gallery-index": 54,
-    "gallery-type": 93,
-    "gallery-colors": 109,
-    "gallery-glyphs": 164,
-    "gallery-buttons": 59,
-    "gallery-chips": 44,
-    "gallery-questions": 120,
-    "gallery-dish": 95,
-    "gallery-reveal": 78,
-    "gallery-diet": 50,
-    "gallery-places": 141,
-    "gallery-longPlaces": 1151,
-    "gallery-states": 119,
-    "gallery-map": 88,
-    "gallery-coveredEnd": 18
-  }
+  "configs": {
+    "large-dark": {
+      "run": 49160420573,
+      "seconds": {
+        "gallery-buttons": 44,
+        "gallery-chips": 28,
+        "gallery-colors": 57,
+        "gallery-coveredEnd": 24,
+        "gallery-diet": 25,
+        "gallery-dish": 43,
+        "gallery-glyphs": 72,
+        "gallery-index": 49,
+        "gallery-longPlaces": 189,
+        "gallery-map": 31,
+        "gallery-places": 77,
+        "gallery-questions": 99,
+        "gallery-reveal": 46,
+        "gallery-states": 81,
+        "gallery-type": 26
+      }
+    },
+    "large-light": {
+      "run": 49160420573,
+      "seconds": {
+        "gallery-buttons": 33,
+        "gallery-chips": 19,
+        "gallery-colors": 38,
+        "gallery-coveredEnd": 22,
+        "gallery-diet": 17,
+        "gallery-dish": 39,
+        "gallery-glyphs": 51,
+        "gallery-index": 35,
+        "gallery-longPlaces": 129,
+        "gallery-map": 19,
+        "gallery-places": 57,
+        "gallery-questions": 67,
+        "gallery-reveal": 34,
+        "gallery-states": 68,
+        "gallery-type": 20
+      }
+    },
+    "small-ax3": {
+      "run": 49080437047,
+      "seconds": {
+        "gallery-buttons": 59,
+        "gallery-chips": 44,
+        "gallery-colors": 109,
+        "gallery-coveredEnd": 18,
+        "gallery-diet": 50,
+        "gallery-dish": 95,
+        "gallery-glyphs": 164,
+        "gallery-index": 54,
+        "gallery-longPlaces": 1151,
+        "gallery-map": 88,
+        "gallery-places": 141,
+        "gallery-questions": 120,
+        "gallery-reveal": 78,
+        "gallery-states": 119,
+        "gallery-type": 93
+      }
+    },
+    "small-default": {
+      "run": 49160420573,
+      "seconds": {
+        "gallery-buttons": 49,
+        "gallery-chips": 34,
+        "gallery-colors": 58,
+        "gallery-coveredEnd": 27,
+        "gallery-diet": 22,
+        "gallery-dish": 43,
+        "gallery-glyphs": 62,
+        "gallery-index": 44,
+        "gallery-longPlaces": 121,
+        "gallery-map": 25,
+        "gallery-places": 66,
+        "gallery-questions": 105,
+        "gallery-reveal": 39,
+        "gallery-states": 86,
+        "gallery-type": 44
+      }
+    }
+  },
+  "estimates": {}
 }
