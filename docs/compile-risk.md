@@ -268,12 +268,44 @@ builds locally and fails on macOS. Three have bitten. The design lint
 of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
 
 - `CGRect(x:y:width:height:)` (CI runs 48902027779 and 49098849391,
-  `TourAuditTests`). Linted; build the rect from origin and size.
+  `TourAuditTests`). Linted, with `CGRect.init(x:` and `.init(x:` on a
+  name declared CGRect; build the rect from origin and size. CGPoint's
+  `init(x:y:)` with CGFloat values builds without CoreGraphics
+  (`AuditLedgerTests.rect` uses it, green on macOS) and is not flagged.
 - `minX`, `maxY` and the other edge properties, and `width` and `height`
-  (CI run 48901655245). The edges are linted; `width` and `height` are
-  not, since CGSize has fields of those names. Read `origin` and `size`.
+  (CI run 48901655245). The edges are linted, with the methods only
+  CGRect has (`insetBy`, `offsetBy`, `intersects`, `isNull`, `integral`,
+  `divided`). `width`, `height`, `contains`, `intersection`, `union`,
+  `isEmpty` and `standardized` share names with other types, so they are
+  linted only on a name declared as a CGRect (`let r: CGRect`,
+  `var r = CGRect(`), and only where that declaration is in force: the
+  whole file for a property, the rest of its block for a local, the body
+  for a parameter. An argument label (`f(frame: CGRect(`) declares
+  nothing, and `intersects(integersIn:` with a label is not CGRect's.
+  Also linted: `$0.width` and `$1.height` in a closure (a CGSize element
+  is flagged too; name the parameter), `r!.width`, and a shared member on
+  `CGRect.zero`, `.null` or `.infinite`. Read `origin` and `size`.
 - `==` on `CGRect` (CI run 49000989862). Not linted: compare fields, as
   `AuditLedgerTests.same` does.
+
+Not covered: a typealias of CGRect, an array element (`rects[0].width`),
+a property chain (`screen.frame.width`), `.init(x:` where the type comes
+from context (`rects.append(.init(x:`), a loop variable
+(`for f in frames where f.isEmpty`), a closure parameter with no type
+(`{ r in r.width }`), a member on a call's result
+(`CGRect(origin:size:).width`), and CoreGraphics' `CGPoint` and `CGSize`
+`init(x: Double, …)` and `init(x: Int, …)`: text cannot tell their
+arguments from CGFloat ones, so only the CGFloat form is known to build.
+Whether `CGRect.zero` or `.null` alone build without CoreGraphics is not
+known; only a member read on them is flagged. `NSSet.intersects(_:)` is
+flagged though it is not geometry. A miss fails on macOS CI, not on a
+phone.
+
+### Not yet compiled on Apple
+
+None. CI run 49160420516 and screenshots run 49160420573 compiled the
+last three (the tour's `stepDown` closures, `error as NSError`, and the
+Glyphs `.process` rule).
 
 ### Runtime checks the compiler will not make
 

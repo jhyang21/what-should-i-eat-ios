@@ -7,7 +7,12 @@ simulator has stopped answering: run 49073425243 waited 2461 s on one app
 launch before XCTest gave up. The script then stops the xcodebuild it
 started, names the tour state it was in (the tour runs each state as a
 top-level activity named after it), and exits 1 well before the step limit,
-so the job's uploads still run.
+so the job's uploads still run. After the test case ends, xcodebuild writes
+the result bundle and prints no steps; if its output is still open
+END_LIMIT seconds later, the script stops waiting. If xcodebuild has exited
+(a child holds the pipe), its status stands; if not, the bundle did not
+close: the script stops xcodebuild and exits 1, and its message gives the
+test case's verdict, so a passed tour with a hung bundle says so.
 
 With --timing it also writes the run's seconds, in all and per tour state,
 which the contact sheet compares with UITests/TourWeights.json
@@ -40,10 +45,20 @@ STEP = re.compile(r"^\s*t =\s+(\S+)s( +)(\S.*)$")
 # A skipped case ends too; run 49080437058 printed "Test Case
 # '-[WhatShouldIEatUITests.ScreenshotTour testTour]' skipped (0.262 seconds)."
 CASE_ENDED = re.compile(r"^Test Case '.*' (passed|failed|skipped) \(")
-# Time xcodebuild gets after SIGTERM before SIGKILL, to finish the result
-# bundle the error points to: writing it took 100 s after a failed tour
-# (run 49073425243). Owner: design module; raise it if a stopped run's
-# bundle comes out cut short.
+# Seconds the output may stay open after the test case ends, while
+# xcodebuild writes the result bundle and prints nothing. Like the silence
+# limit it is four times the longest normal wait: the bundle took 100 s
+# after a failed tour (run 49073425243). Owner: design module. Raise it only
+# with a run whose bundle took longer and then closed, never to let a hung
+# bundle pass.
+END_LIMIT = 400.0
+# Seconds xcodebuild gets after SIGTERM before SIGKILL, to finish the result
+# bundle the error points to. Apart from END_LIMIT on purpose: END_LIMIT
+# decides whether a healthy run fails, so it takes the four-times margin;
+# this grace acts only on a run already being stopped, where a short one at
+# worst cuts the bundle short and a long one only delays the failure. It is
+# 1.5 times the 100 s write of run 49073425243. Owner: design module; raise
+# it if a stopped run's bundle comes out cut short.
 STOP_GRACE = 150.0
 # Time the reader gets, after xcodebuild has stopped, to hand on what it
 # printed in its grace period (the result bundle's path among it), so the
@@ -58,9 +73,9 @@ class Silence:
     """Reads the tour's output line by line and says when it has gone quiet
     too long, and in which state. Times are seconds on any one clock."""
 
-    def __init__(self, states, limit, now):
-        self.states, self.limit = states, limit
-        self.last, self.state, self.step, self.armed = now, None, None, True
+    def __init__(self, states, limit, now, end_limit=END_LIMIT):
+        self.states, self.limit, self.end_limit = states, limit, end_limit
+        self.last, self.state, self.step, self.ended, self.verdict = now, None, None, None, None
 
     def feed(self, line, now):
         match = STEP.match(line)
@@ -70,14 +85,15 @@ class Silence:
                 self.step = match.group(3).strip()
                 if self.step in self.states:
                     self.state = self.step
-        elif CASE_ENDED.match(line):
+        elif (ended := CASE_ENDED.match(line)) and self.ended is None:
             # xcodebuild then writes the result bundle, which logs no steps
             # and took 100 s for a failed tour.
-            self.armed = False
+            self.ended, self.verdict = now, ended.group(1)
 
     def deadline(self):
-        """When the silence runs out, or None once the test case has ended."""
-        return self.last + self.limit if self.armed else None
+        """When the watch stops the run: `limit` after the last step line
+        until the test case ends, then `end_limit` after it ended."""
+        return self.last + self.limit if self.ended is None else self.ended + self.end_limit
 
     def where(self):
         # Inside a state every step is nested, so the last top-level step is
@@ -133,14 +149,35 @@ def message(name, silence):
             f"{silence.where()}, so the tour stopped there (DesignDoc.md, section 9).")
 
 
-def watch(command, log, name, limit=SILENCE_LIMIT, out=sys.stdout, states=None, timing=None):
+def end_outcome(name, silence, status, exited):
+    """(exit status, message) when the output is still open `end_limit`
+    after the test case ended. If xcodebuild had exited, it wrote the result
+    bundle and a child holds the pipe: its own status stands. If the watch
+    had to stop it, the bundle did not close, and the job fails with 1
+    whatever the verdict, since the bundle is the run's evidence; the
+    message keeps the verdict and the stopped status, so a passed tour does
+    not read as a bare -15."""
+    case = f"the test case {silence.verdict}"
+    if exited:
+        kind = "warning" if status == 0 else "error"
+        return status, (f"::{kind}::{name}: {case} and xcodebuild exited {status}, but the output stayed open "
+                        f"{silence.end_limit:g} s after the test case ended (a child held it), so the watch "
+                        "stopped reading (DesignDoc.md, section 9).")
+    return 1, (f"::error::{name}: {case}, but the result bundle did not close within {silence.end_limit:g} s "
+               f"after it, so the watch stopped xcodebuild (it exited {status}) and fails the job: the bundle is "
+               "the run's evidence (DesignDoc.md, section 9).")
+
+
+def watch(command, log, name, limit=SILENCE_LIMIT, out=sys.stdout, states=None, timing=None, end_limit=END_LIMIT):
     """Run `command` and return its exit status, or 1 after stopping it for
-    silence. With `timing`, write the run's seconds there however it ends."""
+    silence or for a result bundle still open `end_limit` seconds past the
+    test case's end (end_outcome). With `timing`, write the run's seconds
+    there however it ends."""
     states = tour_state_names() if states is None else states
     started = time.monotonic()
     times = StateTimes(states)
     try:
-        return follow(command, log, name, limit, out, Silence(states, limit, started), times)
+        return follow(command, log, name, limit, out, Silence(states, limit, started, end_limit), times)
     finally:
         if timing:
             Path(timing).parent.mkdir(parents=True, exist_ok=True)
@@ -168,11 +205,10 @@ def follow(command, log, name, limit, out, silence, times):
             sink.write(line)
 
         while True:
-            deadline = silence.deadline()
-            wait = None if deadline is None else max(0.0, deadline - time.monotonic())
             try:
-                line = lines.get(timeout=wait)
+                line = lines.get(timeout=max(0.0, silence.deadline() - time.monotonic()))
             except queue.Empty:
+                exited = proc.poll() is not None
                 stop(proc)
                 reader.join(DRAIN_WAIT)
                 while True:
@@ -182,9 +218,13 @@ def follow(command, log, name, limit, out, silence, times):
                         break
                     if line is not None:
                         copy(line)
+                if silence.ended is None:
+                    status, text = 1, message(name, silence)
+                else:
+                    status, text = end_outcome(name, silence, proc.returncode, exited)
                 for stream in (out, sink):
-                    print(message(name, silence), file=stream, flush=True)
-                return 1
+                    print(text, file=stream, flush=True)
+                return status
             if line is None:
                 return proc.wait()
             copy(line)
