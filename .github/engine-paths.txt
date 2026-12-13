@@ -37,3 +37,4 @@ Packages/WSIEKit/Tests/DishEngineTests/**
 # Catalogue data and the truth table; the `catalogue` job checks them.
 Packages/WSIEKit/Catalogue/**
 Packages/WSIEKit/Tests/Fixtures/**
+# probe: list edit
