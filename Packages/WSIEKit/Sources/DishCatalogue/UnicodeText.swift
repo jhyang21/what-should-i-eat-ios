@@ -216,8 +216,8 @@ package enum UnicodeText {
 /// plus U+0301), which reads the runtime's normalization data. Code that
 /// compares, dedups or keys entered or catalogue text uses this type (or
 /// `[Unicode.Scalar]`). No test can see a `==`, so the type is the guard.
-/// Catalogue ids need neither: the lint holds them to a-z, 0-9, "-" and
-/// "_", and no other text is canonically equivalent to such a string.
+/// Catalogue ids need neither: the catalogue checks hold them to a-z, 0-9,
+/// "-" and "_", and no other text is canonically equivalent to such a string.
 package struct ScalarText: Hashable, Sendable {
     package let scalars: [Unicode.Scalar]
 

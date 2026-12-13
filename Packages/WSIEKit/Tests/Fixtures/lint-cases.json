@@ -6655,6 +6655,91 @@
    }
   },
   {
+   "want": "schema",
+   "rules": [
+    "image-key",
+    "schema"
+   ],
+   "dish": {
+    "id": "veggie-test-bowl",
+    "name": "Veggie test bowl",
+    "aliases": [
+     "test bowl"
+    ],
+    "cuisines": [
+     "american"
+    ],
+    "course": "main",
+    "format": "bowl",
+    "slots": {
+     "lunch": 1,
+     "dinner": 0.7
+    },
+    "attr": {
+     "temp": 3,
+     "spice": 1,
+     "rich": 2,
+     "fresh": 3,
+     "familiar": 3,
+     "speed": 3,
+     "comfort": 2,
+     "price": 2
+    },
+    "textures": [
+     "tender"
+    ],
+    "proteins": [
+     "legumes"
+    ],
+    "seasons": {
+     "winter": 1.2
+    },
+    "popularity": 0.5,
+    "availability": 3,
+    "ingredients": [
+     "brown_rice",
+     "black_bean",
+     "avocado",
+     "olive_oil",
+     "lime",
+     "cheddar"
+    ],
+    "mayContain": [],
+    "crossContact": [],
+    "equipment": [],
+    "adaptable": [],
+    "absentChecked": [],
+    "claims": [
+     "vegetarian",
+     "gluten_free",
+     "egg_free",
+     "soy_free",
+     "fish_free",
+     "shellfish_free",
+     "sesame_free",
+     "nut_free",
+     "halal",
+     "kosher"
+    ],
+    "search": {
+     "term": "grain bowl",
+     "alt": [
+      "rice bowl"
+     ],
+     "fallback": "american"
+    },
+    "blurb": "Rice, black beans and avocado with lime",
+    "review": {
+     "status": "draft",
+     "commit": null,
+     "fingerprint": null,
+     "allergenReview": null,
+     "panel": null
+    },
+    "imageKey": "dish/veggie-test-bowl"
+   }
+  },
+  {
    "want": "id-slug",
    "rules": [
     "id-slug"

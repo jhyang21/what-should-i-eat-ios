@@ -73,10 +73,11 @@ def engine_banned_text_calls() -> list[str]:
     """The `call` strings of `BannedTextCallTests.banned`, unescaped."""
     with open(ENGINE_BANNED_TEXT_CALLS, encoding="utf-8") as f:
         text = f.read()
+    # The list ends where the next static list starts.
     start = text.find("static let banned")
-    end = text.find("static let allowedIn", start)
+    end = text.find("static let ", start + 1)
     if start < 0 or end < 0:
-        raise SystemExit(f"{ENGINE_BANNED_TEXT_CALLS}: cannot find `banned` before `allowedIn`")
+        raise SystemExit(f"{ENGINE_BANNED_TEXT_CALLS}: cannot find `banned` and the list after it")
     calls = re.findall(r'\(\s*"((?:[^"\\]|\\.)*)",\s*"', text[start:end])
     return [re.sub(r"\\(.)", r"\1", c) for c in calls]
 
