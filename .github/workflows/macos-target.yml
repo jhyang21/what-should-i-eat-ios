@@ -1,6 +1,6 @@
 name: macOS target
 
-# Called by ci.yml and testflight.yml. Reads the macOS runner label from
+# Called by ci.yml, screenshots.yml and testflight.yml. Reads the macOS runner label from
 # .github/macos.env, the one place that picks the runner and Xcode (the
 # fallback is written there).
 on:

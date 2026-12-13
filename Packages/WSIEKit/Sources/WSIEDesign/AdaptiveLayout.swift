@@ -1,0 +1,134 @@
+import SwiftUI
+
+// The one place that decides when a screen switches to its accessibility-size
+// layout (DesignDoc.md, section 6). Screens use these helpers instead of
+// testing Dynamic Type themselves.
+
+public nonisolated enum WSIEAdaptive {
+    /// True at AX1 and above: pairs stack, chips wrap, tiles become rows,
+    /// the pinned button scrolls with the content.
+    public static func usesAccessibilityLayout(_ size: DynamicTypeSize) -> Bool {
+        size.isAccessibilitySize
+    }
+
+    /// The reveal glyph: hero size normally, tile size at accessibility sizes
+    /// so the name and reason come first.
+    public static func revealGlyphSize(_ size: DynamicTypeSize) -> CGFloat {
+        usesAccessibilityLayout(size) ? WSIESize.glyphTile : WSIESize.glyphHero
+    }
+
+    /// Answer-card glyphs drop to inline size when the pair stacks.
+    public static func answerGlyphSize(_ size: DynamicTypeSize) -> CGFloat {
+        usesAccessibilityLayout(size) ? WSIESize.glyphInline : WSIESize.glyphTile
+    }
+}
+
+/// A row that becomes a column at accessibility sizes.
+public struct WSIEAdaptiveStack<Content: View>: View {
+    private let horizontalAlignment: HorizontalAlignment
+    private let verticalAlignment: VerticalAlignment
+    private let spacing: CGFloat
+    private let content: Content
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    public init(
+        horizontalAlignment: HorizontalAlignment = .leading,
+        verticalAlignment: VerticalAlignment = .center,
+        spacing: CGFloat = WSIESpace.s3,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.horizontalAlignment = horizontalAlignment
+        self.verticalAlignment = verticalAlignment
+        self.spacing = spacing
+        self.content = content()
+    }
+
+    public var body: some View {
+        let layout = WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize)
+            ? AnyLayout(VStackLayout(alignment: horizontalAlignment, spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: verticalAlignment, spacing: spacing))
+        layout { content }
+    }
+}
+
+/// Where each item of a wrapping row goes. Pure, for tests.
+public nonisolated enum WSIEFlowSolver {
+    public nonisolated struct Result: Sendable, Equatable {
+        public let origins: [CGPoint]
+        public let size: CGSize
+    }
+
+    /// Places items left to right, starting a new line when the next item
+    /// would pass `maxWidth`. An item wider than `maxWidth` gets a line alone.
+    public static func solve(sizes: [CGSize], maxWidth: CGFloat, spacing: CGFloat, lineSpacing: CGFloat) -> Result {
+        var origins: [CGPoint] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var lineHeight: CGFloat = 0
+        var width: CGFloat = 0
+        for size in sizes {
+            if x > 0, x + size.width > maxWidth {
+                y += lineHeight + lineSpacing
+                x = 0
+                lineHeight = 0
+            }
+            origins.append(CGPoint(x: x, y: y))
+            width = max(width, x + size.width)
+            x += size.width + spacing
+            lineHeight = max(lineHeight, size.height)
+        }
+        return Result(origins: origins, size: CGSize(width: width, height: sizes.isEmpty ? 0 : y + lineHeight))
+    }
+}
+
+/// A wrapping row: refine chips at accessibility sizes, So far stickers.
+///
+/// The chip rule (DesignDoc.md, section 6): a chip or sticker label never
+/// breaks inside a word. Each item gets its ideal width up to the row; one
+/// wider than the row takes a line of its own and wraps between words. So the
+/// flow must get the whole row: a sibling beside it narrows every line until
+/// a short word splits ("Noodle / s" in the So far row at AX3, screenshots run
+/// 48708700729). Put siblings above or below it at accessibility sizes
+/// (`WSIEAdaptiveStack`).
+public nonisolated struct WSIEFlowLayout: Layout {
+    public var spacing: CGFloat
+    public var lineSpacing: CGFloat
+
+    /// Items and lines `s2` apart.
+    public init() {
+        self.init(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s2)
+    }
+
+    public init(spacing: CGFloat, lineSpacing: CGFloat) {
+        self.spacing = spacing
+        self.lineSpacing = lineSpacing
+    }
+
+    public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        return WSIEFlowSolver.solve(
+            sizes: sizes(of: subviews, maxWidth: maxWidth),
+            maxWidth: maxWidth, spacing: spacing, lineSpacing: lineSpacing
+        ).size
+    }
+
+    public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = sizes(of: subviews, maxWidth: bounds.width)
+        let result = WSIEFlowSolver.solve(sizes: sizes, maxWidth: bounds.width, spacing: spacing, lineSpacing: lineSpacing)
+        for (index, subview) in subviews.enumerated() {
+            let origin = result.origins[index]
+            subview.place(
+                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(sizes[index])
+            )
+        }
+    }
+
+    private func sizes(of subviews: Subviews, maxWidth: CGFloat) -> [CGSize] {
+        subviews.map { subview in
+            let size = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+            return CGSize(width: min(size.width, maxWidth), height: size.height)
+        }
+    }
+}

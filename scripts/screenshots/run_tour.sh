@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Runs the screenshot tour once, for one configuration, on a freshly
+# booted simulator (one configuration per job). Called by
+# .github/workflows/screenshots.yml after build-for-testing.
+#
+#   UDID        simulator to run on
+#   CONFIG      output subfolder, e.g. large-dark
+#   APPEARANCE  light or dark
+#   TEXT_SIZE   UIContentSizeCategory raw value, empty for the default size
+#   ONLY        comma-separated state names, empty for every state
+#   SHARD       k-of-n to run shard k of n (TourAudit/TourShard.swift),
+#               empty for the whole tour
+#   TOUR_OUT    host folder the tour writes into
+#   DERIVED_DATA  the build-for-testing derived data
+#
+# The tour also gets the Xcode version this runner selected, so it can fail
+# when an audit exemption was probed on another (AuditPolicy.xcodeProblems).
+#
+# xcodebuild passes TEST_RUNNER_<NAME> to the test runner as <NAME>, which
+# is how ScreenshotTour.swift sees WSIE_TOUR_*.
+set -euo pipefail
+
+: "${UDID:?}" "${CONFIG:?}" "${APPEARANCE:?}" "${TOUR_OUT:?}" "${DERIVED_DATA:?}"
+
+# A fixed status bar keeps screens comparable run to run.
+xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi \
+  --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 \
+  --batteryState charged --batteryLevel 100
+xcrun simctl ui "$UDID" appearance "$APPEARANCE"
+mkdir -p "$TOUR_OUT" build/logs build/results
+
+XCODE=$(xcodebuild -version | awk 'NR == 1 { print $2 }')
+# Names carry the shard, as the tour's own files do.
+NAME="$CONFIG${SHARD:+-$SHARD}"
+BASELINE="$TOUR_OUT/$CONFIG/baseline${SHARD:+.$SHARD}.json"
+TIMING="$TOUR_OUT/$CONFIG/timing${SHARD:+.$SHARD}.json"
+
+# watch_tour.py copies the output to the log, stops the run when the
+# simulator stops answering (DesignDoc.md, section 9), and writes the run's
+# seconds for the contact sheet (section 10, Workflow).
+status=0
+TEST_RUNNER_WSIE_TOUR_XCODE="$XCODE" \
+TEST_RUNNER_WSIE_TOUR_OUT="$TOUR_OUT" \
+TEST_RUNNER_WSIE_TOUR_CONFIG="$CONFIG" \
+TEST_RUNNER_WSIE_TOUR_TEXT_SIZE="${TEXT_SIZE:-}" \
+TEST_RUNNER_WSIE_TOUR_ONLY="${ONLY:-}" \
+TEST_RUNNER_WSIE_TOUR_SHARD="${SHARD:-}" \
+python3 -I -B scripts/screenshots/watch_tour.py --name "$NAME" --log "build/logs/tour-$NAME.log" --timing "$TIMING" -- \
+xcodebuild test-without-building \
+  -project WhatShouldIEat.xcodeproj \
+  -scheme WhatShouldIEat \
+  -destination "platform=iOS Simulator,id=$UDID" \
+  -derivedDataPath "$DERIVED_DATA" \
+  -resultBundlePath "build/results/tour-$NAME.xcresult" \
+  -only-testing:WhatShouldIEatUITests/ScreenshotTour/testTour \
+  || status=$?
+
+# A skipped tour (the variables did not reach the runner) passes in
+# xcodebuild but writes nothing. Treat that as a failure. The baseline file,
+# not a screenshot, is the sign: a shard of a part run may have no state to
+# visit, and the tour writes it after the last state.
+if [ ! -f "$BASELINE" ]; then
+  echo "::error::$NAME: the tour wrote no $BASELINE (skipped, stopped early, or the runner could not write there; see the result bundle's attachments)."
+  exit 1
+fi
+count=$(find "$TOUR_OUT/$CONFIG" -name '*.png' 2>/dev/null | wc -l | tr -d ' ')
+echo "$NAME: $count screenshots" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+exit "$status"
