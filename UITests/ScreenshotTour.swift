@@ -1,0 +1,508 @@
+import TourAudit
+import XCTest
+
+/// Visits every `TourRegistry` state. For each it saves a PNG per screen
+/// (scrolling until a drag leaves `tour.end` in place, then checking that it
+/// is on screen and clear of the pinned action bar), the accessibility tree,
+/// and the accessibility audit, one call per type in `AuditPolicy.types`
+/// (TourAudit package target). `AuditLedger` judges each finding: it fails
+/// the tour unless its type is ratcheted and `AuditBaseline.json` lists it,
+/// or it is capped text that `AuditWaivers.json` waives for the state. A
+/// baseline entry, a waiver or a timeout screen the state no longer shows
+/// fails it too. Findings that do not fail go to `<state>.reported.txt`,
+/// each audit call's time to `<state>.calls.tsv`, and every ratcheted finding
+/// seen to `baseline.json`, this configuration's part of a proposed baseline
+/// (DesignDoc.md, section 9). A shard (one job of a configuration split
+/// across several, `TourShard`) visits its share of the states and tags the
+/// files it writes for the whole configuration: `baseline.1-of-2.json` and
+/// `clear-top.1-of-2.txt`.
+///
+/// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
+/// `TEST_RUNNER_WSIE_TOUR_OUT` through), so the plain CI test run skips it.
+///
+///     WSIE_TOUR_OUT        folder on the host for the output
+///     WSIE_TOUR_CONFIG     subfolder name, e.g. large-dark
+///     WSIE_TOUR_TEXT_SIZE  a UIContentSizeCategory raw value, e.g.
+///                          UICTContentSizeCategoryAccessibilityXL (AX3)
+///     WSIE_TOUR_ONLY       comma-separated state names to visit
+///     WSIE_TOUR_SHARD      k-of-n: visit shard k of n (`TourShard`);
+///                          empty for every state
+///     WSIE_TOUR_XCODE      the Xcode version the run uses; the tour fails
+///                          when an audit exemption was probed on another
+///                          (`AuditPolicy.xcodeProblems`)
+///
+/// Appearance is set on the simulator before the run (`simctl ui appearance`).
+final class ScreenshotTour: XCTestCase {
+    /// Stops a page that never reaches its bottom from looping. A guard,
+    /// not a budget: the longest page at AX3 is well under it.
+    private static let maxScreensPerState = 40
+    /// Points the end line may move across a drag, or between two screens,
+    /// and still count as "the page did not move". Under one point:
+    /// rounding, not a scroll.
+    private static let stillTolerance: CGFloat = 1
+    /// Points the end line may overlap the pinned bar and still count as
+    /// clear of it: rounding, not a covered line.
+    private static let coverTolerance: CGFloat = 1
+    /// How long a state may take to appear after launch.
+    private static let readyTimeout: TimeInterval = 20
+    /// One scroll step: drag from this share of the screen height to the next.
+    private static let dragFrom = CGVector(dx: 0.5, dy: 0.72)
+    private static let dragTo = CGVector(dx: 0.5, dy: 0.28)
+    /// Holding at the end of a drag stops momentum, so screens overlap
+    /// instead of skipping content.
+    private static let dragHold: TimeInterval = 0.4
+    private static let dragPress: TimeInterval = 0.05
+    /// Drags allowed for one step. The audit can scroll the page back to the
+    /// same point on every screen, as far as the top (screenshots run
+    /// 48702113627, gallery-dish), so getting back takes one drag per screen
+    /// already shown, and one more steps down. A guard.
+    private static let maxDragsPerStep = maxScreensPerState + 1
+    /// After a drag the page may still move: gallery-chips screen 02 at AX3
+    /// was shot with the end line at y 765, and the page came to rest at 759
+    /// (screenshots run 49092293282). A screen shot mid-scroll differs from
+    /// run to run. So a step reads the end line every `restInterval` until
+    /// two reads in a row agree to `AuditScreen.frameNoise`, and fails
+    /// rather than shoot a page still moving after `maxRestReads` reads.
+    /// `restInterval` sets the slowest motion seen as moving (0.01 pt in
+    /// 0.2 s); `maxRestReads` is a guard. Owner: design module. Go when
+    /// XCUITest can wait for a scroll view to stop. The scroll log gives
+    /// each step's wait.
+    private static let restInterval: TimeInterval = 0.2
+    private static let maxRestReads = 25
+
+    @MainActor
+    func testTour() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let out = env["WSIE_TOUR_OUT"], !out.isEmpty else {
+            throw XCTSkip("Set TEST_RUNNER_WSIE_TOUR_OUT to run the screenshot tour.")
+        }
+        continueAfterFailure = true
+        let config = env["WSIE_TOUR_CONFIG"].flatMap { $0.isEmpty ? nil : $0 } ?? "local"
+        let folder = URL(fileURLWithPath: out, isDirectory: true).appendingPathComponent(config, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+        var extraArguments: [String] = []
+        let textSize = env["WSIE_TOUR_TEXT_SIZE"] ?? ""
+        if !textSize.isEmpty {
+            extraArguments += ["-UIPreferredContentSizeCategoryName", textSize]
+        }
+        // The raw values of the AX sizes all contain "Accessibility"; the
+        // design lint reads screenshots.yml the same way.
+        let accessibilitySize = textSize.contains("Accessibility")
+        // run_tour.sh always passes the variable; empty means every state.
+        let only = env["WSIE_TOUR_ONLY"].flatMap { $0.isEmpty ? nil : Set($0.split(separator: ",").map(String.init)) }
+
+        let shard: TourShard?
+        let mine: [TourState]
+        do {
+            shard = try TourShard.parse(env["WSIE_TOUR_SHARD"] ?? "")
+            if let shard {
+                let weights = try TourWeights.decode(AuditTypes.bundled("TourWeights"))
+                mine = try shard.pick(TourRegistry.states) { try weights.weight(of: $0.name) }
+            } else {
+                mine = TourRegistry.states
+            }
+        } catch {
+            XCTFail("\(error)")
+            return
+        }
+        let named = { (state: TourState) in only?.contains(state.name) ?? true }
+        XCTAssertTrue(TourRegistry.states.contains(where: named), "WSIE_TOUR_ONLY matched no state")
+        // Shard first, then filter, so a state's shard does not depend on
+        // WSIE_TOUR_ONLY. A shard may then have nothing to visit.
+        let states = mine.filter(named)
+        let tagged = { (stem: String, ext: String) in
+            folder.appendingPathComponent(shard.map { "\(stem).\($0.tag).\(ext)" } ?? "\(stem).\(ext)")
+        }
+        XCTAssertEqual(Set(TourRegistry.states.map(\.name)).count, TourRegistry.states.count, "state names must be unique")
+
+        // An exemption holds only on the Xcode its probe ran on.
+        let xcode = env["WSIE_TOUR_XCODE"] ?? ""
+        XCTAssertFalse(xcode.isEmpty, "WSIE_TOUR_XCODE is empty; run_tour.sh passes the Xcode version")
+        for problem in AuditPolicy.xcodeProblems(running: xcode) {
+            XCTFail(problem)
+        }
+        XCTAssertEqual(Set(AuditPolicy.typeNames), Set(AuditTypes.byName.keys), "AuditTypes.byName must map every AuditPolicy type")
+
+        let ledger = AuditLedger(
+            config: config,
+            accessibilitySize: accessibilitySize,
+            waivers: try AuditFiles.waivers(from: AuditTypes.bundled("AuditWaivers")),
+            baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline"))
+        )
+        guard let clearTop = clearTop(extraArguments: extraArguments) else {
+            XCTFail("\(TourID.galleryIndex) never appeared, so the tour cannot tell where the status bar ends")
+            return
+        }
+        save("clear top y \(clearTop)\n", to: tagged("clear-top", "txt"))
+        for state in states {
+            XCTContext.runActivity(named: state.name) { _ in
+                visit(state, config: config, extraArguments: extraArguments, folder: folder, ledger: ledger,
+                      clearTop: clearTop)
+            }
+        }
+        if let again = self.clearTop(extraArguments: extraArguments) {
+            save("clear top y \(clearTop)\nsecond read y \(again)\n", to: tagged("clear-top", "txt"))
+            if ClearTop.moved(clearTop, again) {
+                XCTFail("the clear top read \(clearTop) at the start of the run and \(again) at the end, so the gallery index heading no longer marks where the status bar ends (DesignDoc.md, section 9)")
+            }
+        } else {
+            XCTFail("\(TourID.galleryIndex) never appeared at the end of the run, so the clear top cannot be checked")
+        }
+        save(try AuditFiles.encode(ledger.observed), to: tagged("baseline", "json"))
+    }
+
+    /// The top of the screen's clear part: where the gallery index's heading
+    /// sits before any scroll. Above it the status bar and the blur iOS draws
+    /// under it cover the page, and the audit flagged text there on one run
+    /// and not the next ('6 reviews' at y 17 on gallery-longPlaces-09 at AX3,
+    /// screenshots run 48915843364). It depends on the device only: 78 pt on
+    /// the large phone and 63 pt on the small one, at every text size (run
+    /// 48903119552), so the tour measures it at the start of a run and again
+    /// at the end. The measure assumes the heading is the first element below
+    /// the status bar, so an element that starts above it without holding it
+    /// fails the tour (`ClearTop`, DesignDoc.md section 9); `audit` asks the
+    /// same of every state's first screen.
+    @MainActor
+    private func clearTop(extraArguments: [String]) -> CGFloat? {
+        let app = XCUIApplication()
+        app.launchArguments = [TourID.fixtureArgument, TourID.galleryFixture] + extraArguments
+        app.launch()
+        defer { app.terminate() }
+        let heading = app.descendants(matching: .any)[TourID.galleryIndex]
+        guard heading.waitForExistence(timeout: Self.readyTimeout) else { return nil }
+        let frame = heading.frame
+        let top = frame.minY
+        let windowTop = app.windows.firstMatch.frame.minY
+        do {
+            for problem in Self.coverTop(Self.elements(in: try app.snapshot()), top: top, heading: frame,
+                                         headingID: TourID.galleryIndex, windowTop: windowTop) {
+                XCTFail("launch: \(problem)")
+            }
+        } catch {
+            XCTFail("could not read the accessibility tree to check what sits above \(TourID.galleryIndex): \(error)")
+        }
+        return top
+    }
+
+    /// One line for each element that starts above `top` without holding
+    /// `heading` (`ClearTop.sitsAbove`): something other than the status bar
+    /// covers the top of the page, so the clear top is wrong there.
+    @MainActor
+    private static func coverTop(_ all: [any XCUIElementSnapshot], top: CGFloat, heading: CGRect, headingID: String,
+                                 windowTop: CGFloat) -> [String] {
+        all.filter {
+            $0.identifier != headingID
+                && ClearTop.sitsAbove($0.frame, top: top, heading: heading, windowTop: windowTop,
+                                      isOther: $0.elementType == .other, label: $0.label, identifier: $0.identifier)
+        }.map {
+            "\($0.elementType) '\($0.label)' (id '\($0.identifier)', \($0.frame.size.width) wide) at y \($0.frame.minY) starts above the clear top (y \(top)) without holding \(headingID), so something other than the status bar covers the top of the page; a screen with a bar above its first heading needs its own probe (DesignDoc.md, section 9)"
+        }
+    }
+
+    /// Every element in a snapshot tree, parents first.
+    @MainActor
+    private static func elements(in node: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+        [node] + node.children.flatMap { elements(in: $0) }
+    }
+
+    @MainActor
+    private func visit(_ state: TourState, config: String, extraArguments: [String], folder: URL, ledger: AuditLedger,
+                       clearTop: CGFloat) {
+        let app = XCUIApplication()
+        app.launchArguments = state.launchArguments + extraArguments
+        app.launch()
+        defer { app.terminate() }
+
+        let ready = app.descendants(matching: .any)[state.readyIdentifier]
+        guard ready.waitForExistence(timeout: Self.readyTimeout) else {
+            XCTFail("\(state.name): \(state.readyIdentifier) never appeared")
+            save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
+            return
+        }
+        state.check?(app)
+
+        let end = app.descendants(matching: .any)[TourID.end]
+        var failed: [String] = []
+        // Kept apart from `failed`: contact_sheet.py counts every line of
+        // <state>.audit.txt as an audit issue.
+        var reported: [String] = []
+        var calls: [String] = []
+        var scrollLog: [String] = []
+        var reachedBottom = false
+        screens: for screen in 1...Self.maxScreensPerState {
+            let shot = XCUIScreen.main.screenshot()
+            let png = shot.pngRepresentation
+            let stem = "\(state.name)-\(String(format: "%02d", screen))"
+            save(png, to: folder.appendingPathComponent("\(stem).png"))
+            let attachment = XCTAttachment(screenshot: shot)
+            attachment.name = "\(config)/\(stem)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+
+            let shownY = end.exists ? end.frame.minY : nil
+            audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
+                  failed: &failed, reported: &reported, calls: &calls)
+            // No end line: one screen is enough to show the page; the
+            // failure is reported below.
+            guard let shownY else { break }
+            // The audit can scroll the page and leave it moved (screenshots
+            // run 48702113627: 21 of 46 AX3 screens, each page back to one
+            // fixed point), so the step is measured from where this screen
+            // was shown, not from where the audit left the page.
+            let auditedY = end.frame.minY
+            var waited: TimeInterval = 0
+            let step = stepDown(app, end: end, from: shownY, waited: &waited)
+            scrollLog.append("\(stem): end line y \(shownY) when shown, \(auditedY) after the audit; "
+                             + "\(String(format: "%.2f", waited)) s for the next step to rest")
+            let nextY: CGFloat
+            switch step {
+            case .rests(let y):
+                nextY = y
+            case .stuck:
+                XCTFail("\(stem): \(Self.maxDragsPerStep) drags did not move the page a step down")
+                break screens
+            case .moving:
+                XCTFail("\(stem): the page still moved \(Self.maxRestReads) reads after a drag, so the tour stopped rather than shoot it moving")
+                break screens
+            }
+            if abs(nextY - shownY) < Self.stillTolerance {
+                reachedBottom = true
+                break
+            }
+        }
+
+        if !end.exists {
+            XCTFail("\(state.name): the page has no \(TourID.end) line")
+        } else if reachedBottom {
+            let problem = endLineProblem(app, end: end)
+            if state.endLineIsCovered {
+                // The fixture proves the check can fail.
+                XCTAssertEqual(problem, .coveredByPinnedBar, "\(state.name): the end-line check did not report the covered end line")
+            } else if let problem {
+                XCTFail("\(state.name): at the bottom of the page, \(TourID.end) \(problem.rawValue)")
+            }
+        } else {
+            XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")
+        }
+        // Here, not in testTour: only a state whose screens were all
+        // audited can settle what it owes and call its baseline entries
+        // stale.
+        for problem in ledger.finish(state: state.name) {
+            failed.append(problem)
+            XCTFail(problem)
+        }
+
+        save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
+        save((failed.isEmpty ? ["no issues"] : failed).joined(separator: "\n") + "\n",
+             to: folder.appendingPathComponent("\(state.name).audit.txt"))
+        save((reported.isEmpty ? ["none"] : reported).joined(separator: "\n") + "\n",
+             to: folder.appendingPathComponent("\(state.name).reported.txt"))
+        save((["screen\ttype\tseconds\tresult"] + calls).joined(separator: "\n") + "\n",
+             to: folder.appendingPathComponent("\(state.name).calls.tsv"))
+        save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
+    }
+
+    /// How a step down ended.
+    enum StepEnd {
+        /// The end line rests at this y.
+        case rests(CGFloat)
+        /// `maxDragsPerStep` drags neither passed `shownY` nor left the page in place.
+        case stuck
+        /// The end line still moved `maxRestReads` reads after a drag.
+        case moving
+    }
+
+    /// Drags until the end line rests above `shownY` (the next screen) or a
+    /// drag leaves it in place (the bottom). Stopping at the first drag past
+    /// `shownY` keeps a step to one drag at most, so screens still overlap.
+    /// Pixels cannot tell the bottom: the scroll bar is still fading there,
+    /// so two screens differ (screenshots run 48675867887). Each drag is
+    /// judged where the page comes to rest (`restingY`), and so is the start,
+    /// since the audit can scroll the page; `waited` adds the time spent
+    /// waiting.
+    @MainActor
+    private func stepDown(_ app: XCUIApplication, end: XCUIElement, from shownY: CGFloat,
+                          waited: inout TimeInterval) -> StepEnd {
+        func rested() -> CGFloat? {
+            let began = Date()
+            defer { waited += Date().timeIntervalSince(began) }
+            return restingY(end)
+        }
+        var y = rested() ?? end.frame.minY
+        for _ in 1...Self.maxDragsPerStep {
+            let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
+            let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
+            start.press(forDuration: Self.dragPress, thenDragTo: stop, withVelocity: .slow, thenHoldForDuration: Self.dragHold)
+            guard let after = rested() else { return .moving }
+            if abs(after - y) < Self.stillTolerance || after < shownY - Self.stillTolerance {
+                return .rests(after)
+            }
+            y = after
+        }
+        return .stuck
+    }
+
+    /// Reads the end line every `restInterval` until two reads in a row
+    /// agree to `AuditScreen.frameNoise`, and returns that y; nil when it
+    /// still moves after `maxRestReads` reads.
+    @MainActor
+    private func restingY(_ end: XCUIElement) -> CGFloat? {
+        var last = end.frame.minY
+        for _ in 1...Self.maxRestReads {
+            Thread.sleep(forTimeInterval: Self.restInterval)
+            let now = end.frame.minY
+            if abs(now - last) <= AuditScreen.frameNoise { return now }
+            last = now
+        }
+        return nil
+    }
+
+    enum EndLineProblem: String {
+        case offScreen = "is not on screen"
+        case coveredByPinnedBar = "is under the pinned action bar"
+    }
+
+    /// Frame, not isHittable: SwiftUI static text on screen can read as not
+    /// hittable (screenshots run 48669187392, gallery-glyphs).
+    @MainActor
+    private func endLineProblem(_ app: XCUIApplication, end: XCUIElement) -> EndLineProblem? {
+        guard app.windows.firstMatch.frame.contains(end.frame) else { return .offScreen }
+        let bar = app.descendants(matching: .any)[TourID.pinnedActionBar]
+        // A null intersection (no overlap) has zero height.
+        if bar.exists, end.frame.intersection(bar.frame).height >= Self.coverTolerance {
+            return .coveredByPinnedBar
+        }
+        return nil
+    }
+
+    /// Audits what is on screen, one call per type in `AuditPolicy.types`.
+    /// First it tells the ledger which elements the screen shows whole,
+    /// read from the tree before any call: the audit scrolls the page, so a
+    /// frame read in its handler is not what the screenshot shows (blind
+    /// review of PR 3, H1). Whole is `AuditScreen.showsWhole`; the same test
+    /// on the frame read in the handler says whether the audit measured the
+    /// element whole (`AuditFinding.measuredWhole`). Each finding's line
+    /// gives both frames, the handler's and the one read before the audit,
+    /// so a run shows whether the handler's frame is where the audit
+    /// measured (DesignDoc.md, section 9). On a state's first screen it also
+    /// checks that nothing but the status bar sits above the clear top
+    /// (`coverTop`), from the same tree read.
+    /// A finding the ledger fails goes to `failed` and fails the test (the
+    /// handler returns false); the others go to `reported`. Each call's time
+    /// and whether it ran go to `calls`, one tab-separated line each.
+    @MainActor
+    private func audit(_ app: XCUIApplication, state tourState: TourState, screen: Int, stem: String,
+                       ledger: AuditLedger, clearTop: CGFloat,
+                       failed: inout [String], reported: inout [String], calls: inout [String]) {
+        let state = tourState.name
+        let window = app.windows.firstMatch.frame
+        let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
+        var parts = AuditScreen(clear: clear, bar: nil, barElements: [])
+        var before: [AuditElementKey: [CGRect]] = [:]
+        do {
+            let tree = try app.snapshot()
+            let all = Self.elements(in: tree)
+            let bar = all.first { $0.identifier == TourID.pinnedActionBar }
+            let barElements = bar.map { Self.elements(in: $0).map { Self.key($0) } } ?? []
+            parts = AuditScreen(clear: clear, bar: bar?.frame, barElements: Set(barElements))
+            for element in all {
+                before[Self.key(element), default: []].append(element.frame)
+            }
+            ledger.showScreen(screen, elements: before, parts: parts)
+            if screen == 1 {
+                let id = tourState.readyIdentifier
+                let problems = all.first { $0.identifier == id }.map {
+                    Self.coverTop(all, top: clearTop, heading: $0.frame, headingID: id, windowTop: window.minY)
+                } ?? ["\(id) is not in the tree, so the clear top cannot be checked here"]
+                for problem in problems {
+                    failed.append("\(stem): \(problem)")
+                    XCTFail("\(stem): \(problem)")
+                }
+            }
+        } catch {
+            ledger.showScreen(screen, elements: [:], parts: parts)
+            let line = "\(stem): could not read the accessibility tree, so every finding here is owed: \(error)"
+            failed.append(line)
+            XCTFail(line)
+        }
+        for policy in AuditPolicy.types {
+            let name = policy.name
+            guard let type = AuditTypes.byName[name] else { continue }
+            var fails: [String] = []
+            var reports: [String] = []
+            let started = Date()
+            var result = "ran"
+            do {
+                try app.performAccessibilityAudit(for: type) { issue in
+                    let finding: AuditFinding
+                    var element = "no element"
+                    if let found = issue.element {
+                        let key = Self.key(found.elementType, identifier: found.identifier, label: found.label)
+                        finding = AuditFinding(type: name, element: key,
+                                               measuredWhole: parts.showsWhole(found.frame, key: key))
+                        let earlier = before[key].map { "\($0)" } ?? "none"
+                        element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) before=\(earlier)"
+                        // contact_sheet.py counts the "outside" tags per type
+                        // and configuration (DesignDoc.md, section 9).
+                        if policy.judgedWhereMeasured {
+                            element += " measured=\(finding.measuredWhole ? "whole" : "outside")"
+                        }
+                    } else {
+                        finding = AuditFinding(type: name)
+                    }
+                    let line = "\(stem): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
+                    switch ledger.judge(finding, state: state) {
+                    case .fails(let why):
+                        fails.append("\(line) | \(why)")
+                        return false
+                    case .reported(let why):
+                        reports.append("\(line) | \(why)")
+                        return true
+                    }
+                }
+                ledger.didRun(type: name, state: state)
+            } catch {
+                result = "did not run"
+                let line = "\(stem): [\(name)] audit did not run: \(error)"
+                switch ledger.didNotRun(type: name, state: state) {
+                case .fails(let why):
+                    fails.append("\(line) | \(why)")
+                    XCTFail("\(line) | \(why)")
+                case .reported(let why):
+                    reports.append("\(line) | \(why)")
+                }
+            }
+            calls.append("\(stem)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)")
+            failed += fails
+            reported += reports
+        }
+    }
+
+    /// How the audit baseline names an element. The type's name, since
+    /// `ElementType` prints as "XCUIElementType(rawValue: 48)"; a type the
+    /// tour has not met keeps its number.
+    private static func key(_ element: any XCUIElementSnapshot) -> AuditElementKey {
+        key(element.elementType, identifier: element.identifier, label: element.label)
+    }
+
+    private static func key(_ type: XCUIElement.ElementType, identifier: String, label: String) -> AuditElementKey {
+        let names: [XCUIElement.ElementType: String] = [
+            .staticText: "staticText", .button: "button", .image: "image", .other: "other", .cell: "cell",
+            .link: "link", .textField: "textField", .scrollView: "scrollView", .map: "map", .toggle: "toggle",
+        ]
+        return AuditElementKey(element: names[type] ?? "elementType\(type.rawValue)", identifier: identifier, label: label)
+    }
+
+    private func save(_ text: String, to url: URL) {
+        save(Data(text.utf8), to: url)
+    }
+
+    private func save(_ data: Data, to url: URL) {
+        do {
+            try data.write(to: url)
+        } catch {
+            XCTFail("could not write \(url.lastPathComponent): \(error)")
+        }
+    }
+}

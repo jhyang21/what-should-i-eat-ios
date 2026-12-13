@@ -21,7 +21,8 @@ permissions:
   contents: read
 
 jobs:
-  # The runner label comes from .github/macos.env, shared with ci.yml.
+  # The runner label comes from .github/macos.env, shared with ci.yml and
+  # screenshots.yml.
   target:
     uses: ./.github/workflows/macos-target.yml
 
@@ -33,6 +34,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # A build that links WSIEData can put its migrations on devices, so
+      # each must be listed in shipped-migrations (and so frozen) first.
+      - name: Check shipped migrations
+        run: python3 -I -B scripts/ci/check_shipped_migrations.py
 
       - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh

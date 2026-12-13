@@ -1,0 +1,434 @@
+{
+  "_rule": "Findings of the ratcheted audit types (contrast, textClipped on uncapped text) that a reviewer accepted, per tour state, audit type, element (its type, accessibility identifier and label in lower case) and configuration, each with the reviewer's reason. The tour fails on a finding this list lacks and on an entry its state no longer shows. The contact-sheet job writes the run's findings in this shape (AuditBaseline.json in the contact-sheets artifact), keeping the reasons of entries this file already has; diff it against this file and give every new entry a reason. Rules: DesignDoc.md, section 9. scripts/lint_design.py checks the fields.",
+  "findings": [
+    {
+      "state": "gallery-buttons",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+    },
+    {
+      "state": "gallery-chips",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "one chip per state",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
+    },
+    {
+      "state": "gallery-chips",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "refine row without undo",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
+    },
+    {
+      "state": "gallery-coveredEnd",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+    },
+    {
+      "state": "gallery-coveredEnd",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "tour.end",
+      "label": "end of page",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "The coveredEnd fixture lays the pinned bar over its end line on purpose (DesignDoc.md, section 10), so the line never shows whole and the audit reads it through the bar."
+    },
+    {
+      "state": "gallery-diet",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "sample pass subject in the typical recipe; confirm with the restaurant.",
+      "configs": [
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
+    },
+    {
+      "state": "gallery-dish",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+    },
+    {
+      "state": "gallery-dish",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "answer card, still",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
+    },
+    {
+      "state": "gallery-dish",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "sample pass subject in the typical recipe; confirm with the restaurant.",
+      "configs": [
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
+    },
+    {
+      "state": "gallery-glyphs",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "spaghetti and meatballs",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
+    },
+    {
+      "state": "gallery-longPlaces",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "place.row.name",
+      "label": "siam street food and noodle bar on the corner",
+      "configs": [
+        "small-ax3"
+      ],
+      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
+    },
+    {
+      "state": "gallery-longPlaces",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "place.row.name",
+      "label": "the original family kitchen of northern and northeastern thai cooking",
+      "configs": [
+        "small-ax3"
+      ],
+      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "128 reviews",
+      "configs": [
+        "large-light",
+        "large-dark"
+      ],
+      "reason": "Place row text on the map card's surface: textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1 (light, dark); the PNGs show it whole on the plain card."
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "42 reviews",
+      "configs": [
+        "large-dark"
+      ],
+      "reason": "Place row text on the map card's surface: textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1 (light, dark); the PNGs show it whole on the plain card."
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "closed now",
+      "configs": [
+        "large-dark"
+      ],
+      "reason": "Place row text on the map card's surface: textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1 (light, dark); the PNGs show it whole on the plain card."
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "map.pin",
+      "label": "2",
+      "configs": [
+        "large-dark"
+      ],
+      "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNGs (gallery-places-03 pins 1 and 2, gallery-map-01 pin 2): the digit is 13.9:1 to 14.3:1 on the pin's solid fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.04:1 against the digit; that, not the pin, is what fails."
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "place.row.name",
+      "label": "siam street food and noodle bar on the corner",
+      "configs": [
+        "small-ax3"
+      ],
+      "reason": "Place name on the map card at AX3, inside the clear part: measured in the PNGs (gallery-map-02 and -03) at 16.5:1, textPrimary on the card's plain surface, as design/contrast.md gives it; nothing lies behind the card's text, so the audit is wrong here."
+    },
+    {
+      "state": "gallery-places",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "map.pin",
+      "label": "1",
+      "configs": [
+        "large-dark"
+      ],
+      "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNGs (gallery-places-03 pins 1 and 2, gallery-map-01 pin 2): the digit is 13.9:1 to 14.3:1 on the pin's solid fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.04:1 against the digit; that, not the pin, is what fails."
+    },
+    {
+      "state": "gallery-places",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "map.pin",
+      "label": "2",
+      "configs": [
+        "large-dark"
+      ],
+      "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNGs (gallery-places-03 pins 1 and 2, gallery-map-01 pin 2): the digit is 13.9:1 to 14.3:1 on the pin's solid fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.04:1 against the digit; that, not the pin, is what fails."
+    },
+    {
+      "state": "gallery-places",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "place.row.name",
+      "label": "siam street food and noodle bar on the corner",
+      "configs": [
+        "small-ax3"
+      ],
+      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "done",
+      "configs": [
+        "large-light",
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "ethiopian",
+      "configs": [
+        "large-dark"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "greek",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "italian",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "japanese",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "korean",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "mexican",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "peruvian",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "thai",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "answer card pressed and picked",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
+    },
+    {
+      "state": "gallery-questions",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "yes, no, not sure",
+      "configs": [
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
+    },
+    {
+      "state": "gallery-reveal",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "platelanded at 0.10 s foodlayer at 0.20 s foodlayer at 0.27 s foodlayer at 0.34 s dishrevealed at 0.68 s",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
+    },
+    {
+      "state": "gallery-reveal",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "sample pass subject in the typical recipe; confirm with the restaurant.",
+      "configs": [
+        "small-default",
+        "small-ax3"
+      ],
+      "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
+    },
+    {
+      "state": "gallery-states",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "show thai places",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+    },
+    {
+      "state": "gallery-states",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "type a place",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+    }
+  ]
+}

@@ -20,6 +20,13 @@ targets:
     platform: iOS
     sources:
       - path: App
+      # Bricolage Grotesque, named in Info.plist UIAppFonts. The gallery's
+      # type page and the screenshot tour fail if a face does not load.
+      - path: design/fonts
+        buildPhase: resources
+        includes:
+          - "*.ttf"
+          - OFL.txt
     dependencies:
       # The app target is the composition root: AppEnvironment builds the
       # data, engine and services layers before handing them to
@@ -79,7 +86,8 @@ targets:
         BUNDLE_LOADER: $(TEST_HOST)
         GENERATE_INFOPLIST_FILE: YES
 
-  # The screenshot tour lives here from Phase 6; for now one launch test.
+  # The launch test and the screenshot tour (UITests/ScreenshotTour.swift,
+  # run by .github/workflows/screenshots.yml).
   WhatShouldIEatUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -87,6 +95,9 @@ targets:
       - path: UITests
     dependencies:
       - target: WhatShouldIEat
+      # The audit policy and its bookkeeping, unit-tested in the package.
+      - package: WSIEKit
+        product: TourAudit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.immform.whatshouldieat.uitests

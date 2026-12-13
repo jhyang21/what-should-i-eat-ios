@@ -9,10 +9,10 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc and glyph spec feed Phase 6. |
 | 3 | Engine + catalogue | Merged | Catalogue merged (PR #9, 1d3103d): 470 dishes, all approved; lint, coverage and the obvious-facts checks pass in CI; open questions are a plain list in `Packages/WSIEKit/Catalogue/reviews/backlog.md`. Diet rules: truth table merged (PR #4, 51b4c2f) on the catalogue's Ask-without model, with the typed-entry rules; two blind passes. Engine merged (PR #27, d2cee6d, 2026-12-13) after two blind review rounds with no diet-safety defect: typed-entry lookup, Ask without, one showable ranking for stop rules, primary and alternatives, load errors on unknown vocabulary references, and text folding from a pinned, generated Unicode table (checked against Unicode 15.1.0 on every scalar), so matching does not depend on the platform. 206 tests, 77 safety mutants, sweep of 382,631 shown dishes with 0 violations. Catalogue data and fixtures the macOS tests read are Apple build inputs. Follow-up PR owed (`engine-followups`): banned-call scan gaps, mutant lock clean-up, one Python tool's fold, a nightly mutant workflow. The next-engine research track is stopped (2026-12-10); its state is in `research/engine-next/STATUS.md` on `engine-next-harness` and it ships nothing. |
 | 4 | Edge functions | Merged (PR #7, 6c31d5b), not deployed | Two blind reviews, three simplify passes; 192 tests, 61 mutations caught. Nothing has run on a real project: the "Not proven" list in `supabase/README.md` (client IP header, gateway key on `apikey`, rate SQL on real Postgres, bundling, real device attestation) closes with the owner's setup steps there. Client follow-up merged (PR #8, e043367): key on `apikey` only, `qualifiers` list, full `Retry-After`, and `supabase/contract.json` checked by both test suites. |
-| 5 | Data layer | Draft PR #5 | Retargeted to `main` (2026-12-13). Left: merge main, a round-trip test for text with a leading U+FEFF, macOS green, blind pass, merge. Then the services `PlaceRef` swap. |
-| 6 | Design module + tour | Draft PR #3 | Second blind review (2026-12-12) found the audit let a finding on a partly hidden element pass unjudged and the baseline key too loose; fixes pushed (6ffa952): such a finding is owed until a whole screen judges it, key = state + type + element + id + label, every baseline entry has a reason (37 down to 26), place row stacks at accessibility sizes. Since then: one shared scroll container with a status-bar backdrop and a lint for it, a clear-top check, a per-type rule for contrast findings measured under a bar, and the small-AX3 tour split in two shards. Third blind review (2026-12-13) found baseline keys could be shared by two elements on a screen; fixed: a shared key with a finding fails the tour, measured-outside counts have committed ceilings, timeouts and waivers are scoped to state and screen, the tour waits until the page holds still before each shot, a log-silence watchdog stops a hung simulator, and the AX3 tour splits by measured weights. CI and all five tours green on 52bf6d8. Left: merge main, fourth blind pass on the delta, sheets inspected on the final tip, merge. |
+| 5 | Data layer | Merged (PR #5, 291f779, 2026-12-13) | Stored user text is kept scalar for scalar; preset ids have the catalogue id shape; the engine's banned text calls apply to the store. Follow-ups on branches: `placeref-swap` (services uses the data layer's `PlaceRef`; module `dependsOn` checked against Package.swift) and `data-shell-needs` (telemetry queue bytes, session snapshot, intro flag in schema v1). Phase 8 owes: a caller for `pruneExpired`, impressions logged only once the dish is on screen. Phase 11 owes: list schema v1 in `shipped-migrations` in the first TestFlight commit (the TestFlight workflow fails until then; listing freezes v1). |
+| 6 | Design module + tour | Merged (PR #3, e69a3c7, 2026-12-13) | Four blind reviews; the fourth said merge. CI and all five tours green on 4f6f897; sheets inspected. Tour: weighted two-shard split at AX3, log-silence watchdog, wait-until-still before each shot, audit ledger with baseline (35 entries, each with a reason), scoped waivers and timeouts, measured-outside ceilings. Follow-up PR (`design-followups`) owed: the fourth review's eight Lows, one logged retry for an unlisted audit timeout (seen once, run 49149211578 attempt 1), scroll checks at frame noise, narrowed glyph resource. |
 | 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type follows PR #5. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
-| 8 | App shell | Not started | |
+| 8 | App shell | Spec accepted | `docs/app-spec.md` (2026-12-13): screens, state, shell and feature contract, 35 tour states, decisions D1 to D18, gaps G1 to G10 with owners. Before the shell: data PR (G2, G4, G5), services PR 2a (`PlaceLookup` protocol, G6, G9). Before branches: engine PR (G1, timing gate), design PR (G7, G8, G10), services PR 2b (lookups, blocks Meals only). |
 | 9 | Features | Not started | |
 | 10 | Hardening | Not started | |
 | 11 | TestFlight | Not started | Checkpoint 2 |
@@ -60,6 +60,83 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   lives in `WSIEDesign`. Swift not compiled yet.
 - 2026-12-10: edge functions at b01581b, 122 tests pass; PR waits on the
   scaffold merge (CI job goes into `ci.yml`).
+- 2026-12-10: data layer schema rules (each held by a test in
+  `WSIEDataTests`): migrations run forward only and never change once
+  shipped (fingerprint test); every release adds a seed and the upgrade is
+  tested from every earlier version; every user table has
+  `uid TEXT NOT NULL UNIQUE` (the public and sync id) and `updated_at`,
+  except tables named with a reason in the test's exception lists
+  (`syncColumns`); `taste_event` is append-only
+  (trigger); enum columns have no value lists, so older builds keep and skip
+  values they do not know. Saved meals store dish id, place source + id
+  and the user's note only.
+- 2026-12-10: `PlaceRef {source: PlaceSource, id}` is defined once, in
+  `WSIEData`; services and features import it. `PlaceSource` is open (a
+  raw string with `yelp` and `apple` as static members), so an unknown
+  source is kept and round-trips (test `unknownPlaceSourceRoundTrips`).
+- 2026-12-10: telemetry defaults on (anonymous counts, no location, no
+  free text, in-app off switch, as the plan says), and "Delete everything"
+  keeps the telemetry choice. Owner to confirm at Checkpoint 2.
+- 2026-12-10: the database file stays in Application Support for v1.
+  Widgets (P2, owner "widgets phase") need it in an app-group container,
+  which takes more than a new path: an entitlement in `project.yml`; a
+  one-time move of the file with its `-wal` and `-shm` (or a checkpoint
+  first), done before any connection opens and safe to retry if the app
+  dies halfway; and handling suspension, since iOS kills an app that holds
+  a lock on a shared-container SQLite file while suspended. Tests that move
+  will need: the move from every earlier version's file, a move cut off
+  halfway and run again, data intact after the move, a second process
+  (the widget) reading while the app writes, and no open lock when the app
+  is suspended.
+- 2026-12-10: event log retention (engine-spec §6). The count cap drops
+  zero-signal events (impressions) first, then by recording order. The
+  age window applies on read; the age prune is a separate call
+  (`TasteEventRepository.pruneExpired`) that deletes an expired event only
+  after activity on `EventRetention.pruneEvidenceDays` (3) distinct days
+  past its expiry (`settings.activity_days`, the 3 latest UTC days). No
+  network time: one session under a jumped clock is one day and prunes
+  nothing. Days are UTC, not local, so a time-zone change neither adds nor
+  merges a day. Owner of wiring it once a launch: the app shell phase.
+  Owner of the 3-day rule: the data layer; no removal condition, it is the
+  rule.
+- 2026-12-10: a late "Yes, I ate it" logs `confirmedEaten` only when the
+  meal was chosen after every erase that covers it. Order comes from a
+  counter, not the clock: `settings.erase_seq` goes up in every erase;
+  `meal_history.chosen_seq`, `settings.taste_reset_seq` and
+  `forgotten_dish.forgotten_seq` store it. The meal learns when its seq is
+  at least the latest covering erase's seq. One function decides
+  (`TasteEventRepository.mayLearn`). Delete everything keeps the counter.
+  The columns went into v1 before it shipped.
+- 2026-12-10: every erase empties the WAL with `checkpoint(.truncate)`,
+  and `onDisk` does once after migrating. A checkpoint that fails after a
+  committed delete does not fail the delete: the call returns success, the
+  store marks the checkpoint pending, and the next open or erase runs it
+  again. A re-save with a new note and a place replaced on a history entry
+  count as erases.
+- 2026-12-10: the migration freeze is a check. `shipped-migrations` (in
+  `WSIEDataTests`, empty for now) lists each shipped migration id with its
+  fingerprint, and the test fails when a listed migration changes. The first
+  TestFlight run that carries real data adds v1 to it (owner: TestFlight
+  phase).
+- 2026-12-13: the TestFlight workflow runs
+  `scripts/ci/check_shipped_migrations.py` before it builds. It fails while
+  the app target links a WSIEKit product that reaches WSIEData (directly or
+  through another target) and `shipped-migrations` does not list every
+  migration in `Schema.swift`. Until the first such TestFlight build, v1 may
+  still change; from then on it is frozen. The app target links WSIEData
+  today, so the next TestFlight run fails until v1 is listed.
+- 2026-12-10: sync must merge `saved_meal` on its natural key (dish id +
+  place) as well as on `uid`: the same meal saved on two devices gets two
+  uids, and the table allows one row per dish and place. Owner: the sync
+  phase.
+- 2026-12-10: device backups (iCloud and computer) include this database.
+  It holds no provider content beyond place ids, which the Yelp terms
+  allow us to keep. The rule against caching other Yelp content belongs to
+  `WSIEServices` and is tested there, not here.
+- 2026-12-10: no sync tombstones in v1. Until a second replica exists, the
+  first sync uploads current state, so deletes made before it lose nothing.
+  Removal condition: add the tombstone table in the migration that
+  introduces sync.
 - 2026-12-10: services decisions (branch `services`). A Yelp answer empty
   after the whole ladder falls to Apple, recorded as fallback reason
   `empty`; `.empty` only when no provider found a place. A geocoder outage
@@ -160,3 +237,20 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   platform's Unicode data. The full mutant set (about 70 minutes) stays out of
   PR CI: a nightly workflow runs it, and `--touching` on changed files stays a
   local step before a PR.
+- 2026-12-13: The data layer keeps user text (custom restriction entries,
+  saved-meal notes) scalar for scalar: no trim, case fold or normalization.
+  It drops only text that is empty or all White_Space by the engine's
+  pinned table, keeps a repeat once only when its scalars are equal (as the
+  engine dedups), and refuses text holding U+0000. A preset id must be a
+  catalogue id (a-z, 0-9, "-", "_") or the save throws. `restriction_custom`
+  uses SQLite's BINARY collation, so "Peanuts" and "peanuts" stay two, as
+  in the engine; `UserTextTests.schemaIsBinary` fails on any column or
+  index key of the real schema that is not BINARY. A hygiene source rule
+  applies to WSIEData the engine's banned text calls (read from
+  `BannedTextCallTests`), byte decoders the engine's list does not name,
+  and, in any letter case, any collation but BINARY, LIKE, GLOB and SQL's
+  case and trim functions. Place ids are compared scalar for scalar too.
+  `TasteEventRepository.record` takes only impression, directions and
+  rejected; accepted, saved and confirmedEaten are logged only with their
+  rows (history entry, saved meal, confirmation). The settings table lost
+  `adaptable_opt_in` with the engine's opt-in (v1 has not shipped).

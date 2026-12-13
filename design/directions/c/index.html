@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C · Golden Hour — What Should I Eat? visual direction</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* ===== Golden Hour: screen styles. Every value is a token var. ===== */
+.phone{font-family:var(--f-text);--icon-w:2;color:var(--c-text-primary)}
+.scr{position:absolute;inset:0;padding-top:54px;display:flex;flex-direction:column}
+.topbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--s-4)}
+.glassbtn{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--c-glass);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--e-glass);color:var(--c-text-primary)}
+.glassbtn.on-photo{background:rgba(10,8,9,.38);color:var(--c-on-photo);box-shadow:none}
+.tint{color:var(--c-accent-text)}
+.muted{color:var(--c-text-secondary)}
+.ph{display:block;width:100%;height:100%;object-fit:cover;filter:var(--ph-grade)}
+.press{transition:transform var(--d-snappy-settle) var(--ease-snappy)}
+.press:active{transform:scale(.97)}
+.primary{height:54px;width:100%;border-radius:var(--r-button);background:var(--c-accent-fill);color:var(--c-on-accent);display:flex;align-items:center;justify-content:center}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 var(--s-4);border-radius:var(--r-chip);background:var(--c-surface-sunken);color:var(--c-text-primary)}
+.chip.on{background:var(--c-selected);color:var(--c-on-selected)}
+.chips{display:flex;gap:var(--s-2);overflow:hidden}
+.group{background:var(--c-surface);border-radius:var(--r-card);box-shadow:var(--e-card);overflow:hidden}
+.grow{display:flex;align-items:center;gap:var(--s-3);min-height:64px;padding:0 var(--s-4);width:100%;text-align:left}
+.grow + .grow{box-shadow:inset 0 1px 0 var(--c-hairline)}
+.grow .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--c-surface-sunken);color:var(--c-accent-text);flex:none}
+.grow .txt{flex:1}.grow .txt span{display:block}
+
+/* ----- 1 Decide ----- */
+.decide .hello{padding:var(--s-1) var(--s-6) 0}
+.decide .hello h1{margin:0}
+.jt{position:absolute;left:24px;top:192px;width:345px;height:366px;border-radius:var(--r-card);background:var(--c-surface);box-shadow:var(--e-card);text-align:left}
+.fan{position:absolute;left:102.5px;top:32px;width:140px;height:176px}
+.print{position:absolute;inset:0;border-radius:var(--r-tile);overflow:hidden;box-shadow:0 0 0 4px var(--c-surface),var(--e-photo);background:var(--c-surface-sunken)}
+.print.L{transform:translate(-80px,14px) rotate(-11deg)}
+.print.R{transform:translate(80px,14px) rotate(11deg)}
+.jt .words{position:absolute;left:24px;right:24px;bottom:22px;display:flex;align-items:flex-end;gap:var(--s-3)}
+.jt .words .w{flex:1}
+.jt .go{width:52px;height:52px;border-radius:26px;background:var(--c-accent-fill);color:var(--c-on-accent);display:grid;place-items:center;flex:none}
+.decide .group{position:absolute;left:24px;right:24px;top:578px}
+.decide .tagline{position:absolute;left:0;right:0;bottom:40px;margin:0;text-align:center}
+
+/* ----- 2 Question ----- */
+.q .count{padding:var(--s-1) var(--s-6) 0;display:flex;align-items:baseline;gap:var(--s-2)}
+.q h1{margin:var(--s-2) var(--s-6) 0}
+.q .cards{display:grid;gap:var(--s-3);padding:0 var(--s-6);margin-top:var(--s-4)}
+.pcard{position:relative;height:250px;border-radius:var(--r-photo);overflow:hidden;box-shadow:var(--e-photo);text-align:left}
+.pcard::after{content:"";position:absolute;inset:0;background:var(--ph-scrim-bottom)}
+.pcard .lab{position:absolute;left:var(--s-5);bottom:var(--s-4);z-index:1;color:var(--c-on-photo)}
+.pcard .lab span{display:block}
+.capsule{display:grid;grid-template-columns:1fr 1fr;height:50px;margin:auto var(--s-6) 44px;border-radius:25px;background:var(--c-surface);box-shadow:var(--e-card)}
+.capsule button{display:flex;align-items:center;justify-content:center}
+.capsule button + button{box-shadow:inset 1px 0 0 var(--c-hairline)}
+
+/* ----- 3 Reveal ----- */
+.rv{padding-top:0}
+.rv .hero{position:absolute;left:0;right:0;top:0;height:300px;overflow:hidden}
+.rv .hero::after{content:"";position:absolute;inset:0;background:var(--ph-scrim-top)}
+.rv .hero .ph{object-position:45% 60%}
+.rv .hero-top{position:absolute;top:54px;left:var(--s-4);right:var(--s-4);display:flex;justify-content:space-between;z-index:2}
+.rv .sheet{position:absolute;left:0;right:0;top:272px;bottom:0;background:var(--c-bg);border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:var(--e-float);padding:var(--s-5) var(--s-6) 0;display:flex;flex-direction:column}
+.rv .sheet h1{margin:2px 0 0}
+.rv .aka{margin:0;color:var(--c-text-secondary)}
+.rv .reason{margin:var(--s-2) 0 0}
+.diet{display:flex;align-items:flex-start;gap:8px;margin-top:var(--s-3);padding:10px var(--s-3);border-radius:14px;background:var(--c-positive-fill);color:var(--c-positive)}
+.diet .ic{margin-top:1px}
+.rv .chips{margin:var(--s-3) calc(-1 * var(--s-6)) 0;padding:0 var(--s-6)}
+.rv .alts-h{display:flex;justify-content:space-between;align-items:baseline;margin-top:var(--s-4)}
+.alts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-top:var(--s-2)}
+.alt{text-align:left;display:flex;flex-direction:column;min-width:0}
+.alt .thumb{display:block;height:72px;border-radius:14px;overflow:hidden;margin-bottom:6px;box-shadow:var(--e-card)}
+.alt .ty-dish-s{display:block;white-space:nowrap}
+.alt .ty-footnote{display:flex;align-items:center;gap:3px;color:var(--c-text-secondary)}
+.alt .ty-footnote.wild{color:var(--c-accent-text)}
+.rv .cta{margin:auto 0 40px}
+
+/* ----- 4 Nearby ----- */
+.nb{padding-top:0}
+.nb .map{position:absolute;inset:0}
+.nb .map-top{position:absolute;top:54px;left:var(--s-4);right:var(--s-4);display:flex;gap:var(--s-2);align-items:center}
+.nb .pill{flex:1;height:44px;border-radius:22px;background:var(--c-glass);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--e-glass);display:flex;align-items:center;gap:10px;padding:0 var(--s-2)}
+.nb .pill .av{width:30px;height:30px;border-radius:15px;overflow:hidden}
+.nb .chips{position:absolute;top:108px;left:0;right:0;padding:0 var(--s-4)}
+.nb .chips .chip{background:var(--c-glass);backdrop-filter:blur(20px);box-shadow:var(--e-glass)}
+.nb .chips .chip.on{background:var(--c-selected)}
+.nb .list{position:absolute;left:12px;right:12px;bottom:24px;background:var(--c-surface);border-radius:var(--r-card);box-shadow:var(--e-float),var(--e-card);padding:var(--s-4) 0 var(--s-1)}
+.nb .list-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 var(--s-5) var(--s-2)}
+.place{display:grid;grid-template-columns:28px 1fr auto;grid-template-areas:"num name go" "num meta meta" "num yelp yelp";column-gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-5);box-shadow:inset 0 1px 0 var(--c-hairline)}
+.place .n{grid-area:num;width:28px;height:28px;border-radius:14px;background:var(--c-map-pin);color:var(--c-on-map-pin);display:grid;place-items:center;font:600 14px/1 var(--f-text);align-self:start;margin-top:1px}
+.place .pn{grid-area:name}.place .meta{grid-area:meta;color:var(--c-text-secondary);margin-top:-6px}.place .yelp-row{grid-area:yelp;margin-top:6px}
+.place .go{grid-area:go;height:44px;border-radius:22px;padding:0 var(--s-4);display:inline-flex;align-items:center;gap:6px;background:var(--c-surface-sunken);color:var(--c-accent-text)}
+.place:first-of-type .go{background:var(--c-accent-fill);color:var(--c-on-accent)}
+.yelp-count{white-space:nowrap}
+
+/* ----- imagery ----- */
+.photo-row{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;width:1712px}
+.photo-row figure{margin:0}
+.photo-row .frame{height:200px;border-radius:18px;overflow:hidden}
+.photo-row.raw .ph{filter:none}
+.photo-row figcaption{font:500 13px/18px "ChromeUI";color:#4a453f;margin-top:8px}
+
+/* ----- reveal moment (demo) ----- */
+.demo-wrap{display:flex;gap:48px;align-items:flex-start}
+.demo .layer{position:absolute;inset:0}
+.demo .rv{visibility:hidden}
+.demo.revealed .rv{visibility:visible}
+.demo .fly{display:none}
+.demo.revealed .fly{display:block;position:absolute;inset:0;z-index:40;pointer-events:none}
+.fly .print{width:140px;height:176px;left:126.5px;top:224px;right:auto;bottom:auto}
+.demo.revealed .decide .fan{visibility:hidden}
+.demo.revealed .decide{animation:fadeOut .3s ease .05s both}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rifL{0%{transform:translate(-80px,14px) rotate(-11deg)}12.5%{transform:translate(0,-34px) rotate(-2deg)}25%{transform:translate(80px,14px) rotate(11deg)}37.5%{transform:translate(0,-34px) rotate(2deg)}50%{transform:translate(-80px,14px) rotate(-11deg);opacity:1}66%{transform:translate(-96px,60px) rotate(-16deg);opacity:0}100%{opacity:0}}
+@keyframes rifR{0%{transform:translate(80px,14px) rotate(11deg)}12.5%{transform:translate(0,22px) rotate(3deg)}25%{transform:translate(-80px,14px) rotate(-11deg)}37.5%{transform:translate(0,22px) rotate(-3deg)}50%{transform:translate(80px,14px) rotate(11deg);opacity:1}66%{transform:translate(96px,60px) rotate(16deg);opacity:0}100%{opacity:0}}
+@keyframes rifC{0%{transform:none}12.5%{transform:translateY(-8px)}25%{transform:none}37.5%{transform:translateY(-8px)}50%{transform:none;opacity:1}66%{transform:translateY(60px) scale(.94);opacity:0}100%{opacity:0}}
+@keyframes open{0%,50%{left:126.5px;top:224px;width:140px;height:176px;border-radius:16px;transform:scale(.96);z-index:0}
+  51%{z-index:9}
+  65%{left:126.5px;top:224px;width:140px;height:176px;border-radius:16px;transform:translateY(-26px) scale(1.06);animation-timing-function:var(--ease-hero)}
+  100%{left:0;top:0;width:393px;height:300px;border-radius:0;transform:none;box-shadow:none;z-index:9}}
+.demo.revealed .fly .L{z-index:3;animation:rifL 1s cubic-bezier(.4,0,.2,1) both}
+.demo.revealed .fly .R{z-index:1;animation:rifR 1s cubic-bezier(.4,0,.2,1) both}
+.demo.revealed .fly .C{z-index:2;animation:rifC 1s cubic-bezier(.4,0,.2,1) both}
+.demo.revealed .fly .K{animation:open 1s ease-in-out both}
+.demo.revealed .fly .K .ph{object-position:45% 60%}
+.demo.revealed .fly{animation:fadeOut .01s linear 1.02s both}
+.demo.revealed .rv .hero{animation:fadeIn .01s linear 1s both}
+.demo.revealed .rv .sheet{animation:sheetUp var(--d-card-settle) var(--ease-card) .86s both}
+@keyframes sheetUp{from{transform:translateY(105%)}to{transform:none}}
+.demo.revealed .rv .sheet > *{animation:fadeUp .26s ease-out 1.06s both}
+.demo.revealed .rv .sheet > :nth-child(2){animation-delay:1.1s}
+.demo.revealed .rv .sheet > :nth-child(n+4){animation-delay:1.18s}
+.demo.revealed .rv .hero-top{animation:fadeIn .2s linear 1.05s both}
+.demo.revealed .sb{animation:toWhite .01s linear .95s both}
+@keyframes toWhite{to{color:#fff}}
+@media (prefers-reduced-motion: reduce){
+  .demo.revealed .fly{display:none}
+  .demo.revealed .decide{animation:fadeOut var(--d-reduced-fade) linear both}
+  .demo.revealed .rv *{animation:none !important}
+  .demo.revealed .rv{animation:fadeIn var(--d-reduced-fade) linear both}
+  .demo.revealed .sb{animation:none;color:#fff}
+}
+.demo-notes{max-width:620px;font:400 15px/23px "ChromeUI";color:#33302c}
+.demo-notes h3{font-size:17px;margin:0 0 6px}
+.demo-notes ol{padding-left:20px;margin:6px 0 18px}
+.demo-btns{display:flex;gap:10px;margin:0 0 18px}
+.demo-btns button{height:44px;padding:0 18px;border-radius:22px;background:#1d1b19;color:#fff;font:600 15px/1 "ChromeUI"}
+.demo-btns button.ghost{background:transparent;color:#1d1b19;box-shadow:inset 0 0 0 1.5px #1d1b19}
+</style>
+</head>
+<body class="board">
+<div class="page">
+  <div class="page-nav"><a href="../index.html">← All three directions</a> · <a href="../a/index.html">A</a> · <a href="../b/index.html">B</a> · C</div>
+  <div class="head">
+    <div>
+      <div class="kicker">Direction C</div>
+      <h1>Golden Hour</h1>
+      <p id="concept"></p>
+      <p><b>Voice.</b> <span id="voice"></span></p>
+    </div>
+    <div class="facts">
+      <div><b>Dish imagery</b><span id="img-approach"></span></div>
+      <div><b>Cost</b><span id="img-cost"></span></div>
+      <div><b>Risk</b><span id="img-risk"></span></div>
+      <div><b>Type</b>The system font (SF Pro) for everything but dish names, so Dynamic Type and every iOS text style come free; Inter stands in for it in these mockups. Dish names in Instrument Serif (SIL OFL 1.1), bundled.</div>
+      <div><b>Files</b><a href="tokens.json">tokens.json</a> · <a href="tokens.css">tokens.css</a> (generated) · <a href="contrast.md">contrast.md</a> · <a href="photo-sources.json">photo-sources.json</a></div>
+    </div>
+  </div>
+
+  <div class="board-sheet" id="board">
+    <div class="row-label">Light</div>
+    <div class="row" data-clone-dark="Dark">
+
+      <!-- 1 DECIDE -->
+      <div class="phone t-light" data-shot="01-decide-light">
+        <div class="scr decide">
+          <header class="topbar">
+            <button class="glassbtn" aria-label="Meals"><i data-icon="bookmark"></i></button>
+            <button class="glassbtn" aria-label="Settings"><i data-icon="gear"></i></button>
+          </header>
+          <div class="hello">
+            <h1 class="ty-large-title">Good afternoon</h1>
+            <span class="ty-subhead muted">Tuesday lunch · No peanuts</span>
+          </div>
+          <button class="jt press" aria-label="Just tell me. One dish, picked for right now.">
+            <span class="fan" aria-hidden="true">
+              <span class="print L"><img class="ph" src="photos/alt-pho.jpg" alt="" style="object-position:50% 40%"></span>
+              <span class="print R"><img class="ph" src="photos/alt-tacos.jpg" alt="" style="object-position:62% 60%"></span>
+              <span class="print C"><img class="ph" src="photos/alt-bibimbap.jpg" alt="" style="object-position:48% 40%"></span>
+            </span>
+            <span class="words">
+              <span class="w"><span class="ty-dish-m" style="display:block">Just tell me</span><span class="ty-subhead muted">One dish, picked for right now.</span></span>
+              <span class="go"><i data-icon="arrowR"></i></span>
+            </span>
+          </button>
+          <div class="group">
+            <button class="grow"><span class="ico"><i data-icon="question" data-size="20"></i></span><span class="txt"><span class="ty-headline">Help me decide</span><span class="ty-subhead muted">A few quick this-or-thats</span></span><i data-icon="chevR" data-size="18" class="muted"></i></button>
+            <button class="grow"><span class="ico"><i data-icon="leaf" data-size="20"></i></span><span class="txt"><span class="ty-headline">Diet &amp; allergies</span><span class="ty-subhead muted">No peanuts</span></span><i data-icon="chevR" data-size="18" class="muted"></i></button>
+          </div>
+          <p class="tagline ty-footnote muted">Less deciding. More enjoying.</p>
+        </div>
+      </div>
+
+      <!-- 2 QUESTION -->
+      <div class="phone t-light" data-shot="02-question-light">
+        <div class="scr q">
+          <header class="topbar">
+            <button class="glassbtn" aria-label="Undo: take back spicy"><i data-icon="undo"></i></button>
+            <button class="glassbtn" aria-label="Stop and go back"><i data-icon="x"></i></button>
+          </header>
+          <div class="count"><span class="ty-headline tint">38 dishes left</span><span class="ty-footnote muted">after warm and spicy</span></div>
+          <h1 class="ty-dish">Noodles or rice?</h1>
+          <div class="cards">
+            <button class="pcard press"><img class="ph" src="photos/q-noodles.jpg" alt="Stir-fried egg noodles with prawns" style="object-position:55% 72%"><span class="lab"><span class="ty-dish-m">Noodles</span><span class="ty-subhead">Slurp and twirl</span></span></button>
+            <button class="pcard press"><img class="ph" src="photos/q-rice.jpg" alt="A plate of fried rice" style="object-position:60% 58%"><span class="lab"><span class="ty-dish-m">Rice</span><span class="ty-subhead">Soaks up the sauce</span></span></button>
+          </div>
+          <div class="capsule">
+            <button class="ty-callout">Either is fine</button>
+            <button class="ty-callout">Not sure</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 REVEAL -->
+      <div class="phone t-light" data-shot="03-reveal-light" style="--sb-color:#fff">
+        <div class="scr rv">
+          <div class="hero"><img class="ph" src="photos/hero-krapao.jpg" alt="Thai basil chicken over rice with a fried egg"></div>
+          <div class="hero-top">
+            <button class="glassbtn on-photo" aria-label="Start over"><i data-icon="x"></i></button>
+            <button class="glassbtn on-photo" aria-label="Save for later"><i data-icon="bookmark"></i></button>
+          </div>
+          <div class="sheet">
+            <span class="ty-footnote muted">Thai · Rice plate</span>
+            <h1 class="ty-dish">Thai basil chicken</h1>
+            <p class="aka ty-dish-italic">Pad kra pao</p>
+            <p class="reason ty-body">Warm and spicy, and quick enough for a Tuesday lunch.</p>
+            <div class="diet ty-footnote"><i data-icon="leaf" data-size="18"></i><span><b>No peanuts</b> in the typical recipe; confirm with the restaurant.</span></div>
+            <div class="chips ty-callout" role="group" aria-label="Refine">
+              <button class="chip">Not this</button><button class="chip">Lighter</button><button class="chip">Cheaper</button><button class="chip">Less spicy</button><button class="chip">More like this</button>
+            </div>
+            <div class="alts-h"><span class="ty-headline">Also good</span><span class="ty-footnote muted">Tap to swap</span></div>
+            <div class="alts">
+              <button class="alt press"><span class="thumb"><img class="ph" src="photos/alt-pho.jpg" alt="Beef pho" style="object-position:50% 40%"></span><span class="ty-dish-s">Beef pho</span><span class="ty-footnote">Vietnamese</span></button>
+              <button class="alt press"><span class="thumb"><img class="ph" src="photos/alt-bibimbap.jpg" alt="Bibimbap" style="object-position:48% 40%"></span><span class="ty-dish-s">Bibimbap</span><span class="ty-footnote">Korean</span></button>
+              <button class="alt press"><span class="thumb"><img class="ph" src="photos/alt-tacos.jpg" alt="Shrimp tacos" style="object-position:62% 60%"></span><span class="ty-dish-s">Shrimp tacos</span><span class="ty-footnote wild"><i data-icon="sparkle" data-size="14"></i>Wildcard</span></button>
+            </div>
+            <div class="cta"><button class="primary press ty-button">I’m having this</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 NEARBY -->
+      <div class="phone t-light" data-shot="04-nearby-light">
+        <div class="scr nb">
+          <div class="map" data-map></div>
+          <div class="map-top">
+            <button class="glassbtn" aria-label="Back to the dish"><i data-icon="chevL"></i></button>
+            <div class="pill"><span class="av"><img class="ph" src="photos/hero-krapao.jpg" alt="" style="object-position:45% 60%"></span><span class="ty-headline">Thai basil chicken</span></div>
+          </div>
+          <div class="chips ty-callout" role="group" aria-label="Refine places">
+            <button class="chip">Closer</button><button class="chip">Cheaper</button><button class="chip on" aria-pressed="true"><i data-icon="check" data-size="16"></i>Open now</button><button class="chip">Another place</button>
+          </div>
+          <div class="list">
+            <div class="list-h"><h2 class="ty-title2" style="margin:0">Nearby</h2><span class="ty-footnote muted">3 places serve it</span></div>
+            <div class="place"><span class="n">1</span><div class="pn ty-headline">Soi 7 Kitchen</div><div class="meta ty-subhead">0.3 mi · 6 min walk · $$</div><button class="go ty-callout"><i data-icon="directions" data-size="18"></i>Directions</button><i data-yelp="4.5" data-count="318"></i></div>
+            <div class="place"><span class="n">2</span><div class="pn ty-headline">Little Krapow</div><div class="meta ty-subhead">0.6 mi · 12 min walk · $</div><button class="go ty-callout"><i data-icon="directions" data-size="18"></i>Directions</button><i data-yelp="4" data-count="142"></i></div>
+            <div class="place"><span class="n">3</span><div class="pn ty-headline">Basil &amp; Flame</div><div class="meta ty-subhead">1.1 mi · 5 min drive · $$</div><button class="go ty-callout"><i data-icon="directions" data-size="18"></i>Directions</button><i data-yelp="4.5" data-count="806"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="legend"><span class="slot-eg"></span>Dashed boxes are slots for Yelp’s own logo and star images (Yelp’s display rules require their artwork). The map is a drawn placeholder; the app uses an Apple map. Photos: CC0, Wikimedia Commons (see CREDITS.md).</div>
+  </div>
+
+  <div class="row" style="gap:40px;margin-top:14px">
+    <div class="cap"><b>Decide.</b> A large title, a hand of photos that is the “Just tell me” button, and a grouped list for the guided path and diet. Meals and Settings are glass buttons.</div>
+    <div class="cap"><b>Question.</b> Progress is the pool shrinking (“38 dishes left”), not a step count. Two photos; a capsule for Either and Not sure.</div>
+    <div class="cap"><b>Reveal.</b> The photo is the hero; the sheet carries the serif name, the reason, the diet line, refine chips, three photo swaps and one button.</div>
+    <div class="cap"><b>Nearby.</b> The map fills the screen, like Apple Maps. Filters float on it; the three places sit in one card at the bottom.</div>
+  </div>
+
+  <div class="section" data-capture="imagery">
+    <h2>One crop, one grade</h2>
+    <p>Six CC0 photos from Wikimedia Commons, as found (top) and after the direction’s crop and grade (bottom). The grade pulls them closer, but six tables and six kinds of light still show. At 400 dishes, that gap is the real cost of this direction.</p>
+    <div class="photo-row raw" id="ph-raw"></div>
+    <div class="photo-row t-light" id="ph-graded" style="margin-top:20px"></div>
+  </div>
+
+  <div class="section">
+    <h2>The reveal moment</h2>
+    <p>Tap the hand of photos. The cards riffle twice, one rises to the front and opens into the full-width photo, and the sheet slides up under it. About 1.3 s. With Reduce Motion on, the screen crossfades in.</p>
+    <div class="demo-wrap">
+      <div class="phone t-light demo" id="demo"></div>
+      <div class="demo-notes">
+        <div class="demo-btns"><button id="replay">Replay reveal</button><button class="ghost" id="reset">Back to Decide</button></div>
+        <h3>Timeline</h3>
+        <ol>
+          <li>0 ms — card presses to 0.97; haptic: light impact.</li>
+          <li>0–500 ms — the outer photos swap sides twice, through the middle; two soft impacts.</li>
+          <li>500–650 ms — the chosen photo rises from behind, straightens and grows a little; haptic: medium impact.</li>
+          <li>650–1000 ms — it opens into the hero (hero spring, matched geometry); the others fall away.</li>
+          <li>860–1300 ms — the sheet slides up (card spring); words fade in; haptic: success on the name.</li>
+        </ol>
+        <h3>Reduce Motion</h3>
+        <p>No riffle and no flight; the finished screen crossfades in over 0.2 s. Haptics: one success.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/map.js"></script>
+<script>
+(function () {
+  // Concept copy lives in tokens.json; mirrored here so the page opens from disk without a server.
+  const T = {
+    concept: "Show the food. Golden Hour leads with real photographs of the dish and keeps everything else quiet and native: the system font, frosted sheets, grouped lists and one deep aubergine accent that never competes with food colors. Dish names are set in Instrument Serif, like a good menu, so the dish feels chosen rather than computed. It is the calmest of the three and the closest to Apple's own apps; the play is in the cards, which you can fan, swap and pull up, and in the reveal, where a shuffled hand of photos gives up one card that opens into the whole screen.",
+    voice: "A calm host. Full, warm sentences, never chatty; offers rather than tells ('Also good', 'Help me decide'). No jokes on the decision screens.",
+    approach: "Photographs, one per dish, cropped and graded to one recipe (dish centred, warm, slightly muted) so a mixed library reads as one shoot. Shown large: the reveal's hero is the photo.",
+    cost: "The most expensive. About 400 accurate photos: license and regrade stock or CC0 photos (roughly 40–60+ hours plus licence costs; many dishes have no usable free photo), or a commissioned shoot (roughly $50–150 a dish, $20k–60k). About 24 MB in the app, or downloaded on demand.",
+    risk: "Consistency and accuracy. Mixed photos look like a review site, not a brand. A photo can show the wrong dish or a regional version, which matters next to a diet note. AI-generated photos would be cheaper but could show food that does not exist. Text on photos needs a per-photo contrast check."
+  };
+  for (const [id, k] of [["concept","concept"],["voice","voice"],["img-approach","approach"],["img-cost","cost"],["img-risk","risk"]]) document.getElementById(id).textContent = T[k];
+})();
+
+window.beforeFrames = function () {
+  // imagery rows
+  const P = [["hero-krapao","Thai basil chicken","45% 60%"],["alt-pho","Beef pho","50% 40%"],["alt-bibimbap","Bibimbap","48% 40%"],["alt-tacos","Shrimp tacos","62% 60%"],["q-noodles","Prawn egg noodles","55% 72%"],["q-rice","Fried rice","60% 58%"]];
+  document.getElementById("ph-raw").innerHTML = P.map(([f, n]) => `<figure><div class="frame"><img class="ph" src="photos/${f}.jpg" alt="${n}, as found" style="object-fit:contain;background:#d9d4cc"></div><figcaption>${n}: as found</figcaption></figure>`).join("");
+  document.getElementById("ph-graded").innerHTML = P.map(([f, n, pos]) => `<figure><div class="frame"><img class="ph" src="photos/${f}.jpg" alt="${n}, cropped and graded" style="object-position:${pos}"></div><figcaption>${n}: crop + grade</figcaption></figure>`).join("");
+  // maps: full screen, aubergine pins
+  const pin = (x, y, n) => `<g><circle cx="${x}" cy="${y}" r="17" fill="var(--c-map-pin)" stroke="var(--c-map-road)" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-family="Inter" font-weight="650" font-size="15" fill="var(--c-on-map-pin)">${n}</text></g>`;
+  document.querySelectorAll("[data-map]").forEach((m) => m.innerHTML = placeholderMap({ w: 393, h: 852, style: "fill", labels: [[20, 266, "Main St", 0], [200, 450, "Orchard St", 0], [40, 600, "Harbor Ave", -32]], pins: [[150, 300, 1], [276, 214, 2], [318, 404, 3]], you: [104, 370], pin }));
+  // demo phone: Decide + Reveal + a flying hand of photos
+  const demo = document.getElementById("demo");
+  const decide = document.querySelector('[data-shot="01-decide-light"] .scr').cloneNode(true);
+  const rv = document.querySelector('[data-shot="03-reveal-light"] .scr').cloneNode(true);
+  decide.classList.add("layer"); rv.classList.add("layer");
+  const fly = document.createElement("div");
+  fly.className = "fly"; fly.setAttribute("aria-hidden", "true");
+  fly.innerHTML = `<span class="print K"><img class="ph" src="photos/hero-krapao.jpg" alt=""></span>` +
+    `<span class="print R"><img class="ph" src="photos/alt-tacos.jpg" alt="" style="object-position:62% 60%"></span>` +
+    `<span class="print C"><img class="ph" src="photos/alt-bibimbap.jpg" alt="" style="object-position:48% 40%"></span>` +
+    `<span class="print L"><img class="ph" src="photos/alt-pho.jpg" alt="" style="object-position:50% 40%"></span>`;
+  demo.append(decide, rv, fly);
+};
+window.afterFrames = function () {
+  const demo = document.getElementById("demo");
+  const play = () => {
+    demo.classList.remove("revealed");
+    void demo.offsetWidth;
+    setTimeout(() => demo.classList.add("revealed"), 90);
+  };
+  demo.querySelector(".jt").addEventListener("click", play);
+  document.getElementById("replay").addEventListener("click", play);
+  document.getElementById("reset").addEventListener("click", () => demo.classList.remove("revealed"));
+  window.playReveal = play;
+};
+</script>
+<script src="../shared/frame.js"></script>
+</body>
+</html>
