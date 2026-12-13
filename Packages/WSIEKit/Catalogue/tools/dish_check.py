@@ -182,6 +182,36 @@ def text_faults(v, path=""):
     return out
 
 
+VOCAB_ID = re.compile(r"[a-z0-9_-]+")
+ENUM_ID_LISTS = ("courses", "formats", "slots", "textures", "proteins", "seasons")  # enums.json lists of bare ids
+
+
+def id_faults(name, v):
+    """(path, fault) for each id a vocabulary file defines (every "id" value; in enums.json, each item of a list of
+    bare ids) that holds anything but a-z, 0-9, "-" and "_". The app keys ids as String, which treats canonically
+    equivalent texts as one; no other text is canonically equivalent to such an id, so String keys agree with
+    scalar comparison (engine spec, "Custom free-text entries", "Catalogue ids are exempt")."""
+    out = []
+
+    def walk(x, at):
+        if isinstance(x, list):
+            for i, y in enumerate(x):
+                walk(y, f"{at}[{i}]")
+        elif isinstance(x, dict):
+            for k, y in x.items():
+                here = f"{at}.{k}" if at else k
+                if k == "id" and isinstance(y, str) and not VOCAB_ID.fullmatch(y):
+                    out.append((here, 'an id holds only a-z, 0-9, "-" and "_"'))
+                walk(y, here)
+    walk(v, "")
+    if name == "enums.json" and isinstance(v, dict):
+        for k in ENUM_ID_LISTS:
+            for i, y in enumerate(v[k] if isinstance(v.get(k), list) else []):
+                if isinstance(y, str) and not VOCAB_ID.fullmatch(y):
+                    out.append((f"{k}[{i}]", 'an id holds only a-z, 0-9, "-" and "_"'))
+    return out
+
+
 def load_vocabulary():
     """Every vocabulary file by name, and each shape or text fault as '<file>: <path>: <fault>'."""
     raw, faults = {}, []
@@ -191,7 +221,8 @@ def load_vocabulary():
         except (OSError, ValueError) as ex:  # a missing file, bad UTF-8 or bad JSON
             faults.append(f"{name}: (file): cannot read: {ex}")
             continue
-        faults += [f"{name}: {p or '(file)'}: {w}" for p, w in shape_faults(raw[name], shape) + text_faults(raw[name])]
+        faults += [f"{name}: {p or '(file)'}: {w}" for p, w in shape_faults(raw[name], shape) + text_faults(raw[name])
+                   + id_faults(name, raw[name])]
     return raw, faults
 
 
@@ -2031,6 +2062,8 @@ FATTOUSH = _many(_set(["id"], "fattoush"), _set(["imageKey"], "dish/fattoush"), 
 BAD = [
     ("schema", _set(["vegan"], True)),
     ("schema", lambda d: d.pop("blurb")),
+    # U+212A KELVIN SIGN is canonically "K": a String set would take this key for imageKey
+    ("schema", lambda d: d.__setitem__("image\u212aey", d.pop("imageKey"))),
     ("id-slug", _many(_set(["id"], "Bad_Id"), _set(["imageKey"], "dish/Bad_Id"))),
     ("image-key", _set(["imageKey"], "dish/other")),
     ("cuisines", _set(["cuisines"], ["mexican"])),
@@ -3172,6 +3205,12 @@ def vocab_file_bad():
      lambda v: v["synonyms.json"]["wrappers"]["prefixes"].__setitem__(0, "\ufeff" + v["synonyms.json"]["wrappers"]["prefixes"][0])),
     ("enums.json: restrictions[0].label: is not NFC",
      lambda v: v["enums.json"]["restrictions"][0].update(label="cafe\u0301")),
+    ('ingredients.json: ingredients[0].id: an id holds only a-z, 0-9, "-" and "_"',
+     lambda v: v["ingredients.json"]["ingredients"][0].update(id="caf\u00e9")),
+    ('enums.json: slots[0]: an id holds only a-z, 0-9, "-" and "_"',
+     lambda v: v["enums.json"]["slots"].__setitem__(0, "\u212arunch")),
+    ('questions.json: questions[0].options[0].id: an id holds only a-z, 0-9, "-" and "_"',
+     lambda v: v["questions.json"]["questions"][0]["options"][0].update(id="Yes")),
     ("synonyms.json: wrappers.prefixes: missing", lambda v: v["synonyms.json"]["wrappers"].pop("prefixes")),
     ("synonyms.json: wrappers.infixes: unknown key", lambda v: v["synonyms.json"]["wrappers"].update(infixes=["x"])),
     ("synonyms.json: wrappers.suffixes: must not be empty", lambda v: v["synonyms.json"]["wrappers"].update(suffixes=[])),
