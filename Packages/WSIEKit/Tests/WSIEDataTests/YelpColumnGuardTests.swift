@@ -6,6 +6,7 @@ import Testing
 /// Yelp terms: store no Yelp content except the business id. These tests
 /// fail when a table or column is added, so every schema change gets read
 /// against the terms. A place is `place_provider` + `place_id`, nothing more.
+/// Scope: column names only (see `Schema`'s Yelp terms note).
 @Suite("Yelp column guard")
 struct YelpColumnGuardTests {
     /// The whole schema, column by column. Updating this list is a review

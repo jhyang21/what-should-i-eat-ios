@@ -18,7 +18,8 @@ kind of word it is (never the word itself).
 It also holds SOURCE_RULES: code patterns that may appear only in named
 files, such as reading the system clock outside the one clock type, or
 reading user text by the runtime's Unicode rules in WSIEData (the engine's
-banned list, read from BannedTextCallTests.swift).
+banned list, read from BannedTextCallTests.swift, plus the store's own
+calls and SQL that folds, trims or pattern-matches text).
 """
 
 import hashlib
@@ -81,8 +82,38 @@ def engine_banned_text_calls() -> list[str]:
 
 
 TEXT_CALLS = engine_banned_text_calls()
-# Calls only the store can make: SQLite's ASCII case fold.
-STORE_TEXT_PATTERNS = [r"\bCOLLATE\s+NOCASE\b"]
+# Swift calls the engine's list does not name that the store must not make
+# either: they decode bytes to text by the runtime's rules or compare by
+# Character. The store reads text only through GRDB.
+STORE_TEXT_CALLS = ["String(decoding:", "String(cString:", "PropertyListDecoder", "starts(with:"]
+# SQL, and GRDB's spelling of it, that compares or changes text by rules
+# other than scalar for scalar. SQL keywords and function names ignore
+# letter case, so these match in any case. Each pattern has the samples it
+# must catch. The schema half of the rule is a test on the real database:
+# `UserTextTests.schemaIsBinary` fails on any column or index key that is
+# not BINARY, however its SQL is spelled.
+STORE_TEXT_PATTERNS = {
+    # Any collation but BINARY: COLLATE NOCASE or RTRIM, GRDB's
+    # `.collate(` and `.collating(`, `DatabaseCollation`, `add(collation:`.
+    r"collat(?!e\s+binary\b)": [
+        "entry TEXT NOT NULL COLLATE NOCASE UNIQUE", "entry TEXT collate nocase", "ORDER BY entry Collate RTRIM",
+        'Column("entry").collating(.nocase)', 'Column("entry").collate(.nocase)', "db.add(collation: c)",
+        "let c = DatabaseCollation.unicodeCompare",
+    ],
+    # Pattern matches: LIKE folds ASCII case; GLOB is its own matcher.
+    r"\b(?:like|glob)\b": [
+        "WHERE entry LIKE ?", "WHERE entry like ?", "WHERE entry GLOB ?", 'Column("entry").like(text)',
+    ],
+    # SQLite's case and trim functions.
+    r"\b(?:lower|upper|[lr]?trim)\s*\(": [
+        "SELECT LOWER(entry)", "SELECT upper (entry)", "WHERE trim(entry) = ?", "LTRIM(entry)",
+        "rtrim(entry, ' ')",
+    ],
+    # The same as Swift properties, the way GRDB writes SQL functions.
+    r"\.(?:lowercased|uppercased|trimmed)\b": [
+        'Column("entry").lowercased == text', 'Column("entry").uppercased', 'Column("entry").trimmed',
+    ],
+}
 
 # Source rules: (folder, pattern, allowed, message). Each Swift file under
 # the folder fails on a code line (comments removed) that matches. Each
@@ -97,9 +128,10 @@ SOURCE_RULES = [
         # `.now` alone is the inferred `Date.now` (`let t: Date = .now`);
         # `clock.now()` is the injected clock and does not match.
         re.compile(
-            r"\bDate\(\)|\bDate\.now\b|timeIntervalSinceNow|CFAbsoluteTimeGetCurrent"
-            r"|\b(?:Continuous|Suspending)Clock\b|DispatchTime\.now|systemUptime"
-            r"|(?<![\w.])\.now\b(?!\()|\bclock_gettime\b|\bmach_absolute_time\b|\btime\(nil\)"
+            r"\bDate\s*(?:\.init)?\s*\(\s*\)|\bDate\.now\b|timeIntervalSinceNow|CFAbsoluteTimeGetCurrent"
+            r"|\b(?:Continuous|Suspending)Clock\b|DispatchTime\.now|\bDispatchWallTime\b|systemUptime"
+            r"|(?<![\w.])\.now\b(?!\()|\bclock_gettime\b|\bmach_absolute_time\b|\bgettimeofday\b"
+            r"|\btime\(nil\)"
         ),
         [("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", None, "the one clock type")],
         "reads the system clock; take the time from the injected WallClock",
@@ -107,10 +139,12 @@ SOURCE_RULES = [
     (
         # The store keeps text the user typed scalar for scalar and compares
         # it as the engine does (UserText.swift, engine-spec "Custom
-        # free-text entries"): the engine's banned calls, plus SQL that
-        # folds case.
+        # free-text entries"): the engine's banned calls, the store's own
+        # (STORE_TEXT_CALLS), and SQL that folds, trims or pattern-matches
+        # text (STORE_TEXT_PATTERNS, in any letter case).
         "Packages/WSIEKit/Sources/WSIEData/",
-        re.compile("|".join([re.escape(c) for c in TEXT_CALLS] + STORE_TEXT_PATTERNS)),
+        re.compile("|".join([re.escape(c) for c in TEXT_CALLS + STORE_TEXT_CALLS]
+                            + [f"(?i:{p})" for p in STORE_TEXT_PATTERNS])),
         [
             ("Packages/WSIEKit/Sources/WSIEData/", "unicodeScalars.contains(\"", "compares one scalar"),
             ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()",
@@ -222,16 +256,26 @@ SOURCE_MUST_FAIL = [
     ("system clock", DATA, "let t: Date = .now"),
     ("system clock", DATA, "let t = Date()"),
     ("system clock", DATA, "let t = Date() // stamped"),
-    ("runtime's rules", DATA, "entry TEXT NOT NULL COLLATE NOCASE UNIQUE"),
+    ("system clock", DATA, "let t = Date.init()"),
+    ("system clock", DATA, "let t = Date ( )"),
+    ("system clock", DATA, "let w = DispatchWallTime.now()"),
+    ("system clock", DATA, "gettimeofday(&tv, nil)"),
     ("runtime's rules", DATA, "let a = name.lowercased() // \"quoted // text\" first"),
     ("runtime's rules", DATA, "let id = UUID().uuidString.lowercased()"),
-] + [("runtime's rules", DATA, f"let x = y{call}z)") for call in TEXT_CALLS]
+] + [("runtime's rules", DATA, f"let x = y{call}z)") for call in TEXT_CALLS + STORE_TEXT_CALLS] + [
+    ("runtime's rules", DATA, sample) for samples in STORE_TEXT_PATTERNS.values() for sample in samples]
 SOURCE_MUST_PASS = [
     (DATA, "let t = clock.now()"),
     (DATA, "// Date() in a comment"),
     (DATA, "let n = 1 // trimmingCharacters( in a comment"),
     (DATA, "text.unicodeScalars.allSatisfy(UnicodeText.isWhiteSpace)"),
     (DATA, "if value.unicodeScalars.contains(\"\\u{0}\") { throw E() }"),
+    (DATA, "entry TEXT NOT NULL UNIQUE COLLATE BINARY CHECK (entry <> '')"),
+    (DATA, "ORDER BY entry collate binary"),
+    (DATA, "let likely = unlike + globals"),
+    (DATA, "let r = range.lowerBound..<range.upperBound"),
+    (DATA, "let n = 1 // WHERE entry LIKE ? in a comment"),
+    (DATA, "let t = Date(timeIntervalSince1970: seconds)"),
     ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()"),
     ("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", "let t = Date()"),
     ("Packages/WSIEKit/Sources/DishEngine/X.swift", "let t = Date()"),
@@ -289,6 +333,13 @@ def self_test() -> int:
         if not found:
             faults.append(f"source rule '{word}' missed: {line}")
         caught.update(found)
+    for pattern, samples in STORE_TEXT_PATTERNS.items():
+        own = re.compile(pattern, re.I)
+        if not samples:
+            faults.append(f"store pattern {pattern} has no sample")
+        for sample in samples:
+            if not own.search(sample):
+                faults.append(f"store pattern {pattern} misses its own sample: {sample}")
     for _, _, _, message in SOURCE_RULES:
         if message not in caught:
             faults.append(f"source rule '{message}' has no SOURCE_MUST_FAIL sample")

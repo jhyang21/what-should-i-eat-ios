@@ -4,8 +4,14 @@ import GRDB
 
 /// The append-only feedback log the engine learns from (spec section 6).
 ///
-/// Callers record an `impression` only once the dish is on screen, and
-/// `accepted` only on an explicit tap. Every write trims the log to
+/// `record` takes only the kinds that stand alone (`StandaloneKind`).
+/// The others are logged with the row they belong to, in one transaction,
+/// by the path that holds their check: `accepted` by
+/// `MealHistoryRepository.record`, `confirmedEaten` by
+/// `MealHistoryRepository.confirm` (`mayLearn`), `saved` by
+/// `SavedMealRepository.save`. Callers record an `impression` only once
+/// the dish is on screen; nothing here can check that (the app shell
+/// owns it). Every write trims the log to
 /// `EventRetention.maxEvents`, dropping zero-signal events (impressions)
 /// before any event that carries a signal. Nothing is deleted by age on a
 /// write: a clock that jumps ahead must not wipe the log. `pruneExpired`
@@ -21,9 +27,33 @@ public struct TasteEventRepository: Sendable {
         self.retention = retention
     }
 
+    /// The event kinds with no row of their own elsewhere, which callers
+    /// log directly. `TasteEventRepositoryTests.standaloneKinds` fails when
+    /// the engine adds a kind, until it is put here or given its own path.
+    public enum StandaloneKind: Sendable, Hashable, CaseIterable {
+        case impression, directions, rejected
+
+        var kind: HistoryEvent.Kind {
+            switch self {
+            case .impression: .impression
+            case .directions: .directions
+            case .rejected: .rejected
+            }
+        }
+    }
+
     /// Appends one event stamped with the clock's time.
-    public func record(_ kind: HistoryEvent.Kind, dishId: String, sessionId: String?,
+    public func record(_ kind: StandaloneKind, dishId: String, sessionId: String?,
                        mode: SessionMode, slot: String? = nil) throws {
+        try append(kind.kind, dishId: dishId, sessionId: sessionId, mode: mode, slot: slot)
+    }
+
+    /// Appends an event of any kind, stamped with the clock's time, without
+    /// the row or the check its own path adds. Internal: callers outside
+    /// the module go through `record` or the kind's own path; tests use it
+    /// to put the log in a given state.
+    func append(_ kind: HistoryEvent.Kind, dishId: String, sessionId: String?,
+                mode: SessionMode, slot: String? = nil) throws {
         let now = clock.now()
         try database.write { db in
             try insert(db, kind: kind, dishId: dishId, sessionId: sessionId, mode: mode, slot: slot, at: now)

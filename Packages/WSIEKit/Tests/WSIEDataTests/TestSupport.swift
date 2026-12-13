@@ -21,6 +21,7 @@ final class TestClock: @unchecked Sendable {
     var wall: WallClock { WallClock { self.now } }
 }
 
+
 /// Hands out "install-1", "install-2", ... so a re-mint is visible.
 final class InstallIds: @unchecked Sendable {
     private let lock = NSLock()
@@ -152,6 +153,48 @@ extension AppDatabase {
         }
     }
 
+    /// Every column and index key whose collation is not BINARY, as
+    /// "table.column NAME" or "index index_name.column NAME". No pragma
+    /// gives a column's collation, so each column gets a probe index,
+    /// which takes the column's collation, read with `PRAGMA index_xinfo`
+    /// and dropped again.
+    func nonBinaryCollations() throws -> [String] {
+        try write { db in
+            /// The key columns of `index` whose collation is not BINARY.
+            func keyCollations(_ index: String) throws -> [(String, String)] {
+                try Row.fetchAll(db, sql: "PRAGMA index_xinfo(\"\(index)\")")
+                    .filter { row in (row["key"] as Int) == 1 }
+                    .map { row in ((row["name"] as String?) ?? "(expression)", row["coll"] as String) }
+                    // SQLite matches collation names in any letter case.
+                    .filter { _, collation in collation.uppercased() != "BINARY" }
+            }
+            var found: [String] = []
+            let tables = try String.fetchAll(
+                db,
+                sql: """
+                    SELECT name FROM sqlite_master
+                    WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'grdb_%'
+                    """)
+            for table in tables {
+                for index in try Row.fetchAll(db, sql: "PRAGMA index_list(\"\(table)\")") {
+                    let name: String = index["name"]
+                    for (column, collation) in try keyCollations(name) {
+                        found.append("index \(name).\(column) \(collation)")
+                    }
+                }
+                for column in try Row.fetchAll(db, sql: "PRAGMA table_xinfo(\"\(table)\")") {
+                    let name: String = column["name"]
+                    try db.execute(sql: "CREATE INDEX collation_probe ON \"\(table)\" (\"\(name)\")")
+                    for (_, collation) in try keyCollations("collation_probe") {
+                        found.append("\(table).\(name) \(collation)")
+                    }
+                    try db.execute(sql: "DROP INDEX collation_probe")
+                }
+            }
+            return found
+        }
+    }
+
     func currentEraseSeq() throws -> Int64 {
         try read { db in try AppDatabase.eraseSeq(db) }
     }
@@ -202,11 +245,31 @@ extension AppDatabase {
 }
 
 /// A stable fingerprint of SQL text: FNV-1a 64 over the statements with
-/// runs of whitespace collapsed, so indentation edits do not count but any
-/// other change does.
+/// runs of whitespace outside quotes collapsed, so indentation edits do not
+/// count but any other change does, a space inside a string literal or a
+/// quoted name included.
 enum Fingerprint {
+    /// `sql` with each run of whitespace outside '...' and "..." made one
+    /// space, and none at either end. Text inside quotes is kept as is
+    /// (SQL's doubled quote closes and reopens, so it is kept too).
     static func normalized(_ sql: String) -> String {
-        sql.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        var out = String.UnicodeScalarView()
+        var quote: Unicode.Scalar?
+        var space = false
+        for scalar in sql.unicodeScalars {
+            if let open = quote {
+                out.append(scalar)
+                if scalar == open { quote = nil }
+            } else if scalar.properties.isWhitespace {
+                space = !out.isEmpty
+            } else {
+                if space { out.append(" ") }
+                space = false
+                out.append(scalar)
+                if scalar == "'" || scalar == "\"" { quote = scalar }
+            }
+        }
+        return String(out)
     }
 
     static func of(_ migration: Migration) -> UInt64 {

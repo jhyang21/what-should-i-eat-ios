@@ -75,7 +75,8 @@ public struct SavedMeal: Sendable, Hashable, Identifiable {
     public let id: String
     public let dishId: String
     public let place: PlaceRef?
-    /// The user's own words. Never provider text.
+    /// The user's own words, never provider text: a features-layer rule
+    /// with no data-layer check (see `Schema`'s Yelp terms note).
     public let note: String?
     public let savedAt: Date
 }

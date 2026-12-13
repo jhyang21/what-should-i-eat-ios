@@ -12,7 +12,7 @@ struct TasteEventRepositoryTests {
         let events = try Fixture.store(clock: clock).events
         try events.record(.impression, dishId: "pho-bo", sessionId: "s1", mode: .guided, slot: "lunch")
         clock.advance(seconds: 30)
-        try events.record(.accepted, dishId: "pho-bo", sessionId: "s1", mode: .guided, slot: "lunch")
+        try events.append(.accepted, dishId: "pho-bo", sessionId: "s1", mode: .guided, slot: "lunch")
         clock.advance(hours: 1)
         try events.record(.rejected, dishId: "ramen", sessionId: nil, mode: .instant)
 
@@ -24,6 +24,22 @@ struct TasteEventRepositoryTests {
             HistoryEvent(dishId: "ramen", type: .rejected, timestamp: Fixture.start.addingTimeInterval(3630),
                          slot: nil, mode: .instant),
         ])
+    }
+
+    @Test("record takes only the kinds with no row of their own")
+    func standaloneKinds() throws {
+        // A saved meal logs `saved`, "I'm having this" logs `accepted` and
+        // "Yes, I ate it" logs `confirmedEaten` (after `mayLearn`), each in
+        // the transaction that writes its row. `record` cannot log them.
+        let paired: Set<HistoryEvent.Kind> = [.saved, .accepted, .confirmedEaten]
+        let standalone = TasteEventRepository.StandaloneKind.allCases.map(\.kind)
+        #expect(Set(standalone).count == standalone.count)
+        #expect(Set(standalone) == Set(HistoryEvent.Kind.allCases).subtracting(paired))
+        let events = try Fixture.store().events
+        for kind in TasteEventRepository.StandaloneKind.allCases {
+            try events.record(kind, dishId: "pho-bo", sessionId: nil, mode: .guided)
+        }
+        #expect(try events.engineHistory().map(\.type) == standalone)
     }
 
     @Test("events with the same timestamp keep insertion order")
@@ -39,10 +55,10 @@ struct TasteEventRepositoryTests {
     func ageWindowOnRead() throws {
         let clock = TestClock()
         let events = try Fixture.store(clock: clock, config: Fixture.config(maxAgeDays: 10)).events
-        try events.record(.accepted, dishId: "old", sessionId: nil, mode: .guided)
+        try events.append(.accepted, dishId: "old", sessionId: nil, mode: .guided)
         clock.advance(days: 11)
         #expect(try events.engineHistory().isEmpty)
-        try events.record(.accepted, dishId: "new", sessionId: nil, mode: .guided)
+        try events.append(.accepted, dishId: "new", sessionId: nil, mode: .guided)
         #expect(try events.count() == 2)
         #expect(try events.engineHistory().map(\.dishId) == ["new"])
     }
@@ -51,9 +67,9 @@ struct TasteEventRepositoryTests {
     func clockJumpKeepsHistory() throws {
         let clock = TestClock()
         let events = try Fixture.store(clock: clock).events
-        try events.record(.confirmedEaten, dishId: "pho-bo", sessionId: nil, mode: .guided)
+        try events.append(.confirmedEaten, dishId: "pho-bo", sessionId: nil, mode: .guided)
         clock.advance(days: 400)
-        try events.record(.accepted, dishId: "ramen", sessionId: nil, mode: .guided)
+        try events.append(.accepted, dishId: "ramen", sessionId: nil, mode: .guided)
         clock.advance(days: -400, seconds: 60)
         #expect(try events.engineHistory().map(\.dishId) == ["pho-bo"])
         #expect(try events.count() == 2)
@@ -64,12 +80,12 @@ struct TasteEventRepositoryTests {
         let clock = TestClock()
         let events = try Fixture.store(clock: clock, config: Fixture.config(maxAgeDays: 10)).events
         #expect(try events.pruneExpired() == 0)
-        try events.record(.accepted, dishId: "old", sessionId: nil, mode: .guided)
+        try events.append(.accepted, dishId: "old", sessionId: nil, mode: .guided)
         clock.advance(days: 10)
         for day in 1...EventRetention.pruneEvidenceDays {
             #expect(try events.pruneExpired() == 0, "pruned with \(day - 1) days of evidence")
             clock.advance(days: 1)
-            try events.record(.accepted, dishId: "new-\(day)", sessionId: nil, mode: .guided)
+            try events.append(.accepted, dishId: "new-\(day)", sessionId: nil, mode: .guided)
         }
         #expect(try events.pruneExpired() == 1)
         #expect(try events.engineHistory().map(\.dishId) == ["new-1", "new-2", "new-3"])
@@ -81,7 +97,7 @@ struct TasteEventRepositoryTests {
         let clock = TestClock()
         let events = try Fixture.store(clock: clock).events
         for dish in ["a", "b", "c", "d", "e"] {
-            try events.record(.accepted, dishId: dish, sessionId: nil, mode: .guided)
+            try events.append(.accepted, dishId: dish, sessionId: nil, mode: .guided)
         }
         clock.advance(days: 400)
         try events.record(.impression, dishId: "f", sessionId: nil, mode: .guided)
@@ -139,7 +155,7 @@ struct TasteEventRepositoryTests {
         let clock = TestClock()
         let events = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 3)).events
         for dish in ["a", "b", "c", "d", "e"] {
-            try events.record(.accepted, dishId: dish, sessionId: nil, mode: .guided)
+            try events.append(.accepted, dishId: dish, sessionId: nil, mode: .guided)
             clock.advance(seconds: 1)
         }
         #expect(try events.count() == 3)
@@ -151,11 +167,11 @@ struct TasteEventRepositoryTests {
         let clock = TestClock()
         let events = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 3)).events
         clock.advance(days: 400)
-        try events.record(.accepted, dishId: "ahead", sessionId: nil, mode: .guided)
+        try events.append(.accepted, dishId: "ahead", sessionId: nil, mode: .guided)
         clock.advance(days: -400)
         for dish in ["a", "b", "c"] {
             clock.advance(seconds: 1)
-            try events.record(.accepted, dishId: dish, sessionId: nil, mode: .guided)
+            try events.append(.accepted, dishId: dish, sessionId: nil, mode: .guided)
         }
         #expect(try events.engineHistory().map(\.dishId) == ["a", "b", "c"])
         #expect(try events.count() == 3)
@@ -171,7 +187,7 @@ struct TasteEventRepositoryTests {
             try events.record(.impression, dishId: dish, sessionId: nil, mode: .guided)
         }
         clock.advance(seconds: 1)
-        try events.record(.saved, dishId: "saved", sessionId: nil, mode: .guided)
+        try events.append(.saved, dishId: "saved", sessionId: nil, mode: .guided)
         #expect(try events.engineHistory().map(\.dishId) == ["oldest-signal", "i3", "i4", "saved"])
     }
 
@@ -208,7 +224,7 @@ struct TasteEventRepositoryTests {
     func futureEventsSkipped() throws {
         let clock = TestClock()
         let store = try Fixture.store(clock: clock)
-        try store.events.record(.accepted, dishId: "a", sessionId: nil, mode: .guided)
+        try store.events.append(.accepted, dishId: "a", sessionId: nil, mode: .guided)
         let earlier = TasteEventRepository(
             database: store.database, clock: .fixed(Fixture.start.addingTimeInterval(-60)),
             retention: EventRetention(config: .default))
@@ -220,7 +236,7 @@ struct TasteEventRepositoryTests {
     func unknownValuesFilteredBeforeLimit() throws {
         let clock = TestClock()
         let store = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 2))
-        try store.events.record(.accepted, dishId: "known", sessionId: nil, mode: .guided)
+        try store.events.append(.accepted, dishId: "known", sessionId: nil, mode: .guided)
         let time = Fixture.start.timeIntervalSince1970 + 1
         try store.database.write { db in
             try db.execute(
@@ -237,9 +253,9 @@ struct TasteEventRepositoryTests {
     @Test("forget dish deletes only that dish's events")
     func forgetDish() throws {
         let events = try Fixture.store().events
-        try events.record(.accepted, dishId: "a", sessionId: nil, mode: .guided)
-        try events.record(.saved, dishId: "a", sessionId: nil, mode: .guided)
-        try events.record(.accepted, dishId: "b", sessionId: nil, mode: .guided)
+        try events.append(.accepted, dishId: "a", sessionId: nil, mode: .guided)
+        try events.append(.saved, dishId: "a", sessionId: nil, mode: .guided)
+        try events.append(.accepted, dishId: "b", sessionId: nil, mode: .guided)
         try events.forgetDish("a")
         #expect(try events.engineHistory().map(\.dishId) == ["b"])
     }
@@ -259,7 +275,7 @@ struct TasteEventRepositoryTests {
         let config = Fixture.config(maxEvents: 2, maxAgeDays: 10)
         let store = try DataStore.onDisk(url: file.url, clock: clock.wall, config: config)
         for dish in ["a", "b", "c"] {
-            try store.events.record(.accepted, dishId: dish, sessionId: nil, mode: .guided)
+            try store.events.append(.accepted, dishId: dish, sessionId: nil, mode: .guided)
             clock.advance(days: 4)
         }
         #expect(try store.events.count() == 2)

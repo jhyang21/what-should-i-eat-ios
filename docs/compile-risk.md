@@ -253,17 +253,7 @@ macOS or iOS:
 
 ## 4. WSIEData (branch `data-layer`)
 
-1. Typed text through GRDB on Apple (moved here from the engine's list,
-   where CI run 49066773685 showed Apple's Foundation dropping a leading
-   U+FEFF when it decodes text). `Tests/WSIEDataTests/UserTextTests.swift`
-   saves custom entries and notes holding `"\u{FEFF}peanuts"`,
-   `"pea\u{200B}nuts"`, `"\u{1E9E}"`, composed and decomposed "café",
-   mathematical bold capitals and White_Space at both ends to a file,
-   reopens it and compares `unicodeScalars`. It passes against the Windows
-   stand-in, which binds with `sqlite3_bind_text` and reads with
-   `String(cString:)`; real GRDB's string decoding has not run it. Delete
-   this entry once the test passes on the iOS simulator.
-2. `Sources/WSIEData/UserText.swift:29` refuses text holding U+0000
+1. `Sources/WSIEData/UserText.swift:29` refuses text holding U+0000
    (`TextHoldsNull`), on the belief that GRDB, like the stand-in, binds
    and reads text as a C string and so cuts it at U+0000. With the check
    removed the stand-in stores `"pea\u{0}nuts"` as `"pea"`. Not checked
@@ -276,7 +266,9 @@ macOS or iOS:
 Every other GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1, and the
 WSIEData tests passed on the iOS 27.2 simulator (Xcode 27.2): 73 in run
-48668009366, 86 in run 48677351194. The second run also compiled
-`Database.totalChangesCount` and the `#filePath` read of
-`shipped-migrations`. No GRDB call behaved differently from the Windows
-stand-in.
+48668009366, 86 in run 48677351194, 97 in run 49149475897. The second run
+also compiled `Database.totalChangesCount` and the `#filePath` read of
+`shipped-migrations`; the third ran `UserTextTests`, so typed text
+(a leading U+FEFF, decomposed accents, mathematical bold capitals) comes
+back from a file through real GRDB scalar for scalar. No GRDB call behaved
+differently from the Windows stand-in.

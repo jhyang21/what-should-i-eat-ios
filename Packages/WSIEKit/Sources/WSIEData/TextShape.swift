@@ -1,8 +1,14 @@
 import DishCatalogue
 
-/// Shape checks on stored text, by scalar and by the engine's pinned
-/// tables, never the runtime's Unicode data.
+/// Checks on stored text (user text, place ids, catalogue ids), by scalar
+/// and by the engine's pinned tables, never the runtime's Unicode data.
 enum TextShape {
+    /// Equal scalar for scalar. `String ==` would call canonically
+    /// equivalent texts equal ("café" composed and decomposed).
+    static func same(_ a: String, _ b: String) -> Bool {
+        ScalarText(a) == ScalarText(b)
+    }
+
     /// Empty, or every scalar White_Space (the engine's pinned table).
     static func isBlank(_ text: String) -> Bool {
         text.unicodeScalars.allSatisfy(UnicodeText.isWhiteSpace)

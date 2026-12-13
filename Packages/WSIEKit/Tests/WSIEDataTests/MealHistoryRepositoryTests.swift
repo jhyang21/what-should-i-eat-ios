@@ -63,6 +63,21 @@ struct MealHistoryRepositoryTests {
         #expect(try store.history.entry(entry.id)?.place == Fixture.yelpPlace)
     }
 
+    @Test("a place id equal to the old one only by canonical equivalence replaces it and erases it")
+    func attachPlaceComparesScalars() throws {
+        let file = try TemporaryDatabaseFile()
+        let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
+        let tag = UUID().uuidString
+        let old = try PlaceRef(source: .apple, id: "cafe\u{301}-" + tag)
+        let new = try PlaceRef(source: .apple, id: "caf\u{E9}-" + tag)
+        let entry = try store.history.record(dishId: "pho-bo", sessionId: nil, mode: .guided)
+        try store.history.attachPlace(old, to: entry.id)
+        try store.history.attachPlace(new, to: entry.id)
+        #expect(try store.database.currentEraseSeq() == 1)
+        #expect(scalars(try store.history.entry(entry.id)?.place?.id) == scalars(new.id))
+        #expect(file.filesContaining(old.id) == [])
+    }
+
     @Test("a row this build cannot read still takes a place, and replacing its place erases")
     func attachPlaceToUnknownRow() throws {
         let store = try Fixture.store()

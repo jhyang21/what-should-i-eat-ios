@@ -66,7 +66,13 @@ public struct MealHistoryRepository: Sendable {
             try db.execute(
                 sql: "UPDATE meal_history SET place_provider = ?, place_id = ?, updated_at = ? WHERE uid = ?",
                 arguments: [place.source.rawValue, place.id, time, id])
-            let replaced = (source != nil || placeId != nil) && (source != place.source.rawValue || placeId != place.id)
+            // Scalar for scalar: an id canonically equal to the old one but
+            // spelled with other scalars still replaces it, so its bytes go.
+            func differs(_ stored: String?, _ new: String) -> Bool {
+                stored.map { !TextShape.same($0, new) } ?? true
+            }
+            let replaced = (source != nil || placeId != nil)
+                && (differs(source, place.source.rawValue) || differs(placeId, place.id))
             return (true, replaced)
         })
     }

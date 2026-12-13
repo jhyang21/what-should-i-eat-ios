@@ -12,7 +12,7 @@ struct EngineInputTests {
         let store = try Fixture.store(clock: clock)
         let restrictions = RestrictionSettings(presets: ["vegetarian"], custom: ["coriander"])
         try store.restrictions.save(restrictions)
-        try store.events.record(.accepted, dishId: "pho-bo", sessionId: "s1", mode: .guided, slot: "lunch")
+        try store.events.append(.accepted, dishId: "pho-bo", sessionId: "s1", mode: .guided, slot: "lunch")
         try store.settings.setPreviousOpener("warm-cold")
         clock.advance(days: 1)
 
@@ -34,7 +34,7 @@ struct EngineInputTests {
     func coldStartAfterReset() throws {
         let store = try Fixture.store()
         try store.restrictions.save(RestrictionSettings(presets: ["vegan"]))
-        try store.events.record(.confirmedEaten, dishId: "pho-bo", sessionId: nil, mode: .guided)
+        try store.events.append(.confirmedEaten, dishId: "pho-bo", sessionId: nil, mode: .guided)
         try store.resetTaste()
         let context = try store.sessionContext(timeZone: .gmt, seed: 1)
         #expect(context.history.isEmpty)
@@ -49,7 +49,7 @@ struct EngineInputTests {
         let dishId = catalogue.dishes.first?.id ?? "dish-not-in-catalogue"
         let store = try Fixture.store()
         try store.events.record(.impression, dishId: dishId, sessionId: "s1", mode: .guided)
-        try store.events.record(.accepted, dishId: dishId, sessionId: "s1", mode: .guided)
+        try store.events.append(.accepted, dishId: dishId, sessionId: "s1", mode: .guided)
 
         let context = try store.sessionContext(timeZone: .gmt, seed: 7)
         let session = Engine(catalogue: catalogue).startSession(context: context)

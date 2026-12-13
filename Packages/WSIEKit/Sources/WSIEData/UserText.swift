@@ -16,7 +16,7 @@ public struct InvalidPresetId: Error, Hashable {
 /// scalar for scalar and leaves its meaning to the engine (engine-spec
 /// "Custom free-text entries": the session keeps an entry as stored, and
 /// `failedBy` names it). So nothing here trims, folds or normalizes, and
-/// every comparison is the engine's: scalar by scalar (`ScalarText`), with
+/// every comparison is the engine's: scalar by scalar (`TextShape.same`), with
 /// White_Space from the engine's pinned tables, never the runtime's Unicode
 /// data. A leading U+FEFF, a zero-width space and decomposed accents all
 /// come back as written. The hygiene check's source rule keeps the runtime
@@ -28,11 +28,5 @@ enum UserText {
         guard let value, !TextShape.isBlank(value) else { return nil }
         if value.unicodeScalars.contains("\u{0}") { throw TextHoldsNull(text: value) }
         return value
-    }
-
-    /// Equal scalar for scalar. `String ==` would call canonically
-    /// equivalent texts equal ("café" composed and decomposed).
-    static func same(_ a: String, _ b: String) -> Bool {
-        ScalarText(a) == ScalarText(b)
     }
 }

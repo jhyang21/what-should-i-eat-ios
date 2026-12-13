@@ -33,7 +33,10 @@ struct Migration: Sendable {
 ///
 /// Yelp terms: a place is `place_provider` + `place_id` and nothing else.
 /// The column keeps its v1 name; Swift calls it `PlaceRef.source`.
-/// `YelpColumnGuardTests` holds the exact column list of every table.
+/// `YelpColumnGuardTests` holds the exact column list of every table and
+/// checks column names only. No check reads values: that `note`,
+/// `place_id`, `session_id` and `slot` never hold provider text is a rule
+/// for the features layer.
 enum Schema {
     static let migrations: [Migration] = [
         Migration(id: "v1", statements: v1),
@@ -69,7 +72,10 @@ enum Schema {
         // `taste_reset_seq` is its value at the last "Reset taste": a meal
         // chosen before it logs no taste event when confirmed later
         // (`TasteEventRepository.mayLearn`). A counter, not a time, so a
-        // clock change cannot reorder a meal and an erase.
+        // clock change cannot reorder a meal and an erase. It counts this
+        // device's erases only, and `chosen_seq`, `taste_reset_seq` and
+        // `forgotten_seq` are compared with it, so a sync must never copy
+        // it from another device (no sync exists yet; nothing checks this).
         //
         // `activity_days` lists the most recent days (UTC day numbers,
         // comma-separated, newest first) on which an event was recorded,

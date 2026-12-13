@@ -48,19 +48,40 @@ struct UserTextTests {
     @Test("the table keeps two entries apart unless their scalars are equal")
     func tableComparesScalars() throws {
         let store = try Fixture.store()
+        let entries = [Self.composed, Self.decomposed, "Peanuts", "peanuts", "peanuts "]
         try store.database.write { db in
-            for (position, entry) in [Self.composed, Self.decomposed, "Peanuts", "peanuts"].enumerated() {
+            for (position, entry) in entries.enumerated() {
                 try db.execute(
                     sql: "INSERT INTO restriction_custom (position, entry) VALUES (?, ?)", arguments: [position, entry])
             }
         }
-        #expect(try store.database.rowCount("restriction_custom") == 4)
+        #expect(try store.database.rowCount("restriction_custom") == entries.count)
         #expect(throws: DatabaseError.self) {
             try store.database.write { db in
                 try db.execute(
                     sql: "INSERT INTO restriction_custom (position, entry) VALUES (9, ?)", arguments: [Self.composed])
             }
         }
+    }
+
+    @Test("every column and every index of the schema compares as BINARY")
+    func schemaIsBinary() throws {
+        // BINARY compares bytes, so equal means equal scalars. Any other
+        // collation (NOCASE, RTRIM, one the app adds) would merge entries
+        // the engine keeps apart, however the SQL spells it.
+        #expect(try AppDatabase.inMemory().nonBinaryCollations() == [])
+    }
+
+    @Test("the collation check finds a column or an index key that is not BINARY")
+    func collationCheckFindsOthers() throws {
+        let database = try AppDatabase.inMemory()
+        try database.write { db in
+            try db.execute(sql: "CREATE TABLE probe_case (a TEXT COLLATE nocase, b TEXT, c TEXT COLLATE binary)")
+            try db.execute(sql: "CREATE INDEX probe_case_b ON probe_case (b COLLATE RTRIM)")
+            try db.execute(sql: "CREATE UNIQUE INDEX probe_case_c ON probe_case (c)")
+        }
+        let found = try database.nonBinaryCollations().map { $0.split(separator: " ").dropLast().joined(separator: " ") }
+        #expect(found.sorted() == ["index probe_case_b.b", "probe_case.a"])
     }
 
     @Test("notes come back from a file scalar for scalar, saved and set")

@@ -41,7 +41,7 @@ public struct SavedMealRepository: Sendable {
                 try db.execute(
                     sql: "UPDATE saved_meal SET saved_at = ?, updated_at = ?, note = IFNULL(?, note) WHERE uid = ?",
                     arguments: [time, time, note, uid])
-                let replaced = if let note, let old { !UserText.same(note, old) } else { false }
+                let replaced = if let note, let old { !TextShape.same(note, old) } else { false }
                 return ((meal: try Self.require(db, uid: uid), isNew: false), replaced)
             }
             let uid = Columns.newUid()

@@ -115,6 +115,16 @@ struct MigrationTests {
         #expect(Self.shippedProblems(good, migrations: [edited]).count == 1)
     }
 
+    @Test("the fingerprint ignores layout but not a space inside quotes")
+    func fingerprintKeepsQuotedSpace() {
+        func fingerprint(_ sql: String) -> UInt64 { Fingerprint.of(Migration(id: "x", statements: [sql])) }
+        let base = "CREATE TABLE t (a TEXT DEFAULT ' ', \"b c\" TEXT)"
+        #expect(fingerprint(base) == fingerprint("  CREATE TABLE t (a TEXT\n    DEFAULT ' ',\n\t\"b c\"  TEXT)\n"))
+        #expect(fingerprint(base) != fingerprint("CREATE TABLE t (a TEXT DEFAULT '  ', \"b c\" TEXT)"))
+        #expect(fingerprint(base) != fingerprint("CREATE TABLE t (a TEXT DEFAULT ' ', \"b  c\" TEXT)"))
+        #expect(Fingerprint.normalized("SELECT  'it''s  here' ,\n x") == "SELECT 'it''s  here' , x")
+    }
+
     @Test("every migration has an upgrade seed")
     func everyMigrationHasASeed() {
         #expect(Set(Self.seeds.keys) == Set(Schema.migrations.map(\.id)))
@@ -191,7 +201,7 @@ struct MigrationTests {
         do {
             let first = try DataStore.onDisk(url: url, clock: clock.wall)
             try first.restrictions.save(RestrictionSettings(presets: ["vegan"]))
-            try first.events.record(.accepted, dishId: "pho-bo", sessionId: "s1", mode: .guided)
+            try first.events.append(.accepted, dishId: "pho-bo", sessionId: "s1", mode: .guided)
             mealId = try first.savedMeals.save(dishId: "pho-bo", sessionId: "s1", mode: .guided).meal.id
         }
         let second = try DataStore.onDisk(url: url, clock: clock.wall)
@@ -253,7 +263,7 @@ struct StableValueTests {
         let store = try Fixture.store()
         for kind in HistoryEvent.Kind.allCases {
             for mode in [SessionMode.guided, .instant] {
-                try store.events.record(kind, dishId: "pho-bo", sessionId: nil, mode: mode)
+                try store.events.append(kind, dishId: "pho-bo", sessionId: nil, mode: mode)
             }
         }
         let history = try store.events.engineHistory()
@@ -285,7 +295,7 @@ struct StableValueTests {
                     """,
                 arguments: [time, time])
         }
-        try store.events.record(.accepted, dishId: "ramen", sessionId: nil, mode: .guided)
+        try store.events.append(.accepted, dishId: "ramen", sessionId: nil, mode: .guided)
 
         #expect(try store.events.count() == 3)
         #expect(try store.events.engineHistory().map(\.dishId) == ["ramen"])
@@ -298,7 +308,7 @@ struct StableValueTests {
     @Test("the event log is append-only")
     func eventLogIsAppendOnly() throws {
         let store = try Fixture.store()
-        try store.events.record(.accepted, dishId: "pho-bo", sessionId: nil, mode: .guided)
+        try store.events.append(.accepted, dishId: "pho-bo", sessionId: nil, mode: .guided)
         #expect(throws: (any Error).self) {
             try store.database.write { db in try db.execute(sql: "UPDATE taste_event SET kind = 'rejected'") }
         }
@@ -313,7 +323,8 @@ struct StableValueTests {
         // time. The preset id is the row's own key (UNIQUE); a sync merges
         // on the value.
         "restriction_preset": "keyed by preset_id",
-        // The same; the entry text is the key (UNIQUE in any letter case).
+        // The same; the entry text is the key (UNIQUE, compared as BINARY:
+        // scalar for scalar).
         "restriction_custom": "keyed by entry",
     ]
 

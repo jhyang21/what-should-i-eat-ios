@@ -118,6 +118,13 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   fingerprint, and the test fails when a listed migration changes. The first
   TestFlight run that carries real data adds v1 to it (owner: TestFlight
   phase).
+- 2026-12-13: the TestFlight workflow runs
+  `scripts/ci/check_shipped_migrations.py` before it builds. It fails while
+  the app target links a WSIEKit product that reaches WSIEData (directly or
+  through another target) and `shipped-migrations` does not list every
+  migration in `Schema.swift`. Until the first such TestFlight build, v1 may
+  still change; from then on it is frozen. The app target links WSIEData
+  today, so the next TestFlight run fails until v1 is listed.
 - 2026-12-10: sync must merge `saved_meal` on its natural key (dish id +
   place) as well as on `uid`: the same meal saved on two devices gets two
   uids, and the table allows one row per dish and place. Owner: the sync
@@ -237,7 +244,13 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   engine dedups), and refuses text holding U+0000. A preset id must be a
   catalogue id (a-z, 0-9, "-", "_") or the save throws. `restriction_custom`
   uses SQLite's BINARY collation, so "Peanuts" and "peanuts" stay two, as
-  in the engine. A hygiene source rule applies the engine's banned
-  text calls (read from `BannedTextCallTests`) and `COLLATE NOCASE` to
-  WSIEData. The settings table lost
+  in the engine; `UserTextTests.schemaIsBinary` fails on any column or
+  index key of the real schema that is not BINARY. A hygiene source rule
+  applies to WSIEData the engine's banned text calls (read from
+  `BannedTextCallTests`), byte decoders the engine's list does not name,
+  and, in any letter case, any collation but BINARY, LIKE, GLOB and SQL's
+  case and trim functions. Place ids are compared scalar for scalar too.
+  `TasteEventRepository.record` takes only impression, directions and
+  rejected; accepted, saved and confirmedEaten are logged only with their
+  rows (history entry, saved meal, confirmation). The settings table lost
   `adaptable_opt_in` with the engine's opt-in (v1 has not shipped).
