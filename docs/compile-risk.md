@@ -286,12 +286,37 @@ builds locally and fails on macOS. Three have bitten. The design lint
 of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
 
 - `CGRect(x:y:width:height:)` (CI runs 48902027779 and 49098849391,
-  `TourAuditTests`). Linted; build the rect from origin and size.
+  `TourAuditTests`). Linted, with `CGRect.init(x:` and `.init(x:` on a
+  name declared CGRect; build the rect from origin and size. CGPoint's
+  `init(x:y:)` with CGFloat values builds without CoreGraphics
+  (`AuditLedgerTests.rect` uses it, green on macOS) and is not flagged.
 - `minX`, `maxY` and the other edge properties, and `width` and `height`
-  (CI run 48901655245). The edges are linted; `width` and `height` are
-  not, since CGSize has fields of those names. Read `origin` and `size`.
+  (CI run 48901655245). The edges are linted, with the methods only
+  CGRect has (`insetBy`, `offsetBy`, `intersects`, `isNull`, `integral`,
+  `divided`). `width`, `height`, `contains`, `intersection`, `union`,
+  `isEmpty` and `standardized` share names with other types, so they are
+  linted only on a name the file declares as a CGRect (`let r: CGRect`,
+  `var r = CGRect(`). Read `origin` and `size`.
 - `==` on `CGRect` (CI run 49000989862). Not linted: compare fields, as
   `AuditLedgerTests.same` does.
+
+Not covered: a typealias of CGRect, an array element (`rects[0].width`),
+a property chain (`screen.frame.width`) and `.init(x:` where the type
+comes from context (`rects.append(.init(x:`). A miss there fails on macOS
+CI, not on a phone.
+
+### Not yet compiled on Apple
+
+1. `UITests/ScreenshotTour.swift:317-325` — `stepDown` passes closures
+   that read `end.frame` (main actor) and call `Thread.sleep` to the
+   nonisolated `TourStep.rest` and `TourStep.down`, and a nested function
+   that writes the `inout` `waited` through a non-escaping closure.
+   Swift 6 should accept both (the closures do not escape and run on the
+   caller's actor); if not, make `TourStep`'s functions take `@MainActor`
+   closures or mark the enum `@MainActor` in the UI test only.
+2. `UITests/ScreenshotTour.swift:435-436` — `error as NSError` and its
+   `domain` and `code`, to build an `AuditCallError` for
+   `AuditLedger.didNotRun`.
 
 ### Runtime checks the compiler will not make
 

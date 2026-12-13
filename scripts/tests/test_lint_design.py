@@ -404,6 +404,16 @@ class FoundationGeometry(unittest.TestCase):
             "Noted.swift": "import Foundation\n/// `CGRect(x:y:width:height:)` and r.minX\nlet s = \"CGRect(x: 1\"\n",
             "Good.swift": "import Foundation\nlet r = CGRect(origin: .zero, size: CGSize(width: 1, height: 2))\n"
                           "let w = r.size.width + r.maxim\n",
+            # Fourth blind review of PR 3, L6.
+            "Implicit.swift": "import Foundation\nlet r: CGRect = .init(x: 1, y: 2, width: 3, height: 4)\n"
+                              "let p: CGPoint = .init(x: 1, y: 2)\nlet q = CGPoint(x: 1, y: 2)\n",
+            "Methods.swift": "import Foundation\nlet a = r.insetBy(dx: 1, dy: 1).offsetBy(dx: 1, dy: 1)\n"
+                             "let b = r.intersects(s) || r . isNull || r.integral == r\nlet c = r.divided(atDistance: 1, from: .minXEdge)\n",
+            "Named.swift": "import Foundation\nfunc f(frame: CGRect, bar: CGRect?, keys: Set<Int>) -> Bool {\n"
+                           "    var whole = CGRect(origin: .zero, size: .zero)\n"
+                           "    return frame.contains(whole) || bar?.intersection(frame) == nil || whole.isEmpty\n"
+                           "        || frame.width > 0 || keys.contains(1) || keys.isEmpty || frame.size.width > 0\n}\n",
+            "Shared.swift": "import Foundation\nlet keys: Set<Int> = []\nlet ok = keys.contains(1) && url.standardized == url\n",
         }
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -411,7 +421,10 @@ class FoundationGeometry(unittest.TestCase):
                 (root / name).write_text(text, encoding="utf-8")
             problems = lint_design.check_foundation_geometry(roots=(root,))
         where = sorted(problem.split(": ")[0] for problem in problems)
-        self.assertEqual(where, ["Bad.swift:3", "Edge.swift:4", "Edge.swift:4", "Edge.swift:4", "Init.swift:2"], problems)
+        self.assertEqual(where, ["Bad.swift:3", "Edge.swift:4", "Edge.swift:4", "Edge.swift:4", "Implicit.swift:2",
+                                 "Init.swift:2", "Methods.swift:2", "Methods.swift:2", "Methods.swift:3",
+                                 "Methods.swift:3", "Methods.swift:3", "Methods.swift:4", "Named.swift:4",
+                                 "Named.swift:4", "Named.swift:4", "Named.swift:5"], problems)
 
 
 class Waivers(unittest.TestCase):
@@ -704,6 +717,49 @@ class MeasuredOutside(unittest.TestCase):
         data["ceilings"]["large-light"] = []
         self.assertEqual(len(self.check(data)), 1)
         self.assertEqual(self.check({}), ["measured-outside.json: no ceilings object"])
+
+    def test_entries_are_kept_from_the_base_branch(self):
+        # Fourth blind review of PR 3, L4: one copy cannot show an entry
+        # raised in place.
+        base = self.data()
+        added = self.data([{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 8, "run": 2, "reason": ""}])
+        self.assertEqual(lint_design.check_measured_outside_kept(base, added), [])
+        self.assertEqual(lint_design.check_measured_outside_kept({}, added), [])
+        raised = self.data([{"ceiling": 12, "run": 1, "reason": "first"}])
+        dropped = self.data([{"ceiling": 10, "run": 1, "reason": "first"}])
+        dropped["ceilings"]["small-ax3"] = [{"ceiling": 9, "run": 2, "reason": "r"}]
+        reasoned = self.data([{"ceiling": 10, "run": 1, "reason": "first, reworded"}])
+        second = self.data([added["ceilings"]["large-light"][0], {"ceiling": 7, "run": 2, "reason": ""}])
+        cases = ((base, raised, "large-light"), (base, dropped, "small-ax3"), (base, reasoned, "large-light"),
+                 (added, second, "large-light"))
+        for then, data, config in cases:
+            self.assertEqual(lint_design.check_measured_outside_kept(then, data),
+                             [f"measured-outside.json: {config} edits or drops an entry the base branch has; "
+                              "add a new entry instead"])
+        # Gone or malformed: check_measured_outside reports those.
+        gone = self.data()
+        del gone["ceilings"]["small-ax3"]
+        gone["ceilings"]["large-light"] = {"ceiling": 1}
+        self.assertEqual(lint_design.check_measured_outside_kept(base, gone), [])
+
+    def test_main_checks_the_base_copy_it_is_given(self):
+        shipped = json.loads(lint_design.MEASURED_OUTSIDE.read_text(encoding="utf-8"))
+        edited = json.loads(json.dumps(shipped))
+        first = next(iter(sorted(edited["ceilings"])))
+        edited["ceilings"][first][0]["ceiling"] -= 1
+        with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+            for base, status in ((shipped, 0), (edited, 1)):
+                with self.subTest(status=status), \
+                        mock.patch.object(lint_design, "measured_outside_at", return_value=base) as read:
+                    self.assertEqual(lint_design.main(["--measured-outside-base", "abc123"]), status)
+                    read.assert_called_once_with("abc123")
+
+    def test_the_base_copy_is_read_from_git_at_the_lint_path(self):
+        self.assertIn("ceilings", lint_design.measured_outside_at("HEAD"))
+        with mock.patch.object(lint_design, "MEASURED_OUTSIDE", lint_design.ROOT / "no" / "such.json"):
+            self.assertEqual(lint_design.measured_outside_at("HEAD"), {})
+        with self.assertRaises(SystemExit):
+            lint_design.measured_outside_at("0" * 40)
 
 
 class ColorPairs(unittest.TestCase):

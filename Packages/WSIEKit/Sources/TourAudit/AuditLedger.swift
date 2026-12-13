@@ -88,9 +88,9 @@ public struct AuditScreen: Sendable {
     /// precision is off by under 0.005 pt below y 65536; a layout moves
     /// edges by a pixel or more (1/3 pt at 3x). Users: `holds` (nesting,
     /// showing whole, the clear-top container rule), `ClearTop` (an element
-    /// above the clear top, and two reads of it that disagree) and the tour's
-    /// rest test (two reads of the end line that agree to it show a page at
-    /// rest). Owner: design module. Goes when every frame reads at one
+    /// above the clear top, and two reads of it that disagree) and
+    /// `TourStep.rest` (two reads of the end line that agree to it show a
+    /// page at rest). Owner: design module. Goes when every frame reads at one
     /// precision.
     public static let frameNoise: CGFloat = 0.01
 
@@ -305,18 +305,26 @@ public final class AuditLedger {
         shownWhole[Pair(state: state, type: type), default: []].formUnion(whole)
     }
 
-    /// The verdict on a call of `type` that did not run on the current
-    /// screen of `state`. An `AuditPolicy.timeouts` entry that names the
-    /// screen reports it; any other fails. Either way the elements of this
-    /// screen skip the stale check for the type, and only they.
-    public func didNotRun(type: String, state: String) -> AuditVerdict {
+    /// The verdict on a call of `type` that ended with `error` on the
+    /// current screen of `state`. A time-limit error on a screen an
+    /// `AuditPolicy.timeouts` entry names is reported; any other fails.
+    /// Either way the elements of this screen skip the stale check for the
+    /// type, and only they, and a timeout that names this screen counts as
+    /// met, so `finish` does not also say the call ran there.
+    public func didNotRun(type: String, state: String, error: AuditCallError) -> AuditVerdict {
         skipped[Pair(state: state, type: type), default: []].formUnion(present)
-        guard let index = timeouts.firstIndex(where: {
+        let index = timeouts.firstIndex(where: {
             $0.state == state && $0.type == type && $0.screens.contains(screen)
-        }) else {
+        })
+        if let index {
+            timeoutHits[index, default: []].insert(screen)
+        }
+        guard error == .timeLimit else {
+            return .fails("did not run with \(error.domain) code \(error.code), not the audit's time limit")
+        }
+        guard index != nil else {
             return .fails("did not run, and no AuditPolicy timeout names \(state) \(type) screen \(screen) in \(config)")
         }
-        timeoutHits[index, default: []].insert(screen)
         return .reported("allowed by an AuditPolicy timeout")
     }
 

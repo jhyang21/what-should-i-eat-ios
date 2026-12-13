@@ -66,8 +66,10 @@ is required and shows in review.
 Standard library only.
 """
 
+import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -720,14 +722,22 @@ def check_ui_imports(dirs=None, roots=(SOURCES, APP_DIR)):
 
 # A file that imports one of these sees CoreGraphics' additions to CGRect.
 APPLE_GEOMETRY_IMPORT = re.compile(r"^\s*(?:@\w+\s+)*import\s+(?:CoreGraphics|UIKit|SwiftUI|XCTest|MapKit)\b", re.M)
-# CoreGraphics' additions to CGRect that a pattern can find: the
-# initializer, and the edge properties no other Foundation type has
-# (CGSize's `width` and `height` share names with the rect's, so those stay
-# out; docs/compile-risk.md).
+# CoreGraphics' additions to CGRect that a pattern can find on any
+# receiver: the initializer, spelled with the type or as `.init(x:` on a
+# name declared CGRect (CGPoint's `init(x:y:)` builds without CoreGraphics), and the
+# members no other Foundation type has (docs/compile-risk.md).
 CGRECT_ADDITIONS = (
-    (re.compile(r"\bCGRect\s*(?:\.\s*init\s*)?\(\s*x\s*:"), "CGRect(x:y:width:height:)", "CGRect(origin:size:)"),
-    (re.compile(r"\.\s*(?:min|max|mid)[XY]\b"), "CGRect's minX, maxY and the like", "origin and size"),
+    (re.compile(r"\bCGRect\s*(?:\.\s*init\s*)?\(\s*x\s*:|:\s*CGRect\??\s*=\s*\.init\s*\(\s*x\s*:"),
+     "CGRect(x:y:width:height:)", "CGRect(origin:size:)"),
+    (re.compile(r"\.\s*(?:(?:min|max|mid)[XY]|insetBy|offsetBy|intersects|isNull|integral|divided)\b"),
+     "CGRect's minX, insetBy and the like", "origin and size"),
 )
+# Additions whose names Set, String, URL or CGSize share (`contains`,
+# `width`): found only on a name the file declares as a CGRect. A CGRect
+# reached another way (an array element, a property chain, a typealias) is
+# not found, and neither is `==` (docs/compile-risk.md).
+CGRECT_SHARED_MEMBERS = r"contains|intersection|union|isEmpty|standardized|width|height"
+CGRECT_NAME = re.compile(r"\b(\w+)\s*:\s*CGRect\b|\b(?:let|var)\s+(\w+)\s*=\s*CGRect\s*\(")
 
 
 def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
@@ -741,7 +751,12 @@ def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
             code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
             if APPLE_GEOMETRY_IMPORT.search(code):
                 continue
-            for pattern, name, instead in CGRECT_ADDITIONS:
+            names = sorted({a or b for a, b in CGRECT_NAME.findall(code)})
+            checks = list(CGRECT_ADDITIONS)
+            if names:
+                shared = re.compile(rf"\b(?:{'|'.join(names)})\s*\??\s*\.\s*(?:{CGRECT_SHARED_MEMBERS})\b")
+                checks.append((shared, "CGRect's contains, width and the like", "origin and size"))
+            for pattern, name, instead in checks:
                 for found in pattern.finditer(code):
                     problems.append(f"{shown(path)}:{line_of(code, found.start())}: {name} comes from CoreGraphics, "
                                     f"which this file does not import, so macOS fails to build it; use {instead}")
@@ -1168,6 +1183,40 @@ def check_measured_outside(data=None, configs=None):
     return problems
 
 
+def check_measured_outside_kept(base, data=None):
+    """Entries are added, never edited: each configuration's list must
+    start with the entries `base` lists, unchanged. CI's design job passes
+    the pull request's base branch copy, since one copy of the file cannot
+    show an entry edited in place (fourth blind review of PR 3, L4)."""
+    data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
+    now = data.get("ceilings") if isinstance(data.get("ceilings"), dict) else {}
+    then = base.get("ceilings") if isinstance(base.get("ceilings"), dict) else {}
+    problems = []
+    for config, entries in sorted(then.items()):
+        # A configuration gone from the file, or not a list, is
+        # check_measured_outside's to report.
+        if isinstance(now.get(config), list) and now[config][:len(entries)] != entries:
+            problems.append(f"{MEASURED_OUTSIDE.name}: {config} edits or drops an entry the base branch has; "
+                            "add a new entry instead")
+    return problems
+
+
+def measured_outside_at(ref):
+    """measured-outside.json as commit `ref` has it, read at the path this
+    lint reads, so a moved file cannot leave CI comparing a stale path. A
+    commit without the file gives {}, which holds nothing: main before PR 3
+    has none, and a pull request that moves the file has none at its base.
+    A ref git cannot find is an error."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    if git("cat-file", "-e", f"{ref}^{{commit}}").returncode:
+        sys.exit(f"design lint: no commit {ref} to read measured-outside.json from")
+    path = f"{ref}:{MEASURED_OUTSIDE.relative_to(ROOT).as_posix()}"
+    if git("cat-file", "-e", path).returncode:
+        return {}
+    return json.loads(git("show", path).stdout)
+
+
 def measured_outside_ceilings(data=None):
     """{config: the ceiling in force}, the last entry of each list."""
     data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
@@ -1432,7 +1481,13 @@ def check_color_pairs(tokens=None, files=None, design_dir=None):
     return sorted(set(problems))
 
 
-def main():
+def main(argv=()):
+    parser = argparse.ArgumentParser(description="The design lint (DesignDoc.md, section 10).")
+    parser.add_argument("--measured-outside-base", metavar="REF",
+                        help="the base branch's commit, whose measured-outside.json entries this one must keep")
+    args = parser.parse_args(argv)
+    base = args.measured_outside_base
+    kept = check_measured_outside_kept(measured_outside_at(base)) if base else []
     failures = 0
     files = list(swift_files())
     blanked = {path: blank_strings_and_comments(path.read_text(encoding="utf-8")) for path in files}
@@ -1443,7 +1498,7 @@ def main():
             failures += 1
     for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
-                    *check_measured_outside()]:
+                    *check_measured_outside(), *kept]:
         print(message)
         failures += 1
     if failures:
@@ -1454,4 +1509,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

@@ -60,9 +60,10 @@ final class ScreenshotTour: XCTestCase {
     /// After a drag the page may still move: gallery-chips screen 02 at AX3
     /// was shot with the end line at y 765, and the page came to rest at 759
     /// (screenshots run 49092293282). A screen shot mid-scroll differs from
-    /// run to run. So a step reads the end line every `restInterval` until
-    /// two reads in a row agree to `AuditScreen.frameNoise`, and fails
-    /// rather than shoot a page still moving after `maxRestReads` reads.
+    /// run to run. So a step, after the audit and after each drag, reads the
+    /// end line every `restInterval` until two reads in a row agree to
+    /// `AuditScreen.frameNoise` (`TourStep.rest`), and fails rather than
+    /// step from or shoot a page still moving after `maxRestReads` reads.
     /// `restInterval` sets the slowest motion seen as moving (0.01 pt in
     /// 0.2 s); `maxRestReads` is a guard. Owner: design module. Go when
     /// XCUITest can wait for a scroll view to stop. The scroll log gives
@@ -262,8 +263,9 @@ final class ScreenshotTour: XCTestCase {
             case .stuck:
                 XCTFail("\(stem): \(Self.maxDragsPerStep) drags did not move the page a step down")
                 break screens
-            case .moving:
-                XCTFail("\(stem): the page still moved \(Self.maxRestReads) reads after a drag, so the tour stopped rather than shoot it moving")
+            case .moving(let drags):
+                let when = drags == 0 ? "after the audit" : "after drag \(drags) of the step"
+                XCTFail("\(stem): the end line still moved \(Self.maxRestReads) reads \(when), so the tour stopped rather than step from or shoot a moving page")
                 break screens
             }
             if abs(nextY - shownY) < Self.stillTolerance {
@@ -303,59 +305,24 @@ final class ScreenshotTour: XCTestCase {
         save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
     }
 
-    /// How a step down ended.
-    enum StepEnd {
-        /// The end line rests at this y.
-        case rests(CGFloat)
-        /// `maxDragsPerStep` drags neither passed `shownY` nor left the page in place.
-        case stuck
-        /// The end line still moved `maxRestReads` reads after a drag.
-        case moving
-    }
-
-    /// Drags until the end line rests above `shownY` (the next screen) or a
-    /// drag leaves it in place (the bottom). Stopping at the first drag past
-    /// `shownY` keeps a step to one drag at most, so screens still overlap.
+    /// One step down (`TourStep.down`), each wait timed into `waited`.
     /// Pixels cannot tell the bottom: the scroll bar is still fading there,
-    /// so two screens differ (screenshots run 48675867887). Each drag is
-    /// judged where the page comes to rest (`restingY`), and so is the start,
-    /// since the audit can scroll the page; `waited` adds the time spent
-    /// waiting.
+    /// so two screens differ (screenshots run 48675867887).
     @MainActor
     private func stepDown(_ app: XCUIApplication, end: XCUIElement, from shownY: CGFloat,
-                          waited: inout TimeInterval) -> StepEnd {
+                          waited: inout TimeInterval) -> TourStep.End {
         func rested() -> CGFloat? {
             let began = Date()
             defer { waited += Date().timeIntervalSince(began) }
-            return restingY(end)
+            return TourStep.rest(maxReads: Self.maxRestReads, read: { end.frame.minY },
+                                 pause: { Thread.sleep(forTimeInterval: Self.restInterval) })
         }
-        var y = rested() ?? end.frame.minY
-        for _ in 1...Self.maxDragsPerStep {
+        return TourStep.down(from: shownY, still: Self.stillTolerance, maxDrags: Self.maxDragsPerStep,
+                             rested: { rested() }, drag: {
             let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
             let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
             start.press(forDuration: Self.dragPress, thenDragTo: stop, withVelocity: .slow, thenHoldForDuration: Self.dragHold)
-            guard let after = rested() else { return .moving }
-            if abs(after - y) < Self.stillTolerance || after < shownY - Self.stillTolerance {
-                return .rests(after)
-            }
-            y = after
-        }
-        return .stuck
-    }
-
-    /// Reads the end line every `restInterval` until two reads in a row
-    /// agree to `AuditScreen.frameNoise`, and returns that y; nil when it
-    /// still moves after `maxRestReads` reads.
-    @MainActor
-    private func restingY(_ end: XCUIElement) -> CGFloat? {
-        var last = end.frame.minY
-        for _ in 1...Self.maxRestReads {
-            Thread.sleep(forTimeInterval: Self.restInterval)
-            let now = end.frame.minY
-            if abs(now - last) <= AuditScreen.frameNoise { return now }
-            last = now
-        }
-        return nil
+        })
     }
 
     enum EndLineProblem: String {
@@ -465,7 +432,9 @@ final class ScreenshotTour: XCTestCase {
             } catch {
                 result = "did not run"
                 let line = "\(stem): [\(name)] audit did not run: \(error)"
-                switch ledger.didNotRun(type: name, state: state) {
+                let thrown = error as NSError
+                let callError = AuditCallError(domain: thrown.domain, code: thrown.code)
+                switch ledger.didNotRun(type: name, state: state, error: callError) {
                 case .fails(let why):
                     fails.append("\(line) | \(why)")
                     XCTFail("\(line) | \(why)")

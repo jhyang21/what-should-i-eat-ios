@@ -26,14 +26,26 @@ weight in UITests/TourWeights.json. OUT also gets
 `TourWeights.proposed.json`, that file with this run's seconds, to copy
 over it.
 
-Needs Pillow. Exits 1 if a configuration is missing a state another one
-has, an audit log is missing or reports issues, a shard's baseline is
-missing, a configuration measured more findings outside the clear part
-than its ceiling in scripts/screenshots/measured-outside.json, or a shard
-visited a state the design lint's predicted split gives another shard, so
-the summary job fails the same way the tour does. A count under its
+Needs Pillow. Exits 1 when what the jobs uploaded falls short: a
+configuration or shard of the screenshots.yml matrix sent no folder or no
+baseline, a configuration is missing a state another one has, or an audit
+log is missing; when an audit log reports issues (findings the ledger
+fails, calls that did not run and no timeout allows, a tree that could
+not be read, the first screen's check that only the status bar sits
+above the clear top, and what `AuditLedger.finish` fails at the end of a
+state); when a configuration measured more findings outside the clear
+part than its ceiling in scripts/screenshots/measured-outside.json; or
+when a shard visited a state
+the design lint's predicted split gives another shard. A count under its
 ceiling warns to lower it. Time only warns: runner speed varies run to
 run, and the design lint already holds the weights to the rule.
+
+The tour jobs, not this sheet, are the gate for every failure the tour
+reports only to XCTest (UITests/ScreenshotTour.swift), such as a step
+stuck or still moving, an end line missing, off screen or under the
+pinned bar, a page that never reached its bottom, a clear top that moved
+or is missing, the launch check and an Xcode other than the one the audit
+policy was probed on.
 """
 
 import json
@@ -46,7 +58,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lint_design import (  # noqa: E402
     MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
-    measured_outside_ceilings, minutes, split_tour, tour_state_order,
+    measured_outside_ceilings, minutes, split_tour, tour_configs, tour_shards, tour_state_order,
 )
 
 COMMITTED_BASELINE = Path(__file__).resolve().parents[2] / "UITests" / "AuditBaseline.json"
@@ -143,9 +155,37 @@ def shard_problems(shots):
     return problems
 
 
+def matrix_problems(shots, configs, shard_counts):
+    """Every configuration in `configs` (the screenshots.yml matrix) must
+    arrive as a folder, with the baselines its rows run: `baseline.json`, or
+    one per shard of the `shard_counts[config]` the matrix gives. A job
+    whose build failed uploads nothing, and the other checks here only read
+    folders that arrived. A shard missing within the right count is
+    `shard_problems`'s to report."""
+    problems = []
+    for config in sorted(configs, key=config_rank):
+        folder = shots / config
+        if not folder.is_dir():
+            problems.append(f"{config}: no folder, so no job of this configuration uploaded its tour")
+            continue
+        counts = {int(m["count"]) if m["count"] else None
+                  for m in map(BASELINE_FILE.match, (p.name for p in folder.iterdir())) if m}
+        expected = shard_counts.get(config)
+        # Mixed baselines are shard_problems's to report.
+        if len(counts) == 1 and counts != {expected}:
+            (found,) = counts
+            problems.append(f"{config}: baselines from {layout(found)}, but the matrix runs it {layout(expected)}")
+    return problems
+
+
+def layout(count):
+    """How a configuration ran: whole, or as `count` shards."""
+    return "whole" if count is None else f"{count} shards"
+
+
 def summarize(table, audits, reported, calls, outside, problems=(), timing=()):
     """Markdown summary and the list of problems, starting from `problems`
-    (shard_problems, tour_time); `outside` is measured_outside's counts and
+    (shard_problems, matrix_problems, ceilings, tour_time); `outside` is measured_outside's counts and
     `timing` is tour_time's lines."""
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
@@ -407,6 +447,12 @@ def sheet(state, table):
     return canvas
 
 
+def matrix_shard_counts():
+    """{config: n} for each configuration the screenshots.yml matrix runs
+    as n shards; the design lint holds each to one n."""
+    return {config: max(counts) for config, counts in tour_shards()[1].items()}
+
+
 def main():
     if len(sys.argv) != 3:
         print("usage: contact_sheet.py SHOTS OUT", file=sys.stderr)
@@ -427,7 +473,8 @@ def main():
     outside_warnings, outside_problems = outside_ceilings(outside, list(table), measured_outside_ceilings())
     warnings += outside_warnings
     summary, problems = summarize(table, audits, reported, calls, outside,
-                                  [*shard_problems(shots), *split_problems, *outside_problems], timing)
+                                  [*matrix_problems(shots, tour_configs(), matrix_shard_counts()),
+                                   *shard_problems(shots), *split_problems, *outside_problems], timing)
     committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]
     baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
     (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")

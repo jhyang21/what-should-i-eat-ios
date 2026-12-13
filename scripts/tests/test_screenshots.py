@@ -5,6 +5,7 @@ import re
 import sys
 import json
 import tempfile
+import time
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -230,6 +231,43 @@ class ContactSheet(unittest.TestCase):
             (Path(tmp) / "small-ax3" / "baseline.1-of-1.json").write_text('{"findings": []}', encoding="utf-8")
             self.assertEqual(contact_sheet.shard_problems(Path(tmp)), ["small-ax3: both baseline.json and shard baselines"])
 
+    def test_a_configuration_or_shard_count_off_the_matrix_is_a_problem(self):
+        # Fourth blind review of PR 3, L2: a job whose build failed uploads
+        # nothing, and the other checks read only the folders that arrived.
+        configs = ["small-ax3", "large-dark", "large-light"]
+        cases = [(None, ["large-dark: no folder, so no job of this configuration uploaded its tour",
+                         "small-ax3: baselines from whole, but the matrix runs it 2 shards"]),
+                 (["1-of-2", "2-of-2"], ["large-dark: no folder, so no job of this configuration uploaded its tour"]),
+                 # A lost shard of the right count is shard_problems's to report.
+                 (["2-of-2"], ["large-dark: no folder, so no job of this configuration uploaded its tour"]),
+                 (["1-of-3", "2-of-3", "3-of-3"],
+                  ["large-dark: no folder, so no job of this configuration uploaded its tour",
+                   "small-ax3: baselines from 3 shards, but the matrix runs it 2 shards"]),
+                 ([], ["large-dark: no folder, so no job of this configuration uploaded its tour"])]
+        for tags, expected in cases:
+            with self.subTest(tags=tags), tempfile.TemporaryDirectory() as tmp:
+                self.make_shots(Path(tmp))
+                if tags is not None:
+                    self.shard(Path(tmp), tags)
+                self.assertEqual(contact_sheet.matrix_problems(Path(tmp), configs, {"small-ax3": 2}), expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            # Mixed layouts are shard_problems's to report, not this check's.
+            self.make_shots(Path(tmp))
+            self.shard(Path(tmp), ["1-of-2"])
+            (Path(tmp) / "small-ax3" / "baseline.json").write_text('{"findings": []}', encoding="utf-8")
+            self.assertEqual(contact_sheet.matrix_problems(Path(tmp), ["small-ax3"], {"small-ax3": 2}), [])
+            self.assertTrue(contact_sheet.shard_problems(Path(tmp)))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            self.assertEqual(contact_sheet.matrix_problems(Path(tmp), ["large-light"], {"large-light": 2}),
+                             ["large-light: baselines from whole, but the matrix runs it 2 shards"])
+
+    def test_the_matrix_is_read_from_the_workflow(self):
+        self.assertEqual(sorted(contact_sheet.tour_configs(), key=contact_sheet.config_rank), contact_sheet.CONFIG_ORDER)
+        counts = contact_sheet.matrix_shard_counts()
+        self.assertLessEqual(set(counts), set(contact_sheet.CONFIG_ORDER))
+        self.assertTrue(all(isinstance(n, int) and n >= 2 for n in counts.values()), counts)
+
     def test_main_fails_a_run_over_its_ceiling(self):
         line = "gallery-chips-01: [contrast] Contrast failed | x frame=(0, 0, 1, 1) before=[] measured=outside | y"
         with tempfile.TemporaryDirectory() as tmp:
@@ -420,6 +458,51 @@ class WatchTour(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertNotIn("::error::", out)
 
+    CASE_FAILED = "say(\"Test Case '-[UITests.ScreenshotTour testTour]' failed (2888.526 seconds).\")\n"
+
+    def run_ended(self, script):
+        """run_fake with a 1 s limit after the test case ends and a short
+        drain, since a child holding the pipe keeps it open past both."""
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(watch_tour, "DRAIN_WAIT", 0.2):
+            log = Path(folder) / "tour.log"
+            began = time.monotonic()
+            status = watch_tour.watch([sys.executable, "-I", "-c", script], log, "small-default", limit=30,
+                                      out=out, states={"gallery-questions"}, end_limit=1.0)
+            return status, out.getvalue(), log.read_text(encoding="utf-8"), time.monotonic() - began
+
+    def test_a_child_holding_the_pipe_after_the_test_case_cannot_hold_the_job(self):
+        # Fourth blind review of PR 3, L8: xcodebuild has exited, but a child
+        # it started still holds the output open.
+        script = (self.STEPS + "import subprocess\n"
+                  "subprocess.Popen([sys.executable, '-I', '-c', 'import time; time.sleep(8)'], stdout=sys.stdout)\n"
+                  + self.CASE_FAILED + "sys.exit(65)\n")
+        status, out, log, seconds = self.run_ended(script)
+        self.assertEqual(status, 65)
+        message = ("::error::small-default: the output stayed open 1 s after the test case ended, so the watch "
+                   "stopped xcodebuild, which exited 65 (DesignDoc.md, section 9).")
+        self.assertIn(message, out)
+        self.assertIn(message, log)
+        self.assertLess(seconds, 6)
+        # Exited 0: the status stands, and the line only warns.
+        status, out, _, _ = self.run_ended(script.replace("sys.exit(65)", "sys.exit(0)"))
+        self.assertEqual(status, 0)
+        self.assertIn("::warning::small-default: the output stayed open", out)
+        self.assertNotIn("::error::", out)
+
+    def test_the_first_test_case_line_sets_the_end(self):
+        silence = watch_tour.Silence([], 30, 0.0, end_limit=10)
+        silence.feed("Test Case '-[A b]' passed (1.0 seconds).", 5.0)
+        silence.feed("Test Case '-[A b]' passed (1.0 seconds).", 50.0)
+        self.assertEqual(silence.deadline(), 15.0)
+
+    def test_a_run_still_going_after_the_test_case_is_stopped(self):
+        # A result bundle that never finishes: the stopped run's status stands.
+        status, out, _, seconds = self.run_ended(self.STEPS + self.CASE_FAILED + "time.sleep(60)\n")
+        self.assertNotEqual(status, 0)
+        self.assertIn("::error::small-default: the output stayed open 1 s after the test case ended", out)
+        self.assertLess(seconds, 30)
+
     def test_a_skipped_test_case_ends_the_watch(self):
         # The line XCTest printed for a skip in run 49080437058.
         script = (self.STEPS + "say(\"Test Case '-[WhatShouldIEatUITests.ScreenshotTour testTour]' skipped "
@@ -483,8 +566,7 @@ class TourLogReplay(unittest.TestCase):
             # coming at the last step's time.
             match = watch_tour.STEP.match(line)
             now = float(match.group(1)) if match and match.group(1) != "nan" else silence.last
-            deadline = silence.deadline()
-            if deadline is not None and now > deadline:
+            if now > silence.deadline():
                 return watch_tour.message("small-default", silence), longest
             longest = max(longest, now - silence.last)
             silence.feed(line, now)
