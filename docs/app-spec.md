@@ -628,18 +628,29 @@ the row says otherwise.
 
 - `scripts/screenshots/tour_scope.py` (**new**) maps the head branch to an
   area (`decide` → `decide-`, `reveal-`; `nearby`, `meals`, `settings` →
-  their own prefix) and, on a draft PR only, prints that area's
-  registered states plus `gallery-index` as `ONLY`, one shard per
-  configuration. Any other branch, a ready PR, or a manual run with an
-  empty `only` gets the full tour.
+  their own prefix; `TOUR_AREAS` in `lint_design.py`). The branch is the
+  area's name, or the name, a slash and anything. On a draft PR only, it
+  prints that area's registered states plus `gallery-index` as `ONLY`,
+  one job per configuration with no shard. A manual run with states tours
+  those the same way, and fails at once on a name the registry lacks. Any
+  other branch, a ready PR, or a manual run with an empty `only` gets the
+  full tour.
+- The full tour's rows move from the workflow to `UITests/TourMatrix.json`
+  (`{"include": rows}`), so the script can hand a part of them on; the
+  lint reads the configurations and shards from it and holds its rows to
+  one shape (`check_tour_matrix`).
 - `screenshots.yml`: `pull_request` gains `types: [opened, synchronize,
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
   a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
-- `tour-complete` (**new** job, ubuntu, skipped on drafts) needs `tour`
-  and runs `scripts/screenshots/check_full_tour.py` (**new**) over the
-  tour output: it fails unless every state in `TourRegistry.states` (read
-  with `tour_state_names`) has output in every configuration. A scoped
-  run can never pass it.
+- `tour-complete` (**new** job, ubuntu, skipped on drafts) needs `tour` to
+  succeed and runs `scripts/screenshots/check_full_tour.py` (**new**) over
+  the tour output. It fails unless every state in `TourRegistry.states`
+  (read with `tour_state_names`) has a first screen and an audit log in
+  every configuration, `TourWeights.json` lists no estimates, and
+  `UITests/TourPending.json` (planned states waiting on a gap, each with
+  its area and gap; the lint fails when one is also registered) is empty.
+  A scoped run, a tour split by guessed seconds, or one that skips a
+  planned state can never pass it.
 - CLAUDE.md DoD item 4 gains: "…with the screenshot workflow's
   `tour-complete` job passed on the ready PR's final head commit." A
   merge without it breaks DoD item 4.

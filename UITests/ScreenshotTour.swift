@@ -87,7 +87,7 @@ final class ScreenshotTour: XCTestCase {
             extraArguments += ["-UIPreferredContentSizeCategoryName", textSize]
         }
         // The raw values of the AX sizes all contain "Accessibility"; the
-        // design lint reads screenshots.yml the same way.
+        // design lint reads UITests/TourMatrix.json the same way.
         let accessibilitySize = textSize.contains("Accessibility")
         // run_tour.sh always passes the variable; empty means every state.
         let only = env["WSIE_TOUR_ONLY"].flatMap { $0.isEmpty ? nil : Set($0.split(separator: ",").map(String.init)) }

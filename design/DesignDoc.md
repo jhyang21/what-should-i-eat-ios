@@ -856,8 +856,21 @@ These rules are enforced by checks, not by review.
   largest iPhone (light, dark) and the smallest (default, AX3), one job
   per configuration, and uploads the PNGs and one contact sheet per state.
   AX3, the longest tour (44 min 42 s in one job, run 48923844138), runs as
-  shards: the matrix rows `shard: 1-of-2` and `2-of-2` are the one place
-  the count lives.
+  shards: the rows `shard: 1-of-2` and `2-of-2` of `UITests/TourMatrix.json`
+  (the full tour's jobs, which the lint holds to one shape) are the one
+  place the count lives.
+  - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
+    run's states and jobs. A draft pull request from an area's branch
+    (`decide`, `nearby`, `meals`, `settings`, or one of them and a slash)
+    tours that area's states and gallery-index, one job per configuration;
+    a manual run with states tours those the same way; anything else,
+    marking a pull request ready included, runs every row on every state.
+    The `tour-complete` job, skipped on drafts, passes only when every
+    registered state has screens and an audit log in every configuration,
+    no weight is an estimate and `UITests/TourPending.json` (planned states
+    that wait on a gap) is empty (`scripts/screenshots/check_full_tour.py`;
+    `docs/app-spec.md`, 7.1). A pull request merges only after it passed on
+    its final head commit (CLAUDE.md, Definition of done).
   - *The rule.* No tour step should pass 30 minutes
     (`TOUR_STEP_BUDGET` in `scripts/lint_design.py`, which the lint and
     the contact sheet both read). The fix is another shard row; never

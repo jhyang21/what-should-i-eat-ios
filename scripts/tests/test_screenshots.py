@@ -13,11 +13,14 @@ SCRIPTS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SCRIPTS / "screenshots"))
 sys.path.insert(0, str(SCRIPTS))
 
+import check_full_tour  # noqa: E402
 import contact_sheet  # noqa: E402
 import pick_simulator  # noqa: E402
+import tour_scope  # noqa: E402
 import watch_tour  # noqa: E402
 import gen_glyph_assets  # noqa: E402
 import gen_tokens  # noqa: E402
+import lint_design  # noqa: E402
 
 RT26 = "com.apple.CoreSimulator.SimRuntime.iOS-26-2"
 RT27 = "com.apple.CoreSimulator.SimRuntime.iOS-27-1"
@@ -623,6 +626,152 @@ class ScreenshotTrigger(unittest.TestCase):
         self.assertNotIn("\n    if:", design)
         self.assertIn("run: python3 -I -B scripts/gen_tokens.py --check", design)
         self.assertIn("run: python3 -I -B scripts/gen_glyph_assets.py --check", design)
+
+
+
+class TourScope(unittest.TestCase):
+    """tour_scope.py: a draft pull request from an area's branch tours that
+    area; everything else tours everything (docs/app-spec.md, 7.1)."""
+
+    LIGHT = {"device": "large", "config": "large-light", "appearance": "light", "text_size": ""}
+    AX3 = {"device": "small", "config": "small-ax3", "appearance": "light", "text_size": "AX"}
+    ROWS = [LIGHT, {**AX3, "shard": "1-of-2"}, {**AX3, "shard": "2-of-2"}]
+    ORDER = ["gallery-index", "gallery-type", "decide-home", "reveal-card", "nearby-map", "settings-home"]
+
+    def scope(self, event="pull_request", branch="decide", draft=True, only=""):
+        return tour_scope.scope(event, branch, draft, only, self.ROWS, self.ORDER)
+
+    def test_a_draft_from_an_area_branch_tours_the_area_one_job_per_configuration(self):
+        states, rows, line = self.scope()
+        self.assertEqual(states, ["gallery-index", "decide-home", "reveal-card"])
+        self.assertEqual(rows, [self.LIGHT, self.AX3])
+        self.assertIn("marking it ready runs the full tour", line)
+        self.assertEqual(self.scope(branch="nearby/map-pins")[0], ["gallery-index", "nearby-map"])
+        self.assertEqual(self.scope(branch="meals")[0], ["gallery-index"])
+
+    def test_everything_else_tours_everything(self):
+        for case in (dict(draft=False), dict(branch="app-shell"), dict(branch="decided"), dict(branch="nearby-fix"),
+                     dict(event="workflow_dispatch", branch=""), dict(event="push", branch="")):
+            with self.subTest(case=case):
+                self.assertEqual(self.scope(**case), ([], self.ROWS, "Full tour: every state in every configuration"))
+
+    def test_a_manual_run_with_states_tours_those(self):
+        states, rows, _ = self.scope(event="workflow_dispatch", branch="", draft=False, only=" nearby-map, gallery-type,")
+        self.assertEqual((states, rows), (["nearby-map", "gallery-type"], [self.LIGHT, self.AX3]))
+        with self.assertRaisesRegex(ValueError, "no state gallery-nowhere"):
+            self.scope(event="workflow_dispatch", only="gallery-type,gallery-nowhere")
+
+    def test_main_prints_the_outputs(self):
+        env = {"EVENT": "pull_request", "BRANCH": "settings", "DRAFT": "true", "ONLY": ""}
+        with mock.patch.dict("os.environ", env), mock.patch("sys.stdout", new=io.StringIO()) as out:
+            self.assertEqual(tour_scope.main(), 0)
+        lines = dict(line.split("=", 1) for line in out.getvalue().splitlines())
+        self.assertEqual(set(lines), {"only", "matrix", "scope"})
+        self.assertTrue(lines["only"].startswith("gallery-index"))
+        rows = json.loads(lines["matrix"])["include"]
+        self.assertEqual([row["config"] for row in rows], list(lint_design.tour_configs()))
+        self.assertFalse(any("shard" in row for row in rows))
+        env = {"EVENT": "workflow_dispatch", "BRANCH": "", "DRAFT": "", "ONLY": "gallery-nowhere"}
+        with mock.patch.dict("os.environ", env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+            self.assertEqual(tour_scope.main(), 1)
+
+    def test_area_prefixes_cover_the_area_branches_of_the_spec(self):
+        self.assertEqual(sorted(tour_scope.TOUR_AREAS), ["decide", "meals", "nearby", "settings"])
+        self.assertEqual(tour_scope.TOUR_AREAS["decide"], ("decide-", "reveal-"))
+
+
+class ScopeWiring(unittest.TestCase):
+    """screenshots.yml runs what tour_scope.py picks, starts a full run when
+    a pull request is marked ready, and gates on check_full_tour.py."""
+
+    TEXT = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+
+    def job(self, name):
+        return re.split(r"\n\n  (?=\S)", self.TEXT.split(f"\n  {name}:\n", 1)[1], maxsplit=1)[0]
+
+    def test_marking_a_pull_request_ready_starts_a_run(self):
+        self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", self.TEXT)
+
+    def test_the_tour_takes_its_rows_and_states_from_the_scope_job(self):
+        tour = self.job("tour")
+        self.assertIn("needs: [target, scope]", tour)
+        self.assertIn("matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}", tour)
+        self.assertIn("ONLY: ${{ needs.scope.outputs.only }}", tour)
+        self.assertNotIn("inputs.only", tour)
+        self.assertNotIn("config:", tour, "the rows live in UITests/TourMatrix.json")
+        self.assertIn("python3 -I -B scripts/screenshots/tour_scope.py", self.job("scope"))
+
+    def test_tour_complete_runs_the_gate_off_drafts_after_a_good_tour(self):
+        gate = self.job("tour-complete")
+        self.assertIn("needs: tour\n", gate)
+        self.assertIn("if: ${{ github.event.pull_request.draft != true }}", gate)
+        self.assertNotIn("always()", gate)
+        self.assertNotIn("cancelled()", gate)
+        self.assertIn("scripts/screenshots/check_full_tour.py build/shots", gate)
+        self.assertIn("set -euo pipefail", gate)
+
+
+class FullTour(unittest.TestCase):
+    """check_full_tour.py: every state in every configuration, no estimated
+    weight and no pending state."""
+
+    NAMES = {"gallery-index", "decide-home"}
+
+    def shots(self, root, configs=("large-light", "small-ax3"), skip=()):
+        for config in configs:
+            folder = root / config
+            folder.mkdir()
+            for name in self.NAMES:
+                for suffix in ("-01.png", "-02.png", ".audit.txt"):
+                    if (config, name + suffix) not in skip:
+                        (folder / f"{name}{suffix}").write_text("x", encoding="utf-8")
+        return root
+
+    def test_a_full_tour_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = self.shots(Path(tmp))
+            self.assertEqual(check_full_tour.coverage_problems(shots, ["large-light", "small-ax3"], self.NAMES), [])
+
+    def test_a_missing_configuration_screen_or_audit_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = self.shots(Path(tmp), configs=("large-light",),
+                               skip={("large-light", "decide-home-01.png"), ("large-light", "gallery-index.audit.txt")})
+            self.assertEqual(check_full_tour.coverage_problems(shots, ["large-light", "small-ax3"], self.NAMES), [
+                "large-light: no screens or no audit log for 2 state(s): decide-home, gallery-index",
+                "small-ax3: no tour output"])
+
+    def test_estimates_and_pending_states_fail(self):
+        self.assertEqual(check_full_tour.ledger_problems({"configs": {}, "estimates": {}}, []), [])
+        estimates = {"owner": "app shell", "removal": "r", "states": {"small-ax3": ["a", "b"], "large-light": ["a"]}}
+        self.assertEqual(check_full_tour.ledger_problems({"estimates": estimates}, []), [
+            "TourWeights.json still lists estimates (large-light (1), small-ax3 (2)); copy this run's "
+            "TourWeights.proposed.json from the contact-sheets artifact over it"])
+        pending = [{"name": "nearby-loading", "area": "nearby", "gap": "G6"}]
+        self.assertEqual(check_full_tour.ledger_problems({"estimates": {}}, pending), [
+            "TourPending.json lists 1 state(s) not yet on the tour: nearby-loading (G6)"])
+
+    def test_main_reads_the_registry_matrix_weights_and_pending_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = Path(tmp) / "shots"
+            shots.mkdir()
+            self.shots(shots)
+            weights = Path(tmp) / "TourWeights.json"
+            weights.write_text('{"configs": {}, "estimates": {}}', encoding="utf-8")
+            patches = (mock.patch.object(check_full_tour, "tour_state_names", return_value=self.NAMES),
+                       mock.patch.object(check_full_tour, "tour_configs",
+                                         return_value={"large-light": False, "small-ax3": True}),
+                       mock.patch.object(check_full_tour, "tour_pending", return_value=[]),
+                       mock.patch.object(check_full_tour, "TOUR_WEIGHTS", weights),
+                       mock.patch("sys.argv", ["check_full_tour.py", str(shots)]),
+                       mock.patch("sys.stdout"), mock.patch("sys.stderr"))
+            for patch in patches:
+                patch.start()
+            try:
+                self.assertEqual(check_full_tour.main(), 0)
+                (shots / "small-ax3" / "decide-home.audit.txt").unlink()
+                self.assertEqual(check_full_tour.main(), 1)
+            finally:
+                mock.patch.stopall()
 
 
 if __name__ == "__main__":

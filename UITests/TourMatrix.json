@@ -1,0 +1,9 @@
+{
+  "include": [
+    {"device": "large", "config": "large-light", "appearance": "light", "text_size": ""},
+    {"device": "large", "config": "large-dark", "appearance": "dark", "text_size": ""},
+    {"device": "small", "config": "small-default", "appearance": "light", "text_size": ""},
+    {"device": "small", "config": "small-ax3", "appearance": "light", "text_size": "UICTContentSizeCategoryAccessibilityXL", "shard": "1-of-2"},
+    {"device": "small", "config": "small-ax3", "appearance": "light", "text_size": "UICTContentSizeCategoryAccessibilityXL", "shard": "2-of-2"}
+  ]
+}
