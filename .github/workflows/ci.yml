@@ -68,6 +68,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 -I -B scripts/ci/test_engine_only.py
 
+      # The TestFlight workflow runs the check itself (testflight.yml).
+      - name: Shipped-migrations check tests
+        if: ${{ !cancelled() }}
+        run: python3 -I -B scripts/ci/test_check_shipped_migrations.py
+
       # The entry fold's Unicode tables are generated from Python's
       # unicodedata; Python 3.13 has the Unicode version they pin (15.1.0,
       # set in the script). Kept last: it changes the job's Python.

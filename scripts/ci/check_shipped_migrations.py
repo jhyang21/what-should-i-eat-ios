@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Fail a release build that links WSIEData while `shipped-migrations` does
+not list every migration in the schema.
+
+`MigrationTests.shippedMigrationsAreFrozen` holds each listed migration's
+SQL fixed, and checks nothing for a migration that is not listed. A build
+that links WSIEData can put its migrations on a device, so the TestFlight
+workflow runs this before it builds: from that build on, every migration
+must be listed, and so frozen. Until then a migration may still change.
+
+  python3 -I -B scripts/ci/check_shipped_migrations.py
+
+It reads project.yml (the WSIEKit products each application target links),
+Packages/WSIEKit/Package.swift (which of those reach WSIEData, directly or
+through other targets), Schema.swift (the migration ids) and the list.
+Anything it cannot read is an error, never a pass.
+Tests: scripts/ci/test_check_shipped_migrations.py.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+PROJECT = "project.yml"
+PACKAGE_NAME = "WSIEKit"
+PACKAGE = "Packages/WSIEKit/Package.swift"
+SCHEMA = "Packages/WSIEKit/Sources/WSIEData/Schema.swift"
+LISTING = "Packages/WSIEKit/Tests/WSIEDataTests/shipped-migrations"
+DATA_TARGET = "WSIEData"
+# Stands for a `- package:` entry with no `product:`: the check cannot
+# tell which products it links, so it counts as linking WSIEData.
+EVERY_PRODUCT = "*"
+
+
+# --- project.yml ------------------------------------------------------------
+
+def yaml_lines(text: str) -> list[tuple[int, str]]:
+    """(indent, text) for each line that is not blank or a comment, with a
+    trailing ` # comment` removed."""
+    out = []
+    for raw in text.splitlines():
+        line = re.sub(r"(^|\s)#.*$", "", raw).rstrip()
+        if line.strip():
+            out.append((len(line) - len(line.lstrip(" ")), line.strip()))
+    return out
+
+
+def children(lines: list[tuple[int, str]], i: int) -> list[tuple[int, str]]:
+    """The lines indented under line i."""
+    indent = lines[i][0]
+    out = []
+    for line in lines[i + 1:]:
+        if line[0] <= indent:
+            break
+        out.append(line)
+    return out
+
+
+def app_products(project_yml: str) -> list[str]:
+    """The products of the WSIEKit package that the application targets
+    list under `dependencies:`, EVERY_PRODUCT for an entry with none."""
+    lines = yaml_lines(project_yml)
+    top = [i for i, (indent, text) in enumerate(lines) if indent == 0 and text == "targets:"]
+    if len(top) != 1:
+        raise ValueError(f"{PROJECT}: expected one top-level `targets:`")
+    targets = children(lines, top[0])
+    if not targets:
+        raise ValueError(f"{PROJECT}: `targets:` is empty")
+    name_indent = targets[0][0]
+    products: list[str] = []
+    apps = 0
+    for t, (indent, _) in enumerate(targets):
+        if indent != name_indent:
+            continue
+        body = children(targets, t)
+        if not body:
+            continue
+        keys = dict(text.partition(":")[::2] for ind, text in body if ind == body[0][0])
+        if keys.get("type", "").strip() != "application":
+            continue
+        apps += 1
+        dep_at = next((k for k, (ind, text) in enumerate(body) if ind == body[0][0] and text == "dependencies:"), None)
+        if dep_at is None:
+            continue
+        entries: list[dict[str, str]] = []
+        for _, text in children(body, dep_at):
+            if text.startswith("- "):
+                entries.append({})
+                text = text[2:]
+            if not entries:
+                raise ValueError(f"{PROJECT}: cannot read the dependency line '{text}'")
+            key, _, value = text.partition(":")
+            entries[-1][key.strip()] = value.strip().strip("\"'")
+        for entry in entries:
+            if entry.get("package") == PACKAGE_NAME:
+                products.append(entry.get("product", EVERY_PRODUCT))
+    if apps == 0:
+        raise ValueError(f"{PROJECT}: no target has `type: application`")
+    return products
+
+
+# --- Package.swift ----------------------------------------------------------
+
+def strip_comments(src: str, path: str) -> str:
+    """`src` with // comments removed, outside string literals."""
+    out = []
+    for line in src.splitlines():
+        in_string, kept = False, []
+        for i, c in enumerate(line):
+            if c == '"' and (i == 0 or line[i - 1] != "\\"):
+                in_string = not in_string
+            elif not in_string and line.startswith("//", i):
+                break
+            kept.append(c)
+        out.append("".join(kept))
+    if "/*" in "\n".join(out):
+        raise ValueError(f"{path}: /* comments are not read; use //")
+    return "\n".join(out)
+
+
+def closing(src: str, open_at: int) -> int:
+    """The index of the bracket that closes the one at open_at."""
+    depth, in_string = 0, False
+    for i in range(open_at, len(src)):
+        c = src[i]
+        if in_string:
+            in_string = not (c == '"' and src[i - 1] != "\\")
+        elif c == '"':
+            in_string = True
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+            if depth == 0:
+                return i
+    raise ValueError(f"{PACKAGE}: unbalanced brackets")
+
+
+def split_top(body: str) -> list[str]:
+    """The comma-separated items of a list body, split outside brackets
+    and strings."""
+    items, depth, in_string, start = [], 0, False, 0
+    for i, c in enumerate(body):
+        if in_string:
+            in_string = not (c == '"' and body[i - 1] != "\\")
+        elif c == '"':
+            in_string = True
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif c == "," and depth == 0:
+            items.append(body[start:i])
+            start = i + 1
+    items.append(body[start:])
+    return [item.strip() for item in items if item.strip()]
+
+
+DECLARATIONS = ("library", "target", "executableTarget", "testTarget", "macro", "plugin")
+
+
+def declarations(src: str) -> list[tuple[str, str]]:
+    """(kind, argument text) of each product and target declaration. A
+    call inside another (`.target(name:)` in a dependency list) is a
+    reference, not a declaration, and is skipped."""
+    found, end = [], -1
+    for m in re.finditer(r"\.(" + "|".join(DECLARATIONS) + r")\s*\(", src):
+        if m.start() < end:
+            continue
+        end = closing(src, m.end() - 1)
+        found.append((m.group(1), src[m.end():end]))
+    return found
+
+
+def name_of(args: str) -> str:
+    m = re.match(r'\s*name\s*:\s*"([^"]+)"', args)
+    if not m:
+        raise ValueError(f"{PACKAGE}: a declaration that does not start with a quoted name: {args[:60]}")
+    return m.group(1)
+
+
+def labelled_list(args: str, label: str, required: bool) -> list[str]:
+    """The names in the `label: [...]` argument. An item is a quoted name,
+    `.target(name:)`, `.byName(name:)`, or another package's `.product(...)`,
+    which is left out; any other shape is an error, never a pass."""
+    m = re.search(r"\b" + label + r"\s*:", args)
+    if not m:
+        if required:
+            raise ValueError(f"{PACKAGE}: {name_of(args)} has no `{label}:`")
+        return []
+    if not args[m.end():].lstrip().startswith("["):
+        raise ValueError(f"{PACKAGE}: {name_of(args)}'s `{label}:` is not a list written out")
+    open_at = args.index("[", m.end())
+    names = []
+    for item in split_top(args[open_at + 1:closing(args, open_at)]):
+        quoted = re.fullmatch(r'"([^"]+)"', item)
+        wrapped = re.fullmatch(r'\.(?:target|byName)\s*\(\s*name\s*:\s*"([^"]+)"\s*\)', item)
+        if quoted or wrapped:
+            names.append((quoted or wrapped).group(1))
+        elif not re.match(r"\.product\s*\(", item):
+            raise ValueError(f"{PACKAGE}: cannot read the `{label}` item {item[:60]} in {name_of(args)}")
+    return names
+
+
+def reaching_products(package_swift: str, target: str = DATA_TARGET) -> tuple[set[str], set[str]]:
+    """(every library product, the products that reach `target`)."""
+    deps: dict[str, list[str]] = {}
+    libraries: dict[str, list[str]] = {}
+    for kind, args in declarations(strip_comments(package_swift, PACKAGE)):
+        table = libraries if kind == "library" else deps
+        name = name_of(args)
+        if name in table:
+            raise ValueError(f"{PACKAGE}: {name} is declared twice")
+        table[name] = labelled_list(args, "targets", True) if kind == "library" \
+            else labelled_list(args, "dependencies", False)
+    if target not in deps:
+        raise ValueError(f"{PACKAGE}: no target named {target}")
+
+    def reaches(name: str, seen: set[str]) -> bool:
+        if name == target:
+            return True
+        if name in seen:
+            return False
+        seen.add(name)
+        return any(reaches(d, seen) for d in deps.get(name, []))
+
+    return set(libraries), {p for p, ts in libraries.items() if any(reaches(t, set()) for t in ts)}
+
+
+# --- Schema and list --------------------------------------------------------
+
+def schema_ids(schema_swift: str) -> list[str]:
+    ids = re.findall(r'\bMigration\(\s*id:\s*"([^"]+)"', strip_comments(schema_swift, SCHEMA))
+    if not ids:
+        raise ValueError(f"{SCHEMA}: no `Migration(id: ...)`")
+    return ids
+
+
+def listed_ids(listing: str) -> list[str]:
+    out = []
+    for line in listing.splitlines():
+        text = line.strip()
+        if text and not text.startswith("#"):
+            out.append(text.split()[0])
+    return out
+
+
+def check(project_yml: str, package_swift: str, schema_swift: str, listing: str) -> list[str]:
+    """The problems; empty means this build may ship."""
+    linked = app_products(project_yml)
+    declared, reaching = reaching_products(package_swift)
+    unknown = sorted(set(linked) - declared - {EVERY_PRODUCT})
+    if unknown:
+        return [f"{PROJECT} links {', '.join(unknown)}, which {PACKAGE} does not declare"]
+    if not (EVERY_PRODUCT in linked or reaching & set(linked)):
+        return []
+    listed = set(listed_ids(listing))
+    return [f"migration {i} is in the schema but not in {LISTING}. This build links {DATA_TARGET}, "
+            f"so it ships {i}: add the line `{i} 0x<fingerprint>` (list `{i} 0x0` and run the WSIEData "
+            "tests; shippedMigrationsAreFrozen prints the fingerprint)"
+            for i in schema_ids(schema_swift) if i not in listed]
+
+
+def main() -> int:
+    def read(path: str) -> str:
+        return (REPO / path).read_text(encoding="utf-8")
+
+    try:
+        problems = check(read(PROJECT), read(PACKAGE), read(SCHEMA), read(LISTING))
+    except (OSError, ValueError) as error:
+        problems = [str(error)]
+    for problem in problems:
+        print(f"::error::{problem}")
+    print("Shipped-migrations check " + ("FAILED." if problems else "passed."))
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

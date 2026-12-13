@@ -60,6 +60,83 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   lives in `WSIEDesign`. Swift not compiled yet.
 - 2026-12-10: edge functions at b01581b, 122 tests pass; PR waits on the
   scaffold merge (CI job goes into `ci.yml`).
+- 2026-12-10: data layer schema rules (each held by a test in
+  `WSIEDataTests`): migrations run forward only and never change once
+  shipped (fingerprint test); every release adds a seed and the upgrade is
+  tested from every earlier version; every user table has
+  `uid TEXT NOT NULL UNIQUE` (the public and sync id) and `updated_at`,
+  except tables named with a reason in the test's exception lists
+  (`syncColumns`); `taste_event` is append-only
+  (trigger); enum columns have no value lists, so older builds keep and skip
+  values they do not know. Saved meals store dish id, place source + id
+  and the user's note only.
+- 2026-12-10: `PlaceRef {source: PlaceSource, id}` is defined once, in
+  `WSIEData`; services and features import it. `PlaceSource` is open (a
+  raw string with `yelp` and `apple` as static members), so an unknown
+  source is kept and round-trips (test `unknownPlaceSourceRoundTrips`).
+- 2026-12-10: telemetry defaults on (anonymous counts, no location, no
+  free text, in-app off switch, as the plan says), and "Delete everything"
+  keeps the telemetry choice. Owner to confirm at Checkpoint 2.
+- 2026-12-10: the database file stays in Application Support for v1.
+  Widgets (P2, owner "widgets phase") need it in an app-group container,
+  which takes more than a new path: an entitlement in `project.yml`; a
+  one-time move of the file with its `-wal` and `-shm` (or a checkpoint
+  first), done before any connection opens and safe to retry if the app
+  dies halfway; and handling suspension, since iOS kills an app that holds
+  a lock on a shared-container SQLite file while suspended. Tests that move
+  will need: the move from every earlier version's file, a move cut off
+  halfway and run again, data intact after the move, a second process
+  (the widget) reading while the app writes, and no open lock when the app
+  is suspended.
+- 2026-12-10: event log retention (engine-spec §6). The count cap drops
+  zero-signal events (impressions) first, then by recording order. The
+  age window applies on read; the age prune is a separate call
+  (`TasteEventRepository.pruneExpired`) that deletes an expired event only
+  after activity on `EventRetention.pruneEvidenceDays` (3) distinct days
+  past its expiry (`settings.activity_days`, the 3 latest UTC days). No
+  network time: one session under a jumped clock is one day and prunes
+  nothing. Days are UTC, not local, so a time-zone change neither adds nor
+  merges a day. Owner of wiring it once a launch: the app shell phase.
+  Owner of the 3-day rule: the data layer; no removal condition, it is the
+  rule.
+- 2026-12-10: a late "Yes, I ate it" logs `confirmedEaten` only when the
+  meal was chosen after every erase that covers it. Order comes from a
+  counter, not the clock: `settings.erase_seq` goes up in every erase;
+  `meal_history.chosen_seq`, `settings.taste_reset_seq` and
+  `forgotten_dish.forgotten_seq` store it. The meal learns when its seq is
+  at least the latest covering erase's seq. One function decides
+  (`TasteEventRepository.mayLearn`). Delete everything keeps the counter.
+  The columns went into v1 before it shipped.
+- 2026-12-10: every erase empties the WAL with `checkpoint(.truncate)`,
+  and `onDisk` does once after migrating. A checkpoint that fails after a
+  committed delete does not fail the delete: the call returns success, the
+  store marks the checkpoint pending, and the next open or erase runs it
+  again. A re-save with a new note and a place replaced on a history entry
+  count as erases.
+- 2026-12-10: the migration freeze is a check. `shipped-migrations` (in
+  `WSIEDataTests`, empty for now) lists each shipped migration id with its
+  fingerprint, and the test fails when a listed migration changes. The first
+  TestFlight run that carries real data adds v1 to it (owner: TestFlight
+  phase).
+- 2026-12-13: the TestFlight workflow runs
+  `scripts/ci/check_shipped_migrations.py` before it builds. It fails while
+  the app target links a WSIEKit product that reaches WSIEData (directly or
+  through another target) and `shipped-migrations` does not list every
+  migration in `Schema.swift`. Until the first such TestFlight build, v1 may
+  still change; from then on it is frozen. The app target links WSIEData
+  today, so the next TestFlight run fails until v1 is listed.
+- 2026-12-10: sync must merge `saved_meal` on its natural key (dish id +
+  place) as well as on `uid`: the same meal saved on two devices gets two
+  uids, and the table allows one row per dish and place. Owner: the sync
+  phase.
+- 2026-12-10: device backups (iCloud and computer) include this database.
+  It holds no provider content beyond place ids, which the Yelp terms
+  allow us to keep. The rule against caching other Yelp content belongs to
+  `WSIEServices` and is tested there, not here.
+- 2026-12-10: no sync tombstones in v1. Until a second replica exists, the
+  first sync uploads current state, so deletes made before it lose nothing.
+  Removal condition: add the tombstone table in the migration that
+  introduces sync.
 - 2026-12-10: services decisions (branch `services`). A Yelp answer empty
   after the whole ladder falls to Apple, recorded as fallback reason
   `empty`; `.empty` only when no provider found a place. A geocoder outage
@@ -160,3 +237,20 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   platform's Unicode data. The full mutant set (about 70 minutes) stays out of
   PR CI: a nightly workflow runs it, and `--touching` on changed files stays a
   local step before a PR.
+- 2026-12-13: The data layer keeps user text (custom restriction entries,
+  saved-meal notes) scalar for scalar: no trim, case fold or normalization.
+  It drops only text that is empty or all White_Space by the engine's
+  pinned table, keeps a repeat once only when its scalars are equal (as the
+  engine dedups), and refuses text holding U+0000. A preset id must be a
+  catalogue id (a-z, 0-9, "-", "_") or the save throws. `restriction_custom`
+  uses SQLite's BINARY collation, so "Peanuts" and "peanuts" stay two, as
+  in the engine; `UserTextTests.schemaIsBinary` fails on any column or
+  index key of the real schema that is not BINARY. A hygiene source rule
+  applies to WSIEData the engine's banned text calls (read from
+  `BannedTextCallTests`), byte decoders the engine's list does not name,
+  and, in any letter case, any collation but BINARY, LIKE, GLOB and SQL's
+  case and trim functions. Place ids are compared scalar for scalar too.
+  `TasteEventRepository.record` takes only impression, directions and
+  rejected; accepted, saved and confirmedEaten are logged only with their
+  rows (history entry, saved meal, confirmation). The settings table lost
+  `adaptable_opt_in` with the engine's opt-in (v1 has not shipped).

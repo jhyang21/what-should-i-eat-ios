@@ -14,6 +14,12 @@ hash of it joined to the next word ("Foo Bar" -> "foobar"), is listed.
 
 To guard a new word, add its hash to BLOCKED_WORD_HASHES with a note on the
 kind of word it is (never the word itself).
+
+It also holds SOURCE_RULES: code patterns that may appear only in named
+files, such as reading the system clock outside the one clock type, or
+reading user text by the runtime's Unicode rules in WSIEData (the engine's
+banned list, read from BannedTextCallTests.swift, plus the store's own
+calls and SQL that folds, trims or pattern-matches text).
 """
 
 import hashlib
@@ -56,6 +62,98 @@ BLOCKED_PATTERNS = [
     (re.compile(r"--project-ref[= ]+[a-z0-9]{20}\b"), "Supabase project ref"),
 ]
 
+# The engine's list of calls that read the runtime's Unicode data, compare
+# by grapheme cluster or decode bytes in a way that may drop a leading
+# U+FEFF. The WSIEData text rule below reads it from there, so the two
+# never drift apart.
+ENGINE_BANNED_TEXT_CALLS = "Packages/WSIEKit/Tests/DishEngineTests/BannedTextCallTests.swift"
+
+
+def engine_banned_text_calls() -> list[str]:
+    """The `call` strings of `BannedTextCallTests.banned`, unescaped."""
+    with open(ENGINE_BANNED_TEXT_CALLS, encoding="utf-8") as f:
+        text = f.read()
+    start = text.find("static let banned")
+    end = text.find("static let allowedIn", start)
+    if start < 0 or end < 0:
+        raise SystemExit(f"{ENGINE_BANNED_TEXT_CALLS}: cannot find `banned` before `allowedIn`")
+    calls = re.findall(r'\(\s*"((?:[^"\\]|\\.)*)",\s*"', text[start:end])
+    return [re.sub(r"\\(.)", r"\1", c) for c in calls]
+
+
+TEXT_CALLS = engine_banned_text_calls()
+# Swift calls the engine's list does not name that the store must not make
+# either: they decode bytes to text by the runtime's rules or compare by
+# Character. The store reads text only through GRDB.
+STORE_TEXT_CALLS = ["String(decoding:", "String(cString:", "PropertyListDecoder", "starts(with:"]
+# SQL, and GRDB's spelling of it, that compares or changes text by rules
+# other than scalar for scalar. SQL keywords and function names ignore
+# letter case, so these match in any case. Each pattern has the samples it
+# must catch. The schema half of the rule is a test on the real database:
+# `UserTextTests.schemaIsBinary` fails on any column or index key that is
+# not BINARY, however its SQL is spelled.
+STORE_TEXT_PATTERNS = {
+    # Any collation but BINARY: COLLATE NOCASE or RTRIM, GRDB's
+    # `.collate(` and `.collating(`, `DatabaseCollation`, `add(collation:`.
+    r"collat(?!e\s+binary\b)": [
+        "entry TEXT NOT NULL COLLATE NOCASE UNIQUE", "entry TEXT collate nocase", "ORDER BY entry Collate RTRIM",
+        'Column("entry").collating(.nocase)', 'Column("entry").collate(.nocase)', "db.add(collation: c)",
+        "let c = DatabaseCollation.unicodeCompare",
+    ],
+    # Pattern matches: LIKE folds ASCII case; GLOB is its own matcher.
+    r"\b(?:like|glob)\b": [
+        "WHERE entry LIKE ?", "WHERE entry like ?", "WHERE entry GLOB ?", 'Column("entry").like(text)',
+    ],
+    # SQLite's case and trim functions.
+    r"\b(?:lower|upper|[lr]?trim)\s*\(": [
+        "SELECT LOWER(entry)", "SELECT upper (entry)", "WHERE trim(entry) = ?", "LTRIM(entry)",
+        "rtrim(entry, ' ')",
+    ],
+    # The same as Swift properties, the way GRDB writes SQL functions.
+    r"\.(?:lowercased|uppercased|trimmed)\b": [
+        'Column("entry").lowercased == text', 'Column("entry").uppercased', 'Column("entry").trimmed',
+    ],
+}
+
+# Source rules: (folder, pattern, allowed, message). Each Swift file under
+# the folder fails on a code line (comments removed) that matches. Each
+# `allowed` entry is (file, text, why): with text None the file is exempt;
+# otherwise that text is removed from the file's lines before matching.
+# Every entry needs its reason.
+SOURCE_RULES = [
+    (
+        # The store stamps every row with an injected WallClock, so tests
+        # and fixtures control time.
+        "Packages/WSIEKit/Sources/WSIEData/",
+        # `.now` alone is the inferred `Date.now` (`let t: Date = .now`);
+        # `clock.now()` is the injected clock and does not match.
+        re.compile(
+            r"\bDate\s*(?:\.init)?\s*\(\s*\)|\bDate\.now\b|timeIntervalSinceNow|CFAbsoluteTimeGetCurrent"
+            r"|\b(?:Continuous|Suspending)Clock\b|DispatchTime\.now|\bDispatchWallTime\b|systemUptime"
+            r"|(?<![\w.])\.now\b(?!\()|\bclock_gettime\b|\bmach_absolute_time\b|\bgettimeofday\b"
+            r"|\btime\(nil\)"
+        ),
+        [("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", None, "the one clock type")],
+        "reads the system clock; take the time from the injected WallClock",
+    ),
+    (
+        # The store keeps text the user typed scalar for scalar and compares
+        # it as the engine does (UserText.swift, engine-spec "Custom
+        # free-text entries"): the engine's banned calls, the store's own
+        # (STORE_TEXT_CALLS), and SQL that folds, trims or pattern-matches
+        # text (STORE_TEXT_PATTERNS, in any letter case).
+        "Packages/WSIEKit/Sources/WSIEData/",
+        re.compile("|".join([re.escape(c) for c in TEXT_CALLS + STORE_TEXT_CALLS]
+                            + [f"(?i:{p})" for p in STORE_TEXT_PATTERNS])),
+        [
+            ("Packages/WSIEKit/Sources/WSIEData/", "unicodeScalars.contains(\"", "compares one scalar"),
+            ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()",
+             "a new row uid: the ASCII hex of a UUID, never user text"),
+        ],
+        "compares or decodes text with the runtime's rules; keep user text scalar for scalar (UserText)",
+    ),
+]
+
 WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+[a-z]*")
 
 
@@ -81,6 +179,43 @@ def check_line(line: str, hashes: set[str] = BLOCKED_WORD_HASHES) -> list[str]:
     for pattern, label in BLOCKED_PATTERNS:
         if pattern.search(line):
             found.append(label)
+    return found
+
+
+def uncommented(line: str) -> str:
+    """`line` up to its first `//` outside a string literal."""
+    out, in_string, escaped = [], False, False
+    for c in line:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif c == "\\":
+                escaped = True
+            elif c == '"':
+                in_string = False
+        elif c == '"':
+            in_string = True
+        elif c == "/" and out and out[-1] == "/":
+            out.pop()
+            break
+        out.append(c)
+    return "".join(out)
+
+
+def check_source(path: str, text: str) -> list[tuple[int, str]]:
+    found = []
+    for folder, pattern, allowed, message in SOURCE_RULES:
+        if not path.startswith(folder) or not path.endswith(".swift"):
+            continue
+        mine = [text for file, text, _ in allowed if path.startswith(file)]
+        if None in mine:
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            code = uncommented(line)
+            for allowed_text in mine:
+                code = code.replace(allowed_text, "")
+            if pattern.search(code):
+                found.append((n, message))
     return found
 
 
@@ -112,6 +247,43 @@ MUST_FAIL = [
 PROBE = "zzqprobe"
 PROBE_MUST_FAIL = ["zzqprobe", "ZZQPROBE", "ZzqProbe", "zzq_probe", "zzq-probe kit", "Zzq Probe"]
 PROBE_MUST_PASS = ["zzqprobes", "zzq", "probe zzq"]
+
+# Code lines each source rule must catch, keyed by a word of the rule's
+# message, and lines no rule may catch. The self-test fails for a rule
+# without a sample.
+DATA = "Packages/WSIEKit/Sources/WSIEData/X.swift"
+SOURCE_MUST_FAIL = [
+    ("system clock", DATA, "let t: Date = .now"),
+    ("system clock", DATA, "let t = Date()"),
+    ("system clock", DATA, "let t = Date() // stamped"),
+    ("system clock", DATA, "let t = Date.init()"),
+    ("system clock", DATA, "let t = Date ( )"),
+    ("system clock", DATA, "let w = DispatchWallTime.now()"),
+    ("system clock", DATA, "gettimeofday(&tv, nil)"),
+    ("runtime's rules", DATA, "let a = name.lowercased() // \"quoted // text\" first"),
+    ("runtime's rules", DATA, "let id = UUID().uuidString.lowercased()"),
+] + [("runtime's rules", DATA, f"let x = y{call}z)") for call in TEXT_CALLS + STORE_TEXT_CALLS] + [
+    ("runtime's rules", DATA, sample) for samples in STORE_TEXT_PATTERNS.values() for sample in samples]
+SOURCE_MUST_PASS = [
+    (DATA, "let t = clock.now()"),
+    (DATA, "// Date() in a comment"),
+    (DATA, "let n = 1 // trimmingCharacters( in a comment"),
+    (DATA, "text.unicodeScalars.allSatisfy(UnicodeText.isWhiteSpace)"),
+    (DATA, "if value.unicodeScalars.contains(\"\\u{0}\") { throw E() }"),
+    (DATA, "entry TEXT NOT NULL UNIQUE COLLATE BINARY CHECK (entry <> '')"),
+    (DATA, "ORDER BY entry collate binary"),
+    (DATA, "let likely = unlike + globals"),
+    (DATA, "let r = range.lowerBound..<range.upperBound"),
+    (DATA, "let n = 1 // WHERE entry LIKE ? in a comment"),
+    (DATA, "let t = Date(timeIntervalSince1970: seconds)"),
+    ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()"),
+    ("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", "let t = Date()"),
+    ("Packages/WSIEKit/Sources/DishEngine/X.swift", "let t = Date()"),
+]
+# Calls the engine's list must keep; the WSIEData rule leans on them.
+TEXT_CALLS_KEPT = ["lowercased(", "uppercased(", "hasPrefix(", "hasSuffix(", "range(of:",
+                   "applyingTransform(", "localizedCompare", "trimmingCharacters(", "String(data:",
+                   "JSONDecoder", ".isWhitespace"]
 
 MUST_PASS = [
     "Packages/WSIEKit/Sources/Users/File.swift",
@@ -148,6 +320,33 @@ def self_test() -> int:
     for line in PROBE_MUST_PASS:
         if check_line(line, probe):
             faults.append(f"word check wrongly caught: {line}")
+    for call in TEXT_CALLS_KEPT:
+        if call not in TEXT_CALLS:
+            faults.append(f"{ENGINE_BANNED_TEXT_CALLS} no longer bans {call}")
+    for folder, _, allowed, message in SOURCE_RULES:
+        for file, _, why in allowed:
+            if not file.startswith(folder) or not why.strip():
+                faults.append(f"source rule '{message}': allowed entry {file} needs a reason and its folder")
+    caught = set()
+    for word, path, line in SOURCE_MUST_FAIL:
+        found = [m for _, m in check_source(path, line) if word in m]
+        if not found:
+            faults.append(f"source rule '{word}' missed: {line}")
+        caught.update(found)
+    for pattern, samples in STORE_TEXT_PATTERNS.items():
+        own = re.compile(pattern, re.I)
+        if not samples:
+            faults.append(f"store pattern {pattern} has no sample")
+        for sample in samples:
+            if not own.search(sample):
+                faults.append(f"store pattern {pattern} misses its own sample: {sample}")
+    for _, _, _, message in SOURCE_RULES:
+        if message not in caught:
+            faults.append(f"source rule '{message}' has no SOURCE_MUST_FAIL sample")
+    for path, line in SOURCE_MUST_PASS:
+        found = check_source(path, line)
+        if found:
+            faults.append(f"source rule wrongly caught {found}: {path}: {line}")
     for fault in faults:
         print(f"::error::{fault}")
     print("Hygiene self-test " + ("FAILED." if faults else "passed."))
@@ -162,6 +361,7 @@ def main() -> int:
         return self_test()
 
     problems = 0
+    source_problems = 0
     for path in tracked_files():
         if path == "scripts/ci/check-hygiene.py":
             continue
@@ -179,10 +379,16 @@ def main() -> int:
             for what in check_line(line):
                 print(f"::error file={path},line={n}::{what}")
                 problems += 1
+        for n, what in check_source(path, text):
+            print(f"::error file={path},line={n}::{what}")
+            source_problems += 1
 
     if problems:
         print(f"{problems} hygiene problem(s). This repo is public: use roles "
               "('the owner', 'other apps on the team') and relative paths.")
+    if source_problems:
+        print(f"{source_problems} source rule problem(s); see SOURCE_RULES.")
+    if problems or source_problems:
         return 1
     print("Hygiene check passed.")
     return 0
