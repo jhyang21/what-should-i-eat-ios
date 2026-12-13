@@ -388,6 +388,11 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(above(rect(24, 62, tap, 10), true, scrollBar, ""))
     // A thin element of another type still counts.
     #expect(above(rect(24, 62, 30, 10), false, scrollBar, ""))
+    // Small phone at AX3, same run: the wrapped heading's row ends at x 366,
+    // past the indicator's x 357, so the two share a column and only the
+    // width rule keeps the indicator out.
+    #expect(!ClearTop.sitsAbove(rect(357, 47.3, 30, 749.3), heading: rect(24, 63, 342, 120), windowTop: 0,
+                                isOther: true, label: scrollBar, identifier: ""))
 }
 
 @Test func clearTopMovesOnlyByMoreThanFloatNoise() {
