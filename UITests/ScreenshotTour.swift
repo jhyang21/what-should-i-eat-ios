@@ -12,7 +12,12 @@ import XCTest
 /// that matched nothing. Findings that do not fail go to
 /// `<state>.reported.txt`, each audit call's time to `<state>.calls.tsv`,
 /// and every ratcheted finding seen to `baseline.json`, this configuration's
-/// part of a proposed baseline (DesignDoc.md, section 9).
+/// part of a proposed baseline (DesignDoc.md, section 9). A shard (one job of
+/// a configuration split across several, `TourShard`) visits its share of
+/// the states and tags the files it writes for the whole configuration:
+/// `baseline.1-of-2.json`, `clear-top.1-of-2.txt`, and in a full run
+/// `unused-waivers.1-of-2.txt`, the waivers it did not use, which the
+/// contact sheet checks across the shards.
 ///
 /// Runs only when the runner sees `WSIE_TOUR_OUT` (xcodebuild passes
 /// `TEST_RUNNER_WSIE_TOUR_OUT` through), so the plain CI test run skips it.
@@ -22,6 +27,8 @@ import XCTest
 ///     WSIE_TOUR_TEXT_SIZE  a UIContentSizeCategory raw value, e.g.
 ///                          UICTContentSizeCategoryAccessibilityXL (AX3)
 ///     WSIE_TOUR_ONLY       comma-separated state names to visit
+///     WSIE_TOUR_SHARD      k-of-n: visit shard k of n (`TourShard`);
+///                          empty for every state
 ///     WSIE_TOUR_XCODE      the Xcode version the run uses; the tour fails
 ///                          when an audit exemption was probed on another
 ///                          (`AuditPolicy.xcodeProblems`)
@@ -75,8 +82,21 @@ final class ScreenshotTour: XCTestCase {
         // run_tour.sh always passes the variable; empty means every state.
         let only = env["WSIE_TOUR_ONLY"].flatMap { $0.isEmpty ? nil : Set($0.split(separator: ",").map(String.init)) }
 
-        let states = TourRegistry.states.filter { only?.contains($0.name) ?? true }
-        XCTAssertFalse(states.isEmpty, "WSIE_TOUR_ONLY matched no state")
+        let shard: TourShard?
+        do {
+            shard = try TourShard.parse(env["WSIE_TOUR_SHARD"] ?? "")
+        } catch {
+            XCTFail("\(error)")
+            return
+        }
+        let named = { (state: TourState) in only?.contains(state.name) ?? true }
+        XCTAssertTrue(TourRegistry.states.contains(where: named), "WSIE_TOUR_ONLY matched no state")
+        // Shard by registry position, then filter, so a state's shard does
+        // not depend on WSIE_TOUR_ONLY. A shard may then have nothing to visit.
+        let states = (shard?.pick(TourRegistry.states) ?? TourRegistry.states).filter(named)
+        let tagged = { (stem: String, ext: String) in
+            folder.appendingPathComponent(shard.map { "\(stem).\($0.tag).\(ext)" } ?? "\(stem).\(ext)")
+        }
         XCTAssertEqual(Set(TourRegistry.states.map(\.name)).count, TourRegistry.states.count, "state names must be unique")
 
         // An exemption holds only on the Xcode its probe ran on.
@@ -97,7 +117,7 @@ final class ScreenshotTour: XCTestCase {
             XCTFail("\(TourID.galleryIndex) never appeared, so the tour cannot tell where the status bar ends")
             return
         }
-        save("clear top y \(clearTop)\n", to: folder.appendingPathComponent("clear-top.txt"))
+        save("clear top y \(clearTop)\n", to: tagged("clear-top", "txt"))
         for state in states {
             XCTContext.runActivity(named: state.name) { _ in
                 visit(state, config: config, extraArguments: extraArguments, folder: folder, ledger: ledger,
@@ -105,19 +125,24 @@ final class ScreenshotTour: XCTestCase {
             }
         }
         if let again = self.clearTop(extraArguments: extraArguments) {
-            save("clear top y \(clearTop)\nsecond read y \(again)\n", to: folder.appendingPathComponent("clear-top.txt"))
+            save("clear top y \(clearTop)\nsecond read y \(again)\n", to: tagged("clear-top", "txt"))
             if ClearTop.moved(clearTop, again) {
                 XCTFail("the clear top read \(clearTop) at the start of the run and \(again) at the end, so the gallery index heading no longer marks where the status bar ends (DesignDoc.md, section 9)")
             }
         } else {
             XCTFail("\(TourID.galleryIndex) never appeared at the end of the run, so the clear top cannot be checked")
         }
-        save(try AuditFiles.encode(ledger.observed), to: folder.appendingPathComponent("baseline.json"))
+        save(try AuditFiles.encode(ledger.observed), to: tagged("baseline", "json"))
         // A part run may skip the page a waiver is for, so only a full run
-        // can call a waiver unused.
+        // can call a waiver unused, and a shard leaves the call to the
+        // contact sheet, which sees every shard.
         if only == nil {
-            for waiver in ledger.unusedWaivers {
-                XCTFail("AuditWaivers.json: the waiver for '\(waiver.identifier)' matched no textClipped finding in \(config); remove it or drop \(config) from it")
+            if shard != nil {
+                save(ledger.unusedWaivers.map { $0.identifier + "\n" }.joined(), to: tagged("unused-waivers", "txt"))
+            } else {
+                for waiver in ledger.unusedWaivers {
+                    XCTFail("AuditWaivers.json: the waiver for '\(waiver.identifier)' matched no textClipped finding in \(config); remove it or drop \(config) from it")
+                }
             }
         }
     }

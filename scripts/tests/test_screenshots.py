@@ -175,6 +175,57 @@ class ContactSheet(unittest.TestCase):
         self.assertIn("### Measured outside the clear part", summary)
         self.assertIn("None in any configuration.", summary)
 
+    def shard(self, root, files):
+        """small-ax3 as shards: `files` maps a tag ("1-of-2") to the unused
+        waivers that shard wrote, or None for no waiver file."""
+        folder = root / "small-ax3"
+        (folder / "baseline.json").unlink()
+        for tag, unused in files.items():
+            (folder / f"baseline.{tag}.json").write_text(json.dumps({"findings": [
+                {"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
+                 "label": tag, "configs": ["small-ax3"], "reason": ""}]}), encoding="utf-8")
+            if unused is not None:
+                (folder / f"unused-waivers.{tag}.txt").write_text("".join(f"{w}\n" for w in unused), encoding="utf-8")
+
+    def test_complete_shards_have_no_problems_and_merge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            self.shard(Path(tmp), {"1-of-2": ["a", "b"], "2-of-2": ["b", "c"]})
+            problems = contact_sheet.shard_problems(Path(tmp))
+            labels = {e["label"] for e in contact_sheet.proposed_baseline(Path(tmp), [])["findings"]
+                      if e["configs"] == ["small-ax3"]}
+        self.assertEqual(problems, ["AuditWaivers.json: the waiver for 'b' matched no textClipped finding in "
+                                    "small-ax3; remove it or drop small-ax3 from it"])
+        self.assertEqual(labels, {"1-of-2", "2-of-2"})
+
+    def test_a_lost_shard_is_a_problem(self):
+        cases = [({"1-of-3": [], "3-of-3": []}, "small-ax3: no baseline from shard(s) 2-of-3"),
+                 ({"1-of-2": [], "2-of-3": []}, "small-ax3: shard baselines of different counts [2, 3]"),
+                 ({}, "small-ax3: no baseline file, so the tour or one of its shards did not finish")]
+        for files, problem in cases:
+            with self.subTest(files=files), tempfile.TemporaryDirectory() as tmp:
+                self.make_shots(Path(tmp))
+                self.shard(Path(tmp), files)
+                self.assertEqual(contact_sheet.shard_problems(Path(tmp)), [problem])
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            (Path(tmp) / "small-ax3" / "baseline.1-of-1.json").write_text('{"findings": []}', encoding="utf-8")
+            self.assertEqual(contact_sheet.shard_problems(Path(tmp)), ["small-ax3: both baseline.json and shard baselines"])
+
+    def test_waivers_are_judged_only_when_every_shard_ran_whole(self):
+        # A part run (WSIE_TOUR_ONLY) writes no unused-waivers file.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            self.shard(Path(tmp), {"1-of-2": ["a"], "2-of-2": None})
+            self.assertEqual(contact_sheet.shard_problems(Path(tmp)), [])
+
+    def test_shard_problems_reach_the_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)), ["lost"])
+        self.assertEqual(problems, ["lost"])
+        self.assertIn("- lost", summary)
+
     def test_committed_baseline_is_read(self):
         self.assertTrue(contact_sheet.COMMITTED_BASELINE.is_file())
 

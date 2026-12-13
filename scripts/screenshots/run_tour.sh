@@ -8,6 +8,8 @@
 #   APPEARANCE  light or dark
 #   TEXT_SIZE   UIContentSizeCategory raw value, empty for the default size
 #   ONLY        comma-separated state names, empty for every state
+#   SHARD       k-of-n to run shard k of n (TourAudit/TourShard.swift),
+#               empty for the whole tour
 #   TOUR_OUT    host folder the tour writes into
 #   DERIVED_DATA  the build-for-testing derived data
 #
@@ -28,6 +30,9 @@ xcrun simctl ui "$UDID" appearance "$APPEARANCE"
 mkdir -p "$TOUR_OUT" build/logs build/results
 
 XCODE=$(xcodebuild -version | awk 'NR == 1 { print $2 }')
+# Names carry the shard, as the tour's own files do.
+NAME="$CONFIG${SHARD:+-$SHARD}"
+BASELINE="$TOUR_OUT/$CONFIG/baseline${SHARD:+.$SHARD}.json"
 
 status=0
 TEST_RUNNER_WSIE_TOUR_XCODE="$XCODE" \
@@ -35,21 +40,24 @@ TEST_RUNNER_WSIE_TOUR_OUT="$TOUR_OUT" \
 TEST_RUNNER_WSIE_TOUR_CONFIG="$CONFIG" \
 TEST_RUNNER_WSIE_TOUR_TEXT_SIZE="${TEXT_SIZE:-}" \
 TEST_RUNNER_WSIE_TOUR_ONLY="${ONLY:-}" \
+TEST_RUNNER_WSIE_TOUR_SHARD="${SHARD:-}" \
 xcodebuild test-without-building \
   -project WhatShouldIEat.xcodeproj \
   -scheme WhatShouldIEat \
   -destination "platform=iOS Simulator,id=$UDID" \
   -derivedDataPath "$DERIVED_DATA" \
-  -resultBundlePath "build/results/tour-$CONFIG.xcresult" \
+  -resultBundlePath "build/results/tour-$NAME.xcresult" \
   -only-testing:WhatShouldIEatUITests/ScreenshotTour/testTour \
-  2>&1 | tee "build/logs/tour-$CONFIG.log" || status=$?
+  2>&1 | tee "build/logs/tour-$NAME.log" || status=$?
 
 # A skipped tour (the variables did not reach the runner) passes in
-# xcodebuild but writes nothing. Treat that as a failure.
-count=$(find "$TOUR_OUT/$CONFIG" -name '*.png' 2>/dev/null | wc -l | tr -d ' ')
-if [ "$count" -eq 0 ]; then
-  echo "::error::$CONFIG: the tour wrote no screenshots to $TOUR_OUT/$CONFIG (skipped, or the runner could not write there; see the result bundle's attachments)."
+# xcodebuild but writes nothing. Treat that as a failure. The baseline file,
+# not a screenshot, is the sign: a shard of a part run may have no state to
+# visit, and the tour writes it after the last state.
+if [ ! -f "$BASELINE" ]; then
+  echo "::error::$NAME: the tour wrote no $BASELINE (skipped, stopped early, or the runner could not write there; see the result bundle's attachments)."
   exit 1
 fi
-echo "$CONFIG: $count screenshots" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+count=$(find "$TOUR_OUT/$CONFIG" -name '*.png' 2>/dev/null | wc -l | tr -d ' ')
+echo "$NAME: $count screenshots" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 exit "$status"

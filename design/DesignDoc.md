@@ -771,6 +771,17 @@ These rules are enforced by checks, not by review.
 - **Workflow.** `.github/workflows/screenshots.yml` runs the tour on the
   largest iPhone (light, dark) and the smallest (default, AX3), one job
   per configuration, and uploads the PNGs and one contact sheet per state.
+  AX3, the longest tour (44 min 42 s in one job, run 48923844138), runs as
+  shards: the matrix rows `shard: 1-of-2` and `2-of-2` are the one place
+  the count lives, and shard k visits the registry states whose position
+  mod n is k - 1 (`TourAudit/TourShard.swift`; its test checks every state
+  lands in exactly one shard, and a malformed value fails the tour). A
+  shard tags its whole-configuration files (`baseline.1-of-2.json`), and
+  the contact sheet fails when a configuration lacks one of its n
+  baselines, so a lost shard is an error, not a short proposed baseline;
+  it also calls a waiver unused only when every shard left it unused. Add
+  a shard when any shard's tour step passes 30 minutes; never raise the
+  55-minute step limit instead.
   The `contact-sheets` artifact also holds `AuditBaseline.json`, every
   configuration's findings merged in the shape of the committed file, with
   the reasons the committed file gives and an empty reason on each new

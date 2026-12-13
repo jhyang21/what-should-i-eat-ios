@@ -71,7 +71,13 @@ jobs:
           - { device: small, config: small-default, appearance: light, text_size: "" }
           # AX3. UIContentSizeCategory raw values run AccessibilityM (AX1),
           # L (AX2), XL (AX3), XXL (AX4), XXXL (AX5).
-          - { device: small, config: small-ax3, appearance: light, text_size: UICTContentSizeCategoryAccessibilityXL }
+          # AX3 is the longest tour, so it runs as shards: `shard: k-of-n`
+          # visits the registry states whose position mod n is k - 1
+          # (TourAudit/TourShard.swift). These rows are the one place the
+          # shard count lives; to add a shard, add a row and change every
+          # row's n.
+          - { device: small, config: small-ax3, appearance: light, text_size: UICTContentSizeCategoryAccessibilityXL, shard: 1-of-2 }
+          - { device: small, config: small-ax3, appearance: light, text_size: UICTContentSizeCategoryAccessibilityXL, shard: 2-of-2 }
     env:
       DERIVED_DATA: build/DerivedData
       TOUR_OUT: ${{ github.workspace }}/build/tour
@@ -120,15 +126,11 @@ jobs:
 
       # A step limit below the job limit leaves time for the uploads, so a
       # hung tour still leaves its screens and logs (run 48675867887 hit the
-      # job limit and uploaded nothing). Small AX3 is the longest tour: 39
-      # minutes in run 48856966432, past 40 in run 48884890327 once the long
-      # place list's badges joined the audit, 44 min 42 s in run 48923844138.
-      # Owner: the phase 8 tour-registry owner, who splits the small AX3
-      # configuration into shards as phase 8's first task. That split is due
-      # at the first full AX3 tour past 45 minutes or the first app state
-      # added to the registry, whichever comes first; never raise this limit
+      # job limit and uploaded nothing). Small AX3 in one job took 44 min
+      # 42 s in run 48923844138, so it runs as shards (matrix, above). When
+      # a tour step passes 30 minutes, add a shard; never raise this limit
       # instead.
-      - name: Tour ${{ matrix.config }}
+      - name: Tour ${{ matrix.config }} ${{ matrix.shard }}
         timeout-minutes: 55
         run: bash scripts/screenshots/run_tour.sh
         env:
@@ -137,13 +139,14 @@ jobs:
           APPEARANCE: ${{ matrix.appearance }}
           TEXT_SIZE: ${{ matrix.text_size }}
           ONLY: ${{ inputs.only }}
+          SHARD: ${{ matrix.shard }}
 
       # always(): runs after a step timeout too.
       - name: Upload tour output
         if: ${{ always() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tour-${{ matrix.config }}
+          name: tour-${{ matrix.config }}${{ matrix.shard && format('-{0}', matrix.shard) || '' }}
           path: build/tour
           if-no-files-found: error
 
@@ -151,7 +154,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: diagnostics-${{ matrix.config }}
+          name: diagnostics-${{ matrix.config }}${{ matrix.shard && format('-{0}', matrix.shard) || '' }}
           path: |
             build/logs
             build/results

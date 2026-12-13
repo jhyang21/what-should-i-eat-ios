@@ -14,9 +14,14 @@ run's ratcheted findings merged across configurations in the shape of
 UITests/AuditBaseline.json, with the reasons that file gives, to diff
 against it.
 
+A configuration that ran as shards (TourAudit/TourShard.swift) arrives as
+one folder whose whole-configuration files carry the shard,
+`baseline.1-of-2.json` and so on; the shards' artifacts merge into it.
+
 Needs Pillow. Exits 1 if a configuration is missing a state another one
-has, or an audit log is missing or reports issues, so the summary job
-fails the same way the tour does.
+has, an audit log is missing or reports issues, a shard's baseline is
+missing, or a waiver went unused in every shard, so the summary job fails
+the same way the tour does.
 """
 
 import json
@@ -28,6 +33,9 @@ COMMITTED_BASELINE = Path(__file__).resolve().parents[2] / "UITests" / "AuditBas
 
 CONFIG_ORDER = ["large-light", "large-dark", "small-default", "small-ax3"]
 SHOT = re.compile(r"^(?P<state>.+)-(?P<screen>\d{2})\.png$")
+# `<stem>.json` from a whole run, `<stem>.<k>-of-<n>.json` from shard k of n.
+BASELINE_FILE = re.compile(r"^baseline(?:\.(?P<index>\d+)-of-(?P<count>\d+))?\.json$")
+UNUSED_WAIVERS_FILE = re.compile(r"^unused-waivers\.(?P<index>\d+)-of-(?P<count>\d+)\.txt$")
 CELL_WIDTH = 280
 GAP = 12
 LABEL_HEIGHT = 22
@@ -87,11 +95,46 @@ def audit_result(text, clean="no issues"):
     return str(len([line for line in text.splitlines() if line.strip()]))
 
 
-def summarize(table, audits, reported, calls):
-    """Markdown summary and the list of problems."""
+def shard_problems(shots):
+    """A configuration's baseline files must be one `baseline.json` or
+    exactly shards 1 to n of one n, so a lost shard fails here instead of
+    leaving a short proposed baseline. A waiver every shard of a full run
+    left unused is unused, as the tour says of a whole run."""
+    problems = []
+    for folder in sorted(p for p in shots.iterdir() if p.is_dir()):
+        config = folder.name
+        found = [m for m in map(BASELINE_FILE.match, (p.name for p in folder.iterdir())) if m]
+        whole = [m for m in found if m["count"] is None]
+        shards = {(int(m["index"]), int(m["count"])) for m in found if m["count"] is not None}
+        counts = {n for _, n in shards}
+        if not found:
+            problems.append(f"{config}: no baseline file, so the tour or one of its shards did not finish")
+        elif whole and shards:
+            problems.append(f"{config}: both baseline.json and shard baselines")
+        elif len(counts) > 1:
+            problems.append(f"{config}: shard baselines of different counts {sorted(counts)}")
+        elif counts:
+            n = counts.pop()
+            missing = sorted(set(range(1, n + 1)) - {k for k, _ in shards})
+            if missing:
+                problems.append(f"{config}: no baseline from shard(s) {', '.join(f'{k}-of-{n}' for k in missing)}")
+            unused = [
+                set(filter(None, path.read_text(encoding="utf-8").splitlines()))
+                for path in sorted(folder.iterdir()) if UNUSED_WAIVERS_FILE.match(path.name)
+            ]
+            if len(unused) == n:
+                for identifier in sorted(set.intersection(*unused)):
+                    problems.append(f"AuditWaivers.json: the waiver for '{identifier}' matched no textClipped "
+                                    f"finding in {config}; remove it or drop {config} from it")
+    return problems
+
+
+def summarize(table, audits, reported, calls, problems=()):
+    """Markdown summary and the list of problems, starting from `problems`
+    (shard_problems)."""
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
-    problems = []
+    problems = list(problems)
     lines = [
         "## Screenshot tour",
         "",
@@ -194,15 +237,16 @@ BASELINE_KEY = ("state", "type", "element", "identifier", "label")
 
 
 def proposed_baseline(shots, committed):
-    """Every configuration's `baseline.json` merged into one list in the
-    shape of UITests/AuditBaseline.json: one entry per state, type and
-    element, listing the configurations that saw it. An entry `committed`
-    (the findings of UITests/AuditBaseline.json) already has keeps its
-    reason; a new one gets an empty reason, which the lint refuses until a
+    """Every configuration's `baseline.json`, or its shards'
+    `baseline.<k>-of-<n>.json`, merged into one list in the shape of
+    UITests/AuditBaseline.json: one entry per state, type and element,
+    listing the configurations that saw it. An entry `committed` (the
+    findings of UITests/AuditBaseline.json) already has keeps its reason;
+    a new one gets an empty reason, which the lint refuses until a
     reviewer writes one."""
     reasons = {tuple(e[k] for k in BASELINE_KEY): e["reason"] for e in committed}
     merged = {}
-    for path in sorted(shots.glob("*/baseline.json")):
+    for path in sorted(p for p in shots.glob("*/baseline*.json") if BASELINE_FILE.match(p.name)):
         for entry in json.loads(path.read_text(encoding="utf-8"))["findings"]:
             key = tuple(entry[k] for k in BASELINE_KEY)
             merged.setdefault(key, set()).update(entry["configs"])
@@ -263,7 +307,7 @@ def main():
     if not table:
         print(f"error: no configuration folders in {shots}", file=sys.stderr)
         return 1
-    summary, problems = summarize(table, audits, reported, calls)
+    summary, problems = summarize(table, audits, reported, calls, shard_problems(shots))
     committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]
     baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
     (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")
