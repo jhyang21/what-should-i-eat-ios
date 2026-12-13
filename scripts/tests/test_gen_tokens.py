@@ -115,6 +115,16 @@ class Generation(unittest.TestCase):
                          "Tokens.generated.swift is stale: run python scripts/gen_tokens.py")
         self.assertEqual(gen_tokens.normalized(gen_tokens.CONTRAST_OUT.read_text(encoding="utf-8")), report,
                          "design/contrast.md is stale: run python scripts/gen_tokens.py")
+        self.assertEqual(gen_tokens.normalized(gen_tokens.AUDIT_OUT.read_text(encoding="utf-8")),
+                         gen_tokens.generate_audit_swift(tokens),
+                         "AuditTokens.generated.swift is stale: run python scripts/gen_tokens.py")
+
+    def test_audit_tokens_follow_the_design_tokens(self):
+        # TourAudit's copy must move with design/tokens.json, so the
+        # clear-top check's width rule tracks the tap target (DesignDoc.md, 9).
+        tokens = load_tokens()
+        tokens["size"]["minTapTarget"] = 47
+        self.assertIn("public static let minTapTarget: CGFloat = 47\n", gen_tokens.generate_audit_swift(tokens))
 
     def test_token_edit_changes_output(self):
         tokens = load_tokens()

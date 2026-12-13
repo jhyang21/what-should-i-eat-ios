@@ -344,7 +344,9 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
 @Test func clearTopHeadingMustBeFirstBelowTheStatusBar() {
     // The small phone right after launch: the heading at 63 pt.
     let heading = rect(24, 63, 286, 120)
-    let above = { (frame: CGRect) in ClearTop.sitsAbove(frame, heading: heading, windowTop: 0, layout: false) }
+    let above = { (frame: CGRect) in
+        ClearTop.sitsAbove(frame, heading: heading, windowTop: 0, isOther: false, label: "", identifier: "")
+    }
     #expect(!above(heading))
     #expect(!above(rect(24, 62.9, 286, 120)))
     // Containers hold the heading, whatever their type.
@@ -360,22 +362,32 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(!above(rect(24, 20, 0, 30)))
 }
 
-@Test func clearTopIgnoresLayoutAndElementsBesideTheHeading() {
+@Test func clearTopIgnoresOnlyUnnamedOrThinOtherElements() {
     // The large phone's index in run 49052112064: the heading at 78 pt.
     let heading = rect(24, 78, 263.3, 36)
-    let above = { (frame: CGRect, layout: Bool) in
-        ClearTop.sitsAbove(frame, heading: heading, windowTop: 0, layout: layout)
+    let above = { (frame: CGRect, isOther: Bool, label: String, identifier: String) in
+        ClearTop.sitsAbove(frame, heading: heading, windowTop: 0, isOther: isOther, label: label, identifier: identifier)
     }
-    // The status-bar backdrop: unlabelled Other. A labelled bar of the same
-    // frame (children combined) still counts.
-    #expect(!above(rect(0, 0, 440, 62), true))
-    #expect(above(rect(0, 0, 440, 62), false))
-    // The scroll indicator (labelled) and its thumb sit beside the heading.
-    #expect(!above(rect(407, 62, 30, 832), false))
-    #expect(!above(rect(434, 65, 3, 683), false))
-    // Sharing one column is enough; touching the edge is not.
-    #expect(above(rect(287, 62, 30, 20), false))
-    #expect(!above(rect(287.3, 62, 30, 20), false))
+    let scrollBar = "Vertical scroll bar, 2 pages"
+    // The status-bar backdrop: an Other with no label and no identifier.
+    let backdrop = rect(0, 0, 440, 62)
+    #expect(!above(backdrop, true, "", ""))
+    // The same frame with a label or an identifier counts: SwiftUI shows a
+    // bar whose children are combined as one labelled Other.
+    #expect(above(backdrop, true, "Filters", ""))
+    #expect(above(backdrop, true, "", "filterBar"))
+    // Only Other is exempt: a text or a button with that frame counts.
+    #expect(above(backdrop, false, "", ""))
+    // The scroll indicator is labelled but thinner than the tap target, so it
+    // cannot be a bar over the heading.
+    #expect(!above(rect(407, 62, 30, 832), true, scrollBar, ""))
+    // The width rule is the tap target token: just under it is exempt, at
+    // it the labelled Other counts.
+    let tap = AuditTokens.minTapTarget
+    #expect(!above(rect(24, 62, tap - 0.5, 10), true, scrollBar, ""))
+    #expect(above(rect(24, 62, tap, 10), true, scrollBar, ""))
+    // A thin element of another type still counts.
+    #expect(above(rect(24, 62, 30, 10), false, scrollBar, ""))
 }
 
 @Test func clearTopMovesOnlyByMoreThanFloatNoise() {

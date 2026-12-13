@@ -101,8 +101,7 @@ public enum ClearTop {
     }
 
     /// True when an element with this frame shows on screen, starts above
-    /// the heading's top, shares some of its columns and does not hold the
-    /// heading, so the heading is not
+    /// the heading's top and does not hold the heading, so the heading is not
     /// the first thing below the status bar (a navigation bar or a banner,
     /// say). An element whose frame holds the heading's is a container
     /// whatever its type: iOS 26 puts a full-window 'Toolbar' in every
@@ -110,21 +109,24 @@ public enum ClearTop {
     /// geometry, not by a list of container types. Frames that end above
     /// `windowTop` are scrolled off screen.
     ///
-    /// `layout` is true for an element of type Other with no label: layout
-    /// or decoration that carries nothing to read, which never counts. A
-    /// bar shows its content as text, buttons or images, or as one labelled
-    /// Other when its children are combined, and those count. Run
-    /// 49052112064 flagged three Other elements on the index: the
-    /// status-bar backdrop (y 0 to 62 on the large phone, no label), the
-    /// scroll indicator's thumb (no label) and the scroll indicator
-    /// itself, labelled but beside the heading (x 407), not above it.
-    public static func sitsAbove(_ f: CGRect, heading h: CGRect, windowTop: CGFloat, layout: Bool) -> Bool {
-        if layout { return false }
-        let sharesColumns = f.origin.x < h.origin.x + h.size.width && h.origin.x < f.origin.x + f.size.width
+    /// An element of type Other (`isOther`) never counts when it has no
+    /// label and no identifier, which makes it layout or decoration, or when
+    /// it is narrower than the minimum tap target, since a strip that thin
+    /// cannot be a bar over the heading. Any other Other counts: SwiftUI
+    /// shows a bar whose children are combined as one labelled Other. Run
+    /// 49052112064 flagged three Other elements on the index: the status-bar
+    /// backdrop (y 0 to 62 on the large phone, 440 wide, no label), the
+    /// scroll indicator (30 wide, labelled 'Vertical scroll bar, 2 pages')
+    /// and its thumb (3 wide, no label).
+    public static func sitsAbove(_ f: CGRect, heading h: CGRect, windowTop: CGFloat,
+                                 isOther: Bool, label: String, identifier: String) -> Bool {
+        if isOther && ((label.isEmpty && identifier.isEmpty) || f.size.width < AuditTokens.minTapTarget) {
+            return false
+        }
         let holds = f.origin.x <= h.origin.x && f.origin.y <= h.origin.y
             && f.origin.x + f.size.width >= h.origin.x + h.size.width
             && f.origin.y + f.size.height >= h.origin.y + h.size.height
-        return f.size.width > 0 && f.size.height > 0 && sharesColumns && !holds
+        return f.size.width > 0 && f.size.height > 0 && !holds
             && f.origin.y + f.size.height > windowTop
             && f.origin.y < h.origin.y - tolerance
     }

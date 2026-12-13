@@ -147,8 +147,9 @@ final class ScreenshotTour: XCTestCase {
             for element in Self.elements(in: try app.snapshot())
             where element.identifier != TourID.galleryIndex
                 && ClearTop.sitsAbove(element.frame, heading: frame, windowTop: windowTop,
-                                      layout: element.elementType == .other && element.label.isEmpty) {
-                XCTFail("\(element.elementType) '\(element.label)' at y \(element.frame.minY) sits above \(TourID.galleryIndex) (y \(top)), so the heading no longer marks where the status bar ends; a screen with a bar above its first heading needs its own probe (DesignDoc.md, section 9)")
+                                      isOther: element.elementType == .other,
+                                      label: element.label, identifier: element.identifier) {
+                XCTFail("\(element.elementType) '\(element.label)' (id '\(element.identifier)', \(element.frame.size.width) wide) at y \(element.frame.minY) sits above \(TourID.galleryIndex) (y \(top)), so the heading no longer marks where the status bar ends; a screen with a bar above its first heading needs its own probe (DesignDoc.md, section 9)")
             }
         } catch {
             XCTFail("could not read the accessibility tree to check what sits above \(TourID.galleryIndex): \(error)")
