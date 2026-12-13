@@ -177,6 +177,8 @@ def nightly_problems(spec):
     nightly = spec.get("nightly")
     if nightly is None:
         return ["no nightly entry (shards, timeoutMinutes, why)"]
+    if not isinstance(nightly, dict):
+        return ["nightly must be an object (shards, timeoutMinutes, why)"]
 
     def whole(v, top):
         return isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= top
@@ -282,8 +284,9 @@ def main():
     if args.nightly_plan:
         print("\n".join(nightly_plan(spec)))
         return
-    if leftover(LOCK):
-        sys.exit(leftover(LOCK))
+    why = leftover(LOCK)
+    if why:
+        sys.exit(why)
     try:
         mutants = select(spec, args.only, args.touching)
         if args.shard is not None:

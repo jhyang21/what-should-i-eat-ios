@@ -32,7 +32,8 @@ FILE_NAME = re.compile(r"mutants-[0-9]{1,3}\.json")
 
 def readable(e, ids):
     """Whether a result entry may reach the report: known id, fixed result, identifier test names."""
-    return (isinstance(e, dict) and set(e) <= KEYS and e.get("id") in ids and e.get("result") in RESULTS
+    return (isinstance(e, dict) and set(e) <= KEYS and isinstance(e.get("id"), str) and e["id"] in ids
+            and e.get("result") in RESULTS
             and isinstance(e.get("failedTests"), list)
             and all(isinstance(t, str) and TEST_NAME.fullmatch(t) for t in e["failedTests"])
             and isinstance(e.get("seconds"), int) and not isinstance(e.get("seconds"), bool) and e["seconds"] >= 0)

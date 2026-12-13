@@ -128,7 +128,7 @@ jobs:
           status=0
           python3 -I -B scripts/mutant-report.py results --sha "$SHA" --run-url "$RUN_URL" \
             --body body.md --summary "$GITHUB_STEP_SUMMARY" || status=$?
-          [ "$status" -le 1 ] || exit "$status"
+          [ "$status" -le 1 ] && [ -s body.md ] || exit 2
           echo "caughtAll=$([ "$status" = 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
       # Only a run on main speaks for main; a manual run on another branch

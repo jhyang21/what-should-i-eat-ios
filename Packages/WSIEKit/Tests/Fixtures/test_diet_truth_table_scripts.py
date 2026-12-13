@@ -5,11 +5,12 @@ Usage:
 
 One case checks that validate's and recompute's folds give every result in
 entry-fold-cases.json. Each other case changes the table in memory, writes
-it to a temporary file and runs one script on it as a subprocess; a synonyms fault case changes a copy of the
-shipped synonyms.json instead. A fault case passes when the script exits 1
-and prints no Python traceback and no "validator fault" line (the validator's
-last guard); a good case passes when it exits 0. The
-scripts and the shipped catalogue files are found from this file's folder.
+it to a temporary file and runs one script on it as a subprocess; a
+synonyms fault case changes a copy of the shipped synonyms.json instead. A
+fault case passes when the script exits 1 and prints no Python traceback
+and no "validator fault" line (the validator's last guard); a good case
+passes when it exits 0. The scripts and the shipped catalogue files are
+found from this file's folder.
 
 Exit status 0 when every case passes, 1 otherwise.
 """

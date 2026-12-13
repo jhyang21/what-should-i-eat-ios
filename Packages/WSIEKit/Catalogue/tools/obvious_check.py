@@ -33,7 +33,6 @@ import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DISHES = os.path.join(HERE, "..", "dishes")
-# Test data only, read by --self-test: the (typed, folded) cases every implementation of the fold shares.
 FOLD_CASES = os.path.join(HERE, "..", "..", "Tests", "Fixtures", "entry-fold-cases.json")
 
 MEAT = {"meat", "beef", "steak", "brisket", "veal", "pork", "bacon", "ham", "sausage", "chorizo", "pepperoni",

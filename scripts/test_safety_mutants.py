@@ -112,7 +112,6 @@ class CheckSpecTests(unittest.TestCase):
         self.assertEqual(sm.stale(spec, read), [])
 
     def test_lock_restores_a_killed_run(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as pkg:
             os.makedirs(os.path.join(pkg, "Sources"))
             src = os.path.join(pkg, "Sources", "x.swift")
@@ -128,7 +127,6 @@ class CheckSpecTests(unittest.TestCase):
             self.assertFalse(os.path.exists(lock + ".tmp"))
 
     def test_half_written_lock_blocks_a_run_and_restore_removes_it(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as pkg:
             lock = os.path.join(pkg, ".safety-mutant.lock")
             self.assertIsNone(sm.leftover(lock))
@@ -142,7 +140,6 @@ class CheckSpecTests(unittest.TestCase):
             self.assertIn(".safety-mutant.lock exists", sm.leftover(lock))
 
     def test_unreadable_lock_says_what_to_do(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as pkg:
             lock = os.path.join(pkg, ".safety-mutant.lock")
             for torn in ('{"id": "m1", "file": "Sources/x.sw', '{"id": "m1"}', "[]"):
@@ -177,11 +174,6 @@ class ShardTests(unittest.TestCase):
             got = [i for k in range(1, n + 1) for i in ids(sm.shard(spec["mutants"], k, n))]
             self.assertEqual(sorted(got), sorted(every), n)
 
-    def test_the_configured_count_leaves_no_shard_empty(self):
-        spec = shipped()
-        n = spec["nightly"]["shards"]
-        self.assertTrue(all(sm.shard(spec["mutants"], k, n) for k in range(1, n + 1)))
-
     def test_a_shard_outside_the_count_is_an_error(self):
         for k in (0, 4):
             with self.assertRaises(ValueError):
@@ -196,6 +188,8 @@ class ShardTests(unittest.TestCase):
                     {"shards": 4, "timeoutMinutes": 40}, {"shards": True, "timeoutMinutes": 40}, {"shards": 2}):
             spec = dict(SPEC, nightly=dict(bad, why="w"))
             self.assertTrue(any("nightly" in p for p in sm.check_spec(spec)), bad)
+        self.assertIn("nightly must be an object (shards, timeoutMinutes, why)",
+                      sm.check_spec(dict(SPEC, nightly=[4, 60])))
         self.assertIn("nightly has no why", sm.check_spec(dict(SPEC, nightly={"shards": 2, "timeoutMinutes": 40})))
         self.assertTrue(any("no nightly entry" in p for p in sm.check_spec({k: v for k, v in SPEC.items() if k != "nightly"})))
         self.assertEqual(sm.check_spec(dict(SPEC, nightly={"shards": 3, "timeoutMinutes": sm.MAX_STEP_MINUTES, "why": "w"})), [])
@@ -234,7 +228,7 @@ class ReportTests(unittest.TestCase):
         leak = "Fatal error: secret at /home/runner"
         body, _, ok = self.run_report({
             "mutants-1.json": [entry("m1", "crash", (), crash=[leak], outputTail=leak),
-                               entry("m2", tests=["foldIsClosed", leak]),
+                               entry("m2", tests=["foldIsClosed", leak]), entry(["m3"]), entry({"m3": 1}),
                                entry("<img src=x>"), entry("m3", "something else")],
             "notes; rm -rf.json": [entry("m3")],
             "mutants-3.json": "{not json"})

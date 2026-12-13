@@ -184,6 +184,7 @@ def text_faults(v, path=""):
 
 VOCAB_ID = re.compile(r"[a-z0-9_-]+")
 ENUM_ID_LISTS = ("courses", "formats", "slots", "textures", "proteins", "seasons")  # enums.json lists of bare ids
+ID_FAULT = 'an id holds only a-z, 0-9, "-" and "_"'
 
 
 def id_faults(name, v):
@@ -201,14 +202,14 @@ def id_faults(name, v):
             for k, y in x.items():
                 here = f"{at}.{k}" if at else k
                 if k == "id" and isinstance(y, str) and not VOCAB_ID.fullmatch(y):
-                    out.append((here, 'an id holds only a-z, 0-9, "-" and "_"'))
+                    out.append((here, ID_FAULT))
                 walk(y, here)
     walk(v, "")
     if name == "enums.json" and isinstance(v, dict):
         for k in ENUM_ID_LISTS:
             for i, y in enumerate(v[k] if isinstance(v.get(k), list) else []):
                 if isinstance(y, str) and not VOCAB_ID.fullmatch(y):
-                    out.append((f"{k}[{i}]", 'an id holds only a-z, 0-9, "-" and "_"'))
+                    out.append((f"{k}[{i}]", ID_FAULT))
     return out
 
 
@@ -332,15 +333,6 @@ def entry_trim(x):
     while j > i and (x[j - 1] == " " or unicodedata.category(x[j - 1])[0] == "P"):
         j -= 1
     return " ".join(w for w in x[i:j].split(" ") if w)
-
-
-ENTRY_FOLD_CASES = os.path.join(CAT, "..", "Tests", "Fixtures", "entry-fold-cases.json")
-
-
-def entry_fold_cases():
-    """(typed, folded) pairs every implementation of the custom-entry fold tests against."""
-    with open(ENTRY_FOLD_CASES, encoding="utf-8") as f:
-        return [(c["typed"], c["folded"]) for c in json.load(f)["cases"]]
 
 
 def entry_fold(x):
@@ -3919,7 +3911,10 @@ def self_test():
                        ("weißwurst", "store the term folded, 'weisswurst'"), ("tree  nut", "store the term folded"),
                        ("x", "under 2 characters"), ("nuts", "listed twice")):
         enum_case(f"synonym {term!r}: {want}", fs=lambda syn, t=term: syn.append(dict(syn[0], term=t)))
-    for raw, want in entry_fold_cases():
+    # The (typed, folded) cases every implementation of the custom-entry fold tests against.
+    with open(os.path.join(CAT, "..", "Tests", "Fixtures", "entry-fold-cases.json"), encoding="utf-8") as f:
+        fold_cases = [(c["typed"], c["folded"]) for c in json.load(f)["cases"]]
+    for raw, want in fold_cases:
         if entry_fold(raw) != want:
             failures.append(f"entry_fold({raw!r}): {entry_fold(raw)!r}, want {want!r}")
 
