@@ -2,7 +2,11 @@ import DishCatalogue
 import DishEngine
 
 /// The on-device store: diet restrictions, the taste event log, saved meals,
-/// meal history and settings, in one SQLite file through GRDB.
+/// meal history, settings and the session in progress, in one SQLite file
+/// through GRDB. Two values are bytes another layer encodes and this one
+/// never reads: the telemetry queue (`SettingsRepository.telemetryQueue`)
+/// and the session snapshot (`SessionSnapshotRepository`). The API is
+/// plain `Data`, so this module imports nothing above it.
 ///
 /// ## Isolation model
 ///

@@ -20,8 +20,9 @@ struct Migration: Sendable {
 ///   integer `id` is local insertion order only and never leaves the
 ///   module. The exceptions, each with its reason, are listed in
 ///   `StableValueTests.withoutUid` and `withoutUpdatedAt`: the restriction
-///   tables are sets replaced whole on each save, keyed by their value, and
-///   `taste_event` rows never change, so they have no `updated_at`.
+///   tables are sets replaced whole on each save, keyed by their value,
+///   `taste_event` rows never change, so they have no `updated_at`, and
+///   `session_snapshot` is one row on this device that a sync never copies.
 /// - `taste_event` is append-only: a trigger refuses updates. Rows leave
 ///   only by retention, "Forget this dish" or a reset.
 /// - Enumerations are `TEXT` with no list of allowed values. An older build
@@ -35,8 +36,10 @@ struct Migration: Sendable {
 /// The column keeps its v1 name; Swift calls it `PlaceRef.source`.
 /// `YelpColumnGuardTests` holds the exact column list of every table and
 /// checks column names only. No check reads values: that `note`,
-/// `place_id`, `session_id` and `slot` never hold provider text is a rule
-/// for the features layer.
+/// `place_id`, `session_id`, `slot`, `settings.telemetry_queue` and
+/// `session_snapshot.data` never hold provider text is a rule for the
+/// layers that write them (the snapshot's check is the features layer's
+/// `SnapshotPrivacyTests`).
 enum Schema {
     static let migrations: [Migration] = [
         Migration(id: "v1", statements: v1),
@@ -58,7 +61,7 @@ enum Schema {
     /// Tables that hold the user's data, in the order `deleteEverything`
     /// clears them. `settings` is reset, not cleared.
     static let userTables = [
-        "taste_event", "forgotten_dish", "meal_history", "saved_meal", "restriction_preset", "restriction_custom",
+        "session_snapshot", "taste_event", "forgotten_dish", "meal_history", "saved_meal", "restriction_preset", "restriction_custom",
     ]
 
     // MARK: v1
@@ -81,6 +84,11 @@ enum Schema {
         // comma-separated, newest first) on which an event was recorded,
         // at most `EventRetention.pruneEvidenceDays` of them. The age prune
         // needs that many days after an event's expiry before it deletes it.
+        //
+        // `telemetry_queue` holds the telemetry client's queue as bytes the
+        // client encodes; this layer never reads them and holds them to
+        // `SettingsRepository.telemetryQueueMaxBytes`. `intro_done` is 1 once
+        // the user has answered the first-launch card.
         """
         CREATE TABLE settings (
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
@@ -89,10 +97,27 @@ enum Schema {
           previous_opener TEXT,
           erase_seq INTEGER NOT NULL DEFAULT 0,
           taste_reset_seq INTEGER,
-          activity_days TEXT NOT NULL DEFAULT ''
+          activity_days TEXT NOT NULL DEFAULT '',
+          telemetry_queue BLOB,
+          intro_done INTEGER NOT NULL DEFAULT 0 CHECK (intro_done IN (0, 1))
         )
         """,
         "INSERT INTO settings (id) VALUES (1)",
+
+        // The guided session in progress, so a relaunch can bring it back:
+        // one row, replaced whole on each save. `data` is bytes the features
+        // layer encodes; this layer never reads them. `saved_at` is the
+        // store clock at the save. Cleared inside the "Reset taste",
+        // "Forget this dish" and "Delete everything" transactions. Empty
+        // bytes are refused: GRDB may bind them as NULL, so they would not
+        // read back the same on every platform.
+        """
+        CREATE TABLE session_snapshot (
+          id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+          data BLOB NOT NULL CHECK (length(data) > 0),
+          saved_at REAL NOT NULL
+        )
+        """,
 
         // Active restrictions. Preset ids come from the catalogue's
         // `enums.json`; custom entries are kept as typed, scalar for scalar,

@@ -1,9 +1,27 @@
 import Foundation
 import GRDB
 
-/// The one settings row: install id, telemetry switch, the engine's pacing
-/// memory and the erase count at the last "Reset taste".
+/// The one settings row: install id, telemetry switch and queue, the
+/// first-launch flag, the engine's pacing memory and the erase count at the
+/// last "Reset taste".
 public struct SettingsRepository: Sendable {
+    /// The most bytes `setTelemetryQueue` keeps: 256 KiB. A bug that grows
+    /// the queue without end must not grow the file with it; the row is
+    /// rewritten on every flush.
+    ///
+    /// Owner: WSIEData. The app shell's `DataTelemetryQueueStoreTests`
+    /// encodes the telemetry client's largest queue (`queueCapacity` events
+    /// plus one pending batch, every field set) and fails if it does not
+    /// fit, so a larger client queue raises this number in the same change.
+    /// Removal condition: the queue moves to a table with one row per
+    /// event, bounded by row count instead.
+    public static let telemetryQueueMaxBytes = 262_144
+
+    public enum TelemetryQueueError: Error, Equatable {
+        /// More than `telemetryQueueMaxBytes`; the bytes kept before stay.
+        case tooLarge(bytes: Int)
+    }
+
     let database: AppDatabase
     let makeInstallId: @Sendable () -> String
 
@@ -38,6 +56,43 @@ public struct SettingsRepository: Sendable {
     public func setTelemetryEnabled(_ enabled: Bool) throws {
         try database.write { db in
             try db.execute(sql: "UPDATE settings SET telemetry_enabled = ? WHERE id = 1", arguments: [enabled])
+        }
+    }
+
+    /// The telemetry client's queue as it last saved it, or nil. The bytes
+    /// are the client's (`TelemetryQueueStoring` in WSIEServices); this
+    /// layer never decodes them.
+    public func telemetryQueue() throws -> Data? {
+        try database.read { db in
+            try Data.fetchOne(db, sql: "SELECT telemetry_queue FROM settings WHERE id = 1")
+        }
+    }
+
+    /// Replaces the stored queue; nil or empty bytes clear it (GRDB may
+    /// bind empty bytes as NULL, so empty is stored as nil everywhere).
+    /// Throws `TelemetryQueueError.tooLarge` past `telemetryQueueMaxBytes`
+    /// and keeps the bytes stored before.
+    public func setTelemetryQueue(_ data: Data?) throws {
+        if let data, data.count > Self.telemetryQueueMaxBytes {
+            throw TelemetryQueueError.tooLarge(bytes: data.count)
+        }
+        let stored = data?.isEmpty == false ? data : nil
+        try database.write { db in
+            try db.execute(sql: "UPDATE settings SET telemetry_queue = ? WHERE id = 1", arguments: [stored])
+        }
+    }
+
+    /// True once the user has answered the first-launch card. False on a
+    /// new install and again after "Delete everything".
+    public func introDone() throws -> Bool {
+        try database.read { db in
+            try Bool.fetchOne(db, sql: "SELECT intro_done FROM settings WHERE id = 1") ?? false
+        }
+    }
+
+    public func setIntroDone() throws {
+        try database.write { db in
+            try db.execute(sql: "UPDATE settings SET intro_done = 1 WHERE id = 1")
         }
     }
 

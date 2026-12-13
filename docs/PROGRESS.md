@@ -254,3 +254,18 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   rejected; accepted, saved and confirmedEaten are logged only with their
   rows (history entry, saved meal, confirmation). The settings table lost
   `adaptable_opt_in` with the engine's opt-in (v1 has not shipped).
+- 2026-12-13: Schema v1 (not shipped) gains what the app shell needs from
+  the store. `settings.telemetry_queue` keeps the telemetry client's queue
+  as bytes; `SettingsRepository.setTelemetryQueue` throws `.tooLarge` past
+  `telemetryQueueMaxBytes` (256 KiB) and keeps the bytes before, and stores
+  empty bytes as nil. `settings.intro_done` is the first-launch flag.
+  `session_snapshot` is one row of bytes the features layer encodes, with
+  the store clock's `saved_at`; empty bytes are refused. The data layer
+  never reads either set of bytes, and its API is plain `Data`, so it does
+  not import WSIEServices. "Reset taste", "Forget this dish" and "Delete
+  everything" clear the snapshot inside their erase transactions, so the
+  `-wal` is emptied too; Start over (`clear()`) is a plain write. "Delete
+  everything" also clears the telemetry queue (it would send pre-wipe
+  events under the new install id) and the intro flag (the restrictions
+  the card leads to are gone); the telemetry switch still keeps its value.
+  The shell still owes the queue adapter and its size test.

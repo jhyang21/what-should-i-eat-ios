@@ -18,15 +18,21 @@ struct ResetTests {
         try store.events.forgetDish("tacos")
         try store.settings.setPreviousOpener("light-hearty")
         try store.settings.setTelemetryEnabled(false)
+        try store.settings.setTelemetryQueue(Data("queue".utf8))
+        try store.settings.setIntroDone()
+        try store.sessionSnapshot.save(Data("snapshot".utf8))
         _ = try store.settings.installId()
         return store
     }
 
-    @Test("Reset taste clears the event log and nothing else")
+    @Test("Reset taste clears the event log and the session snapshot, and nothing else")
     func resetTaste() throws {
         let store = try Self.filledStore()
         try store.resetTaste()
         #expect(try store.events.count() == 0)
+        #expect(try store.sessionSnapshot.load() == nil)
+        #expect(try store.settings.telemetryQueue() == Data("queue".utf8))
+        #expect(try store.settings.introDone())
         #expect(try store.restrictions.load() ==
             RestrictionSettings(presets: ["vegan"], custom: ["kiwi"]))
         #expect(try store.savedMeals.all().count == 1)
@@ -62,6 +68,10 @@ struct ResetTests {
         // still sorts after every earlier erase.
         #expect(try store.database.currentEraseSeq() > 0)
         #expect(try !store.settings.telemetryEnabled())
+        // The queue would send events from before the wipe under the new id.
+        #expect(try store.settings.telemetryQueue() == nil)
+        // The restrictions the first-launch card leads to are gone.
+        #expect(try !store.settings.introDone())
         #expect(try store.settings.installId() == "install-2")
     }
 }
@@ -123,6 +133,21 @@ struct EraseTests {
                 try path(store, marker)
             }
             #expect(left == [], "\(name) left the marker in \(left)")
+        }
+    }
+
+    @Test("a session snapshot leaves the disk on each erase path")
+    func snapshotLeavesDisk() throws {
+        // The snapshot may hold a typed Nearby origin, so it is user text.
+        for (name, path) in SessionSnapshotRepositoryTests.erasePaths {
+            let file = try TemporaryDatabaseFile()
+            let marker = "marker-\(UUID().uuidString)"
+            let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
+            try store.events.record(.rejected, dishId: "ramen", sessionId: nil, mode: .guided)
+            try store.sessionSnapshot.save(Data(marker.utf8))
+            #expect(!file.filesContaining(marker).isEmpty, "the marker never reached the disk")
+            try path(store)
+            #expect(file.filesContaining(marker) == [], "\(name) left the snapshot on disk")
         }
     }
 
