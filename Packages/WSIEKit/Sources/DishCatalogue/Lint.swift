@@ -85,7 +85,7 @@ public struct CatalogueLinter: Sendable {
     /// Classes of presets where adaptable may pass (vegetarian, vegan).
     let adaptClasses: Set<String>
     /// Every word the lint matches, compiled once.
-    let patterns: [String: TextMatch.Pattern]
+    let patterns: [ScalarText: TextMatch.Pattern]
     /// Base ingredients by id, for the composite check.
     let baseIds: [String]
     /// Dish id → the ingredient records that are that dish served on
@@ -95,13 +95,21 @@ public struct CatalogueLinter: Sendable {
     /// The asks that may remove a base ingredient, for the message.
     let baseAsks: String
     /// Normalized name → the dish it means.
-    let otherDishNames: [String: String]
+    let otherDishNames: [ScalarText: String]
     /// A `cuisineOnly` product id → the cuisines whose kitchens buy it.
     let cuisineOnly: [String: Set<String>]
     /// Dish id → ingredient id → the accounting exception for that pair.
     let accountingException: [String: [String: AccountingException]]
 
-    func pattern(_ w: String) -> TextMatch.Pattern { patterns[w] ?? TextMatch.Pattern(w) }
+    func pattern(_ w: String) -> TextMatch.Pattern { patterns[ScalarText(w)] ?? TextMatch.Pattern(w) }
+
+    /// Text read from a file (JSON keys, source lists) as a set that
+    /// compares scalar by scalar: a `Set<String>` treats canonically
+    /// equivalent texts as one, and U+212A KELVIN SIGN equals "K", so
+    /// "image\u{212A}ey" would pass as "imageKey".
+    static func scalarSet<S: Sequence>(_ xs: S) -> Set<ScalarText> where S.Element == String {
+        Set(xs.map(ScalarText.init))
+    }
 
     public init(_ lint: LintVocabulary) {
         self.lint = lint
@@ -126,8 +134,8 @@ public struct CatalogueLinter: Sendable {
         for k in lint.counterChoice.baseWords.keys.sorted() { words += lint.counterChoice.baseWords[k] ?? [] }
         baseIds = v.ingredients.filter(\.base).map(\.id).sorted()
         for i in baseIds { words += Self.compositeWords(ib[i]!) }
-        var pats: [String: TextMatch.Pattern] = [:]
-        for w in words { pats[w] = TextMatch.Pattern(w) }
+        var pats: [ScalarText: TextMatch.Pattern] = [:]
+        for w in words { pats[ScalarText(w)] = TextMatch.Pattern(w) }
         patterns = pats
         adaptClasses = Set(v.restrictions.filter { $0.adaptableAllowed && !$0.allergy }.flatMap(\.excludes))
         var sides: [String: [String]] = [:]
@@ -138,8 +146,8 @@ public struct CatalogueLinter: Sendable {
         askById = asks
         let base = lint.asks.filter(\.allowsBase).map(\.id).joined(separator: " or ")
         baseAsks = base.isEmpty ? "no ask" : base
-        var other: [String: String] = [:]
-        for x in lint.otherDishNames { other[x.name] = x.means }
+        var other: [ScalarText: String] = [:]
+        for x in lint.otherDishNames { other[ScalarText(x.name)] = x.means }
         otherDishNames = other
         var only: [String: Set<String>] = [:]
         for x in lint.cuisineIds where x.cuisineOnly == true { only[x.id] = Set(x.cuisines) }
@@ -252,7 +260,7 @@ public struct CatalogueLinter: Sendable {
 
     public func run(paths: [URL], ship: Bool) -> LintReport {
         var report = LintReport()
-        var seen: [String: String] = [:]
+        var seen: [ScalarText: String] = [:]  // an id that fails id-slug may be any text
         for p in paths where isDirectory(p) {
             let a = p.appendingPathComponent("_allocation.json")
             if FileManager.default.fileExists(atPath: a.path) { checkAllocation(a, &report) }
@@ -274,7 +282,7 @@ public struct CatalogueLinter: Sendable {
                 continue
             }
             let cuisine = url.deletingPathExtension().lastPathComponent
-            guard let keys = doc.objectKeys, Set(keys) == ["cuisine", "dishes"], let list = doc["dishes"]?.array else {
+            guard let keys = doc.objectKeys, Self.scalarSet(keys) == Self.scalarSet(["cuisine", "dishes"]), let list = doc["dishes"]?.array else {
                 fileError("expected {\"cuisine\": <id>, \"dishes\": [...]}")
                 continue
             }
@@ -289,10 +297,10 @@ public struct CatalogueLinter: Sendable {
                 for f in checkDish(d, cuisine: cuisine, ship: ship) {
                     report.issues.append(LintIssue(path: path, dishId: did, rule: f.rule, message: f.message, isWarning: false))
                 }
-                if let other = seen[did] {
+                if let other = seen[ScalarText(did)] {
                     report.issues.append(LintIssue(path: path, dishId: did, rule: "id-unique", message: "id also used in \(other)", isWarning: false))
                 }
-                seen[did] = path
+                seen[ScalarText(did)] = path
                 if let planned, !planned.contains(did) {
                     report.issues.append(LintIssue(path: path, dishId: did, rule: "allocation",
                                                    message: "\(Self.q(did)) is not in _allocation.json for \(cuisine); add dishes there first",
@@ -375,7 +383,7 @@ public struct CatalogueLinter: Sendable {
             if cuisineById[c] == nil { emit("-", "unknown cuisine \(Self.q(c))") }
             for x in items.array ?? [] {
                 let did = x["id"]?.string
-                if !x.isObject || Set(x.objectKeys ?? []) != ["id", "name"] || did == nil || !Self.isSlug(did!) {
+                if !x.isObject || Self.scalarSet(x.objectKeys ?? []) != Self.scalarSet(["id", "name"]) || did == nil || !Self.isSlug(did!) {
                     emit(did ?? "None", "each entry is {id, name} with a slug id")
                 } else if let other = seen[did!] {
                     emit(did!, "listed under \(other) and \(c)")
@@ -401,7 +409,7 @@ public struct CatalogueLinter: Sendable {
         let alloc = allocation(near: url)
         let planned = Set((alloc?[cuisine] ?? []).map(\.id))
         for x in list {
-            guard Set(x.objectKeys ?? []) == ["id", "name", "classes", "note", "neededBy"] else {
+            guard Self.scalarSet(x.objectKeys ?? []) == Self.scalarSet(["id", "name", "classes", "note", "neededBy"]) else {
                 err("missing", "each entry is {id, name, classes, note, neededBy}")
                 continue
             }
@@ -515,9 +523,9 @@ public struct CatalogueLinter: Sendable {
             err("schema", "dish is not an object")
             return out
         }
-        let keySet = Set(keys)
-        let missing = LintWords.keys.subtracting(LintWords.optional).subtracting(keySet)
-        let extra = keySet.subtracting(LintWords.keys)
+        let keySet = Self.scalarSet(keys), known = Self.scalarSet(LintWords.keys)
+        let missing = LintWords.keys.subtracting(LintWords.optional).filter { !keySet.contains(ScalarText($0)) }
+        let extra = keys.filter { !known.contains(ScalarText($0)) }
         if !missing.isEmpty { err("schema", "missing fields: " + missing.sorted().joined(separator: ", ")) }
         if !extra.isEmpty {
             err("schema", "unknown fields (diet facts come from ingredients only): " + extra.sorted().joined(separator: ", "))
@@ -554,7 +562,7 @@ public struct CatalogueLinter: Sendable {
         if isDrink != (format == LintWords.drinkFormat) {
             err("drink", "course drink and format drink go together: a drink has both, a food has neither")
         }
-        if isDrink != keySet.contains("alcoholic") {
+        if isDrink != keySet.contains(ScalarText("alcoholic")) {
             err("drink", "alcoholic is required on a drink and not allowed on a food")
         } else if let alc = d["alcoholic"] {
             let spirits = (d["ingredients"]?.array ?? []).compactMap(\.string)
@@ -666,14 +674,14 @@ public struct CatalogueLinter: Sendable {
         var plated: Set<String> = []  // items an atPlating ask removes: they answer no hidden rule
         if let ad = (d["adaptable"] ?? .array([])).array {
             for a in ad {
-                let ak = Set(a.objectKeys ?? [])
-                let listsOK = ["remove", "sources"].filter(ak.contains).allSatisfy { k in
+                let ak = Self.scalarSet(a.objectKeys ?? [])
+                let listsOK = ["remove", "sources"].filter { ak.contains(ScalarText($0)) }.allSatisfy { k in
                     guard let xs = a[k]?.stringList else { return false }
-                    return !xs.isEmpty && Set(xs).count == xs.count
+                    return !xs.isEmpty && Self.scalarSet(xs).count == xs.count
                 }
                 let textOK = ["ask", "note"].allSatisfy { a[$0]?.string.map { !Self.isBlank($0) } ?? false }
-                guard a.isObject, ak.isSuperset(of: ["remove", "ask", "note"]),
-                      ak.isSubset(of: ["remove", "ask", "note", "sources"]), listsOK, textOK,
+                guard a.isObject, ak.isSuperset(of: Self.scalarSet(["remove", "ask", "note"])),
+                      ak.isSubset(of: Self.scalarSet(["remove", "ask", "note", "sources"])), listsOK, textOK,
                       let rs = a["remove"]?.stringList, let askId = a["ask"]?.string else {
                     err("adaptable", "each adaptable entry is {remove: [ids], ask, note}, plus sources: [strings] when "
                         + "the ask needs them; lists hold no repeats")
@@ -833,11 +841,12 @@ public struct CatalogueLinter: Sendable {
         texts.append(("blurb", blurb))
         var stexts: [String] = []
         let srch = d["search"]
-        if let sk = srch?.objectKeys, Set(sk) == ["term", "alt", "fallback"] {
+        if let sk = srch?.objectKeys, Self.scalarSet(sk) == Self.scalarSet(["term", "alt", "fallback"]) {
             let t = srch?["term"]?.string
             if t == nil || Self.isBlank(t!) || Self.wordCount(t!) > 4 {
                 err("search", "search.term must be 1 to 4 words")
             } else {
+                // ASCII only: TextMatch.normalize keeps runs of a-z, 0-9 and "'", and cuisine ids are checked ids.
                 var generic: Set<String> = ["food", "restaurant", "restaurants"]
                 for c in v.cuisines { generic.insert(TextMatch.normalize(c.label)); generic.insert(c.id) }
                 if generic.contains(TextMatch.normalize(t!)) { err("search", "search.term must name the dish, not the cuisine") }
@@ -865,7 +874,7 @@ public struct CatalogueLinter: Sendable {
             if (whereText == "blurb" || whereText == "search") && Self.saysDashFree(x) {
                 err("copy", "\(whereText) says '-free'; diet claims belong in claims, not copy")
             }
-            if let means = otherDishNames[TextMatch.normalize(x)] {
+            if let means = otherDishNames[ScalarText(TextMatch.normalize(x))] {
                 err("other-dish-name", "\(whereText) \(Self.q(x)) names another dish (\(means)); every name a diner "
                     + "may use must name this dish")
             }

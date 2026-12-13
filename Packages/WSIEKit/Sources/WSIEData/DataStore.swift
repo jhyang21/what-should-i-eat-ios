@@ -14,6 +14,7 @@ public struct DataStore: Sendable {
     public let savedMeals: SavedMealRepository
     public let history: MealHistoryRepository
     public let settings: SettingsRepository
+    public let sessionSnapshot: SessionSnapshotRepository
 
     /// `config` must be the `EngineConfig` the app gives the engine: the
     /// event log keeps what the engine reads (`historyMax`, `historyDays`)
@@ -32,6 +33,7 @@ public struct DataStore: Sendable {
         savedMeals = SavedMealRepository(database: database, clock: clock, events: events)
         history = MealHistoryRepository(database: database, clock: clock, events: events)
         settings = SettingsRepository(database: database, makeInstallId: makeInstallId)
+        sessionSnapshot = SessionSnapshotRepository(database: database, clock: clock)
     }
 
     /// The store on disk at `url`, or at `DatabaseLocation.defaultURL()`.
@@ -69,22 +71,29 @@ public struct DataStore: Sendable {
 
     // MARK: Reset paths
 
-    /// "Reset taste": clears the event log only (spec section 6: reset
-    /// equals cold start; restrictions stay). The reset's erase count is
-    /// kept, so a meal chosen before it and confirmed after logs nothing.
+    /// "Reset taste": clears the event log and the session snapshot (spec
+    /// section 6: reset equals cold start; restrictions stay). The reset's
+    /// erase count is kept, so a meal chosen before it and confirmed after
+    /// logs nothing. The wipe count stays: a live session is still the
+    /// user's, and its next snapshot save is expected.
     public func resetTaste() throws {
         try database.erase { db in
             try db.execute(sql: "DELETE FROM taste_event")
+            try SessionSnapshotRepository.clear(db)
             try db.execute(sql: "UPDATE settings SET taste_reset_seq = erase_seq WHERE id = 1")
         }
     }
 
     /// "Delete everything": clears every user table in one transaction and
     /// resets settings. A new install id is minted on next read, so
-    /// telemetry after the wipe cannot be linked to before. The telemetry
-    /// switch keeps its value: a wipe never turns telemetry back on. The
-    /// erase count keeps counting (it only grows); the days with activity
-    /// go, since they tell when the app was used.
+    /// telemetry after the wipe cannot be linked to before; the stored
+    /// telemetry queue (a user table) goes for the same reason. The
+    /// telemetry switch keeps its value: a wipe never turns telemetry back
+    /// on. The first-launch card shows again, since the restrictions it
+    /// leads to are gone. The erase count keeps counting (it only grows);
+    /// the days with activity go, since they tell when the app was used.
+    /// The wipe count goes up, so a session live now can never save its
+    /// snapshot again (`SessionSnapshotRepository.Epoch`).
     public func deleteEverything() throws {
         try database.erase { db in
             for table in Schema.userTables {
@@ -93,7 +102,7 @@ public struct DataStore: Sendable {
             try db.execute(
                 sql: """
                     UPDATE settings SET install_id = NULL, previous_opener = NULL,
-                      taste_reset_seq = NULL, activity_days = ''
+                      taste_reset_seq = NULL, activity_days = '', intro_done = 0, wipe_seq = wipe_seq + 1
                     WHERE id = 1
                     """)
         }

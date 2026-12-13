@@ -7,18 +7,35 @@ named failing test, with no crash. A crash is not a catch: it ends the run,
 so it hides which check, if any, would have seen the fault. A mutant that
 does not compile is a broken mutant, not a catch.
 
-    python -I scripts/safety-mutants.py [--only ID ...] [--touching PATH ...] [--out results.json]
+    python -I scripts/safety-mutants.py [--only ID ...] [--touching PATH ...] [--shard K[/N]] [--out results.json]
 
 --touching keeps the mutants whose file is one of PATH or lies under a PATH
 folder (with or without a trailing slash); paths may start at the repo or at
 Packages/WSIEKit. --only or --touching with no value is an error, not a full
 run (an empty `git diff` must not start a two-hour run); the full set is the
-form with no flags. While working,
-run the mutants on the files you changed:
+form with no flags. While working, run the mutants on the files you changed:
 
     python -I scripts/safety-mutants.py --touching $(git diff --name-only main)
 
-and the full set once before the pull request.
+The full set runs each night on main (.github/workflows/mutants.yml).
+Until the nightly workflow has passed once on main, a full local run before
+the pull request is also required; the engine maintainer (a role) removes
+this sentence once it has. The nightly workflow splits the set into the
+shard count in the spec's "nightly" entry, which also holds the mutant
+step's time limit:
+--nightly-plan prints both for the workflow, and --shard K keeps the K-th
+shard (every count-th mutant from the K-th, counted from 1). --shard K/N
+uses N shards instead of the spec's count. The shard is taken from the
+selected set, so --touching with --shard splits a change's mutants the same
+way. With --event, --head and --last, --nightly-plan also prints whether
+the night runs (see nightly_runs).
+
+--out is rewritten after each mutant, so a run stopped at its time limit
+keeps the results so far: it holds the results, the seconds since the run
+started and whether the run finished, which only the last write after the
+last mutant sets (scripts/mutant-report.py reads it). A selection with no
+mutant writes a finished, empty file, so it never reads as a run that did
+not finish.
 
 Run it from any folder. It edits files in place and restores them; do not
 edit, stage or commit the package while it runs. While a mutant is applied
@@ -29,8 +46,10 @@ cleanup) leaves the lock behind; the next run refuses to start until
     python -I scripts/safety-mutants.py --restore
 
 writes the original back. The lock is written whole (a temporary file,
-then a rename); if it still cannot be read, --restore says how to check the
-tree and delete it by hand. CI fails on a committed mutant: the catalogue
+then a rename); a run killed before the rename leaves only the temporary
+file, which also blocks the next run and which --restore deletes. If the
+lock still cannot be read, --restore says how to check the tree and delete
+it by hand. CI fails on a committed mutant: the catalogue
 job's test_safety_mutants.py checks every find text in the tree
 (test_shipped_mutants_are_not_stale).
 """
@@ -73,6 +92,10 @@ def run_tests(skips):
 
 
 PKG_DIR = "Packages/WSIEKit"
+# A GitHub-hosted job stops at 360 minutes; the job's limit is the mutant
+# step's plus JOB_EXTRA_MINUTES (checkout, the Python install, the upload).
+JOB_EXTRA_MINUTES = 15
+MAX_STEP_MINUTES = 360 - JOB_EXTRA_MINUTES
 LOCK = os.path.join(PKG, ".safety-mutant.lock")
 
 
@@ -92,10 +115,23 @@ class LockError(Exception):
     pass
 
 
+def leftover(lock):
+    """Why a run may not start: a lock or a half-written lock left by a
+    killed run; None when there is neither."""
+    for p in (lock, lock + ".tmp"):
+        if os.path.exists(p):
+            return f"{p} exists: a killed run left it; run with --restore first"
+    return None
+
+
 def restore(lock, pkg):
     """Writes back the file a killed run left mutated and removes the lock;
-    returns the mutant id, or None when there is no lock. A lock it cannot
-    read raises LockError with what to do."""
+    returns the mutant id, or None when there is no lock. A half-written
+    lock (lock + ".tmp") is removed: a run applies its mutant only after
+    the rename, so none is applied for it. A lock it cannot read raises
+    LockError with what to do."""
+    if os.path.exists(lock + ".tmp"):
+        os.remove(lock + ".tmp")
     if not os.path.exists(lock):
         return None
     try:
@@ -142,7 +178,69 @@ def check_spec(spec):
             problems.append(f"equivalent {k} has no reason")
         if k in ids:
             problems.append(f"{k} is both a mutant and equivalent")
+    return problems + nightly_problems(spec)
+
+
+def nightly_problems(spec):
+    """The nightly entry's problems: a shard count that leaves no shard
+    empty, a time limit a hosted job can hold, and the reason for both."""
+    nightly = spec.get("nightly")
+    if nightly is None:
+        return ["no nightly entry (shards, timeoutMinutes, why)"]
+    if not isinstance(nightly, dict):
+        return ["nightly must be an object (shards, timeoutMinutes, why)"]
+
+    def whole(v, top):
+        return isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= top
+    problems = []
+    if not whole(nightly.get("shards"), len(spec["mutants"])):
+        problems.append(f"nightly shards must be a whole number from 1 to {len(spec['mutants'])}, the mutant count")
+    if not whole(nightly.get("timeoutMinutes"), MAX_STEP_MINUTES):
+        problems.append(f"nightly timeoutMinutes must be a whole number from 1 to {MAX_STEP_MINUTES}")
+    if not nightly.get("why"):
+        problems.append("nightly has no why")
     return problems
+
+
+def parse_shard(text, default_n):
+    """(k, n) from "K" (n from the spec) or "K/N"."""
+    k, slash, n = text.partition("/")
+    try:
+        return int(k), int(n) if slash else default_n
+    except ValueError:
+        raise ValueError(f"--shard takes K or K/N, not {text!r}") from None
+
+
+def shard(mutants, k, n):
+    """Shard k of n, counted from 1: every n-th mutant from the k-th, so
+    each mutant is in exactly one shard."""
+    if not 1 <= k <= n:
+        raise ValueError(f"shard {k} is not one of 1 to {n}")
+    return mutants[k - 1::n]
+
+
+def nightly_runs(event, head, last):
+    """Whether the night runs: a manual run always; a scheduled one unless
+    main's head is `last`, the last successful run's commit. An empty `last`
+    (no successful run yet, or the workflow could not look it up) runs: a
+    failed lookup must not skip the safety check."""
+    return event != "schedule" or not last or last != head
+
+
+def nightly_plan(spec, event="workflow_dispatch", head="", last=""):
+    """The workflow's outputs: whether to run, the shard list, the mutant
+    step's limit and the job's."""
+    n, minutes = spec["nightly"]["shards"], spec["nightly"]["timeoutMinutes"]
+    return [f"run={str(nightly_runs(event, head, last)).lower()}",
+            f"shards={json.dumps(list(range(1, n + 1)))}", f"timeout={minutes}",
+            f"jobTimeout={minutes + JOB_EXTRA_MINUTES}"]
+
+
+def write_results(path, results, started, finished):
+    """Writes the --out file whole (a temporary file, then a rename)."""
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump({"finished": finished, "seconds": round(time.time() - started), "results": results}, f, indent=1)
+    os.replace(path + ".tmp", path)
 
 
 def located(text, m):
@@ -196,8 +294,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--touching", nargs="*")
+    ap.add_argument("--shard", metavar="K[/N]")
     ap.add_argument("--out")
     ap.add_argument("--restore", action="store_true")
+    ap.add_argument("--nightly-plan", action="store_true")
+    ap.add_argument("--event", default="workflow_dispatch", help="with --nightly-plan: the workflow's event")
+    ap.add_argument("--head", default="", help="with --nightly-plan: the commit to test")
+    ap.add_argument("--last", default="", help="with --nightly-plan: the last successful run's commit, or empty")
     args = ap.parse_args()
     if args.restore:
         try:
@@ -206,18 +309,29 @@ def main():
             sys.exit(str(e))
         print(f"restored {held}" if held else "no mutant is applied")
         return
-    if os.path.exists(LOCK):
-        sys.exit(f"{LOCK} exists: a killed run left a mutant applied; run with --restore first")
     spec = json.load(open(os.path.join(PKG, "safety-mutants.json"), encoding="utf-8"))
     problems = check_spec(spec)
     if problems:
         sys.exit("; ".join(problems))
+    if args.nightly_plan:
+        print("\n".join(nightly_plan(spec, args.event, args.head, args.last)))
+        return
+    why = leftover(LOCK)
+    if why:
+        sys.exit(why)
     try:
-        mutants = select(spec, args.only, args.touching)
+        selected = select(spec, args.only, args.touching)
+        mutants = selected
+        if args.shard is not None:
+            mutants = shard(selected, *parse_shard(args.shard, spec["nightly"]["shards"]))
     except ValueError as e:
         sys.exit(str(e))
     if not mutants:
-        print("no mutant targets these files")
+        # A shard with nothing to run still writes a finished result file,
+        # so an empty shard never reads as one that did not finish.
+        if args.out:
+            write_results(args.out, [], time.time(), True)
+        print(f"shard {args.shard} has no mutant" if selected else "no mutant targets these files")
         return
 
     # A killed run can leave a fault in place, and an edit can leave a
@@ -229,6 +343,7 @@ def main():
     if problems:
         sys.exit("stale mutants:\n  " + "\n  ".join(problems))
 
+    run_started = time.time()
     code, failed, _, _, out = run_tests(spec["skip"])
     if code != 0:
         print(out[-4000:])
@@ -267,12 +382,14 @@ def main():
         if result != "caught":
             entry["outputTail"] = out[-3000:]
         results.append(entry)
+        if args.out:
+            write_results(args.out, results, run_started, False)
         print(f"{m['id']}: {result} {failed or crash}", flush=True)
+    if args.out:
+        write_results(args.out, results, run_started, True)
 
     caught = sum(r["result"] == "caught" for r in results)
     print(f"{caught}/{len(results)} caught")
-    if args.out:
-        json.dump(results, open(args.out, "w", encoding="utf-8"), indent=1)
     sys.exit(0 if caught == len(results) else 1)
 
 

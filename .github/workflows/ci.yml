@@ -22,7 +22,9 @@ jobs:
   # TourAudit, the three CLIs and their tests). Package.swift leaves every other target out on Linux.
   linux:
     runs-on: ubuntu-latest
-    container: swift:6.2.4
+    # swift:6.2.4 (Ubuntu 24.04) by digest, the same image as mutants.yml
+    # (test_safety_mutants.py checks they match).
+    container: swift@sha256:27e5cc21c07d96c69772d5ac5051c96fbb5c0ea4732ffcc598f173d8a29e4670
     timeout-minutes: 20
     defaults:
       run:
@@ -103,8 +105,19 @@ jobs:
       - name: Glyph catalog is current
         run: python3 -I -B scripts/gen_glyph_assets.py --check
 
+      # The lint also holds measured-outside.json to the copy before this
+      # change, so ceilings are added, never edited: a pull request's base
+      # branch, or the commit a push to main replaced. It prints the base it
+      # compared, or why there is none: a manual run gives none, and a push
+      # that creates a branch gives all zeros (nothing to fetch).
       - name: Design lint
-        run: python3 -I -B scripts/lint_design.py
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "${BASE_SHA//0/}" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          fi
+          python3 -I -B scripts/lint_design.py --measured-outside-base "$BASE_SHA"
 
       # Pillow for the contact-sheet tests; the runner's Python is
       # externally managed (PEP 668), so it goes in a venv.
@@ -266,12 +279,33 @@ jobs:
           python3 -I -B "$fixtures/lint_diet_truth_table.py" "$table" "$catalogue/tools/dish_check.py"
           python3 -I -B "$fixtures/test_diet_truth_table_scripts.py"
 
-      # The mutant runner's selection and its stale-mutant check; the mutant
-      # run itself is local (docs/engine-spec.md, "Fault injection").
+      # Tests of the mutant runner (selection, shards, the stale-mutant
+      # check) and of the nightly report. The mutants themselves run locally
+      # on the changed files and in full each night (mutants.yml);
+      # docs/engine-spec.md, "Fault injection".
       - name: Mutant runner
         if: ${{ !cancelled() }}
         working-directory: .
         run: python3 -I -B scripts/test_safety_mutants.py
+
+      # The lint cases hold Unicode text, so the export runs on the Python
+      # that has the pinned Unicode version (3.13, as in `hygiene`). Kept
+      # last: it changes the job's Python.
+      - name: Python for the lint cases
+        if: ${{ !cancelled() }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # LintOracleParity reads lint-cases.json, the exporter's output from
+      # dish_check.py's self-test cases; a change to either side without a
+      # fresh export fails here.
+      - name: Lint cases match the oracle
+        if: ${{ !cancelled() }}
+        working-directory: Packages/WSIEKit
+        run: |
+          python -I -B Tests/Fixtures/tools/export_lint_cases.py Catalogue/tools "$RUNNER_TEMP/lint-cases.json"
+          cmp "$RUNNER_TEMP/lint-cases.json" Tests/Fixtures/lint-cases.json
 
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).

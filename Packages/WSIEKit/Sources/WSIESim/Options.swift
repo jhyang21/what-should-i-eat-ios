@@ -117,3 +117,55 @@ public struct SimOptions: Sendable {
         return (c, nil)
     }
 }
+
+/// A `--config` file wsie-sim refuses; the description is its message.
+package struct ConfigFileError: Error, CustomStringConvertible {
+    package let description: String
+}
+
+extension EngineConfig {
+    /// The defaults with the fields in `data` (wsie-sim's `--config` file)
+    /// replaced. The merge reads and writes through `JSONValue`, which keeps
+    /// every value's scalars. Keys, at every depth, become `[String: Any]`
+    /// keys, which compare canonically, so a key could merge with another or
+    /// name one it does not spell. The check below refuses any key outside
+    /// ASCII (`firstNonASCIIKey`), and `JSONValue` refuses two keys with the
+    /// same scalars, so no key is lost or changed.
+    package static func merged(withConfig data: Data) throws -> EngineConfig {
+        let base = try JSONValue.parse(JSONEncoder().encode(EngineConfig.default)).plain
+        let file = try JSONValue.parse(data)
+        if let k = file.firstNonASCIIKey {
+            throw ConfigFileError(description: "config keys are ASCII: \(k)")
+        }
+        guard var merged = base as? [String: Any], let changes = file.plain as? [String: Any] else {
+            throw CocoaError(.coderReadCorrupt)
+        }
+        for k in changes.keys.sorted() {
+            // `epsilon` is nil by default, so the encoder leaves it out.
+            guard merged[k] != nil || k == "epsilon" else {
+                throw ConfigFileError(description: "unknown config field \(k)")
+            }
+            merged[k] = changes[k]
+        }
+        return try JSONDecoder().decode(EngineConfig.self, from: Data(JSONValue(plain: merged).serialized().utf8))
+    }
+}
+
+extension JSONValue {
+    /// The first object key, at any depth, that holds a scalar outside
+    /// ASCII; `EngineConfig.merged` refuses a config that has one.
+    package var firstNonASCIIKey: String? {
+        switch self {
+        case let .array(items):
+            return items.lazy.compactMap(\.firstNonASCIIKey).first
+        case let .object(pairs):
+            for (k, v) in pairs {
+                if !k.unicodeScalars.allSatisfy(\.isASCII) { return k }
+                if let inner = v.firstNonASCIIKey { return inner }
+            }
+            return nil
+        default:
+            return nil
+        }
+    }
+}
