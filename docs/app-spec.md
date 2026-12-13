@@ -336,12 +336,14 @@ on each user act (debounced) and on `.background`; restored when younger
 than D5's window; cleared by Start over and inside the Reset taste,
 Forget dish and Delete everything transactions (G4).
 
-Epoch: the model reads `sessionSnapshot.epoch()` when a session starts,
-or takes `SessionSnapshot.epoch` when a relaunch restores one, keeps it
-in memory with the session (not in the bytes), and passes it to every
-`save`. A rebuild inside a running app (a restriction change) keeps the
-epoch it had, so Delete everything's own restriction change cannot give
-a pre-wipe session a fresh one. A save after Delete everything throws
+Epoch: the model reads `sessionSnapshot.epoch()` once, when a session
+starts, or takes `SessionSnapshot.epoch` when a relaunch restores one,
+keeps it in memory with the session (not in the bytes), and passes it to
+every `save`. A rebuild keeps the epoch it has: Delete everything clears
+the restrictions, so `restrictionsChanged` rebuilds the pre-wipe
+session, and a fresh read there would let it save again. Only a new
+session reads a new epoch: after Start over, or the new models the shell
+makes when it rebuilds after a wipe. A save after Delete everything throws
 `SaveError.staleEpoch` and writes nothing; A drops the error, and the
 live session stays on screen unsaved. Reset taste and Forget dish do not
 move the epoch.
@@ -555,7 +557,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
 | Every state has a way forward | none | `FixtureTests`: every error/empty fixture's screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
-| A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | `DecideModelTests` (A): start a session, run Delete everything and the rebuild its restriction change sets off, act, and expect `sessionSnapshot.load() == nil` |
+| A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
 
 ---
 
@@ -633,7 +635,7 @@ the row says otherwise.
 | D8 | Rung > 0 results get "No {dish} nearby." with the cuisine places below; `.empty` offers "Type another place" and "Another dish" | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
 | D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; dish-only row on failure | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
-| D11 | First launch: an inline card on Decide, not a modal, shown until answered once per install state; Delete everything resets it | a vegetarian must not get a steak first; a modal blocks the one job | — |
+| D11 | First launch: an inline card on Decide, not a modal, shown until answered; Delete everything shows it again | a vegetarian must not get a steak first; a modal blocks the one job | — |
 | D12 | "I'm having this" is the only way to Nearby in v1 | the North Star is that tap, and Directions attaches to its history entry | — |
 | D13 | One install id, the data layer's; G9 removes `InstallID.loadOrCreate(in:)` | two ids would let telemetry from before a wipe join up with after | — |
 | D14 | Engine calls on the main actor; guard is a release `wsie-sim` gate (2.3) | worst named step 4.35 ms, under 5 ms | — |

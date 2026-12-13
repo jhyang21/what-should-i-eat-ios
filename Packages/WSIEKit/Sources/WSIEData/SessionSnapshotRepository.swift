@@ -47,9 +47,11 @@ public struct SessionSnapshotRepository: Sendable {
     let database: AppDatabase
     let clock: WallClock
 
-    /// The epoch a new session saves with. Read it once per session, when
-    /// it starts; a rebuild keeps the one it has, and a restored session
-    /// takes `SessionSnapshot.epoch` instead.
+    /// The epoch a new session saves with. Read it once, when the session
+    /// starts; a restored session takes `SessionSnapshot.epoch` instead. A
+    /// rebuild keeps the epoch it has: "Delete everything" sets off a
+    /// rebuild of the live session, and a fresh read there would let it
+    /// save again. Only a new session reads a new one.
     public func epoch() throws -> Epoch {
         try database.read { db in try Self.epoch(db) }
     }
