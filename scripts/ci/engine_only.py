@@ -673,6 +673,10 @@ def check_list(patterns: list[Pattern], targets: list[Target], folder_exists) ->
 SOURCE_TREE_READERS = {
     f"{PACKAGE_DIR}/Tests/WSIEServicesTests/ContractTests.swift":
         ["supabase/contract.json", f"{PACKAGE_DIR}/Sources/WSIEServices/Probe.swift"],
+    f"{PACKAGE_DIR}/Tests/TourAuditTests/AuditLedgerTests.swift":
+        ["UITests/AuditWaivers.json", "UITests/AuditBaseline.json"],
+    f"{PACKAGE_DIR}/Tests/TourAuditTests/TourShardTests.swift":
+        ["UITests/TourWeights.json", f"{PACKAGE_DIR}/Tests/TourAuditTests/tour-shard-cases.json"],
     f"{PACKAGE_DIR}/Tests/DishCatalogueTests/LintTests.swift":
         [f"{PACKAGE_DIR}/Catalogue/enums.json", f"{PACKAGE_DIR}/Catalogue/README.md",
          f"{PACKAGE_DIR}/Catalogue/dishes/american.json", f"{PACKAGE_DIR}/Tests/Fixtures/lint-cases.json",

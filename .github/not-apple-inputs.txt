@@ -35,7 +35,16 @@
 !Packages/WSIEKit/Sources/**
 !Packages/WSIEKit/Tests/**
 
+# Nothing builds from docs/.
 docs/**
+
+# Design sources. Nothing the macos job runs reads them. The generators
+# (scripts/gen_tokens.py, scripts/gen_glyph_assets.py) write their output
+# into the source folders, where it stays an input, and the `design` job
+# fails when that output is stale. project.yml takes design/fonts/ as a
+# source folder, so it stays an input.
+design/**
+!design/fonts/**
 
 # Edge functions; the `deno` job checks them. ContractTests.swift reads
 # contract.json from the source tree, so it stays an input.

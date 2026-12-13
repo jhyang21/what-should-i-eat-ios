@@ -1,0 +1,16 @@
+{
+  "name": "wsie-design",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "directions:build": "node directions/build.mjs",
+    "directions:render": "node directions/render.mjs",
+    "glyphs:build": "node glyphs/build.mjs",
+    "glyphs:check": "node glyphs/build.mjs --check",
+    "glyphs:render": "node glyphs/render.mjs",
+    "glyphs:edges": "node glyphs/edge-check.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

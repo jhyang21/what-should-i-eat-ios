@@ -36,6 +36,10 @@ Packages/WSIEKit/Sources/wsie-sim/**
 Packages/WSIEKit/Tests/DishCatalogueTests/**
 Packages/WSIEKit/Tests/DishEngineTests/**
 Packages/WSIEKit/Tests/WSIESimTests/**
+# TourAudit is Foundation-only, but the UI test target (project.yml) links it
+# and runs it in the screenshot tour, so a change there needs macOS.
+!Packages/WSIEKit/Sources/TourAudit/**
+!Packages/WSIEKit/Tests/TourAuditTests/**
 
 # Catalogue data and the truth table; the `catalogue` job checks them.
 Packages/WSIEKit/Catalogue/**

@@ -1,0 +1,621 @@
+import Foundation
+import Testing
+@testable import TourAudit
+
+private let waiver = ClippedTextWaiver(state: "gallery-places", type: "textClipped", identifier: "place.row.name",
+                                       configs: ["large-light"], reason: "r")
+
+private func ledger(
+    config: String = "large-light",
+    accessibilitySize: Bool = false,
+    waivers: [ClippedTextWaiver] = [],
+    baseline: [BaselineFinding] = [],
+    timeouts: [AuditTimeout] = []
+) -> AuditLedger {
+    AuditLedger(config: config, accessibilitySize: accessibilitySize, waivers: waivers, baseline: baseline,
+                timeouts: timeouts)
+}
+
+private func key(_ label: String, element: String = "staticText", identifier: String = "") -> AuditElementKey {
+    AuditElementKey(element: element, identifier: identifier, label: label)
+}
+
+private func finding(_ type: String, _ label: String, element: String = "staticText",
+                     identifier: String = "", measuredWhole: Bool = true) -> AuditFinding {
+    AuditFinding(type: type, element: key(label, element: element, identifier: identifier),
+                 measuredWhole: measuredWhole)
+}
+
+private func entry(state: String = "gallery-places", type: String = "contrast", _ label: String,
+                   identifier: String = "", configs: [String] = ["large-light"], reason: String = "r") -> BaselineFinding {
+    BaselineFinding(state: state, type: type, key: key(label, identifier: identifier), configs: configs, reason: reason)
+}
+
+private func timeout(configs: Set<String> = ["large-light"], screens: Set<Int> = [1]) -> AuditTimeout {
+    AuditTimeout(state: "gallery-places", type: "contrast", configs: configs, screens: screens, reason: "r",
+                 owner: "o", removeWhen: "w", probedOnXcode: "27.2")
+}
+
+/// A 390 x 844 screen below a 63 pt status bar strip, with no pinned bar.
+private let parts = AuditScreen(clear: rect(0, 63, 390, 781), bar: nil, barElements: [])
+
+/// Shows screen `number`: one element per key in `whole`, inside the clear
+/// part, and one per key in `cut`, under the status bar.
+private func show(_ audit: AuditLedger, _ number: Int = 1, whole: [AuditElementKey] = [], cut: [AuditElementKey] = []) {
+    var elements: [AuditElementKey: [CGRect]] = [:]
+    for key in whole { elements[key, default: []].append(rect(24, 100, 342, 40)) }
+    for key in cut { elements[key, default: []].append(rect(24, 10, 342, 40)) }
+    audit.showScreen(number, elements: elements, parts: parts)
+}
+
+/// Judges `finding` on a screen that shows its element whole.
+private func judgeWhole(_ audit: AuditLedger, _ finding: AuditFinding, state: String = "gallery-places") -> AuditVerdict {
+    show(audit, whole: finding.element.map { [$0] } ?? [])
+    return audit.judge(finding, state: state)
+}
+
+private func failed(_ verdict: AuditVerdict) -> Bool {
+    if case .fails = verdict { return true }
+    return false
+}
+
+// MARK: - Policy
+
+@Test func policyNamesEveryAuditTypeOnce() {
+    #expect(AuditPolicy.typeNames == [
+        "contrast", "elementDetection", "hitRegion", "sufficientElementDescription", "dynamicType", "textClipped",
+        "trait",
+    ])
+}
+
+@Test func onlyContrastAndClippedTextAreRatcheted() {
+    let ratcheted = AuditPolicy.types.filter { $0.rule != .failing }.map(\.name)
+    #expect(ratcheted == ["contrast", "textClipped"])
+    if case .ratchetedUnlessCapped = AuditPolicy.types.first(where: { $0.name == "textClipped" })?.rule {} else {
+        Issue.record("textClipped must fail on capped text")
+    }
+}
+
+@Test func onlyContrastIsJudgedWhereMeasured() {
+    #expect(AuditPolicy.types.filter(\.judgedWhereMeasured).map(\.name) == ["contrast"])
+}
+
+@Test func everyTimeoutNamesAPolicyTypeAndAConfig() {
+    for timeout in AuditPolicy.timeouts {
+        #expect(AuditPolicy.typeNames.contains(timeout.type), "\(timeout.type)")
+        #expect(!timeout.configs.isEmpty)
+        #expect(!timeout.screens.isEmpty && timeout.screens.allSatisfy { $0 > 0 })
+    }
+}
+
+@Test func xcodeMismatchNamesEveryStaleProbe() {
+    #expect(AuditPolicy.xcodeProblems(running: "27.2").isEmpty)
+    let problems = AuditPolicy.xcodeProblems(running: "26.4")
+    let exemptions = AuditPolicy.types.filter { $0.rule.exemption != nil }.count
+    #expect(exemptions > 0 && !AuditPolicy.timeouts.isEmpty)
+    // One line for each exemption and each timeout.
+    #expect(problems.count == exemptions + AuditPolicy.timeouts.count)
+    #expect(problems.allSatisfy { $0.contains("26.4") })
+}
+
+// MARK: - Failing types
+
+@Test func failingTypeFailsEveryFinding() {
+    let audit = ledger(baseline: [entry(type: "trait", "x")])
+    #expect(failed(judgeWhole(audit, finding("trait", "x"))))
+    // Whole or not.
+    show(audit)
+    #expect(failed(audit.judge(finding("trait", "x"), state: "gallery-places")))
+}
+
+@Test func unknownTypeFails() {
+    #expect(failed(judgeWhole(ledger(), finding("colorBlind", "x"), state: "s")))
+}
+
+@Test func findingWithNoElementFailsUnderEveryRule() {
+    let audit = ledger(baseline: [entry("")])
+    for type in AuditPolicy.typeNames {
+        #expect(failed(judgeWhole(audit, AuditFinding(type: type))), "\(type)")
+    }
+}
+
+// MARK: - Waivers
+
+@Test func cappedTextNeedsAWaiver() {
+    let capped = finding("textClipped", "0.3 miles", identifier: "place.row.meta")
+    #expect(failed(judgeWhole(ledger(waivers: [waiver]), capped)))
+    // A baseline entry does not stand in for a waiver on capped text.
+    let audit = ledger(waivers: [waiver], baseline: [entry(type: "textClipped", "0.3 miles", identifier: "place.row.meta")])
+    #expect(failed(judgeWhole(audit, capped)))
+    // Nor does a screen that cuts the element.
+    show(audit)
+    #expect(failed(audit.judge(capped, state: "gallery-places")))
+}
+
+@Test func unusedWaiverFailsItsState() {
+    let unused = ledger(waivers: [waiver]).finish(state: "gallery-places")
+    #expect(unused.count == 1)
+    #expect(unused.first?.contains("AuditWaivers.json") == true)
+    let used = ledger(waivers: [waiver])
+    #expect(judgeWhole(used, finding("textClipped", "Lotus Thai", identifier: "place.row.name")) == .reported("waived"))
+    #expect(used.finish(state: "gallery-places").isEmpty)
+    // Another state's waiver is not judged on this one.
+    #expect(ledger(waivers: [waiver]).finish(state: "gallery-map").isEmpty)
+}
+
+@Test func waiverAppliesOnlyToItsStateConfigsAndType() {
+    let name = finding("textClipped", "Lotus Thai", identifier: "place.row.name")
+    #expect(failed(judgeWhole(ledger(config: "large-dark", waivers: [waiver]), name)))
+    #expect(ledger(config: "large-dark", waivers: [waiver]).finish(state: "gallery-places").isEmpty)
+    // The same id on another page is not waived (blind review of PR 3,
+    // third round, L3).
+    #expect(failed(judgeWhole(ledger(waivers: [waiver]), name, state: "gallery-map")))
+    let audit = ledger(waivers: [waiver])
+    #expect(failed(judgeWhole(audit, finding("contrast", "Lotus Thai", identifier: "place.row.name"))))
+    #expect(audit.finish(state: "gallery-places").contains { $0.contains("AuditWaivers.json") })
+}
+
+@Test func capsLiftAtAccessibilitySizes() {
+    // At AX sizes capped text wraps in full, so its findings are ratcheted
+    // like any other text, and waivers do not apply.
+    let name = finding("textClipped", "Lotus Thai", identifier: "place.row.name")
+    let audit = ledger(config: "small-ax3", accessibilitySize: true,
+                       baseline: [entry(type: "textClipped", "lotus thai", identifier: "place.row.name", configs: ["small-ax3"])])
+    #expect(judgeWhole(audit, name) == .reported("in the baseline"))
+    #expect(failed(judgeWhole(ledger(config: "small-ax3", accessibilitySize: true), name)))
+}
+
+// MARK: - Baseline
+
+@Test func baselineFindingIsReportedAndNewOneFails() {
+    let audit = ledger(baseline: [entry("finding places")])
+    #expect(judgeWhole(audit, finding("contrast", "Finding  Places")) == .reported("in the baseline"))
+    #expect(failed(judgeWhole(audit, finding("contrast", "Lotus Thai"))))
+}
+
+@Test func keyNamesTypeIdentifierAndLabel() {
+    // The map pin "1" and the row badge "1" (blind review of PR 3, M1).
+    let audit = ledger(baseline: [entry("1", identifier: "map.pin")])
+    #expect(judgeWhole(audit, finding("contrast", "1", identifier: "map.pin")) == .reported("in the baseline"))
+    #expect(failed(judgeWhole(audit, finding("contrast", "1", identifier: "place.row.number"))))
+    #expect(failed(judgeWhole(audit, finding("contrast", "1"))))
+    #expect(failed(judgeWhole(audit, finding("contrast", "1", element: "button", identifier: "map.pin"))))
+    // An identifier does not stand for every label it carries.
+    let names = ledger(baseline: [entry("lotus thai", identifier: "place.row.name")])
+    #expect(failed(judgeWhole(names, finding("contrast", "Siam Street", identifier: "place.row.name"))))
+}
+
+@Test func baselineIsKeyedByStateTypeAndConfig() {
+    let audit = ledger(baseline: [entry("finding places")])
+    #expect(failed(judgeWhole(audit, finding("contrast", "Finding places"), state: "gallery-buttons")))
+    #expect(failed(judgeWhole(audit, finding("textClipped", "Finding places"))))
+    #expect(failed(judgeWhole(ledger(config: "large-dark", baseline: [entry("finding places")]),
+                              finding("contrast", "Finding places"))))
+}
+
+// MARK: - Screens that do not show the element whole
+
+@Test func findingOnACutElementIsOwedAndAWholeScreenPaysIt() {
+    let audit = ledger()
+    let lotus = finding("textClipped", "Lotus Thai")
+    show(audit, cut: [key("Lotus Thai")])
+    #expect(!failed(audit.judge(lotus, state: "gallery-places")))
+    audit.didRun(type: "textClipped", state: "gallery-places")
+    #expect(audit.observed.isEmpty)
+    // The next screen shows it whole and the audit passes it there.
+    show(audit, 2, whole: [key("Lotus Thai")])
+    audit.didRun(type: "textClipped", state: "gallery-places")
+    #expect(audit.finish(state: "gallery-places").isEmpty)
+    #expect(audit.observed.isEmpty)
+}
+
+@Test func anEarlierWholeScreenPaysTooAndOwingDoesNotCarryAcrossScreens() {
+    let audit = ledger()
+    show(audit, whole: [key("Lotus Thai")])
+    audit.didRun(type: "contrast", state: "gallery-places")
+    show(audit, 2, cut: [key("Lotus Thai")])
+    #expect(!failed(audit.judge(finding("contrast", "Lotus Thai"), state: "gallery-places")))
+    audit.didRun(type: "contrast", state: "gallery-places")
+    #expect(audit.finish(state: "gallery-places").isEmpty)
+}
+
+@Test func findingNeverShownWholeGoesThroughTheBaseline() {
+    // gallery-longPlaces at AX3: the same name flagged under the status bar
+    // on screens 05 to 23 (blind review of PR 3, H1).
+    let name = finding("textClipped", "Siam Street", identifier: "place.row.name")
+    let ax3 = entry(type: "textClipped", "siam street", identifier: "place.row.name", configs: ["small-ax3"])
+    for baseline in [[], [ax3]] {
+        let audit = ledger(config: "small-ax3", accessibilitySize: true, baseline: baseline)
+        for number in 1...3 {
+            show(audit, number, whole: [key("Other")], cut: [name.element!])
+            _ = audit.judge(name, state: "gallery-places")
+            audit.didRun(type: "textClipped", state: "gallery-places")
+        }
+        let problems = audit.finish(state: "gallery-places")
+        if baseline.isEmpty {
+            #expect(problems.count == 1)
+            #expect(problems.first?.contains("never whole") == true)
+            #expect(problems.first?.contains("new") == true)
+        } else {
+            // Listed: accepted, and the entry is not stale.
+            #expect(problems.isEmpty)
+            #expect(audit.observed == [entry(type: "textClipped", "siam street", identifier: "place.row.name",
+                                             configs: ["small-ax3"], reason: "")])
+        }
+    }
+}
+
+@Test func contrastMeasuredOutsideTheClearPartIsOwed() {
+    // small-default gallery-longPlaces-02: 'Lotus Thai' whole before the
+    // audit, measured at y 2.7 under the clock (screenshots run 49000989956).
+    let under = finding("contrast", "Lotus Thai", measuredWhole: false)
+    let paid = ledger()
+    #expect(!failed(judgeWhole(paid, under)))
+    paid.didRun(type: "contrast", state: "gallery-places")
+    #expect(paid.finish(state: "gallery-places").isEmpty)
+    #expect(paid.observed.isEmpty)
+    // Shown whole, but the call broke off after the finding, so the screen
+    // does not pay it.
+    let brokeOff = ledger(timeouts: [timeout()])
+    #expect(!failed(judgeWhole(brokeOff, under)))
+    _ = brokeOff.didNotRun(type: "contrast", state: "gallery-places")
+    #expect(brokeOff.finish(state: "gallery-places").count == 1)
+    // Measured whole: judged on the spot.
+    #expect(failed(judgeWhole(ledger(), finding("contrast", "Lotus Thai"))))
+    // Clipped text does not depend on what is behind it: judged wherever measured.
+    #expect(failed(judgeWhole(ledger(), finding("textClipped", "Lotus Thai", measuredWhole: false))))
+}
+
+@Test func onlyAWholeScreenWhereTheSameCallRanPays() {
+    let lotus = key("Lotus Thai")
+    // The whole screen's contrast call did not run.
+    let notRun = ledger(timeouts: [timeout(screens: [2])])
+    show(notRun, cut: [lotus])
+    _ = notRun.judge(finding("contrast", "Lotus Thai"), state: "gallery-places")
+    notRun.didRun(type: "contrast", state: "gallery-places")
+    show(notRun, 2, whole: [lotus])
+    _ = notRun.didNotRun(type: "contrast", state: "gallery-places")
+    #expect(notRun.finish(state: "gallery-places").count == 1)
+    // The whole screen ran another type.
+    let otherType = ledger()
+    show(otherType, cut: [lotus])
+    _ = otherType.judge(finding("contrast", "Lotus Thai"), state: "gallery-places")
+    show(otherType, 2, whole: [lotus])
+    otherType.didRun(type: "textClipped", state: "gallery-places")
+    #expect(otherType.finish(state: "gallery-places").count == 1)
+    // The whole screen belongs to another state.
+    let otherState = ledger()
+    show(otherState, cut: [lotus])
+    _ = otherState.judge(finding("contrast", "Lotus Thai"), state: "gallery-places")
+    show(otherState, 2, whole: [lotus])
+    otherState.didRun(type: "contrast", state: "gallery-map")
+    #expect(otherState.finish(state: "gallery-places").count == 1)
+    #expect(otherState.finish(state: "gallery-map").isEmpty)
+}
+
+/// The memberwise initializers: `CGRect(x:y:width:height:)` is a CoreGraphics
+/// addition this Foundation-only target does not see on Apple platforms (CI
+/// run 48902027779).
+private func rect(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> CGRect {
+    CGRect(origin: CGPoint(x: x, y: y), size: CGSize(width: width, height: height))
+}
+
+/// CGRect's `==` comes from CoreGraphics, which this Foundation-only target
+/// does not import on Apple platforms (CI run 49000989862).
+private func same(_ a: CGRect, _ b: CGRect) -> Bool {
+    a.origin.x == b.origin.x && a.origin.y == b.origin.y
+        && a.size.width == b.size.width && a.size.height == b.size.height
+}
+
+@Test func wholeMeansInsideTheClearPartOfTheScreen() {
+    // Below a 63 pt status bar strip on a 390 x 844 screen.
+    let clear = rect(0, 63, 390, 781)
+    let whole = { (frame: CGRect) in AuditFinding.showsWhole(frame, in: clear) }
+    #expect(whole(rect(24, 63, 342, 100)))
+    #expect(whole(rect(24, 744, 342, 100)))
+    #expect(whole(rect(0, 63, 390, 781)))
+    // Under the status bar, though inside the window (run 48915843364).
+    #expect(!whole(rect(73, 17, 134, 35)))
+    #expect(!whole(rect(24, 42.33, 213, 305)))
+    #expect(!whole(rect(24, -78, 342, 100)))
+    #expect(!whole(rect(24, 777, 342, 128)))
+    #expect(!whole(rect(-1, 100, 342, 100)))
+    #expect(!whole(rect(49, 100, 342, 100)))
+    // Off screen, or empty.
+    #expect(!whole(rect(24, 900, 342, 100)))
+    #expect(!whole(rect(24, -200, 342, 100)))
+    #expect(!whole(rect(400, 100, 30, 30)))
+    #expect(!whole(rect(24, 100, 0, 30)))
+    #expect(!whole(rect(24, 100, 30, 0)))
+    // Taller than the clear part: never more whole, so judged where it shows.
+    #expect(whole(rect(24, 0, 342, 800)))
+    #expect(!whole(rect(24, 850, 342, 900)))
+}
+
+@Test func clearPartEndsAtThePinnedBar() {
+    let clear = rect(0, 63, 390, 781)
+    #expect(same(AuditFinding.clearPart(clear, above: nil), clear))
+    // gallery-dish on the small phone: the bar's top at 724.
+    let open = AuditFinding.clearPart(clear, above: rect(0, 724, 390, 86))
+    #expect(same(open, rect(0, 63, 390, 661)))
+    // A dish name under the bar is not whole above it.
+    #expect(!AuditFinding.showsWhole(rect(161, 790.67, 68, 18), in: open))
+    #expect(AuditFinding.showsWhole(rect(161, 600, 68, 18), in: open))
+    // A bar above the clear top leaves nothing; one below the screen, all.
+    #expect(AuditFinding.clearPart(clear, above: rect(0, 20, 390, 86)).size.height == 0)
+    #expect(same(AuditFinding.clearPart(clear, above: rect(0, 900, 390, 86)), clear))
+}
+
+@Test func onlyTheBarsOwnElementsShowWholeInsideIt() {
+    // gallery-dish on the small phone: the bar from 724 to 810.
+    let button = key("I'm having this", element: "button")
+    let screen = AuditScreen(clear: rect(0, 63, 390, 781), bar: rect(0, 724, 390, 86), barElements: [button])
+    #expect(screen.showsWhole(rect(24, 740, 342, 50), key: button))
+    #expect(screen.showsWhole(rect(161, 600, 68, 18), key: key("Pad kra pao")))
+    // A dish name the audit scrolled under the opaque bar is covered there,
+    // so a contrast finding on it is owed, not judged.
+    #expect(!screen.showsWhole(rect(161, 760, 68, 18), key: key("Pad kra pao")))
+    // The bar's own button outside the bar is not whole either.
+    #expect(!screen.showsWhole(rect(24, 900, 342, 50), key: button))
+    // Without a bar, nothing is the bar's.
+    let open = AuditScreen(clear: rect(0, 63, 390, 781), bar: nil, barElements: [button])
+    #expect(open.showsWhole(rect(24, 740, 342, 50), key: button))
+    #expect(!open.showsWhole(rect(24, 20, 342, 50), key: button))
+}
+
+@Test func clearTopHeadingMustBeFirstBelowTheStatusBar() {
+    // The small phone right after launch: the heading at 63 pt.
+    let heading = rect(24, 63, 286, 120)
+    let above = { (frame: CGRect) in
+        ClearTop.sitsAbove(frame, top: heading.origin.y, heading: heading, windowTop: 0, isOther: false, label: "",
+                           identifier: "")
+    }
+    #expect(!above(heading))
+    // A row that does not hold the heading: float noise above the top is not
+    // above it; one pixel (1/3 pt at 3x) is.
+    #expect(!above(rect(24, 62.995, 286, 20)))
+    #expect(above(rect(24, 63 - 1.0 / 3, 286, 20)))
+    // Containers hold the heading, whatever their type.
+    #expect(!above(rect(0, 0, 390, 844)))
+    #expect(!above(rect(16, 40, 302, 200)))
+    // A bar that starts above and only overlaps the heading does not hold it.
+    #expect(above(rect(0, 0, 390, 107)))
+    #expect(above(rect(0, 0, 200, 844)))
+    #expect(!above(rect(24, 191, 342, 49)))
+    #expect(above(rect(24, 20, 342, 30)))
+    #expect(!above(rect(24, -120, 342, 49)))
+    #expect(!above(rect(24, 20, 342, 0)))
+    #expect(!above(rect(24, 20, 0, 30)))
+}
+
+@Test func clearTopIgnoresOnlyUnnamedOrThinOtherElements() {
+    // The large phone's index in run 49052112064: the heading at 78 pt.
+    let heading = rect(24, 78, 263.3, 36)
+    let above = { (frame: CGRect, isOther: Bool, label: String, identifier: String) in
+        ClearTop.sitsAbove(frame, top: heading.origin.y, heading: heading, windowTop: 0, isOther: isOther, label: label,
+                           identifier: identifier)
+    }
+    let scrollBar = "Vertical scroll bar, 2 pages"
+    // The status-bar backdrop: an Other with no label and no identifier.
+    let backdrop = rect(0, 0, 440, 62)
+    #expect(!above(backdrop, true, "", ""))
+    // The same frame with a label or an identifier counts: SwiftUI shows a
+    // bar whose children are combined as one labelled Other.
+    #expect(above(backdrop, true, "Filters", ""))
+    #expect(above(backdrop, true, "", "filterBar"))
+    // Only Other is exempt: a text or a button with that frame counts.
+    #expect(above(backdrop, false, "", ""))
+    // The scroll indicator is labelled but thinner than the tap target, so it
+    // cannot be a bar over the heading.
+    #expect(!above(rect(407, 62, 30, 832), true, scrollBar, ""))
+    // The width rule is the tap target token: just under it is exempt, at
+    // it the labelled Other counts.
+    let tap = AuditTokens.minTapTarget
+    #expect(!above(rect(24, 62, tap - 0.5, 10), true, scrollBar, ""))
+    #expect(above(rect(24, 62, tap, 10), true, scrollBar, ""))
+    // A thin element of another type still counts.
+    #expect(above(rect(24, 62, 30, 10), false, scrollBar, ""))
+    // Small phone at AX3, same run: the wrapped heading's row ends at x 366,
+    // past the indicator's x 357, so the two share a column and only the
+    // width rule keeps the indicator out.
+    #expect(!ClearTop.sitsAbove(rect(357, 47.3, 30, 749.3), top: 63, heading: rect(24, 63, 342, 120), windowTop: 0,
+                                isOther: true, label: scrollBar, identifier: ""))
+}
+
+@Test func clearTopHoldsOnEveryStatesFirstScreen() {
+    // gallery-map on the large phone: the page heading sits in the bottom
+    // card, far below the clear top (78 pt), and the full-window map holds it.
+    let heading = rect(24, 700, 200, 36)
+    let above = { (frame: CGRect) in
+        ClearTop.sitsAbove(frame, top: 78, heading: heading, windowTop: 0, isOther: false, label: "x", identifier: "")
+    }
+    #expect(!above(rect(0, 0, 440, 956)))
+    // A pin or a text under the clock counts, though it starts well above
+    // the heading only once it starts above the clear top.
+    #expect(above(rect(100, 40, 30, 30)))
+    #expect(!above(rect(100, 78, 30, 30)))
+    #expect(!above(rect(100, 300, 30, 30)))
+}
+
+@Test func clearTopMovesOnlyByMoreThanFloatNoise() {
+    #expect(!ClearTop.moved(77.99999999999989, 78))
+    #expect(!ClearTop.moved(78, 78.005))
+    // One pixel at 3x is a move, either way.
+    #expect(ClearTop.moved(78, 78 + 1.0 / 3))
+    #expect(ClearTop.moved(78 + 1.0 / 3, 78))
+}
+
+@Test func missingBaselineEntryIsStale() {
+    let audit = ledger(baseline: [entry("finding places"), entry("lotus thai")])
+    _ = judgeWhole(audit, finding("contrast", "Finding places"))
+    let stale = audit.finish(state: "gallery-places")
+    #expect(stale.count == 1)
+    #expect(stale.first?.contains("'lotus thai'") == true)
+    // Another state's entries are not judged on this one.
+    #expect(audit.finish(state: "gallery-buttons").isEmpty)
+}
+
+@Test func entriesForOtherConfigsAreNeverStale() {
+    let audit = ledger(baseline: [entry("lotus thai", configs: ["large-dark"])])
+    #expect(audit.finish(state: "gallery-places").isEmpty)
+}
+
+@Test func callThatDidNotRunSkipsTheStaleCheckForItsScreenOnly() {
+    // The entry's element is on the screen where the call did not run.
+    let audit = ledger(baseline: [entry("lotus thai")], timeouts: [timeout(screens: [2])])
+    show(audit, whole: [key("Apple Maps")])
+    audit.didRun(type: "contrast", state: "gallery-places")
+    show(audit, 2, whole: [key("Lotus Thai")])
+    #expect(audit.didNotRun(type: "contrast", state: "gallery-places") == .reported("allowed by an AuditPolicy timeout"))
+    #expect(audit.finish(state: "gallery-places").isEmpty)
+    // The entry's element is only on a screen where the call ran: stale
+    // (blind review of PR 3, third round, M2).
+    let elsewhere = ledger(baseline: [entry("lotus thai")], timeouts: [timeout(screens: [2])])
+    show(elsewhere, whole: [key("Lotus Thai")])
+    elsewhere.didRun(type: "contrast", state: "gallery-places")
+    show(elsewhere, 2, whole: [key("Apple Maps")])
+    _ = elsewhere.didNotRun(type: "contrast", state: "gallery-places")
+    let stale = elsewhere.finish(state: "gallery-places")
+    #expect(stale.count == 1)
+    #expect(stale.first?.contains("'lotus thai'") == true)
+}
+
+@Test func callThatDidNotRunFailsWithoutATimeoutForItsScreen() {
+    let audit = ledger(timeouts: [timeout(configs: ["large-dark"])])
+    show(audit)
+    #expect(failed(audit.didNotRun(type: "contrast", state: "gallery-places")))
+    #expect(failed(audit.didNotRun(type: "trait", state: "gallery-places")))
+    let dark = ledger(config: "large-dark", timeouts: [timeout(configs: ["large-dark"])])
+    show(dark)
+    #expect(failed(dark.didNotRun(type: "trait", state: "gallery-places")))
+    #expect(failed(dark.didNotRun(type: "contrast", state: "gallery-map")))
+    // The timeout names screen 2; screen 1 is not covered.
+    let second = ledger(timeouts: [timeout(screens: [2])])
+    show(second)
+    #expect(failed(second.didNotRun(type: "contrast", state: "gallery-places")))
+    show(second, 2)
+    #expect(!failed(second.didNotRun(type: "contrast", state: "gallery-places")))
+}
+
+@Test func unusedTimeoutScreenFailsItsState() {
+    let audit = ledger(timeouts: [timeout(screens: [1, 2])])
+    show(audit)
+    _ = audit.didNotRun(type: "contrast", state: "gallery-places")
+    show(audit, 2)
+    audit.didRun(type: "contrast", state: "gallery-places")
+    let problems = audit.finish(state: "gallery-places")
+    #expect(problems.count == 1)
+    #expect(problems.first?.contains("screen 2") == true)
+    // Another state, or a configuration the timeout does not list, owes nothing.
+    #expect(audit.finish(state: "gallery-map").isEmpty)
+    #expect(ledger(config: "large-dark", timeouts: [timeout()]).finish(state: "gallery-places").isEmpty)
+}
+
+// MARK: - Keys more than one element carries
+
+@Test func keyTwoElementsCarryFailsEvenInTheBaselineOrWaived() {
+    // gallery-questions in run 49080437047: two 'Thai' answers on one screen,
+    // so one baseline entry would accept a new fault on the other (blind
+    // review of PR 3, third round, H1).
+    let thai = key("Thai")
+    let audit = ledger(baseline: [entry("thai")])
+    audit.showScreen(1, elements: [thai: [rect(24, 100, 160, 40), rect(200, 100, 160, 40)]], parts: parts)
+    let verdict = audit.judge(finding("contrast", "Thai"), state: "gallery-places")
+    #expect(failed(verdict))
+    if case .fails(let why) = verdict { #expect(why.contains("2 elements")) }
+    // Judged, so its baseline entry is not also called stale.
+    #expect(audit.finish(state: "gallery-places").filter { $0.contains("AuditBaseline") }.isEmpty)
+    // A waiver cannot cover a shared key either.
+    let name = key("Lotus Thai", identifier: "place.row.name")
+    let waived = ledger(waivers: [waiver])
+    waived.showScreen(1, elements: [name: [rect(24, 100, 342, 40), rect(24, 300, 342, 40)]], parts: parts)
+    #expect(failed(waived.judge(finding("textClipped", "Lotus Thai", identifier: "place.row.name"), state: "gallery-places")))
+    // Another key on the same screen, carried once, goes through the
+    // baseline as usual.
+    let mexican = ledger(baseline: [entry("mexican")])
+    mexican.showScreen(1, elements: [thai: [rect(24, 100, 160, 40), rect(200, 100, 160, 40)],
+                                     key("Mexican"): [rect(24, 200, 160, 40)]], parts: parts)
+    #expect(mexican.judge(finding("contrast", "Mexican"), state: "gallery-places") == .reported("in the baseline"))
+}
+
+@Test func nestedOrEqualFramesAreOneElement() {
+    // A combined row keeps its child text with the same label (gallery-glyphs
+    // and gallery-map, run 49080437047).
+    #expect(AuditScreen.separate([rect(24, 100, 342, 60), rect(80, 110, 200, 20)]) == 1)
+    #expect(AuditScreen.separate([rect(80, 110, 200, 20), rect(24, 100, 342, 60)]) == 1)
+    #expect(AuditScreen.separate([rect(24, 100, 342, 60), rect(24, 100, 342, 60)]) == 1)
+    #expect(AuditScreen.separate([rect(24, 100, 342, 60)]) == 1)
+    #expect(AuditScreen.separate([]) == 0)
+    // Side by side, overlapping, or one under the other: separate.
+    #expect(AuditScreen.separate([rect(24, 100, 160, 40), rect(200, 100, 160, 40)]) == 2)
+    #expect(AuditScreen.separate([rect(24, 100, 160, 40), rect(100, 120, 160, 40)]) == 2)
+    #expect(AuditScreen.separate([rect(24, 100, 160, 40), rect(24, 100, 160, 40), rect(24, 300, 160, 40)]) == 2)
+    // Two copies inside one container that shares their key: still two.
+    #expect(AuditScreen.separate([rect(0, 0, 390, 844), rect(24, 100, 160, 40), rect(24, 300, 160, 40)]) == 2)
+}
+
+@Test func framesAtTwoPrecisionsStillNest() {
+    // The combined tile and its text on gallery-glyphs, as one snapshot read
+    // them (screenshots run 49092293282): the tile in single precision, the
+    // text in double, 0.000005 pt wider.
+    let tile = rect(24.0, 564.6666870117188, 152.3333282470703, 83.66668701171875)
+    let text = rect(24.0, 632.6666666666665, 152.33333333333331, 15.666666666666629)
+    #expect(AuditScreen.separate([tile, text]) == 1)
+    // The same allowance holds for showing whole: a frame 0.002 pt past the
+    // visible part's right edge, and narrower than it, shows whole.
+    #expect(AuditFinding.showsWhole(rect(24.005, 600, 152.33, 15), in: tile))
+    // Edges one pixel apart (1/3 pt at 3x) are a layout, not noise: separate.
+    #expect(AuditScreen.separate([rect(24, 100, 160, 40), rect(24 + 1.0 / 3, 100, 160, 40)]) == 2)
+}
+
+@Test func frameNoiseHoldsOnEveryFramePath() {
+    // Showing whole: a frame 0.005 pt past the visible part's right edge
+    // shows whole; 0.02 pt past does not.
+    let visible = rect(0, 100, 390, 600)
+    #expect(AuditFinding.showsWhole(rect(300, 200, 90.005, 20), in: visible))
+    #expect(!AuditFinding.showsWhole(rect(300, 200, 90.02, 20), in: visible))
+    // Clear top: a container whose bottom stops 0.005 pt short of the
+    // heading's still holds it; 0.02 pt short, it sits above the heading.
+    let heading = rect(24, 63, 286, 120)
+    let above = { (frame: CGRect) in
+        ClearTop.sitsAbove(frame, top: heading.origin.y, heading: heading, windowTop: 0, isOther: false, label: "",
+                           identifier: "")
+    }
+    #expect(!above(rect(0, 0, 390, 182.995)))
+    #expect(above(rect(0, 0, 390, 182.98)))
+}
+
+@Test func observedFindingsFormABaseline() {
+    let audit = ledger()
+    for label in ["Lotus Thai", "lotus thai", "Apple Maps"] {
+        _ = judgeWhole(audit, finding("contrast", label))
+    }
+    _ = judgeWhole(audit, finding("textClipped", "x", identifier: "place.row.name"))
+    _ = judgeWhole(audit, finding("trait", "y"))
+    #expect(audit.observed == [entry("apple maps", reason: ""), entry("lotus thai", reason: "")])
+}
+
+// MARK: - Files
+
+@Test func keyLowersAndJoinsTheLabel() {
+    #expect(key(" foodLayer at\n0.20 s ").label == "foodlayer at 0.20 s")
+    #expect(key("1", identifier: "map.pin").description == "staticText id=map.pin '1'")
+    #expect(key("Done", element: "button").description == "button 'done'")
+}
+
+@Test func baselineRoundTrips() throws {
+    let findings = [entry("lotus thai", identifier: "place.row.name")]
+    #expect(try AuditFiles.baseline(from: AuditFiles.encode(findings)) == findings)
+}
+
+/// The repository root, from this file's path.
+let root = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    .deletingLastPathComponent().deletingLastPathComponent()
+
+@Test func shippedFilesDecode() throws {
+    let uiTests = root.appendingPathComponent("UITests")
+    let waivers = try AuditFiles.waivers(from: Data(contentsOf: uiTests.appendingPathComponent("AuditWaivers.json")))
+    #expect(!waivers.isEmpty)
+    let baseline = try AuditFiles.baseline(from: Data(contentsOf: uiTests.appendingPathComponent("AuditBaseline.json")))
+}
