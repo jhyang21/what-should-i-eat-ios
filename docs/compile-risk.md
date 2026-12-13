@@ -234,15 +234,21 @@ whose tour showed `WSIEScrollPage`'s status-bar backdrop: no text under the
 clock on any scrolled page, in all four configurations, and the heading
 still at the clear top); git history names the run that proved each part.
 
-Open (compile; written from memory for the rest wait, not yet built):
+### Foundation-only targets on Apple
 
-- `UITests/ScreenshotTour.swift:353` — `Thread.sleep(forTimeInterval:)` in
-  a `@MainActor` function, new to the repo.
-- `UITests/ScreenshotTour.swift:327-331` — a local function in `stepDown`
-  that captures the `inout` parameter `waited` and calls the
-  `@MainActor` `restingY`.
-- `UITests/ScreenshotTour.swift:233,264,267` — `break screens` from a
-  `switch` to the labelled screen loop.
+On Apple platforms Foundation gives `CGRect` without CoreGraphics'
+additions; Windows and Linux Foundation have them, so code that uses one
+builds locally and fails on macOS. Three have bitten. The design lint
+(`check_foundation_geometry`) checks every WSIEKit file that imports none
+of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
+
+- `CGRect(x:y:width:height:)` (CI runs 48902027779 and 49098849391,
+  `TourAuditTests`). Linted; build the rect from origin and size.
+- `minX`, `maxY` and the other edge properties, and `width` and `height`
+  (CI run 48901655245). The edges are linted; `width` and `height` are
+  not, since CGSize has fields of those names. Read `origin` and `size`.
+- `==` on `CGRect` (CI run 49000989862). Not linted: compare fields, as
+  `AuditLedgerTests.same` does.
 
 ### Runtime checks the compiler will not make
 

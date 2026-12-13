@@ -72,8 +72,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCES = ROOT / "Packages" / "WSIEKit" / "Sources"
-PACKAGE = ROOT / "Packages" / "WSIEKit" / "Package.swift"
+KIT = ROOT / "Packages" / "WSIEKit"
+SOURCES = KIT / "Sources"
+PACKAGE = KIT / "Package.swift"
 APP_DIR = ROOT / "App"
 DESIGN_DIR = SOURCES / "WSIEDesign"
 MOTION_FILE = DESIGN_DIR / "Motion.swift"
@@ -714,6 +715,36 @@ def check_ui_imports(dirs=None, roots=(SOURCES, APP_DIR)):
                 where = shown(path)
                 problems.append(f"{where}: imports SwiftUI, but its target does not depend on WSIEDesign, so the "
                                 "design lint does not scan it; make the target depend on WSIEDesign or move the view")
+    return problems
+
+
+# A file that imports one of these sees CoreGraphics' additions to CGRect.
+APPLE_GEOMETRY_IMPORT = re.compile(r"^\s*(?:@\w+\s+)*import\s+(?:CoreGraphics|UIKit|SwiftUI|XCTest|MapKit)\b", re.M)
+# CoreGraphics' additions to CGRect that a pattern can find: the
+# initializer, and the edge properties no other Foundation type has
+# (CGSize's `width` and `height` share names with the rect's, so those stay
+# out; docs/compile-risk.md).
+CGRECT_ADDITIONS = (
+    (re.compile(r"\bCGRect\s*(?:\.\s*init\s*)?\(\s*x\s*:"), "CGRect(x:y:width:height:)", "CGRect(origin:size:)"),
+    (re.compile(r"\.\s*(?:min|max|mid)[XY]\b"), "CGRect's minX, maxY and the like", "origin and size"),
+)
+
+
+def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
+    """A Swift file that imports Foundation but no Apple graphics module
+    sees CGRect without CoreGraphics' additions on Apple platforms. Windows
+    and Linux Foundation have them, so the file builds locally and fails on
+    macOS (docs/compile-risk.md)."""
+    problems = []
+    for root in roots:
+        for path in sorted(root.rglob("*.swift")) if root.exists() else []:
+            code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+            if APPLE_GEOMETRY_IMPORT.search(code):
+                continue
+            for pattern, name, instead in CGRECT_ADDITIONS:
+                for found in pattern.finditer(code):
+                    problems.append(f"{shown(path)}:{line_of(code, found.start())}: {name} comes from CoreGraphics, "
+                                    f"which this file does not import, so macOS fails to build it; use {instead}")
     return problems
 
 
@@ -1410,7 +1441,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_measured_outside()]:
         print(message)

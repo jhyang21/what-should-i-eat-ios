@@ -341,8 +341,8 @@ class Repository(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
-    CHECKS = ("check_ui_imports", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
-              "check_long_list", "check_color_pairs", "check_measured_outside")
+    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
+              "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -388,6 +388,30 @@ class ScanList(unittest.TestCase):
             problems = lint_design.check_ui_imports([root / "Scanned"], roots=(root,))
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("B.swift", problems[0])
+
+
+class FoundationGeometry(unittest.TestCase):
+    def test_repository_is_clean(self):
+        self.assertEqual(lint_design.check_foundation_geometry(), [])
+
+    def test_coregraphics_initializer_without_its_import_is_caught(self):
+        files = {
+            "Bad.swift": "import Foundation\nlet a = 1\nlet r = CGRect (x: 1, y: 2, width: 3, height: 4)\n",
+            "Init.swift": "import Foundation\nlet r = CGRect.init(x: 1, y: 2, width: 3, height: 4)\n",
+            "Edge.swift": "import Foundation\nlet a = 1\nlet b = 2\nlet x = r.maxY + r . minX + r.midY\n",
+            "Ui.swift": "import SwiftUI\nlet r = CGRect(x: 1, y: 2, width: 3, height: 4)\nlet x = r.maxY\n",
+            "Tests.swift": "@preconcurrency import XCTest\nlet r = CGRect(x: 1, y: 2, width: 3, height: 4)\n",
+            "Noted.swift": "import Foundation\n/// `CGRect(x:y:width:height:)` and r.minX\nlet s = \"CGRect(x: 1\"\n",
+            "Good.swift": "import Foundation\nlet r = CGRect(origin: .zero, size: CGSize(width: 1, height: 2))\n"
+                          "let w = r.size.width + r.maxim\n",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, text in files.items():
+                (root / name).write_text(text, encoding="utf-8")
+            problems = lint_design.check_foundation_geometry(roots=(root,))
+        where = sorted(problem.split(": ")[0] for problem in problems)
+        self.assertEqual(where, ["Bad.swift:3", "Edge.swift:4", "Edge.swift:4", "Edge.swift:4", "Init.swift:2"], problems)
 
 
 class Waivers(unittest.TestCase):

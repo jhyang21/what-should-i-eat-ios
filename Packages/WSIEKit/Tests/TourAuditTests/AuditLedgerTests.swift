@@ -553,14 +553,14 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     // The combined tile and its text on gallery-glyphs, as one snapshot read
     // them (screenshots run 49092293282): the tile in single precision, the
     // text in double, 0.000005 pt wider.
-    let tile = CGRect(x: 24.0, y: 564.6666870117188, width: 152.3333282470703, height: 83.66668701171875)
-    let text = CGRect(x: 24.0, y: 632.6666666666665, width: 152.33333333333331, height: 15.666666666666629)
+    let tile = rect(24.0, 564.6666870117188, 152.3333282470703, 83.66668701171875)
+    let text = rect(24.0, 632.6666666666665, 152.33333333333331, 15.666666666666629)
     #expect(AuditScreen.separate([tile, text]) == 1)
     // The same allowance holds for showing whole: a frame 0.002 pt past the
     // visible part's right edge, and narrower than it, shows whole.
-    #expect(AuditFinding.showsWhole(CGRect(x: 24.005, y: 600, width: 152.33, height: 15), in: tile))
+    #expect(AuditFinding.showsWhole(rect(24.005, 600, 152.33, 15), in: tile))
     // Edges one pixel apart (1/3 pt at 3x) are a layout, not noise: separate.
-    #expect(AuditScreen.separate([rect(24, 100, 160, 40), CGRect(x: 24 + 1.0 / 3, y: 100, width: 160, height: 40)]) == 2)
+    #expect(AuditScreen.separate([rect(24, 100, 160, 40), rect(24 + 1.0 / 3, 100, 160, 40)]) == 2)
 }
 
 @Test func frameNoiseHoldsOnEveryFramePath() {

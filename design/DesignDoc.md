@@ -665,10 +665,9 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     49068666906, 49080437047 and 49085178733 each showed every listed
     timeout in every listed configuration. If a run fails only because a
     listed timeout did not happen, unused timeouts become a warning.
-    Owner: design module. Each
-    state's `<state>.calls.tsv` records every call's time and result, and
-    the run summary shows the slowest call and the calls that did not run
-    per type. The `longPlaces` gallery page is a stress page for the place
+    Owner: design module. Each state's `<state>.calls.tsv` records every
+    call's time and result, and the run summary shows the slowest call and
+    the calls that did not run per type. The `longPlaces` gallery page is a stress page for the place
     row, not a screen: it shows as many rows as the service can return
     (`PlaceFilters.maximumLimit`; the lint checks the two match), while
     Nearby shows up to three (sections 2 and 3). The tour times the audit
@@ -729,7 +728,10 @@ These rules are enforced by checks, not by review.
 - **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
   generated files), `App/` and every target in `Package.swift` that depends
   on WSIEDesign, read from the manifest; it fails if a Swift file outside
-  those imports SwiftUI. It fails on:
+  those imports SwiftUI, and if a WSIEKit file that imports no Apple
+  graphics module calls `CGRect(x:y:width:height:)` or reads `minX`,
+  `maxY` and the like, which Foundation lacks on Apple platforms
+  (docs/compile-risk.md). It fails on:
   - a style argument (`foregroundStyle`, `background`, `fill`, `stroke`,
     `tint`, `shadow(color:)` and the like) that is an implicit member other
     than a `.wsie` name or `.clear`, so `.tertiary`, `.tint` and
