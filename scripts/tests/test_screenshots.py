@@ -675,6 +675,34 @@ class TourScope(unittest.TestCase):
         with mock.patch.dict("os.environ", env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
             self.assertEqual(tour_scope.main(), 1)
 
+    def test_every_pick_is_a_good_matrix(self):
+        for case in (dict(), dict(draft=False), dict(event="workflow_dispatch", only="gallery-type")):
+            with self.subTest(case=case):
+                states, rows, _ = self.scope(**case)
+                self.assertEqual(tour_scope.matrix_problems(states, rows, self.ROWS), [])
+
+    def test_a_bad_matrix_stops_the_scope_job(self):
+        problems = tour_scope.matrix_problems
+        self.assertEqual(problems([], [], self.ROWS), ["the matrix has no rows, so no tour would run"])
+        self.assertEqual(problems(["gallery-type"], [], self.ROWS), ["the matrix has no rows, so no tour would run"])
+        self.assertEqual(problems([], [*self.ROWS, {**self.LIGHT, "config": "huge-light"}], self.ROWS),
+                         ["the matrix names configuration(s) TourMatrix.json lacks: huge-light"])
+        self.assertEqual(problems([], self.ROWS[:2], self.ROWS),
+                         ["a full tour must run all 3 rows of TourMatrix.json, not 2"])
+        for rows in ([self.LIGHT], [self.LIGHT, self.ROWS[1]], [self.AX3, self.LIGHT]):
+            with self.subTest(rows=rows):
+                self.assertEqual(problems(["gallery-type"], rows, self.ROWS),
+                                 ["a part tour must run one unsharded row for each of large-light, small-ax3"])
+
+    def test_main_fails_rather_than_print_a_bad_matrix(self):
+        env = {"EVENT": "pull_request", "BRANCH": "decide", "DRAFT": "false", "ONLY": ""}
+        for picked in (([], [], "x"), ([], [{"config": "huge-light"}], "x"), ([], self.ROWS[:1], "x")):
+            with self.subTest(picked=picked), mock.patch.dict("os.environ", env), \
+                    mock.patch.object(tour_scope, "scope", return_value=picked), \
+                    mock.patch("sys.stdout", new=io.StringIO()) as out, mock.patch("sys.stderr"):
+                self.assertEqual(tour_scope.main(), 1)
+                self.assertEqual(out.getvalue(), "", "no output reaches the tour job")
+
     def test_area_prefixes_cover_the_area_branches_of_the_spec(self):
         self.assertEqual(sorted(tour_scope.TOUR_AREAS), ["decide", "meals", "nearby", "settings"])
         self.assertEqual(tour_scope.TOUR_AREAS["decide"], ("decide-", "reveal-"))

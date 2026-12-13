@@ -20,6 +20,12 @@ request's head branch), DRAFT ("true" on a draft pull request) and ONLY
 - Everything else, a ready pull request included, tours every state on
   every row of UITests/TourMatrix.json.
 
+Exits 1, printing nothing to the outputs, when the rows it picked could
+not be the tour's matrix (matrix_problems): none, a configuration the file
+lacks, a full tour short of the file's rows, or a part tour that is not one
+unsharded row per configuration. The scope job then fails, so the run is
+never green without a tour.
+
 The `tour-complete` job passes only a tour that covered every state in
 every configuration, so a scoped run never stands in for a full one.
 """
@@ -69,13 +75,37 @@ def scope(event, branch, draft, only, rows, order):
     return [], rows, "Full tour: every state in every configuration"
 
 
+def matrix_problems(states, rows, file_rows):
+    """Why the picked rows cannot be the tour job's matrix: the job reads it
+    with fromJSON, so a bad one would give a green run with no tour, or a
+    full tour that skips jobs. A full tour runs every row of the file; a
+    part tour runs one row per configuration of the file, none other."""
+    configs = list(dict.fromkeys(row["config"] for row in file_rows))
+    if not rows:
+        return ["the matrix has no rows, so no tour would run"]
+    unknown = sorted({row.get("config") for row in rows} - set(configs), key=str)
+    if unknown:
+        return [f"the matrix names configuration(s) TourMatrix.json lacks: {', '.join(map(str, unknown))}"]
+    if not states and rows != file_rows:
+        return [f"a full tour must run all {len(file_rows)} rows of TourMatrix.json, not {len(rows)}"]
+    if states and ([row["config"] for row in rows] != configs or any("shard" in row for row in rows)):
+        return [f"a part tour must run one unsharded row for each of {', '.join(configs)}"]
+    return []
+
+
 def main():
     env = os.environ
+    file_rows = tour_matrix()
     try:
         states, rows, line = scope(env.get("EVENT", ""), env.get("BRANCH", ""), env.get("DRAFT") == "true",
-                                   env.get("ONLY", ""), tour_matrix(), tour_state_order())
+                                   env.get("ONLY", ""), file_rows, tour_state_order())
     except ValueError as error:
         print(f"::error::{error}", file=sys.stderr)
+        return 1
+    problems = matrix_problems(states, rows, file_rows)
+    if problems:
+        for problem in problems:
+            print(f"::error::tour_scope.py: {problem}", file=sys.stderr)
         return 1
     print(f"only={','.join(states)}")
     print(f"matrix={json.dumps({'include': rows}, separators=(',', ':'))}")
