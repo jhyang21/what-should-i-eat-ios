@@ -37,6 +37,7 @@ jobs:
       - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh
 
+      # The release pinned in .github/macos.env, checksum checked.
       - name: Install XcodeGen
         run: bash scripts/ci/install-xcodegen.sh
 

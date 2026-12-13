@@ -1,22 +1,32 @@
 #!/usr/bin/env bash
-# Installs the one XcodeGen release that ci.yml, screenshots.yml and
-# testflight.yml generate the project with, so a new Homebrew bottle cannot
-# change the project between two runs of the same commit. The release zip
-# holds a universal binary and its SettingPresets; the SHA-256 is the digest
-# GitHub lists for that asset.
-#
-# Owner: the repo owner. To move to a new release, set VERSION and SHA256
-# from `gh api repos/yonaskolb/XcodeGen/releases/tags/<version>` (the
-# xcodegen.zip asset's digest) and let ci.yml and a full screenshot run pass.
+# Installs the XcodeGen release pinned in .github/macos.env (XCODEGEN_VERSION,
+# XCODEGEN_SHA256) and puts it on PATH for the later steps. The pin keeps the
+# tool in the input key (scripts/ci/engine_only.py): a pass that vouches for
+# a tree ran the same XcodeGen. Fails on a missing pin, a wrong checksum or a
+# binary that reports another version.
 set -euo pipefail
 
-VERSION=2.48.0
-SHA256=620c9f0dc10849f94728ab5df52d225ebab8187439dd6fee1925e59e80dff892
+set -a
+# shellcheck source=/dev/null
+. "$(dirname "$0")/../../.github/macos.env"
+set +a
 
-DEST="${RUNNER_TEMP:?run on a GitHub runner}/xcodegen-$VERSION"
-curl -fsSL --retry 3 -o "$DEST.zip" \
+VERSION="${XCODEGEN_VERSION:?set XCODEGEN_VERSION in .github/macos.env}"
+SUM="${XCODEGEN_SHA256:?set XCODEGEN_SHA256 in .github/macos.env}"
+[[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "::error::Bad XCODEGEN_VERSION: $VERSION"; exit 1; }
+[[ "$SUM" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Bad XCODEGEN_SHA256"; exit 1; }
+
+DIR=$(mktemp -d "${RUNNER_TEMP:?}/xcodegen.XXXXXX")
+curl -fsSL --retry 3 -o "$DIR/xcodegen.zip" \
   "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip"
-echo "$SHA256  $DEST.zip" | shasum -a 256 -c -
-unzip -q "$DEST.zip" -d "$DEST"
-echo "$DEST/xcodegen/bin" >> "$GITHUB_PATH"
-"$DEST/xcodegen/bin/xcodegen" --version
+echo "$SUM  $DIR/xcodegen.zip" | shasum -a 256 -c -
+unzip -q "$DIR/xcodegen.zip" -d "$DIR"
+
+BIN="$DIR/xcodegen/bin"
+ACTUAL=$("$BIN/xcodegen" --version)
+if [ "$ACTUAL" != "Version: $VERSION" ]; then
+  echo "::error::XcodeGen reports '$ACTUAL'; .github/macos.env pins $VERSION."
+  exit 1
+fi
+echo "$ACTUAL"
+echo "$BIN" >> "$GITHUB_PATH"

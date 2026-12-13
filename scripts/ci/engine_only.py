@@ -1,62 +1,123 @@
 #!/usr/bin/env python3
-"""Decide whether a pull request may skip the `macos` job in ci.yml.
+"""Decide whether a CI run may skip the `macos` job in ci.yml.
 
-The fast path is for iteration, not for merging. Only a DRAFT pull request
-whose changed files all match .github/engine-paths.txt (its header gives the
-pattern rules) skips `macos`. A pull request marked ready for review, any
-non-draft pull request, a push and a manual run take the full path, so
-nothing reaches main without a full macOS run on its final code (GitHub does
-not merge drafts). Any error or doubt also means the full path.
+`macos` runs only when it can tell us something new. Two paths skip it;
+anything else, and any error or doubt, runs it.
 
-A pull request must not judge itself, so ci.yml runs the base commit's copy
-of this script, which reads the base commit's list. A base without them
-fails the step, and the full path runs. Even on a draft, these also take the
-full path, so a draft's green tick still means what it says:
-- a change under ALWAYS_FULL (the list, this script, the workflows);
-- a changed path that, or whose folder, differs only by case from another
-  tracked path: the macOS checkout folds case, so such a file can land in a
-  folder that the list sends to the full path.
+1. Same Apple build inputs (pull requests and push to main). Every tracked
+   path is an input of the Apple build or its tests unless
+   .github/not-apple-inputs.txt lists it (its header gives the proof for
+   each entry). The input key is a hash of the input paths and their
+   contents. When `macos` passed on a tree with the same key in the last
+   MAX_AGE, this run skips it, and the job summary links the run that
+   vouched. So a docs-only or supabase-only change, a progress commit, and
+   the push of a merged up-to-date pull request skip macOS, as long as the
+   inputs passed once. The key compares content, not a diff, so a force push
+   or a first push needs no special case.
 
-  python3 -I -B "$RUNNER_TEMP/engine_only.py" decide
+   The `vouch` job writes the record: an artifact named RECORD_PREFIX + key,
+   with the commits the run tested. A record counts only if all of these hold
+   (find_voucher):
+   - its run is a ci.yml run of this repo, not from a fork, and its head
+     SHA (set by GitHub, not by the run) is the record's head;
+   - that run's `macos` job succeeded, and finished before the record was
+     made, so code the job ran cannot have written it;
+   - the tree rebuilt here from the record's commits is the tree the record
+     names, and has the same input key under this run's list.
+   ALWAYS_FULL (.github/, scripts/ci/) is always in the key, whatever the
+   list says, so an equal key means the vouching run ran the same workflows,
+   runner, Xcode and XcodeGen choice (.github/macos.env) and scripts as this
+   tree holds. So are git's own files (.gitattributes, .gitmodules and the
+   like, in any folder: git checkout reads them, and they decide how inputs
+   land on disk) and paths with control or non-ASCII characters (the macOS
+   checkout may fold or normalize them onto an input's path). A pull request
+   that edits ci.yml can make its own run say anything, but its record then
+   vouches only for trees that carry the same edit; main reaches such a tree
+   only by merging the edit, and then runs that workflow anyway. A change to
+   those files is a new key, so it runs macOS at least once.
 
-The event's data can be old: a re-run reuses it, and a run can start after
-a later event (the pull request marked ready, a new push). So the fast path
-also needs the pull request, read live through `gh api`, to still be a
-draft with the head SHA the event named. An API error is a full run.
+2. The draft fast path (pull requests only). A DRAFT pull request whose
+   changed files all match .github/engine-paths.txt skips `macos`, since the
+   `linux` job builds and tests those targets. It is for iteration, not for
+   merging: GitHub does not merge drafts, and marking the pull request ready
+   starts a run where only path 1 can skip. Even on a draft, these take the
+   full path, so a draft's green tick still means what it says:
+   - a change under ALWAYS_FULL (the lists, this script, the workflows);
+   - a changed path that, or whose folder, differs only by case from another
+     tracked path: the macOS checkout folds case, so such a file can land in
+     a folder that the list sends to the full path.
+   The event's data can be old: a re-run reuses it, and a run can start
+   after a later event (the pull request marked ready, a new push). So the
+   fast path also needs the pull request, read live through `gh api`, to
+   still be a draft with the head SHA the event named.
 
-`decide` reads GITHUB_EVENT_NAME, PR_DRAFT (`true` on a draft pull request),
-PR_HEAD_SHA, PR_NUMBER, GITHUB_REPOSITORY and GH_TOKEN, runs git in
-GITHUB_WORKSPACE, writes `engine_only=true|false` to
+A pull request must not judge itself, so on a pull request ci.yml runs the
+base commit's copy of this script, which reads the base's lists. On a push to
+main it runs the pushed commit's copy. A base without them fails the step,
+and the full path runs. Manual runs always run everything.
+
+  python3 -I -B "$RUNNER_TEMP/engine_only.py" decide   # the `changes` job
+  python3 -I -B scripts/ci/engine_only.py vouch        # the `vouch` job
+
+`decide` reads GITHUB_EVENT_NAME, PR_DRAFT (`true` on a draft), PR_HEAD_SHA,
+PR_NUMBER, GITHUB_REPOSITORY and GH_TOKEN, runs git in
+GITHUB_WORKSPACE (full history), writes `skip_macos=true|false` to
 $GITHUB_OUTPUT and a note to $GITHUB_STEP_SUMMARY, and always exits 0. On a
-pull request, actions/checkout puts HEAD on GitHub's merge commit, so
-HEAD^1 is the base and HEAD^1..HEAD is exactly what the pull request
-changes (fetch-depth: 2).
+pull request, actions/checkout puts HEAD on GitHub's merge commit, so HEAD^1
+is the base and HEAD^1..HEAD is exactly what the pull request changes.
 
-check_list() finds a fault if a target that Package.swift declares outside
-every `#if` (the Foundation-only ones the `linux` job builds) is neither on
-the list nor taken out by name (`!folder/**`, for one that the app or its
-tests link), if the list reaches into a target declared inside an `#if`, or
-if it names a folder that does not exist. scripts/ci/test_engine_only.py
-runs it on the real list and Package.swift.
+check_list() and gate_faults() check the two lists against Package.swift,
+project.yml, the macos job, the .xcconfig files and the Swift files that read
+the source tree; scripts/ci/test_engine_only.py runs them on the real files.
+
+Known limits (each costs a macOS run or bounds a risk; none skips on doubt):
+- Not in the key: the runner image and the simulator runtime the job picks
+  (the newest on the image). GitHub changes them about weekly, so a pass
+  vouches for MAX_AGE at most.
+- A fork's pull request runs its own ci.yml and can upload many artifacts
+  named for main's key. find_voucher looks at the newest CANDIDATES only and
+  turns down every fork record, so a flood makes the run full; it cannot
+  make one skip.
 """
 
+import hashlib
+import io
+import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
+import zipfile
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 # CI runs a copy of this script from outside the checkout (ci.yml).
 REPO = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[2])
 LIST_FILE = ".github/engine-paths.txt"
+NOT_INPUT_FILE = ".github/not-apple-inputs.txt"
 PACKAGE_DIR = "Packages/WSIEKit"
+WORKFLOW = ".github/workflows/ci.yml"
 # Files listed in the job summary; the rest are counted. It only trims the
 # summary. Owner: this script.
 SHOWN_FILES = 30
-# Changes here always take the full path, whatever the list says.
+# Changes here always take the full path, whatever the lists say.
 ALWAYS_FULL = (".github/", "scripts/ci/")
 SKIPPED = "macOS skipped: draft, engine-only. The full run happens when the PR is marked ready."
+RECORD_PREFIX = "macos-pass-"
+RECORD_FILE = "record.json"
+# A pass vouches for this long; ci.yml keeps the record artifact as long.
+# It bounds what the key leaves out: the runner image and its simulator
+# runtimes, which GitHub changes about weekly. Owner: the repo owner. Shorten
+# it if a skipped run ever hides an image break; drop it only if the key comes
+# to hold the image version and the simulator runtime.
+MAX_AGE = timedelta(days=7)
+# Records checked per lookup, newest first; each costs four API calls.
+CANDIDATES = 5
+# Changing what goes into the key changes this, so old records stop matching.
+KEY_VERSION = "apple-inputs-v2"
+SHA = re.compile(r"[0-9a-f]{40}")
 
 
 # --- Patterns ---------------------------------------------------------------
@@ -98,11 +159,11 @@ def parse_list(text: str) -> list[Pattern]:
     patterns = [compile_pattern(line.strip()) for line in text.splitlines()
                 if line.strip() and not line.strip().startswith("#")]
     if not any(not p.negated for p in patterns):
-        raise ValueError("the engine path list has no pattern")
+        raise ValueError("the path list has no pattern")
     return patterns
 
 
-def is_engine_path(path: str, patterns: list[Pattern]) -> bool:
+def on_list(path: str, patterns: list[Pattern]) -> bool:
     result = False
     for p in patterns:
         if p.regex.match(path):
@@ -119,11 +180,27 @@ def literal_prefix(pattern: Pattern) -> str | None:
     return head.rsplit("/", 1)[0] if "/" in head else ""
 
 
-# --- Deciding ---------------------------------------------------------------
+def odd_path(path: str) -> bool:
+    """A git file (a component starting `.git`, in any case, as the macOS
+    checkout folds it: git checkout reads
+    .gitattributes in every folder, and it decides how the files below land
+    on disk), or a path with control or non-ASCII characters (the macOS
+    checkout may fold or normalize it onto another path). Such a path is
+    always an input and never takes the fast path."""
+    return (not path.isascii() or any(ord(c) < 32 or ord(c) == 127 for c in path)
+            or any(part.lower().startswith(".git") for part in path.split("/")))
+
+
+# --- Git --------------------------------------------------------------------
 
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=REPO, check=True,
                           capture_output=True, text=True).stdout
+
+
+def judge() -> str:
+    """The commit whose lists decide: the base on a pull request."""
+    return "HEAD^1" if os.environ.get("GITHUB_EVENT_NAME") == "pull_request" else "HEAD"
 
 
 def changed_files() -> list[str]:
@@ -132,13 +209,39 @@ def changed_files() -> list[str]:
     return [p for p in out.split("\0") if p]
 
 
-def base_list() -> str:
-    return git("show", f"HEAD^1:{LIST_FILE}")
-
-
 def tracked_files() -> list[str]:
-    out = git("ls-tree", "-r", "-z", "--name-only", "HEAD")
-    return [p for p in out.split("\0") if p]
+    return [path for _, _, path in tree_entries("HEAD")]
+
+
+def tree_entries(treeish: str) -> list[tuple[str, str, str]]:
+    """(mode, object SHA, path) of every file in the tree."""
+    entries = []
+    for record in git("ls-tree", "-r", "-z", "--full-tree", treeish).split("\0"):
+        if record:
+            meta, path = record.split("\t", 1)
+            mode, _kind, sha = meta.split()
+            entries.append((mode, sha, path))
+    return entries
+
+
+def git_check(*args: str) -> str | None:
+    """git's output, or None when it exits 1 (a plain no). Other errors raise."""
+    done = subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True)
+    if done.returncode == 1:
+        return None
+    if done.returncode != 0:
+        raise subprocess.CalledProcessError(done.returncode, ["git", *args], done.stdout,
+                                            done.stderr)
+    return done.stdout
+
+
+def need_commit(sha: str) -> None:
+    """Fetch a commit (and its history) unless it is here already."""
+    if not SHA.fullmatch(sha):
+        raise ValueError(f"not a commit SHA: {sha!r}")
+    if subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=REPO,
+                      capture_output=True).returncode != 0:
+        git("fetch", "--no-tags", "--quiet", "origin", sha)
 
 
 def case_clashes(changed: list[str], tracked: list[str]) -> list[str]:
@@ -159,59 +262,213 @@ def case_clashes(changed: list[str], tracked: list[str]) -> list[str]:
     return clashes
 
 
-def live_pull_request() -> tuple[str, str]:
-    """(draft, head SHA) of the pull request now, not when the event fired."""
-    # Anything but two words raises, and the full path runs.
-    draft, sha = subprocess.run(
-        ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{os.environ['PR_NUMBER']}",
-         "--jq", ".draft,.head.sha"],
-        check=True, capture_output=True, text=True, timeout=60).stdout.split()
-    return draft, sha
+# --- The input key ----------------------------------------------------------
+
+def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern]) -> str:
+    """A hash of the tree's Apple build inputs: every path that the list
+    does not name, and, whatever the list says, ALWAYS_FULL paths, odd paths
+    (odd_path) and paths that differ only by case from another (the macOS
+    checkout folds case)."""
+    if any(mode == "120000" for mode, _, _ in entries):
+        # A link could point an input at a listed file. None are tracked.
+        raise ValueError("the tree holds a symbolic link")
+    paths = [path for _, _, path in entries]
+    clashes = set(case_clashes(paths, paths))
+    digest = hashlib.sha256(f"{KEY_VERSION}\n".encode())
+    for mode, sha, path in entries:
+        if (path.startswith(ALWAYS_FULL) or odd_path(path) or path in clashes
+                or not on_list(path, patterns)):
+            digest.update(f"{mode} {sha} {path}\0".encode())
+    return digest.hexdigest()
 
 
-def decide(event: str, draft: str, head_sha: str, read_live, read_files, read_list,
-           read_tracked) -> tuple[bool, str]:
-    """(engine_only, Markdown note). Never raises."""
+# --- Records ----------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Voucher:
+    url: str
+    made: str  # when the record was made (ISO 8601)
+
+
+def parse_time(text: str) -> datetime:
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def trusted_run(run: dict, repo: str) -> bool:
+    return (run.get("path") == WORKFLOW
+            and run.get("event") in ("pull_request", "push", "workflow_dispatch")
+            and (run.get("repository") or {}).get("full_name") == repo
+            and (run.get("head_repository") or {}).get("full_name") == repo)
+
+
+def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
+                 tested_tree, entries_of, now: datetime) -> Voucher | None:
+    """The newest run that passed `macos` on a tree with this input key in
+    the last MAX_AGE, or None. Raises on any lookup error."""
+    name = RECORD_PREFIX + key
+    listing = api(f"actions/artifacts?name={name}&per_page=100")
+    artifacts = sorted((a for a in listing["artifacts"]
+                        if a["name"] == name and not a["expired"]),
+                       key=lambda a: a["created_at"], reverse=True)
+    for artifact in artifacts[:CANDIDATES]:
+        made = parse_time(artifact["created_at"])
+        if now - made > MAX_AGE:
+            break
+        run = api(f"actions/runs/{int(artifact['workflow_run']['id'])}")
+        if not trusted_run(run, repo):
+            continue
+        jobs = api(f"actions/runs/{int(run['id'])}/jobs?filter=latest&per_page=100")["jobs"]
+        macos = [j for j in jobs if j["name"] == "macos"]
+        if (len(macos) != 1 or macos[0]["conclusion"] != "success"
+                or parse_time(macos[0]["completed_at"]) > made):
+            continue
+        record = read_record(artifact)
+        if record.get("head") != run["head_sha"] or record.get("event") != run["event"]:
+            continue
+        tree = tested_tree(record)
+        if tree is None or tree != record.get("tree"):
+            continue
+        if input_key(entries_of(tree), patterns) != key:
+            continue
+        return Voucher(run["html_url"], artifact["created_at"])
+    return None
+
+
+def gh_api(path: str) -> dict:
+    out = subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/{path}"],
+                         check=True, capture_output=True, timeout=60).stdout
+    return json.loads(out)
+
+
+def read_record(artifact: dict) -> dict:
+    if artifact["size_in_bytes"] > 10_000:
+        raise ValueError(f"record {artifact['id']} is too large")
+    data = subprocess.run(
+        ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/"
+                      f"{int(artifact['id'])}/zip"],
+        check=True, capture_output=True, timeout=60).stdout
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        return json.loads(archive.read(RECORD_FILE))
+
+
+def tested_tree(record: dict) -> str | None:
+    """The tree the record's run tested, rebuilt from its commits: GitHub's
+    merge of head into base for a pull request, else head's tree. None if
+    the merge has conflicts (GitHub would not have run it), or if the base
+    is not in this change's own history: the run's head SHA comes from the
+    API, but the record names the base, and the run that wrote the record
+    could pick any commit."""
+    head = record.get("head") or ""
+    need_commit(head)
+    if record.get("event") != "pull_request":
+        return git("rev-parse", f"{head}^{{tree}}").strip()
+    base = record.get("base") or ""
+    need_commit(base)
+    if git_check("merge-base", "--is-ancestor", base, judge()) is None:
+        return None
+    merged = git_check("merge-tree", "--write-tree", base, head)
+    return None if merged is None else merged.split("\n", 1)[0].strip()
+
+
+# --- Deciding ---------------------------------------------------------------
+
+class GitHubIO:
+    """What decide() reads. Tests pass a fake."""
+
+    def live(self) -> tuple[str, str]:
+        """(draft, head SHA) of the pull request now, not when the event fired."""
+        # Anything but two words raises, and the full path runs.
+        draft, sha = subprocess.run(
+            ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{os.environ['PR_NUMBER']}",
+             "--jq", ".draft,.head.sha"],
+            check=True, capture_output=True, text=True, timeout=60).stdout.split()
+        return draft, sha
+
+    def changed(self) -> list[str]:
+        return changed_files()
+
+    def engine_list(self) -> str:
+        return git("show", f"HEAD^1:{LIST_FILE}")
+
+    def tracked(self) -> list[str]:
+        return tracked_files()
+
+    def gate_list(self) -> str:
+        return git("show", f"{judge()}:{NOT_INPUT_FILE}")
+
+    def entries(self) -> list[tuple[str, str, str]]:
+        return tree_entries("HEAD")
+
+    def voucher(self, key: str, patterns: list[Pattern]) -> Voucher | None:
+        return find_voucher(key, patterns, os.environ["GITHUB_REPOSITORY"], gh_api,
+                            read_record, tested_tree, tree_entries,
+                            datetime.now(timezone.utc))
+
+
+def draft_fast_path(head_sha: str, io) -> tuple[bool, str]:
+    """(skip, note) for a draft pull request."""
+    live_draft, live_sha = io.live()
+    if live_draft != "true":
+        return False, "The pull request is no longer a draft."
+    if not head_sha or live_sha != head_sha:
+        return False, ("The pull request's head is not the commit this run was "
+                       "started for (a re-run, or a later push).")
+    patterns = parse_list(io.engine_list())
+    files = io.changed()
+    if not files:
+        return False, "The diff lists no changed file."
+    own = [f for f in files if f.startswith(ALWAYS_FULL)]
+    if own:
+        return False, ("A change to the CI files that decide this run never takes "
+                       "the fast path.\n\n" + bullet_list(own))
+    odd = [f for f in files if odd_path(f)]
+    if odd:
+        return False, ("A changed path is a git file, or holds a control or non-ASCII "
+                       "character.\n\n" + bullet_list(odd))
+    outside = [f for f in files if not on_list(f, patterns)]
+    if outside:
+        return False, (f"{len(outside)} of {len(files)} changed files "
+                       f"{'is' if len(outside) == 1 else 'are'} not on `{LIST_FILE}`.\n\n"
+                       + bullet_list(outside))
+    clashes = case_clashes(files, io.tracked())
+    if clashes:
+        return False, ("A changed path differs only by case from another tracked "
+                       "path, and the macOS checkout folds case.\n\n" + bullet_list(clashes))
+    return True, (f"**{SKIPPED}**\n\nEvery changed file matches `{LIST_FILE}`. The other "
+                  "jobs ran as usual. GitHub counts a job skipped by its `if` as passed."
+                  "\n\n" + bullet_list(files))
+
+
+def same_inputs(io) -> tuple[bool, str]:
+    """(skip, note): did `macos` already pass on these Apple build inputs?"""
+    patterns = parse_list(io.gate_list())
+    key = input_key(io.entries(), patterns)
+    voucher = io.voucher(key, patterns)
+    if voucher is None:
+        return False, (f"Full run: no run in the last {MAX_AGE.days} days passed `macos` "
+                       f"on these Apple build inputs (key `{key[:12]}`).")
+    return True, (f"**macOS skipped: {voucher.url} passed `macos` on the same Apple "
+                  f"build inputs.**\n\nThat run's record was made {voucher.made}. Every "
+                  f"file that differs from the tree it tested is on `{NOT_INPUT_FILE}` "
+                  f"(input key `{key[:12]}`). GitHub counts a job skipped by its `if` "
+                  "as passed.\n")
+
+
+def decide(event: str, draft: str, head_sha: str, io) -> tuple[bool, str]:
+    """(skip_macos, Markdown note). Never raises."""
+    why_not_fast = ""
     try:
-        if event != "pull_request":
-            return False, f"Full run: `{event}` always runs everything."
-        if draft != "true":
-            return False, ("Full run: the pull request is ready for review. Only a "
-                           "draft that changes engine paths alone skips macOS.")
-        live_draft, live_sha = read_live()
-        if live_draft != "true":
-            return False, "Full run: the pull request is no longer a draft."
-        if not head_sha or live_sha != head_sha:
-            return False, ("Full run: the pull request's head is not the commit this "
-                           "run was started for (a re-run, or a later push).")
-        patterns = parse_list(read_list())
-        files = read_files()
-        if not files:
-            return False, "Full run: the diff lists no changed file."
-        if any(ord(c) < 32 or ord(c) == 127 for f in files for c in f):
-            return False, "Full run: a changed path holds a control character."
-        own = [f for f in files if f.startswith(ALWAYS_FULL)]
-        if own:
-            return False, (
-                "Full run: a change to the CI files that decide this run never takes "
-                "the fast path.\n\n" + bullet_list(own))
-        outside = [f for f in files if not is_engine_path(f, patterns)]
-        if outside:
-            return False, (
-                f"Full run: {len(outside)} of {len(files)} changed files "
-                f"{'is' if len(outside) == 1 else 'are'} not on `{LIST_FILE}`.\n\n"
-                + bullet_list(outside))
-        clashes = case_clashes(files, read_tracked())
-        if clashes:
-            return False, (
-                "Full run: a changed path differs only by case from another tracked "
-                "path, and the macOS checkout folds case.\n\n" + bullet_list(clashes))
-        return True, (
-            f"**{SKIPPED}**\n\nEvery changed file matches `{LIST_FILE}`. The other "
-            "jobs ran as usual. GitHub counts a job skipped by its `if` as passed."
-            "\n\n" + bullet_list(files))
+        if event not in ("pull_request", "push"):
+            return False, f"Full run: `{event or 'this event'}` always runs everything."
+        if event == "pull_request" and draft == "true":
+            fast, why = draft_fast_path(head_sha, io)
+            if fast:
+                return True, why
+            why_not_fast = f"\n\nNot the draft fast path: {why}"
+        skip, note = same_inputs(io)
+        return skip, note + why_not_fast
     except Exception as error:  # noqa: BLE001 — any doubt means the full path
-        return False, f"Full run: could not decide ({type(error).__name__}: {error})."
+        return False, f"Full run: could not decide ({type(error).__name__}: {error}).{why_not_fast}"
 
 
 def bullet_list(files: list[str]) -> str:
@@ -231,16 +488,34 @@ def write(env_name: str, text: str) -> None:
 
 
 def run_decide() -> int:
-    engine_only, note = decide(os.environ.get("GITHUB_EVENT_NAME", ""),
-                               os.environ.get("PR_DRAFT", ""),
-                               os.environ.get("PR_HEAD_SHA", ""), live_pull_request,
-                               changed_files, base_list, tracked_files)
-    write("GITHUB_OUTPUT", f"engine_only={'true' if engine_only else 'false'}\n")
+    skip, note = decide(os.environ.get("GITHUB_EVENT_NAME", ""), os.environ.get("PR_DRAFT", ""),
+                        os.environ.get("PR_HEAD_SHA", ""), GitHubIO())
+    write("GITHUB_OUTPUT", f"skip_macos={'true' if skip else 'false'}\n")
     write("GITHUB_STEP_SUMMARY", "## macOS job\n\n" + note + "\n")
+    first_line = note.split("\n", 1)[0]  # no file names: they could hold `::` commands
     if os.environ.get("GITHUB_STEP_SUMMARY"):
-        print(note.split("\n", 1)[0])  # no file names: they could hold `::` commands
-    if engine_only:
-        print(f"::notice title=macos skipped::{SKIPPED}")
+        print(first_line)
+    if skip:
+        print(f"::notice title=macos skipped::{first_line.strip('*')}")
+    return 0
+
+
+def run_vouch() -> int:
+    """Write the record for this run's tree; `vouch` uploads it."""
+    event = os.environ["GITHUB_EVENT_NAME"]
+    rev = lambda ref: git("rev-parse", "--verify", ref).strip()  # noqa: E731
+    record = {"event": event, "tree": rev("HEAD^{tree}")}
+    if event == "pull_request":
+        record.update(base=rev("HEAD^1"), head=rev("HEAD^2"))
+    else:
+        record.update(base=None, head=rev("HEAD"))
+    patterns = parse_list((REPO / NOT_INPUT_FILE).read_text(encoding="utf-8"))
+    record["key"] = input_key(tree_entries("HEAD"), patterns)
+    out = Path(os.environ["RUNNER_TEMP"]) / "macos-pass"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / RECORD_FILE).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    write("GITHUB_OUTPUT", f"name={RECORD_PREFIX}{record['key']}\npath={out / RECORD_FILE}\n")
+    print(f"Recorded {RECORD_PREFIX}{record['key']} for tree {record['tree']}.")
     return 0
 
 
@@ -357,13 +632,19 @@ def inside(a: str, b: str) -> bool:
     return b == "" or a == b or a.startswith(b + "/")
 
 
+def missing_folders(patterns: list[Pattern], list_file: str, folder_exists) -> list[str]:
+    return [f"{list_file}: {p.text} names {prefix}, which does not exist"
+            for p in patterns
+            if (prefix := literal_prefix(p)) is not None and not folder_exists(prefix)]
+
+
 def check_list(patterns: list[Pattern], targets: list[Target], folder_exists) -> list[str]:
-    """Faults in the list, given Package.swift's targets."""
+    """Faults in the engine list, given Package.swift's targets."""
     faults = []
     excluded = {literal_prefix(p) for p in patterns if p.negated}
     for t in targets:
         folder = f"{PACKAGE_DIR}/{t.folder}"
-        listed = is_engine_path(f"{folder}/Probe.swift", patterns)
+        listed = on_list(f"{folder}/Probe.swift", patterns)
         if not t.conditional and not listed and folder not in excluded:
             faults.append(f"target {t.name} is declared outside every #if in Package.swift: "
                           f"add {folder}/** to {LIST_FILE}, or !{folder}/** with the "
@@ -371,13 +652,10 @@ def check_list(patterns: list[Pattern], targets: list[Target], folder_exists) ->
         if t.conditional and listed:
             faults.append(f"{LIST_FILE} lets {folder} skip the macos job, "
                           f"but target {t.name} is declared inside an #if")
+    faults += missing_folders(patterns, LIST_FILE, folder_exists)
     for p in patterns:
         prefix = literal_prefix(p)
-        if prefix is None:
-            continue
-        if not folder_exists(prefix):
-            faults.append(f"{LIST_FILE}: {p.text} names {prefix}, which does not exist")
-        if p.negated:
+        if prefix is None or p.negated:
             continue
         for t in targets:
             folder = f"{PACKAGE_DIR}/{t.folder}"
@@ -387,9 +665,105 @@ def check_list(patterns: list[Pattern], targets: list[Target], folder_exists) ->
     return faults
 
 
+# --- The not-an-input list ---------------------------------------------------
+
+# Swift files that read the source tree at test time (through #filePath),
+# and what each reads. Owner: whoever adds such a test; gate_faults() fails
+# until it is entered here, and fails if a path it reads is on the list.
+SOURCE_TREE_READERS = {
+    f"{PACKAGE_DIR}/Tests/WSIEServicesTests/ContractTests.swift":
+        ["supabase/contract.json", f"{PACKAGE_DIR}/Sources/WSIEServices/Probe.swift"],
+    f"{PACKAGE_DIR}/Tests/TourAuditTests/AuditLedgerTests.swift":
+        ["UITests/AuditWaivers.json", "UITests/AuditBaseline.json"],
+}
+SWIFT_ROOTS = ("App/", "AppTests/", "UITests/", f"{PACKAGE_DIR}/")
+# Names tried inside every source folder (a project.yml `- path:` source or
+# a Package.swift target): the build takes in every file there, so none may
+# be listed. Other folders the build names are tried with the first only.
+PROBE_NAMES = ("Probe.swift", "README.md", "probe.py", "probe.json", "probe.png")
+ALWAYS_FULL_PROBES = ("Probe.txt", "Probe.env", "Probe.sh", "Probe.py", "Probe.md",
+                      "workflows/Probe.yml")
+PATH_TOKEN = re.compile(r"[A-Za-z0-9_.\-/]+")
+
+
+def strip_hash_comments(text: str) -> str:
+    """Drop YAML, shell and Ruby `#` comments (a `#` at a line start or
+    after a space)."""
+    return "\n".join(re.sub(r"(^|\s)#.*", "", line) for line in text.splitlines())
+
+
+def macos_job(workflow: str) -> str:
+    """The text of the `macos` job in ci.yml."""
+    m = re.search(r"^  macos:\n(.*?)(?=^  \S|\Z)", workflow, re.M | re.S)
+    if not m:
+        raise ValueError(f"{WORKFLOW} has no macos job")
+    return m.group(1)
+
+
+def referenced_paths(text: str, bases: tuple[str, ...]) -> set[str]:
+    """Every word of text that could be a path, resolved against each base."""
+    found = set()
+    for token in PATH_TOKEN.findall(text):
+        for base in bases:
+            path = posixpath.normpath(posixpath.join(base, token))
+            if not path.startswith(".."):
+                found.add(path)
+    return found
+
+
+def gate_faults(patterns: list[Pattern], files: dict[str, str], targets: list[Target],
+                is_dir, is_file) -> list[str]:
+    """Faults in the not-an-input list. files maps the repo paths of
+    project.yml, Package.swift, ci.yml, fastlane/*, every tracked .xcconfig
+    and every tracked Swift file to their text."""
+    faults = []
+    for prefix in ALWAYS_FULL:
+        if any(on_list(prefix + name, patterns) for name in ALWAYS_FULL_PROBES):
+            faults.append(f"{NOT_INPUT_FILE} names {prefix}, which is always an input")
+    readers = {path: (("", PACKAGE_DIR), strip_hash_comments(text))
+               for path, text in files.items()
+               if path == "project.yml" or path.startswith("fastlane/")}
+    readers[WORKFLOW] = (("", PACKAGE_DIR), strip_hash_comments(macos_job(files[WORKFLOW])))
+    for path, text in files.items():
+        if path.endswith(".xcconfig"):
+            readers[path] = ((posixpath.dirname(path),), " ".join(
+                re.findall(r'^\s*#include\??\s*"([^"]*)"', text, re.M)))
+    package_swift = f"{PACKAGE_DIR}/Package.swift"
+    readers[package_swift] = ((PACKAGE_DIR,), " ".join(
+        re.findall(r'"([^"]*)"', strip_comments(files[package_swift]))))
+    sources = {f"{PACKAGE_DIR}/{t.folder}" for t in targets}
+    sources |= set(re.findall(r"^\s*-\s*path:\s*(\S+)", files["project.yml"], re.M))
+    folders = set(sources)
+    for reader, (bases, text) in sorted(readers.items()):
+        for path in sorted(referenced_paths(text, bases)):
+            if is_dir(path):
+                folders.add(path)
+            elif (is_file(path) or "/" in path) and on_list(path, patterns):
+                faults.append(f"{reader} reads {path}, which {NOT_INPUT_FILE} lists")
+    for folder in sorted(folders):
+        for name in PROBE_NAMES if folder in sources else PROBE_NAMES[:1]:
+            if on_list(f"{folder}/{name}", patterns):
+                faults.append(f"the Apple build reads {folder}/, but {NOT_INPUT_FILE} "
+                              f"lists {folder}/{name}")
+    for path, text in sorted(files.items()):
+        if not (path.endswith(".swift") and path.startswith(SWIFT_ROOTS)):
+            continue
+        if re.search(r"#file(Path|ID)?\b", text) and path not in SOURCE_TREE_READERS:
+            faults.append(f"{path} reads the source tree (#filePath): enter it and what it "
+                          "reads in SOURCE_TREE_READERS")
+    for reader, reads in SOURCE_TREE_READERS.items():
+        for path in reads:
+            if on_list(path, patterns):
+                faults.append(f"{reader} reads {path}, which {NOT_INPUT_FILE} lists")
+    faults += missing_folders(patterns, NOT_INPUT_FILE, is_dir)
+    return faults
+
+
 def main() -> int:
     if sys.argv[1:] == ["decide"]:
         return run_decide()
+    if sys.argv[1:] == ["vouch"]:
+        return run_vouch()
     print(__doc__)
     return 2
 
