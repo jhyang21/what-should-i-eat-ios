@@ -275,14 +275,6 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "Simulator: $NAME, $RUNTIME" >> "$GITHUB_STEP_SUMMARY"
 
-      # Boots the simulator while the app builds, so the first test step does
-      # not wait about four minutes for it. The test steps wait for the boot
-      # to finish, so a failed boot still fails them.
-      - name: Boot the simulator in the background
-        run: |
-          mkdir -p build/logs
-          nohup xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b > build/logs/simulator-boot.log 2>&1 &
-
       - name: Build app and tests (unsigned)
         run: |
           set -euo pipefail
