@@ -133,7 +133,7 @@ class ContactSheet(unittest.TestCase):
         # The summary's tables take their columns from the table; the counts
         # come from the logs, so both must name the same configurations.
         self.assertEqual((list(audits), list(reported), list(calls)), (list(table),) * 3)
-        self.assertEqual(calls["small-ax3"]["gallery-index"], [("contrast", 2.5, True), ("contrast", 4.0, True), ("trait", 0.5, True)])
+        self.assertEqual(calls["small-ax3"]["gallery-index"], [("contrast", 2.5, "ran"), ("contrast", 4.0, "ran"), ("trait", 0.5, "ran")])
         self.assertEqual(len(table["large-light"]["gallery-chips"]), 2)
 
     def test_config_rank_keeps_the_fixed_order_then_names(self):
@@ -167,6 +167,44 @@ class ContactSheet(unittest.TestCase):
         self.assertIn("| State | contrast | trait |", summary)
         self.assertIn("| gallery-chips | 4.0 s, 2 did not run | 0.5 s |", summary)
         self.assertIn("| gallery-index | 4.0 s | 0.5 s |", summary)
+
+    RETRIED = "gallery-chips-01: [elementDetection] retried after the audit's time limit; first call 18.9 s"
+
+    def test_retried_calls_are_listed_not_issues_and_meet_a_ceiling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), audit_text=self.RETRIED)
+            summary, problems = self.summarize(Path(tmp))
+            retried = contact_sheet.retried_calls(contact_sheet.scan(Path(tmp))[1])
+        self.assertIn("| gallery-chips | 2 screens, audit ok | 2 screens, audit ok |", summary)
+        self.assertIn(f"- large-light: {self.RETRIED}", summary)
+        # make_shots writes the line on two states per configuration.
+        self.assertEqual(retried, {"large-light": [self.RETRIED] * 2, "small-ax3": [self.RETRIED] * 2})
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("large-light: 2 audit calls retried after the audit's time limit, over the ceiling of 1",
+                      problems[0])
+        self.assertEqual(contact_sheet.retry_problems({"large-light": [self.RETRIED]}), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, _ = self.summarize(Path(tmp))
+        self.assertIn("### Audit calls retried", summary)
+        self.assertIn("None in any configuration.", summary)
+
+    def test_a_retried_line_that_drifted_or_sits_beside_an_issue_is_counted(self):
+        drifted = self.RETRIED.replace("18.9 s", "18.94 s")
+        self.assertEqual(contact_sheet.audit_result(drifted), "1")
+        self.assertEqual(contact_sheet.audit_result(self.RETRIED + " | late"), "1")
+        self.assertEqual(contact_sheet.audit_result("gallery-chips-01: Contrast failed\n" + self.RETRIED), "1")
+        self.assertEqual(contact_sheet.audit_result(self.RETRIED), "ok")
+        self.assertEqual(contact_sheet.retried_calls({"large-light": {"gallery-chips": drifted}}), {})
+
+    def test_call_table_counts_retried_calls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            (Path(tmp) / "large-light" / "gallery-index.calls.tsv").write_text(
+                "screen\ttype\tseconds\tresult\ngallery-index-01\tcontrast\t18.9\tretried\n"
+                "gallery-index-01\tcontrast\t0.6\tran\n", encoding="utf-8")
+            summary, _ = self.summarize(Path(tmp))
+        self.assertIn("| gallery-index | 18.9 s, 1 retried | 0.5 s |", summary)
 
     def test_baselines_merge_across_configs(self):
         committed = [{"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",

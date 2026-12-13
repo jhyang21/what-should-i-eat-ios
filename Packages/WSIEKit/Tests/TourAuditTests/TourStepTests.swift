@@ -15,12 +15,12 @@ private final class Reads {
     }
 }
 
-/// `TourStep.down` with `still` 1 and 5 drags, where `rests` gives each
+/// `TourStep.down` with 5 drags, where `rests` gives each
 /// wait's result in turn, the first being the wait after the audit.
 private func step(from shownY: CGFloat, rests: [CGFloat?]) -> (end: TourStep.End, drags: Int) {
     var waits = rests[...]
     var drags = 0
-    let end = TourStep.down(from: shownY, still: 1, maxDrags: 5,
+    let end = TourStep.down(from: shownY, maxDrags: 5,
                             rested: { waits.popFirst() ?? nil }, drag: { drags += 1 })
     return (end, drags)
 }
@@ -66,8 +66,12 @@ private func step(from shownY: CGFloat, rests: [CGFloat?]) -> (end: TourStep.End
     #expect(next.drags == 1)
 }
 
+/// One pixel at 3x: the smallest move a screen shows.
+private let pixel: CGFloat = 1.0 / 3
+
 @Test func aDragThatLeavesThePageInPlaceIsTheBottom() {
-    #expect(step(from: 700, rests: [700, 700.5]).end == .rests(700.5))
+    let still = 700 + AuditScreen.frameNoise / 2
+    #expect(step(from: 700, rests: [700, still]).end == .rests(still))
 }
 
 @Test func theStepIsMeasuredFromWhereTheAuditLeftThePage() {
@@ -84,21 +88,32 @@ private func step(from shownY: CGFloat, rests: [CGFloat?]) -> (end: TourStep.End
     #expect(stuck.drags == 5)
 }
 
-@Test func theBottomAndThePassAreMeasuredBeyondStill() {
-    // A drag of exactly `still` is motion, and the shown line counts as
-    // passed only `still` above it, so a read one pixel off decides neither.
-    let one = step(from: 700, rests: [900, 899, 860, 400])
+@Test func theBottomAndThePassAreMeasuredBeyondFrameNoise() {
+    // A drag that moves the line one pixel is a scroll, not the bottom
+    // (screenshots runs 49098849350, 49104220515 and 49149211578: reads of
+    // a page at rest agree to the bit).
+    let one = step(from: 700, rests: [900, 900 - pixel, 860, 400])
     #expect(one.end == .rests(400))
     #expect(one.drags == 3)
-    let near = step(from: 700, rests: [900, 699.5, 420])
+    // The shown line counts as passed one pixel above it, not within
+    // frame noise of it.
+    #expect(step(from: 700, rests: [900, 700 - pixel]).end == .rests(700 - pixel))
+    let near = step(from: 700, rests: [900, 700 - AuditScreen.frameNoise / 2, 420])
     #expect(near.end == .rests(420))
     #expect(near.drags == 2)
 }
 
+@Test func theBottomIsAStepThatEndsWhereTheScreenWasShown() {
+    #expect(TourStep.isBottom(restY: 700 + AuditScreen.frameNoise / 2, shownY: 700))
+    #expect(!TourStep.isBottom(restY: 700 - pixel, shownY: 700))
+    #expect(!TourStep.isBottom(restY: 700 + pixel, shownY: 700))
+}
+
 @Test func theBottomIsMeasuredFromTheLastRestNotTheFirst() {
-    // The second drag moves the line half a point from where the first
-    // left it, so the page is at its bottom, far as it is from 900.
-    let bottom = step(from: 500, rests: [900, 700, 700.5])
-    #expect(bottom.end == .rests(700.5))
+    // The second drag leaves the line where the first left it, within
+    // frame noise, so the page is at its bottom, far as it is from 900.
+    let still = 700 + AuditScreen.frameNoise / 2
+    let bottom = step(from: 500, rests: [900, 700, still])
+    #expect(bottom.end == .rests(still))
     #expect(bottom.drags == 2)
 }

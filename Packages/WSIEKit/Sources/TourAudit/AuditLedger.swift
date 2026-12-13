@@ -88,9 +88,10 @@ public struct AuditScreen: Sendable {
     /// precision is off by under 0.005 pt below y 65536; a layout moves
     /// edges by a pixel or more (1/3 pt at 3x). Users: `holds` (nesting,
     /// showing whole, the clear-top container rule), `ClearTop` (an element
-    /// above the clear top, and two reads of it that disagree) and
+    /// above the clear top, and two reads of it that disagree),
     /// `TourStep.rest` (two reads of the end line that agree to it show a
-    /// page at rest). Owner: design module. Goes when every frame reads at one
+    /// page at rest) and `TourStep.down` and `TourStep.isBottom` (a move
+    /// past it is a scroll). Owner: design module. Goes when every frame reads at one
     /// precision.
     public static let frameNoise: CGFloat = 0.01
 
@@ -179,8 +180,8 @@ public enum AuditVerdict: Sendable, Equatable {
 /// fail.
 ///
 /// Per screen the tour calls `showScreen`, then each audit call ends in
-/// `didRun` or `didNotRun`; per state it calls `finish(state:)` once every
-/// screen is audited.
+/// `didRun` or `didNotRun`, after one more call when `retry` gives one; per
+/// state it calls `finish(state:)` once every screen is audited.
 public final class AuditLedger {
     private let config: String
     private let accessibilitySize: Bool
@@ -211,6 +212,8 @@ public final class AuditLedger {
     /// Elements on screens where the type's call did not run: no stale
     /// check for them, since their finding may sit there.
     private var skipped: [Pair: Set<AuditElementKey>] = [:]
+    /// Types whose call `retry` gave a second call on the current screen.
+    private var retried: Set<String> = []
 
     private struct Pair: Hashable {
         let state: String
@@ -247,6 +250,7 @@ public final class AuditLedger {
     /// (`AuditScreen.showsWhole`).
     public func showScreen(_ number: Int, elements: [AuditElementKey: [CGRect]], parts: AuditScreen) {
         screen = number
+        retried = []
         present = Set(elements.keys)
         whole = Set(elements.filter { key, frames in frames.contains { parts.showsWhole($0, key: key) } }.keys)
         shared = elements.compactMapValues { frames in
@@ -305,6 +309,23 @@ public final class AuditLedger {
         shownWhole[Pair(state: state, type: type), default: []].formUnion(whole)
     }
 
+    /// The line for `<state>.audit.txt` when a call of `type` that ended
+    /// with `error` on the current screen of `state`, `seconds` after it
+    /// began, gets a second call; nil when it does not, and the tour passes
+    /// the error to `didNotRun`. Only for the audit's time limit on a screen
+    /// no `AuditPolicy.timeouts` entry names, once per call, and never for
+    /// a call that judged a finding before it ended (`judged`), since the
+    /// ledger already holds those verdicts. contact_sheet.py counts these
+    /// lines and fails a run over its ceiling (DesignDoc.md, section 9).
+    public func retry(type: String, state: String, error: AuditCallError, judged: Int,
+                      seconds: TimeInterval) -> String? {
+        guard error == .timeLimit, judged == 0, timeoutIndex(type: type, state: state) == nil,
+              retried.insert(type).inserted else { return nil }
+        let stem = "\(state)-" + String(format: "%02d", screen)
+        return "\(stem): [\(type)] retried after the audit's time limit; first call "
+            + String(format: "%.1f", seconds) + " s"
+    }
+
     /// The verdict on a call of `type` that ended with `error` on the
     /// current screen of `state`. A time-limit error on a screen an
     /// `AuditPolicy.timeouts` entry names is reported; any other fails.
@@ -313,9 +334,7 @@ public final class AuditLedger {
     /// met, so `finish` does not also say the call ran there.
     public func didNotRun(type: String, state: String, error: AuditCallError) -> AuditVerdict {
         skipped[Pair(state: state, type: type), default: []].formUnion(present)
-        let index = timeouts.firstIndex(where: {
-            $0.state == state && $0.type == type && $0.screens.contains(screen)
-        })
+        let index = timeoutIndex(type: type, state: state)
         if let index {
             timeoutHits[index, default: []].insert(screen)
         }
@@ -359,6 +378,11 @@ public final class AuditLedger {
             }
         }
         return problems
+    }
+
+    /// The timeout that names `type` on the current screen of `state`.
+    private func timeoutIndex(type: String, state: String) -> Int? {
+        timeouts.firstIndex { $0.state == state && $0.type == type && $0.screens.contains(screen) }
     }
 
     private func judgeAgainstBaseline(_ element: AuditElementKey, pair: Pair) -> AuditVerdict {

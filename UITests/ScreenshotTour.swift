@@ -36,10 +36,6 @@ final class ScreenshotTour: XCTestCase {
     /// Stops a page that never reaches its bottom from looping. A guard,
     /// not a budget: the longest page at AX3 is well under it.
     private static let maxScreensPerState = 40
-    /// Points the end line may move across a drag, or between two screens,
-    /// and still count as "the page did not move". Under one point:
-    /// rounding, not a scroll.
-    private static let stillTolerance: CGFloat = 1
     /// Points the end line may overlap the pinned bar and still count as
     /// clear of it: rounding, not a covered line.
     private static let coverTolerance: CGFloat = 1
@@ -226,8 +222,11 @@ final class ScreenshotTour: XCTestCase {
         let end = app.descendants(matching: .any)[TourID.end]
         var failed: [String] = []
         // Kept apart from `failed`: contact_sheet.py counts every line of
-        // <state>.audit.txt as an audit issue.
+        // <state>.audit.txt as an audit issue, but for `retried` lines.
         var reported: [String] = []
+        // Lines of calls given a second call (`AuditLedger.retry`): in
+        // <state>.audit.txt, but they fail no test.
+        var retried: [String] = []
         var calls: [String] = []
         var scrollLog: [String] = []
         var reachedBottom = false
@@ -243,7 +242,7 @@ final class ScreenshotTour: XCTestCase {
 
             let shownY = end.exists ? end.frame.minY : nil
             audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
-                  failed: &failed, reported: &reported, calls: &calls)
+                  failed: &failed, reported: &reported, retried: &retried, calls: &calls)
             // No end line: one screen is enough to show the page; the
             // failure is reported below.
             guard let shownY else { break }
@@ -255,7 +254,7 @@ final class ScreenshotTour: XCTestCase {
             var waited: TimeInterval = 0
             let step = stepDown(app, end: end, from: shownY, waited: &waited)
             scrollLog.append("\(stem): end line y \(shownY) when shown, \(auditedY) after the audit; "
-                             + "\(String(format: "%.2f", waited)) s for the next step to rest")
+                             + "\(String(format: "%.2f", waited)) s for the next step to rest; it ended \(step)")
             let nextY: CGFloat
             switch step {
             case .rests(let y):
@@ -268,7 +267,7 @@ final class ScreenshotTour: XCTestCase {
                 XCTFail("\(stem): the end line still moved \(Self.maxRestReads) reads \(when), so the tour stopped rather than step from or shoot a moving page")
                 break screens
             }
-            if abs(nextY - shownY) < Self.stillTolerance {
+            if TourStep.isBottom(restY: nextY, shownY: shownY) {
                 reachedBottom = true
                 break
             }
@@ -296,7 +295,7 @@ final class ScreenshotTour: XCTestCase {
         }
 
         save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
-        save((failed.isEmpty ? ["no issues"] : failed).joined(separator: "\n") + "\n",
+        save((failed.isEmpty && retried.isEmpty ? ["no issues"] : failed + retried).joined(separator: "\n") + "\n",
              to: folder.appendingPathComponent("\(state.name).audit.txt"))
         save((reported.isEmpty ? ["none"] : reported).joined(separator: "\n") + "\n",
              to: folder.appendingPathComponent("\(state.name).reported.txt"))
@@ -317,7 +316,7 @@ final class ScreenshotTour: XCTestCase {
             return TourStep.rest(maxReads: Self.maxRestReads, read: { end.frame.minY },
                                  pause: { Thread.sleep(forTimeInterval: Self.restInterval) })
         }
-        return TourStep.down(from: shownY, still: Self.stillTolerance, maxDrags: Self.maxDragsPerStep,
+        return TourStep.down(from: shownY, maxDrags: Self.maxDragsPerStep,
                              rested: { rested() }, drag: {
             let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
             let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
@@ -356,12 +355,15 @@ final class ScreenshotTour: XCTestCase {
     /// checks that nothing but the status bar sits above the clear top
     /// (`coverTop`), from the same tree read.
     /// A finding the ledger fails goes to `failed` and fails the test (the
-    /// handler returns false); the others go to `reported`. Each call's time
-    /// and whether it ran go to `calls`, one tab-separated line each.
+    /// handler returns false); the others go to `reported`. A call the
+    /// ledger gives a second call (`AuditLedger.retry`) adds its line to
+    /// `retried`. Each call's time and whether it ran, did not run or was
+    /// retried go to `calls`, one tab-separated line each.
     @MainActor
     private func audit(_ app: XCUIApplication, state tourState: TourState, screen: Int, stem: String,
                        ledger: AuditLedger, clearTop: CGFloat,
-                       failed: inout [String], reported: inout [String], calls: inout [String]) {
+                       failed: inout [String], reported: inout [String], retried: inout [String],
+                       calls: inout [String]) {
         let state = tourState.name
         let window = app.windows.firstMatch.frame
         let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
@@ -398,51 +400,62 @@ final class ScreenshotTour: XCTestCase {
             guard let type = AuditTypes.byName[name] else { continue }
             var fails: [String] = []
             var reports: [String] = []
-            let started = Date()
-            var result = "ran"
-            do {
-                try app.performAccessibilityAudit(for: type) { issue in
-                    let finding: AuditFinding
-                    var element = "no element"
-                    if let found = issue.element {
-                        let key = Self.key(found.elementType, identifier: found.identifier, label: found.label)
-                        finding = AuditFinding(type: name, element: key,
-                                               measuredWhole: parts.showsWhole(found.frame, key: key))
-                        let earlier = before[key].map { "\($0)" } ?? "none"
-                        element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) before=\(earlier)"
-                        // contact_sheet.py counts the "outside" tags per type
-                        // and configuration (DesignDoc.md, section 9).
-                        if policy.judgedWhereMeasured {
-                            element += " measured=\(finding.measuredWhole ? "whole" : "outside")"
+            // Two calls at most: `retry` gives one more call once.
+            for _ in 1...2 {
+                let started = Date()
+                var result = "ran"
+                do {
+                    try app.performAccessibilityAudit(for: type) { issue in
+                        let finding: AuditFinding
+                        var element = "no element"
+                        if let found = issue.element {
+                            let key = Self.key(found.elementType, identifier: found.identifier, label: found.label)
+                            finding = AuditFinding(type: name, element: key,
+                                                   measuredWhole: parts.showsWhole(found.frame, key: key))
+                            let earlier = before[key].map { "\($0)" } ?? "none"
+                            element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) before=\(earlier)"
+                            // contact_sheet.py counts the "outside" tags per type
+                            // and configuration (DesignDoc.md, section 9).
+                            if policy.judgedWhereMeasured {
+                                element += " measured=\(finding.measuredWhole ? "whole" : "outside")"
+                            }
+                        } else {
+                            finding = AuditFinding(type: name)
                         }
+                        let line = "\(stem): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
+                        switch ledger.judge(finding, state: state) {
+                        case .fails(let why):
+                            fails.append("\(line) | \(why)")
+                            return false
+                        case .reported(let why):
+                            reports.append("\(line) | \(why)")
+                            return true
+                        }
+                    }
+                    ledger.didRun(type: name, state: state)
+                } catch {
+                    let seconds = Date().timeIntervalSince(started)
+                    let thrown = error as NSError
+                    let callError = AuditCallError(domain: thrown.domain, code: thrown.code)
+                    if let line = ledger.retry(type: name, state: state, error: callError,
+                                               judged: fails.count + reports.count, seconds: seconds) {
+                        retried.append(line)
+                        result = "retried"
                     } else {
-                        finding = AuditFinding(type: name)
-                    }
-                    let line = "\(stem): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
-                    switch ledger.judge(finding, state: state) {
-                    case .fails(let why):
-                        fails.append("\(line) | \(why)")
-                        return false
-                    case .reported(let why):
-                        reports.append("\(line) | \(why)")
-                        return true
+                        result = "did not run"
+                        let line = "\(stem): [\(name)] audit did not run: \(error)"
+                        switch ledger.didNotRun(type: name, state: state, error: callError) {
+                        case .fails(let why):
+                            fails.append("\(line) | \(why)")
+                            XCTFail("\(line) | \(why)")
+                        case .reported(let why):
+                            reports.append("\(line) | \(why)")
+                        }
                     }
                 }
-                ledger.didRun(type: name, state: state)
-            } catch {
-                result = "did not run"
-                let line = "\(stem): [\(name)] audit did not run: \(error)"
-                let thrown = error as NSError
-                let callError = AuditCallError(domain: thrown.domain, code: thrown.code)
-                switch ledger.didNotRun(type: name, state: state, error: callError) {
-                case .fails(let why):
-                    fails.append("\(line) | \(why)")
-                    XCTFail("\(line) | \(why)")
-                case .reported(let why):
-                    reports.append("\(line) | \(why)")
-                }
+                calls.append("\(stem)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)")
+                if result != "retried" { break }
             }
-            calls.append("\(stem)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)")
             failed += fails
             reported += reports
         }

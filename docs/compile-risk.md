@@ -307,16 +307,21 @@ CI, not on a phone.
 
 ### Not yet compiled on Apple
 
-1. `UITests/ScreenshotTour.swift:317-325` — `stepDown` passes closures
+1. `UITests/ScreenshotTour.swift:314-325` — `stepDown` passes closures
    that read `end.frame` (main actor) and call `Thread.sleep` to the
    nonisolated `TourStep.rest` and `TourStep.down`, and a nested function
    that writes the `inout` `waited` through a non-escaping closure.
    Swift 6 should accept both (the closures do not escape and run on the
    caller's actor); if not, make `TourStep`'s functions take `@MainActor`
    closures or mark the enum `@MainActor` in the UI test only.
-2. `UITests/ScreenshotTour.swift:435-436` — `error as NSError` and its
+2. `UITests/ScreenshotTour.swift:438-439` — `error as NSError` and its
    `domain` and `code`, to build an `AuditCallError` for
-   `AuditLedger.didNotRun`.
+   `AuditLedger.retry` and `AuditLedger.didNotRun`.
+3. `Packages/WSIEKit/Package.swift:78` — `.process("Resources/Glyphs.xcassets")`
+   names the asset catalog folder itself, not `Resources`. SwiftPM should
+   compile it into `Assets.car` as before, so `Image(name, bundle: .module)`
+   finds every glyph; the macOS build and gallery-glyphs on the tour show
+   whether it does.
 
 ### Runtime checks the compiler will not make
 

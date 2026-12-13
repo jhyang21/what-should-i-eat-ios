@@ -517,6 +517,63 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(audit.finish(state: "gallery-places").isEmpty)
 }
 
+// MARK: - A second call after the time limit
+
+/// `retry` on the current screen of gallery-places after a first call of
+/// 18.9 s.
+private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditCallError = .timeLimit,
+                   judged: Int = 0) -> String? {
+    audit.retry(type: type, state: "gallery-places", error: error, judged: judged, seconds: 18.94)
+}
+
+@Test func aTimeLimitNoTimeoutNamesGetsOneMoreCallPerScreen() {
+    // Screenshots run 49149211578: gallery-index-01 elementDetection, 18.9 s.
+    let audit = ledger()
+    show(audit)
+    #expect(retry(audit) == "gallery-places-01: [trait] retried after the audit's time limit; first call 18.9 s")
+    #expect(retry(audit) == nil)
+    #expect(retry(audit, "contrast") != nil)
+    show(audit, 12)
+    #expect(retry(audit) == "gallery-places-12: [trait] retried after the audit's time limit; first call 18.9 s")
+}
+
+@Test func aSecondTimeLimitFailsAsBefore() {
+    let audit = ledger()
+    show(audit)
+    #expect(retry(audit) != nil)
+    #expect(failed(audit.didNotRun(type: "trait", state: "gallery-places", error: .timeLimit)))
+}
+
+@Test func onlyTheTimeLimitIsRetried() {
+    let audit = ledger()
+    show(audit)
+    #expect(retry(audit, error: AuditCallError(domain: AuditCallError.timeLimit.domain, code: -1)) == nil)
+    #expect(retry(audit, error: AuditCallError(domain: "NSCocoaErrorDomain", code: AuditCallError.timeLimit.code)) == nil)
+    #expect(retry(audit) != nil)
+}
+
+@Test func aTimeoutsScreenIsNotRetried() {
+    let audit = ledger(timeouts: [timeout(screens: [2])])
+    show(audit, 2)
+    #expect(retry(audit, "contrast") == nil)
+    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported("allowed by an AuditPolicy timeout"))
+    // The timeout's other screens, types and configurations are retried.
+    show(audit)
+    #expect(retry(audit, "contrast") != nil)
+    show(audit, 2)
+    #expect(retry(audit, "trait") != nil)
+    let dark = ledger(config: "large-dark", timeouts: [timeout(screens: [2])])
+    show(dark, 2)
+    #expect(retry(dark, "contrast") != nil)
+}
+
+@Test func aCallThatJudgedAFindingIsNotRetried() {
+    let audit = ledger()
+    show(audit)
+    #expect(retry(audit, judged: 1) == nil)
+    #expect(retry(audit, judged: 0) != nil)
+}
+
 @Test func unusedTimeoutScreenFailsItsState() {
     let audit = ledger(timeouts: [timeout(screens: [1, 2])])
     show(audit)

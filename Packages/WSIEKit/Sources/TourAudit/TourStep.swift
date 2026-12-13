@@ -30,23 +30,33 @@ public enum TourStep {
     }
 
     /// Drags until the end line rests above `shownY` (the next screen) or a
-    /// drag leaves it within `still` of where it rested (the bottom).
+    /// drag leaves it where it rested (the bottom), both to
+    /// `AuditScreen.frameNoise`: a page at rest reads the same to the bit
+    /// (DesignDoc.md, section 9), so any move larger is a scroll.
     /// Stopping at the first drag past `shownY` keeps a step to one drag at
     /// most, so screens still overlap. `rested` waits for the page to rest
     /// (`rest`), and every wait must end at rest, the first included, since
     /// the audit can scroll the page and a step measured from a moving read
     /// can call the bottom early (fourth blind review of PR 3, L1).
-    public static func down(from shownY: CGFloat, still: CGFloat, maxDrags: Int,
+    public static func down(from shownY: CGFloat, maxDrags: Int,
                             rested: () -> CGFloat?, drag: () -> Void) -> End {
         guard var y = rested() else { return .moving(drags: 0) }
         for drags in 1...maxDrags {
             drag()
             guard let after = rested() else { return .moving(drags: drags) }
-            if abs(after - y) < still || after < shownY - still {
+            if abs(after - y) <= AuditScreen.frameNoise || after < shownY - AuditScreen.frameNoise {
                 return .rests(after)
             }
             y = after
         }
         return .stuck
+    }
+
+    /// True when the step after a screen shown with its end line at
+    /// `shownY` ended at rest at `restY`: the page did not move, so the
+    /// screen shown was the bottom. A step that ended at the bottom but
+    /// below `shownY` still has a screen to shoot there.
+    public static func isBottom(restY: CGFloat, shownY: CGFloat) -> Bool {
+        abs(restY - shownY) <= AuditScreen.frameNoise
     }
 }

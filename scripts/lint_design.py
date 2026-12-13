@@ -114,6 +114,11 @@ TOUR_STEP_BUDGET = 30 * 60
 # app, the second clear-top read and writing the result bundle. The evidence,
 # owner and change condition are in DesignDoc.md, section 10, Workflow.
 TOUR_OVERHEAD = 420
+# The most audit calls, per configuration in one screenshots run, that
+# AuditLedger.retry may give a second call after the audit's time limit;
+# contact_sheet.py fails a run over it. The evidence, owner and removal
+# condition are in DesignDoc.md, section 9.
+AUDIT_RETRY_CEILING = 1
 # contact_sheet.py warns when a state's measured seconds and its weight
 # differ by more than this factor either way, so stale weights are seen.
 # The evidence, owner and change condition are in DesignDoc.md, section 10.

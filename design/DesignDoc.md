@@ -526,8 +526,16 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     gives frames at two precisions, so these frame tests allow
     `AuditScreen.frameNoise`: nesting (`AuditScreen.holds`), the
     containment part of showing whole, the clear-top rules
-    (`frameNoiseHoldsForNestingShowingWholeAndTheClearTop`) and the tour's
-    rest test (`TourStep.rest`). The overlap and size parts of showing
+    (`frameNoiseHoldsForNestingShowingWholeAndTheClearTop`), the tour's
+    rest test (`TourStep.rest`) and its step and bottom tests
+    (`TourStep.down`, `TourStep.isBottom`). A page at rest reads the same to
+    the bit: the 150 scroll logs of screenshots runs 49098849350,
+    49104220515 and 49149211578 hold 1085 pairs of equal end-line reads and
+    no two reads less than 4.33 pt apart but not equal (gallery-index-02's
+    audit scroll, the same in every run), and the smallest step between two
+    shown screens is 11 pt. So a drag that moves the end line one pixel is
+    a scroll, not the bottom, and a rest that drifted would fail the state
+    as stuck or never at its bottom. The overlap and size parts of showing
     whole and the tour's end-line check (`CGRect.contains`) compare
     exactly, so a read a fraction of a point past an edge fails them: a
     false failure, never a false pass. The fix is an
@@ -687,12 +695,36 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     49104220515); a call on a listed screen that ends with any other error
     fails the tour.
     Owner: design module. Each state's `<state>.calls.tsv` records every
-    call's time and result, and the run summary shows the slowest call and
-    the calls that did not run per type. The `longPlaces` gallery page is a stress page for the place
+    call's time and result (ran, did not run or retried), and the run
+    summary shows the slowest call and the calls that did not run or were
+    retried per type. The `longPlaces` gallery page is a stress page for the place
     row, not a screen: it shows as many rows as the service can return
     (`PlaceFilters.maximumLimit`; the lint checks the two match), while
     Nearby shows up to three (sections 2 and 3). The tour times the audit
     on it and sees two-digit numbers there.
+  - **A call the host was too slow for** gets one more call. A call that
+    ends with the time-limit error on a screen and type no timeout names
+    runs once more (`AuditLedger.retry`). If the second call finishes, its
+    findings are judged as usual and `<state>.audit.txt` gets a `retried`
+    line (state, screen, type and the first call's seconds), which fails no
+    test; if it times out again, it fails as above. Listed timeouts are not
+    retried, nor is a call that judged a finding before it ended, since the
+    ledger already holds those verdicts. Evidence: screenshots run
+    49149211578, attempt 1, small-ax3 shard 2 of 2: gallery-index-01's
+    elementDetection call gave up after 18.9 s, where it took 2.3 s and
+    2.2 s in that configuration in runs 49098849350 and 49104220515, and
+    1.4 to 3.0 s in every configuration of the three runs. It is not the
+    first audit after launch being slow: every state launches the app, and
+    over the three runs' 3,787 calls a first screen's calls have the same
+    median time as later screens' (elementDetection 0.7 s against 0.6 s).
+    The contact sheet lists the retried lines and fails a run that retried
+    more than `AUDIT_RETRY_CEILING` (1, in `scripts/lint_design.py`) calls
+    in one configuration, so a slow host cannot hide a screen that now
+    needs a timeout. Owner: design module. Remove the retry, the ceiling
+    and this rule when 10 screenshots runs in a row retry nothing: one
+    sighting in the three runs with call logs puts the rate near one run in
+    three, and at that rate 10 clean runs in a row come by chance under 2%
+    of the time ((2/3)^10 = 0.017).
   - **A simulator that stops answering** stops the tour well before the
     step limit. XCTest prints a step line for every step;
     `scripts/screenshots/watch_tour.py` runs the tour's xcodebuild and,
@@ -869,7 +901,7 @@ These rules are enforced by checks, not by review.
   moving page and no screen after a drag is shot while the page still moves (gallery-chips
   at AX3 was shot 6 pt short of where it came to rest, run 49092293282); a
   page still moving after `maxRestReads` reads fails the tour, and the
-  scroll log gives each step's wait. Screenshots run 49098849350 waited
+  scroll log gives each step's wait and how it ended. Screenshots run 49098849350 waited
   534 s over 205 steps (mean 2.6 s, median 1.4 s, longest 17.5 s): 1.2
   min in large light, 1.4 in large dark, 0.9 in small default and 5.4
   across the two AX3 shards. gallery-longPlaces took 277 s of it, up to
@@ -935,7 +967,7 @@ These rules are enforced by checks, not by review.
   the contact sheet fails when a configuration of the matrix sent no
   folder or lacks one of its n baselines, so a lost job is an error, not
   a short proposed baseline. The sheet judges what reached the files:
-  audit findings, shards, ceilings and timing. The tour jobs are the gate
+  audit findings, retried calls, shards, ceilings and timing. The tour jobs are the gate
   for every failure the tour reports only to XCTest, such as a stuck or
   moving step, an end line missing, off screen or under the bar, a page
   that never reached its bottom, the clear top, the launch check and an

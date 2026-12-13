@@ -8,7 +8,8 @@ small-default, small-ax3), each with the tour's `<state>-NN.png`,
 `<state>.calls.tsv` and `baseline.json`. OUT gets one `contact-<state>.png`
 per state (rows are screens, columns are configurations, so the same screen
 sits side by side); `summary.md`, a table of screens and audit results and
-a table of audit calls per type (slowest call, calls that did not run),
+a table of audit calls per type (slowest call, calls that did not run
+or were retried) and the audit calls the tour retried,
 which the workflow adds to the run page; and `AuditBaseline.json`, the
 run's ratcheted findings merged across configurations in the shape of
 UITests/AuditBaseline.json, with the reasons that file gives, to diff
@@ -33,10 +34,12 @@ log is missing; when an audit log reports issues (findings the ledger
 fails, calls that did not run and no timeout allows, a tree that could
 not be read, the first screen's check that only the status bar sits
 above the clear top, and what `AuditLedger.finish` fails at the end of a
-state); when a configuration measured more findings outside the clear
-part than its ceiling in scripts/screenshots/measured-outside.json; or
-when a shard visited a state
-the design lint's predicted split gives another shard. A count under its
+state); when a configuration retried more audit calls after the audit's
+time limit than AUDIT_RETRY_CEILING (the `retried` lines of the audit
+logs, which are not issues); when a configuration measured more findings
+outside the clear part than its ceiling in
+scripts/screenshots/measured-outside.json; or when a shard visited a
+state the design lint's predicted split gives another shard. A count under its
 ceiling warns to lower it. Time only warns: runner speed varies run to
 run, and the design lint already holds the weights to the rule.
 
@@ -57,7 +60,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lint_design import (  # noqa: E402
-    MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
+    AUDIT_RETRY_CEILING, MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
     measured_outside_ceilings, minutes, split_tour, tour_configs, tour_shards, tour_state_order,
 )
 
@@ -67,6 +70,9 @@ CONFIG_ORDER = ["large-light", "large-dark", "small-default", "small-ax3"]
 SHOT = re.compile(r"^(?P<state>.+)-(?P<screen>\d{2})\.png$")
 # `<stem>.json` from a whole run, `<stem>.<k>-of-<n>.json` from shard k of n.
 BASELINE_FILE = re.compile(r"^baseline(?:\.(?P<index>\d+)-of-(?P<count>\d+))?\.json$")
+# The line AuditLedger.retry writes to `<state>.audit.txt`. A line that drifts
+# from it counts as an issue, so a change to either side fails the run.
+RETRIED = re.compile(r"^\S+: \[\w+\] retried after the audit's time limit; first call \d+\.\d s$")
 TIMING_FILE = re.compile(r"^timing(?:\.(?P<tag>\d+-of-\d+))?\.json$")
 CELL_WIDTH = 280
 GAP = 12
@@ -111,23 +117,53 @@ def scan(shots):
 
 
 def read_calls(text):
-    """[(type, seconds, ran)] from a `<state>.calls.tsv`: a header line, then
-    screen, type, seconds and "ran" or "did not run", tab-separated."""
+    """[(type, seconds, result)] from a `<state>.calls.tsv`: a header line,
+    then screen, type, seconds and "ran", "did not run" or "retried",
+    tab-separated."""
     rows = []
     for line in text.splitlines()[1:]:
         fields = line.split("\t")
         if len(fields) == 4:
-            rows.append((fields[1], float(fields[2]), fields[3] == "ran"))
+            rows.append((fields[1], float(fields[2]), fields[3]))
     return rows
 
 
 def audit_result(text, clean="no issues"):
-    """'ok', or the number of issue lines; None when there is no log."""
+    """'ok', or the number of issue lines, which are all but `retried`
+    lines; None when there is no log."""
     if text is None:
         return None
-    if text == clean:
-        return "ok"
-    return str(len([line for line in text.splitlines() if line.strip()]))
+    issues = [line for line in text.splitlines() if line.strip() and line != clean and not RETRIED.match(line)]
+    return str(len(issues)) if issues else "ok"
+
+
+def retried_calls(audits):
+    """{config: [retried lines, by state]} for each configuration that
+    retried a call."""
+    found = {}
+    for config, per_state in audits.items():
+        lines = [line for _, text in sorted(per_state.items()) for line in text.splitlines() if RETRIED.match(line)]
+        if lines:
+            found[config] = lines
+    return found
+
+
+def retry_problems(retried):
+    """A problem for each configuration that retried more calls than
+    AUDIT_RETRY_CEILING (DesignDoc.md, section 9)."""
+    return [f"{config}: {len(lines)} audit calls retried after the audit's time limit, over the ceiling of "
+            f"{AUDIT_RETRY_CEILING} per configuration; a slow host, or a screen that now needs an AuditPolicy timeout"
+            for config, lines in retried.items() if len(lines) > AUDIT_RETRY_CEILING]
+
+
+def retry_section(retried):
+    """The summary's list of retried calls."""
+    lines = ["### Audit calls retried", "",
+             f"Calls that hit the audit's time limit where no AuditPolicy timeout allows it and ran again "
+             f"(ceiling {AUDIT_RETRY_CEILING} per configuration; removal rule: DesignDoc.md, section 9).", ""]
+    if not retried:
+        return lines + ["None in any configuration.", ""]
+    return lines + [f"- {config}: {line}" for config, found in retried.items() for line in found] + [""]
 
 
 def shard_problems(shots):
@@ -185,7 +221,7 @@ def layout(count):
 
 def summarize(table, audits, reported, calls, outside, problems=(), timing=()):
     """Markdown summary and the list of problems, starting from `problems`
-    (shard_problems, matrix_problems, ceilings, tour_time); `outside` is measured_outside's counts and
+    (shard_problems, matrix_problems, ceilings, tour_time), then retry_problems; `outside` is measured_outside's counts and
     `timing` is tour_time's lines."""
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
@@ -218,6 +254,9 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=()):
         lines.append(f"| {state} | " + " | ".join(cells) + " |")
     lines.append("")
     lines += measured_outside_table(outside, configs)
+    retried = retried_calls(audits)
+    problems += retry_problems(retried)
+    lines += retry_section(retried)
     lines += call_table(states, calls)
     lines += timing
     if problems:
@@ -278,7 +317,8 @@ def measured_outside_table(counts, configs):
 
 def call_table(states, calls):
     """Markdown lines: per state and audit type, the slowest call over every
-    screen and configuration, and how many calls did not run."""
+    screen and configuration, and how many calls did not run or were
+    retried."""
     types = []
     for per_config in calls.values():
         for rows in per_config.values():
@@ -290,8 +330,8 @@ def call_table(states, calls):
     lines = [
         "### Audit calls",
         "",
-        "Slowest call per type over every screen and configuration, and calls that did not run "
-        "(each needs an AuditPolicy timeout, or it fails the tour).",
+        "Slowest call per type over every screen and configuration, calls that did not run "
+        "(each needs an AuditPolicy timeout, or it fails the tour) and calls retried after the time limit.",
         "",
         "| State | " + " | ".join(types) + " |",
         "|---|" + "---|" * len(types),
@@ -305,9 +345,10 @@ def call_table(states, calls):
                 cells.append("-")
                 continue
             cell = f"{max(seconds for _, seconds, _ in mine):.1f} s"
-            missed = sum(1 for _, _, ran in mine if not ran)
-            if missed:
-                cell += f", {missed} did not run"
+            for result in ("did not run", "retried"):
+                count = sum(1 for _, _, found in mine if found == result)
+                if count:
+                    cell += f", {count} {result}"
             cells.append(cell)
         lines.append(f"| {state} | " + " | ".join(cells) + " |")
     lines.append("")
