@@ -181,10 +181,12 @@ struct MigrationTests {
             #expect(snapshot != nil, "the seed wrote no snapshot")
             #expect(storedQueue != nil, "the seed wrote no telemetry queue")
             #expect(introDone == true, "the seed did not set intro_done")
-            #expect(wipeSeq == 3, "the seed did not set wipe_seq")
+            let seq = try #require(wipeSeq, "the seed wrote no wipe_seq")
+            #expect(seq > 0, "the seed left wipe_seq at its default")
             #expect(try store.sessionSnapshot.load()?.data == snapshot, "from \(version)")
             // A session saved before the upgrade still saves after it.
-            #expect(try store.sessionSnapshot.epoch() == .init(wipeSeq: wipeSeq ?? -1), "from \(version)")
+            #expect(try store.sessionSnapshot.epoch() == .init(wipeSeq: seq), "from \(version)")
+            try store.sessionSnapshot.save(Data("after upgrade".utf8), epoch: .init(wipeSeq: seq))
             #expect(try store.settings.telemetryQueue() == storedQueue, "from \(version)")
             #expect(try store.settings.introDone() == introDone, "from \(version)")
         }

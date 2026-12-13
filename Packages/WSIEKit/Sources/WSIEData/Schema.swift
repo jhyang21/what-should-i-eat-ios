@@ -39,11 +39,11 @@ struct Migration: Sendable {
 /// checks column names only. No check reads values: that `note`,
 /// `place_id`, `session_id`, `slot`, `telemetry_queue.data` and
 /// `session_snapshot.data` never hold provider text is a rule for the
-/// layers that write them. The queue's events can hold no text at all
-/// (`TelemetryEvent` in WSIEServices, held by
-/// `TelemetryTests.aFullEventSendsOnlyAllowListedKeysAndNoLocationOrText`);
-/// the snapshot's check, `SnapshotPrivacyTests`, is owed by the features
-/// layer.
+/// layers that write them. The queue's events hold no free text, only
+/// enums, numbers, a catalogue dish id and a place source
+/// (`TelemetryQueueSnapshot.StoredEvent` in WSIEServices, built only from a
+/// `TelemetryEvent`, which has no field for any text); the snapshot's
+/// check, `SnapshotPrivacyTests`, is owed by the features layer.
 enum Schema {
     static let migrations: [Migration] = [
         Migration(id: "v1", statements: v1),

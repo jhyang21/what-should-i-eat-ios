@@ -85,11 +85,11 @@ only way one area learns another area wrote to the store.
 - On `restrictionsChanged`, A calls `DecideModel.rebuild()` (2.5), the same
   path a relaunch uses. A revealed dish then never breaks a restriction the
   user just added (D4).
-- On `tasteErased`, A drops the saved snapshot and, if a session is live,
-  keeps it on screen but starts the next one from the new log. The store
-  already cleared the snapshot in the erase. After Reset taste or Forget
-  dish the live session saves again on its next act; after Delete
-  everything its saves throw `.staleEpoch` (2.5).
+- On `tasteErased`, A does not touch the stored snapshot (the erase
+  already cleared it). If a session is live, it stays on screen: its next
+  act saves as usual after Reset taste or Forget dish and throws
+  `.staleEpoch` after Delete everything (2.5). The next session starts
+  from the new log.
 
 ---
 
@@ -349,8 +349,9 @@ move the epoch.
 Residue: Start over (`clear()`) and each save are plain writes, so the
 bytes they remove or replace, a typed Nearby origin included, stay in
 the `-wal` until the next erase or the next open. Only the three erase
-paths empty it at once. Tests:
-`DecideRebuildTests` (A), the D4 cases (7.2) plus "nothing changed:
+paths empty it at once.
+
+Tests: `DecideRebuildTests` (A), the D4 cases (7.2) plus "nothing changed:
 same step and dish for 60 seeds with a full history".
 
 ---
@@ -554,6 +555,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
 | Every state has a way forward | none | `FixtureTests`: every error/empty fixture's screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
+| A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | `DecideModelTests` (A): start a session, run Delete everything and the rebuild its restriction change sets off, act, and expect `sessionSnapshot.load() == nil` |
 
 ---
 

@@ -167,7 +167,8 @@ private final class PendingFlag: @unchecked Sendable {
     }
 }
 
-/// A row the same transaction just wrote could not be read back.
+/// An expected row is missing, such as the one settings row, or a row
+/// the same transaction just wrote.
 struct MissingRow: Error, Hashable {
     let table: String
     let key: String

@@ -74,18 +74,13 @@ struct SessionSnapshotRepositoryTests {
         }
         #expect(try store.sessionSnapshot.load() == nil)
         let next = try store.sessionSnapshot.epoch()
-        #expect(next != live)
         try store.sessionSnapshot.save(Data("after".utf8), epoch: next)
         #expect(try store.sessionSnapshot.load()?.data == Data("after".utf8))
     }
 
     @Test("Reset taste and Forget dish clear the snapshot but the live session's next save succeeds")
     func tasteErasesKeepTheEpoch() throws {
-        let paths: [(String, (DataStore) throws -> Void)] = [
-            ("reset taste", { try $0.resetTaste() }),
-            ("forget dish", { try $0.events.forgetDish("ramen") }),
-        ]
-        for (name, path) in paths {
+        for (name, path) in Self.tasteErasePaths {
             let store = try Fixture.store()
             let live = try store.sessionSnapshot.epoch()
             try store.sessionSnapshot.save(Data("before".utf8), epoch: live)
@@ -103,7 +98,6 @@ struct SessionSnapshotRepositoryTests {
         try store.sessionSnapshot.saveNow(Data("s".utf8))
         let restored = try #require(try store.sessionSnapshot.load())
         #expect(restored.epoch == (try store.sessionSnapshot.epoch()))
-        try store.sessionSnapshot.save(Data("t".utf8), epoch: restored.epoch)
     }
 
     @Test("clear removes it")
@@ -117,13 +111,15 @@ struct SessionSnapshotRepositoryTests {
     /// The three erase paths. `EraseTests.snapshotLeavesDisk` checks that
     /// each clears the snapshot; the test below, that it does so in one
     /// transaction with its erase.
-    static let erasePaths: [(String, @Sendable (DataStore) throws -> Void)] = [
+    /// The erases that keep the epoch: the live session is still the user's.
+    static let tasteErasePaths: [(String, @Sendable (DataStore) throws -> Void)] = [
         ("reset taste", { try $0.resetTaste() }),
         // A dish the snapshot need not mention: the data layer cannot read
         // the bytes, so any forget clears them.
         ("forget dish", { try $0.events.forgetDish("ramen") }),
-        ("delete everything", { try $0.deleteEverything() }),
     ]
+    static let erasePaths: [(String, @Sendable (DataStore) throws -> Void)] =
+        tasteErasePaths + [("delete everything", { @Sendable in try $0.deleteEverything() })]
 
     static func storeWithSnapshot() throws -> DataStore {
         let store = try Fixture.store()

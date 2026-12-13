@@ -138,21 +138,21 @@ struct EraseTests {
 
     /// Size of the large values: 16 pages at SQLite's default 4 KiB, so
     /// the marker sits on an overflow page, and `secure_delete` must zero
-    /// those too. The tests check it is more than a page.
+    /// those too. `snapshotLeavesDisk` checks it is more than a page.
     static let largeValueBytes = 64 * 1024
 
     @Test("a session snapshot larger than a page leaves the disk on each erase path")
     func snapshotLeavesDisk() throws {
         // The snapshot may hold a typed Nearby origin, so it is user text.
         // Saved twice, so the replaced copy's pages must go too.
+        #expect(Self.largeValueBytes > (try Fixture.store().database.pageSize()))
         for (name, path) in SessionSnapshotRepositoryTests.erasePaths {
             let file = try TemporaryDatabaseFile()
             let marker = "marker-\(UUID().uuidString)"
             let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
-            #expect(Self.largeValueBytes > (try store.database.pageSize()))
             try store.sessionSnapshot.saveNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-1"))
             try store.sessionSnapshot.saveNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-2"))
-            #expect(!file.filesContaining(marker).isEmpty, "the marker never reached the disk")
+            #expect(!file.filesContaining(marker + "-1").isEmpty, "the replaced copy never reached the disk")
             try path(store)
             #expect(file.filesContaining(marker) == [], "\(name) left the snapshot on disk")
         }

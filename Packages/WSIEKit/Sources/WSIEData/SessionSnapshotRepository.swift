@@ -24,7 +24,8 @@ public struct SessionSnapshot: Sendable, Equatable {
 /// force a truncating checkpoint on every new session.
 ///
 /// A session can be live during an erase (Settings is a sheet over
-/// Decide), so the store fences saves itself, not the callers: each save
+/// Decide), so the store checks each save, and callers need no lock or
+/// flag: each save
 /// carries the `Epoch` its session read at start, and a save after
 /// "Delete everything" throws `SaveError.staleEpoch` and writes nothing.
 /// "Reset taste" and "Forget this dish" do not move the epoch: they clear
@@ -46,8 +47,9 @@ public struct SessionSnapshotRepository: Sendable {
     let database: AppDatabase
     let clock: WallClock
 
-    /// The epoch a new session saves with. Read it when the session starts;
-    /// a restored session takes `SessionSnapshot.epoch` instead.
+    /// The epoch a new session saves with. Read it once per session, when
+    /// it starts; a rebuild keeps the one it has, and a restored session
+    /// takes `SessionSnapshot.epoch` instead.
     public func epoch() throws -> Epoch {
         try database.read { db in try Self.epoch(db) }
     }

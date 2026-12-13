@@ -323,5 +323,6 @@ scalar for scalar; the fourth compiled the BLOB code (`Data` arguments,
 `Data.fetchOne`, a `Row` subscript to `Data`). No GRDB call behaved
 differently from the Windows stand-in. Not known: whether GRDB on Apple
 binds an empty `Data` as NULL or as a zero-length BLOB (the stand-in does
-the latter). Nothing relies on it: the repositories never write empty
-bytes as data, and both BLOB tables refuse `X''`, tested by raw SQL.
+the latter). Nothing relies on it: the snapshot table refuses both NULL
+and `X''`, the queue repository never sends empty bytes (it deletes the
+row), and both CHECKs are tested by raw SQL.

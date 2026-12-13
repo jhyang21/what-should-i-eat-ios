@@ -15,9 +15,9 @@ struct YelpColumnGuardTests {
         "settings": ["id", "install_id", "telemetry_enabled", "previous_opener",
                      "erase_seq", "taste_reset_seq", "activity_days", "wipe_seq", "intro_done"],
         // Bytes the telemetry client encodes from its own events: a place's
-        // source name at most, no place id or content (`TelemetryEvent` has
-        // no field for one; `TelemetryTests` in WSIEServices holds the keys
-        // sent).
+        // source name at most, no place id or content
+        // (`TelemetryQueueSnapshot.StoredEvent` in WSIEServices is built only
+        // from a `TelemetryEvent`, which has no field for one).
         "telemetry_queue": ["id", "data"],
         // Bytes the features layer encodes; `SnapshotPrivacyTests`, owed by
         // that layer, will hold them free of place content. A new column

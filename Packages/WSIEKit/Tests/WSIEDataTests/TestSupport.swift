@@ -67,8 +67,8 @@ enum Fixture {
     /// `count` bytes with `marker` in the middle. Big enough, the value
     /// spills onto overflow pages, so an on-disk scan covers them too.
     static func bytes(_ count: Int, around marker: String) -> Data {
-        let fill = Data(repeating: 0x2E, count: max(0, count - marker.utf8.count) / 2)
-        return fill + Data(marker.utf8) + fill
+        let pad = max(0, count - marker.utf8.count)
+        return Data(repeating: 0x2E, count: pad / 2) + Data(marker.utf8) + Data(repeating: 0x2E, count: pad - pad / 2)
     }
 
     /// 2026-12-10 12:00:00 UTC.
